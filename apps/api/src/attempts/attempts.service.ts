@@ -112,6 +112,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     proctor: Pick<ProctorSession, 'mode' | 'status' | 'liveRequested' | 'features'> | null,
   ): AttemptPaperDto {
     const paper = a.paper as unknown as FrozenPaper;
+    const begun = a.beganAt != null;
     return {
       attemptId: a.id,
       testId: a.testId,
@@ -126,14 +127,42 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       startedAt: a.startedAt.toISOString(),
       deadlineAt: a.deadlineAt.toISOString(),
       serverNow: new Date().toISOString(),
+      begun,
+      questionCount: paper.questions.length,
+      totalMarks: paper.questions.reduce((sum, q) => sum + q.marks, 0),
+      // Before Start the clock has not begun: the real window is deadline - start, and the questions stay on the server.
+      durationMinutes: Math.max(1, Math.round((a.deadlineAt.getTime() - a.startedAt.getTime()) / 60_000)),
       sections: paper.sections,
-      // Strip answer keys and solutions.
-      questions: paper.questions.map(({ correctLabels: _c, correctNumeric: _n, numericTolerance: _t, solutionEn: _se, solutionHi: _sh, ...q }) => q),
+      // Strip answer keys and solutions. Question text is withheld until the student taps Start.
+      questions: begun ? paper.questions.map(({ correctLabels: _c, correctNumeric: _n, numericTolerance: _t, solutionEn: _se, solutionHi: _sh, ...q }) => q) : [],
       answers: answers.map((x) => ({
         questionId: x.questionId, selectedLabels: x.selectedLabels, numericValue: x.numericValue, markedForReview: x.markedForReview, timeSpentSec: x.timeSpentSec,
       })),
       proctor: proctor && proctor.mode !== 'OFF' ? { mode: proctor.mode, status: proctor.status, liveRequested: proctor.liveRequested, features: (proctor.features as ProctorFeatures | null) ?? null } : null,
     };
+  }
+
+  /**
+   * The student tapped Start on the instructions screen: the timer starts now. Idempotent — a second call (app restart,
+   * double tap) returns the running paper and never moves the deadline.
+   */
+  async begin(attemptId: string, userId: string): Promise<AttemptPaperDto> {
+    const a = await this.prisma.attempt.findUnique({ where: { id: attemptId }, omit: { paper: true }, include: { test: true, tournament: true } });
+    if (!a || a.userId !== userId) throw new NotFoundException('Attempt not found');
+    if (a.status !== 'IN_PROGRESS') throw new ConflictException('This attempt has been submitted');
+    if (!a.beganAt) {
+      const { gracePeriodSeconds } = await this.config.get('exam.integrity');
+      if (Date.now() > a.deadlineAt.getTime() + gracePeriodSeconds * 1000) {
+        await this.submit(a.id, userId, true);
+        throw new ConflictException('This attempt expired before it was started.');
+      }
+      const now = Date.now();
+      const minutes = a.tournament?.durationMinutes ?? a.test.durationMinutes;
+      const deadline = new Date(a.tournament ? Math.min(now + minutes * 60_000, a.tournament.endsAt.getTime()) : now + minutes * 60_000);
+      if (deadline.getTime() <= now) throw new ConflictException('The test window has closed');
+      await this.prisma.attempt.updateMany({ where: { id: a.id, beganAt: null }, data: { beganAt: new Date(now), startedAt: new Date(now), deadlineAt: deadline } });
+    }
+    return this.paperDto(attemptId, userId);
   }
 
   // ------------------------------------------------------------- Access

@@ -81,6 +81,13 @@ export class StudentController {
     return this.attempts.paperDto(id, u.id);
   }
 
+  /** Student tapped Start on the instructions screen: the timer starts now. */
+  @Post('attempts/:id/begin')
+  @HttpCode(200)
+  begin(@CurrentUser() u: User, @Param('id') id: string) {
+    return this.attempts.begin(id, u.id);
+  }
+
   @Put('attempts/:id/answers')
   save(@CurrentUser() u: User, @Param('id') id: string, @Body(new ZodPipe(saveAnswersSchema)) body: SaveAnswersInput) {
     return this.attempts.saveAnswers(id, u.id, body);

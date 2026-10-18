@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { BannerDto, ContinueItemDto, ExamDto, HomeDto, HomeSectionDto, TournamentCardDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { PushPrompt } from '../../components/PushPrompt';
@@ -9,6 +10,7 @@ import { RewardsCard } from '../../components/RewardsCard';
 import { TournamentCard } from '../../components/TournamentCard';
 import { AppText, Avatar, Card, ErrorState, Loading, Screen, SectionHeader } from '../../components/ui';
 import { api } from '../../lib/api';
+import { storage } from '../../lib/storage';
 import { CoinIcon, fmtCoins, useWallet } from '../../components/Wallet';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -154,6 +156,35 @@ function ContinueCard({ c }: { c: ContinueItemDto }) {
   );
 }
 
+
+/** First-run checklist: three plain steps so a new student knows what to tap. Hidden once dismissed. */
+function GettingStarted() {
+  const { t } = useTranslation();
+  const { config, user } = useSession();
+  const key = `gs-hidden:${user?.id}`;
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => { void storage.get(key).then((v) => setHidden(v === '1')); }, [key]);
+  if (hidden) return null;
+  const coinsOn = !!config?.['wallet.settings']?.enabled;
+  const steps = [
+    { n: 1, label: t('gettingStarted.s1'), onPress: () => router.push('/store') },
+    ...(coinsOn ? [{ n: 2, label: t('gettingStarted.s2'), onPress: () => router.push('/wallet') }, { n: 3, label: t('gettingStarted.s3'), onPress: () => router.push('/wallet/guide') }] : []),
+  ];
+  return (
+    <View style={styles.start}>
+      <AppText weight="extrabold" size={16}>{t('gettingStarted.title')}</AppText>
+      {steps.map((x) => (
+        <Pressable key={x.n} onPress={x.onPress} style={styles.startRow} accessibilityRole="button">
+          <View style={styles.startNum}><AppText weight="extrabold" size={13} color="#FFFFFF">{x.n}</AppText></View>
+          <AppText weight="semibold" size={14} style={{ flex: 1 }}>{x.label}</AppText>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
+      ))}
+      <AppText weight="bold" size={12} muted style={{ alignSelf: 'flex-end' }} onPress={() => { setHidden(true); void storage.set(key, '1'); }}>{t('gettingStarted.done')}</AppText>
+    </View>
+  );
+}
+
 /** Coin balance chip for the top bar; taps through to the wallet. Hidden when the wallet is switched off. */
 function CoinPill() {
   const { t } = useTranslation();
@@ -165,6 +196,7 @@ function CoinPill() {
     <Pressable style={styles.coinPill} onPress={() => router.push('/wallet')} accessibilityRole="button" accessibilityLabel={t('wallet.title')}>
       <CoinIcon size={18} />
       <AppText weight="extrabold" size={13}>{w.data ? fmtCoins(w.data.wallet.available) : '–'}</AppText>
+      <Ionicons name="help-circle-outline" size={16} color="#B45309" onPress={() => router.push('/wallet/guide')} suppressHighlighting accessibilityLabel={t('coinGuide.title', { coin: 'coins' })} />
     </Pressable>
   );
 }
@@ -267,6 +299,7 @@ export default function Home() {
             <AppText weight="extrabold" size={24}>{t('home.hello', { name: firstName })}</AppText>
             <AppText muted size={15} style={{ marginTop: 2 }}>{t('home.headline')}</AppText>
           </View>
+          <View style={[styles.pad, { marginTop: 16 }]}><GettingStarted /></View>
           {data.continueLearning[0] && <View style={[styles.pad, { marginTop: 16 }]}><ContinueCard c={data.continueLearning[0]} /></View>}
           <View style={[styles.pad, { marginTop: 16 }]}><QuickActions /></View>
           <View style={[styles.pad, { marginTop: 16 }]}><RewardsCard compact /></View>
@@ -285,6 +318,9 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F6F7F9', alignItems: 'center', justifyContent: 'center' },
   coinPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#FFFBEB', paddingHorizontal: 10, borderRadius: 20 },
   pad: { paddingHorizontal: 20 },
+  start: { gap: 6, padding: 16, borderRadius: radius.lg, backgroundColor: '#ECFDF5', borderWidth: 1, borderColor: '#A7F3D0' },
+  startRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+  startNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: palette.green, alignItems: 'center', justifyContent: 'center' },
   section: { marginTop: 28 },
   banner: { height: 172, borderRadius: radius.lg, padding: 20, overflow: 'hidden', justifyContent: 'space-between' },
   bannerCircle: { position: 'absolute', right: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.14)' },

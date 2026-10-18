@@ -52,6 +52,12 @@ export interface AttemptPaperDto {
   startedAt: string;
   deadlineAt: string;
   serverNow: string;
+  /** False while the student is on the instructions screen: the timer has not started and `questions` is empty. */
+  begun: boolean;
+  questionCount: number;
+  totalMarks: number;
+  /** Length of the timed window, in minutes. */
+  durationMinutes: number;
   sections: PaperSection[];
   questions: PaperQuestion[];
   answers: SavedAnswer[];

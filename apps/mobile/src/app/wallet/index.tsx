@@ -50,6 +50,11 @@ export default function WalletHome() {
           </View>
         )}
         <BalanceCard wallet={wallet} />
+        <Pressable onPress={() => router.push('/wallet/guide')} style={styles.guide} accessibilityRole="button">
+          <Ionicons name="help-circle" size={22} color={palette.blue} />
+          <AppText weight="bold" size={14} style={{ flex: 1 }}>{t('coinGuide.title', { coin: w.data.settings.coinNameEn })}</AppText>
+          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        </Pressable>
         <View style={styles.actions}>
           {settings.topUpEnabled && <Action icon="add-circle-outline" label={t('wallet.topUp')} onPress={() => router.push('/wallet/topup')} disabled={wallet.frozen} />}
           {settings.redemptionsEnabled && <Action icon="gift-outline" label={t('wallet.rewards')} onPress={() => router.push('/wallet/rewards')} disabled={wallet.frozen} />}
@@ -87,5 +92,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: 12 },
   action: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: radius.md, backgroundColor: '#FFFBEB' },
   actionIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
+  guide: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: '#EFF6FF' },
   frozen: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: 12, backgroundColor: '#FEF2F2' },
 });

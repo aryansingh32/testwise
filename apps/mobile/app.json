@@ -115,7 +115,11 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiUrl": "https://testwise.duckdns.org"
-    }
+      "apiUrl": "https://testwise.duckdns.org",
+      "eas": {
+        "projectId": "42eb7e46-cf61-445e-909f-4dace135d4f7"
+      }
+    },
+    "owner": "hotian"
   }
 }

@@ -12,7 +12,7 @@ import { formatDuration, useLocalized } from '../../lib/format';
 import { palette, radius } from '../../theme/tokens';
 
 export default function Result() {
-  const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
+  const { attemptId, reason } = useLocalSearchParams<{ attemptId: string; reason?: string }>();
   const { t } = useTranslation();
   const L = useLocalized();
   const { data: r, error, isLoading, refetch } = useQuery({ queryKey: ['result', attemptId], queryFn: () => api<AttemptResultDto>(`/v1/attempts/${attemptId}/result`) });
@@ -25,6 +25,12 @@ export default function Result() {
     <Screen>
       <Header title={L(r.titleEn, r.titleHi) ?? ''} fallback="/tests" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 16, paddingBottom: 40, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+        {!!reason && (
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: 14, backgroundColor: '#FEF3C7' }}>
+            <Ionicons name="information-circle" size={22} color="#B45309" />
+            <AppText size={13} color="#92400E" style={{ flex: 1 }}>{reason}</AppText>
+          </View>
+        )}
         <View style={styles.hero}>
           <View style={styles.ring}>
             <AppText weight="extrabold" size={28} color="#FFFFFF">{r.score}</AppText>

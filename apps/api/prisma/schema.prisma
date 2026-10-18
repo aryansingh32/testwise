@@ -626,6 +626,8 @@ model Attempt {
   status       AttemptStatus @default(IN_PROGRESS)
   language     Language      @default(EN)
   startedAt    DateTime      @default(now())
+  /// Set when the student taps Start on the instructions screen; the timer (startedAt/deadlineAt) restarts from that moment. Null = still reading instructions.
+  beganAt      DateTime?
   deadlineAt   DateTime
   submittedAt  DateTime?
   /// Frozen question order, options order and answer key at start time.

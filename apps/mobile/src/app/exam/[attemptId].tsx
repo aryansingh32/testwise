@@ -9,7 +9,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, AppState, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, ErrorState, Loading, Screen, useFont } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
@@ -48,10 +48,44 @@ const STATUS_COLOR: Record<string, { bg: string; fg: string }> = {
   notVisited: { bg: '#F3F4F6', fg: '#6B7280' },
 };
 
+type Notice = { icon: keyof typeof Ionicons.glyphMap; tone: 'warn' | 'danger' | 'info'; title: string; body: string; button?: string };
+const NOTICE_COLOR = { warn: { bg: '#FEF3C7', fg: '#B45309' }, danger: { bg: '#FEE2E2', fg: '#B91C1C' }, info: { bg: '#E0F2FE', fg: '#0369A1' } };
+
+/** One in-app dialog for every exam message (replaces the plain system alerts). */
+function NoticeModal({ notice, onClose }: { notice: Notice | null; onClose: () => void }) {
+  const c = notice ? NOTICE_COLOR[notice.tone] : NOTICE_COLOR.info;
+  return (
+    <Modal visible={!!notice} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.center}>
+        <View style={[styles.dialog, { alignItems: 'center', gap: 10 }]}>
+          <View style={[styles.noticeIcon, { backgroundColor: c.bg }]}>{notice && <Ionicons name={notice.icon} size={30} color={c.fg} />}</View>
+          <AppText weight="extrabold" size={19} style={{ textAlign: 'center' }}>{notice?.title}</AppText>
+          <AppText size={14} muted style={{ textAlign: 'center', lineHeight: 21 }}>{notice?.body}</AppText>
+          <Button title={notice?.button ?? 'OK'} onPress={onClose} style={{ alignSelf: 'stretch', marginTop: 6 }} />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function postIntegrityEvent(attemptId: string, session: { id: string; seq: number }, type: string, meta?: { enabled?: boolean }) {
+  return api(`/v1/attempts/${attemptId}/events`, {
+    method: 'POST',
+    body: {
+      type, clientSessionId: session.id, eventId: randomUuid(), sequence: session.seq++, clientAt: new Date().toISOString(),
+      platform: Platform.OS === 'android' || Platform.OS === 'ios' ? Platform.OS : 'web',
+      appVersion: Constants.expoConfig?.version ?? null, osVersion: Device.osVersion, deviceModel: Device.modelName,
+      ...(meta && { meta }),
+    },
+  }).catch(() => undefined);
+}
+
 export default function ExamPlayer() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
   const [paper, setPaper] = useState<AttemptPaperDto | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [micGranted, setMicGranted] = useState(false);
+  const [startLang, setStartLang] = useState<'EN' | 'HI' | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -73,10 +107,128 @@ export default function ExamPlayer() {
 
   if (error) return <Screen><ErrorState error={error} onRetry={load} /></Screen>;
   if (!paper) return <Screen><Loading /></Screen>;
-  return <Player paper={paper} />;
+  // The timer has not started until the student taps Start on the instructions screen.
+  if (!paper.begun) return <Instructions paper={paper} onBegun={(p, mic, lang) => { setMicGranted(mic); setStartLang(lang); setPaper(p); }} />;
+  return <Player paper={paper} micGranted={micGranted} startLang={startLang} />;
 }
 
-function Player({ paper }: { paper: AttemptPaperDto }) {
+/** Instructions + rules + permissions. No timer runs here: the server starts the clock when Start is tapped. */
+function Instructions({ paper, onBegun }: { paper: AttemptPaperDto; onBegun: (p: AttemptPaperDto, micGranted: boolean, lang: 'EN' | 'HI') => void }) {
+  const { t } = useTranslation();
+  const { config } = useSession();
+  const integrity = config?.['exam.integrity'];
+  const [lang, setLang] = useState<'EN' | 'HI'>(paper.language);
+  const hi = lang === 'HI';
+  const tx = (en: string, hindi: string) => (hi ? hindi : en);
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<{ text: string; settings: boolean } | null>(null);
+  const session = useRef({ id: randomSessionId(), seq: 0 });
+  const proctored = !!paper.proctor;
+  const needCamera = !proctored && integrity?.cameraPreviewEnabled === true;
+  const needMic = !proctored && integrity?.microphoneLevelMonitoringEnabled === true;
+  const text = (en: string | null, hindi: string | null) => formatMath(hi && hindi ? hindi : en);
+  const rules = [
+    tx('The timer starts only when you tap “Start test” below. It cannot be paused after that.', 'टाइमर केवल नीचे “टेस्ट शुरू करें” दबाने पर शुरू होगा। उसके बाद इसे रोका नहीं जा सकता।'),
+    tx('Stay inside this app. Switching to another app or pressing Home is recorded, and too many times submits your test.', 'इसी ऐप में रहें। दूसरे ऐप पर जाना या Home दबाना दर्ज होता है, और ज़्यादा बार करने पर टेस्ट जमा हो जाता है।'),
+    tx('Your answers save automatically. Tap Submit when you are done.', 'आपके उत्तर अपने आप सेव होते हैं। पूरा होने पर Submit दबाएँ।'),
+    tx('Take the test on your own. Do not take help from anyone.', 'टेस्ट खुद दें। किसी की मदद न लें।'),
+  ];
+
+  async function start() {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      if (needCamera) {
+        const permission = cameraPermission?.granted ? cameraPermission : await requestCameraPermission();
+        await postIntegrityEvent(paper.attemptId, session.current, 'CAMERA_PERMISSION', { enabled: permission.granted });
+        if (!permission.granted) {
+          setProblem({ text: tx('This test needs your camera. Allow camera access, then tap Start again.', 'इस टेस्ट के लिए कैमरा चाहिए। कैमरा की अनुमति दें और फिर Start दबाएँ।'), settings: !permission.canAskAgain });
+          return;
+        }
+      }
+      let mic = false;
+      if (needMic) {
+        const permission = await AudioModule.requestRecordingPermissionsAsync().catch(() => null);
+        mic = !!permission?.granted;
+        await postIntegrityEvent(paper.attemptId, session.current, 'MIC_PERMISSION', { enabled: mic });
+        if (!mic) {
+          setProblem({ text: tx('This test needs your microphone. Allow microphone access, then tap Start again.', 'इस टेस्ट के लिए माइक्रोफ़ोन चाहिए। माइक की अनुमति दें और फिर Start दबाएँ।'), settings: permission ? !permission.canAskAgain : true });
+          return;
+        }
+      }
+      const started = await api<AttemptPaperDto>(`/v1/attempts/${paper.attemptId}/begin`, { method: 'POST' });
+      onBegun(started, mic, lang);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) {
+        router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId } });
+        return;
+      }
+      setProblem({ text: e instanceof ApiError && e.status === 0 ? t('common.offline') : e instanceof ApiError ? e.message : String(e), settings: false });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Screen edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={{ padding: 24, gap: 16, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
+        <AppText weight="extrabold" size={24}>{text(paper.titleEn, paper.titleHi)}</AppText>
+        <View style={styles.instrStats}>
+          {[
+            { icon: 'help-circle-outline' as const, v: t('exam.questions', { count: paper.questionCount }) },
+            { icon: 'ribbon-outline' as const, v: t('exam.totalMarks', { count: paper.totalMarks }) },
+            { icon: 'time-outline' as const, v: t('exam.timeLimit', { count: paper.durationMinutes }) },
+          ].map((s) => (
+            <View key={s.icon} style={styles.instrStat}><Ionicons name={s.icon} size={18} color={palette.amber} /><AppText weight="bold" size={13} style={{ textAlign: 'center' }}>{s.v}</AppText></View>
+          ))}
+        </View>
+        <View style={styles.timerNote}>
+          <Ionicons name="time" size={22} color="#0369A1" />
+          <AppText weight="semibold" size={13} color="#075985" style={{ flex: 1 }}>{tx(`Your ${paper.durationMinutes}-minute timer has NOT started. It starts only when you tap “Start test”.`, `आपका ${paper.durationMinutes} मिनट का टाइमर अभी शुरू नहीं हुआ है। यह केवल “टेस्ट शुरू करें” दबाने पर शुरू होगा।`)}</AppText>
+        </View>
+        {paper.sections.length > 1 && <AppText size={13} muted>{paper.sections.map((s) => (hi && s.titleHi ? s.titleHi : s.titleEn)).join(' · ')}</AppText>}
+        <View style={{ gap: 10, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#FCD34D', backgroundColor: '#FFFBEB' }}>
+          <AppText weight="bold" size={14}>{tx('Test rules', 'टेस्ट के नियम')}</AppText>
+          {rules.map((r) => (
+            <View key={r} style={{ flexDirection: 'row', gap: 8 }}>
+              <Ionicons name="alert-circle-outline" size={16} color={palette.amber} style={{ marginTop: 2 }} />
+              <AppText size={13} style={{ flex: 1 }}>{r}</AppText>
+            </View>
+          ))}
+        </View>
+        {!!(paper.instructionsEn || paper.instructionsHi) && (
+          <>
+            <AppText weight="bold" size={16}>{t('exam.instructions')}</AppText>
+            <AppText size={14} muted>{text(paper.instructionsEn, paper.instructionsHi)}</AppText>
+          </>
+        )}
+        <View style={styles.legend}>
+          {(['answered', 'notAnswered', 'marked', 'notVisited'] as const).map((k) => (
+            <View key={k} style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: STATUS_COLOR[k].bg }]} /><AppText size={12} muted>{t(`exam.${k}`)}</AppText></View>
+          ))}
+        </View>
+        {paper.allowLanguageSwitch && <LangToggle lang={lang} onChange={setLang} />}
+      </ScrollView>
+      <View style={{ padding: 20, maxWidth: 640, width: '100%', alignSelf: 'center', gap: 8 }}>
+        {needCamera && <AppText size={12} muted>{tx('Your camera preview stays on this phone during the test. Video is not recorded or sent to admins.', 'टेस्ट के दौरान कैमरा प्रीव्यू इसी फ़ोन पर दिखेगा। वीडियो रिकॉर्ड या एडमिन को नहीं भेजा जाता।')}</AppText>}
+        {integrity?.preventScreenshots === true && !proctored && <AppText size={12} muted>{tx('Screenshots are blocked while the test is running.', 'टेस्ट के दौरान स्क्रीनशॉट ब्लॉक रहेंगे।')}</AppText>}
+        {needMic && <AppText size={12} muted>{tx('The microphone only measures noise level. Audio is not recorded or stored.', 'माइक्रोफ़ोन केवल शोर का स्तर मापता है। ऑडियो रिकॉर्ड या सेव नहीं होता।')}</AppText>}
+        {problem && (
+          <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: '#FEE2E2' }}>
+            <AppText size={13} color="#991B1B">{problem.text}</AppText>
+            {problem.settings && <AppText weight="bold" size={13} color={palette.blue} onPress={() => void Linking.openSettings()}>{tx('Open settings', 'सेटिंग खोलें')}</AppText>}
+          </View>
+        )}
+        <Button title={t('exam.startNow')} onPress={() => { void start(); }} loading={busy} />
+        <AppText size={13} muted style={{ textAlign: 'center', paddingVertical: 6 }} onPress={() => router.back()}>{tx('Not now', 'अभी नहीं')}</AppText>
+      </View>
+    </Screen>
+  );
+}
+
+function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micGranted: boolean; startLang: 'EN' | 'HI' | null }) {
   const { t } = useTranslation();
   const { config } = useSession();
   const font = useFont();
@@ -91,20 +243,23 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
   );
   const [index, setIndex] = useState(0);
   const [lang, setLang] = useState<'EN' | 'HI'>(paper.language);
-  const [phase, setPhase] = useState<'instructions' | 'test' | 'submitting'>(paper.answers.length ? 'test' : 'instructions');
+  const [phase, setPhase] = useState<'test' | 'submitting'>('test');
+  const [autoSubmit, setAutoSubmit] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const leavingRef = useRef(false);
   const [offline, setOffline] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
-  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
   const [cameraReady, setCameraReady] = useState(false);
-  const [microphonePermissionGranted, setMicrophonePermissionGranted] = useState(false);
+  const [microphonePermissionGranted, setMicrophonePermissionGranted] = useState(micGranted);
   const audioRecorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const audioState = useAudioRecorderState(audioRecorder, 1000);
   const offset = useRef(new Date(paper.serverNow).getTime() - Date.now());
   const deadline = new Date(paper.deadlineAt).getTime();
   const [now, setNow] = useState(Date.now() + offset.current);
   const dirty = useRef(new Set<string>());
-  const langDirty = useRef(false);
+  const langDirty = useRef(startLang != null && startLang !== paper.language);
   const enteredAt = useRef(Date.now());
   const submittingRef = useRef(false);
   const reminderId = useRef<string | null>(null);
@@ -141,40 +296,11 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
     });
   }, [paper.attemptId]);
 
-  const startExam = useCallback(async () => {
-    if (cameraPreviewEnabled) {
-      const permission = cameraPermission?.granted ? cameraPermission : await requestCameraPermission();
-      await logIntegrityEvent('CAMERA_PERMISSION', { enabled: permission.granted }).catch(() => undefined);
-      if (!permission.granted) {
-        Alert.alert(
-          lang === 'HI' ? 'कैमरा अनुमति आवश्यक है' : 'Camera permission required',
-          lang === 'HI' ? 'इस परीक्षा के लिए कैमरा प्रीव्यू आवश्यक है। अनुमति दें या सहायता से संपर्क करें।' : 'This exam requires a camera preview. Grant camera access or contact support if you need an accommodation.',
-        );
-        return;
-      }
-    }
-    if (microphoneLevelMonitoringEnabled) {
-      try {
-        const permission = await AudioModule.requestRecordingPermissionsAsync();
-        setMicrophonePermissionGranted(permission.granted);
-        await logIntegrityEvent('MIC_PERMISSION', { enabled: permission.granted }).catch(() => undefined);
-        if (!permission.granted) {
-          Alert.alert(
-            lang === 'HI' ? 'माइक्रोफ़ोन अनुमति आवश्यक है' : 'Microphone permission required',
-            lang === 'HI' ? 'इस परीक्षा के लिए माइक्रोफ़ोन स्तर की निगरानी आवश्यक है। अनुमति दें या सहायता से संपर्क करें।' : 'This exam requires microphone level monitoring. Grant microphone access or contact support if you need an accommodation.',
-          );
-          return;
-        }
-      } catch {
-        await logIntegrityEvent('MIC_PERMISSION', { enabled: false }).catch(() => undefined);
-        Alert.alert(lang === 'HI' ? 'माइक्रोफ़ोन उपलब्ध नहीं' : 'Microphone unavailable', lang === 'HI' ? 'इस डिवाइस पर माइक्रोफ़ोन निगरानी शुरू नहीं हो सकी।' : 'Microphone monitoring could not start on this device.');
-        return;
-      }
-    }
-    enteredAt.current = Date.now();
-    update(questions[0].id, { visited: true });
-    setPhase('test');
-  }, [cameraPermission, cameraPreviewEnabled, lang, logIntegrityEvent, microphoneLevelMonitoringEnabled, questions]);
+  // Resuming after an app restart skips the instructions screen: re-read the microphone permission instead.
+  useEffect(() => {
+    if (!microphoneLevelMonitoringEnabled || microphonePermissionGranted) return;
+    void AudioModule.getRecordingPermissionsAsync().then((p) => setMicrophonePermissionGranted(p.granted)).catch(() => undefined);
+  }, [microphoneLevelMonitoringEnabled, microphonePermissionGranted]);
 
   useEffect(() => {
     if (phase !== 'test' || !microphoneLevelMonitoringEnabled || !microphonePermissionGranted) return;
@@ -267,6 +393,18 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
+  // The first question counts as visited as soon as the paper opens.
+  useEffect(() => {
+    if (questions[0] && !answersRef.current[questions[0].id]?.visited) update(questions[0].id, { visited: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Leave for the result screen without tripping the "leave this test?" guard. */
+  const goResult = useCallback((auto: boolean, reason?: string) => {
+    leavingRef.current = true;
+    router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId, auto: auto ? '1' : '0', ...(reason && { reason }) } });
+  }, [paper.attemptId]);
+
   indexRef.current = index;
   const proctoring = useProctoring({
     attemptId: paper.attemptId,
@@ -281,11 +419,10 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
         marked: all.filter((a) => a.markedForReview).length,
       };
     },
-    onWarning: (w) => Alert.alert(lang === 'HI' ? 'निगरानी चेतावनी' : 'Proctor warning', lang === 'HI' ? w.messageHi : w.messageEn),
+    onWarning: (w) => setNotice({ icon: 'warning', tone: 'warn', title: lang === 'HI' ? 'निगरानी चेतावनी' : 'Proctor warning', body: lang === 'HI' ? w.messageHi : w.messageEn, button: lang === 'HI' ? 'समझ गया' : 'I understand' }),
     onTerminated: (reason) => {
       submittingRef.current = true;
-      Alert.alert(lang === 'HI' ? 'टेस्ट समाप्त' : 'Test ended', reason);
-      router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId, auto: '1' } });
+      goResult(true, reason);
     },
   });
 
@@ -303,13 +440,13 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) {
         // Time is up or already submitted on the server.
-        router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId } });
+        goResult(false);
         return false;
       }
       setOffline(true);
       return false;
     }
-  }, [lang, paper.attemptId, persistLocal]);
+  }, [goResult, lang, paper.attemptId, persistLocal]);
 
   // Count time on the current question when leaving it.
   const leaveQuestion = useCallback(() => {
@@ -333,6 +470,7 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
   const submit = useCallback(async (auto: boolean) => {
     if (submittingRef.current) return;
     submittingRef.current = true;
+    setAutoSubmit(auto);
     setPhase('submitting');
     leaveQuestion();
     const payload = Object.values(answersRef.current).map(({ visited: _v, ...a }) => a);
@@ -340,14 +478,15 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
       await api(`/v1/attempts/${paper.attemptId}/submit`, { method: 'POST', idempotent: true, body: { answers: payload, language: lang } });
       await storage.remove(storeKey);
       void qc.invalidateQueries();
-      router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId, auto: auto ? '1' : '0' } });
+      goResult(auto);
     } catch (e) {
       submittingRef.current = false;
       setPhase('test');
       setOffline(e instanceof ApiError && e.status === 0);
-      Alert.alert(t('common.error'), e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message);
+      setConfirmExit(false);
+      setNotice({ icon: 'cloud-offline', tone: 'danger', title: t('common.error'), body: e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message, button: lang === 'HI' ? 'ठीक है' : 'OK' });
     }
-  }, [lang, leaveQuestion, paper.attemptId, qc, storeKey, t]);
+  }, [goResult, lang, leaveQuestion, paper.attemptId, qc, storeKey, t]);
 
   // Server-synced countdown; auto-submit at zero.
   useEffect(() => {
@@ -355,11 +494,8 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
     return () => clearInterval(id);
   }, []);
   useEffect(() => {
-    if (remaining === 0 && phase !== 'submitting') {
-      Alert.alert(t('exam.timeUp'));
-      void submit(true);
-    }
-  }, [remaining, phase, submit, t]);
+    if (remaining === 0 && phase !== 'submitting') void submit(true);
+  }, [remaining, phase, submit]);
 
   // Periodic autosave.
   useEffect(() => {
@@ -388,10 +524,11 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
         try {
           const r = await logIntegrityEvent('APP_BACKGROUND');
           if (r.autoSubmitted) {
-            router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId, auto: '1' } });
+            submittingRef.current = true;
+            goResult(true, t('exam.leftTooOften'));
           } else if (integrity.warnOnAppBackground) {
             const left = r.limit && r.backgroundCount != null ? r.limit - r.backgroundCount : null;
-            setTimeout(() => Alert.alert(t('exam.leftAppTitle'), [t('exam.leftAppBody'), left != null && left > 0 ? t('exam.leftAppLimit', { left }) : ''].filter(Boolean).join('\n\n')), 300);
+            setNotice({ icon: 'exit-outline', tone: 'warn', title: t('exam.leftAppTitle'), body: [t('exam.leftAppBody'), left != null && left > 0 ? t('exam.leftAppLimit', { left }) : ''].filter(Boolean).join('\n\n'), button: t('exam.keepGoing') });
           }
         } catch {
           /* offline: nothing to log */
@@ -403,21 +540,18 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
       }
     });
     return () => sub.remove();
-  }, [flush, integrity.warnOnAppBackground, logIntegrityEvent, paper.attemptId, phase, t]);
+  }, [flush, goResult, integrity.warnOnAppBackground, logIntegrityEvent, paper.attemptId, phase, t]);
 
-  // Leaving the screen does not stop the server timer: confirm first.
+  // Back button, swipe-back and the ✕ all ask first: leaving never stops the server timer.
   useEffect(() => {
     const unsub = navigation.addListener('beforeRemove', (e) => {
-      if (phase !== 'test' || submittingRef.current) return;
+      if (leavingRef.current || submittingRef.current) return;
       e.preventDefault();
       void flush();
-      Alert.alert(t('exam.leftAppTitle'), t('exam.leftAppBody'), [
-        { text: t('exam.keepGoing'), style: 'cancel' },
-        { text: t('common.back'), style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
-      ]);
+      setConfirmExit(true);
     });
     return unsub;
-  }, [flush, navigation, phase, t]);
+  }, [flush, navigation]);
 
   const counts = useMemo(() => {
     const c = { answered: 0, marked: 0, notAnswered: 0, notVisited: 0 };
@@ -435,51 +569,13 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
   const ss = String(remaining % 60).padStart(2, '0');
   const low = remaining < 300;
 
-  if (phase === 'instructions') {
-    const totalMarks = questions.reduce((s, x) => s + x.marks, 0);
-    return (
-      <Screen edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={{ padding: 24, gap: 16, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-          <AppText weight="extrabold" size={24}>{text(paper.titleEn, paper.titleHi)}</AppText>
-          <View style={styles.instrStats}>
-            {[
-              { icon: 'help-circle-outline' as const, v: t('exam.questions', { count: questions.length }) },
-              { icon: 'ribbon-outline' as const, v: t('exam.totalMarks', { count: totalMarks }) },
-              { icon: 'time-outline' as const, v: `${mm}:${ss}` },
-            ].map((s) => (
-              <View key={s.icon} style={styles.instrStat}><Ionicons name={s.icon} size={18} color={palette.amber} /><AppText weight="bold" size={13}>{s.v}</AppText></View>
-            ))}
-          </View>
-          {paper.sections.length > 1 && <AppText size={13} muted>{paper.sections.map((s) => (lang === 'HI' && s.titleHi ? s.titleHi : s.titleEn)).join(' · ')}</AppText>}
-          <AppText weight="bold" size={16}>{t('exam.instructions')}</AppText>
-          <AppText size={14} muted>{text(paper.instructionsEn, paper.instructionsHi)}</AppText>
-          <View style={styles.legend}>
-            {(['answered', 'notAnswered', 'marked', 'notVisited'] as const).map((k) => (
-              <View key={k} style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: STATUS_COLOR[k].bg }]} /><AppText size={12} muted>{t(`exam.${k}`)}</AppText></View>
-            ))}
-          </View>
-          {paper.allowLanguageSwitch && <LangToggle lang={lang} onChange={(l) => { setLang(l); langDirty.current = true; }} />}
-        </ScrollView>
-        <View style={{ padding: 20, maxWidth: 640, width: '100%', alignSelf: 'center' }}>
-          {cameraPreviewEnabled && <View style={{ padding: 14, borderRadius: 12, backgroundColor: '#FFF7E6', gap: 6 }}>
-            <AppText weight="bold" size={13}>{lang === 'HI' ? 'कैमरा प्रीव्यू आवश्यक' : 'Camera preview required'}</AppText>
-            <AppText size={12} muted>{lang === 'HI' ? 'परीक्षा के दौरान आपका कैमरा इस डिवाइस पर दिखाई देगा। वीडियो रिकॉर्ड या एडमिन को भेजा नहीं जाता।' : 'Your camera preview stays on this device during the exam. Video is not recorded or sent to admins.'}</AppText>
-          </View>}
-          {preventScreenshots && <AppText size={12} muted>{lang === 'HI' ? 'परीक्षा के दौरान स्क्रीनशॉट ब्लॉक किए जाएंगे।' : 'Screenshots are blocked while the exam is active.'}</AppText>}
-          {microphoneLevelMonitoringEnabled && <AppText size={12} muted>{lang === 'HI' ? 'माइक्रोफ़ोन केवल शोर का स्तर मापेगा। ऑडियो रिकॉर्ड या सेव नहीं किया जाएगा।' : 'The microphone measures only coarse noise levels. Audio is not recorded or stored.'}</AppText>}
-          <Button title={t('exam.startNow')} onPress={() => { void startExam(); }} />
-        </View>
-      </Screen>
-    );
-  }
-
   const a = answers[q.id];
   const sec = sectionOf(q);
 
   return (
     <Screen edges={['top']}>
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityLabel={t('common.back')}><Ionicons name="close" size={24} color="#9CA3AF" /></Pressable>
+        <Pressable onPress={() => setConfirmExit(true)} hitSlop={10} accessibilityLabel={t('common.back')}><Ionicons name="close" size={24} color="#9CA3AF" /></Pressable>
         <View style={{ flex: 1 }}>
           <AppText weight="extrabold" size={14} numberOfLines={1}>{text(paper.titleEn, paper.titleHi)}</AppText>
           {sec && <AppText weight="bold" size={11} color={palette.green} numberOfLines={1}>{lang === 'HI' && sec.titleHi ? sec.titleHi : sec.titleEn}</AppText>}
@@ -657,11 +753,25 @@ function Player({ paper }: { paper: AttemptPaperDto }) {
         </View>
       </Modal>
 
+      <Modal visible={confirmExit && phase === 'test'} transparent animationType="fade" onRequestClose={() => setConfirmExit(false)}>
+        <View style={styles.center}>
+          <View style={[styles.dialog, { alignItems: 'center', gap: 10 }]}>
+            <View style={[styles.noticeIcon, { backgroundColor: NOTICE_COLOR.warn.bg }]}><Ionicons name="exit-outline" size={30} color={NOTICE_COLOR.warn.fg} /></View>
+            <AppText weight="extrabold" size={19} style={{ textAlign: 'center' }}>{t('exam.exitTitle')}</AppText>
+            <AppText size={14} muted style={{ textAlign: 'center', lineHeight: 21 }}>{t('exam.exitBody', { answered: counts.answered, left: questions.length - counts.answered })}</AppText>
+            <Button title={t('exam.exitStay')} onPress={() => setConfirmExit(false)} style={{ alignSelf: 'stretch', marginTop: 6 }} />
+            <Button title={t('exam.exitSubmit')} variant="secondary" onPress={() => { setConfirmExit(false); void submit(false); }} style={{ alignSelf: 'stretch' }} />
+          </View>
+        </View>
+      </Modal>
+
+      <NoticeModal notice={phase === 'test' && !confirmExit ? notice : null} onClose={() => setNotice(null)} />
+
       {phase === 'submitting' && (
         <View style={[StyleSheet.absoluteFill, styles.center]}>
           <View style={[styles.dialog, { alignItems: 'center', gap: 12 }]}>
             <ActivityIndicator color={palette.amber} />
-            <AppText weight="bold">{t('exam.submitting')}</AppText>
+            <AppText weight="bold">{autoSubmit ? t('exam.timeUp') : t('exam.submitting')}</AppText>
           </View>
         </View>
       )}
@@ -706,6 +816,8 @@ const styles = StyleSheet.create({
   gridItem: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   dialog: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: 22, width: '100%', maxWidth: 420 },
+  noticeIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  timerNote: { flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: 14, backgroundColor: '#E0F2FE' },
   instrStats: { flexDirection: 'row', gap: 10 },
   cameraPreview: { position: 'absolute', right: 12, top: 68, width: 88, height: 116, overflow: 'hidden', borderRadius: 12, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: '#111827', zIndex: 10 },
   cameraBadge: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: 'rgba(17,24,39,0.78)', paddingVertical: 4 },
