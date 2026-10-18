@@ -64,7 +64,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test:api": "node --test scripts/test-api-client.mjs",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "eas-build-post-install": "pnpm --filter @testwise/shared build"
   },
   "private": true
 }
