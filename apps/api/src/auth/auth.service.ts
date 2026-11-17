@@ -18,6 +18,7 @@ import { AuditService } from '../common/audit.service';
 import { istDateKey, XpService } from '../engagement/engagement.services';
 import { PrismaService } from '../common/prisma.service';
 import { TokensService } from '../common/tokens.service';
+import { WalletService } from '../wallet/wallet.service';
 import { ageOn, toMeDto } from './user-mapper';
 
 const withExams = { exams: { select: { examId: true } } } as const;
@@ -37,6 +38,7 @@ export class AuthService {
     private readonly xp: XpService,
     private readonly firebaseVerifier: FirebaseVerifier,
     private readonly redis: RedisService,
+    private readonly wallet: WalletService,
   ) {}
 
   private async requireMethod(method: 'emailPassword' | 'google' | 'phoneOtp') {
@@ -55,14 +57,54 @@ export class AuthService {
     await this.requireMethod('emailPassword');
     const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
     if (existing) throw new ConflictException('An account with this email already exists');
+
+    let referredById: string | null = null;
+    if (input.referralCode) {
+      const referrer = await this.prisma.user.findUnique({ where: { referralCode: input.referralCode.trim().toUpperCase() } });
+      if (referrer) referredById = referrer.id;
+    }
+
+    const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let userCode = 'TW';
+    for (let i = 0; i < 6; i++) userCode += CHARS[Math.floor(Math.random() * CHARS.length)];
+
     const user = await this.prisma.user.create({
       data: {
         email: input.email,
         passwordHash: await bcrypt.hash(input.password, 12),
         displayName: input.displayName,
         authProvider: 'PASSWORD',
+        referralCode: userCode,
+        referredById,
       },
     });
+
+    if (referredById) {
+      const refSettings = await this.config.get('referral.settings');
+      if (refSettings.enabled) {
+        if (refSettings.signupBonusCoins > 0) {
+          await this.prisma.$transaction((tx) =>
+            this.wallet.earn(tx, user.id, refSettings.signupBonusCoins, 'GAME_REWARD', {
+              memo: 'Referral welcome bonus',
+              refType: 'User',
+              refId: referredById,
+              idempotencyKey: `ref-welcome:${user.id}`,
+            }),
+          );
+        }
+        if (refSettings.referrerSignupBonusCoins > 0) {
+          await this.prisma.$transaction((tx) =>
+            this.wallet.earn(tx, referredById, refSettings.referrerSignupBonusCoins, 'GAME_REWARD', {
+              memo: 'Friend referral signup reward',
+              refType: 'User',
+              refId: user.id,
+              idempotencyKey: `ref-friend:${referredById}:${user.id}`,
+            }),
+          );
+        }
+      }
+    }
+
     await this.audit.log({ type: 'USER', id: user.id }, { action: 'user.register', entityType: 'User', entityId: user.id });
     return this.session(user);
   }
@@ -187,6 +229,46 @@ export class AuthService {
       if (input.examIds.length) {
         await tx.userExam.createMany({ data: input.examIds.map((examId) => ({ userId, examId })) });
       }
+
+      // Check and link referral code if provided
+      let referredById: string | undefined = undefined;
+      if (input.referralCode) {
+        const refCode = input.referralCode.trim().toUpperCase();
+        const currentUser = await tx.user.findUnique({ where: { id: userId }, select: { referredById: true, referralCode: true } });
+        if (!currentUser?.referredById && currentUser?.referralCode !== refCode) {
+          const referrer = await tx.user.findUnique({ where: { referralCode: refCode }, select: { id: true, displayName: true } });
+          if (referrer && referrer.id !== userId) {
+            referredById = referrer.id;
+            const refSettings = await this.config.get('referral.settings');
+            if (refSettings?.enabled && refSettings.signupBonusCoins > 0) {
+              await this.wallet.earn(tx, userId, refSettings.signupBonusCoins, 'GAME_REWARD', {
+                memo: `Referral signup bonus (code ${refCode})`,
+                refType: 'User',
+                refId: referrer.id,
+                idempotencyKey: `ref-onboard-student:${userId}`,
+              });
+            }
+            if (refSettings?.enabled && refSettings.referrerSignupBonusCoins > 0) {
+              await this.wallet.earn(tx, referrer.id, refSettings.referrerSignupBonusCoins, 'GAME_REWARD', {
+                memo: `Referral bonus for inviting friend`,
+                refType: 'User',
+                refId: userId,
+                idempotencyKey: `ref-onboard-referrer:${referrer.id}:${userId}`,
+              });
+            }
+          }
+        }
+      }
+
+      // Welcome newcomer gift coins (50 coins)
+      await this.wallet.earn(tx, userId, 50, 'GAME_REWARD', {
+        memo: 'Newcomer welcome bonus',
+        refType: 'User',
+        refId: userId,
+        idempotencyKey: `newcomer-welcome:${userId}`,
+      });
+
+      const today = new Date().toISOString().slice(0, 10);
       return tx.user.update({
         where: { id: userId },
         data: {
@@ -197,6 +279,9 @@ export class AuthService {
           guardianConsent: input.guardianConsent ?? false,
           language: input.language,
           onboardedAt: new Date(),
+          streakDays: 1,
+          lastActiveOn: today,
+          ...(referredById && { referredById }),
         },
         include: withExams,
       });

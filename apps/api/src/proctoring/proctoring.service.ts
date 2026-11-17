@@ -158,7 +158,8 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
       block('MINOR', 'Camera-proctored tests are open to adult accounts only.', 'कैमरा निगरानी वाले टेस्ट केवल वयस्क खातों के लिए हैं।');
     }
     if (input.consentVersion !== policy.consentVersion) block('CONSENT_OUTDATED', 'The monitoring terms changed. Review and accept them again.', 'निगरानी की शर्तें बदल गई हैं। कृपया दोबारा पढ़कर स्वीकार करें।');
-    if (policy.requireNativeApp && (r.platform === 'web' || !r.nativeChecks)) {
+    const isWeb = r.platform === 'web';
+    if (isWeb ? policy.requireNativeApp || !policy.allowWebProctoring : policy.requireNativeApp && !r.nativeChecks) {
       block('NATIVE_APP_REQUIRED', 'Proctored tests need the latest Testwise app from the Play Store / App Store.', 'निगरानी वाले टेस्ट के लिए Play Store / App Store से नया Testwise ऐप चाहिए।');
     }
     if ((needCamera && !input.permissions.camera) || (needMic && !input.permissions.microphone)) {
@@ -197,7 +198,7 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
 
     // Platform attestation: the only check a modified app or rooted phone cannot fake from inside the app.
     let attest: AttestationResult | null = null;
-    if (policy.requireAttestation) {
+    if (policy.requireAttestation && !isWeb) {
       attest = await this.attestation.verify(userId, input.challengeId, input.attestation, policy);
       if (attest.deviceHash && (await this.isDeviceBanned([attest.deviceHash]))) block('DEVICE_BANNED', 'This device is not allowed to take proctored tests. Contact support if you think this is a mistake.', 'इस डिवाइस को निगरानी वाले टेस्ट देने की अनुमति नहीं है।');
       if (!attest.ok) {
@@ -445,6 +446,14 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
     }
 
     if (f.source === 'ADMIN' || fresh.status !== 'ACTIVE') return flag;
+
+    // Zero tolerance: a single device-reported violation in the strict list ends the attempt (flag + evidence stay for admins).
+    const strictFeats = fresh.features as ProctorFeatures | null;
+    if (policy.strictMode && f.source === 'DEVICE' && strictFeats?.autoSubmit !== false && policy.strictFlags.includes(f.type) && (f.confidence ?? 1) >= 0.7) {
+      await this.prisma.proctorFlag.update({ where: { id: flag.id }, data: { severity: 'CRITICAL' } }).catch(() => undefined);
+      await this.terminate(s.id, `Submitted automatically (strict mode): ${info.labelEn}`, { type: 'SYSTEM' }).catch((e) => this.logger.warn(`strict terminate: ${(e as Error).message}`));
+      return flag;
+    }
 
     // The only automatic submissions: the repeated-violation rules in policy.autoSubmitRules. Everything else is for an admin to decide.
     const feats = fresh.features as ProctorFeatures | null;

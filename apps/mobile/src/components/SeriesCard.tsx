@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { type SeriesCardDto } from '@testwise/shared';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalized } from '../lib/format';
 import { palette, radius } from '../theme/tokens';
 import { AppText, Pill } from './ui';
@@ -14,13 +14,22 @@ export function SeriesCard({ s }: { s: SeriesCardDto }) {
   const price = useCoinPrice();
   return (
     <Pressable onPress={() => router.push({ pathname: '/series/[slug]', params: { slug: s.slug } })} style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]} accessibilityRole="button">
-      <View style={[styles.cover, { backgroundColor: s.color }]}>
-        <View style={styles.coverCircle} />
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          {s.badgeEn && <Pill label={L(s.badgeEn, s.badgeHi) ?? ''} color="rgba(255,255,255,0.25)" />}
+      <View style={[styles.cover, { backgroundColor: s.color || palette.amber }]}>
+        {s.imageUrl ? (
+          <>
+            <Image source={{ uri: s.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(15, 23, 42, 0.55)' }]} />
+          </>
+        ) : (
+          <View style={styles.coverCircle} />
+        )}
+        <View style={{ flexDirection: 'row', gap: 6, zIndex: 1 }}>
+          {s.badgeEn && <Pill label={L(s.badgeEn, s.badgeHi) ?? ''} color="rgba(255,255,255,0.3)" />}
           {s.enrolled && <Pill label={t('store.enrolled')} color={palette.green} icon="checkmark" />}
         </View>
-        <AppText weight="extrabold" size={18} color="#FFFFFF" numberOfLines={2} style={{ marginTop: 'auto' }}>{L(s.titleEn, s.titleHi)}</AppText>
+        <AppText weight="extrabold" size={18} color="#FFFFFF" numberOfLines={2} style={{ marginTop: 'auto', zIndex: 1, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } }}>
+          {L(s.titleEn, s.titleHi)}
+        </AppText>
       </View>
       <View style={styles.cardBody}>
         <View style={{ flex: 1 }}>

@@ -1,0 +1,272 @@
+﻿exam,paper,year,total,ready_en,assets_pending,review,missing_solution
+jee-advanced,JEE Advanced 2006 (Paper 1),2006,120,88,27,5,120
+jee-advanced,JEE Advanced 2007 (Paper 1),2007,66,60,5,1,66
+jee-advanced,JEE Advanced 2007 (Paper 2),2007,66,50,7,9,66
+jee-advanced,JEE Advanced 2008 (Paper 1),2008,69,61,3,5,69
+jee-advanced,JEE Advanced 2008 (Paper 2),2008,66,50,8,8,66
+jee-advanced,JEE Advanced 2009 (Paper 1),2009,60,45,7,8,60
+jee-advanced,JEE Advanced 2009 (Paper 2),2009,57,51,4,2,57
+jee-advanced,JEE Advanced 2010 (Paper 1),2010,84,66,11,7,84
+jee-advanced,JEE Advanced 2010 (Paper 2),2010,57,42,7,8,57
+jee-advanced,JEE Advanced 2011 (Paper 1),2011,69,52,11,6,69
+jee-advanced,JEE Advanced 2011 (Paper 2),2011,60,41,16,3,60
+jee-advanced,JEE Advanced 2012 (Paper 1),2012,60,40,17,3,60
+jee-advanced,JEE Advanced 2012 (Paper 2),2012,60,41,11,8,60
+jee-advanced,JEE Advanced 2013 (Paper 1),2013,60,53,7,0,60
+jee-advanced,JEE Advanced 2013 (Paper 2),2013,60,46,14,0,60
+jee-advanced,JEE Advanced 2014 (Paper 1),2014,60,44,15,1,60
+jee-advanced,JEE Advanced 2014 (Paper 2),2014,60,32,23,5,60
+jee-advanced,JEE Advanced 2015 (Paper 1),2015,60,42,12,6,60
+jee-advanced,JEE Advanced 2015 (Paper 2),2015,60,42,12,6,60
+jee-advanced,JEE Advanced 2016 (Paper 1),2016,54,43,6,5,54
+jee-advanced,JEE Advanced 2016 (Paper 2),2016,54,40,13,1,54
+jee-advanced,JEE Advanced 2017 (Paper 1),2017,54,41,12,1,54
+jee-advanced,JEE Advanced 2017 (Paper 2),2017,54,37,13,4,54
+jee-advanced,JEE Advanced 2018 (Paper 1),2018,54,39,9,6,54
+jee-advanced,JEE Advanced 2018 (Paper 2),2018,54,43,7,4,54
+jee-advanced,JEE Advanced 2019 (Paper 1),2019,54,41,11,2,54
+jee-advanced,JEE Advanced 2019 (Paper 2),2019,54,46,0,8,54
+jee-advanced,JEE Advanced 2020 (Paper 1),2020,54,33,16,5,54
+jee-advanced,JEE Advanced 2020 (Paper 2),2020,54,35,17,2,54
+jee-advanced,JEE Advanced 2021 (Paper 1),2021,57,33,19,5,0
+jee-advanced,JEE Advanced 2021 (Paper 2),2021,57,44,11,2,0
+jee-advanced,JEE Advanced 2022 (Paper 1),2022,54,35,14,5,0
+jee-advanced,JEE Advanced 2022 (Paper 2),2022,54,38,15,1,0
+jee-advanced,JEE Advanced 2023 (Paper 1),2023,51,35,14,2,0
+jee-advanced,JEE Advanced 2023 (Paper 2),2023,51,32,17,2,0
+jee-advanced,JEE Advanced 2024 (Paper 1),2024,51,32,18,1,0
+jee-advanced,JEE Advanced 2024 (Paper 2),2024,51,32,14,5,0
+jee-advanced,JEE Advanced 2025 (Paper 1),2025,48,26,9,13,0
+jee-advanced,JEE Advanced 2025 (Paper 2),2025,48,19,12,17,1
+jee-advanced,JEE Advanced 2026 (Paper 1),2026,48,25,17,6,0
+jee-advanced,JEE Advanced 2026 (Paper 2),2026,54,38,13,3,0
+jee-main,JEE Main 2010,2010,81,69,11,1,0
+jee-main,JEE Main 2011,2011,79,78,0,1,0
+jee-main,JEE Main 2012 (07 May Online),2012,76,68,7,1,0
+jee-main,JEE Main 2012 (12 May Online),2012,76,66,9,1,0
+jee-main,JEE Main 2012 (19 May Online),2012,75,66,8,1,1
+jee-main,JEE Main 2012 (26 May Online),2012,73,62,8,3,2
+jee-main,JEE Main 2012 (Offline),2012,73,66,6,1,0
+jee-main,JEE Main 2013 (07 Apr),2013,78,70,8,0,0
+jee-main,JEE Main 2013 (09 Apr Online),2013,79,68,10,1,0
+jee-main,JEE Main 2013 (22 Apr Online),2013,78,68,7,3,0
+jee-main,JEE Main 2013 (23 Apr Online),2013,72,67,5,0,0
+jee-main,JEE Main 2013 (25 Apr Online),2013,77,67,9,1,1
+jee-main,JEE Main 2014 (06 Apr),2014,76,68,7,1,0
+jee-main,JEE Main 2014 (09 Apr Online),2014,75,67,6,2,0
+jee-main,JEE Main 2014 (11 Apr Online),2014,74,59,10,5,2
+jee-main,JEE Main 2014 (12 Apr Online),2014,76,68,6,2,1
+jee-main,JEE Main 2014 (19 Apr Online),2014,76,65,11,0,0
+jee-main,JEE Main 2015 (04 Apr),2015,73,62,10,1,0
+jee-main,JEE Main 2015 (10 Apr Online),2015,76,67,9,0,0
+jee-main,JEE Main 2015 (11 Apr Online),2015,75,63,11,1,0
+jee-main,JEE Main 2016 (03 Apr),2016,68,57,9,2,0
+jee-main,JEE Main 2016 (09 Apr Online),2016,72,66,6,0,0
+jee-main,JEE Main 2016 (10 Apr Online),2016,71,59,12,0,0
+jee-main,JEE Main 2017 (02 Apr),2017,75,64,10,1,0
+jee-main,JEE Main 2017 (08 Apr Online),2017,75,62,13,0,0
+jee-main,JEE Main 2017 (09 Apr Online),2017,79,64,15,0,0
+jee-main,JEE Main 2018 (08 Apr),2018,76,64,11,1,0
+jee-main,JEE Main 2018 (15 Apr Shift 1 Online),2018,74,53,17,4,1
+jee-main,JEE Main 2018 (15 Apr Shift 2 Online),2018,76,60,13,3,1
+jee-main,JEE Main 2018 (15 Apr),2018,77,56,19,2,0
+jee-main,JEE Main 2018 (16 Apr Online),2018,81,69,9,3,0
+jee-main,JEE Main 2019 (08 Apr Shift 1),2019,75,59,16,0,0
+jee-main,JEE Main 2019 (08 Apr Shift 2),2019,72,58,13,1,0
+jee-main,JEE Main 2019 (09 Apr Shift 1),2019,77,63,13,1,0
+jee-main,JEE Main 2019 (09 Apr Shift 2),2019,73,63,9,1,0
+jee-main,JEE Main 2019 (09 Jan Shift 1),2019,75,57,18,0,0
+jee-main,JEE Main 2019 (09 Jan Shift 2),2019,75,64,8,3,0
+jee-main,JEE Main 2019 (10 Apr Shift 1),2019,71,56,13,2,0
+jee-main,JEE Main 2019 (10 Apr Shift 2),2019,71,60,11,0,0
+jee-main,JEE Main 2019 (10 Jan Shift 1),2019,69,53,14,2,0
+jee-main,JEE Main 2019 (10 Jan Shift 2),2019,74,60,13,1,0
+jee-main,JEE Main 2019 (11 Jan Shift 1),2019,72,56,14,2,0
+jee-main,JEE Main 2019 (11 Jan Shift 2),2019,75,66,9,0,0
+jee-main,JEE Main 2019 (12 Apr Shift 1),2019,75,54,19,2,0
+jee-main,JEE Main 2019 (12 Apr Shift 2),2019,71,59,12,0,0
+jee-main,JEE Main 2019 (12 Jan Shift 1),2019,77,60,16,1,0
+jee-main,JEE Main 2019 (12 Jan Shift 2),2019,72,54,16,2,0
+jee-main,JEE Main 2020 (02 Sep Shift 1),2020,64,51,12,1,0
+jee-main,JEE Main 2020 (02 Sep Shift 2),2020,64,50,14,0,0
+jee-main,JEE Main 2020 (03 Sep Shift 1),2020,65,56,7,2,0
+jee-main,JEE Main 2020 (03 Sep Shift 2),2020,64,55,9,0,0
+jee-main,JEE Main 2020 (04 Sep Shift 1),2020,65,52,13,0,0
+jee-main,JEE Main 2020 (04 Sep Shift 2),2020,64,54,10,0,0
+jee-main,JEE Main 2020 (05 Sep Shift 1),2020,63,57,6,0,0
+jee-main,JEE Main 2020 (05 Sep Shift 2),2020,60,48,11,1,0
+jee-main,JEE Main 2020 (06 Sep Shift 1),2020,64,51,10,3,0
+jee-main,JEE Main 2020 (06 Sep Shift 2),2020,59,54,4,1,0
+jee-main,JEE Main 2020 (07 Jan Shift 1),2020,66,56,10,0,0
+jee-main,JEE Main 2020 (07 Jan Shift 2),2020,60,52,5,3,0
+jee-main,JEE Main 2020 (08 Jan Shift 1),2020,63,50,12,1,0
+jee-main,JEE Main 2020 (08 Jan Shift 2),2020,61,52,9,0,0
+jee-main,JEE Main 2020 (09 Jan Shift 1),2020,67,53,14,0,0
+jee-main,JEE Main 2020 (09 Jan Shift 2),2020,64,52,11,1,0
+jee-main,JEE Main 2021 (01 Sep Shift 2),2021,75,63,12,0,0
+jee-main,JEE Main 2021 (16 Mar Shift 1),2021,75,59,16,0,0
+jee-main,JEE Main 2021 (16 Mar Shift 2),2021,74,64,10,0,0
+jee-main,JEE Main 2021 (17 Mar Shift 1),2021,77,63,14,0,0
+jee-main,JEE Main 2021 (17 Mar Shift 2),2021,72,58,14,0,0
+jee-main,JEE Main 2021 (18 Mar Shift 1),2021,74,64,10,0,0
+jee-main,JEE Main 2021 (18 Mar Shift 2),2021,69,58,11,0,0
+jee-main,JEE Main 2021 (20 Jul Shift 1),2021,74,60,12,2,0
+jee-main,JEE Main 2021 (20 Jul Shift 2),2021,71,62,9,0,0
+jee-main,JEE Main 2021 (22 Jul Shift 1),2021,76,70,6,0,0
+jee-main,JEE Main 2021 (24 Feb Shift 1),2021,73,60,13,0,0
+jee-main,JEE Main 2021 (24 Feb Shift 2),2021,68,57,10,1,0
+jee-main,JEE Main 2021 (25 Feb Shift 1),2021,74,61,13,0,0
+jee-main,JEE Main 2021 (25 Feb Shift 2),2021,75,64,11,0,0
+jee-main,JEE Main 2021 (25 Jul Shift 1),2021,74,63,9,2,0
+jee-main,JEE Main 2021 (25 Jul Shift 2),2021,71,60,10,1,0
+jee-main,JEE Main 2021 (26 Aug Shift 1),2021,69,57,11,1,0
+jee-main,JEE Main 2021 (26 Aug Shift 2),2021,73,57,16,0,0
+jee-main,JEE Main 2021 (26 Feb Shift 1),2021,72,61,11,0,0
+jee-main,JEE Main 2021 (26 Feb Shift 2),2021,74,62,11,1,0
+jee-main,JEE Main 2021 (27 Aug Shift 1),2021,69,56,11,2,0
+jee-main,JEE Main 2021 (27 Aug Shift 2),2021,68,54,14,0,0
+jee-main,JEE Main 2021 (27 Jul Shift 1),2021,74,60,14,0,0
+jee-main,JEE Main 2021 (27 Jul Shift 2),2021,76,62,14,0,0
+jee-main,JEE Main 2021 (31 Aug Shift 1),2021,72,63,9,0,0
+jee-main,JEE Main 2021 (31 Aug Shift 2),2021,74,61,13,0,0
+jee-main,JEE Main 2022 (24 Jun Shift 1),2022,72,66,6,0,0
+jee-main,JEE Main 2022 (24 Jun Shift 2),2022,73,69,4,0,0
+jee-main,JEE Main 2022 (25 Jul Shift 1),2022,75,66,9,0,0
+jee-main,JEE Main 2022 (25 Jul Shift 2),2022,73,66,6,1,0
+jee-main,JEE Main 2022 (25 Jun Shift 1),2022,74,65,9,0,0
+jee-main,JEE Main 2022 (25 Jun Shift 2),2022,76,68,8,0,0
+jee-main,JEE Main 2022 (26 Jul Shift 1),2022,76,63,12,1,0
+jee-main,JEE Main 2022 (26 Jul Shift 2),2022,72,64,8,0,0
+jee-main,JEE Main 2022 (26 Jun Shift 1),2022,73,64,9,0,0
+jee-main,JEE Main 2022 (26 Jun Shift 2),2022,70,59,10,1,0
+jee-main,JEE Main 2022 (27 Jul Shift 1),2022,73,66,7,0,0
+jee-main,JEE Main 2022 (27 Jul Shift 2),2022,70,59,10,1,0
+jee-main,JEE Main 2022 (27 Jun Shift 1),2022,72,67,4,1,0
+jee-main,JEE Main 2022 (27 Jun Shift 2),2022,78,65,12,1,0
+jee-main,JEE Main 2022 (28 Jul Shift 1),2022,72,63,8,1,0
+jee-main,JEE Main 2022 (28 Jul Shift 2),2022,72,60,12,0,0
+jee-main,JEE Main 2022 (28 Jun Shift 1),2022,72,62,10,0,0
+jee-main,JEE Main 2022 (28 Jun Shift 2),2022,76,61,14,1,0
+jee-main,JEE Main 2022 (29 Jul Shift 1),2022,73,63,9,1,0
+jee-main,JEE Main 2022 (29 Jul Shift 2),2022,72,64,6,2,0
+jee-main,JEE Main 2022 (29 Jun Shift 1),2022,70,61,9,0,0
+jee-main,JEE Main 2022 (29 Jun Shift 2),2022,74,68,6,0,0
+jee-main,JEE Main 2023 (01 Feb Shift 1),2023,71,61,10,0,0
+jee-main,JEE Main 2023 (01 Feb Shift 2),2023,73,63,9,1,0
+jee-main,JEE Main 2023 (06 Apr Shift 1),2023,76,66,10,0,0
+jee-main,JEE Main 2023 (06 Apr Shift 2),2023,78,69,8,1,0
+jee-main,JEE Main 2023 (08 Apr Shift 1),2023,75,65,6,4,0
+jee-main,JEE Main 2023 (08 Apr Shift 2),2023,69,61,7,1,0
+jee-main,JEE Main 2023 (10 Apr Shift 1),2023,77,68,8,1,0
+jee-main,JEE Main 2023 (10 Apr Shift 2),2023,72,58,12,2,0
+jee-main,JEE Main 2023 (11 Apr Shift 1),2023,78,64,13,1,0
+jee-main,JEE Main 2023 (11 Apr Shift 2),2023,72,63,7,2,0
+jee-main,JEE Main 2023 (12 Apr Shift 1),2023,69,62,7,0,0
+jee-main,JEE Main 2023 (13 Apr Shift 1),2023,73,62,8,3,0
+jee-main,JEE Main 2023 (13 Apr Shift 2),2023,77,68,8,1,0
+jee-main,JEE Main 2023 (15 Apr Shift 1),2023,77,65,12,0,0
+jee-main,JEE Main 2023 (24 Jan Shift 1),2023,72,59,13,0,0
+jee-main,JEE Main 2023 (24 Jan Shift 2),2023,73,63,9,1,0
+jee-main,JEE Main 2023 (25 Jan Shift 1),2023,74,62,10,2,0
+jee-main,JEE Main 2023 (25 Jan Shift 2),2023,76,68,8,0,0
+jee-main,JEE Main 2023 (29 Jan Shift 1),2023,72,62,10,0,0
+jee-main,JEE Main 2023 (29 Jan Shift 2),2023,71,64,6,1,0
+jee-main,JEE Main 2023 (30 Jan Shift 1),2023,73,61,9,3,0
+jee-main,JEE Main 2023 (30 Jan Shift 2),2023,73,56,16,1,0
+jee-main,JEE Main 2023 (31 Jan Shift 1),2023,79,70,9,0,0
+jee-main,JEE Main 2023 (31 Jan Shift 2),2023,75,71,4,0,0
+jee-main,JEE Main 2024 (01 Feb Shift 1),2024,90,85,5,0,0
+jee-main,JEE Main 2024 (01 Feb Shift 2),2024,90,82,8,0,0
+jee-main,JEE Main 2024 (04 Apr Shift 1),2024,89,79,10,0,0
+jee-main,JEE Main 2024 (04 Apr Shift 2),2024,89,77,12,0,0
+jee-main,JEE Main 2024 (05 Apr Shift 1),2024,90,72,17,1,0
+jee-main,JEE Main 2024 (05 Apr Shift 2),2024,89,78,11,0,0
+jee-main,JEE Main 2024 (06 Apr Shift 1),2024,89,79,9,1,0
+jee-main,JEE Main 2024 (06 Apr Shift 2),2024,88,76,11,1,0
+jee-main,JEE Main 2024 (08 Apr Shift 1),2024,89,71,17,1,0
+jee-main,JEE Main 2024 (08 Apr Shift 2),2024,90,78,12,0,0
+jee-main,JEE Main 2024 (09 Apr Shift 1),2024,90,76,13,1,0
+jee-main,JEE Main 2024 (09 Apr Shift 2),2024,90,75,15,0,0
+jee-main,JEE Main 2024 (27 Jan Shift 1),2024,87,80,7,0,0
+jee-main,JEE Main 2024 (27 Jan Shift 2),2024,90,82,6,2,0
+jee-main,JEE Main 2024 (29 Jan Shift 1),2024,87,79,8,0,0
+jee-main,JEE Main 2024 (29 Jan Shift 2),2024,90,79,11,0,0
+jee-main,JEE Main 2024 (30 Jan Shift 1),2024,87,71,16,0,0
+jee-main,JEE Main 2024 (30 Jan Shift 2),2024,89,79,10,0,0
+jee-main,JEE Main 2024 (31 Jan Shift 1),2024,90,83,7,0,0
+jee-main,JEE Main 2024 (31 Jan Shift 2),2024,88,74,13,1,0
+jee-main,JEE Main 2025 (2 Apr Shift 1),2025,75,61,13,1,0
+jee-main,JEE Main 2025 (2 Apr Shift 2),2025,75,62,12,1,0
+jee-main,JEE Main 2025 (22 Jan Shift 1),2025,75,60,14,1,0
+jee-main,JEE Main 2025 (22 Jan Shift 2),2025,75,62,13,0,0
+jee-main,JEE Main 2025 (23 Jan Shift 1),2025,75,64,10,1,0
+jee-main,JEE Main 2025 (23 Jan Shift 2),2025,75,63,12,0,0
+jee-main,JEE Main 2025 (24 Jan Shift 1),2025,75,70,5,0,0
+jee-main,JEE Main 2025 (24 Jan Shift 2),2025,75,63,12,0,0
+jee-main,JEE Main 2025 (28 Jan Shift 1),2025,75,60,12,3,0
+jee-main,JEE Main 2025 (28 Jan Shift 2),2025,75,61,13,1,0
+jee-main,JEE Main 2025 (29 Jan Shift 1),2025,75,64,9,2,0
+jee-main,JEE Main 2025 (29 Jan Shift 2),2025,75,65,10,0,0
+jee-main,JEE Main 2025 (3 Apr Shift 1),2025,75,61,12,2,0
+jee-main,JEE Main 2025 (3 Apr Shift 2),2025,75,66,9,0,0
+jee-main,JEE Main 2025 (4 Apr Shift 1),2025,75,66,8,1,0
+jee-main,JEE Main 2025 (4 Apr Shift 2),2025,75,63,12,0,0
+jee-main,JEE Main 2025 (7 Apr Shift 1),2025,75,61,13,1,0
+jee-main,JEE Main 2025 (7 Apr Shift 2),2025,75,65,8,2,0
+jee-main,JEE Main 2025 (8 Apr Shift 2),2025,75,63,11,1,0
+jee-main,JEE Main 2026 (02 April Shift 1),2026,75,67,7,1,0
+jee-main,JEE Main 2026 (02 April Shift 2),2026,75,67,8,0,0
+jee-main,JEE Main 2026 (04 April Shift 1),2026,75,64,10,1,0
+jee-main,JEE Main 2026 (04 April Shift 2),2026,75,66,9,0,0
+jee-main,JEE Main 2026 (05 April Shift 1),2026,75,64,11,0,0
+jee-main,JEE Main 2026 (05 April Shift 2),2026,75,71,4,0,0
+jee-main,JEE Main 2026 (06 April Shift 1),2026,75,66,9,0,0
+jee-main,JEE Main 2026 (06 April Shift 2),2026,75,65,10,0,0
+jee-main,JEE Main 2026 (08 April Shift 2),2026,75,69,6,0,0
+jee-main,JEE Main 2026 (21 January Shift 1),2026,75,65,10,0,0
+jee-main,JEE Main 2026 (21 January Shift 2),2026,75,65,9,1,0
+jee-main,JEE Main 2026 (22 January Shift 1),2026,75,64,11,0,0
+jee-main,JEE Main 2026 (22 January Shift 2),2026,75,67,8,0,0
+jee-main,JEE Main 2026 (23 January Shift 1),2026,75,59,15,1,0
+jee-main,JEE Main 2026 (23 January Shift 2),2026,75,66,8,1,0
+jee-main,JEE Main 2026 (24 January Shift 1),2026,75,65,10,0,0
+jee-main,JEE Main 2026 (24 January Shift 2),2026,75,62,12,1,0
+jee-main,JEE Main 2026 (28 January Shift 1),2026,75,64,11,0,0
+jee-main,JEE Main 2026 (28 January Shift 2),2026,75,66,9,0,0
+neet,NEET 2002,2002,178,157,7,14,0
+neet,NEET 2003,2003,183,163,4,16,0
+neet,NEET 2004,2004,175,157,5,13,0
+neet,NEET 2005,2005,177,159,10,8,0
+neet,NEET 2006,2006,180,168,7,5,0
+neet,NEET 2007,2007,176,159,9,8,0
+neet,NEET 2008,2008,268,236,18,14,0
+neet,NEET 2009,2009,267,231,19,17,0
+neet,NEET 2010 Mains,2010,108,92,4,12,0
+neet,NEET 2010 Screening,2010,174,160,8,6,0
+neet,NEET 2011 Mains,2011,104,84,14,6,0
+neet,NEET 2011 Screening,2011,166,147,8,11,0
+neet,NEET 2012 Mains,2012,106,85,12,9,0
+neet,NEET 2012 Screening,2012,174,151,12,11,0
+neet,NEET 2013,2013,160,133,21,6,0
+neet,NEET 2013 Karnataka,2013,163,136,18,9,0
+neet,NEET 2014,2014,161,139,11,11,0
+neet,NEET 2015 Phase 1,2015,158,132,18,8,0
+neet,NEET 2015 Phase 2,2015,158,143,7,8,0
+neet,NEET 2016 Phase 1,2016,159,151,5,3,0
+neet,NEET 2016 Phase 2,2016,160,135,12,13,0
+neet,NEET 2017,2017,160,140,10,10,0
+neet,NEET 2018,2018,153,136,10,7,0
+neet,NEET 2019,2019,154,138,6,10,0
+neet,NEET 2019 Odisha,2019,153,137,11,5,0
+neet,NEET 2020 Phase 1,2020,159,151,2,6,0
+neet,NEET 2020 Phase 2,2020,155,135,12,8,0
+neet,NEET 2021,2021,174,152,12,10,0
+neet,NEET 2022 Phase 1,2022,173,155,10,8,0
+neet,NEET 2022 Phase 2,2022,171,154,8,9,0
+neet,NEET 2023,2023,171,151,10,10,0
+neet,NEET 2023 Manipur,2023,168,147,13,8,0
+neet,NEET 2024,2024,199,166,21,12,0
+neet,NEET 2024 Re-Exam,2024,199,172,20,7,0
+neet,NEET 2025,2025,180,156,14,10,0
+neet,NEET 2026,2026,180,157,16,7,0
+neet,NEET 2026 Re-Exam,2026,180,148,31,1,0

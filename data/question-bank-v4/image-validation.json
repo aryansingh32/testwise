@@ -1,0 +1,44 @@
+[
+  {
+    "file": "with-images-001.csv",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-002.csv",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-003.csv",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-004.csv",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-005.csv",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-006.csv",
+    "total": 405,
+    "valid": 405,
+    "errors": [],
+    "newTopics": []
+  }
+]

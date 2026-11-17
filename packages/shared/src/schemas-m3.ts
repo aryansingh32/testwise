@@ -148,6 +148,14 @@ export const checkoutSchema = z.object({
   idempotencyKey: z.string().min(8).max(80),
 });
 
+export const razorpayVerifySchema = z.object({
+  orderId: z.string().uuid(),
+  razorpayOrderId: z.string().min(1),
+  razorpayPaymentId: z.string().min(1),
+  razorpaySignature: z.string().min(1),
+});
+export type RazorpayVerifyInput = z.infer<typeof razorpayVerifySchema>;
+
 export const refundRequestSchema = z.object({
   amountPaise: z.number().int().min(1).optional(),
   reason: z.string().trim().min(3).max(500),
@@ -268,5 +276,9 @@ export const botPersonaSchema = z.object({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#8B5CF6'),
   ratingMin: z.number().int().min(100).max(3000),
   ratingMax: z.number().int().min(100).max(3000),
+  coinBalance: z.number().int().min(0).optional(),
+  paidDormant: z.boolean().optional(),
+  paidWins: z.number().int().min(0).optional(),
+  paidLosses: z.number().int().min(0).optional(),
   active: z.boolean().default(true),
 }).refine((b) => b.ratingMax >= b.ratingMin, { message: 'Max rating must be at least min rating', path: ['ratingMax'] });

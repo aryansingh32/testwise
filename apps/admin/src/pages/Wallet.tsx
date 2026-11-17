@@ -22,7 +22,7 @@ type AdminReward = RewardDto & { costPaise: number; stock: number | null; autoAp
 const STATUS_TONE: Record<string, 'amber' | 'blue' | 'green' | 'red' | 'gray'> = { PENDING: 'amber', APPROVED: 'blue', FULFILLED: 'green', REJECTED: 'red', FAILED: 'red', CANCELLED: 'gray' };
 
 export function WalletPage() {
-  const [tab, setTab] = useState<'redemptions' | 'rewards' | 'packs' | 'users'>('redemptions');
+  const [tab, setTab] = useState<'redemptions' | 'rewards' | 'packs' | 'users' | 'referrals'>('redemptions');
   const ov = useQuery({ queryKey: ['wallet-overview'], queryFn: () => api<Overview>('/v1/admin/wallet/overview'), refetchInterval: 30_000 });
   const o = ov.data;
   return (
@@ -48,9 +48,9 @@ export function WalletPage() {
         <p className="mt-2 text-xs text-red-600">Ledger liability ({formatRupees(o.ledgerLiabilityPaise)}) differs from coins outstanding ({formatRupees(o.outstandingValuePaise)}) — usually because the coin value was changed after coins were issued.</p>
       )}
       <div className="mt-6 flex gap-2">
-        {(['redemptions', 'rewards', 'packs', 'users'] as const).map((t) => (
+        {(['redemptions', 'rewards', 'packs', 'users', 'referrals'] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={cx('rounded-xl px-4 py-2 text-sm font-semibold capitalize', tab === t ? 'bg-ink text-white' : 'bg-white text-gray-600 hover:bg-gray-100')}>
-            {t === 'packs' ? 'Coin packs' : t === 'users' ? 'Student wallets' : t}
+            {t === 'packs' ? 'Coin packs' : t === 'users' ? 'Student wallets' : t === 'referrals' ? '3-Tier Referrals' : t}
           </button>
         ))}
       </div>
@@ -59,6 +59,7 @@ export function WalletPage() {
         {tab === 'rewards' && <Rewards />}
         {tab === 'packs' && <Packs />}
         {tab === 'users' && <UserWallets />}
+        {tab === 'referrals' && <ReferralsView />}
       </div>
     </>
   );
@@ -412,6 +413,57 @@ function UserWallet({ userId }: { userId: string }) {
                 <td className="px-3 py-2 text-xs"><Badge tone="gray">{t.type}</Badge></td>
                 {[t.purchasedDelta, t.earnedDelta, t.heldDelta].map((d, i) => <td key={i} className={cx('px-3 py-2 text-xs tabular-nums', d > 0 ? 'text-emerald-700' : d < 0 ? 'text-red-600' : 'text-gray-300')}>{d > 0 ? `+${d}` : d || '·'}</td>)}
                 <td className="px-3 py-2 text-xs">{t.memo}</td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function ReferralsView() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['admin-referral-stats'],
+    queryFn: () => api<{
+      totalReferralUsers: number;
+      totalCommissionsPaid: number;
+      totalCoinsPaid: number;
+      totalPaisePaid: number;
+      topReferrers: {
+        userId: string;
+        name: string;
+        email: string | null;
+        totalCoins: number;
+        totalPaise: number;
+        commissionsCount: number;
+      }[];
+    }>('/v1/referral/admin/stats'),
+  });
+
+  if (isLoading) return <p className="text-sm text-gray-500">Loading referral metrics...</p>;
+  if (!data) return null;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Card><p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Total Referrals</p><p className="mt-2 text-2xl font-extrabold">{data.totalReferralUsers.toLocaleString('en-IN')}</p></Card>
+        <Card><p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Commissions Paid</p><p className="mt-2 text-2xl font-extrabold">{data.totalCommissionsPaid.toLocaleString('en-IN')}</p></Card>
+        <Card><p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Coins Distributed</p><p className="mt-2 text-2xl font-extrabold text-amber-600">{data.totalCoinsPaid.toLocaleString('en-IN')}</p></Card>
+        <Card><p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Rupee Value</p><p className="mt-2 text-2xl font-extrabold text-emerald-600">{formatRupees(data.totalPaisePaid)}</p></Card>
+      </div>
+
+      <Card title="Top Referrers" actions={<Link to="/settings#referral.settings"><Button variant="secondary" size="sm">Configure 3-Tier Rates</Button></Link>}>
+        {!data.topReferrers.length ? <Empty>No referral commissions paid yet.</Empty> : (
+          <Table head={['Rank', 'Student', 'Email', 'Commissions', 'Coins Earned', 'Rupee Equivalent']}>
+            {data.topReferrers.map((r, i) => (
+              <tr key={r.userId}>
+                <td className="px-3 py-2 text-xs font-bold text-gray-500">#{i + 1}</td>
+                <td className="px-3 py-2 text-sm font-semibold">{r.name}</td>
+                <td className="px-3 py-2 text-xs text-gray-500">{r.email ?? '—'}</td>
+                <td className="px-3 py-2 text-xs tabular-nums">{r.commissionsCount}</td>
+                <td className="px-3 py-2 text-xs font-bold text-amber-600 tabular-nums">+{r.totalCoins.toLocaleString('en-IN')}</td>
+                <td className="px-3 py-2 text-xs font-bold text-emerald-600 tabular-nums">{formatRupees(r.totalPaise)}</td>
               </tr>
             ))}
           </Table>

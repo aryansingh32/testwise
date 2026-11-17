@@ -223,11 +223,15 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
 
   async checkout(order: Order): Promise<CheckoutDto> {
     const full = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
+    const isRzp = full.provider === 'RAZORPAY';
+    const rzpKey = isRzp ? (this.providers.RAZORPAY as RazorpayProvider).keyId : null;
     return {
       order: toOrderDto(full),
       provider: (full.provider === 'NONE' ? 'MOCK' : full.provider) as CheckoutDto['provider'],
       providerOrderId: full.providerOrderId,
       checkoutUrl: full.status === 'CREATED' ? full.checkoutUrl : null,
+      keyId: rzpKey,
+      currency: 'INR',
       amountPaise: full.amountPaise,
       completed: full.status === 'PAID',
     };
@@ -313,7 +317,10 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       const order = o.providerPaymentId ? await this.prisma.order.findFirst({ where: { providerPaymentId: o.providerPaymentId } }) : null;
       return order?.id ?? null;
     }
-    const order = o.providerOrderId ? await this.prisma.order.findUnique({ where: { providerOrderId: o.providerOrderId } }) : null;
+    let order = o.providerOrderId ? await this.prisma.order.findUnique({ where: { providerOrderId: o.providerOrderId } }) : null;
+    if (!order && o.notesReceipt) {
+      order = await this.prisma.order.findUnique({ where: { receiptNo: o.notesReceipt } });
+    }
     if (!order || order.provider !== provider) throw new Error('Order not found for webhook');
 
     if (o.type === 'PAYMENT_FAILED') {
@@ -339,6 +346,33 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     // Money arrived after the order expired: the seat may be gone, so refund in full.
     if (late) await this.requestRefund(order.id, order.amountPaise, 'Payment received after checkout expired', { type: 'SYSTEM' }, true);
     return order.id;
+  }
+
+  /** Instant client-side verification for standard Razorpay checkout */
+  async verifyRazorpayPayment(
+    userId: string,
+    input: { orderId: string; razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string },
+  ) {
+    const order = await this.prisma.order.findUnique({ where: { id: input.orderId }, include: orderInclude });
+    if (!order || order.userId !== userId) throw new NotFoundException('Order not found');
+    if (order.status === 'PAID') return toOrderDto(order);
+
+    const provider = this.providers.RAZORPAY as RazorpayProvider;
+    const isValid = provider.verifyPaymentSignature(input.razorpayOrderId, input.razorpayPaymentId, input.razorpaySignature);
+    if (!isValid) {
+      throw new BadRequestException('Invalid payment signature');
+    }
+
+    await this.applyOutcome('RAZORPAY', {
+      eventId: `client-verify:${input.razorpayPaymentId}`,
+      type: 'PAYMENT_CAPTURED',
+      providerOrderId: order.providerOrderId ?? input.razorpayOrderId,
+      providerPaymentId: input.razorpayPaymentId,
+      amountPaise: order.amountPaise,
+    });
+
+    const updated = await this.prisma.order.findUniqueOrThrow({ where: { id: input.orderId }, include: orderInclude });
+    return toOrderDto(updated);
   }
 
   /** Development only: simulate the gateway sending a signed webhook for this order. */

@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { StorageService } from '../common/storage.service';
 import type { Banner, User } from '@prisma/client';
 import {
   bannerSchema,
@@ -101,8 +103,10 @@ export class HomeController {
         orderBy: { sortOrder: 'asc' },
       })),
       this.shared.get('sections', () => this.prisma.homeSection.findMany({ where: { enabled: true }, orderBy: { sortOrder: 'asc' } })),
-      this.shared.get(`exams:${user.audience ?? 'ALL'}`, () => this.prisma.exam.findMany({
-        where: { active: true, ...(user.audience === 'SCHOOL' ? { category: 'SCHOOL' } : user.audience === 'EXAM' ? { category: 'COMPETITIVE' } : {}) },
+      // Every exam is open to every student; onboarding answers never hide content. Only an explicit admin
+      // restriction (tournament/duel eligibility) limits who can join.
+      this.shared.get('exams:ALL', () => this.prisma.exam.findMany({
+        where: { active: true },
         orderBy: { sortOrder: 'asc' },
         select: { id: true, slug: true, nameEn: true, nameHi: true, category: true, icon: true, color: true },
       })),
@@ -161,7 +165,17 @@ export class AdminCmsController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly storage: StorageService,
   ) {}
+
+  /** Promo image for a carousel slide (shown full-bleed in the app and on the web). */
+  @Post('banners/image')
+  @RequirePermission(Permission.CMS_WRITE)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
+  async bannerImage(@UploadedFile() file?: { originalname: string; buffer: Buffer }) {
+    if (!file) throw new BadRequestException('Attach an image as "file"');
+    return { url: await this.storage.saveImage(file.originalname, file.buffer, 'banners') };
+  }
 
   @Get('banners')
   @RequirePermission(Permission.TOURNAMENT_READ)

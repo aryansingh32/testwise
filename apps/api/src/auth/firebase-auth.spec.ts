@@ -11,7 +11,7 @@ function make(users: U[], verified: Record<string, unknown>, methods = { google:
       create: async ({ data }: { data: Partial<U> }) => { const u = { id: `new${db.length}`, firebaseUid: null, email: null, phone: null, status: 'ACTIVE', deletedAt: null, ...data } as U; db.push(u); return u; },
     },
   };
-  const svc = new AuthService(prisma as never, null as never, { get: async () => methods } as never, { log: async () => undefined } as never, null as never, { verify: async () => verified } as never, null as never);
+  const svc = new AuthService(prisma as never, null as never, { get: async () => methods } as never, { log: async () => undefined } as never, null as never, { verify: async () => verified } as never, null as never, null as never);
   const sessionSpy = jest.spyOn(svc as never, 'session' as never).mockImplementation((async (u: U) => ({ user: u })) as never);
   return { svc, db, sessionSpy };
 }

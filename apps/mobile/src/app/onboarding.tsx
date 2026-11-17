@@ -1,19 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ExamDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Redirect } from 'expo-router';
-import { useState } from 'react';
+import { Redirect, router } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, Button, ErrorState, Input, Loading, Screen } from '../components/ui';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Float, Glow, Reveal, Sparkle, useReducedMotion } from '../components/Depth';
+import { AppText, Button, ErrorState, Input, Loading, Screen, arena } from '../components/ui';
+import { CoinIcon } from '../components/Wallet';
 import { api, ApiError } from '../lib/api';
 import { useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
 import { palette, radius } from '../theme/tokens';
 
-type Step = 'language' | 'audience' | 'details' | 'age';
-const STEPS: Step[] = ['language', 'audience', 'details', 'age'];
+type Step = 'language' | 'audience' | 'details' | 'goal' | 'referral' | 'age';
+const STEPS: Step[] = ['language', 'audience', 'details', 'goal', 'referral', 'age'];
 const BOARDS = ['CBSE', 'ICSE', 'State Board', 'Other'];
+const TARGET_YEARS = [2025, 2026, 2027, 2028];
 
 function ageFrom(dob: string) {
   const d = new Date(dob);
@@ -24,19 +28,82 @@ function ageFrom(dob: string) {
   return a;
 }
 
-function Option({ selected, onPress, icon, title, body }: { selected: boolean; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap; title: string; body?: string }) {
+/** Progress bar that glides to the new width instead of jumping. */
+function ProgressBar({ value }: { value: number }) {
+  const reduced = useReducedMotion();
+  const v = useRef(new Animated.Value(value)).current;
+  useEffect(() => {
+    if (reduced) {
+      v.setValue(value);
+      return;
+    }
+    Animated.timing(v, { toValue: value, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [value, reduced, v]);
+  const width = v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} style={[styles.option, selected && styles.optionOn]}>
-      {icon && (
-        <View style={[styles.optionIcon, selected && { backgroundColor: palette.amber }]}>
-          <Ionicons name={icon} size={22} color={selected ? '#FFFFFF' : palette.amber} />
+    <View style={styles.track}>
+      <Animated.View style={[styles.fill, { width }]} />
+    </View>
+  );
+}
+
+/** Choice card with a springy press so taps feel immediate on touch screens. */
+function Option({
+  selected,
+  onPress,
+  icon,
+  title,
+  body,
+  badge,
+  role = 'radio',
+}: {
+  selected: boolean;
+  onPress: () => void;
+  icon?: keyof typeof Ionicons.glyphMap;
+  title: string;
+  body?: string;
+  badge?: string;
+  role?: 'radio' | 'checkbox';
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (n: number) => Animated.spring(scale, { toValue: n, speed: 40, bounciness: 6, useNativeDriver: Platform.OS !== 'web' }).start();
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => to(0.98)}
+        onPressOut={() => to(1)}
+        accessibilityRole={role}
+        accessibilityState={role === 'radio' ? { selected } : { checked: selected }}
+        style={[styles.option, selected && styles.optionOn]}
+      >
+        {icon && (
+          <View style={[styles.optionIcon, selected && { backgroundColor: palette.amber }]}>
+            <Ionicons name={icon} size={24} color={selected ? '#FFFFFF' : palette.amber} />
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <AppText weight="bold" size={16}>{title}</AppText>
+            {badge && (
+              <View style={styles.optionBadge}>
+                <AppText size={10} weight="extrabold" color="#92400E">{badge}</AppText>
+              </View>
+            )}
+          </View>
+          {body && <AppText size={13} muted style={{ marginTop: 2 }}>{body}</AppText>}
         </View>
-      )}
-      <View style={{ flex: 1 }}>
-        <AppText weight="bold" size={16}>{title}</AppText>
-        {body && <AppText size={13} muted style={{ marginTop: 2 }}>{body}</AppText>}
-      </View>
-      <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={selected ? palette.amber : '#D1D5DB'} />
+        <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={selected ? palette.amber : '#D1D5DB'} />
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={[styles.chip, on && styles.optionOn]}>
+      {on && <Ionicons name="checkmark" size={14} color={palette.amberDark} />}
+      <AppText weight="bold" size={13} color={on ? palette.amberDark : palette.ink}>{label}</AppText>
     </Pressable>
   );
 }
@@ -44,22 +111,28 @@ function Option({ selected, onPress, icon, title, body }: { selected: boolean; o
 export default function Onboarding() {
   const { t } = useTranslation();
   const L = useLocalized();
+  const insets = useSafeAreaInsets();
   const { user, config, language, setLanguage, onboard } = useSession();
   const adultAge = config?.['policy.age'].adultAge ?? 18;
+
   const [step, setStep] = useState<Step>('language');
   const [audience, setAudience] = useState<'SCHOOL' | 'EXAM' | null>(null);
   const [classLevel, setClassLevel] = useState<number | null>(null);
   const [board, setBoard] = useState<string | null>(null);
   const [examIds, setExamIds] = useState<string[]>([]);
+  const [targetYear, setTargetYear] = useState<number>(2026);
+  const [dailyGoal, setDailyGoal] = useState<number>(25);
+  const [referralCode, setReferralCode] = useState('');
   const [dob, setDob] = useState('');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showCelebration, setShowCelebration] = useState(false);
 
   const exams = useQuery({ queryKey: ['catalog-exams'], queryFn: () => api<ExamDto[]>('/v1/catalog/exams', { auth: false }) });
 
   if (!user) return <Redirect href="/intro" />;
-  if (user.onboarded) return <Redirect href="/home" />;
+  if (user.onboarded && !showCelebration) return <Redirect href="/home" />;
 
   const index = STEPS.indexOf(step);
   const age = /^\d{4}-\d{2}-\d{2}$/.test(dob) ? ageFrom(dob) : null;
@@ -72,6 +145,8 @@ export default function Onboarding() {
     step === 'language' ||
     (step === 'audience' && !!audience) ||
     (step === 'details' && (audience === 'SCHOOL' ? classLevel != null : examIds.length > 0)) ||
+    step === 'goal' ||
+    step === 'referral' ||
     (step === 'age' && dobValid && (!needsConsent || consent));
 
   async function next() {
@@ -90,7 +165,11 @@ export default function Onboarding() {
         dateOfBirth: dob,
         guardianConsent: consent,
         language,
+        referralCode: referralCode.trim() || null,
+        targetYear,
+        dailyGoalQuestions: dailyGoal,
       });
+      setShowCelebration(true);
     } catch (e) {
       setError(e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message);
     } finally {
@@ -100,159 +179,304 @@ export default function Onboarding() {
 
   const toggleExam = (id: string) => setExamIds((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
+  const head: { icon: keyof typeof Ionicons.glyphMap; title: string; sub?: string } =
+    step === 'language'
+      ? { icon: 'language', title: t('onboarding.languageTitle'), sub: t('onboarding.languageSubtitle') }
+      : step === 'audience'
+        ? { icon: 'compass', title: t('onboarding.audienceTitle') }
+        : step === 'details'
+          ? audience === 'SCHOOL'
+            ? { icon: 'school', title: t('onboarding.classTitle') }
+            : { icon: 'trophy', title: t('onboarding.examsTitle'), sub: t('onboarding.examsSubtitle') }
+          : step === 'goal'
+            ? { icon: 'flame', title: t('onboarding.goalTitle'), sub: t('onboarding.goalSubtitle') }
+            : step === 'referral'
+              ? { icon: 'gift', title: t('onboarding.referralTitle'), sub: t('onboarding.referralSubtitle') }
+              : { icon: 'calendar', title: t('onboarding.dobTitle'), sub: t('onboarding.dobSubtitle') };
+
   return (
-    <Screen edges={['top', 'bottom']}>
+    <Screen theme={arena} edges={['top']}>
+      {/* atmosphere */}
+      <Glow size={300} color="rgba(245,158,11,0.24)" style={{ top: -110, right: -90 }} />
+      <Glow size={260} color="rgba(96,165,250,0.2)" style={{ top: 40, left: -130 }} />
+      <Sparkle left="10%" top="9%" color="#FCD34D" />
+      <Sparkle left="86%" top="20%" size={5} delay={600} />
+
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
           {index > 0 ? (
-            <Pressable onPress={() => setStep(STEPS[index - 1])} hitSlop={10} style={styles.back} accessibilityLabel={t('common.back')}>
-              <Ionicons name="chevron-back" size={22} color={palette.ink} />
+            <Pressable onPress={() => setStep(STEPS[index - 1])} style={styles.back} accessibilityRole="button" accessibilityLabel={t('common.back')}>
+              <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
             </Pressable>
           ) : (
-            <View style={{ width: 40 }} />
+            <View style={{ width: 44 }} />
           )}
-          <View style={styles.progress}>
-            {STEPS.map((s, i) => <View key={s} style={[styles.progressSeg, i <= index && { backgroundColor: palette.amber }]} />)}
+          <View style={{ flex: 1 }}>
+            <ProgressBar value={(index + 1) / STEPS.length} />
           </View>
-          <AppText size={12} muted numberOfLines={1} style={{ minWidth: 70, textAlign: 'right' }}>{t('onboarding.step', { n: index + 1, total: STEPS.length })}</AppText>
+          <AppText size={12} weight="semibold" color="rgba(255,255,255,0.7)" numberOfLines={1} style={{ minWidth: 64, textAlign: 'right' }}>
+            {t('onboarding.step', { n: index + 1, total: STEPS.length })}
+          </AppText>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {step === 'language' && (
-            <>
-              <AppText weight="extrabold" size={26}>{t('onboarding.languageTitle')}</AppText>
-              <AppText muted style={styles.sub}>{t('onboarding.languageSubtitle')}</AppText>
-              <View style={{ gap: 12 }}>
-                <Option selected={language === 'EN'} onPress={() => setLanguage('EN')} title="English" body="Questions and app in English" />
-                <Option selected={language === 'HI'} onPress={() => setLanguage('HI')} title="हिन्दी" body="प्रश्न और ऐप हिन्दी में" />
+        <View style={styles.hero}>
+          <Reveal trigger={`${step}-${audience}`} from={10}>
+            <Float distance={8} duration={3200} rotate={2}>
+              <View style={styles.badge}>
+                <Ionicons name={head.icon} size={30} color={palette.amber} />
               </View>
-            </>
-          )}
+            </Float>
+          </Reveal>
+          <Reveal trigger={`${step}-${audience}`} delay={90}>
+            <AppText weight="extrabold" size={26} color="#FFFFFF" style={styles.heroTitle} accessibilityRole="header">{head.title}</AppText>
+            {head.sub && <AppText size={14} color="rgba(255,255,255,0.7)" style={styles.heroSub}>{head.sub}</AppText>}
+          </Reveal>
+        </View>
 
-          {step === 'audience' && (
-            <>
-              <AppText weight="extrabold" size={26}>{t('onboarding.audienceTitle')}</AppText>
-              <View style={{ gap: 12, marginTop: 24 }}>
-                <Option selected={audience === 'SCHOOL'} onPress={() => { setAudience('SCHOOL'); setExamIds([]); }} icon="school" title={t('onboarding.school')} body={t('onboarding.schoolDesc')} />
-                <Option selected={audience === 'EXAM'} onPress={() => { setAudience('EXAM'); setExamIds([]); setClassLevel(null); }} icon="briefcase" title={t('onboarding.exam')} body={t('onboarding.examDesc')} />
-              </View>
-            </>
-          )}
+        <View style={styles.sheet}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <Reveal trigger={`${step}-${audience}`} delay={160} from={14}>
+              {/* Step 1: Language */}
+              {step === 'language' && (
+                <View style={{ gap: 12 }}>
+                  <Option selected={language === 'EN'} onPress={() => setLanguage('EN')} icon="text" title="English" body="Questions and app in English" />
+                  <Option selected={language === 'HI'} onPress={() => setLanguage('HI')} icon="language" title="हिन्दी" body="प्रश्न और ऐप हिन्दी में" />
+                </View>
+              )}
 
-          {step === 'details' && audience === 'SCHOOL' && (
-            <>
-              <AppText weight="extrabold" size={26}>{t('onboarding.classTitle')}</AppText>
-              <View style={styles.grid}>
-                {[6, 7, 8, 9, 10, 11, 12].map((c) => (
-                  <Pressable key={c} onPress={() => setClassLevel(c)} style={[styles.classBox, classLevel === c && styles.optionOn]} accessibilityRole="radio" accessibilityState={{ selected: classLevel === c }}>
-                    <AppText weight="extrabold" size={22} color={classLevel === c ? palette.amber : palette.ink}>{c}</AppText>
-                  </Pressable>
-                ))}
-              </View>
-              <AppText weight="semibold" size={13} muted style={{ marginTop: 24, marginBottom: 10 }}>{t('onboarding.board')}</AppText>
-              <View style={styles.chips}>
-                {BOARDS.map((b) => (
-                  <Pressable key={b} onPress={() => setBoard(board === b ? null : b)} style={[styles.chip, board === b && styles.optionOn]}>
-                    <AppText weight="bold" size={13}>{b}</AppText>
-                  </Pressable>
-                ))}
-              </View>
-              {visibleExams.length > 0 && (
+              {/* Step 2: Stream / Audience */}
+              {step === 'audience' && (
+                <View style={{ gap: 12 }}>
+                  <Option selected={audience === 'SCHOOL'} onPress={() => { setAudience('SCHOOL'); setExamIds([]); }} icon="school" title={t('onboarding.school')} body={t('onboarding.schoolDesc')} />
+                  <Option selected={audience === 'EXAM'} onPress={() => { setAudience('EXAM'); setExamIds([]); setClassLevel(null); }} icon="briefcase" title={t('onboarding.exam')} body={t('onboarding.examDesc')} />
+                </View>
+              )}
+
+              {/* Step 3: Details */}
+              {step === 'details' && audience === 'SCHOOL' && (
                 <>
-                  <AppText weight="semibold" size={13} muted style={{ marginTop: 24, marginBottom: 10 }}>{t('onboarding.examsSubtitle')}</AppText>
-                  <View style={styles.chips}>
-                    {visibleExams.map((e) => (
-                      <Pressable key={e.id} onPress={() => toggleExam(e.id)} style={[styles.chip, examIds.includes(e.id) && styles.optionOn]}>
-                        <AppText weight="bold" size={13}>{L(e.nameEn, e.nameHi)}</AppText>
+                  <View style={styles.grid}>
+                    {[6, 7, 8, 9, 10, 11, 12].map((c) => (
+                      <Pressable key={c} onPress={() => setClassLevel(c)} style={[styles.classBox, classLevel === c && styles.optionOn]} accessibilityRole="radio" accessibilityLabel={String(c)} accessibilityState={{ selected: classLevel === c }}>
+                        <AppText weight="extrabold" size={24} color={classLevel === c ? palette.amberDark : palette.ink}>{c}</AppText>
                       </Pressable>
                     ))}
                   </View>
+                  <AppText weight="semibold" size={13} muted style={styles.label}>{t('onboarding.board')}</AppText>
+                  <View style={styles.chips}>
+                    {BOARDS.map((b) => <Chip key={b} label={b} on={board === b} onPress={() => setBoard(board === b ? null : b)} />)}
+                  </View>
+                  {visibleExams.length > 0 && (
+                    <>
+                      <AppText weight="semibold" size={13} muted style={styles.label}>{t('onboarding.examsSubtitle')}</AppText>
+                      <View style={styles.chips}>
+                        {visibleExams.map((e) => <Chip key={e.id} label={L(e.nameEn, e.nameHi) ?? e.nameEn} on={examIds.includes(e.id)} onPress={() => toggleExam(e.id)} />)}
+                      </View>
+                    </>
+                  )}
                 </>
               )}
-            </>
-          )}
 
-          {step === 'details' && audience === 'EXAM' && (
-            <>
-              <AppText weight="extrabold" size={26}>{t('onboarding.examsTitle')}</AppText>
-              <AppText muted style={styles.sub}>{t('onboarding.examsSubtitle')}</AppText>
-              {exams.isLoading ? (
-                <Loading />
-              ) : exams.error ? (
-                <ErrorState error={exams.error} onRetry={() => exams.refetch()} />
-              ) : (
-                <View style={styles.examGrid}>
-                  {visibleExams.map((e) => {
-                    const on = examIds.includes(e.id);
-                    return (
-                      <Pressable key={e.id} onPress={() => toggleExam(e.id)} style={[styles.examBox, on && styles.optionOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-                        <View style={[styles.examDot, { backgroundColor: e.color + '22' }]}>
-                          <AppText weight="extrabold" size={14} color={e.color}>{e.nameEn.slice(0, 2).toUpperCase()}</AppText>
-                        </View>
-                        <AppText weight="bold" size={13} style={{ textAlign: 'center' }}>{L(e.nameEn, e.nameHi)}</AppText>
-                        {on && <Ionicons name="checkmark-circle" size={18} color={palette.amber} style={{ position: 'absolute', top: 8, right: 8 }} />}
+              {step === 'details' && audience === 'EXAM' && (
+                exams.isLoading ? (
+                  <Loading />
+                ) : exams.error ? (
+                  <ErrorState error={exams.error} onRetry={() => exams.refetch()} />
+                ) : (
+                  <View style={styles.examGrid}>
+                    {visibleExams.map((e) => {
+                      const on = examIds.includes(e.id);
+                      return (
+                        <Pressable key={e.id} onPress={() => toggleExam(e.id)} style={[styles.examBox, on && styles.optionOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+                          <View style={[styles.examDot, { backgroundColor: e.color + '22' }]}>
+                            <AppText weight="extrabold" size={14} color={e.color}>{e.nameEn.slice(0, 2).toUpperCase()}</AppText>
+                          </View>
+                          <AppText weight="bold" size={13} style={{ textAlign: 'center' }}>{L(e.nameEn, e.nameHi)}</AppText>
+                          {on && <Ionicons name="checkmark-circle" size={20} color={palette.amber} style={{ position: 'absolute', top: 8, right: 8 }} />}
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )
+              )}
+
+              {/* Step 4: Target Year & Daily Goal */}
+              {step === 'goal' && (
+                <View style={{ gap: 16 }}>
+                  <AppText weight="bold" size={14} muted>{t('onboarding.targetYearTitle')}</AppText>
+                  <View style={styles.yearRow}>
+                    {TARGET_YEARS.map((y) => (
+                      <Pressable key={y} onPress={() => setTargetYear(y)} style={[styles.yearBox, targetYear === y && styles.optionOn]}>
+                        <AppText weight="extrabold" size={16} color={targetYear === y ? palette.amberDark : palette.ink}>{y}</AppText>
                       </Pressable>
-                    );
-                  })}
+                    ))}
+                  </View>
+
+                  <AppText weight="bold" size={14} muted style={{ marginTop: 8 }}>{t('onboarding.dailyTargetTitle')}</AppText>
+                  <Option
+                    selected={dailyGoal === 10}
+                    onPress={() => setDailyGoal(10)}
+                    icon="flash-outline"
+                    title={t('onboarding.starterGoal')}
+                    body={t('onboarding.starterGoalDesc')}
+                  />
+                  <Option
+                    selected={dailyGoal === 25}
+                    onPress={() => setDailyGoal(25)}
+                    icon="flame-outline"
+                    title={t('onboarding.achieverGoal')}
+                    body={t('onboarding.achieverGoalDesc')}
+                    badge="POPULAR"
+                  />
+                  <Option
+                    selected={dailyGoal === 50}
+                    onPress={() => setDailyGoal(50)}
+                    icon="trophy-outline"
+                    title={t('onboarding.championGoal')}
+                    body={t('onboarding.championGoalDesc')}
+                    badge="2X XP"
+                  />
                 </View>
               )}
-            </>
-          )}
 
-          {step === 'age' && (
-            <>
-              <AppText weight="extrabold" size={26}>{t('onboarding.dobTitle')}</AppText>
-              <AppText muted style={styles.sub}>{t('onboarding.dobSubtitle')}</AppText>
-              <Input
-                label={t('onboarding.dobTitle')}
-                icon="calendar-outline"
-                value={dob}
-                onChangeText={(v) => setDob(v.replace(/[^\d-]/g, '').slice(0, 10))}
-                placeholder={t('onboarding.dobPlaceholder')}
-                keyboardType="numbers-and-punctuation"
-                error={dob.length === 10 && !dobValid ? ' ' : undefined}
-              />
-              {needsConsent && dobValid && (
-                <View style={styles.consent}>
-                  <AppText weight="bold" size={15}>{t('onboarding.guardianTitle')}</AppText>
-                  <AppText size={13} muted style={{ marginTop: 4 }}>{t('onboarding.guardianBody', { age: adultAge })}</AppText>
-                  <Pressable onPress={() => setConsent(!consent)} style={styles.check} accessibilityRole="checkbox" accessibilityState={{ checked: consent }}>
-                    <Ionicons name={consent ? 'checkbox' : 'square-outline'} size={22} color={consent ? palette.amber : '#9CA3AF'} />
-                    <AppText size={14} style={{ flex: 1 }}>{t('onboarding.guardianCheck')}</AppText>
+              {/* Step 5: Invite / Referral Code */}
+              {step === 'referral' && (
+                <View style={{ gap: 16 }}>
+                  <View style={styles.rewardBanner}>
+                    <CoinIcon size={32} />
+                    <View style={{ flex: 1 }}>
+                      <AppText weight="extrabold" size={15} color="#92400E">Bonus Reward Unlocked!</AppText>
+                      <AppText size={12} color="#B45309" style={{ marginTop: 2 }}>
+                        Entering an invite code earns you +50 bonus coins immediately!
+                      </AppText>
+                    </View>
+                  </View>
+
+                  <Input
+                    label={t('onboarding.referralTitle')}
+                    icon="gift-outline"
+                    value={referralCode}
+                    onChangeText={(v) => setReferralCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
+                    placeholder={t('onboarding.referralPlaceholder')}
+                    autoCapitalize="characters"
+                  />
+
+                  <Pressable onPress={() => next()} style={{ alignSelf: 'center', paddingVertical: 8 }}>
+                    <AppText size={14} weight="semibold" color="#6B7280">{t('onboarding.referralSkip')} →</AppText>
                   </Pressable>
                 </View>
               )}
-              {error && <AppText size={13} color={palette.red} style={{ marginTop: 16 }}>{error}</AppText>}
-            </>
-          )}
-        </ScrollView>
 
-        <View style={styles.footer}>
-          <Button title={step === 'age' ? t('onboarding.finish') : t('common.continue')} onPress={next} disabled={!canNext} loading={busy} />
+              {/* Step 6: Age & Consent */}
+              {step === 'age' && (
+                <>
+                  <Input
+                    label={t('onboarding.dobTitle')}
+                    icon="calendar-outline"
+                    value={dob}
+                    onChangeText={(v) => setDob(v.replace(/[^\d-]/g, '').slice(0, 10))}
+                    placeholder={t('onboarding.dobPlaceholder')}
+                    keyboardType="numbers-and-punctuation"
+                    inputMode="numeric"
+                    error={dob.length === 10 && !dobValid ? ' ' : undefined}
+                  />
+                  {needsConsent && dobValid && (
+                    <View style={styles.consent}>
+                      <AppText weight="bold" size={15}>{t('onboarding.guardianTitle')}</AppText>
+                      <AppText size={13} muted style={{ marginTop: 4 }}>{t('onboarding.guardianBody', { age: adultAge })}</AppText>
+                      <Pressable onPress={() => setConsent(!consent)} style={styles.check} accessibilityRole="checkbox" accessibilityState={{ checked: consent }}>
+                        <Ionicons name={consent ? 'checkbox' : 'square-outline'} size={24} color={consent ? palette.amber : '#9CA3AF'} />
+                        <AppText size={14} style={{ flex: 1 }}>{t('onboarding.guardianCheck')}</AppText>
+                      </Pressable>
+                    </View>
+                  )}
+                  {error && <AppText size={13} color={palette.red} style={{ marginTop: 16 }}>{error}</AppText>}
+                </>
+              )}
+            </Reveal>
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
+            <Button title={step === 'age' ? t('onboarding.finish') : t('common.continue')} onPress={next} disabled={!canNext} loading={busy} />
+          </View>
         </View>
       </KeyboardAvoidingView>
+
+      {/* Newcomer Welcome Celebration Modal */}
+      <Modal visible={showCelebration} transparent animationType="fade">
+        <View style={styles.celebrationBackdrop}>
+          <View style={styles.celebrationCard}>
+            <Float distance={10} duration={3000}>
+              <View style={styles.celebrationBadge}>
+                <Ionicons name="trophy" size={48} color={palette.amber} />
+              </View>
+            </Float>
+            <AppText weight="extrabold" size={24} style={{ textAlign: 'center', marginTop: 12 }}>
+              {t('onboarding.welcomeTitle')}
+            </AppText>
+            <AppText size={14} muted style={{ textAlign: 'center', marginTop: 4, marginBottom: 20 }}>
+              {t('onboarding.welcomeReady')}
+            </AppText>
+
+            <View style={styles.giftList}>
+              <View style={styles.giftRow}>
+                <CoinIcon size={24} />
+                <AppText weight="bold" size={14} color="#92400E" style={{ flex: 1 }}>
+                  {t('onboarding.welcomeCoins')}
+                </AppText>
+              </View>
+              <View style={styles.giftRow}>
+                <Ionicons name="flame" size={24} color="#EF4444" />
+                <AppText weight="bold" size={14} color="#991B1B" style={{ flex: 1 }}>
+                  {t('onboarding.welcomeStreak')}
+                </AppText>
+              </View>
+            </View>
+
+            <Button
+              title={t('onboarding.startLearning')}
+              onPress={() => router.replace('/home')}
+              style={{ marginTop: 24, width: '100%' }}
+            />
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 8 },
-  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F6F7F9', alignItems: 'center', justifyContent: 'center' },
-  progress: { flex: 1, flexDirection: 'row', gap: 6 },
-  progressSeg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: '#EEF0F3' },
-  content: { padding: 24, paddingTop: 20, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  sub: { marginTop: 6, marginBottom: 24 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, borderWidth: 2, borderColor: '#EEF0F3', backgroundColor: '#FFFFFF' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 6 },
+  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3, backgroundColor: palette.amber },
+  hero: { alignItems: 'center', paddingHorizontal: 24, paddingTop: 8, paddingBottom: 22, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  badge: { width: 64, height: 64, borderRadius: 20, backgroundColor: 'rgba(245,158,11,0.16)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.4)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  heroTitle: { textAlign: 'center' },
+  heroSub: { textAlign: 'center', marginTop: 6 },
+  sheet: { flex: 1, backgroundColor: '#FFFFFF', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, overflow: 'hidden', width: '100%', maxWidth: 640, alignSelf: 'center' },
+  content: { padding: 24, paddingTop: 28, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  label: { marginTop: 24, marginBottom: 10 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, minHeight: 72, borderRadius: radius.lg, borderWidth: 2, borderColor: '#EEF0F3', backgroundColor: '#FFFFFF' },
   optionOn: { borderColor: palette.amber, backgroundColor: '#FFFBEB' },
-  optionIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#FFF9F0', alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 24 },
+  optionIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#FFF4E0', alignItems: 'center', justifyContent: 'center' },
+  optionBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: '#FEF3C7' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   classBox: { width: 72, height: 72, borderRadius: 18, borderWidth: 2, borderColor: '#EEF0F3', alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 2, borderColor: '#EEF0F3' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: 14, borderWidth: 2, borderColor: '#EEF0F3' },
   examGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  examBox: { width: '47%', flexGrow: 1, alignItems: 'center', gap: 10, padding: 16, borderRadius: radius.lg, borderWidth: 2, borderColor: '#EEF0F3' },
+  examBox: { width: '47%', flexGrow: 1, alignItems: 'center', gap: 10, padding: 16, minHeight: 112, borderRadius: radius.lg, borderWidth: 2, borderColor: '#EEF0F3' },
   examDot: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  yearRow: { flexDirection: 'row', gap: 10 },
+  yearBox: { flex: 1, height: 50, borderRadius: 14, borderWidth: 2, borderColor: '#EEF0F3', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  rewardBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FDE68A' },
   consent: { marginTop: 24, padding: 16, borderRadius: radius.lg, backgroundColor: '#FFFBEB' },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
-  footer: { padding: 20, paddingTop: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 44 },
+  footer: { paddingHorizontal: 20, paddingTop: 10, width: '100%', maxWidth: 560, alignSelf: 'center', borderTopWidth: 1, borderTopColor: '#F1F2F4', backgroundColor: '#FFFFFF' },
+  celebrationBackdrop: { flex: 1, backgroundColor: 'rgba(5,10,26,0.85)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  celebrationCard: { width: '100%', maxWidth: 440, backgroundColor: '#FFFFFF', borderRadius: 24, padding: 28, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.25, shadowRadius: 20 },
+  celebrationBadge: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FDE68A' },
+  giftList: { width: '100%', gap: 10 },
+  giftRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FEF3C7' },
 });

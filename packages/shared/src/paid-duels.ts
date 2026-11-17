@@ -68,7 +68,7 @@ export interface AdminPaidDuelOfferDto extends Omit<PaidDuelOfferDto, 'eligible'
   /** Fees kept by the platform from finished rooms. */
   feesCoins: number;
   createdAt: string;
-  rooms: { id: string; seq: number; status: string; playerA: string | null; playerB: string | null; winner: string | null; waitingUntil: string | null }[];
+  rooms: { id: string; seq: number; status: string; playerA: string | null; playerB: string | null; winner: string | null; waitingUntil: string | null; isBot?: boolean }[];
 }
 
 export interface CoinRewardsDto {

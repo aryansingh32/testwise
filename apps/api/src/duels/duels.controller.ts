@@ -59,6 +59,8 @@ export class DuelsController {
   }
 }
 
+const topUpSchema = z.object({ coins: z.number().int().min(1).max(100_000) });
+
 @Controller('v1/admin/duels')
 @UseGuards(AdminAuthGuard)
 export class AdminDuelsController {
@@ -94,10 +96,34 @@ export class AdminDuelsController {
     return this.duels.savePersona(id, body, actor);
   }
 
+  @Post('bots/:id/topup')
+  @RequirePermission(Permission.CONFIG_WRITE)
+  topUp(@Param('id') id: string, @Body(new ZodPipe(topUpSchema)) body: { coins: number }, @AdminActor() actor: AuditActor) {
+    return this.duels.topUpBot(id, body.coins, actor);
+  }
+
+  @Post('bots/topup-all')
+  @RequirePermission(Permission.CONFIG_WRITE)
+  topUpAll(@Body(new ZodPipe(topUpSchema)) body: { coins: number }, @AdminActor() actor: AuditActor) {
+    return this.duels.topUpAllBots(body.coins, actor);
+  }
+
   @Delete('bots/:id')
   @RequirePermission(Permission.CONFIG_WRITE)
   remove(@Param('id') id: string, @AdminActor() actor: AuditActor) {
     return this.duels.deletePersona(id, actor);
+  }
+
+  @Get('bot-config')
+  @RequirePermission(Permission.CONFIG_READ)
+  botConfig() {
+    return this.duels.botConfig();
+  }
+
+  @Patch('bot-config')
+  @RequirePermission(Permission.CONFIG_WRITE)
+  updateBotConfig(@Body() body: Record<string, unknown>, @AdminActor() actor: AuditActor) {
+    return this.duels.updateBotConfig(body, actor);
   }
 }
 

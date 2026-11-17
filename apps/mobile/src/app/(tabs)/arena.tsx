@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { CoinDuels } from '../../components/CoinDuels';
 import { DuelHub, DuelLeagues } from '../../components/DuelHub';
+import { NewcomerGuide } from '../../components/NewcomerGuide';
 import { TournamentCard } from '../../components/TournamentCard';
 import { AppText, Avatar, Chip, ErrorState, Loading, Screen, StateView, arena } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -58,6 +59,7 @@ export default function Arena() {
       <View style={styles.header}>
         <AppText weight="extrabold" size={28} theme={arena}>{t('arena.title')}</AppText>
         <AppText size={13} theme={arena} muted>{t('arena.subtitle')}</AppText>
+        <NewcomerGuide page="arena" />
       </View>
 
       {tabs.filter((x) => x.show).length > 1 && <View style={styles.segment}>

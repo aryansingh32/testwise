@@ -183,6 +183,8 @@ export interface CheckoutDto {
   providerOrderId: string | null;
   /** Hosted payment page to open (Razorpay Payment Link). */
   checkoutUrl: string | null;
+  keyId?: string | null;
+  currency?: string;
   amountPaise: number;
   /** Set when nothing is payable (free or 100% coupon): the purchase is already complete. */
   completed: boolean;

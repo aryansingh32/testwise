@@ -11,7 +11,7 @@ jest.mock('bcrypt', () => {
 function make(passwordHash: string | null) {
   const prisma = { user: { findUnique: async () => (passwordHash ? { id: 'u1', email: 'a@x.com', passwordHash, status: 'ACTIVE', deletedAt: null } : null) } };
   const redis = new RedisService(); // no REDIS_URL in tests: in-memory counters
-  const svc = new AuthService(prisma as never, null as never, { get: async () => ({ emailPassword: true }) } as never, null as never, null as never, null as never, redis);
+  const svc = new AuthService(prisma as never, null as never, { get: async () => ({ emailPassword: true }) } as never, null as never, null as never, null as never, redis, null as never);
   jest.spyOn(svc as never, 'session' as never).mockImplementation((async () => ({ ok: true })) as never);
   return { svc, redis };
 }

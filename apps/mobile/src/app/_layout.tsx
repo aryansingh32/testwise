@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Screen, StateView, arena } from '../components/ui';
+import { WebShell } from '../components/WebShell';
 import { ApiError } from '../lib/api';
 import { SessionProvider, useSession } from '../lib/session';
 import { startPushListeners } from '../lib/push';
@@ -137,6 +138,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
+      <WebShell>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <Gate>
@@ -154,6 +156,7 @@ export default function RootLayout() {
           </Gate>
         </SessionProvider>
       </QueryClientProvider>
+      </WebShell>
     </SafeAreaProvider>
   );
 }

@@ -148,7 +148,24 @@ export class AdminController {
       this.prisma.attempt.count({ where: { status: 'IN_PROGRESS' } }),
       this.prisma.order.count({ where: { status: 'PAID', paidAt: { gte: new Date(Date.now() - 86_400_000) } } }),
     ]);
+    const [openFlags, pendingRedemptions, publishedTests, publishedSeries, approvedByExam, exams] = await Promise.all([
+      this.prisma.proctorFlag.count({ where: { status: 'OPEN' } }),
+      this.prisma.redemption.count({ where: { status: 'PENDING' } }),
+      this.prisma.test.count({ where: { status: 'PUBLISHED' } }),
+      this.prisma.testSeries.count({ where: { status: 'PUBLISHED' } }),
+      this.prisma.question.groupBy({ by: ['examId'], where: { status: 'APPROVED' }, _count: true }),
+      this.prisma.exam.findMany({ select: { id: true, nameEn: true, category: true } }),
+    ]);
+    const examName = new Map(exams.map((e) => [e.id, e]));
     return {
+      needsAttention: { openProctorFlags: openFlags, pendingRedemptions },
+      content: {
+        publishedTests,
+        publishedSeries,
+        approvedByExam: approvedByExam
+          .map((g) => ({ examId: g.examId, name: g.examId ? examName.get(g.examId)?.nameEn ?? 'Unknown' : 'No exam', category: g.examId ? examName.get(g.examId)?.category ?? null : null, count: g._count }))
+          .sort((a, b) => b.count - a.count),
+      },
       finance: { netRevenuePaise: (revenue._sum.creditPaise ?? 0) - (revenue._sum.debitPaise ?? 0), pendingRefunds, ordersLast24h: ordersToday },
       support: { openTickets },
       liveAttempts,

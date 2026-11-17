@@ -124,7 +124,7 @@ export function SeriesEditorPage() {
   const writable = can('store.write');
   const [f, setF] = useState({
     slug: '', titleEn: '', titleHi: '', descriptionEn: '', descriptionHi: '', examId: '', price: '0', mrp: '', validityDays: '365',
-    color: '#F59E0B', badgeEn: '', badgeHi: '', featured: false, sortOrder: '0',
+    color: '#F59E0B', imageUrl: '', badgeEn: '', badgeHi: '', featured: false, sortOrder: '0',
     features: [] as { en: string; hi: string }[], tests: [] as { test: TestOption; freePreview: boolean }[],
   });
   const [grant, setGrant] = useState({ email: '', days: '30' });
@@ -139,7 +139,7 @@ export function SeriesEditorPage() {
     setF({
       slug: v(s.slug), titleEn: v(s.titleEn), titleHi: v(s.titleHi), descriptionEn: v(s.descriptionEn), descriptionHi: v(s.descriptionHi), examId: v(s.examId),
       price: String(Number(s.pricePaise) / 100), mrp: s.mrpPaise ? String(Number(s.mrpPaise) / 100) : '', validityDays: v(s.validityDays), color: v(s.color),
-      badgeEn: v(s.badgeEn), badgeHi: v(s.badgeHi), featured: !!s.featured, sortOrder: v(s.sortOrder),
+      imageUrl: v(s.imageUrl), badgeEn: v(s.badgeEn), badgeHi: v(s.badgeHi), featured: !!s.featured, sortOrder: v(s.sortOrder),
       features: ((s.features as { en: string; hi?: string | null }[]) ?? []).map((x) => ({ en: x.en, hi: x.hi ?? '' })),
       tests: s.tests.map((t) => ({ test: t.test, freePreview: t.freePreview })),
     });
@@ -150,7 +150,7 @@ export function SeriesEditorPage() {
       const body = {
         slug: f.slug, titleEn: f.titleEn, titleHi: f.titleHi || null, descriptionEn: f.descriptionEn || null, descriptionHi: f.descriptionHi || null,
         examId: f.examId || null, pricePaise: Math.round(Number(f.price) * 100), mrpPaise: f.mrp ? Math.round(Number(f.mrp) * 100) : null,
-        validityDays: Number(f.validityDays), color: f.color, imageUrl: null, badgeEn: f.badgeEn || null, badgeHi: f.badgeHi || null,
+        validityDays: Number(f.validityDays), color: f.color, imageUrl: f.imageUrl.trim() || null, badgeEn: f.badgeEn || null, badgeHi: f.badgeHi || null,
         features: f.features.filter((x) => x.en.trim()).map((x) => ({ en: x.en, hi: x.hi || null })), featured: f.featured, sortOrder: Number(f.sortOrder),
         tests: f.tests.map((t) => ({ testId: t.test.id, freePreview: t.freePreview })),
       };
@@ -191,6 +191,7 @@ export function SeriesEditorPage() {
               <Field label="Badge (English)"><Input value={f.badgeEn} onChange={(e) => setF({ ...f, badgeEn: e.target.value })} placeholder="Best seller" /></Field>
               <Field label="बैज (Hindi)"><Input className="hindi" value={f.badgeHi} onChange={(e) => setF({ ...f, badgeHi: e.target.value })} /></Field>
               <Field label="Card colour"><Input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} className="h-10 p-1" /></Field>
+              <Field label="Card Image URL (optional cover image)"><Input value={f.imageUrl} onChange={(e) => setF({ ...f, imageUrl: e.target.value })} placeholder="https://example.com/cover.jpg or /uploads/..." /></Field>
               <div className="flex items-end gap-4 pb-2"><Toggle checked={f.featured} onChange={(v) => setF({ ...f, featured: v })} label="Featured" /><Field label="Sort"><Input type="number" className="w-20" value={f.sortOrder} onChange={(e) => setF({ ...f, sortOrder: e.target.value })} /></Field></div>
             </div>
           </Card>

@@ -108,6 +108,20 @@ function BannerForm({ initial, onClose }: { initial: Partial<Banner>; onClose: (
   const qc = useQueryClient();
   const [f, setF] = useState<Partial<Banner>>(initial);
   const set = <K extends keyof Banner>(k: K, v: Banner[K]) => setF((p) => ({ ...p, [k]: v }));
+  const [uploading, setUploading] = useState(false);
+  async function upload(file: File) {
+    const fd = new FormData();
+    fd.append('file', file);
+    setUploading(true);
+    try {
+      const r = await api<{ url: string }>('/v1/admin/cms/banners/image', { method: 'POST', body: fd });
+      set('imageUrl', r.url);
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  }
   const tournaments = useQuery({ queryKey: ['tournaments', '', ''], queryFn: () => api<{ slug: string; titleEn: string; status: string }[]>('/v1/admin/tournaments') });
   const series = useQuery({ queryKey: ['admin-series'], queryFn: () => api<{ slug: string; titleEn: string; status: string }[]>('/v1/admin/store/series') });
   const save = useMutation({
@@ -158,6 +172,18 @@ function BannerForm({ initial, onClose }: { initial: Partial<Banner>; onClose: (
         </Field>
         <Field label="Show from (optional)"><Input type="datetime-local" value={toLocalInput(f.startsAt)} onChange={(e) => set('startsAt', fromLocalInput(e.target.value) || null)} /></Field>
         <Field label="Show until (optional)"><Input type="datetime-local" value={toLocalInput(f.endsAt)} onChange={(e) => set('endsAt', fromLocalInput(e.target.value) || null)} /></Field>
+        <div className="md:col-span-2">
+          <Field label="Image / ad creative (optional, wide 16:7 works best — shown full-bleed; text is overlaid)">
+            <div className="flex flex-wrap items-center gap-3">
+              {f.imageUrl && <img src={f.imageUrl} alt="" className="h-20 rounded-lg border border-gray-100 object-cover" />}
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
+                {uploading ? 'Uploading…' : f.imageUrl ? 'Replace image' : 'Upload image'}
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
+              </label>
+              {f.imageUrl && <Button variant="ghost" size="sm" onClick={() => set('imageUrl', null)}>Remove</Button>}
+            </div>
+          </Field>
+        </div>
         <Field label="Background colour"><Input type="color" value={f.color ?? '#F59E0B'} onChange={(e) => set('color', e.target.value)} className="h-10 p-1" /></Field>
         <Field label="Position"><Input type="number" value={f.sortOrder ?? 0} onChange={(e) => set('sortOrder', Number(e.target.value))} /></Field>
         <Toggle checked={f.active ?? true} onChange={(v) => set('active', v)} label="Visible" />

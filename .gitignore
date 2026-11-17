@@ -29,3 +29,15 @@ rzp-key*.csv
 # SSH keys / server credentials
 oracle_*.txt
 *.pem
+
+# Generated Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local scraper exports (prepared question banks in data/ stay tracked)
+/all_questions_clean*.csv
+/questions.csv
+/questions_review*.csv
+/extraction_errors.csv
+/scrape_errors*.csv
+/pyqbox_questions.csv

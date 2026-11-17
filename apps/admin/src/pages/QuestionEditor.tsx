@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { OPTION_LABELS, questionSchema } from '@testwise/shared';
-import { ArrowLeft, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { MathText } from '../components/MathText';
@@ -134,6 +134,39 @@ export function QuestionEditorPage() {
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((p) => ({ ...p, [k]: v }));
   const topics = tax?.subjects.find((s) => s.id === f.subjectId)?.topics ?? [];
 
+  const enhanceMutation = useMutation({
+    mutationFn: () =>
+      api<{
+        textHi: string;
+        options: { label: Label; textEn: string; textHi: string }[];
+        correctLabels: Label[];
+        solutionEn: string;
+        solutionHi: string;
+        tags: string[];
+        difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+      }>('/v1/admin/ai/enhance-question', {
+        method: 'POST',
+        json: {
+          textEn: f.textEn,
+          subjectName: tax?.subjects.find((s) => s.id === f.subjectId)?.nameEn,
+          topicName: topics.find((t) => t.id === f.topicId)?.nameEn,
+          difficulty: f.difficulty,
+        },
+      }),
+    onSuccess: (data) => {
+      setF((prev) => ({
+        ...prev,
+        textHi: prev.textHi || data.textHi,
+        options: prev.options.some((o) => o.textEn) ? prev.options : data.options,
+        correctLabels: prev.correctLabels.length > 0 ? prev.correctLabels : data.correctLabels,
+        solutionEn: prev.solutionEn || data.solutionEn,
+        solutionHi: prev.solutionHi || data.solutionHi,
+        tags: prev.tags || (data.tags ? data.tags.join(', ') : ''),
+        difficulty: prev.difficulty || data.difficulty,
+      }));
+    },
+  });
+
   function submit() {
     const payload = toPayload(f);
     const parsed = questionSchema.safeParse(payload);
@@ -234,7 +267,30 @@ export function QuestionEditorPage() {
             </div>
           </Card>
 
-          <Card title="Question">
+          <Card
+            title="Question"
+            actions={
+              can('content.write') && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={!f.textEn.trim() || enhanceMutation.isPending}
+                  onClick={() => enhanceMutation.mutate()}
+                  title="Translate to Hindi, generate options and solution with Coarena AI"
+                >
+                  {enhanceMutation.isPending ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Enhancing...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} className="text-amber-500" /> Enhance with AI
+                    </>
+                  )}
+                </Button>
+              )
+            }
+          >
             <p className="mb-3 text-xs text-gray-500">Use <code className="rounded bg-gray-100 px-1">$...$</code> for maths, e.g. <code className="rounded bg-gray-100 px-1">$x^2 + \frac{'{1}{2}'}$</code></p>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="English" error={errors.textEn}>
@@ -245,6 +301,7 @@ export function QuestionEditorPage() {
               </Field>
             </div>
             <ImageField label="Question image" url={f.imageUrl} onUpload={(file) => upload('imageUrl', file)} onClear={() => set('imageUrl', '')} />
+            {enhanceMutation.error && <div className="mt-3"><ErrorBox error={enhanceMutation.error} /></div>}
           </Card>
 
           <Card title={f.type === 'NUMERIC' ? 'Answer' : 'Options'}>

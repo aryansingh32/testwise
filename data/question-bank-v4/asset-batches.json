@@ -1,0 +1,32 @@
+[
+  {
+    "file": "with-images-001.csv",
+    "zip": "with-images-001.zip",
+    "rows": 500
+  },
+  {
+    "file": "with-images-002.csv",
+    "zip": "with-images-002.zip",
+    "rows": 500
+  },
+  {
+    "file": "with-images-003.csv",
+    "zip": "with-images-003.zip",
+    "rows": 500
+  },
+  {
+    "file": "with-images-004.csv",
+    "zip": "with-images-004.zip",
+    "rows": 500
+  },
+  {
+    "file": "with-images-005.csv",
+    "zip": "with-images-005.zip",
+    "rows": 500
+  },
+  {
+    "file": "with-images-006.csv",
+    "zip": "with-images-006.zip",
+    "rows": 405
+  }
+]

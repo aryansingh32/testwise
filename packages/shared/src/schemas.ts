@@ -36,6 +36,7 @@ export const registerSchema = z.object({
   email: emailField,
   password: newPassword(8),
   displayName: z.string().trim().min(2).max(60),
+  referralCode: z.string().trim().optional(),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -56,6 +57,9 @@ export const onboardingSchema = z
     guardianConsent: z.boolean().optional(),
     examIds: z.array(z.string()).max(10).default([]),
     language: z.enum(['EN', 'HI']),
+    referralCode: z.string().trim().max(20).optional().nullable(),
+    targetYear: z.number().int().min(2025).max(2035).optional().nullable(),
+    dailyGoalQuestions: z.number().int().min(5).max(100).optional().nullable(),
   })
   .refine((v) => v.audience !== 'SCHOOL' || v.classLevel != null, {
     message: 'classLevel is required for school students',
@@ -358,3 +362,32 @@ export const userStatusSchema = z.object({
   status: z.enum(['ACTIVE', 'SUSPENDED']),
   reason: z.string().trim().min(3).max(1000),
 });
+
+// ---------- AI schemas (Coarena Model API) ----------
+
+export const aiGenerateQuestionsSchema = z.object({
+  examId: z.string().optional().nullable(),
+  subjectId: z.string(),
+  topicId: z.string().optional().nullable(),
+  classLevel: z.number().int().min(1).max(12).optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).default('MEDIUM'),
+  type: z.enum(['MCQ_SINGLE', 'MCQ_MULTI', 'NUMERIC']).default('MCQ_SINGLE'),
+  count: z.number().int().min(1).max(10).default(3),
+  instructions: z.string().trim().max(1000).optional().nullable(),
+  language: z.enum(['EN', 'HI', 'BOTH']).default('BOTH'),
+});
+export type AiGenerateQuestionsInput = z.infer<typeof aiGenerateQuestionsSchema>;
+
+export const aiEnhanceQuestionSchema = z.object({
+  textEn: z.string().trim().min(1).max(20000),
+  subjectName: z.string().optional().nullable(),
+  topicName: z.string().optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+});
+export type AiEnhanceQuestionInput = z.infer<typeof aiEnhanceQuestionSchema>;
+
+export const aiExplainQuestionSchema = z.object({
+  selectedLabel: z.string().optional().nullable(),
+  language: z.enum(['EN', 'HI']).default('EN'),
+});
+export type AiExplainQuestionInput = z.infer<typeof aiExplainQuestionSchema>;

@@ -2,18 +2,23 @@ import { Ionicons } from '@expo/vector-icons';
 import type { WalletTxnDto } from '@testwise/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { EarnWays, NextGoal } from '../../components/CoinTools';
 import { Header } from '../../components/Header';
+import { NewcomerGuide } from '../../components/NewcomerGuide';
 import { RewardsCard } from '../../components/RewardsCard';
 import { AppText, Button, Card, ErrorState, Loading, Screen, StateView } from '../../components/ui';
 import { BalanceCard, TxnRow, useWallet } from '../../components/Wallet';
 import { api } from '../../lib/api';
+import { useSession } from '../../lib/session';
 import { palette, radius } from '../../theme/tokens';
 
 export default function WalletHome() {
   const { t } = useTranslation();
+  const { config } = useSession();
+  const [filter, setFilter] = useState<'all' | 'in' | 'out'>('all');
   const w = useWallet();
   const txns = useInfiniteQuery({
     queryKey: ['wallet-txns'],
@@ -37,7 +42,13 @@ export default function WalletHome() {
     );
   }
   const { wallet, settings } = w.data;
-  const rows = txns.data?.pages.flat() ?? [];
+  const all = txns.data?.pages.flat() ?? [];
+  const rows = all.filter((x) => {
+    const amt = x.purchasedDelta + x.earnedDelta;
+    return filter === 'all' || (filter === 'in' ? amt > 0 : amt < 0);
+  });
+
+  const crmWalletNotice = config?.['crm.copy']?.wallet?.redeemNotice;
 
   return (
     <Screen>
@@ -50,23 +61,64 @@ export default function WalletHome() {
           </View>
         )}
         <BalanceCard wallet={wallet} />
+        <NewcomerGuide page="wallet" />
+
+        {crmWalletNotice && (
+          <Card style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1 }}>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+              <Ionicons name="information-circle" size={20} color={palette.green} />
+              <AppText size={13} color="#166534" style={{ flex: 1 }}>{crmWalletNotice}</AppText>
+            </View>
+          </Card>
+        )}
+
         <Pressable onPress={() => router.push('/wallet/guide')} style={styles.guide} accessibilityRole="button">
           <Ionicons name="help-circle" size={22} color={palette.blue} />
           <AppText weight="bold" size={14} style={{ flex: 1 }}>{t('coinGuide.title', { coin: w.data.settings.coinNameEn })}</AppText>
           <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
         </Pressable>
+
         <View style={styles.actions}>
           {settings.topUpEnabled && <Action icon="add-circle-outline" label={t('wallet.topUp')} onPress={() => router.push('/wallet/topup')} disabled={wallet.frozen} />}
           {settings.redemptionsEnabled && <Action icon="gift-outline" label={t('wallet.rewards')} onPress={() => router.push('/wallet/rewards')} disabled={wallet.frozen} />}
           <Action icon="bag-check-outline" label={t('wallet.myRewards')} onPress={() => router.push('/wallet/redemptions')} />
+          <Action icon="people-outline" label={t('wallet.referralHub')} onPress={() => router.push('/wallet/referral' as never)} />
         </View>
 
+        {/* 3-Tier Multi-Layer Referral Program Boost Banner */}
+        <Card style={styles.referralCard}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={styles.referralIcon}>
+              <Ionicons name="people" size={24} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText weight="extrabold" size={16} color="#1E293B">{t('wallet.referralTitle')}</AppText>
+              <AppText size={12} muted style={{ marginTop: 2 }}>{t('wallet.referralSubtitle')}</AppText>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier A: 3%</AppText></View>
+            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier B: 2%</AppText></View>
+            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier C: 1%</AppText></View>
+          </View>
+          <Button title={t('wallet.referralHub')} onPress={() => router.push('/wallet/referral' as never)} size="md" style={{ marginTop: 12, backgroundColor: palette.amber }} />
+        </Card>
+
+        <NextGoal wallet={wallet} />
         <RewardsCard />
+        <EarnWays />
 
         <Card>
-          <AppText weight="bold" size={16} style={{ marginBottom: 4 }}>{t('wallet.history')}</AppText>
+          <AppText weight="bold" size={16} style={{ marginBottom: 8 }}>{t('wallet.history')}</AppText>
+          <View style={styles.filters}>
+            {(['all', 'in', 'out'] as const).map((f) => (
+              <Pressable key={f} onPress={() => setFilter(f)} style={[styles.filter, filter === f && styles.filterOn]} accessibilityRole="button" accessibilityState={{ selected: filter === f }}>
+                <AppText weight="bold" size={12} color={filter === f ? '#92400E' : '#6B7280'}>{t(`coinTools.filter${f === 'all' ? 'All' : f === 'in' ? 'In' : 'Out'}`)}</AppText>
+              </Pressable>
+            ))}
+          </View>
           {txns.isLoading ? <Loading /> : !rows.length ? (
-            <StateView icon="swap-vertical-outline" title={t('wallet.noHistory')} />
+            <StateView icon="swap-vertical-outline" title={all.length ? t('coinTools.emptyFiltered') : t('wallet.noHistory')} />
           ) : (
             <View>
               {rows.map((x) => <TxnRow key={x.id} txn={x} />)}
@@ -83,15 +135,21 @@ function Action({ icon, label, onPress, disabled }: { icon: ComponentProps<typeo
   return (
     <Pressable onPress={onPress} disabled={disabled} style={[styles.action, disabled && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel={label}>
       <View style={styles.actionIcon}><Ionicons name={icon} size={22} color={palette.amberDark} /></View>
-      <AppText weight="bold" size={12} style={{ textAlign: 'center' }}>{label}</AppText>
+      <AppText weight="bold" size={11} style={{ textAlign: 'center' }} numberOfLines={1}>{label}</AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', gap: 12 },
-  action: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: radius.md, backgroundColor: '#FFFBEB' },
-  actionIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
+  actions: { flexDirection: 'row', gap: 8 },
+  action: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: radius.md, backgroundColor: '#FFFBEB' },
+  actionIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
   guide: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: '#EFF6FF' },
+  filters: { flexDirection: 'row', gap: 8, marginBottom: 4 },
+  filter: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F3F4F6' },
+  filterOn: { backgroundColor: '#FDE68A' },
   frozen: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: 12, backgroundColor: '#FEF2F2' },
+  referralCard: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A', borderWidth: 1.5 },
+  referralIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
+  tierPill: { flex: 1, backgroundColor: '#FEF3C7', paddingVertical: 6, borderRadius: radius.sm, alignItems: 'center', borderWidth: 1, borderColor: '#FCD34D' },
 });

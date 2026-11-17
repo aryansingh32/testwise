@@ -45,6 +45,7 @@ interface LiveDuel {
   scores: Record<Side, number>;
   timers: NodeJS.Timeout[];
   resolving: boolean;
+  targetOutcome?: 'HUMAN_WIN' | 'BOT_WIN' | 'NATURAL';
 }
 interface QueueEntry {
   userId: string;
@@ -176,27 +177,164 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     return { ok: true };
   }
 
-  /** Coin-duel rooms with two players: tell the waiting player, and start once both are connected. */
+  /** Coin-duel rooms with two players (human or bot): tell the waiting player, and start once ready. */
   private async startPaidRooms() {
     const rooms = await this.paid.matchedRooms();
     for (const r of rooms) {
-      if (!r.duelId || !r.playerAId || !r.playerBId || this.live.has(r.duelId)) continue;
+      if (!r.duelId || !r.playerAId || this.live.has(r.duelId)) continue;
+      const isBot = !r.playerBId && !!r.botPersonaId;
+      if (!r.playerBId && !isBot) continue;
+
       if (!this.paidAnnounced.has(r.id)) {
         this.paidAnnounced.add(r.id);
-        for (const uid of [r.playerAId, r.playerBId]) this.emit(uid, 'paid:matched', { roomId: r.id, duelId: r.duelId });
+        this.emit(r.playerAId, 'paid:matched', { roomId: r.id, duelId: r.duelId });
+        if (!isBot && r.playerBId) this.emit(r.playerBId, 'paid:matched', { roomId: r.id, duelId: r.duelId });
       }
-      if (!this.online.has(r.playerAId) || !this.online.has(r.playerBId)) continue;
+
+      if (!this.online.has(r.playerAId)) continue;
+      if (!isBot && (!r.playerBId || !this.online.has(r.playerBId))) continue;
+
       const duel = await this.prisma.duel.findUnique({ where: { id: r.duelId } });
       if (!duel || duel.status !== 'WAITING') continue;
-      const [pa, pb] = await Promise.all([this.player(r.playerAId, COLORS[0]), this.player(r.playerBId, COLORS[1])]);
-      await this.start({ A: pa, B: pb }, 'PAID', duel.examId, null, undefined, duel.id);
+
+      const pa = await this.player(r.playerAId, COLORS[0]);
+      let pb: Player;
+      let botInfo: { botPersonaId: string; botRating: number } | undefined;
+
+      if (isBot) {
+        const bot = await this.prisma.botPersona.findUnique({ where: { id: r.botPersonaId! } });
+        if (!bot) continue;
+        const botRating = duel.botRating ?? pa.rating;
+        pb = { userId: null, pid: pseudoId(), name: bot.name, rating: botRating, color: bot.color };
+        botInfo = { botPersonaId: bot.id, botRating };
+      } else {
+        pb = await this.player(r.playerBId!, COLORS[1]);
+      }
+
+      await this.start({ A: pa, B: pb }, 'PAID', duel.examId, null, botInfo, duel.id);
       await this.paid.markActive(r.id);
       this.paidAnnounced.delete(r.id);
     }
   }
 
+  /**
+   * When live human opponents are missing in paid coin duels, an eligible bot persona
+   * can take the seat, controlled by admin panel frequency, delay, balance and intelligence.
+   */
+  private async fillPaidRoomsWithBots() {
+    const bots = await this.config.get('duels.bots');
+    if (!bots.paidEnabled) return;
+
+    const now = Date.now();
+    const waitThreshold = new Date(now - bots.paidWaitSecondsBeforeBot * 1000);
+
+    const waitingRooms = await this.prisma.duelRoom.findMany({
+      where: {
+        status: 'WAITING',
+        playerAId: { not: null },
+        playerBId: null,
+        botPersonaId: null,
+        updatedAt: { lte: waitThreshold },
+      },
+      include: {
+        offer: { select: { id: true, examId: true, entryCoins: true, questionCount: true, secondsPerQuestion: true } },
+      },
+      take: 20,
+    });
+
+    for (const r of waitingRooms) {
+      if (!r.playerAId || !this.online.has(r.playerAId)) continue;
+
+      // Frequency roll (0.0 to 1.0)
+      if (Math.random() > bots.paidFrequencyPercent) continue;
+
+      // Check if another human is waiting for the same offer (live users prioritize matching each other)
+      const otherHumanWaiting = await this.prisma.duelRoom.findFirst({
+        where: {
+          offerId: r.offerId,
+          status: 'WAITING',
+          id: { not: r.id },
+          playerAId: { not: null, notIn: [r.playerAId] },
+          playerBId: null,
+          botPersonaId: null,
+        },
+      });
+      if (otherHumanWaiting) continue;
+
+      // Find active, non-dormant bots with enough coin balance
+      const eligibleBots = await this.prisma.botPersona.findMany({
+        where: {
+          active: true,
+          paidDormant: false,
+          coinBalance: { gte: r.entryCoins },
+        },
+      });
+      if (!eligibleBots.length) continue;
+
+      const pa = await this.prisma.user.findUnique({ where: { id: r.playerAId }, select: { duelRating: true } });
+      const playerRating = pa?.duelRating ?? 1200;
+
+      const fitting = eligibleBots.filter((b) => playerRating >= b.ratingMin - 100 && playerRating <= b.ratingMax + 100);
+      const chosenBot = (fitting.length ? fitting : eligibleBots)[Math.floor(Math.random() * (fitting.length || eligibleBots.length))];
+      const botRating = bots.paidAdaptiveToPlayerRating
+        ? Math.max(100, playerRating + Math.round((Math.random() - 0.5) * 100))
+        : Math.round(chosenBot.ratingMin + Math.random() * (chosenBot.ratingMax - chosenBot.ratingMin));
+
+      const readySeconds = 15;
+      const claimed = await this.prisma.$transaction(async (tx) => {
+        const freshBot = await tx.botPersona.findUnique({ where: { id: chosenBot.id } });
+        if (!freshBot || freshBot.paidDormant || freshBot.coinBalance < r.entryCoins) return null;
+
+        const updateRoom = await tx.duelRoom.updateMany({
+          where: { id: r.id, status: 'WAITING', playerBId: null, botPersonaId: null },
+          data: {
+            botPersonaId: chosenBot.id,
+            status: 'MATCHED',
+            matchedAt: new Date(),
+            readyBy: new Date(now + readySeconds * 1000),
+            waitingUntil: null,
+          },
+        });
+        if (!updateRoom.count) return null;
+
+        // Deduct entry coins from bot persona
+        const newBalance = freshBot.coinBalance - r.entryCoins;
+        await tx.botPersona.update({
+          where: { id: chosenBot.id },
+          data: {
+            coinBalance: newBalance,
+            paidDormant: newBalance <= 0,
+          },
+        });
+
+        const duel = await tx.duel.create({
+          data: {
+            mode: 'PAID',
+            status: 'WAITING',
+            examId: r.offer.examId,
+            playerAId: r.playerAId!,
+            playerBId: null,
+            botPersonaId: chosenBot.id,
+            botRating,
+            botSeed: randomUUID(),
+            questionCount: r.offer.questionCount,
+            secondsPerQuestion: r.offer.secondsPerQuestion,
+          },
+        });
+
+        await tx.duelRoom.update({ where: { id: r.id }, data: { duelId: duel.id } });
+        return duel;
+      });
+
+      if (claimed) {
+        this.emit(r.playerAId, 'paid:matched', { roomId: r.id, duelId: claimed.id });
+      }
+    }
+  }
+
   private async matchmake() {
     await this.startPaidRooms().catch((e) => this.logger.error(`paid rooms: ${(e as Error).message}`));
+    await this.fillPaidRoomsWithBots().catch((e) => this.logger.error(`fill paid bots: ${(e as Error).message}`));
     if (!this.queue.size) return;
     const [s, bots] = await Promise.all([this.duels.settings(), this.config.get('duels.bots')]);
     const now = Date.now();
@@ -272,7 +410,27 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       ratingABefore: players.A.rating, ratingBBefore: players.B.rating, rematchOfId, startedAt: new Date(),
     };
     const duel = existingId ? await this.prisma.duel.update({ where: { id: existingId }, data }) : await this.prisma.duel.create({ data });
-    const live: LiveDuel = { duel, questions, players, index: -1, qStartedAt: 0, answers: new Map(), scores: { A: 0, B: 0 }, timers: [], resolving: false };
+    let targetOutcome: 'HUMAN_WIN' | 'BOT_WIN' | 'NATURAL' = 'NATURAL';
+    if (mode === 'PAID' && !players.B.userId) {
+      const bots = await this.config.get('duels.bots');
+      if (bots.paidWinLossMode === 'FORCE_HUMAN_WIN') {
+        targetOutcome = 'HUMAN_WIN';
+      } else if (bots.paidWinLossMode === 'FORCE_BOT_WIN') {
+        targetOutcome = 'BOT_WIN';
+      } else if (bots.paidWinLossMode === 'AUTO_TARGET') {
+        const botRecord = bot?.botPersonaId ? await this.prisma.botPersona.findUnique({ where: { id: bot.botPersonaId } }) : null;
+        const totalBotPaidDuels = (botRecord?.paidWins ?? 0) + (botRecord?.paidLosses ?? 0);
+        const currentWinRate = totalBotPaidDuels > 0 ? (botRecord?.paidWins ?? 0) / totalBotPaidDuels : 0.5;
+        if (currentWinRate > bots.paidTargetWinRate) {
+          targetOutcome = 'HUMAN_WIN';
+        } else if (currentWinRate < bots.paidTargetWinRate * 0.8) {
+          targetOutcome = 'BOT_WIN';
+        } else {
+          targetOutcome = 'NATURAL';
+        }
+      }
+    }
+    const live: LiveDuel = { duel, questions, players, index: -1, qStartedAt: 0, answers: new Map(), scores: { A: 0, B: 0 }, timers: [], resolving: false, targetOutcome };
     this.live.set(duel.id, live);
     for (const side of ['A', 'B'] as Side[]) {
       const p = players[side];
@@ -316,12 +474,39 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       const profileRandom = seededRandom(`${seed}:profile`);
       const questionRandom = seededRandom(`${seed}:question:${i}`);
       const performanceOffset = (profileRandom() - 0.5) * 0.16;
-      const a = botAnswer(
+
+      const isPaid = l.duel.mode === 'PAID';
+      const botSettings = isPaid ? {
+        knowsAnswers: true,
+        adaptiveToPlayerRating: bots.paidAdaptiveToPlayerRating,
+        accuracyEasy: bots.paidAccuracyEasy,
+        accuracyMedium: bots.paidAccuracyMedium,
+        accuracyHard: bots.paidAccuracyHard,
+        minAnswerSeconds: bots.paidMinAnswerSeconds,
+        maxAnswerSeconds: bots.paidMaxAnswerSeconds,
+        skipProbability: bots.paidSkipProbability,
+      } : bots;
+
+      let a = botAnswer(
         { difficulty: qq.difficulty, labels: qq.options.map((o) => o.label), correct: qq.correct },
-        bots,
+        botSettings,
         { playerRating: l.players.A.rating, secondsPerQuestion: l.duel.secondsPerQuestion, performanceOffset },
         questionRandom,
       );
+
+      if (isPaid && l.targetOutcome === 'HUMAN_WIN') {
+        if (a.label === qq.correct && questionRandom() < 0.60) {
+          const wrong = qq.options.map((o) => o.label).filter((lb) => lb !== qq.correct);
+          a = { ...a, label: wrong[Math.floor(questionRandom() * wrong.length)] ?? null };
+        }
+        a.timeMs = Math.min(l.duel.secondsPerQuestion * 1000 - 500, Math.round(a.timeMs * 1.25));
+      } else if (isPaid && l.targetOutcome === 'BOT_WIN') {
+        a = {
+          timeMs: Math.max(2000, Math.round(a.timeMs * 0.75)),
+          label: questionRandom() < 0.95 ? qq.correct : a.label,
+        };
+      }
+
       l.timers.push(setTimeout(() => this.record(duelId, 'B', i, a.label), a.timeMs));
     }
     l.timers.push(setTimeout(() => void this.resolve(duelId, i), l.duel.secondsPerQuestion * 1000 + 400));

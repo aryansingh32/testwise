@@ -1,0 +1,1070 @@
+{
+  "exams": [
+    {
+      "slug": "jee-main",
+      "nameEn": "JEE Main",
+      "nameHi": "जेईई मेन",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "jee-advanced",
+      "nameEn": "JEE Advanced",
+      "nameHi": "जेईई एडवांस्ड",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "neet",
+      "nameEn": "NEET",
+      "nameHi": "नीट",
+      "category": "COMPETITIVE"
+    }
+  ],
+  "subjects": [
+    {
+      "slug": "physics",
+      "nameEn": "Physics",
+      "nameHi": "भौतिकी"
+    },
+    {
+      "slug": "chemistry",
+      "nameEn": "Chemistry",
+      "nameHi": "रसायन विज्ञान"
+    },
+    {
+      "slug": "mathematics",
+      "nameEn": "Mathematics",
+      "nameHi": "गणित"
+    },
+    {
+      "slug": "biology",
+      "nameEn": "Biology",
+      "nameHi": "जीव विज्ञान"
+    }
+  ],
+  "topics": [
+    {
+      "subject": "biology",
+      "slug": "botany-anatomy-of-flowering-plants",
+      "nameEn": "Anatomy Of Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "anatomy-of-flowering-plants",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-biodiversity-and-its-conservation",
+      "nameEn": "Biodiversity And Its Conservation",
+      "nameHi": null,
+      "sourceChapter": "biodiversity-and-its-conservation",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-biological-classification",
+      "nameEn": "Biological Classification",
+      "nameHi": null,
+      "sourceChapter": "biological-classification",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-biomolecules",
+      "nameEn": "Biomolecules",
+      "nameHi": null,
+      "sourceChapter": "biomolecules",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-cell-cycle-and-cell-division",
+      "nameEn": "Cell Cycle And Cell Division",
+      "nameHi": null,
+      "sourceChapter": "cell-cycle-and-cell-division",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-cell-the-unit-of-life",
+      "nameEn": "Cell The Unit Of Life",
+      "nameHi": null,
+      "sourceChapter": "cell-the-unit-of-life",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-ecosystem",
+      "nameEn": "Ecosystem",
+      "nameHi": null,
+      "sourceChapter": "ecosystem",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-evolution",
+      "nameEn": "Evolution",
+      "nameHi": null,
+      "sourceChapter": "evolution",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-morphology-of-flowering-plants",
+      "nameEn": "Morphology Of Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "morphology-of-flowering-plants",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-photosynthesis-in-higher-plants",
+      "nameEn": "Photosynthesis In Higher Plants",
+      "nameHi": null,
+      "sourceChapter": "photosynthesis-in-higher-plants",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-plant-growth-and-development",
+      "nameEn": "Plant Growth And Development",
+      "nameHi": null,
+      "sourceChapter": "plant-growth-and-development",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-plant-kingdom",
+      "nameEn": "Plant Kingdom",
+      "nameHi": null,
+      "sourceChapter": "plant-kingdom",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-respiration-in-plants",
+      "nameEn": "Respiration In Plants",
+      "nameHi": null,
+      "sourceChapter": "respiration-in-plants",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-sexual-reproduction-in-82536ae1d2",
+      "nameEn": "Sexual Reproduction In Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "sexual-reproduction-in-flowering-plants",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-the-living-world",
+      "nameEn": "The Living World",
+      "nameHi": null,
+      "sourceChapter": "the-living-world",
+      "branch": "botany"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-animal-kingdom",
+      "nameEn": "Animal Kingdom",
+      "nameHi": null,
+      "sourceChapter": "animal-kingdom",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-biotechnology-and-its-67cbf3eac7",
+      "nameEn": "Biotechnology And Its Applications",
+      "nameHi": null,
+      "sourceChapter": "biotechnology-and-its-applications",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-biotechnology-princip-a195f57186",
+      "nameEn": "Biotechnology Principles And Processes",
+      "nameHi": null,
+      "sourceChapter": "biotechnology-principles-and-processes",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-body-fluids-and-circulation",
+      "nameEn": "Body Fluids And Circulation",
+      "nameHi": null,
+      "sourceChapter": "body-fluids-and-circulation",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-breathing-and-exchange-of-gases",
+      "nameEn": "Breathing And Exchange Of Gases",
+      "nameHi": null,
+      "sourceChapter": "breathing-and-exchange-of-gases",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-chemical-coordination-98f850792e",
+      "nameEn": "Chemical Coordination And Integration",
+      "nameHi": null,
+      "sourceChapter": "chemical-coordination-and-integration",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-excretory-products-an-078cf67936",
+      "nameEn": "Excretory Products And Their Elimination",
+      "nameHi": null,
+      "sourceChapter": "excretory-products-and-their-elimination",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-human-health-and-diseases",
+      "nameEn": "Human Health And Diseases",
+      "nameHi": null,
+      "sourceChapter": "human-health-and-diseases",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-human-reproduction",
+      "nameEn": "Human Reproduction",
+      "nameHi": null,
+      "sourceChapter": "human-reproduction",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-locomotion-and-movement",
+      "nameEn": "Locomotion And Movement",
+      "nameHi": null,
+      "sourceChapter": "locomotion-and-movement",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-microbes-in-human-welfare",
+      "nameEn": "Microbes In Human Welfare",
+      "nameHi": null,
+      "sourceChapter": "microbes-in-human-welfare",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-molecular-basis-of-inheritance",
+      "nameEn": "Molecular Basis Of Inheritance",
+      "nameHi": null,
+      "sourceChapter": "molecular-basis-of-inheritance",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-neural-control-and-coordination",
+      "nameEn": "Neural Control And Coordination",
+      "nameHi": null,
+      "sourceChapter": "neural-control-and-coordination",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-organisms-and-populations",
+      "nameEn": "Organisms And Populations",
+      "nameHi": null,
+      "sourceChapter": "organisms-and-populations",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-principles-of-inherit-95b321f0e6",
+      "nameEn": "Principles Of Inheritance And Variation",
+      "nameHi": null,
+      "sourceChapter": "principles-of-inheritance-and-variation",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-reproductive-health",
+      "nameEn": "Reproductive Health",
+      "nameHi": null,
+      "sourceChapter": "reproductive-health",
+      "branch": "zoology"
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-structural-organisati-6ec0a073ef",
+      "nameEn": "Structural Organisation In Animals",
+      "nameHi": null,
+      "sourceChapter": "structural-organisation-in-animals",
+      "branch": "zoology"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "alcohols-phenols-and-ethers",
+      "nameEn": "Alcohols Phenols And Ethers",
+      "nameHi": null,
+      "sourceChapter": "alcohols-phenols-and-ethers",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "aldehydes-and-ketones",
+      "nameEn": "Aldehydes And Ketones",
+      "nameHi": null,
+      "sourceChapter": "aldehydes-and-ketones",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "amines",
+      "nameEn": "Amines",
+      "nameHi": null,
+      "sourceChapter": "amines",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "biomolecules",
+      "nameEn": "Biomolecules",
+      "nameHi": null,
+      "sourceChapter": "biomolecules",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "carboxylic-acid-derivatives",
+      "nameEn": "Carboxylic Acid Derivatives",
+      "nameHi": null,
+      "sourceChapter": "carboxylic-acid-derivatives",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemical-bonding-and-molecular-structure",
+      "nameEn": "Chemical Bonding And Molecular Structure",
+      "nameHi": null,
+      "sourceChapter": "chemical-bonding-and-molecular-structure",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemical-equilibrium",
+      "nameEn": "Chemical Equilibrium",
+      "nameHi": null,
+      "sourceChapter": "chemical-equilibrium",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemical-kinetics",
+      "nameEn": "Chemical Kinetics",
+      "nameHi": null,
+      "sourceChapter": "chemical-kinetics",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemistry-in-everyday-life",
+      "nameEn": "Chemistry In Everyday Life",
+      "nameHi": null,
+      "sourceChapter": "chemistry-in-everyday-life",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "classification-of-elements-an-d8bb8547c3",
+      "nameEn": "Classification Of Elements And Periodicity In",
+      "nameHi": null,
+      "sourceChapter": "classification-of-elements-and-periodicity-in",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "coordination-compounds",
+      "nameEn": "Coordination Compounds",
+      "nameHi": null,
+      "sourceChapter": "coordination-compounds",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "d-and-f-block-elements",
+      "nameEn": "D And F Block Elements",
+      "nameHi": null,
+      "sourceChapter": "d-and-f-block-elements",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "electrochemistry",
+      "nameEn": "Electrochemistry",
+      "nameHi": null,
+      "sourceChapter": "electrochemistry",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "general-organic-chemistry",
+      "nameEn": "General Organic Chemistry",
+      "nameHi": null,
+      "sourceChapter": "general-organic-chemistry",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "haloalkanes-and-haloarenes",
+      "nameEn": "Haloalkanes And Haloarenes",
+      "nameHi": null,
+      "sourceChapter": "haloalkanes-and-haloarenes",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "hydrocarbons",
+      "nameEn": "Hydrocarbons",
+      "nameHi": null,
+      "sourceChapter": "hydrocarbons",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "hydrogen",
+      "nameEn": "Hydrogen",
+      "nameHi": null,
+      "sourceChapter": "hydrogen",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "ionic-equilibrium",
+      "nameEn": "Ionic Equilibrium",
+      "nameHi": null,
+      "sourceChapter": "ionic-equilibrium",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "isolation-of-elements",
+      "nameEn": "Isolation Of Elements",
+      "nameHi": null,
+      "sourceChapter": "isolation-of-elements",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "p-block-elements-group-13-14",
+      "nameEn": "P Block Elements Group 13 14",
+      "nameHi": null,
+      "sourceChapter": "p-block-elements-group-13-14",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "p-block-elements-group-15-16-17-18",
+      "nameEn": "P Block Elements Group 15 16 17 18",
+      "nameHi": null,
+      "sourceChapter": "p-block-elements-group-15-16-17-18",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "polymers",
+      "nameEn": "Polymers",
+      "nameHi": null,
+      "sourceChapter": "polymers",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "practical-chemistry",
+      "nameEn": "Practical Chemistry",
+      "nameHi": null,
+      "sourceChapter": "practical-chemistry",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "redox-reactions",
+      "nameEn": "Redox Reactions",
+      "nameHi": null,
+      "sourceChapter": "redox-reactions",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "s-block-elements",
+      "nameEn": "S Block Elements",
+      "nameHi": null,
+      "sourceChapter": "s-block-elements",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "solid-state",
+      "nameEn": "Solid State",
+      "nameHi": null,
+      "sourceChapter": "solid-state",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "solutions",
+      "nameEn": "Solutions",
+      "nameHi": null,
+      "sourceChapter": "solutions",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "some-basic-concepts-of-chemistry",
+      "nameEn": "Some Basic Concepts Of Chemistry",
+      "nameHi": null,
+      "sourceChapter": "some-basic-concepts-of-chemistry",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "states-of-matter",
+      "nameEn": "States Of Matter",
+      "nameHi": null,
+      "sourceChapter": "states-of-matter",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "structure-of-atom",
+      "nameEn": "Structure Of Atom",
+      "nameHi": null,
+      "sourceChapter": "structure-of-atom",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "chemistry",
+      "slug": "thermodynamics-c",
+      "nameEn": "Thermodynamics C",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics-c",
+      "branch": "chemistry"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "application-of-derivatives",
+      "nameEn": "Application Of Derivatives",
+      "nameHi": null,
+      "sourceChapter": "application-of-derivatives",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "area-under-curves",
+      "nameEn": "Area Under Curves",
+      "nameHi": null,
+      "sourceChapter": "area-under-curves",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "basic-of-mathematics",
+      "nameEn": "Basic Of Mathematics",
+      "nameHi": null,
+      "sourceChapter": "basic-of-mathematics",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "binomial-theorem",
+      "nameEn": "Binomial Theorem",
+      "nameHi": null,
+      "sourceChapter": "binomial-theorem",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "circle",
+      "nameEn": "Circle",
+      "nameHi": null,
+      "sourceChapter": "circle",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "complex-number",
+      "nameEn": "Complex Number",
+      "nameHi": null,
+      "sourceChapter": "complex-number",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "continuity-and-differentiability",
+      "nameEn": "Continuity And Differentiability",
+      "nameHi": null,
+      "sourceChapter": "continuity-and-differentiability",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "definite-integration",
+      "nameEn": "Definite Integration",
+      "nameHi": null,
+      "sourceChapter": "definite-integration",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "determinants",
+      "nameEn": "Determinants",
+      "nameHi": null,
+      "sourceChapter": "determinants",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "differential-equations",
+      "nameEn": "Differential Equations",
+      "nameHi": null,
+      "sourceChapter": "differential-equations",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "differentiation",
+      "nameEn": "Differentiation",
+      "nameHi": null,
+      "sourceChapter": "differentiation",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "ellipse",
+      "nameEn": "Ellipse",
+      "nameHi": null,
+      "sourceChapter": "ellipse",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "functions",
+      "nameEn": "Functions",
+      "nameHi": null,
+      "sourceChapter": "functions",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "hyperbola",
+      "nameEn": "Hyperbola",
+      "nameHi": null,
+      "sourceChapter": "hyperbola",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "indefinite-integration",
+      "nameEn": "Indefinite Integration",
+      "nameHi": null,
+      "sourceChapter": "indefinite-integration",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "inverse-trigonometric-functions",
+      "nameEn": "Inverse Trigonometric Functions",
+      "nameHi": null,
+      "sourceChapter": "inverse-trigonometric-functions",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "limits",
+      "nameEn": "Limits",
+      "nameHi": null,
+      "sourceChapter": "limits",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "matrices",
+      "nameEn": "Matrices",
+      "nameHi": null,
+      "sourceChapter": "matrices",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "parabola",
+      "nameEn": "Parabola",
+      "nameHi": null,
+      "sourceChapter": "parabola",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "permutation-combination",
+      "nameEn": "Permutation Combination",
+      "nameHi": null,
+      "sourceChapter": "permutation-combination",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "probability",
+      "nameEn": "Probability",
+      "nameHi": null,
+      "sourceChapter": "probability",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "quadratic-equation",
+      "nameEn": "Quadratic Equation",
+      "nameHi": null,
+      "sourceChapter": "quadratic-equation",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "sequences-and-series",
+      "nameEn": "Sequences And Series",
+      "nameHi": null,
+      "sourceChapter": "sequences-and-series",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "sets-and-relations",
+      "nameEn": "Sets And Relations",
+      "nameHi": null,
+      "sourceChapter": "sets-and-relations",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "statistics",
+      "nameEn": "Statistics",
+      "nameHi": null,
+      "sourceChapter": "statistics",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "straight-lines",
+      "nameEn": "Straight Lines",
+      "nameHi": null,
+      "sourceChapter": "straight-lines",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "three-dimensional-geometry",
+      "nameEn": "Three Dimensional Geometry",
+      "nameHi": null,
+      "sourceChapter": "three-dimensional-geometry",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "trigonometric-equations",
+      "nameEn": "Trigonometric Equations",
+      "nameHi": null,
+      "sourceChapter": "trigonometric-equations",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "trigonometric-ratios-identities",
+      "nameEn": "Trigonometric Ratios Identities",
+      "nameHi": null,
+      "sourceChapter": "trigonometric-ratios-identities",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "trigonometry-and-calculus",
+      "nameEn": "Trigonometry And Calculus",
+      "nameHi": null,
+      "sourceChapter": "trigonometry-and-calculus",
+      "branch": "maths"
+    },
+    {
+      "subject": "mathematics",
+      "slug": "vector-algebra",
+      "nameEn": "Vector Algebra",
+      "nameHi": null,
+      "sourceChapter": "vector-algebra",
+      "branch": "maths"
+    },
+    {
+      "subject": "physics",
+      "slug": "alternating-current",
+      "nameEn": "Alternating Current",
+      "nameHi": null,
+      "sourceChapter": "alternating-current",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "atomic-physics",
+      "nameEn": "Atomic Physics",
+      "nameHi": null,
+      "sourceChapter": "atomic-physics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "capacitance",
+      "nameEn": "Capacitance",
+      "nameHi": null,
+      "sourceChapter": "capacitance",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "center-of-mass-momentum-and-collision",
+      "nameEn": "Center Of Mass Momentum And Collision",
+      "nameHi": null,
+      "sourceChapter": "center-of-mass-momentum-and-collision",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "current-electricity",
+      "nameEn": "Current Electricity",
+      "nameHi": null,
+      "sourceChapter": "current-electricity",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "dual-nature-of-matter",
+      "nameEn": "Dual Nature Of Matter",
+      "nameHi": null,
+      "sourceChapter": "dual-nature-of-matter",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "electromagnetic-induction",
+      "nameEn": "Electromagnetic Induction",
+      "nameHi": null,
+      "sourceChapter": "electromagnetic-induction",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "electromagnetic-waves",
+      "nameEn": "Electromagnetic Waves",
+      "nameHi": null,
+      "sourceChapter": "electromagnetic-waves",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "electrostatics",
+      "nameEn": "Electrostatics",
+      "nameHi": null,
+      "sourceChapter": "electrostatics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "experimental-physics",
+      "nameEn": "Experimental Physics",
+      "nameHi": null,
+      "sourceChapter": "experimental-physics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "gravitation",
+      "nameEn": "Gravitation",
+      "nameHi": null,
+      "sourceChapter": "gravitation",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "kinetic-theory-of-gases",
+      "nameEn": "Kinetic Theory Of Gases",
+      "nameHi": null,
+      "sourceChapter": "kinetic-theory-of-gases",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "laws-of-motion",
+      "nameEn": "Laws Of Motion",
+      "nameHi": null,
+      "sourceChapter": "laws-of-motion",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "magnetic-effects-of-current",
+      "nameEn": "Magnetic Effects Of Current",
+      "nameHi": null,
+      "sourceChapter": "magnetic-effects-of-current",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "magnetic-properties-of-matter",
+      "nameEn": "Magnetic Properties Of Matter",
+      "nameHi": null,
+      "sourceChapter": "magnetic-properties-of-matter",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "mathematics-in-physics",
+      "nameEn": "Mathematics In Physics",
+      "nameHi": null,
+      "sourceChapter": "mathematics-in-physics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "mechanical-properties-of-fluids",
+      "nameEn": "Mechanical Properties Of Fluids",
+      "nameHi": null,
+      "sourceChapter": "mechanical-properties-of-fluids",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "mechanical-properties-of-solids",
+      "nameEn": "Mechanical Properties Of Solids",
+      "nameHi": null,
+      "sourceChapter": "mechanical-properties-of-solids",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "motion-in-one-dimension",
+      "nameEn": "Motion In One Dimension",
+      "nameHi": null,
+      "sourceChapter": "motion-in-one-dimension",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "motion-in-two-dimensions",
+      "nameEn": "Motion In Two Dimensions",
+      "nameHi": null,
+      "sourceChapter": "motion-in-two-dimensions",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "nuclear-physics",
+      "nameEn": "Nuclear Physics",
+      "nameHi": null,
+      "sourceChapter": "nuclear-physics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "oscillations",
+      "nameEn": "Oscillations",
+      "nameHi": null,
+      "sourceChapter": "oscillations",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "ray-optics",
+      "nameEn": "Ray Optics",
+      "nameHi": null,
+      "sourceChapter": "ray-optics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "rotational-motion",
+      "nameEn": "Rotational Motion",
+      "nameHi": null,
+      "sourceChapter": "rotational-motion",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "semiconductors",
+      "nameEn": "Semiconductors",
+      "nameHi": null,
+      "sourceChapter": "semiconductors",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "thermal-properties-of-matter",
+      "nameEn": "Thermal Properties Of Matter",
+      "nameHi": null,
+      "sourceChapter": "thermal-properties-of-matter",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "thermodynamics",
+      "nameEn": "Thermodynamics",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "thermodynamics-c",
+      "nameEn": "Thermodynamics C",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics-c",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "units-and-dimensions",
+      "nameEn": "Units And Dimensions",
+      "nameHi": null,
+      "sourceChapter": "units-and-dimensions",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "vector-algebra",
+      "nameEn": "Vector Algebra",
+      "nameHi": null,
+      "sourceChapter": "vector-algebra",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "wave-optics",
+      "nameEn": "Wave Optics",
+      "nameHi": null,
+      "sourceChapter": "wave-optics",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "waves-and-sound",
+      "nameEn": "Waves And Sound",
+      "nameHi": null,
+      "sourceChapter": "waves-and-sound",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "work-energy-and-power",
+      "nameEn": "Work Energy And Power",
+      "nameHi": null,
+      "sourceChapter": "work-energy-and-power",
+      "branch": "physics"
+    },
+    {
+      "subject": "physics",
+      "slug": "work-power-energy",
+      "nameEn": "Work Power Energy",
+      "nameHi": null,
+      "sourceChapter": "work-power-energy",
+      "branch": "physics"
+    }
+  ]
+}

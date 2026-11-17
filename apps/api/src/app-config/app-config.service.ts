@@ -12,6 +12,7 @@ const LOCAL_TTL_MS = 2_000;
 /** Server-side detection tuning that must not be readable from the app (it would tell a cheater exactly where the lines are). */
 const SERVER_ONLY: Partial<Record<ConfigKey, string[]>> = {
   'proctoring.policy': ['rules', 'autoTerminateAtPoints', 'autoTerminateOnCritical', 'collusionMinSharedWrong', 'collusionMinRatio', 'minSecondsPerAnswer', 'attestationCertDigests', 'attestationFailOpen', 'blockedApps', 'accessibilityAllowlist'],
+  'duels.settings': ['xpFromBotDuels'],
 };
 function redactPublic(key: ConfigKey, value: unknown) {
   const drop = SERVER_ONLY[key];

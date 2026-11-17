@@ -1,7 +1,7 @@
 import { CONFIG_REGISTRY, trustBand, trustScore } from '@testwise/shared';
 import { ProctoringService } from './proctoring.service';
 
-const policy = { ...CONFIG_REGISTRY['proctoring.policy'].default, autoTerminateOnCritical: false, autoTerminateAtPoints: 0 };
+const policy = { ...CONFIG_REGISTRY['proctoring.policy'].default, strictMode: false, autoTerminateOnCritical: false, autoTerminateAtPoints: 0 };
 const session = (over: Record<string, unknown> = {}) => ({ id: 's1', attemptId: 'a1', userId: 'u1', tournamentId: 't1', status: 'ACTIVE', riskScore: 0, flagCount: 0, features: { autoSubmit: true }, ...over });
 
 function setup(opts: { flagCount?: number; riskScore?: number; features?: Record<string, boolean> | null } = {}) {
@@ -13,7 +13,7 @@ function setup(opts: { flagCount?: number; riskScore?: number; features?: Record
       attemptEvent: { create: async () => ({}) },
     }),
     proctorSession: { findUniqueOrThrow: async () => session({ riskScore: opts.riskScore ?? 0, features: opts.features === undefined ? { autoSubmit: true } : opts.features }) },
-    proctorFlag: { count: async () => opts.flagCount ?? 1 },
+    proctorFlag: { count: async () => opts.flagCount ?? 1, update: async () => ({}) },
     proctorAction: { findFirst: async () => null },
     user: { findUnique: async () => null }, tournament: { findUnique: async () => null }, attempt: { findUnique: async () => null },
   };

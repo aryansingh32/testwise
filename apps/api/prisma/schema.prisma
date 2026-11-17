@@ -75,9 +75,16 @@ model User {
   redemptions          Redemption[]
   proctorSessions      ProctorSession[]
   attestedKeys         AttestedKey[]
+  referralCode         String?               @unique
+  referredById         String?
+  referredBy           User?                 @relation("UserReferrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals            User[]                @relation("UserReferrals")
+  referralCommissions  ReferralCommission[]
 
   @@index([createdAt])
   @@index([xp(sort: Desc), createdAt])
+  @@index([referralCode])
+  @@index([referredById])
 }
 
 model UserExam {
@@ -1217,16 +1224,21 @@ model ReminderLog {
 // ---------------------------------------------------------------- Duels (M6)
 
 model BotPersona {
-  id        String   @id @default(cuid())
-  name      String
-  city      String?
-  color     String   @default("#8B5CF6")
-  ratingMin Int
-  ratingMax Int
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now())
+  id          String     @id @default(cuid())
+  name        String
+  city        String?
+  color       String     @default("#8B5CF6")
+  ratingMin   Int
+  ratingMax   Int
+  coinBalance Int        @default(1000)
+  paidDormant Boolean    @default(false)
+  paidWins    Int        @default(0)
+  paidLosses  Int        @default(0)
+  active      Boolean    @default(true)
+  createdAt   DateTime   @default(now())
 
-  duels Duel[]
+  duels     Duel[]
+  duelRooms DuelRoom[]
 }
 
 enum DuelStatus {
@@ -1695,6 +1707,7 @@ model DuelRoom {
   prizeCoins   Int
   playerAId    String?
   playerBId    String?
+  botPersonaId String?
   duelId       String?        @unique
   /// Increments each time the room is (re)opened by a first player, so each fill of the room has its own ledger keys.
   cycle        Int            @default(0)
@@ -1708,11 +1721,31 @@ model DuelRoom {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  offer DuelOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  offer      DuelOffer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  botPersona BotPersona? @relation(fields: [botPersonaId], references: [id], onDelete: SetNull)
 
   @@unique([offerId, seq])
   @@index([offerId, status])
   @@index([playerAId])
   @@index([playerBId])
+  @@index([botPersonaId])
   @@index([status, waitingUntil])
+}
+
+model ReferralCommission {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceUserId String
+  redemptionId String?
+  tier         String   // "A", "B", "C"
+  percent      Float
+  amountPaise  Int
+  coinsAwarded Int
+  status       String   @default("CREDITED")
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([sourceUserId])
+  @@index([redemptionId])
 }

@@ -17,6 +17,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,7 +27,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   async function submit() {
     setFormError(null);
-    const input = isLogin ? { email, password } : { email, password, displayName: name };
+    const input = isLogin
+      ? { email, password }
+      : { email, password, displayName: name, referralCode: referralCode.trim() || undefined };
     const parsed = (isLogin ? loginSchema : registerSchema).safeParse(input);
     if (!parsed.success) {
       const e: Record<string, string> = {};
@@ -38,7 +41,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setBusy(true);
     try {
       if (isLogin) await login(parsed.data as { email: string; password: string });
-      else await register(parsed.data as { email: string; password: string; displayName: string });
+      else await register(parsed.data as { email: string; password: string; displayName: string; referralCode?: string });
       // Layout redirects once the session has a user.
     } catch (e) {
       setFormError(e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message);
@@ -84,7 +87,20 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 <Input label={t('auth.name')} icon="person-outline" value={name} onChangeText={setName} autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={() => emailRef.current?.focus()} error={errors.displayName} />
               )}
               <Input ref={emailRef} label={t('auth.email')} icon="mail-outline" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" returnKeyType="next" onSubmitEditing={() => passRef.current?.focus()} error={errors.email} />
-              <Input ref={passRef} label={t('auth.password')} icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry autoComplete={isLogin ? 'current-password' : 'new-password'} textContentType={isLogin ? 'password' : 'newPassword'} returnKeyType="go" onSubmitEditing={submit} hint={isLogin ? undefined : t('auth.passwordHint')} error={errors.password} />
+              <Input ref={passRef} label={t('auth.password')} icon="lock-closed-outline" value={password} onChangeText={setPassword} secureTextEntry autoComplete={isLogin ? 'current-password' : 'new-password'} textContentType={isLogin ? 'password' : 'newPassword'} returnKeyType={isLogin ? 'go' : 'next'} onSubmitEditing={() => isLogin ? submit() : undefined} hint={isLogin ? undefined : t('auth.passwordHint')} error={errors.password} />
+              {!isLogin && (
+                <Input
+                  label={t('onboarding.referralTitle')}
+                  icon="gift-outline"
+                  value={referralCode}
+                  onChangeText={(v) => setReferralCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
+                  autoCapitalize="characters"
+                  placeholder={t('onboarding.referralPlaceholder')}
+                  hint="+50 Bonus coins if you have an invite code"
+                  returnKeyType="go"
+                  onSubmitEditing={submit}
+                />
+              )}
               {isLogin && (
                 <Pressable onPress={() => Alert.alert(t('auth.forgot'), t('auth.forgotSoon'))} style={{ alignSelf: 'flex-end' }}>
                   <AppText weight="bold" size={13} color={palette.amber}>{t('auth.forgot')}</AppText>

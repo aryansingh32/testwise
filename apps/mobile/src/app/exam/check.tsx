@@ -7,7 +7,6 @@ import {
   type ProctorFlagType,
   type ProctorPreflightInput,
 } from '@testwise/shared';
-import FaceDetection from '@react-native-ml-kit/face-detection';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { AudioModule } from 'expo-audio';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -20,6 +19,7 @@ import { connectLive, disconnectLive } from '../../lib/proctor/live';
 import { measureNetwork, type NetworkResult } from '../../lib/proctor/netcheck';
 import { collectDevice, collectIntegrity } from '../../lib/proctor/report';
 import { useSession } from '../../lib/session';
+import { webPermissionsAndFace } from '../../lib/proctor/webMedia';
 import { palette } from '../../theme/tokens';
 
 type Step = 'consent' | 'checking' | 'blocked' | 'starting';
@@ -68,13 +68,15 @@ export default function DeviceCheck() {
   }, []);
   useEffect(() => {
     void probeNet();
-    if (needMic) {
+    if (needMic && Platform.OS !== 'web') {
       AudioModule.getRecordingPermissionsAsync().then((p) => { setMicGranted(p.granted); setMicCanAsk(p.canAskAgain); }).catch(() => setMicGranted(false));
     }
   }, [probeNet, needMic]);
   const netWeak = !!policy && !!net.r && (net.r.rttMs > policy.maxRttMs || net.r.downMbps < policy.minDownMbps);
-  const camOk = !needCamera || !!camPerm?.granted;
-  const micOk = !needMic || micGranted === true;
+  const isWeb = Platform.OS === 'web';
+  // On the web the browser asks for camera/microphone when the student taps Start (one prompt, from a user gesture).
+  const camOk = isWeb || !needCamera || !!camPerm?.granted;
+  const micOk = isWeb || !needMic || micGranted === true;
   const netOk = !features.connectionCheck || (net.state === 'done' && !netWeak);
   const ready = camOk && micOk && netOk;
 
@@ -134,7 +136,9 @@ export default function DeviceCheck() {
     tx('Take the test alone, in a quiet place. Keep your face in view.', 'टेस्ट अकेले, शांत जगह पर दें। अपना चेहरा कैमरे में रखें।'),
     tx('No phones, books, notes, earphones, other devices or other apps.', 'कोई फ़ोन, किताब, नोट्स, ईयरफ़ोन, दूसरा डिवाइस या दूसरा ऐप नहीं।'),
     tx('Do not leave this app, share your screen elsewhere or use remote-control tools.', 'यह ऐप न छोड़ें, स्क्रीन कहीं और शेयर न करें, रिमोट-कंट्रोल टूल इस्तेमाल न करें।'),
-    ...(features.autoSubmit && policy?.autoSubmitRules.length
+    ...(policy?.strictMode && features.autoSubmit !== false
+      ? [tx('Zero tolerance: the FIRST violation (leaving the app or tab, a screenshot attempt, covering the camera, another person on camera) submits your test automatically and is reported to the admin with a photo.', 'ज़ीरो टॉलरेंस: पहली ही गड़बड़ी (ऐप/टैब छोड़ना, स्क्रीनशॉट की कोशिश, कैमरा ढकना, कैमरे पर दूसरा व्यक्ति) पर आपका टेस्ट अपने आप जमा हो जाएगा और फ़ोटो के साथ एडमिन को बताया जाएगा।')]
+      : features.autoSubmit && policy?.autoSubmitRules.length
       ? [tx(
           `You get a warning each time you ${policy.autoSubmitRules.some((r) => r.flag === 'APP_SWITCH') ? 'leave this app' : ''}${policy.autoSubmitRules.length > 1 ? ' or' : ''}${policy.autoSubmitRules.some((r) => r.flag === 'MULTIPLE_FACES') ? ' another person appears on camera' : ''}. After ${policy.autoSubmitRules.map((r) => r.count).join('/')} times your test is submitted automatically.`,
           'हर बार जब आप ऐप छोड़ते हैं या कैमरे पर दूसरा व्यक्ति दिखता है, आपको चेतावनी मिलेगी। तय बार के बाद आपका टेस्ट अपने आप जमा हो जाएगा।',
@@ -150,19 +154,28 @@ export default function DeviceCheck() {
     setError(null);
     setStep('checking');
     let streaming = false;
+    // Fullscreen needs this tap; the exam keeps it and treats leaving it as a violation.
+    if (isWeb && document.fullscreenEnabled && !document.fullscreenElement) await document.documentElement.requestFullscreen().catch(() => undefined);
     try {
       let permissions = { camera: false, microphone: false };
       let faceCheck: ProctorPreflightInput['faceCheck'] = null;
       if (needCamera || needMic) {
         setPhase(tx('Asking for permissions…', 'अनुमतियाँ माँगी जा रही हैं…'));
-        const cam = needCamera ? (camPerm?.granted ? camPerm : await requestCam()) : { granted: false };
-        const mic = needMic ? await AudioModule.requestRecordingPermissionsAsync() : { granted: false };
-        permissions = { camera: cam.granted, microphone: mic.granted };
-        if (needCamera && cam.granted && cameraReady && camera.current) {
-          setPhase(tx('Checking your face…', 'आपका चेहरा जाँचा जा रहा है…'));
-          const shot = await camera.current.takePictureAsync({ quality: 0.4, skipProcessing: true, shutterSound: false });
-          const faces = shot?.uri ? await FaceDetection.detect(shot.uri, { performanceMode: 'fast' }) : [];
-          faceCheck = { faces: faces.length, passed: faces.length === 1 };
+        if (isWeb) {
+          const w = await webPermissionsAndFace(needCamera, needMic);
+          permissions = { camera: w.camera, microphone: w.microphone };
+          if (needCamera && w.camera && w.faces !== null) faceCheck = { faces: w.faces, passed: w.faces === 1 };
+        } else {
+          const cam = needCamera ? (camPerm?.granted ? camPerm : await requestCam()) : { granted: false };
+          const mic = needMic ? await AudioModule.requestRecordingPermissionsAsync() : { granted: false };
+          permissions = { camera: cam.granted, microphone: mic.granted };
+          if (needCamera && cam.granted && cameraReady && camera.current) {
+            setPhase(tx('Checking your face…', 'आपका चेहरा जाँचा जा रहा है…'));
+            const shot = await camera.current.takePictureAsync({ quality: 0.4, skipProcessing: true, shutterSound: false });
+            const FaceDetection = (require('@react-native-ml-kit/face-detection') as { default: typeof import('@react-native-ml-kit/face-detection').default }).default;
+            const faces = shot?.uri ? await FaceDetection.detect(shot.uri, { performanceMode: 'fast' }) : [];
+            faceCheck = { faces: faces.length, passed: faces.length === 1 };
+          }
         }
       }
       setPhase(tx('Testing your connection…', 'कनेक्शन जाँचा जा रहा है…'));
@@ -298,14 +311,14 @@ export default function DeviceCheck() {
         )}
         {result?.warnings.map((w) => <AppText key={w.code} size={12} color="#92400E">{hi ? w.messageHi : w.messageEn}</AppText>)}
         {error && <AppText size={13} color="#B91C1C">{error}</AppText>}
-        {Platform.OS === 'web' && <AppText size={13} color="#B91C1C">{tx('Proctored tests need the Testwise mobile app.', 'निगरानी वाले टेस्ट के लिए Testwise मोबाइल ऐप चाहिए।')}</AppText>}
+        {isWeb && <AppText size={12} color="#92400E">{tx('Browser test: stay on this tab in full screen. Switching tabs or windows, leaving full screen, taking a screenshot or covering the camera submits your test immediately.', 'ब्राउज़र टेस्ट: इसी टैब पर फुल स्क्रीन में रहें। टैब/विंडो बदलने, फुल स्क्रीन छोड़ने, स्क्रीनशॉट लेने या कैमरा ढकने पर टेस्ट तुरंत जमा हो जाएगा।')}</AppText>}
       </ScrollView>
 
       <View style={{ padding: 20, maxWidth: 640, width: '100%', alignSelf: 'center', gap: 10 }}>
         {busy ? (
           <View style={{ alignItems: 'center', gap: 8 }}><ActivityIndicator color={palette.amber} /><AppText size={13} muted>{phase}</AppText></View>
         ) : (
-          <Button title={step === 'blocked' ? tx('Check again', 'फिर से जाँचें') : tx('Agree & start test', 'सहमत हूँ और टेस्ट शुरू करें')} onPress={() => { void run(); }} disabled={!policy || !agreed || !ready || Platform.OS === 'web'} />
+          <Button title={step === 'blocked' ? tx('Check again', 'फिर से जाँचें') : tx('Agree & start test', 'सहमत हूँ और टेस्ट शुरू करें')} onPress={() => { void run(); }} disabled={!policy || !agreed || !ready} />
         )}
         <AppText size={13} muted style={{ textAlign: 'center' }} onPress={() => router.back()}>{tx('Cancel', 'रद्द करें')}</AppText>
       </View>

@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, type Duel } from '@prisma/client';
-import type { DuelHistoryDto, DuelLeaderRowDto, DuelProfileDto } from '@testwise/shared';
+import type { ConfigValue, DuelHistoryDto, DuelLeaderRowDto, DuelProfileDto } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
 import { WalletService } from '../wallet/wallet.service';
@@ -64,11 +64,27 @@ export class DuelsService {
     const rest = await pick({}, count - first.length, first.map((q) => q.id));
     const all = [...first, ...rest];
     if (all.length < count) throw new ConflictException('Not enough approved questions for a duel yet');
-    return all.map((q) => ({
-      id: q.id, difficulty: q.difficulty, textEn: q.textEn, textHi: q.textHi, imageUrl: q.imageUrl,
-      options: [...q.options].sort(() => Math.random() - 0.5).map((o) => ({ label: o.label, textEn: o.textEn, textHi: o.textHi })),
-      correct: q.correctLabels[0],
-    }));
+    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    return all.map((q) => {
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      const oldToNew = new Map<string, string>();
+      const options = shuffled.map((o, idx) => {
+        const newLabel = LETTERS[idx] ?? o.label;
+        oldToNew.set(o.label, newLabel);
+        return { label: newLabel, textEn: o.textEn, textHi: o.textHi };
+      });
+      const originalCorrect = q.correctLabels[0];
+      const correct = oldToNew.get(originalCorrect) ?? originalCorrect;
+      return {
+        id: q.id,
+        difficulty: q.difficulty,
+        textEn: q.textEn,
+        textHi: q.textHi,
+        imageUrl: q.imageUrl,
+        options,
+        correct,
+      };
+    });
   }
 
   async randomPersona(near: number, adaptive: boolean) {
@@ -245,7 +261,11 @@ export class DuelsService {
 
   async stats() {
     const since = new Date(Date.now() - 86_400_000);
-    const [today, active, bots, finishedVsBots, humanWinsVsBots, total, players] = await Promise.all([
+    const [
+      today, active, bots, finishedVsBots, humanWinsVsBots, total, players,
+      paidToday, paidBots, paidFinishedVsBots, paidHumanWinsVsBots,
+      dormantBots, activeBots, botBalanceSum,
+    ] = await Promise.all([
       this.prisma.duel.count({ where: { createdAt: { gte: since } } }),
       this.prisma.duel.count({ where: { status: 'ACTIVE' } }),
       this.prisma.duel.count({ where: { createdAt: { gte: since }, botPersonaId: { not: null } } }),
@@ -253,6 +273,13 @@ export class DuelsService {
       this.prisma.duel.count({ where: { status: 'FINISHED', botPersonaId: { not: null }, winner: 'A' } }),
       this.prisma.duel.count({ where: { status: 'FINISHED' } }),
       this.prisma.user.count({ where: { OR: [{ duelWins: { gt: 0 } }, { duelLosses: { gt: 0 } }, { duelDraws: { gt: 0 } }] } }),
+      this.prisma.duel.count({ where: { mode: 'PAID', createdAt: { gte: since } } }),
+      this.prisma.duel.count({ where: { mode: 'PAID', createdAt: { gte: since }, botPersonaId: { not: null } } }),
+      this.prisma.duel.count({ where: { mode: 'PAID', status: 'FINISHED', botPersonaId: { not: null } } }),
+      this.prisma.duel.count({ where: { mode: 'PAID', status: 'FINISHED', botPersonaId: { not: null }, winner: 'A' } }),
+      this.prisma.botPersona.count({ where: { paidDormant: true } }),
+      this.prisma.botPersona.count({ where: { active: true, paidDormant: false } }),
+      this.prisma.botPersona.aggregate({ _sum: { coinBalance: true } }),
     ]);
     return {
       duelsLast24h: today,
@@ -261,6 +288,12 @@ export class DuelsService {
       humanWinRateVsBots: finishedVsBots ? Math.round((humanWinsVsBots / finishedVsBots) * 1000) / 10 : 0,
       totalFinished: total,
       players,
+      paidDuelsLast24h: paidToday,
+      paidBotShareLast24h: paidToday ? Math.round((paidBots / paidToday) * 1000) / 10 : 0,
+      paidHumanWinRateVsBots: paidFinishedVsBots ? Math.round((paidHumanWinsVsBots / paidFinishedVsBots) * 1000) / 10 : 0,
+      paidBotsActive: activeBots,
+      paidBotsDormant: dormantBots,
+      totalBotBalance: botBalanceSum._sum.coinBalance ?? 0,
     };
   }
 
@@ -276,10 +309,46 @@ export class DuelsService {
     return this.prisma.botPersona.findMany({ orderBy: { createdAt: 'asc' }, include: { _count: { select: { duels: true } } } });
   }
 
-  async savePersona(id: string | null, data: { name: string; city?: string | null; color: string; ratingMin: number; ratingMax: number; active: boolean }, actor: AuditActor) {
+  async savePersona(id: string | null, data: { name: string; city?: string | null; color: string; ratingMin: number; ratingMax: number; active: boolean; coinBalance?: number; paidDormant?: boolean }, actor: AuditActor) {
     const p = id ? await this.prisma.botPersona.update({ where: { id }, data }) : await this.prisma.botPersona.create({ data });
     await this.audit.log(actor, { action: id ? 'bot.update' : 'bot.create', entityType: 'BotPersona', entityId: p.id, after: p });
     return p;
+  }
+
+  async topUpBot(id: string, coins: number, actor: AuditActor) {
+    const bot = await this.prisma.botPersona.findUnique({ where: { id } });
+    if (!bot) throw new NotFoundException('Bot persona not found');
+    const newBalance = Math.max(0, bot.coinBalance + coins);
+    const updated = await this.prisma.botPersona.update({
+      where: { id },
+      data: {
+        coinBalance: newBalance,
+        paidDormant: newBalance <= 0,
+      },
+    });
+    await this.audit.log(actor, {
+      action: 'bot.topup',
+      entityType: 'BotPersona',
+      entityId: id,
+      meta: { addedCoins: coins, newBalance },
+    });
+    return updated;
+  }
+
+  async topUpAllBots(coins: number, actor: AuditActor) {
+    const updated = await this.prisma.botPersona.updateMany({
+      data: {
+        coinBalance: { increment: coins },
+        paidDormant: false,
+      },
+    });
+    await this.audit.log(actor, {
+      action: 'bot.topup_all',
+      entityType: 'BotPersona',
+      entityId: 'all',
+      meta: { addedCoins: coins, affected: updated.count },
+    });
+    return { ok: true, count: updated.count };
   }
 
   async deletePersona(id: string, actor: AuditActor) {
@@ -288,5 +357,16 @@ export class DuelsService {
     else await this.prisma.botPersona.delete({ where: { id } });
     await this.audit.log(actor, { action: 'bot.delete', entityType: 'BotPersona', entityId: id, meta: { deactivatedInstead: !!used } });
     return { ok: true, deactivated: !!used };
+  }
+
+  async botConfig() {
+    return this.config.get('duels.bots');
+  }
+
+  async updateBotConfig(patch: Partial<ConfigValue<'duels.bots'>>, actor: AuditActor) {
+    const current = await this.config.get('duels.bots');
+    const updated = { ...current, ...patch };
+    await this.config.update('duels.bots', updated, actor);
+    return updated;
   }
 }

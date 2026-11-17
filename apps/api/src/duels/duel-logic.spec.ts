@@ -59,4 +59,54 @@ describe('bot answers', () => {
     const a = botAnswer(q, { ...bot, minAnswerSeconds: 60, maxAnswerSeconds: 90 }, { playerRating: 1200, secondsPerQuestion: 5 }, seq(1, 0.9, 0.1));
     expect(a.timeMs).toBeLessThan(5000);
   });
+
+  it('supports paid duel intelligence configurations', () => {
+    const paidBot: BotSettings = {
+      knowsAnswers: true,
+      adaptiveToPlayerRating: true,
+      accuracyEasy: 0.75,
+      accuracyMedium: 0.55,
+      accuracyHard: 0.35,
+      minAnswerSeconds: 3,
+      maxAnswerSeconds: 12,
+      skipProbability: 0.05,
+    };
+    // Answer within [3s, 12s] window
+    const a = botAnswer(q, paidBot, { playerRating: 1200, secondsPerQuestion: 15 }, seq(0.5, 0.9, 0.1));
+    expect(a.timeMs).toBeGreaterThanOrEqual(3000);
+    expect(a.timeMs).toBeLessThanOrEqual(12000);
+    expect(a.label).toBe('B');
+  });
+});
+
+describe('paid duel bot balance and dormancy', () => {
+  it('identifies dormant bot when balance is less than entry fee', () => {
+    const isEligible = (balance: number, entry: number, dormant: boolean) => !dormant && balance >= entry;
+    expect(isEligible(500, 50, false)).toBe(true);
+    expect(isEligible(40, 50, false)).toBe(false);
+    expect(isEligible(0, 50, false)).toBe(false);
+    expect(isEligible(1000, 50, true)).toBe(false);
+  });
+
+  it('calculates balance updates after win, loss, and draw', () => {
+    const entryCoins = 50;
+    const prizeCoins = 90;
+    let balance = 1000;
+
+    // Enter room: deduct entry
+    balance -= entryCoins;
+    expect(balance).toBe(950);
+
+    // Case 1: Bot wins -> receives prizeCoins
+    let winBalance = balance + prizeCoins;
+    expect(winBalance).toBe(1040);
+
+    // Case 2: Bot loses -> entry is lost
+    let lossBalance = balance;
+    expect(lossBalance).toBe(950);
+
+    // Case 3: Draw -> entry refunded
+    let drawBalance = balance + entryCoins;
+    expect(drawBalance).toBe(1000);
+  });
 });

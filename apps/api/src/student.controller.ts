@@ -4,10 +4,12 @@ import type { User } from '@prisma/client';
 import {
   attemptEventSchema,
   checkoutSchema,
+  razorpayVerifySchema,
   saveAnswersSchema,
   ticketCreateSchema,
   ticketReplySchema,
   type FaqDto,
+  type RazorpayVerifyInput,
   type SaveAnswersInput,
   type TicketDto,
 } from '@testwise/shared';
@@ -184,6 +186,14 @@ export class StudentController {
   @HttpCode(200)
   mockPay(@CurrentUser() u: User, @Param('orderId') orderId: string, @Body(new ZodPipe(mockPaySchema)) body: z.infer<typeof mockPaySchema>) {
     return this.payments.mockPay(orderId, u.id, body.outcome);
+  }
+
+  /** Instant signature verification for production Razorpay standard checkout */
+  @Post('payments/razorpay/verify')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  verifyRazorpay(@CurrentUser() u: User, @Body(new ZodPipe(razorpayVerifySchema)) body: RazorpayVerifyInput) {
+    return this.payments.verifyRazorpayPayment(u.id, body);
   }
 
   // ----- Engagement

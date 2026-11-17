@@ -17,6 +17,7 @@ export interface WebhookOutcome {
   providerPaymentId: string | null;
   amountPaise: number | null;
   failureReason?: string;
+  notesReceipt?: string | null;
 }
 
 export interface PaymentProvider {
@@ -24,10 +25,11 @@ export interface PaymentProvider {
   isConfigured(): boolean;
   createOrder(input: { receiptNo: string; amountPaise: number; description: string; customer: { name: string; email: string | null } }): Promise<CreateOrderResult>;
   verifySignature(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): boolean;
-  parseWebhook(body: unknown): WebhookOutcome;
+  parseWebhook(body: unknown, eventIdHeader?: string): WebhookOutcome;
   refund(input: { providerPaymentId: string; amountPaise: number; receiptNo: string }): Promise<{ providerRefundId: string }>;
   /** Ask the gateway whether an order was paid. Backstop for a missed webhook. */
   fetchStatus?(providerOrderId: string): Promise<{ paid: boolean; paymentId: string | null; amountPaise: number | null }>;
+  verifyPaymentSignature?(razorpayOrderId: string, razorpayPaymentId: string, signature: string): boolean;
 }
 
 const safeEqual = (a: string, b: string) => {
@@ -75,7 +77,7 @@ export class MockProvider implements PaymentProvider {
  */
 export class RazorpayProvider implements PaymentProvider {
   name = 'RAZORPAY' as const;
-  private readonly keyId = process.env.RAZORPAY_KEY_ID ?? '';
+  readonly keyId = process.env.RAZORPAY_KEY_ID ?? '';
   private readonly keySecret = process.env.RAZORPAY_KEY_SECRET ?? '';
   private readonly webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET ?? '';
 
@@ -90,29 +92,81 @@ export class RazorpayProvider implements PaymentProvider {
       ...(body !== undefined && { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(10_000),
     });
-    const json = (await res.json()) as T & { error?: { description?: string } };
-    if (!res.ok) throw new Error(`Razorpay: ${json.error?.description ?? res.statusText}`);
+    const json = (await res.json()) as T & { error?: { description?: string; code?: string } };
+    if (!res.ok) throw new Error(`Razorpay: ${json.error?.description ?? json.error?.code ?? res.statusText}`);
     return json;
   }
 
   async createOrder(input: { receiptNo: string; amountPaise: number; description: string; customer: { name: string; email: string | null } }) {
-    const link = await this.call<{ id: string; short_url: string }>('/payment_links', {
-      amount: input.amountPaise,
-      currency: 'INR',
-      reference_id: input.receiptNo,
-      description: input.description.slice(0, 2048),
-      customer: { name: input.customer.name, ...(input.customer.email && { email: input.customer.email }) },
-      notify: { sms: false, email: false },
-      // Razorpay redirects here after payment; the in-app payment page watches for it and closes itself.
-      callback_url: `${process.env.PUBLIC_BASE_URL ?? 'https://testwise.duckdns.org'}/payment-return`,
-      callback_method: 'get',
-      expire_by: Math.floor(Date.now() / 1000) + 30 * 60,
-      notes: { receipt: input.receiptNo },
-    });
-    return { providerOrderId: link.id, checkoutUrl: link.short_url, keyId: this.keyId };
+    // 1. Create standard Razorpay Order
+    let providerOrderId: string;
+    let checkoutUrl: string | null = null;
+
+    try {
+      const rzpOrder = await this.call<{ id: string }>('/orders', {
+        amount: input.amountPaise,
+        currency: 'INR',
+        receipt: input.receiptNo.slice(0, 40),
+        notes: {
+          receipt: input.receiptNo,
+          description: input.description.slice(0, 100),
+          customerName: input.customer.name,
+          customerEmail: input.customer.email ?? '',
+        },
+      });
+      providerOrderId = rzpOrder.id;
+    } catch {
+      // Fallback: If /orders failed, create via /payment_links
+      const link = await this.call<{ id: string; short_url: string }>('/payment_links', {
+        amount: input.amountPaise,
+        currency: 'INR',
+        reference_id: input.receiptNo,
+        description: input.description.slice(0, 2048),
+        customer: { name: input.customer.name, ...(input.customer.email && { email: input.customer.email }) },
+        notify: { sms: false, email: false },
+        callback_url: `${process.env.PUBLIC_BASE_URL ?? 'https://testwise.duckdns.org'}/payment-return`,
+        callback_method: 'get',
+        expire_by: Math.floor(Date.now() / 1000) + 30 * 60,
+        notes: { receipt: input.receiptNo },
+      });
+      return { providerOrderId: link.id, checkoutUrl: link.short_url, keyId: this.keyId };
+    }
+
+    // 2. Also try generating a hosted payment link for webview / fallback
+    try {
+      const link = await this.call<{ id: string; short_url: string }>('/payment_links', {
+        amount: input.amountPaise,
+        currency: 'INR',
+        reference_id: input.receiptNo,
+        description: input.description.slice(0, 2048),
+        customer: { name: input.customer.name, ...(input.customer.email && { email: input.customer.email }) },
+        notify: { sms: false, email: false },
+        callback_url: `${process.env.PUBLIC_BASE_URL ?? 'https://testwise.duckdns.org'}/payment-return`,
+        callback_method: 'get',
+        expire_by: Math.floor(Date.now() / 1000) + 30 * 60,
+        notes: { receipt: input.receiptNo, order_id: providerOrderId },
+      });
+      checkoutUrl = link.short_url;
+    } catch {
+      // Payment link is optional when standard order ID is returned
+    }
+
+    return { providerOrderId, checkoutUrl, keyId: this.keyId };
   }
 
   async fetchStatus(providerOrderId: string) {
+    if (providerOrderId.startsWith('order_')) {
+      const order = await this.call<{ id: string; status: string; amount_paid: number }>(`/orders/${encodeURIComponent(providerOrderId)}`);
+      if (order.status !== 'paid') return { paid: false, paymentId: null, amountPaise: null };
+      try {
+        const payments = await this.call<{ count: number; items: { id: string; amount: number; status: string }[] }>(`/orders/${encodeURIComponent(providerOrderId)}/payments`);
+        const captured = payments.items?.find((p) => p.status === 'captured') ?? payments.items?.[0];
+        return { paid: true, paymentId: captured?.id ?? null, amountPaise: captured?.amount ?? order.amount_paid };
+      } catch {
+        return { paid: true, paymentId: null, amountPaise: order.amount_paid };
+      }
+    }
+
     const link = await this.call<{ status: string; amount_paid?: number; payments?: { payment_id: string; amount: number; status: string }[] | null }>(`/payment_links/${encodeURIComponent(providerOrderId)}`);
     if (link.status !== 'paid') return { paid: false, paymentId: null, amountPaise: null };
     const pay = link.payments?.find((p) => p.status === 'captured') ?? link.payments?.[0];
@@ -124,26 +178,88 @@ export class RazorpayProvider implements PaymentProvider {
     return typeof sig === 'string' && !!this.webhookSecret && safeEqual(sig, hmacHex(this.webhookSecret, rawBody));
   }
 
+  verifyPaymentSignature(razorpayOrderId: string, razorpayPaymentId: string, signature: string): boolean {
+    if (!this.keySecret || !signature || !razorpayOrderId || !razorpayPaymentId) return false;
+    const expected = hmacHex(this.keySecret, `${razorpayOrderId}|${razorpayPaymentId}`);
+    return safeEqual(expected, signature);
+  }
+
   parseWebhook(body: unknown, eventIdHeader?: string): WebhookOutcome {
     const b = body as {
       event: string;
       created_at: number;
       payload: {
-        payment_link?: { entity: { id: string } };
-        payment?: { entity: { id: string; amount: number; error_description?: string; notes?: { receipt?: string } } };
+        order?: { entity: { id: string; amount?: number; receipt?: string; status?: string } };
+        payment_link?: { entity: { id: string; reference_id?: string } };
+        payment?: { entity: { id: string; order_id?: string; amount: number; error_description?: string; notes?: { receipt?: string } } };
         refund?: { entity: { id: string; payment_id: string; amount: number } };
       };
     };
     const payment = b.payload.payment?.entity;
-    const eventId = eventIdHeader ?? `${b.event}:${payment?.id ?? b.payload.refund?.entity.id}:${b.created_at}`;
+    const order = b.payload.order?.entity;
+    const plink = b.payload.payment_link?.entity;
+    const eventId = eventIdHeader ?? `${b.event}:${payment?.id ?? order?.id ?? b.payload.refund?.entity.id}:${b.created_at}`;
+
+    // Standard order paid
+    if (b.event === 'order.paid') {
+      return {
+        eventId,
+        type: 'PAYMENT_CAPTURED',
+        providerOrderId: order?.id ?? payment?.order_id ?? null,
+        providerPaymentId: payment?.id ?? null,
+        amountPaise: payment?.amount ?? order?.amount ?? null,
+        notesReceipt: order?.receipt ?? payment?.notes?.receipt ?? null,
+      };
+    }
+
+    // Payment captured
+    if (b.event === 'payment.captured') {
+      return {
+        eventId,
+        type: 'PAYMENT_CAPTURED',
+        providerOrderId: payment?.order_id ?? order?.id ?? null,
+        providerPaymentId: payment?.id ?? null,
+        amountPaise: payment?.amount ?? null,
+        notesReceipt: payment?.notes?.receipt ?? order?.receipt ?? null,
+      };
+    }
+
+    // Payment link paid
     if (b.event === 'payment_link.paid') {
-      return { eventId, type: 'PAYMENT_CAPTURED', providerOrderId: b.payload.payment_link?.entity.id ?? null, providerPaymentId: payment?.id ?? null, amountPaise: payment?.amount ?? null };
+      return {
+        eventId,
+        type: 'PAYMENT_CAPTURED',
+        providerOrderId: plink?.id ?? null,
+        providerPaymentId: payment?.id ?? null,
+        amountPaise: payment?.amount ?? null,
+        notesReceipt: plink?.reference_id ?? payment?.notes?.receipt ?? null,
+      };
     }
-    // payment.failed carries no payment-link id, and the customer can retry on the same link, so it never fails an order.
-    // An unpaid link simply expires (order expiry job).
+
+    // Payment failed
+    if (b.event === 'payment.failed') {
+      return {
+        eventId,
+        type: 'PAYMENT_FAILED',
+        providerOrderId: payment?.order_id ?? null,
+        providerPaymentId: payment?.id ?? null,
+        amountPaise: payment?.amount ?? null,
+        failureReason: payment?.error_description ?? 'Payment failed',
+        notesReceipt: payment?.notes?.receipt ?? null,
+      };
+    }
+
+    // Refund processed
     if (b.event === 'refund.processed') {
-      return { eventId, type: 'REFUND_PROCESSED', providerOrderId: null, providerPaymentId: b.payload.refund?.entity.payment_id ?? null, amountPaise: b.payload.refund?.entity.amount ?? null };
+      return {
+        eventId,
+        type: 'REFUND_PROCESSED',
+        providerOrderId: null,
+        providerPaymentId: b.payload.refund?.entity.payment_id ?? null,
+        amountPaise: b.payload.refund?.entity.amount ?? null,
+      };
     }
+
     return { eventId, type: 'IGNORED', providerOrderId: null, providerPaymentId: null, amountPaise: null };
   }
 

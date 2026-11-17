@@ -19,6 +19,6 @@
     }
   },
   "submit": {
-    "production": { "android": { "track": "internal", "releaseStatus": "draft" } }
+    "production": { "android": { "track": "production", "releaseStatus": "completed" } }
   }
 }

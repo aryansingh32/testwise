@@ -48,6 +48,8 @@ import { QuestionsService } from './questions/questions.service';
 import { AdminTournamentsController, TournamentsController } from './tournaments/tournaments.controller';
 import { TournamentsService } from './tournaments/tournaments.service';
 import { AdminWalletController, WalletController } from './wallet/wallet.controller';
+import { ReferralController } from './referral/referral.controller';
+import { ReferralService } from './referral/referral.service';
 import { FirebaseVerifier } from './auth/firebase-verifier';
 import { WalletService } from './wallet/wallet.service';
 import { GameCoinsService } from './engagement/game-coins.service';
@@ -57,6 +59,7 @@ import { LiveKitService } from './proctoring/livekit.service';
 import { AdminProctorController, ProctorController } from './proctoring/proctoring.controller';
 import { ProctoringGateway } from './proctoring/proctoring.gateway';
 import { ProctorBus, ProctoringService } from './proctoring/proctoring.service';
+import { AiModule } from './ai/ai.module';
 
 // Event-loop delay since the last /health read: the earliest sign a replica is CPU-saturated (and what a load balancer or autoscaler should watch).
 const loopDelay = monitorEventLoopDelay({ resolution: 20 });
@@ -124,8 +127,8 @@ class CompetitionModule {}
 })
 class ProctoringModule {}
 
-/** Coin wallet: top-ups, earned coins, rewards catalog and redemptions. */
-@Module({ imports: [CompetitionModule], controllers: [WalletController, AdminWalletController] })
+/** Coin wallet: top-ups, earned coins, rewards catalog, redemptions, and referrals. */
+@Module({ imports: [CompetitionModule], controllers: [WalletController, AdminWalletController, ReferralController], providers: [ReferralService], exports: [ReferralService] })
 class WalletModule {}
 
 @Module({ controllers: [AuthController, MeController], providers: [AuthService, FirebaseVerifier] })
@@ -165,6 +168,7 @@ class CmsModule {}
     ContentModule,
     TournamentsModule,
     CmsModule,
+    AiModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: AllExceptionsFilter }],

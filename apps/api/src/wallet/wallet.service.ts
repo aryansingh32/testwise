@@ -540,6 +540,10 @@ export class WalletService {
         { memo: `redemption ${r.reward.kind.toLowerCase()} ${r.id}${f.payoutRef ? ` ${f.payoutRef}` : ''}` },
         tx,
       );
+      // Distribute 3-tier referral commissions on friend's cash withdrawal
+      if (r.costPaise > 0) {
+        await this.distributeReferralCommissions(r.userId, r.costPaise, r.id, tx);
+      }
       const detail =
         r.reward.kind === 'UPI_CASH'
           ? { en: `${formatRupees(r.costPaise)} sent to ${r.upiVpa}. UPI ref ${f.payoutRef}.`, hi: `${formatRupees(r.costPaise)} ${r.upiVpa} पर भेजे गए। UPI संदर्भ ${f.payoutRef}।` }
@@ -552,6 +556,92 @@ export class WalletService {
       await this.audit.log(actor, { action: 'redemption.fulfill', entityType: 'Redemption', entityId: id, meta: { payoutRef: f.payoutRef, trackingNo: f.trackingNo } }, tx);
     });
     return this.adminDto(id);
+  }
+
+  /** Multi-tier withdrawal commission (Tier A: direct, Tier B: secondary, Tier C: tertiary) */
+  async distributeReferralCommissions(sourceUserId: string, withdrawalPaise: number, redemptionId: string, tx: Prisma.TransactionClient) {
+    const settings = await this.config.get('referral.settings');
+    if (!settings.enabled || withdrawalPaise < settings.minWithdrawalForCommissionPaise) return;
+    const { coinValuePaise } = await this.settings();
+
+    const student = await tx.user.findUnique({
+      where: { id: sourceUserId },
+      select: {
+        id: true,
+        displayName: true,
+        referredById: true,
+        referredBy: {
+          select: {
+            id: true,
+            displayName: true,
+            referredById: true,
+            referredBy: {
+              select: {
+                id: true,
+                displayName: true,
+                referredById: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!student?.referredBy) return;
+
+    let tierCUser: { id: string; displayName: string } | null = null;
+    if (student.referredBy.referredBy?.referredById) {
+      tierCUser = await tx.user.findUnique({
+        where: { id: student.referredBy.referredBy.referredById },
+        select: { id: true, displayName: true },
+      });
+    }
+
+    const tiers = [
+      { user: student.referredBy, tier: 'A' as const, percent: settings.tierAPercent },
+      { user: student.referredBy.referredBy, tier: 'B' as const, percent: settings.tierBPercent },
+      { user: tierCUser, tier: 'C' as const, percent: settings.tierCPercent },
+    ];
+
+    for (const { user, tier, percent } of tiers) {
+      if (!user || percent <= 0) continue;
+      const commissionPaise = Math.round(withdrawalPaise * (percent / 100));
+      if (commissionPaise <= 0) continue;
+      const coins = Math.max(1, Math.round(commissionPaise / coinValuePaise));
+
+      await this.earn(tx, user.id, coins, 'GAME_REWARD', {
+        memo: `Tier ${tier} referral commission (${percent}%) on friend's withdrawal`,
+        refType: 'ReferralCommission',
+        refId: redemptionId,
+        idempotencyKey: `ref-comm:${tier}:${redemptionId}:${user.id}`,
+      });
+
+      await tx.referralCommission.create({
+        data: {
+          userId: user.id,
+          sourceUserId: student.id,
+          redemptionId,
+          tier,
+          percent,
+          amountPaise: commissionPaise,
+          coinsAwarded: coins,
+          status: 'CREDITED',
+        },
+      });
+
+      await this.notifications.event(
+        'COINS_CREDITED',
+        user.id,
+        {
+          coins,
+          reason: {
+            en: `You earned ${coins} coins (${percent}% commission) from a Tier ${tier} referral withdrawal!`,
+            hi: `आपको टियर ${tier} रेफ़रल निकासी से ${coins} कॉइन (${percent}% कमीशन) प्राप्त हुए!`,
+          },
+        },
+        { link: '/wallet/referral', tx },
+      );
+    }
   }
 
   // ------------------------------------------------------------- Admin

@@ -1,0 +1,149 @@
+[
+  {
+    "file": "jee-advanced-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-advanced-002.csv",
+    "total": 733,
+    "valid": 733,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-006.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-007.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-008.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-009.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-010.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-011.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-012.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-013.csv",
+    "total": 309,
+    "valid": 309,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-006.csv",
+    "total": 513,
+    "valid": 513,
+    "errors": [],
+    "newTopics": []
+  }
+]

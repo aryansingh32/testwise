@@ -2,7 +2,7 @@
 # Build context = repo root.  Targets:  api  (NestJS)   caddy  (reverse proxy + admin SPA)
 FROM node:20-bookworm-slim AS base
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openssl ca-certificates python3 make g++ \
+ && apt-get install -y --no-install-recommends openssl ca-certificates python3 make g++ fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g pnpm@12.6.0
 WORKDIR /repo

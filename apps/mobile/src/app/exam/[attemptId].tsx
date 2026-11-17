@@ -616,7 +616,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
           </View>
         </Modal>
       )}
-      {(cameraPreviewEnabled || proctorCamera) && !proctoring.live && phase === 'test' && <View style={styles.cameraPreview} accessibilityLabel={lang === 'HI' ? 'कैमरा सक्रिय' : 'Camera active'}>
+      {Platform.OS !== 'web' && (cameraPreviewEnabled || proctorCamera) && !proctoring.live && phase === 'test' && <View style={styles.cameraPreview} accessibilityLabel={lang === 'HI' ? 'कैमरा सक्रिय' : 'Camera active'}>
         <CameraView ref={cameraRef} facing="front" style={StyleSheet.absoluteFill} onCameraReady={() => setCameraReady(true)} onMountError={() => {
           setCameraReady(false);
           void logIntegrityEvent('CAMERA_PERMISSION', { enabled: false }).catch(() => undefined);

@@ -108,7 +108,7 @@ export function Button({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, height: size === 'lg' ? 54 : 42, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        { backgroundColor: bg, height: size === 'lg' ? 54 : 44, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
         variant === 'primary' && styles.primaryShadow,
         style,
       ]}
@@ -215,7 +215,7 @@ export function SectionHeader({ title, action, onAction, theme = light }: { titl
         {title}
       </AppText>
       {action && (
-        <Pressable onPress={onAction} hitSlop={8}>
+        <Pressable onPress={onAction} hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
           <AppText weight="bold" size={13} color={palette.amber}>
             {action} ›
           </AppText>
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 1,
   },
-  chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: radius.sm + 2 },
+  chip: { paddingHorizontal: 16, paddingVertical: 9, minHeight: 44, justifyContent: 'center', borderRadius: radius.sm + 2 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   state: { alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 },

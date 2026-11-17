@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileUp, Plus } from 'lucide-react';
+import { FileUp, Plus, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { MathText } from '../components/MathText';
 import { Badge, Button, Empty, ErrorBox, Input, PageHeader, Pager, Select, statusTone, Table } from '../components/ui';
+import { AiQuestionGeneratorModal } from '../components/AiQuestionGeneratorModal';
 import { api, can } from '../lib/api';
 import { useTaxonomy } from '../lib/hooks';
 
@@ -35,6 +36,7 @@ export function QuestionsPage() {
   const qc = useQueryClient();
   const { data: tax } = useTaxonomy();
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [aiModalOpen, setAiModalOpen] = useState(false);
   const filters = Object.fromEntries(params.entries());
   const page = Number(filters.page ?? 1);
 
@@ -77,6 +79,9 @@ export function QuestionsPage() {
         actions={
           can('content.write') && (
             <>
+              <Button variant="secondary" onClick={() => setAiModalOpen(true)}>
+                <Sparkles size={16} className="text-amber-500" /> Generate with AI
+              </Button>
               <Link to="/questions/import">
                 <Button variant="secondary"><FileUp size={16} /> Bulk upload</Button>
               </Link>
@@ -86,6 +91,11 @@ export function QuestionsPage() {
             </>
           )
         }
+      />
+      <AiQuestionGeneratorModal
+        open={aiModalOpen}
+        onClose={() => setAiModalOpen(false)}
+        onQuestionsSaved={() => void qc.invalidateQueries({ queryKey: ['questions'] })}
       />
       <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <Input placeholder="Search text, ref_id or tag" defaultValue={filters.q} onKeyDown={(e) => e.key === 'Enter' && setFilter('q', e.currentTarget.value)} className="lg:col-span-2" />

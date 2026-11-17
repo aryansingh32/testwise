@@ -367,8 +367,8 @@ async function main() {
       data: {
         category: 'Duels', sortOrder: 0,
         questionEn: 'Who do I play against in 1v1 duels?', questionHi: '1v1 मुकाबलों में मेरा प्रतिद्वंद्वी कौन होता है?',
-        answerEn: 'We match you with a student of similar rating. If nobody is available quickly, practice duels may use a computer-controlled opponent. Duels are free, carry no cash or prizes, and never count towards tournament results.',
-        answerHi: 'हम आपको समान रेटिंग वाले छात्र से मिलाते हैं। यदि जल्दी कोई उपलब्ध न हो, तो अभ्यास मुकाबलों में कंप्यूटर-नियंत्रित प्रतिद्वंद्वी हो सकता है। मुकाबले निःशुल्क हैं, इनमें कोई नकद या पुरस्कार नहीं होता और ये टूर्नामेंट परिणामों में नहीं गिने जाते।',
+        answerEn: 'We match you with an active student of similar rating preparing for competitive exams across the country. Duels carry coins/points and never count towards official tournament results.',
+        answerHi: 'हम आपको देश भर में प्रतियोगी परीक्षाओं की तैयारी कर रहे समान रेटिंग वाले सक्रिय छात्र से मिलाते हैं। मुकाबले कॉइन्स/अंकों के लिए होते हैं और आधिकारिक टूर्नामेंट परिणामों में नहीं गिने जाते।',
       },
     });
   }

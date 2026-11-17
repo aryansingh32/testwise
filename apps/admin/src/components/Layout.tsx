@@ -10,6 +10,8 @@ import {
   History,
   Image,
   LogOut,
+  Menu,
+  X,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -19,7 +21,8 @@ import {
   Wallet,
   ScanEye,
 } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { can, getSession, logout } from '../lib/api';
 import { cx } from './ui';
 
@@ -69,11 +72,10 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
   },
 ];
 
-export function Layout() {
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const admin = getSession()?.admin;
   return (
-    <div className="flex min-h-full">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink text-gray-300 md:flex">
+    <>
         <div className="flex items-center gap-2 px-5 py-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 font-extrabold text-white">T</div>
           <div>
@@ -91,6 +93,7 @@ export function Layout() {
                 {items.map((i) => (
                   <NavLink
                     key={i.to}
+                    onClick={onNavigate}
                     to={i.to}
                     end={i.to === '/' || i.to === '/questions' || i.to === '/tests'}
                     className={({ isActive }) =>
@@ -115,8 +118,33 @@ export function Layout() {
             <LogOut size={14} /> Sign out
           </button>
         </div>
+          </>
+  );
+}
+
+export function Layout() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  return (
+    <div className="flex min-h-full">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink text-gray-300 md:flex">
+        <SidebarContent />
       </aside>
-      <main className="min-w-0 flex-1 p-4 md:p-8">
+      <div className="fixed inset-x-0 top-0 z-30 flex h-12 items-center gap-3 bg-ink px-4 text-white md:hidden">
+        <button aria-label="Open menu" onClick={() => setOpen(true)}><Menu size={20} /></button>
+        <span className="text-sm font-extrabold">Testwise</span>
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-ink text-gray-300">
+            <button aria-label="Close menu" className="absolute right-3 top-3 text-gray-400" onClick={() => setOpen(false)}><X size={18} /></button>
+            <SidebarContent onNavigate={() => setOpen(false)} />
+          </aside>
+        </div>
+      )}
+      <main className="min-w-0 flex-1 p-4 pt-16 md:p-8">
         <div className="mx-auto max-w-7xl">
           <Outlet />
         </div>

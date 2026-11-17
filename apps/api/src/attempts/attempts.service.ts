@@ -71,11 +71,20 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     const test = await this.loadTestTree(testId);
     const sections = test.sections.map((s) => ({ id: s.id, titleEn: s.titleEn, titleHi: s.titleHi }));
     const questions: PaperKeyQuestion[] = [];
+    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
     for (const s of test.sections) {
       const qs = test.shuffleQuestions ? seededShuffle(s.questions, `${seed}:${s.id}`) : s.questions;
       for (const tq of qs) {
         const q = tq.question;
-        const options = q.options.map((o) => ({ label: o.label, textEn: o.textEn, textHi: o.textHi }));
+        const rawOptions = q.options.map((o) => ({ label: o.label, textEn: o.textEn, textHi: o.textHi }));
+        const shuffled = test.shuffleOptions ? seededShuffle(rawOptions, `${seed}:${q.id}`) : rawOptions;
+        const oldToNew = new Map<string, string>();
+        const options = shuffled.map((o, idx) => {
+          const newLabel = LETTERS[idx] ?? o.label;
+          oldToNew.set(o.label, newLabel);
+          return { label: newLabel, textEn: o.textEn, textHi: o.textHi };
+        });
+        const correctLabels = (q.correctLabels ?? []).map((cl) => oldToNew.get(cl) ?? cl);
         questions.push({
           id: q.id,
           sectionId: s.id,
@@ -83,10 +92,10 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
           textEn: q.textEn,
           textHi: q.textHi,
           imageUrl: q.imageUrl,
-          options: test.shuffleOptions ? seededShuffle(options, `${seed}:${q.id}`) : options,
+          options,
           marks: tq.marks ?? q.marks,
           negativeMarks: tq.negativeMarks ?? q.negativeMarks,
-          correctLabels: q.correctLabels,
+          correctLabels,
           correctNumeric: q.correctNumeric,
           numericTolerance: q.numericTolerance,
           solutionEn: q.solutionEn,

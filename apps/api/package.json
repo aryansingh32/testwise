@@ -12,7 +12,9 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:generate": "prisma generate",
-    "seed": "ts-node --transpile-only prisma/seed.ts"
+    "seed": "ts-node --transpile-only prisma/seed.ts",
+    "seed:real": "ts-node --transpile-only prisma/seed-real.ts",
+    "seed:original": "ts-node --transpile-only prisma/seed-original.ts"
   },
   "dependencies": {
     "@nest-lab/throttler-storage-redis": "^1.2.0",
@@ -41,6 +43,7 @@
   "devDependencies": {
     "@nestjs/cli": "^11.0.10",
     "@nestjs/testing": "^11.1.6",
+    "@resvg/resvg-js": "^2.6.2",
     "@types/adm-zip": "^0.5.7",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.3",
@@ -60,6 +63,8 @@
     "testRegex": ".*\\.spec\\.ts$"
   },
   "prisma": {
-    "seed": "ts-node --transpile-only prisma/seed.ts"
+    "seed": "ts-node --transpile-only prisma/seed.ts",
+    "seed:real": "ts-node --transpile-only prisma/seed-real.ts",
+    "seed:original": "ts-node --transpile-only prisma/seed-original.ts"
   }
 }

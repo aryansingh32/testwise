@@ -123,10 +123,10 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
 
   private async takeSeat(tx: Tx, offer: DuelOffer, userId: string, source: 'EARNED_ONLY' | 'EARNED_FIRST' | 'ANY', waitMinutes: number, readySeconds: number): Promise<PaidDuelJoinResultDto> {
     const now = new Date();
-    const waiting = await tx.duelRoom.findFirst({ where: { offerId: offer.id, status: 'WAITING', playerAId: { not: userId }, playerBId: null, waitingUntil: { gt: now } }, orderBy: { updatedAt: 'asc' } });
+    const waiting = await tx.duelRoom.findFirst({ where: { offerId: offer.id, status: 'WAITING', playerAId: { not: userId }, playerBId: null, botPersonaId: null, waitingUntil: { gt: now } }, orderBy: { updatedAt: 'asc' } });
     if (waiting) {
       const claimed = await tx.duelRoom.updateMany({
-        where: { id: waiting.id, status: 'WAITING', playerBId: null, playerAId: { not: userId } },
+        where: { id: waiting.id, status: 'WAITING', playerBId: null, botPersonaId: null, playerAId: { not: userId } },
         data: { playerBId: userId, status: 'MATCHED', matchedAt: now, readyBy: new Date(now.getTime() + readySeconds * 1000), waitingUntil: null },
       });
       if (!claimed.count) throw new SeatTaken();
@@ -188,22 +188,73 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
    */
   async settle(duelId: string, winner: 'A' | 'B' | 'DRAW') {
     const room = await this.prisma.duelRoom.findUnique({ where: { duelId } });
-    if (!room || !room.playerAId || !room.playerBId) return null;
-    const winnerId = winner === 'A' ? room.playerAId : winner === 'B' ? room.playerBId : null;
+    if (!room || !room.playerAId) return null;
+    const isBot = !room.playerBId && !!room.botPersonaId;
+    if (!room.playerBId && !isBot) return null;
+
+    const winnerId = isBot
+      ? (winner === 'A' ? room.playerAId : winner === 'B' ? room.botPersonaId : null)
+      : (winner === 'A' ? room.playerAId : winner === 'B' ? room.playerBId : null);
+
     const claimed = await this.prisma.$transaction(async (tx) => {
-      const c = await tx.duelRoom.updateMany({ where: { id: room.id, status: { in: ['MATCHED', 'ACTIVE'] } }, data: { status: 'FINISHED', winnerId, settledAt: new Date() } });
+      const c = await tx.duelRoom.updateMany({
+        where: { id: room.id, status: { in: ['MATCHED', 'ACTIVE'] } },
+        data: { status: 'FINISHED', winnerId, settledAt: new Date() },
+      });
       if (!c.count) return false;
-      if (winnerId) await this.wallet.payDuelPrize(tx, winnerId, room.id, room.cycle, room.prizeCoins, room.entryCoins * 2);
-      else {
-        await this.wallet.refundDuelEntry(tx, room.playerAId!, room.id, room.cycle, 'Draw: duel entry refunded');
-        await this.wallet.refundDuelEntry(tx, room.playerBId!, room.id, room.cycle, 'Draw: duel entry refunded');
+
+      if (isBot) {
+        if (winner === 'A') {
+          // Human player A won
+          await this.wallet.payDuelPrize(tx, room.playerAId!, room.id, room.cycle, room.prizeCoins, room.entryCoins * 2);
+          const bot = await tx.botPersona.findUnique({ where: { id: room.botPersonaId! } });
+          if (bot) {
+            await tx.botPersona.update({
+              where: { id: bot.id },
+              data: {
+                paidLosses: { increment: 1 },
+                paidDormant: bot.coinBalance <= 0,
+              },
+            });
+          }
+        } else if (winner === 'B') {
+          // Bot won
+          await tx.botPersona.update({
+            where: { id: room.botPersonaId! },
+            data: {
+              coinBalance: { increment: room.prizeCoins },
+              paidWins: { increment: 1 },
+              paidDormant: false,
+            },
+          });
+        } else {
+          // Draw: refund human and bot
+          await this.wallet.refundDuelEntry(tx, room.playerAId!, room.id, room.cycle, 'Draw: duel entry refunded');
+          await tx.botPersona.update({
+            where: { id: room.botPersonaId! },
+            data: {
+              coinBalance: { increment: room.entryCoins },
+              paidDormant: false,
+            },
+          });
+        }
+      } else {
+        // Human vs Human
+        if (winnerId) await this.wallet.payDuelPrize(tx, winnerId, room.id, room.cycle, room.prizeCoins, room.entryCoins * 2);
+        else {
+          await this.wallet.refundDuelEntry(tx, room.playerAId!, room.id, room.cycle, 'Draw: duel entry refunded');
+          await this.wallet.refundDuelEntry(tx, room.playerBId!, room.id, room.cycle, 'Draw: duel entry refunded');
+        }
       }
       return true;
     });
-    if (claimed && winnerId) {
-      await this.notifications.event('COINS_CREDITED', winnerId, { coins: room.prizeCoins, reason: { en: 'You won a coin duel!', hi: 'आपने कॉइन मुकाबला जीता!' } }, { link: '/wallet' }).catch(() => undefined);
+
+    if (claimed && winner === 'A') {
+      await this.notifications.event('COINS_CREDITED', room.playerAId, { coins: room.prizeCoins, reason: { en: 'You won a coin duel!', hi: 'आपने कॉइन मुकाबला जीता!' } }, { link: '/wallet' }).catch(() => undefined);
+    } else if (claimed && !isBot && winner === 'B' && room.playerBId) {
+      await this.notifications.event('COINS_CREDITED', room.playerBId, { coins: room.prizeCoins, reason: { en: 'You won a coin duel!', hi: 'आपने कॉइन मुकाबला जीता!' } }, { link: '/wallet' }).catch(() => undefined);
     }
-    return claimed ? { winnerId, prize: winnerId ? room.prizeCoins : 0 } : null;
+    return claimed ? { winnerId, prize: (winner === 'A' || (!isBot && winner === 'B')) ? room.prizeCoins : 0 } : null;
   }
 
   /** Cancel a room that cannot be played and return every escrowed entry. */
@@ -214,6 +265,9 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       const c = await tx.duelRoom.updateMany({ where: { id: roomId, status: { in: ['OPEN', 'WAITING', 'MATCHED', 'ACTIVE'] } }, data: { status: 'CANCELLED', settledAt: new Date(), waitingUntil: null, readyBy: null } });
       if (!c.count) return null;
       for (const uid of [room.playerAId, room.playerBId]) if (uid) await this.wallet.refundDuelEntry(tx, uid, roomId, room.cycle, `Duel cancelled: ${reason}`);
+      if (room.botPersonaId) {
+        await tx.botPersona.update({ where: { id: room.botPersonaId }, data: { coinBalance: { increment: room.entryCoins } } }).catch(() => undefined);
+      }
       if (room.duelId) await tx.duel.updateMany({ where: { id: room.duelId, status: { in: ['WAITING', 'ACTIVE'] } }, data: { status: 'CANCELLED', finishedAt: new Date() } });
       return true;
     });
@@ -282,13 +336,22 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async adminOffers(): Promise<AdminPaidDuelOfferDto[]> {
-    const offers = await this.prisma.duelOffer.findMany({ orderBy: { createdAt: 'desc' }, take: 100, include: { rooms: { orderBy: { seq: 'asc' } } } });
+    const offers = await this.prisma.duelOffer.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        rooms: {
+          orderBy: { seq: 'asc' },
+          include: { botPersona: { select: { id: true, name: true } } },
+        },
+      },
+    });
     const userIds = [...new Set(offers.flatMap((o) => o.rooms.flatMap((r) => [r.playerAId, r.playerBId, r.winnerId])).filter(Boolean) as string[])];
     const users = new Map((await this.prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } })).map((u) => [u.id, u.displayName]));
     const exams = new Map((await this.prisma.exam.findMany({ where: { id: { in: offers.map((o) => o.examId).filter(Boolean) as string[] } }, select: { id: true, nameEn: true, nameHi: true } })).map((e) => [e.id, { en: e.nameEn, hi: e.nameHi ?? e.nameEn }]));
     return offers.map((o) => {
       const n = (s: string) => o.rooms.filter((r) => r.status === s).length;
-      const heldEntries = (r: DuelRoom) => (r.playerAId ? 1 : 0) + (r.playerBId ? 1 : 0);
+      const heldEntries = (r: (typeof o.rooms)[number]) => (r.playerAId ? 1 : 0) + (r.playerBId ? 1 : 0) + (r.botPersonaId ? 1 : 0);
       return {
         id: o.id, titleEn: o.titleEn, titleHi: o.titleHi, entryCoins: o.entryCoins, prizeCoins: o.prizeCoins, feeCoins: o.entryCoins * 2 - o.prizeCoins,
         questionCount: o.questionCount, secondsPerQuestion: o.secondsPerQuestion, examName: o.examId ? exams.get(o.examId) ?? null : null,
@@ -296,7 +359,13 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
         status: o.status, examId: o.examId, eligibility: (o.eligibility ?? {}) as Eligibility, createdAt: o.createdAt.toISOString(),
         escrowCoins: o.rooms.filter((r) => (IN_PLAY as readonly string[]).includes(r.status)).reduce((s, r) => s + heldEntries(r) * r.entryCoins, 0),
         feesCoins: o.rooms.filter((r) => r.status === 'FINISHED' && r.winnerId).reduce((s, r) => s + r.entryCoins * 2 - r.prizeCoins, 0),
-        rooms: o.rooms.map((r) => ({ id: r.id, seq: r.seq, status: r.status, playerA: r.playerAId ? users.get(r.playerAId) ?? '—' : null, playerB: r.playerBId ? users.get(r.playerBId) ?? '—' : null, winner: r.winnerId ? users.get(r.winnerId) ?? '—' : null, waitingUntil: r.waitingUntil?.toISOString() ?? null })),
+        rooms: o.rooms.map((r) => ({
+          id: r.id, seq: r.seq, status: r.status,
+          playerA: r.playerAId ? users.get(r.playerAId) ?? '—' : null,
+          playerB: r.playerBId ? users.get(r.playerBId) ?? '—' : r.botPersona ? `${r.botPersona.name} (Bot)` : null,
+          winner: r.winnerId ? (users.get(r.winnerId) ?? (r.botPersona && r.winnerId === r.botPersona.id ? `${r.botPersona.name} (Bot)` : '—')) : null,
+          waitingUntil: r.waitingUntil?.toISOString() ?? null,
+        })),
       };
     });
   }

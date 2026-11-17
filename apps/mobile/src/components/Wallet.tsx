@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { paiseToCoins, type RedemptionStatus, RewardDto, WalletDto, WalletTxnDto } from '@testwise/shared';
+import { coinsToPaise, formatRupees, paiseToCoins, type RedemptionStatus, RewardDto, WalletDto, WalletTxnDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,18 +70,15 @@ export const STATUS_COLOR: Record<RedemptionStatus, string> = {
   CANCELLED: '#9CA3AF',
 };
 
-export function CoinIcon({ size = 18 }: { size?: number }) {
-  return (
-    <View style={[styles.coin, { width: size, height: size, borderRadius: size / 2 }]}>
-      <Ionicons name="star" size={size * 0.55} color="#92400E" />
-    </View>
-  );
-}
+import { CoinIcon } from './CoinIcon';
+export { CoinIcon };
 
 /** Dark balance card with the purchased / earned / on-hold split. */
 export function BalanceCard({ wallet }: { wallet: WalletDto }) {
   const { t } = useTranslation();
   const coinName = useCoinName();
+  const { config } = useSession();
+  const worth = formatRupees(coinsToPaise(wallet.available, config?.['wallet.settings']?.coinValuePaise ?? 10));
   return (
     <View style={styles.balance}>
       <View style={styles.balanceGlow} />
@@ -89,6 +86,7 @@ export function BalanceCard({ wallet }: { wallet: WalletDto }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
         <CoinIcon size={30} />
         <AppText weight="extrabold" size={36} color="#FFFFFF">{fmtCoins(wallet.available)}</AppText>
+        <AppText weight="bold" size={14} color="#FCD34D" style={{ marginTop: 10 }}>{t('coinTools.worth', { amount: worth })}</AppText>
       </View>
       <View style={styles.split}>
         <Split label={t('wallet.purchased')} value={wallet.purchased} />

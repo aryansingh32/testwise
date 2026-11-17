@@ -8,18 +8,33 @@ import { formatMath } from '../lib/math';
 import { palette } from '../theme/tokens';
 import { AppText, Card } from './ui';
 
-const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 
 /** Expandable question review: student's answer, the key and the solution. */
 export function ReviewItem({ q, n }: { q: QuestionReview; n: number }) {
   const { t } = useTranslation();
   const L = useLocalized();
   const [open, setOpen] = useState(false);
-  const letter = (label: string) => LETTERS[q.options.findIndex((o) => o.label === label)] ?? label;
+
+  const formatChoice = (label: string) => {
+    const idx = q.options.findIndex((o) => o.label === label);
+    const ltr = idx >= 0 && LETTERS[idx] ? LETTERS[idx] : label;
+    const opt = idx >= 0 ? q.options[idx] : undefined;
+    if (!opt) return ltr;
+    const val = formatMath(L(opt.textEn, opt.textHi));
+    return `${ltr} (${val})`;
+  };
+
   const icon = q.isCorrect === true ? 'checkmark-circle' : q.isCorrect === false ? 'close-circle' : 'remove-circle';
   const color = q.isCorrect === true ? palette.green : q.isCorrect === false ? palette.red : '#9CA3AF';
-  const yours = q.type === 'NUMERIC' ? (q.numericValue != null ? String(q.numericValue) : null) : q.selectedLabels.length ? q.selectedLabels.map(letter).join(', ') : null;
-  const correct = q.type === 'NUMERIC' ? String(q.correctNumeric ?? '') : (q.correctLabels ?? []).map(letter).join(', ');
+  const yours = q.type === 'NUMERIC'
+    ? (q.numericValue != null ? String(q.numericValue) : null)
+    : q.selectedLabels.length
+      ? q.selectedLabels.map(formatChoice).join(', ')
+      : null;
+  const correct = q.type === 'NUMERIC'
+    ? String(q.correctNumeric ?? '')
+    : (q.correctLabels ?? []).map(formatChoice).join(', ');
   return (
     <Card style={{ gap: 10 }}>
       <Pressable onPress={() => setOpen(!open)} style={{ flexDirection: 'row', gap: 10 }} accessibilityRole="button">
@@ -40,7 +55,7 @@ export function ReviewItem({ q, n }: { q: QuestionReview; n: number }) {
             const picked = q.selectedLabels.includes(o.label);
             return (
               <View key={o.label} style={[styles.opt, isCorrect && styles.optCorrect, picked && !isCorrect && styles.optWrong]}>
-                <AppText weight="extrabold" size={12} color={isCorrect ? palette.green : picked ? palette.red : '#6B7280'}>{LETTERS[i]}</AppText>
+                <AppText weight="extrabold" size={12} color={isCorrect ? palette.green : picked ? palette.red : '#6B7280'}>{LETTERS[i] ?? o.label}</AppText>
                 <AppText size={13} style={{ flex: 1 }}>{formatMath(L(o.textEn, o.textHi))}</AppText>
               </View>
             );

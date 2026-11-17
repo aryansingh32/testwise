@@ -1,0 +1,133 @@
+{
+  "source": "all_questions_clean_v4.csv",
+  "sourceSha256": "37bd4f3909d4078ab92cdedf5faaf3579cd599c931cd5730699fb2ca1860f89b",
+  "total": 23138,
+  "readyEnglish": 19555,
+  "assetsPending": 2906,
+  "heldForReview": 677,
+  "hindiAvailable": 0,
+  "missingSolutions": 1804,
+  "uniqueImageUrls": 4785,
+  "duplicateGroups": 1,
+  "reviewReasons": {
+    "question_multiple_images_need_layout": 439,
+    "duplicate_option_text": 45,
+    "solution_multiple_images_need_layout": 24,
+    "source_quality_flag": 126,
+    "field_length_limit": 21,
+    "short_prompt": 31,
+    "numeric_answer_requires_review": 30,
+    "exact_duplicate": 1,
+    "missing_option": 1
+  },
+  "exams": {
+    "jee-main": 14436,
+    "jee-advanced": 2418,
+    "neet": 6284
+  },
+  "subjects": {
+    "physics": 7683,
+    "chemistry": 6929,
+    "mathematics": 5467,
+    "biology": 3059
+  },
+  "chapters": 128,
+  "missingFineTopics": 6746,
+  "genericSubtopics": 6746,
+  "sourcePapers": 271,
+  "sourceYearRange": [
+    2002,
+    2026
+  ],
+  "batches": [
+    {
+      "file": "bulk/jee-advanced-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-advanced-002.csv",
+      "rows": 733
+    },
+    {
+      "file": "bulk/jee-main-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-006.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-007.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-008.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-009.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-010.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-011.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-012.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-013.csv",
+      "rows": 309
+    },
+    {
+      "file": "bulk/neet-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-006.csv",
+      "rows": 513
+    }
+  ],
+  "verifiedImages": 4784,
+  "invalidImages": 1,
+  "packagedImageQuestions": 2905,
+  "totalPackagedQuestions": 22460,
+  "remainingAssetQuestions": 1
+}
