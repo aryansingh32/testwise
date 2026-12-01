@@ -1,6 +1,7 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { Response } from 'express';
+import { AuditService } from './audit.service';
 import type { RequestWithId } from './request-id';
 
 interface Mapped {
@@ -69,6 +70,22 @@ function fromHttpException(e: HttpException): Mapped {
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('Exceptions');
   private lastOverloadLog = 0;
+  private pendingRecords = 0;
+  private omittedRecords = 0;
+  constructor(@Optional() private readonly audit?: AuditService) {}
+
+  private record(status: number, req: RequestWithId) {
+    if (!this.audit) return;
+    if (this.pendingRecords >= 10) { this.omittedRecords++; return; }
+    this.pendingRecords++;
+    const omitted = this.omittedRecords;
+    this.omittedRecords = 0;
+    // Never persist request bodies, query strings, credentials or raw exception messages.
+    void this.audit.log({ type: 'SYSTEM' }, {
+      action: 'http.error', entityType: 'SystemError', entityId: req.id ?? null,
+      meta: { status, method: req.method, route: typeof req.route?.path === 'string' ? req.route.path : 'unmatched', requestId: req.id ?? null, omittedRecords: omitted },
+    }).catch(() => { this.omittedRecords += omitted + 1; }).finally(() => { this.pendingRecords--; });
+  }
 
   catch(exception: unknown, host: ArgumentsHost) {
     if (host.getType() !== 'http') throw exception; // sockets have their own error channel
@@ -82,7 +99,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       fromPrisma(exception) ??
       fromHttpLayer(exception) ?? { status: 500, body: { message: 'Internal server error' } };
 
-    if (mapped.status >= 500) this.log(exception, mapped.status, req);
+    if (mapped.status >= 500) {
+      this.log(exception, mapped.status, req);
+      this.record(mapped.status, req);
+    }
     for (const [k, v] of Object.entries(mapped.headers ?? {})) if (!res.getHeader(k)) res.setHeader(k, v);
     const requestId = req.id;
     res.status(mapped.status).json({

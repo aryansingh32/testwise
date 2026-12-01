@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Check, Sliders } from 'lucide-react';
+import { Bot, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api, can } from '../lib/api';
-import { Badge, Button, Card, ErrorBox, Field, Input, Select, Toggle } from './ui';
+import { Badge, Button, Card, DraftNumberInput, ErrorBox, Field, QueryNotice, Select, Toggle } from './ui';
 
 export interface BotConfig {
   enabled: boolean;
@@ -22,16 +22,18 @@ export interface BotConfig {
 export function PaidBotControls() {
   const qc = useQueryClient();
   const writable = can('config.write');
-  const { data, isLoading } = useQuery({
+  const { data, error, isLoading, refetch } = useQuery({
     queryKey: ['bot-config'],
     queryFn: () => api<BotConfig>('/v1/admin/duels/bot-config'),
+    enabled: can('config.read'),
   });
 
   const [form, setForm] = useState<Partial<BotConfig>>({});
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
-    if (data) setForm(data);
+    if (!data) return;
+    setForm((curr) => (Object.keys(curr).length === 0 ? data : curr));
   }, [data]);
 
   const save = useMutation({
@@ -48,7 +50,9 @@ export function PaidBotControls() {
     },
   });
 
-  if (isLoading || !data) return null;
+  if (!can('config.read')) return null;
+  if (error || isLoading) return <QueryNotice error={error} onRetry={() => void refetch()} loadingLabel="Loading bot controls…" />;
+  if (!data) return null;
 
   const currentEnabled = form.paidEnabled ?? data.paidEnabled;
   const currentFrequency = Math.round((form.paidFrequencyPercent ?? data.paidFrequencyPercent ?? 1) * 100);
@@ -155,6 +159,7 @@ export function PaidBotControls() {
           </p>
           <div className="mt-3 flex items-center gap-3">
             <input
+              aria-label="Appearance frequency slider"
               type="range"
               min={0}
               max={100}
@@ -164,27 +169,29 @@ export function PaidBotControls() {
               onChange={(e) => handleFrequency(Number(e.target.value))}
               className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-gray-200 accent-violet-600 disabled:opacity-40"
             />
-            <Input
-              type="number"
+            <DraftNumberInput
+              integer
               min={0}
               max={100}
+              ariaLabel="Appearance frequency percentage"
               value={currentFrequency}
               disabled={!writable || !currentEnabled}
-              onChange={(e) => handleFrequency(Number(e.target.value))}
-              className="w-18 text-center text-xs font-bold tabular-nums"
+              onCommit={(pct) => handleFrequency(pct)}
+              className="w-20 text-center text-xs font-bold tabular-nums"
             />
           </div>
-          <div className="mt-2 flex gap-1">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {[0, 25, 50, 75, 100].map((pct) => (
               <button
                 key={pct}
                 type="button"
+                aria-pressed={currentFrequency === pct}
                 disabled={!writable || !currentEnabled}
                 onClick={() => handleFrequency(pct)}
-                className={`flex-1 rounded-md py-0.5 text-[10px] font-semibold transition ${
+                className={`min-h-9 flex-1 rounded-md px-1.5 py-1 text-xs font-semibold transition ${
                   currentFrequency === pct
                     ? 'bg-violet-600 text-white'
-                    : 'bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-40'
+                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40'
                 }`}
               >
                 {pct}%
@@ -205,28 +212,30 @@ export function PaidBotControls() {
             How many seconds a student waits for a live opponent before a bot is allowed to fill in.
           </p>
           <div className="mt-3 flex items-center gap-2">
-            <Input
-              type="number"
+            <DraftNumberInput
+              integer
               min={3}
               max={120}
+              ariaLabel="Wait seconds before bot enters"
               value={currentWait}
               disabled={!writable || !currentEnabled}
-              onChange={(e) => handleWait(Number(e.target.value))}
+              onCommit={(sec) => handleWait(sec)}
               className="text-xs font-bold"
             />
             <span className="text-xs text-gray-500">seconds</span>
           </div>
-          <div className="mt-2 flex gap-1">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {[5, 10, 15, 30].map((sec) => (
               <button
                 key={sec}
                 type="button"
+                aria-pressed={currentWait === sec}
                 disabled={!writable || !currentEnabled}
                 onClick={() => handleWait(sec)}
-                className={`flex-1 rounded-md py-0.5 text-[10px] font-semibold transition ${
+                className={`min-h-9 flex-1 rounded-md px-1.5 py-1 text-xs font-semibold transition ${
                   currentWait === sec
-                    ? 'bg-gray-800 text-white'
-                    : 'bg-white text-gray-600 hover:bg-gray-100 disabled:opacity-40'
+                    ? 'bg-brand-500 text-ink'
+                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-40'
                 }`}
               >
                 {sec}s
@@ -262,29 +271,24 @@ export function PaidBotControls() {
 
           {currentMode === 'AUTO_TARGET' && (
             <Field
-              label="Bot target win rate"
-              hint={`Currently ${100 - currentTargetWinRate}% student wins vs ${currentTargetWinRate}% bot wins`}
+              label="Bot target win rate (%)"
+              hint={`Currently ${100 - currentTargetWinRate}% student wins vs ${currentTargetWinRate}% bot wins (range 10–90%)`}
             >
-              <div className="flex items-center gap-3">
-                <Input
-                  type="number"
-                  min={10}
-                  max={90}
-                  step={5}
-                  value={currentTargetWinRate}
-                  disabled={!writable}
-                  onChange={(e) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      paidTargetWinRate: Math.max(0.1, Math.min(0.9, Number(e.target.value) / 100)),
-                    }))
-                  }
-                  className="w-24 text-center font-bold tabular-nums"
-                />
-                <span className="text-xs text-gray-500">
-                  % bot wins ({100 - currentTargetWinRate}% human wins)
-                </span>
-              </div>
+              <DraftNumberInput
+                integer
+                min={10}
+                max={90}
+                step={5}
+                value={currentTargetWinRate}
+                disabled={!writable}
+                onCommit={(pct) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    paidTargetWinRate: Math.max(0.1, Math.min(0.9, pct / 100)),
+                  }))
+                }
+                className="w-28 text-center font-bold tabular-nums"
+              />
             </Field>
           )}
         </div>

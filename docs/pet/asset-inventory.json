@@ -1,0 +1,1038 @@
+[
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_1.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      2,
+      1202,
+      1238
+    ],
+    "bytes": 1038639
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_2.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      13,
+      1234,
+      1238
+    ],
+    "bytes": 1023198
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_3.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      25,
+      17,
+      1238,
+      1228
+    ],
+    "bytes": 1100625
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_4.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      0,
+      1212,
+      1244
+    ],
+    "bytes": 1102722
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_5.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      21,
+      1234,
+      1254
+    ],
+    "bytes": 1072598
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_6.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      20,
+      1238,
+      1254
+    ],
+    "bytes": 1055000
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_7.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      6,
+      1202,
+      1254
+    ],
+    "bytes": 1064466
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_8.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      0,
+      1222,
+      1228
+    ],
+    "bytes": 1040226
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_9.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      17,
+      1214,
+      1254
+    ],
+    "bytes": 1071078
+  },
+  {
+    "file": "Testwise_Animations_Pack/Greetings/Greetings_Frame_10.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      17,
+      1238,
+      1175
+    ],
+    "bytes": 1055888
+  },
+  {
+    "file": "Testwise_Animations_Pack/Idle_and_Blinking/Frame_1_Idle_and_Blinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      44,
+      814,
+      959
+    ],
+    "bytes": 704854
+  },
+  {
+    "file": "Testwise_Animations_Pack/Idle_and_Blinking/Frame_2_Idle_and_Blinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      41,
+      814,
+      959
+    ],
+    "bytes": 718711
+  },
+  {
+    "file": "Testwise_Animations_Pack/Idle_and_Blinking/Frame_3_Idle_and_Blinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      42,
+      814,
+      959
+    ],
+    "bytes": 714679
+  },
+  {
+    "file": "Testwise_Animations_Pack/Idle_and_Blinking/Frame_4_Idle_and_Blinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      43,
+      814,
+      959
+    ],
+    "bytes": 708582
+  },
+  {
+    "file": "Testwise_Animations_Pack/Idle_and_Blinking/Frame_5_Idle_and_Blinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      44,
+      814,
+      959
+    ],
+    "bytes": 700636
+  },
+  {
+    "file": "Testwise_Animations_Pack/Idle_and_Blinking/Frame_6_Idle_and_Blinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      44,
+      814,
+      959
+    ],
+    "bytes": 704854
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_1_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      0,
+      1008,
+      1024
+    ],
+    "bytes": 753228
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_2_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      2,
+      1018,
+      1024
+    ],
+    "bytes": 675201
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_3_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      18,
+      982,
+      1004
+    ],
+    "bytes": 681218
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_4_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      17,
+      1013,
+      993
+    ],
+    "bytes": 678605
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_5_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      6,
+      1000,
+      1001
+    ],
+    "bytes": 710362
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_6_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      7,
+      1008,
+      1024
+    ],
+    "bytes": 716804
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_7_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      15,
+      1008,
+      1024
+    ],
+    "bytes": 731846
+  },
+  {
+    "file": "Testwise_Animations_Pack/Jump_and_Landing/Frame_8_Jump_and_Landing.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      0,
+      19,
+      995,
+      960
+    ],
+    "bytes": 708225
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Left/Frame_1_Pointing_Left.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      0,
+      1234,
+      1237
+    ],
+    "bytes": 1050123
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Left/Frame_2_Pointing_Left.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      43,
+      19,
+      1178,
+      1229
+    ],
+    "bytes": 1041486
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Left/Frame_3_Pointing_Left.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      25,
+      0,
+      1240,
+      1230
+    ],
+    "bytes": 1016901
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Left/Frame_4_Pointing_Left.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      25,
+      1216,
+      1229
+    ],
+    "bytes": 1042755
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Left/Frame_5_Pointing_Left.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      19,
+      1224,
+      1234
+    ],
+    "bytes": 1028897
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Left/Frame_6_Pointing_Left.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      31,
+      1230,
+      1254
+    ],
+    "bytes": 1046052
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Right/Frame_1_Pointing_Right.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      7,
+      1216,
+      1254
+    ],
+    "bytes": 849103
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Right/Frame_2_Pointing_Right.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      19,
+      1222,
+      1254
+    ],
+    "bytes": 825555
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Right/Frame_3_Pointing_Right.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      33,
+      1234,
+      1254
+    ],
+    "bytes": 857414
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Right/Frame_4_Pointing_Right.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      19,
+      1232,
+      1232
+    ],
+    "bytes": 872323
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Right/Frame_5_Pointing_Right.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      25,
+      37,
+      1234,
+      1254
+    ],
+    "bytes": 871761
+  },
+  {
+    "file": "Testwise_Animations_Pack/Pointing_Right/Frame_6_Pointing_Right.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      19,
+      1226,
+      1254
+    ],
+    "bytes": 866431
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_1_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      19,
+      1234,
+      1254
+    ],
+    "bytes": 1021552
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_2_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      23,
+      1214,
+      1254
+    ],
+    "bytes": 1028865
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_3_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      25,
+      32,
+      1240,
+      1195
+    ],
+    "bytes": 1000524
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_4_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      13,
+      1240,
+      1254
+    ],
+    "bytes": 1027268
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_5_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      17,
+      1206,
+      1200
+    ],
+    "bytes": 1003574
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_6_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      17,
+      1238,
+      1254
+    ],
+    "bytes": 1015947
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_7_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      37,
+      24,
+      1196,
+      1232
+    ],
+    "bytes": 1006309
+  },
+  {
+    "file": "Testwise_Animations_Pack/Walking/Frame_8_Walking.png",
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "alphaBounds": [
+      0,
+      20,
+      1210,
+      1222
+    ],
+    "bytes": 993318
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_1_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      307,
+      164,
+      1007,
+      955
+    ],
+    "bytes": 564838
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_2_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      256,
+      183,
+      911,
+      955
+    ],
+    "bytes": 562275
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_3_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      245,
+      134,
+      914,
+      955
+    ],
+    "bytes": 622143
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_4_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      272,
+      97,
+      926,
+      955
+    ],
+    "bytes": 624313
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_5_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      270,
+      97,
+      926,
+      955
+    ],
+    "bytes": 621364
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_6_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      270,
+      97,
+      926,
+      955
+    ],
+    "bytes": 619693
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_7_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      269,
+      97,
+      926,
+      955
+    ],
+    "bytes": 622314
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Peeking/Frame_8_Corner_Peeking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      272,
+      97,
+      926,
+      955
+    ],
+    "bytes": 619825
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Hiding/Frame_1_Corner_Hiding.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      272,
+      97,
+      926,
+      955
+    ],
+    "bytes": 619825
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Hiding/Frame_2_Corner_Hiding.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      302,
+      93,
+      942,
+      950
+    ],
+    "bytes": 636741
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Hiding/Frame_3_Corner_Hiding.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      360,
+      127,
+      985,
+      949
+    ],
+    "bytes": 598410
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Hiding/Frame_4_Corner_Hiding.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      346,
+      129,
+      981,
+      949
+    ],
+    "bytes": 605997
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Hiding/Frame_5_Corner_Hiding.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      368,
+      95,
+      1017,
+      949
+    ],
+    "bytes": 635906
+  },
+  {
+    "file": "Testwise_Animations_Pack/Corner_Hiding/Frame_6_Corner_Hiding.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      413,
+      126,
+      985,
+      950
+    ],
+    "bytes": 555930
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_1_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      52,
+      823,
+      959
+    ],
+    "bytes": 694243
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_2_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      79,
+      74,
+      836,
+      959
+    ],
+    "bytes": 714368
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_3_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      113,
+      78,
+      858,
+      942
+    ],
+    "bytes": 652234
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_4_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      108,
+      25,
+      868,
+      898
+    ],
+    "bytes": 700540
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_5_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      92,
+      14,
+      888,
+      876
+    ],
+    "bytes": 712079
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_6_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      87,
+      21,
+      872,
+      888
+    ],
+    "bytes": 686341
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_7_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      40,
+      23,
+      872,
+      933
+    ],
+    "bytes": 690800
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_8_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      59,
+      95,
+      798,
+      960
+    ],
+    "bytes": 635968
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_9_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      51,
+      46,
+      812,
+      961
+    ],
+    "bytes": 672292
+  },
+  {
+    "file": "Testwise_Animations_Pack/Celebration/Frame_10_Celebration.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      44,
+      814,
+      959
+    ],
+    "bytes": 704854
+  },
+  {
+    "file": "Testwise_Animations_Pack/Thinking/Frame_1_Thinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      90,
+      44,
+      814,
+      959
+    ],
+    "bytes": 704854
+  },
+  {
+    "file": "Testwise_Animations_Pack/Thinking/Frame_2_Thinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      96,
+      44,
+      816,
+      959
+    ],
+    "bytes": 705941
+  },
+  {
+    "file": "Testwise_Animations_Pack/Thinking/Frame_3_Thinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      89,
+      36,
+      819,
+      960
+    ],
+    "bytes": 702490
+  },
+  {
+    "file": "Testwise_Animations_Pack/Thinking/Frame_4_Thinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      89,
+      36,
+      819,
+      960
+    ],
+    "bytes": 702231
+  },
+  {
+    "file": "Testwise_Animations_Pack/Thinking/Frame_5_Thinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      89,
+      36,
+      819,
+      960
+    ],
+    "bytes": 704533
+  },
+  {
+    "file": "Testwise_Animations_Pack/Thinking/Frame_6_Thinking.png",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "alphaBounds": [
+      83,
+      39,
+      811,
+      960
+    ],
+    "bytes": 715368
+  }
+]

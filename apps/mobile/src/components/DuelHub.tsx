@@ -2,16 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import type { DuelHistoryDto, DuelLeaderRowDto, DuelProfileDto, ExamDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { PetAnchor } from '../pet/anchors';
+import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
 import { useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
 import { palette, radius } from '../theme/tokens';
 import { AppText, Avatar, Button, Chip, Loading, StateView, arena, useFont } from './ui';
 
-export function DuelHub() {
+export function DuelHub({ header }: { header?: ReactNode } = {}) {
   const { t } = useTranslation();
   const L = useLocalized();
   const font = useFont();
@@ -40,8 +42,11 @@ export function DuelHub() {
   const progress = p?.tier.nextAt ? Math.max(0, Math.min(1, (p.rating - (p.tier.nextAt - 150)) / 150)) : 1;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void history.refetch(); }} tintColor="#FFFFFF" />}>
+    <ScrollView contentContainerStyle={{ paddingBottom: 40, maxWidth: 1100, width: '100%', alignSelf: 'center' }} refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => { void profile.refetch(); void history.refetch(); }} tintColor="#FFFFFF" />}>
+      {header}
+      <View style={{ padding: 20, paddingTop: 12, gap: 16 }}>
       {profile.isLoading ? <Loading theme={arena} /> : p && (
+        <PetAnchor id="duel.rating">
         <View style={styles.card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View style={[styles.tierBadge, { borderColor: p.tier.color }]}><Ionicons name="shield" size={26} color={p.tier.color} /></View>
@@ -55,24 +60,29 @@ export function DuelHub() {
           <View style={styles.bar}><View style={[styles.barFill, { width: `${progress * 100}%`, backgroundColor: p.tier.color }]} /></View>
           <AppText size={11} color="rgba(255,255,255,0.55)">{p.tier.nextName && p.tier.nextAt ? t('duels.toNext', { points: p.tier.nextAt - p.rating, tier: p.tier.nextName }) : t('duels.topTier')}</AppText>
         </View>
+        </PetAnchor>
       )}
 
       <AppText weight="bold" size={13} theme={arena} muted>{t('duels.exam')}</AppText>
+      <PetAnchor id="duel.exams">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginTop: -8 }}>
         <Chip theme={arena} label={t('duels.anyExam')} active={!examId} onPress={() => setExamId(null)} />
         {exams.data?.map((e) => <Chip key={e.id} theme={arena} label={L(e.nameEn, e.nameHi) ?? e.nameEn} active={examId === e.id} onPress={() => setExamId(e.id)} />)}
       </ScrollView>
+      </PetAnchor>
 
-      <Button title={t('duels.findMatch')} icon="flash" onPress={() => router.push({ pathname: '/duels/play', params: { examId: examId ?? '' } })} />
-      <Button title={t('duels.challenge')} icon="people" variant="light" onPress={challenge} loading={busy} />
+      <PetAnchor id="duel.find"><Button title={t('duels.findMatch')} icon="flash" onPress={() => router.push({ pathname: '/duels/play', params: { examId: examId ?? '' } })} /></PetAnchor>
+      <PetAnchor id="duel.challenge"><Button title={t('duels.challenge')} icon="people" variant="light" onPress={challenge} loading={busy} /></PetAnchor>
+      <PetAnchor id="duel.join">
       <View style={styles.codeRow}>
         <TextInput value={code} onChangeText={(v) => setCode(v.toUpperCase())} placeholder={t('duels.codePlaceholder')} placeholderTextColor="rgba(255,255,255,0.4)" autoCapitalize="characters" maxLength={8} style={[styles.codeInput, { fontFamily: font('bold') }]} />
         <Pressable onPress={() => router.push({ pathname: '/duels/play', params: { join: code.trim() } })} disabled={code.trim().length < 4} style={[styles.joinBtn, code.trim().length < 4 && { opacity: 0.4 }]}>
           <AppText weight="bold" size={14} color={palette.ink}>{t('duels.join')}</AppText>
         </Pressable>
       </View>
+      </PetAnchor>
 
-      <AppText weight="bold" size={16} theme={arena}>{t('duels.recent')}</AppText>
+      <AppText variant="section" theme={arena}>{t('duels.recent')}</AppText>
       {!history.data?.length ? (
         <AppText size={13} theme={arena} muted>{t('duels.noDuels')}</AppText>
       ) : history.data.map((h, i) => (
@@ -88,18 +98,22 @@ export function DuelHub() {
           </View>
         </View>
       ))}
+      </View>
     </ScrollView>
   );
 }
 
-export function DuelLeagues() {
+export function DuelLeagues({ header }: { header?: ReactNode } = {}) {
   const { t } = useTranslation();
   const { config, language } = useSession();
   const { data, isLoading, refetch, isRefetching } = useQuery({ queryKey: ['duel-leaderboard'], queryFn: () => api<DuelLeaderRowDto[]>('/v1/duels/leaderboard') });
   const tiers = [...(config?.['duels.settings'].tiers ?? [])].sort((a, b) => b.minRating - a.minRating);
-  if (isLoading) return <Loading theme={arena} />;
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 10, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#FFFFFF" />}>
+    <ScrollView contentContainerStyle={{ paddingBottom: 40, maxWidth: 1100, width: '100%', alignSelf: 'center' }} refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#FFFFFF" />}>
+      {header}
+      {isLoading ? <Loading theme={arena} /> : (
+      <View style={{ padding: 20, paddingTop: 12, gap: 10 }}>
+      <PetAnchor id="league.tiers">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
         {tiers.map((tier) => (
           <View key={tier.name} style={[styles.tierPill, { borderColor: tier.color }]}>
@@ -109,7 +123,8 @@ export function DuelLeagues() {
           </View>
         ))}
       </ScrollView>
-      <AppText weight="bold" size={16} theme={arena}>{t('duels.leaderboard')}</AppText>
+      </PetAnchor>
+      <AppText variant="section" theme={arena}>{t('duels.leaderboard')}</AppText>
       {!data?.length ? <StateView theme={arena} icon="podium-outline" title={t('duels.noDuels')} /> : data.map((r, i) => (
         <View key={r.userId} style={[styles.row, r.isMe && { borderColor: palette.amber, borderWidth: 1.5 }]}>
           <AppText weight="extrabold" size={14} color={i < 3 ? palette.amber : 'rgba(255,255,255,0.6)'} style={{ width: 28 }}>{r.rank}</AppText>
@@ -121,6 +136,8 @@ export function DuelLeagues() {
           <AppText weight="extrabold" size={15} color="#60A5FA">{r.rating}</AppText>
         </View>
       ))}
+      </View>
+      )}
     </ScrollView>
   );
 }

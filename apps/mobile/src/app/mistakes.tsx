@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList } from 'react-native';
 import { Header } from '../components/Header';
 import { ReviewItem } from '../components/ReviewItem';
+import { PetHelpButton } from '../pet/PetProvider';
 import { ErrorState, Loading, Screen, StateView } from '../components/ui';
 import { api } from '../lib/api';
 
@@ -12,7 +13,7 @@ export default function Mistakes() {
   const { data, error, isLoading, refetch } = useQuery({ queryKey: ['mistakes'], queryFn: () => api<(QuestionReview & { attemptId: string })[]>('/v1/me/mistakes') });
   return (
     <Screen>
-      <Header title={t('analysis.mistakes')} fallback="/analysis" />
+      <Header title={t('analysis.mistakes')} fallback="/analysis" petAnchorId="mistakes.overview" right={<PetHelpButton />} />
       {isLoading ? <Loading /> : error ? <ErrorState error={error} onRetry={refetch} /> : (
         <FlatList
           data={data}

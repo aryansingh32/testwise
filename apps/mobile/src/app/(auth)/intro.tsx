@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, FlatList, Platform, Pressable, StyleSheet, View, type ViewToken } from 'react-native';
-import { Float, Glow, Reveal, Sparkle, Spin, useReducedMotion } from '../../components/Depth';
+import { Glow, Reveal, Sparkle, useReducedMotion } from '../../components/Depth';
 import { useAppWidth } from '../../components/WebShell';
 import { AppText, Avatar, Button, Screen, arena } from '../../components/ui';
 import { useSession } from '../../lib/session';
@@ -21,37 +21,37 @@ const HERO = 280;
 function Hero({ index }: { index: number }) {
   return (
     <View style={styles.hero} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Spin duration={32000} style={[styles.ring, { width: 270, height: 270 }]}>
+      <View style={[styles.ring, { width: 270, height: 270 }]}>
         <View style={styles.ringDot} />
-      </Spin>
-      <Spin duration={22000} reverse style={[styles.ring, { width: 190, height: 190, borderColor: 'rgba(245,158,11,0.28)' }]}>
+      </View>
+      <View style={[styles.ring, { width: 190, height: 190, borderColor: 'rgba(245,158,11,0.28)' }]}>
         <View style={[styles.ringDot, { backgroundColor: palette.blue ?? '#60A5FA', top: undefined, bottom: -4 }]} />
-      </Spin>
+      </View>
 
       {index === 0 && (
         <>
-          <Float distance={10} duration={3400}><Avatar name="You" size={92} ring={0} /></Float>
-          <Float distance={12} duration={4200} delay={300} style={{ position: 'absolute', top: 14, right: 36 }}><Avatar name="Charmie K" size={54} ring={1} /></Float>
-          <Float distance={10} duration={3800} delay={700} style={{ position: 'absolute', bottom: 20, left: 30 }}><Avatar name="Rohan D" size={50} ring={3} /></Float>
-          <Float distance={14} duration={4600} delay={200} style={{ position: 'absolute', bottom: 56, right: 14 }}><Avatar name="Iram S" size={44} ring={2} /></Float>
+          <View><Avatar name="You" size={92} ring={0} /></View>
+          <View style={{ position: 'absolute', top: 14, right: 36 }}><Avatar name="Charmie K" size={54} ring={1} /></View>
+          <View style={{ position: 'absolute', bottom: 20, left: 30 }}><Avatar name="Rohan D" size={50} ring={3} /></View>
+          <View style={{ position: 'absolute', bottom: 56, right: 14 }}><Avatar name="Iram S" size={44} ring={2} /></View>
           <View style={styles.vs}><AppText weight="extrabold" size={11} color="#0B1530">VS</AppText></View>
         </>
       )}
       {index === 1 && (
-        <Float distance={10} rotate={2} duration={4000}>
+        <View>
           <View style={[styles.heroIcon, { backgroundColor: 'rgba(34,197,94,0.14)', borderColor: 'rgba(34,197,94,0.4)' }]}>
             <Ionicons name="shield-checkmark" size={64} color="#22C55E" />
           </View>
-        </Float>
+        </View>
       )}
       {index === 2 && (
         <>
-          <Float distance={10} rotate={-3} duration={3800} style={{ position: 'absolute', left: 52, top: 70 }}>
+          <View style={{ position: 'absolute', left: 52, top: 70 }}>
             <View style={[styles.glyph, { backgroundColor: palette.amber }]}><AppText weight="extrabold" size={44} color="#FFFFFF">अ</AppText></View>
-          </Float>
-          <Float distance={12} rotate={3} duration={4400} delay={400} style={{ position: 'absolute', right: 52, top: 110 }}>
+          </View>
+          <View style={{ position: 'absolute', right: 52, top: 110 }}>
             <View style={[styles.glyph, { backgroundColor: '#FFFFFF' }]}><AppText weight="extrabold" size={44} color="#0B1530">A</AppText></View>
-          </Float>
+          </View>
         </>
       )}
     </View>
@@ -65,10 +65,10 @@ export default function Intro() {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const list = useRef<FlatList>(null);
-  const scrollX = useRef(new Animated.Value(0)).current;
-  const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+  const [scrollX] = useState(() => new Animated.Value(0));
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     if (viewableItems[0]?.index != null) setIndex(viewableItems[0].index);
-  }).current;
+  }, []);
 
   const goNext = () => {
     if (index < SLIDES.length - 1) {
@@ -86,10 +86,10 @@ export default function Intro() {
       <Glow size={340} color="rgba(245,158,11,0.22)" style={{ top: -120, left: -140 }} />
       <Glow size={380} color="rgba(96,165,250,0.2)" style={{ bottom: 80, right: -170 }} />
       {/* depth 5: foreground sparkles */}
-      <Sparkle left="12%" top="18%" delay={0} color="#FCD34D" />
-      <Sparkle left="82%" top="26%" delay={500} size={5} />
-      <Sparkle left="70%" top="12%" delay={900} size={4} color="#93C5FD" />
-      <Sparkle left="22%" top="52%" delay={1300} size={5} />
+      <Sparkle left="12%" top="18%" color="#FCD34D" />
+      <Sparkle left="82%" top="26%" size={5} />
+      <Sparkle left="70%" top="12%" size={4} color="#93C5FD" />
+      <Sparkle left="22%" top="52%" size={5} />
 
       <View style={styles.top}>
         <AppText weight="extrabold" size={22} color="#FFFFFF" accessibilityRole="header">
@@ -114,7 +114,7 @@ export default function Intro() {
         onViewableItemsChanged={onViewable}
         viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
         scrollEventThrottle={16}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: Platform.OS !== 'web' })}
+        onScroll={reduced ? undefined : Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: Platform.OS !== 'web' })}
         renderItem={({ item, index: i }) => {
           // Parallax: the hero slides at ~0.45x, the text at 1x, so layers separate as you swipe.
           const range = [(i - 1) * width, i * width, (i + 1) * width];
@@ -122,7 +122,7 @@ export default function Intro() {
           const fade = scrollX.interpolate({ inputRange: range, outputRange: [0, 1, 0], extrapolate: 'clamp' });
           return (
             <View style={{ width, paddingHorizontal: 28, justifyContent: 'center' }}>
-              <Animated.View style={{ opacity: fade, transform: [{ translateX: heroX }] }}>
+              <Animated.View style={{ opacity: reduced ? 1 : fade, transform: [{ translateX: heroX }] }}>
                 <Hero index={i} />
               </Animated.View>
               <Reveal trigger={index === i ? i : null} delay={120} from={16}>

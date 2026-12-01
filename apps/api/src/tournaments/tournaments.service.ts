@@ -26,6 +26,7 @@ import { RedisService } from '../common/redis.service';
 import { PrismaService } from '../common/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ResultsService } from '../results/results.service';
+import { Account } from '../payments/ledger.service';
 import { RegistrationsService } from './registrations.service';
 
 const cardInclude = {
@@ -37,7 +38,7 @@ type CardRow = Prisma.TournamentGetPayload<{ include: typeof cardInclude }>;
 
 /** Fields whose change after publication must be disclosed in the public rule-change history. */
 const MATERIAL_FIELDS: (keyof TournamentInput)[] = [
-  'testId',
+  'testId', 'format', 'rulesHi', 'scoringHi', 'refundPolicyHi',
   'rulesEn', 'scoringEn', 'refundPolicyEn', 'entryMode', 'entryFeePaise', 'platformFeePercent', 'rewardType',
   'fundingSource', 'prizeTiers', 'maxParticipants', 'minParticipants', 'registrationOpensAt',
   'registrationClosesAt', 'startsAt', 'endsAt', 'durationMinutes', 'questionCount', 'eligibility', 'proctorMode', 'proctorOptions',
@@ -159,6 +160,22 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
 
   private async move(id: string, from: TournamentStatus, to: TournamentStatus, actor: AuditActor, meta?: Record<string, unknown>) {
     const moved = await this.prisma.$transaction(async (tx) => {
+      if (to === 'LIVE') {
+        // Use the registration lock so a manual start cannot race the last seat/payment.
+        await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${id} FOR UPDATE`;
+        const current = await tx.tournament.findUniqueOrThrow({ where: { id } });
+        if (current.status !== from) return false;
+        if (!current.testId) throw new ConflictException('Attach a published test before going live');
+        if (current.endsAt <= new Date()) throw new ConflictException('The tournament window has already ended');
+        const confirmed = await tx.registration.count({ where: { tournamentId: id, status: 'CONFIRMED' } });
+        if (confirmed < current.minParticipants) throw new ConflictException(`Minimum of ${current.minParticipants} participants not reached`);
+        if (current.fundingSource === 'ENTRY_FEES') {
+          const pool = await tx.ledgerEntry.aggregate({ where: { tournamentId: id, account: Account.PRIZE_POOL_LIABILITY }, _sum: { creditPaise: true, debitPaise: true } });
+          const funded = (pool._sum.creditPaise ?? 0) - (pool._sum.debitPaise ?? 0);
+          const required = prizePoolFromTiers(current.prizeTiers as unknown as PrizeTier[]);
+          if (funded < required) throw new ConflictException('Entry-funded prize pool is underfunded. Cancel and refund, or resolve funding before starting.');
+        }
+      }
       const res = await tx.tournament.updateMany({ where: { id, status: from }, data: { status: to } });
       if (res.count) await this.audit.log(actor, { action: actor.type === 'SYSTEM' ? 'tournament.auto_transition' : 'tournament.transition', entityType: 'Tournament', entityId: id, before: { status: from }, after: { status: to }, meta }, tx);
       return res.count > 0;
@@ -340,7 +357,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
   async update(id: string, input: TournamentInput, change: { summaryEn?: string; summaryHi?: string | null }, actor: AuditActor) {
     await this.assertTest(input.testId);
     return this.prisma.$transaction(async (tx) => {
-      const before = await tx.tournament.findUnique({ where: { id }, include: { _count: { select: { registrations: { where: { status: 'CONFIRMED' } } } } } });
+      await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${id} FOR UPDATE`;
+      const before = await tx.tournament.findUnique({ where: { id }, include: { _count: { select: { registrations: { where: { status: { not: 'CANCELLED' } } } } } } });
       if (!before) throw new NotFoundException('Tournament not found');
       const published = before.status !== 'DRAFT';
       if (published && !EDITABLE_AFTER_PUBLISH.includes(before.status)) {
@@ -351,8 +369,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       );
       if (published) {
         if (before.slug !== input.slug) throw new ConflictException('Slug cannot change after publishing (links are already shared)');
-        if (before._count.registrations > 0 && (before.entryFeePaise !== input.entryFeePaise || before.entryMode !== input.entryMode)) {
-          throw new ConflictException('Entry fee cannot change once students have registered; cancel and refund instead');
+        if (before._count.registrations > 0 && changed.length > 0) {
+          throw new ConflictException('Competition rules cannot change once participants have registered; duplicate the tournament or cancel and refund instead');
         }
         if (changed.length && !change.summaryEn) {
           throw new BadRequestException({

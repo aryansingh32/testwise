@@ -131,7 +131,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async createOrder(
-    input: { userId: string; kind: OrderKind; refId: string; descriptionEn: string; amountPaise: number; couponCode?: string | null; idempotencyKey: string },
+    input: { userId: string; kind: OrderKind; refId: string; descriptionEn: string; amountPaise: number; couponCode?: string | null; idempotencyKey: string; purchaseSnapshot?: Prisma.InputJsonValue },
     tx: Tx,
   ): Promise<Order> {
     // Serialize concurrent requests carrying the same key (a client retry racing its original). Without this both pass the
@@ -161,6 +161,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     return tx.order.create({
       data: {
         receiptNo: rno, userId: input.userId, kind: input.kind, refId: input.refId, descriptionEn: input.descriptionEn,
+        purchaseSnapshot: input.purchaseSnapshot,
         amountPaise: payable, discountPaise, couponCode: coupon?.code ?? null, provider, providerOrderId, checkoutUrl, idempotencyKey: input.idempotencyKey,
         status: payable > 0 ? 'CREATED' : 'PAID', paidAt: payable > 0 ? null : new Date(),
         expiresAt: new Date(Date.now() + orderExpiryMinutes * 60_000),

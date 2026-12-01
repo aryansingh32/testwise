@@ -22,8 +22,9 @@ export class XpService {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Award XP once per (user, reason, refId). Returns the amount actually awarded (0 if already given). */
-  async award(userId: string, amount: number, reason: string, refId: string, tx: Tx = this.prisma): Promise<number> {
+  async award(userId: string, amount: number, reason: string, refId: string, tx?: Tx): Promise<number> {
     if (amount <= 0) return 0;
+    if (!tx) return this.prisma.$transaction((db) => this.award(userId, amount, reason, refId, db));
     // ON CONFLICT DO NOTHING: a unique violation would abort the surrounding Postgres transaction (a re-submitted
     // attempt would fail every later statement), so duplicates are skipped by the database instead of caught.
     const created = await tx.xpEvent.createMany({ data: [{ userId, amount, reason, refId }], skipDuplicates: true });
@@ -64,9 +65,14 @@ export class MissionsService {
       const progress =
         m.type === 'COMPLETE_TESTS' ? tests : m.type === 'CORRECT_ANSWERS' ? correct._sum.correctCount ?? 0 : m.type === 'JOIN_TOURNAMENT' ? joined : 1;
       const done = progress >= m.target;
-      if (done && (await this.xp.award(userId, m.xp, `mission:${m.id}`, day)) > 0) {
-        await this.notifications.event('MISSION_COMPLETED', userId, { mission: { en: m.titleEn, hi: m.titleHi }, xp: m.xp }, { link: '/home' });
+      if (done) {
+        const awarded = await this.xp.award(userId, m.xp, `mission:${m.id}`, day);
+        // Coin grants have their own idempotency key. Retry independently of XP so a
+        // transient wallet failure does not permanently lose a completed reward.
         await this.game.missionCompleted(userId, m.id, day).catch(() => undefined);
+        if (awarded > 0) {
+          await this.notifications.event('MISSION_COMPLETED', userId, { mission: { en: m.titleEn, hi: m.titleHi }, xp: m.xp }, { link: '/home' }).catch(() => undefined);
+        }
       }
       out.push({ id: m.id, titleEn: m.titleEn, titleHi: m.titleHi, target: m.target, progress: Math.min(progress, m.target), xp: m.xp, done });
     }

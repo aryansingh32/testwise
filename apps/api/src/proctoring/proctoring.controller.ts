@@ -1,3 +1,4 @@
+import { assertInputBudget } from '../common/input-budget';
 import { BadRequestException, Body, Controller, ForbiddenException, Get, HttpCode, Param, Post, Query, Res, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
@@ -82,6 +83,7 @@ export class ProctorController {
         throw new BadRequestException('data must be JSON');
       }
     }
+    assertInputBudget(raw);
     const parsed = proctorFlagSchema.safeParse(raw);
     if (!parsed.success) throw new BadRequestException({ message: 'Invalid flag', issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
     if (parsed.data.type === 'ADMIN_NOTE') throw new ForbiddenException();
@@ -152,8 +154,8 @@ export class AdminProctorController {
 
   @Get('flags')
   @RequirePermission(Permission.PROCTOR_VIEW)
-  flags(@Query('status') status?: string, @Query('severity') severity?: string, @Query('type') type?: string, @Query('tournamentId') tournamentId?: string, @Query('userId') userId?: string, @Query('testId') testId?: string) {
-    return this.proctoring.flags({ status, severity, type, tournamentId, testId, userId });
+  flags(@Query('status') status?: string, @Query('severity') severity?: string, @Query('type') type?: string, @Query('tournamentId') tournamentId?: string, @Query('userId') userId?: string, @Query('testId') testId?: string, @Query('practice') practice?: string) {
+    return this.proctoring.flags({ status, severity, type, tournamentId, testId, userId, practice: practice === '1' });
   }
 
   @Post('flags/:id/review')

@@ -1,15 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import type { NotificationDto } from '@testwise/shared';
+import { CATEGORY_INFO, type NotificationDto, type NotificationCategory } from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View, ScrollView } from 'react-native';
 import { Header } from '../components/Header';
 import { AppText, Chip, ErrorState, Loading, Screen, StateView } from '../components/ui';
-import { CATEGORY_INFO, type NotificationCategory } from '@testwise/shared';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView } from 'react-native';
 import { api } from '../lib/api';
 import { formatDateTime, useLocalized } from '../lib/format';
 import { openLink } from '../lib/links';
@@ -35,7 +32,7 @@ export default function Notifications() {
 
   return (
     <Screen>
-      <Header title={t('notifications.title')} right={<Ionicons name="options-outline" size={22} color={palette.ink} onPress={() => router.push('/notification-settings')} accessibilityLabel={t('push.settings')} />} />
+      <Header title={t('notifications.title')} petAnchorId="notifications.overview" right={<Ionicons name="options-outline" size={22} color={palette.ink} onPress={() => router.push('/notification-settings')} accessibilityLabel={t('push.settings')} />} />
       {present.length > 1 && (
         <View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 6, gap: 8 }}>

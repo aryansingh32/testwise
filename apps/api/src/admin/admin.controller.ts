@@ -8,6 +8,7 @@ import {
   HttpCode,
   HttpException,
   HttpStatus,
+  Logger,
   NotFoundException,
   Param,
   Patch,
@@ -30,13 +31,32 @@ import {
 import * as bcrypt from 'bcrypt';
 import { parsePaging } from '../common/pagination';
 import { RedisService } from '../common/redis.service';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { AdminActor, AdminAuthGuard, CurrentAdmin, RequirePermission } from '../common/auth.guards';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 import { TokensService } from '../common/tokens.service';
 import { ZodPipe } from '../common/zod.pipe';
 import { NotificationsService } from '../notifications/notifications.service';
+
+const adminUpdateSchema = z
+  .object({
+    active: z.boolean().optional(),
+    role: z.string().min(1).max(40).optional(),
+  })
+  .strict();
+
+const clientTelemetrySchema = z
+  .object({
+    kind: z.enum(['ui_error', 'api_error', 'config_conflict', 'validation']),
+    route: z.string().min(1).max(160),
+    action: z.string().max(120).optional(),
+    status: z.number().int().min(0).max(599).optional(),
+    requestId: z.string().max(80).optional(),
+    message: z.string().min(1).max(400),
+    details: z.array(z.string().max(200)).max(12).optional(),
+  })
+  .strict();
 
 const publicAdmin = (a: AdminUser) => ({
   id: a.id,
@@ -113,6 +133,8 @@ export class AdminAuthController {
 @Controller('v1/admin')
 @UseGuards(AdminAuthGuard)
 export class AdminController {
+  private readonly logger = new Logger(AdminController.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: TokensService,
@@ -204,7 +226,7 @@ export class AdminController {
   @RequirePermission(Permission.ADMINS_MANAGE)
   async updateAdmin(
     @Param('id') id: string,
-    @Body() body: { active?: boolean; role?: AdminUser['role'] },
+    @Body(new ZodPipe(adminUpdateSchema)) body: { active?: boolean; role?: string },
     @CurrentAdmin() me: AdminUser,
     @AdminActor() actor: AuditActor,
   ) {
@@ -214,8 +236,8 @@ export class AdminController {
     const data: Prisma.AdminUserUpdateInput = {};
     if (typeof body.active === 'boolean') data.active = body.active;
     if (body.role) {
-      if (!(body.role in ROLE_PERMISSIONS)) throw new BadRequestException('Unknown role');
-      data.role = body.role;
+      if (!Object.hasOwn(ROLE_PERMISSIONS, body.role)) throw new BadRequestException('Unknown role');
+      data.role = body.role as AdminUser['role'];
     }
     const after = await this.prisma.adminUser.update({ where: { id }, data });
     if (data.active === false) await this.tokens.revokeAll('ADMIN', id);
@@ -286,7 +308,35 @@ export class AdminController {
     return after;
   }
 
-  // ----- Audit log
+  // ----- Audit log & Admin diagnostics
+
+  @Post('client-telemetry')
+  @HttpCode(202)
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  async recordClientTelemetry(
+    @Body(new ZodPipe(clientTelemetrySchema)) body: z.infer<typeof clientTelemetrySchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    const cleanRoute = body.route.split('?')[0].slice(0, 160);
+    this.logger.warn(
+      `Admin client ${body.kind} route=${cleanRoute} action=${body.action ?? '-'} status=${body.status ?? '-'} reqId=${body.requestId ?? '-'}: ${body.message}`,
+    );
+    if (body.kind === 'ui_error' || body.kind === 'config_conflict' || (body.status ?? 0) >= 500) {
+      await this.audit.log(actor, {
+        action: `admin.${body.kind}`,
+        entityType: 'ClientDiagnostic',
+        entityId: body.requestId ?? cleanRoute,
+        meta: {
+          route: cleanRoute,
+          action: body.action ?? null,
+          status: body.status ?? null,
+          message: body.message,
+          details: body.details ?? [],
+        },
+      });
+    }
+    return { accepted: true };
+  }
 
   @Get('audit')
   @RequirePermission(Permission.AUDIT_READ)
@@ -294,14 +344,25 @@ export class AdminController {
     @Query('entityType') entityType?: string,
     @Query('entityId') entityId?: string,
     @Query('actorId') actorId?: string,
+    @Query('action') action?: string,
+    @Query('q') q?: string,
     @Query('page') page?: string,
     @Query('pageSize') pageSize?: string,
   ) {
     const pg = paging(page, pageSize);
+    const trimmedQ = q?.trim();
     const where: Prisma.AuditEventWhereInput = {
       ...(entityType && { entityType }),
       ...(entityId && { entityId }),
       ...(actorId && { actorId }),
+      ...(action && { action }),
+      ...(trimmedQ && {
+        OR: [
+          { action: { contains: trimmedQ, mode: 'insensitive' } },
+          { entityType: { contains: trimmedQ, mode: 'insensitive' } },
+          { entityId: { contains: trimmedQ, mode: 'insensitive' } },
+        ],
+      }),
     };
     const [items, total] = await Promise.all([
       this.prisma.auditEvent.findMany({ where, orderBy: { createdAt: 'desc' }, skip: pg.skip, take: pg.take }),

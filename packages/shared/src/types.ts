@@ -29,6 +29,8 @@ export interface MeDto {
   audience: Audience | null;
   classLevel: number | null;
   board: string | null;
+  targetYear?: number | null;
+  dailyGoalQuestions?: number;
   dateOfBirth: string | null;
   isMinor: boolean;
   guardianConsent: boolean;
@@ -67,6 +69,10 @@ export interface BannerDto {
   imageUrl: string | null;
   linkType: BannerLinkType;
   linkTarget: string | null;
+}
+
+export interface EventAdDto extends BannerDto {
+  activeForMs: number;
 }
 
 export interface TournamentCardDto {
@@ -134,7 +140,9 @@ export interface LeaderboardEntryDto {
 }
 
 export interface HomeDto {
+  learning?: { answeredToday: number; dailyGoalQuestions: number; testsCompleted: number };
   banners: BannerDto[];
+  eventAds?: EventAdDto[];
   sections: HomeSectionDto[];
   tournaments: TournamentCardDto[];
   exams: ExamDto[];

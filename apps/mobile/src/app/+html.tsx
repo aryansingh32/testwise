@@ -1,3 +1,4 @@
+import { GLOBAL_CSS } from '../theme/web';
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
@@ -14,7 +15,7 @@ export default function Root({ children }: PropsWithChildren) {
         {/* viewport-fit=cover lets the app draw under notches; safe-area insets are applied by SafeAreaView. */}
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
         <meta name="theme-color" content="#0B1530" />
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" />
         <meta name="description" content="Testwise: tests, duels and tournaments for school and competitive exam students." />
         <meta name="application-name" content="Testwise" />
         <meta name="mobile-web-app-capable" content="yes" />
@@ -32,17 +33,3 @@ export default function Root({ children }: PropsWithChildren) {
     </html>
   );
 }
-
-const GLOBAL_CSS = `
-html, body { height: 100%; background: #0B1530; }
-body { overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-#root { display: flex; height: 100%; min-height: 100dvh; }
-/* Stop double-tap zoom delay and accidental text selection on buttons. */
-[role="button"], [role="radio"], [role="checkbox"], [role="tab"], button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-/* 16px inputs: iOS Safari zooms the page on focus for anything smaller. */
-input, textarea, select { font-size: 16px !important; }
-:focus-visible { outline: 2px solid #F59E0B; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-}
-`;

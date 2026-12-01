@@ -9,6 +9,7 @@ import { AppText, Chip, ErrorState, Loading, Screen, StateView } from '../../com
 import { CoinIcon, fmtCoins, useRewards, useWallet } from '../../components/Wallet';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
+import { PetHelpButton } from '../../pet/PetProvider';
 import { palette, radius } from '../../theme/tokens';
 
 export default function Rewards() {
@@ -23,7 +24,7 @@ export default function Rewards() {
 
   return (
     <Screen>
-      <Header title={t('wallet.rewards')} fallback="/wallet" />
+      <Header title={t('wallet.rewards')} fallback="/wallet" petAnchorId="rewards.overview" right={<PetHelpButton />} />
       {w.data && (
         <View style={styles.balance}>
           <CoinIcon />

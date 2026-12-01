@@ -1,3 +1,5 @@
+import { PetProvider } from '../pet/PetProvider';
+import { useReducedMotion } from '../components/Motion';
 import '../i18n';
 import {
   NotoSansDevanagari_400Regular,
@@ -18,10 +20,12 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Screen, StateView, arena } from '../components/ui';
+import { Button, Screen, StateView, arena } from '../components/ui';
 import { WebShell } from '../components/WebShell';
+import { STUDENT_ROUTES } from '../lib/routes';
+import { AlertHost } from '../lib/alert';
 import { ApiError } from '../lib/api';
 import { SessionProvider, useSession } from '../lib/session';
 import { startPushListeners } from '../lib/push';
@@ -50,7 +54,7 @@ function PushBridge() {
 
 /** Blocks the app for maintenance mode or a forced update, both controlled from admin. */
 function Gate({ children }: { children: React.ReactNode }) {
-  const { ready, config, configError, language, reloadConfig } = useSession();
+  const { ready, config, configError, language, reloadConfig, sessionUnavailable, sessionRecovering, retrySession, logout } = useSession();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -58,6 +62,32 @@ function Gate({ children }: { children: React.ReactNode }) {
   }, [ready]);
 
   if (!ready) return null;
+
+  if (sessionUnavailable) {
+    return (
+      <Screen theme={arena}>
+        <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
+          <StateView
+            theme={arena}
+            icon="person-circle-outline"
+            title={t('common.sessionUnavailable')}
+            body={t('common.sessionUnavailableBody')}
+            action={t('common.retry')}
+            loading={sessionRecovering}
+            onAction={retrySession}
+          />
+          <Button
+            title={t('profile.logout')}
+            variant="secondary"
+            size="md"
+            disabled={sessionRecovering}
+            onPress={() => void logout()}
+            style={{ alignSelf: 'center', minWidth: 160 }}
+          />
+        </View>
+      </Screen>
+    );
+  }
 
   if (!config && configError) {
     return (
@@ -84,7 +114,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   }
 
   const appVersion = Constants.expoConfig?.version ?? '0.0.0';
-  if (status && versionLess(appVersion, status.minAppVersion)) {
+  if (Platform.OS !== 'web' && status && versionLess(appVersion, status.minAppVersion)) {
     return (
       <Screen theme={arena}>
         <StateView theme={arena} icon="arrow-up-circle-outline" title={t('update.title')} body={t('update.body')} />
@@ -101,16 +131,40 @@ function Gate({ children }: { children: React.ReactNode }) {
  */
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
   if (__DEV__) console.error('Screen error', error);
+  useEffect(() => { void SplashScreen.hideAsync(); }, []);
   return (
-    <Screen>
-      <StateView
-        icon="warning-outline"
-        title="Something went wrong · कुछ गड़बड़ हो गई"
-        body="Your saved answers are safe. Tap to reload this screen. · आपके सहेजे गए उत्तर सुरक्षित हैं।"
-        action="Try again · दोबारा कोशिश करें"
-        onAction={retry}
-      />
-    </Screen>
+    <SafeAreaProvider>
+      <Screen>
+        <StateView
+          icon="warning-outline"
+          title="Something went wrong · कुछ गड़बड़ हो गई"
+          body="Your saved answers are safe. Tap to reload this screen. · आपके सहेजे गए उत्तर सुरक्षित हैं।"
+          action="Try again · दोबारा कोशिश करें"
+          onAction={retry}
+        />
+      </Screen>
+    </SafeAreaProvider>
+  );
+}
+
+function SessionStack() {
+  const reduced = useReducedMotion();
+  const { user } = useSession();
+  return (
+    <Stack screenOptions={{ headerShown: false, animation: reduced ? 'none' : 'slide_from_right' }}>
+      <Stack.Screen name="index" options={{ animation: 'none' }} />
+      <Stack.Screen name="+not-found" />
+      <Stack.Protected guard={!user}>
+        <Stack.Screen name="(auth)" options={{ animation: reduced ? 'none' : 'fade' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!user}>
+        <Stack.Screen name="onboarding" options={{ animation: reduced ? 'none' : 'fade', gestureEnabled: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!user?.onboarded}>
+        <Stack.Screen name="(tabs)" options={{ animation: reduced ? 'none' : 'fade' }} />
+        {STUDENT_ROUTES.map((name) => <Stack.Screen key={name} name={name} options={name.startsWith('exam/') || name === 'duels/play' ? { gestureEnabled: false, animation: reduced ? 'none' : 'fade' } : undefined} />)}
+      </Stack.Protected>
+    </Stack>
   );
 }
 
@@ -144,15 +198,8 @@ export default function RootLayout() {
           <Gate>
             <StatusBar style="auto" />
             <PushBridge />
-            <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-              <Stack.Screen name="index" options={{ animation: 'none' }} />
-              <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-              <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-              <Stack.Screen name="exam/check" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
-              <Stack.Screen name="exam/[attemptId]" options={{ gestureEnabled: false, animation: 'fade' }} />
-              <Stack.Screen name="duels/play" options={{ gestureEnabled: false, animation: 'fade' }} />
-            </Stack>
+            <AlertHost />
+            <PetProvider><SessionStack /></PetProvider>
           </Gate>
         </SessionProvider>
       </QueryClientProvider>

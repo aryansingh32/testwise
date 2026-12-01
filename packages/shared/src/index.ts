@@ -10,3 +10,5 @@ export * from './notifications';
 export * from './proctoring';
 export * from './wallet';
 export * from './paid-duels';
+
+export * from './pet';

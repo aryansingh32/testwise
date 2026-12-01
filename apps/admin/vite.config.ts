@@ -6,5 +6,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   optimizeDeps: { include: ['@testwise/shared'] },
   build: { commonjsOptions: { include: [/shared/, /node_modules/] } },
-  server: { port: 5173 },
+  server: { host: true, port: 5173 },
 });

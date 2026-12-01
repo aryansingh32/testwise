@@ -13,6 +13,21 @@ export const palette = {
   white: '#FFFFFF',
 } as const;
 
+/** Product meaning stays stable across learner and competitive surfaces. */
+export const semanticColor = {
+  action: palette.amber,
+  actionForeground: palette.ink,
+  actionText: '#92400E',
+  focus: '#B45309',
+  successText: '#047857',
+  dangerText: '#B91C1C',
+  coin: palette.amber,
+  victory: palette.green,
+  defeat: palette.red,
+  ranking: palette.violet,
+  pending: palette.amberDark,
+} as const;
+
 export interface Theme {
   name: 'light' | 'arena';
   bg: string;
@@ -35,12 +50,12 @@ export const light: Theme = {
   bg: '#FFFFFF',
   surface: '#FFFFFF',
   surfaceAlt: '#F6F7F9',
-  border: '#EEF0F3',
+  border: '#E5E7EB',
   text: palette.ink,
   textMuted: '#6B7280',
-  textFaint: '#9CA3AF',
+  textFaint: '#6B7280',
   primary: palette.amber,
-  primaryText: '#FFFFFF',
+  primaryText: palette.ink,
   success: palette.green,
   info: palette.blue,
   danger: palette.red,
@@ -55,7 +70,7 @@ export const arena: Theme = {
   border: 'rgba(255,255,255,0.08)',
   text: '#FFFFFF',
   textMuted: 'rgba(255,255,255,0.65)',
-  textFaint: 'rgba(255,255,255,0.4)',
+  textFaint: 'rgba(255,255,255,0.65)',
   primary: palette.amber,
   primaryText: '#1F2937',
   success: '#34D399',
@@ -76,6 +91,19 @@ export const fonts = {
   hindi: 'NotoSansDevanagari_400Regular',
   hindiBold: 'NotoSansDevanagari_700Bold',
 } as const;
+
+/** Stable text roles shared by student screens; font families remain language-aware. */
+export const typography = {
+  page: { size: 28, weight: 'extrabold', leading: 1.25 },
+  section: { size: 18, weight: 'bold', leading: 1.35 },
+  card: { size: 16, weight: 'bold', leading: 1.4 },
+  body: { size: 16, weight: 'regular', leading: 1.55 },
+  label: { size: 13, weight: 'semibold', leading: 1.4 },
+  caption: { size: 12, weight: 'regular', leading: 1.5 },
+  metric: { size: 24, weight: 'extrabold', leading: 1.25 },
+} as const;
+
+export type TextVariant = keyof typeof typography;
 
 /** Rank-tier ring colours for avatars in Arena mode (matches the battle reference). */
 export const ringColors = ['#F97316', '#EC4899', '#8B5CF6', '#FACC15', '#22D3EE'] as const;

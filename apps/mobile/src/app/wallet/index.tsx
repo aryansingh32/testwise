@@ -2,12 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import type { WalletTxnDto } from '@testwise/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState, type ComponentProps } from 'react';
+import { useMemo, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { EarnWays, NextGoal } from '../../components/CoinTools';
 import { Header } from '../../components/Header';
-import { NewcomerGuide } from '../../components/NewcomerGuide';
+import { PetHelpButton } from '../../pet/PetProvider';
+import { PetAnchor } from '../../pet/anchors';
 import { RewardsCard } from '../../components/RewardsCard';
 import { AppText, Button, Card, ErrorState, Loading, Screen, StateView } from '../../components/ui';
 import { BalanceCard, TxnRow, useWallet } from '../../components/Wallet';
@@ -31,6 +32,11 @@ export default function WalletHome() {
     void w.refetch();
     void txns.refetch();
   };
+  const all = useMemo(() => txns.data?.pages.flat() ?? [], [txns.data]);
+  const rows = useMemo(() => all.filter((x) => {
+    const amt = x.purchasedDelta + x.earnedDelta;
+    return filter === 'all' || (filter === 'in' ? amt > 0 : amt < 0);
+  }), [all, filter]);
 
   if (w.isLoading) return <Screen><Header title={t('wallet.title')} fallback="/profile" /><Loading /></Screen>;
   if (w.error || !w.data) {
@@ -42,26 +48,32 @@ export default function WalletHome() {
     );
   }
   const { wallet, settings } = w.data;
-  const all = txns.data?.pages.flat() ?? [];
-  const rows = all.filter((x) => {
-    const amt = x.purchasedDelta + x.earnedDelta;
-    return filter === 'all' || (filter === 'in' ? amt > 0 : amt < 0);
-  });
+  const referral = config?.['referral.settings'];
+  const showReferral = settings.automaticCoinGrantsEnabled && referral?.enabled;
 
   const crmWalletNotice = config?.['crm.copy']?.wallet?.redeemNotice;
 
   return (
     <Screen>
       <Header title={t('wallet.title')} fallback="/profile" />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 16, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={w.isRefetching} onRefresh={refresh} tintColor={palette.amber} />}>
+      <FlatList
+        data={rows}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <View style={styles.historyItem}><TxnRow txn={item} /></View>}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={7}
+        contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }}
+        refreshControl={<RefreshControl refreshing={w.isRefetching} onRefresh={refresh} tintColor={palette.amber} />}
+        ListHeaderComponent={<View style={{ gap: 16 }}>
         {wallet.frozen && (
           <View style={styles.frozen}>
             <Ionicons name="lock-closed" size={18} color={palette.red} />
             <AppText size={13} color={palette.red} style={{ flex: 1 }}>{t('wallet.frozen')}{wallet.frozenReason ? ` ${wallet.frozenReason}` : ''}</AppText>
           </View>
         )}
-        <BalanceCard wallet={wallet} />
-        <NewcomerGuide page="wallet" />
+        <PetAnchor id="wallet.balance"><BalanceCard wallet={wallet} /></PetAnchor>
+        <PetAnchor id="wallet.overview"><PetHelpButton /></PetAnchor>
 
         {crmWalletNotice && (
           <Card style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1 }}>
@@ -78,15 +90,15 @@ export default function WalletHome() {
           <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
         </Pressable>
 
-        <View style={styles.actions}>
+        <PetAnchor id="wallet.actions" style={styles.actions}>
           {settings.topUpEnabled && <Action icon="add-circle-outline" label={t('wallet.topUp')} onPress={() => router.push('/wallet/topup')} disabled={wallet.frozen} />}
           {settings.redemptionsEnabled && <Action icon="gift-outline" label={t('wallet.rewards')} onPress={() => router.push('/wallet/rewards')} disabled={wallet.frozen} />}
           <Action icon="bag-check-outline" label={t('wallet.myRewards')} onPress={() => router.push('/wallet/redemptions')} />
-          <Action icon="people-outline" label={t('wallet.referralHub')} onPress={() => router.push('/wallet/referral' as never)} />
-        </View>
+          {showReferral && <Action icon="people-outline" label={t('wallet.referralHub')} onPress={() => router.push('/wallet/referral' as never)} />}
+        </PetAnchor>
 
         {/* 3-Tier Multi-Layer Referral Program Boost Banner */}
-        <Card style={styles.referralCard}>
+        {showReferral && <PetAnchor id="wallet.referral"><Card style={styles.referralCard}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={styles.referralIcon}>
               <Ionicons name="people" size={24} color="#FFFFFF" />
@@ -97,36 +109,44 @@ export default function WalletHome() {
             </View>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier A: 3%</AppText></View>
-            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier B: 2%</AppText></View>
-            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier C: 1%</AppText></View>
+            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier A: {referral.tierAPercent}%</AppText></View>
+            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier B: {referral.tierBPercent}%</AppText></View>
+            <View style={styles.tierPill}><AppText weight="extrabold" size={11} color="#92400E">Tier C: {referral.tierCPercent}%</AppText></View>
           </View>
           <Button title={t('wallet.referralHub')} onPress={() => router.push('/wallet/referral' as never)} size="md" style={{ marginTop: 12, backgroundColor: palette.amber }} />
-        </Card>
+        </Card></PetAnchor>}
 
         <NextGoal wallet={wallet} />
         <RewardsCard />
         <EarnWays />
 
-        <Card>
-          <AppText weight="bold" size={16} style={{ marginBottom: 8 }}>{t('wallet.history')}</AppText>
+        <View style={styles.historyHeader}>
+          <AppText variant="section" style={{ marginBottom: 8 }}>{t('wallet.history')}</AppText>
           <View style={styles.filters}>
             {(['all', 'in', 'out'] as const).map((f) => (
-              <Pressable key={f} onPress={() => setFilter(f)} style={[styles.filter, filter === f && styles.filterOn]} accessibilityRole="button" accessibilityState={{ selected: filter === f }}>
+              <Pressable key={f} onPress={() => setFilter(f)} style={[styles.filter, filter === f && styles.filterOn]} accessibilityRole="button" accessibilityState={{ selected: filter === f }} aria-pressed={filter === f}>
                 <AppText weight="bold" size={12} color={filter === f ? '#92400E' : '#6B7280'}>{t(`coinTools.filter${f === 'all' ? 'All' : f === 'in' ? 'In' : 'Out'}`)}</AppText>
               </Pressable>
             ))}
           </View>
-          {txns.isLoading ? <Loading /> : !rows.length ? (
-            <StateView icon="swap-vertical-outline" title={all.length ? t('coinTools.emptyFiltered') : t('wallet.noHistory')} />
-          ) : (
-            <View>
-              {rows.map((x) => <TxnRow key={x.id} txn={x} />)}
-              {txns.hasNextPage && <Button title={t('wallet.more')} variant="ghost" onPress={() => void txns.fetchNextPage()} loading={txns.isFetchingNextPage} />}
-            </View>
+        </View>
+        </View>}
+        ListFooterComponent={<View style={styles.historyFooter}>
+          {txns.isLoading ? <Loading /> : (
+            <>
+              {txns.isLoadingError ? <ErrorState error={txns.error} onRetry={txns.refetch} /> : !rows.length && (
+                <StateView icon="swap-vertical-outline" title={txns.hasNextPage ? t('wallet.noMatchesLoaded') : all.length ? t('coinTools.emptyFiltered') : t('wallet.noHistory')} />
+              )}
+              {txns.isFetchNextPageError && (
+                <ErrorState error={txns.error} onRetry={() => void txns.fetchNextPage()} />
+              )}
+              {txns.hasNextPage && !txns.isFetchNextPageError && (
+                <Button title={t('wallet.more')} variant="ghost" onPress={() => void txns.fetchNextPage()} loading={txns.isFetchingNextPage} />
+              )}
+            </>
           )}
-        </Card>
-      </ScrollView>
+        </View>}
+      />
     </Screen>
   );
 }
@@ -141,12 +161,15 @@ function Action({ icon, label, onPress, disabled }: { icon: ComponentProps<typeo
 }
 
 const styles = StyleSheet.create({
+  historyHeader: { marginTop: 16, padding: 16, paddingBottom: 8, borderTopLeftRadius: radius.md, borderTopRightRadius: radius.md, borderWidth: 1, borderBottomWidth: 0, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+  historyItem: { paddingHorizontal: 16, borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
+  historyFooter: { padding: 16, paddingTop: 8, borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md, borderWidth: 1, borderTopWidth: 0, borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' },
   actions: { flexDirection: 'row', gap: 8 },
   action: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: radius.md, backgroundColor: '#FFFBEB' },
   actionIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
   guide: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: '#EFF6FF' },
   filters: { flexDirection: 'row', gap: 8, marginBottom: 4 },
-  filter: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F3F4F6' },
+  filter: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F3F4F6' },
   filterOn: { backgroundColor: '#FDE68A' },
   frozen: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: 12, borderRadius: 12, backgroundColor: '#FEF2F2' },
   referralCard: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A', borderWidth: 1.5 },

@@ -1,11 +1,12 @@
+import { MotionCue } from '../../../components/Motion';
 import { Ionicons } from '@expo/vector-icons';
 import { formatRupees, type LeaderboardRowDto, type TournamentResultDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
-import { Header } from '../../../components/Header';
-import { AppText, Avatar, Button, ErrorState, Loading, Pill, Screen, StateView, arena } from '../../../components/ui';
+import { DetailState, Header } from '../../../components/Header';
+import { AppText, Avatar, Button, Pill, Screen, StateView, arena } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { formatDateTime, formatDuration, useLocalized } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
@@ -17,7 +18,9 @@ function Row({ r, i }: { r: LeaderboardRowDto; i: number }) {
   const { t } = useTranslation();
   return (
     <View style={[styles.row, r.isMe && styles.rowMe, r.disqualified && { opacity: 0.5 }]}>
-      <AppText weight="extrabold" size={14} color={r.rank === 1 ? palette.amber : 'rgba(255,255,255,0.6)'} style={{ width: 32 }}>{r.rank ?? '—'}</AppText>
+      <MotionCue trigger={r.rank ?? null} style={{ width: 32 }}>
+        <AppText numeric weight="extrabold" size={14} color={r.rank === 1 ? palette.amber : 'rgba(255,255,255,0.6)'}>{r.rank ?? '—'}</AppText>
+      </MotionCue>
       <Avatar name={r.displayName} size={36} ring={i} />
       <View style={{ flex: 1 }}>
         <AppText weight="bold" size={14} theme={arena} numberOfLines={1}>{r.isMe ? `${r.displayName} (${t('results.you')})` : r.displayName}</AppText>
@@ -39,8 +42,7 @@ export default function TournamentResults() {
     refetchInterval: (q) => (q.state.data?.resultStatus === 'LIVE' ? 20_000 : false),
   });
 
-  if (isLoading) return <Screen theme={arena}><Loading theme={arena} /></Screen>;
-  if (error || !r) return <Screen theme={arena}><ErrorState theme={arena} error={error} onRetry={refetch} /></Screen>;
+  if (isLoading || error || !r) return <DetailState title={t('results.title')} fallback="/arena" theme={arena} loading={isLoading} error={error} onRetry={refetch} />;
 
   const me = r.me;
   const statusPill = r.resultStatus === 'FINAL' ? { label: t('results.final'), color: palette.green } : r.resultStatus === 'PROVISIONAL' ? { label: t('results.provisional'), color: palette.amber } : r.resultStatus === 'LIVE' ? { label: t('results.live'), color: palette.red } : null;
@@ -52,7 +54,7 @@ export default function TournamentResults() {
 
   return (
     <Screen theme={arena}>
-      <Header title={L(r.titleEn, r.titleHi) ?? ''} theme={arena} fallback="/tests" />
+      <Header title={L(r.titleEn, r.titleHi) ?? ''} theme={arena} fallback="/tests" petAnchorId="ranking.overview" />
       <FlatList
         data={r.leaderboard}
         keyExtractor={(x) => x.userId}
@@ -71,15 +73,15 @@ export default function TournamentResults() {
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <View style={styles.meStat}>
                     <AppText size={11} color="rgba(255,255,255,0.6)">{t('results.yourRank')}</AppText>
-                    <AppText weight="extrabold" size={30} color="#FFFFFF">{me.rank ? `#${me.rank}` : '—'}</AppText>
+                    <MotionCue trigger={me.rank ?? null}><AppText numeric weight="extrabold" size={30} color="#FFFFFF">{me.rank ? `#${me.rank}` : '—'}</AppText></MotionCue>
                   </View>
                   <View style={styles.meStat}>
                     <AppText size={11} color="rgba(255,255,255,0.6)">{t('result.score')}</AppText>
-                    <AppText weight="extrabold" size={30} color="#FFFFFF">{me.score}</AppText>
+                    <AppText numeric weight="extrabold" size={30} color="#FFFFFF">{me.score}</AppText>
                   </View>
                   <View style={styles.meStat}>
                     <AppText size={11} color="rgba(255,255,255,0.6)">{t('results.percentile')}</AppText>
-                    <AppText weight="extrabold" size={30} color="#FFFFFF">{me.percentile != null ? Math.round(me.percentile) : '—'}</AppText>
+                    <AppText numeric weight="extrabold" size={30} color="#FFFFFF">{me.percentile != null ? Math.round(me.percentile) : '—'}</AppText>
                   </View>
                 </View>
                 {!me.rank && !me.disqualified && <AppText size={12} color="rgba(255,255,255,0.6)">{t('results.notRanked')}</AppText>}
@@ -108,7 +110,7 @@ export default function TournamentResults() {
                 )}
                 <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
                   <Pressable onPress={() => router.push({ pathname: '/result/[attemptId]', params: { attemptId: me.attemptId } })} style={styles.link}>
-                    <Ionicons name="document-text-outline" size={14} color="#FFFFFF" /><AppText weight="bold" size={12} color="#FFFFFF">{t('result.review')}</AppText>
+                    <Ionicons name="document-text-outline" size={14} color="#FFFFFF" /><AppText variant="label" color="#FFFFFF">{t('result.review')}</AppText>
                   </Pressable>
                   {r.resultStatus === 'PROVISIONAL' && (
                     <Pressable onPress={() => router.push({ pathname: '/support/new', params: { category: 'RESULT_APPEAL', tournamentId: r.tournamentId, subject: `Appeal: ${r.titleEn}` } })} style={styles.link}>
@@ -119,7 +121,7 @@ export default function TournamentResults() {
               </View>
             )}
             {r.verifyUrl && <Button title={t('results.verify')} variant="light" icon="shield-checkmark-outline" size="md" onPress={() => Linking.openURL(r.verifyUrl!)} />}
-            <AppText weight="bold" size={16} theme={arena} style={{ marginTop: 6 }}>{t('results.leaderboard')}</AppText>
+            <AppText variant="section" theme={arena} style={{ marginTop: 6 }}>{t('results.leaderboard')}</AppText>
           </View>
         }
         renderItem={({ item, index }) => <Row r={item} i={index} />}
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
   reward: { gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.25)' },
   steps: { flexDirection: 'row', gap: 8 },
   step: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)' },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, backgroundColor: '#0F1B3D' },
   rowMe: { borderWidth: 1.5, borderColor: palette.amber },
 });

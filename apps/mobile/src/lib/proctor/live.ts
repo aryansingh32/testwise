@@ -16,7 +16,11 @@ export const onLiveEvent = (cb: (e: LiveEvent) => void) => {
 export const isLive = () => !!room && room.state === 'connected';
 
 function sdk() {
+  // Load native code only when supported by this runtime.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { registerGlobals } = require('@livekit/react-native') as { registerGlobals(): void };
+  // Load native code only when supported by this runtime.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const lk = require('livekit-client') as typeof import('livekit-client');
   registerGlobals();
   return lk;

@@ -21,22 +21,28 @@ export class GameCoinsService {
     private readonly notifications: NotificationsService,
   ) {}
 
-  private async earnedToday(userId: string) {
-    const rows = await this.prisma.walletTxn.aggregate({ where: { userId, type: 'GAME_REWARD', createdAt: { gte: istDayStart() } }, _sum: { earnedDelta: true } });
+  private async earnedToday(userId: string, db: Prisma.TransactionClient = this.prisma) {
+    const rows = await db.walletTxn.aggregate({ where: { userId, type: 'GAME_REWARD', createdAt: { gte: istDayStart() } }, _sum: { earnedDelta: true } });
     return rows._sum.earnedDelta ?? 0;
   }
 
   /** Grant up to `coins`, limited by the daily cap. Returns the coins actually granted (0 if capped or already given). */
   private async grant(userId: string, coins: number, key: string, memo: { en: string; hi: string }, cap: number): Promise<number> {
     if (coins <= 0) return 0;
-    const seen = await this.prisma.walletTxn.findUnique({ where: { idempotencyKey: key }, select: { id: true } });
-    if (seen) return 0;
-    const room = Math.max(0, cap - (await this.earnedToday(userId)));
-    const amount = Math.min(coins, room);
-    if (amount <= 0) return 0;
+    let amount = 0;
     let txn;
     try {
-      txn = await this.prisma.$transaction((tx) => this.wallet.earn(tx, userId, amount, 'GAME_REWARD', { memo: memo.en, refType: 'GameReward', refId: key, idempotencyKey: key }));
+      txn = await this.prisma.$transaction(async (tx) => {
+        // Serialize rewards per student before reading the daily total. Different
+        // idempotency keys must share the same cap, including concurrent devices.
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+        const seen = await tx.walletTxn.findUnique({ where: { idempotencyKey: key }, select: { id: true } });
+        if (seen) return null;
+        const room = Math.max(0, cap - (await this.earnedToday(userId, tx)));
+        amount = Math.min(coins, room);
+        if (amount <= 0) return null;
+        return this.wallet.grantAutomatic(tx, userId, amount, 'GAME_REWARD', { memo: memo.en, refType: 'GameReward', refId: key, idempotencyKey: key });
+      });
     } catch (e) {
       // Two devices claiming at once: the loser hits the unique ledger key and the whole grant rolls back.
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return 0;
@@ -49,7 +55,7 @@ export class GameCoinsService {
 
   private async enabled() {
     const [c, ws] = await Promise.all([this.config.get('gamification.coins'), this.wallet.settings()]);
-    return { c, on: c.enabled && ws.enabled };
+    return { c, on: c.enabled && ws.enabled && ws.automaticCoinGrantsEnabled };
   }
 
   /** Level-ups and streak milestones the student has reached. Only recent levels are paid, so switching this on cannot flood an old account. */
@@ -86,7 +92,7 @@ export class GameCoinsService {
     const lv = levelForXp(u.xp, c.xpPerLevel);
     return {
       enabled: on,
-      daily: { cycleDay, rewards: c.dailyRewards, claimable: on && !claimed, claimedToday: claimed, streak: u.streakDays, todayCoins: c.dailyRewards[cycleDay - 1] },
+      daily: { cycleDay, rewards: c.dailyRewards, claimable: on && !claimed && c.dailyEarnCap > 0 && c.dailyRewards[cycleDay - 1] > 0, claimedToday: claimed, streak: u.streakDays, todayCoins: c.dailyRewards[cycleDay - 1] },
       level: { level: lv.level, xp: u.xp, xpIntoLevel: lv.xpIntoLevel, xpForNext: lv.xpForNext, progressPct: lv.progressPct },
       milestones: c.streakMilestones.map((m) => ({ days: m.days, coins: m.coins, reached: u.streakDays >= m.days })),
       earnedTodayCoins: await this.earnedToday(userId),

@@ -31,10 +31,11 @@ export interface Subject {
   _count?: { questions: number };
 }
 
-export function useTaxonomy() {
+export function useTaxonomy(enabled = true) {
   return useQuery({
     queryKey: ['taxonomy'],
     queryFn: () => api<{ exams: Exam[]; subjects: Subject[] }>('/v1/admin/taxonomy'),
     staleTime: 60_000,
+    enabled,
   });
 }

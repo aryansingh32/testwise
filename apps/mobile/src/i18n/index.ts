@@ -1,8 +1,10 @@
 import { getLocales } from 'expo-localization';
-import i18n from 'i18next';
+import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en';
 import hi from './hi';
+
+const i18n = createInstance();
 
 export type AppLanguage = 'EN' | 'HI';
 

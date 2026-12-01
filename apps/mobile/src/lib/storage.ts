@@ -1,11 +1,20 @@
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
+/** Browser preferences can be read before paint to avoid changing the initial layout. */
+export function readWebPreference(key: string): string | null {
+  try {
+    return globalThis.localStorage?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Secure token storage on device; localStorage on web (until httpOnly cookies on the web build). */
 export const storage = {
   async get(key: string): Promise<string | null> {
     try {
-      if (Platform.OS === 'web') return globalThis.localStorage?.getItem(key) ?? null;
+      if (Platform.OS === 'web') return readWebPreference(key);
       return await SecureStore.getItemAsync(key);
     } catch {
       return null;

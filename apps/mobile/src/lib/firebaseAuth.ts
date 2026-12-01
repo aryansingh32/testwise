@@ -14,6 +14,8 @@ export class FirebaseUnavailable extends Error {}
 function authModule(): RNAuth {
   if (Platform.OS === 'web') throw new FirebaseUnavailable('Not available on web');
   try {
+    // Load native code only when supported by this runtime.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('@react-native-firebase/auth') as RNAuth;
   } catch {
     throw new FirebaseUnavailable('This sign-in needs the installed Testwise app (not Expo Go).');
@@ -25,6 +27,8 @@ export async function googleIdToken(): Promise<string> {
   const fb = authModule();
   let GoogleSignin: typeof import('@react-native-google-signin/google-signin').GoogleSignin;
   try {
+    // Load native code only when supported by this runtime.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     GoogleSignin = (require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin')).GoogleSignin;
   } catch {
     throw new FirebaseUnavailable('This sign-in needs the installed Testwise app (not Expo Go).');

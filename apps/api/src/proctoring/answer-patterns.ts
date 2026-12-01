@@ -6,7 +6,7 @@
 
 export interface AnswerRow {
   questionId: string;
-  /** Selected option labels (MCQ). Labels identify an option across shuffled papers. */
+  /** Canonical option identities (MCQ), normalized against each frozen shuffled paper. */
   labels: string[];
   numericValue: number | null;
   isCorrect: boolean | null;

@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Share, View } from 'react-native';
-import { Header } from '../../components/Header';
-import { AppText, Button, Card, ErrorState, Loading, Screen } from '../../components/ui';
+import { DetailState, Header } from '../../components/Header';
+import { AppText, Button, Card, Screen } from '../../components/ui';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -27,8 +27,7 @@ export default function OrderReceipt() {
   const { t } = useTranslation();
   const { language } = useSession();
   const { data: o, error, isLoading, refetch } = useQuery({ queryKey: ['order', id], queryFn: () => api<OrderDto>(`/v1/me/orders/${id}`) });
-  if (isLoading) return <Screen><Loading /></Screen>;
-  if (error || !o) return <Screen><ErrorState error={error} onRetry={refetch} /></Screen>;
+  if (isLoading || error || !o) return <DetailState title={t('orders.title')} fallback="/orders" loading={isLoading} error={error} onRetry={refetch} />;
   const receiptText = [`Testwise receipt ${o.receiptNo}`, o.descriptionEn, `Amount: ${formatRupees(o.amountPaise)}`, `Status: ${o.status}`, o.paidAt ? `Paid: ${formatDateTime(o.paidAt, 'EN')}` : '', o.providerPaymentId ? `Payment ID: ${o.providerPaymentId}` : ''].filter(Boolean).join('\n');
   return (
     <Screen>

@@ -8,7 +8,7 @@ import { useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
 import { palette, radius } from '../theme/tokens';
 import { CoinIcon, fmtCoins, useCoinName, useRewards, useWallet } from './Wallet';
-import { AppText, Card } from './ui';
+import { AppText, Card, useFont } from './ui';
 
 /** Coin → rupee rate from the admin's wallet settings. Everything on screen derives from this one number. */
 export function useCoinRate() {
@@ -50,6 +50,7 @@ const CHIPS = [100, 500, 1000, 5000];
 
 /** Type a coin amount, see what it is worth, and see exactly which of the student's coins can be cashed out. */
 export function CoinConverter({ wallet, upiPayouts }: { wallet: WalletDto; upiPayouts: boolean }) {
+  const font = useFont();
   const { t } = useTranslation();
   const coin = useCoinName();
   const { paisePerCoin, rupees } = useCoinRate();
@@ -59,7 +60,7 @@ export function CoinConverter({ wallet, upiPayouts }: { wallet: WalletDto; upiPa
     <Card style={{ gap: 12 }}>
       <View style={styles.row}>
         <Ionicons name="swap-horizontal" size={20} color={palette.amberDark} />
-        <AppText weight="extrabold" size={16} style={{ flex: 1 }}>{t('coinTools.converterTitle')}</AppText>
+        <AppText variant="section" style={{ flex: 1 }}>{t('coinTools.converterTitle')}</AppText>
         <AppText size={12} muted>{t('coinTools.rate', { coin, amount: formatRupees(paisePerCoin) })}</AppText>
       </View>
       <View style={styles.inputRow}>
@@ -70,7 +71,7 @@ export function CoinConverter({ wallet, upiPayouts }: { wallet: WalletDto; upiPa
           keyboardType="number-pad"
           inputMode="numeric"
           accessibilityLabel={t('coinTools.enter')}
-          style={styles.input}
+          style={[styles.input, { fontFamily: font('bold') }]}
           maxLength={8}
         />
         <AppText weight="extrabold" size={20} color={palette.green}>= {rupees(coins)}</AppText>
@@ -99,24 +100,26 @@ export function EarnWays() {
   const g = config?.['gamification.coins'];
   const w = useWallet().data?.settings;
   const duel = config?.['wallet.settings']?.duelWinCoins ?? 0;
-  if (!g?.enabled || !w) return null;
+  if (!w?.automaticCoinGrantsEnabled) return null;
   const lines: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [];
-  if (g.dailyRewards.some((x) => x > 0)) lines.push({ icon: 'gift', text: t('coinTools.earnDaily', { min: Math.min(...g.dailyRewards), max: Math.max(...g.dailyRewards), coin }) });
-  for (const m of g.streakMilestones.slice(0, 3)) lines.push({ icon: 'flame', text: t('coinTools.earnStreak', { days: m.days, coins: m.coins }) });
-  if (g.missionCoins > 0) lines.push({ icon: 'checkmark-circle', text: t('coinTools.earnMission', { coins: g.missionCoins }) });
-  if (g.levelUpCoinsBase > 0) lines.push({ icon: 'trending-up', text: t('coinTools.earnLevel', { base: g.levelUpCoinsBase, max: g.levelUpCoinsMax }) });
+  if (g?.enabled && g.dailyEarnCap > 0) {
+    if (g.dailyRewards.some((x) => x > 0)) lines.push({ icon: 'gift', text: t('coinTools.earnDaily', { min: Math.min(...g.dailyRewards), max: Math.max(...g.dailyRewards), coin }) });
+    for (const m of g.streakMilestones.slice(0, 3)) lines.push({ icon: 'flame', text: t('coinTools.earnStreak', { days: m.days, coins: m.coins }) });
+    if (g.missionCoins > 0) lines.push({ icon: 'checkmark-circle', text: t('coinTools.earnMission', { coins: g.missionCoins }) });
+    if (g.levelUpCoinsBase > 0 && g.levelUpCoinsMax > 0) lines.push({ icon: 'trending-up', text: t('coinTools.earnLevel', { base: g.levelUpCoinsBase, max: g.levelUpCoinsMax }) });
+  }
   if (duel > 0) lines.push({ icon: 'flash', text: t('coinTools.earnDuel', { coins: duel }) });
   if (!lines.length) return null;
   return (
     <Card style={{ gap: 10 }}>
-      <AppText weight="extrabold" size={16}>{t('coinTools.earnTitle', { coin })}</AppText>
+      <AppText variant="section">{t('coinTools.earnTitle', { coin })}</AppText>
       {lines.map((l) => (
         <View key={l.text} style={styles.row}>
           <View style={styles.earnIcon}><Ionicons name={l.icon} size={16} color={palette.amberDark} /></View>
           <AppText size={14} style={{ flex: 1 }}>{l.text}</AppText>
         </View>
       ))}
-      {g.dailyEarnCap > 0 && <AppText size={12} muted>{t('coinTools.earnCap', { cap: g.dailyEarnCap, coin })}</AppText>}
+      {!!g?.enabled && g.dailyEarnCap > 0 && <AppText size={12} muted>{t('coinTools.earnCap', { cap: g.dailyEarnCap, coin })}</AppText>}
     </Card>
   );
 }
@@ -128,7 +131,7 @@ const styles = StyleSheet.create({
   barFill: { height: '100%', borderRadius: 4, backgroundColor: palette.blue },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, height: 56, borderRadius: radius.md, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A' },
-  input: { flex: 1, fontSize: 22, fontWeight: '800', color: palette.ink, padding: 0 },
+  input: { flex: 1, fontSize: 22,  color: palette.ink, padding: 0 },
   chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#F3F4F6' },
   chipOn: { backgroundColor: '#FDE68A' },
   rule: { gap: 4, padding: 12, borderRadius: radius.md, backgroundColor: '#F9FAFB' },

@@ -32,7 +32,9 @@ export class AiService {
   constructor(private readonly config: AppConfigService) {}
 
   private get apiKey(): string {
-    return process.env.COARENA_API_KEY || 'coa_188b1a6e2a0d3114ac29d8636fe14a8a';
+    const key = process.env.COARENA_API_KEY?.trim();
+    if (!key) throw new ServiceUnavailableException('AI features are not configured');
+    return key;
   }
 
   private get baseUrl(): string {
@@ -59,18 +61,19 @@ export class AiService {
   async listModels(): Promise<CoarenaModel[]> {
     try {
       const res = await fetch(`${this.baseUrl}/models`, {
+        signal: AbortSignal.timeout(30_000),
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
         },
       });
       if (!res.ok) {
-        throw new Error(`Coarena API returned status ${res.status}: ${await res.text()}`);
+        throw new Error(`Model provider returned status ${res.status}`);
       }
       const data = (await res.json()) as { data?: CoarenaModel[] };
       return data.data || [];
     } catch (e) {
-      this.logger.error(`Failed to list Coarena models: ${(e as Error).message}`);
-      throw new ServiceUnavailableException(`Failed to reach Coarena Model API: ${(e as Error).message}`);
+      this.logger.error('Failed to list AI models');
+      throw new ServiceUnavailableException('AI model service is unavailable. Please try again later.');
     }
   }
 
@@ -98,6 +101,7 @@ export class AiService {
     try {
       const res = await fetch(`${this.baseUrl}/chat/completions`, {
         method: 'POST',
+        signal: AbortSignal.timeout(45_000),
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.apiKey}`,
@@ -106,9 +110,8 @@ export class AiService {
       });
 
       if (!res.ok) {
-        const errorText = await res.text();
-        this.logger.error(`Coarena chat completion error (${res.status}): ${errorText}`);
-        throw new ServiceUnavailableException(`Coarena API error (${res.status}): ${errorText}`);
+        this.logger.error(`AI provider returned status ${res.status}`);
+        throw new ServiceUnavailableException('AI provider is unavailable');
       }
 
       const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
@@ -118,8 +121,8 @@ export class AiService {
       }
       return content;
     } catch (e) {
-      this.logger.error(`Chat completion failed: ${(e as Error).message}`);
-      throw new ServiceUnavailableException(`AI completion service failed: ${(e as Error).message}`);
+      this.logger.error('AI completion request failed');
+      throw new ServiceUnavailableException('AI completion service is unavailable. Please try again later.');
     }
   }
 
@@ -150,8 +153,8 @@ export class AiService {
     try {
       return JSON.parse(cleaned) as T;
     } catch (e) {
-      this.logger.error(`Failed to parse model JSON: ${cleaned.substring(0, 500)}...`);
-      throw new BadRequestException(`Model output was not valid JSON: ${(e as Error).message}`);
+      this.logger.warn('AI provider returned invalid JSON');
+      throw new BadRequestException('Model output was not valid JSON. Please retry.');
     }
   }
 
@@ -457,14 +460,14 @@ ${JSON.stringify(params.flags, null, 2)}`;
         subtitle: language === 'HI' ? 'दैनिक मिशन पूरे करें, XP बढ़ाएं और अपनी परीक्षा में आगे रहें।' : 'Complete daily missions, climb XP levels and stay exam ready.',
         tips: language === 'HI'
           ? [
-              'दैनिक स्ट्रीक: लगातार 7 दिन ऐप खोलकर विशेष बोनस कॉइन प्राप्त करें।',
+              'दैनिक स्ट्रीक: नियमित पढ़ाई करें और अपनी प्रगति देखें।',
               'दैनिक मिशन: हर दिन 3 आसान लक्ष्य पूरे करके 50+ XP अर्जित करें।',
-              '3-स्तरीय रेफ़रल: अपने दोस्तों को आमंत्रित करके उनकी निकासी पर 6% तक कमीशन पाएं।',
+              'वॉलेट: अपना कॉइन बैलेंस और लेन-देन का इतिहास देखें।',
             ]
           : [
-              'Daily Streaks: Check in 7 days in a row to claim compounding coin bonuses.',
+              'Daily streaks: Build a regular study habit and track your progress.',
               'Daily Missions: Complete 3 fast learning goals every day for 50+ XP.',
-              '3-Tier Referral: Invite friends and earn up to 6% commissions on their withdrawals.',
+              'Wallet: Review your coin balance and transaction history.',
             ],
       },
       practice: {

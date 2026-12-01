@@ -99,7 +99,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     if (user.status !== 'ACTIVE') throw new ForbiddenException('Your account cannot join duels');
     const minor = isMinor(user, age.adultAge);
     // Real-money coins can never fund a minor's entry, whatever the admin setting says.
-    const source = minor ? 'EARNED_ONLY' : p.entrySource;
+    const source = minor || !user.dateOfBirth ? 'EARNED_ONLY' : p.entrySource;
     if (minor && (!p.minorsAllowed || (age.minorRequiresGuardianConsent && !user.guardianConsent))) throw new ForbiddenException('Coin duels need a parent or guardian’s consent for under-18 students');
     const reason = await this.eligibility(offer, userId);
     if (reason) throw new ForbiddenException(reason.en);
@@ -142,8 +142,14 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     const target = open ?? (await tx.duelRoom.findFirst({ where: { offerId: offer.id, status: 'WAITING', waitingUntil: { lte: now } }, orderBy: { seq: 'asc' } }));
     if (!target) throw new ConflictException('No free rooms in this duel. Try another one or come back soon.');
     const waitingUntil = new Date(now.getTime() + waitMinutes * 60_000);
-    const claimed = await tx.duelRoom.updateMany({ where: { id: target.id, status: target.status, playerAId: target.playerAId }, data: { status: 'WAITING', playerAId: userId, playerBId: null, waitingUntil, cycle: { increment: 1 } } });
+    const claimed = await tx.duelRoom.updateMany({
+      where: { id: target.id, status: target.status, playerAId: target.playerAId, cycle: target.cycle },
+      data: { status: 'WAITING', playerAId: userId, playerBId: null, waitingUntil, cycle: { increment: 1 } },
+    });
     if (!claimed.count) throw new SeatTaken();
+    if (target.status === 'WAITING' && target.playerAId) {
+      await this.wallet.refundDuelEntry(tx, target.playerAId, target.id, target.cycle, 'No opponent joined in time');
+    }
     const hold = await this.wallet.holdDuelEntry(tx, userId, target.id, target.cycle + 1, target.entryCoins, source);
     return { roomId: target.id, status: 'WAITING', duelId: null, waitingUntil: waitingUntil.toISOString(), balanceAfter: hold.balance };
   }
@@ -206,7 +212,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       if (isBot) {
         if (winner === 'A') {
           // Human player A won
-          await this.wallet.payDuelPrize(tx, room.playerAId!, room.id, room.cycle, room.prizeCoins, room.entryCoins * 2);
+          await this.wallet.payDuelPrize(tx, room.playerAId!, room.id, room.cycle, room.prizeCoins, room.entryCoins, [room.playerAId!]);
           const bot = await tx.botPersona.findUnique({ where: { id: room.botPersonaId! } });
           if (bot) {
             await tx.botPersona.update({
@@ -240,7 +246,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
         }
       } else {
         // Human vs Human
-        if (winnerId) await this.wallet.payDuelPrize(tx, winnerId, room.id, room.cycle, room.prizeCoins, room.entryCoins * 2);
+        if (winnerId) await this.wallet.payDuelPrize(tx, winnerId, room.id, room.cycle, room.prizeCoins, room.entryCoins, [room.playerAId!, room.playerBId!]);
         else {
           await this.wallet.refundDuelEntry(tx, room.playerAId!, room.id, room.cycle, 'Draw: duel entry refunded');
           await this.wallet.refundDuelEntry(tx, room.playerBId!, room.id, room.cycle, 'Draw: duel entry refunded');
@@ -282,7 +288,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     const lapsed = await this.prisma.duelRoom.findMany({ where: { status: 'WAITING', waitingUntil: { lt: now } }, take: 200 });
     for (const r of lapsed) {
       await this.prisma.$transaction(async (tx) => {
-        const c = await tx.duelRoom.updateMany({ where: { id: r.id, status: 'WAITING', playerBId: null }, data: { status: 'OPEN', playerAId: null, waitingUntil: null } });
+        const c = await tx.duelRoom.updateMany({ where: { id: r.id, cycle: r.cycle, status: 'WAITING', playerBId: null }, data: { status: 'OPEN', playerAId: null, waitingUntil: null } });
         if (c.count && r.playerAId) await this.wallet.refundDuelEntry(tx, r.playerAId, r.id, r.cycle, 'No opponent joined in time');
       }).catch((e) => this.logger.error(e));
     }

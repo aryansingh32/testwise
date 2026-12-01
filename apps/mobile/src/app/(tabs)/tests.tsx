@@ -1,3 +1,5 @@
+import { PetAnchor } from '../../pet/anchors';
+import { PetHelpButton } from '../../pet/PetProvider';
 import { Ionicons } from '@expo/vector-icons';
 import type { MyTournamentRowDto, SeriesCardDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -21,7 +23,7 @@ function TournamentRow({ r }: { r: MyTournamentRowDto }) {
   const { language } = useSession();
   const live = r.status === 'LIVE';
   return (
-    <Pressable onPress={() => router.push({ pathname: '/tournament/[slug]', params: { slug: r.slug } })} style={({ pressed }) => [styles.tRow, pressed && { opacity: 0.85 }]}>
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/tournament/[slug]', params: { slug: r.slug } })} style={({ pressed }) => [styles.tRow, pressed && { opacity: 0.85 }]}>
       <View style={[styles.tColor, { backgroundColor: r.bannerColor }]}><Ionicons name="trophy" size={18} color="#FFFFFF" /></View>
       <View style={{ flex: 1, gap: 2 }}>
         <AppText weight="bold" size={15} numberOfLines={1}>{L(r.titleEn, r.titleHi)}</AppText>
@@ -38,7 +40,7 @@ function TournamentRow({ r }: { r: MyTournamentRowDto }) {
           <AppText size={11} muted>{r.score}</AppText>
         </View>
       ) : (
-        <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+        <Ionicons name="chevron-forward" size={18} color="#6B7280" />
       )}
     </Pressable>
   );
@@ -56,15 +58,18 @@ export default function MyTests() {
 
   return (
     <Screen>
-      <View style={{ paddingHorizontal: 20, paddingTop: 12, gap: 14 }}>
-        <AppText weight="extrabold" size={28}>{t('myTests.title')}</AppText>
-        <View style={styles.segment}>
-          {(['tournaments', 'series', 'history'] as Tab[]).map((x) => (
-            <Pressable key={x} onPress={() => setTab(x)} style={[styles.segBtn, tab === x && styles.segOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === x }}>
-              <AppText weight="bold" size={13} color={tab === x ? palette.ink : '#6B7280'}>{t(`myTests.${x}`)}</AppText>
-            </Pressable>
-          ))}
-        </View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 16, gap: 12 }}>
+        <PetAnchor id="tests.overview"><AppText variant="page" accessibilityRole="header">{t('myTests.title')}</AppText></PetAnchor>
+        <PetHelpButton />
+        <PetAnchor id="tests.tabs">
+          <View style={styles.segment} accessibilityRole="tablist">
+            {(['tournaments', 'series', 'history'] as Tab[]).map((x) => (
+              <Pressable key={x} onPress={() => setTab(x)} style={({ pressed }) => [styles.segBtn, tab === x && styles.segOn, pressed && { opacity: 0.75 }]} accessibilityRole="tab" accessibilityState={{ selected: tab === x }} aria-selected={tab === x}>
+                <AppText weight="bold" size={13} style={styles.segLabel} color={tab === x ? palette.ink : '#6B7280'}>{t(`myTests.${x}`)}</AppText>
+              </Pressable>
+            ))}
+          </View>
+        </PetAnchor>
       </View>
       {q.isLoading ? (
         <Loading />
@@ -95,14 +100,18 @@ export default function MyTests() {
           contentContainerStyle={styles.list}
           refreshControl={<RefreshControl refreshing={history.isRefetching} onRefresh={history.refetch} tintColor={palette.amber} />}
           renderItem={({ item }) => (
-            <Pressable onPress={() => router.push({ pathname: '/result/[attemptId]', params: { attemptId: item.id } })}>
+            <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/result/[attemptId]', params: { attemptId: item.id } })}>
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={styles.score}><AppText weight="extrabold" size={14} color={palette.ink}>{item.maxScore ? Math.round(((item.score ?? 0) / item.maxScore) * 100) : 0}%</AppText></View>
                 <View style={{ flex: 1 }}>
                   <AppText weight="bold" size={14} numberOfLines={1}>{L(item.titleEn, item.titleHi)}</AppText>
-                  <AppText size={12} muted>{item.score}/{item.maxScore} · {item.accuracy}% · {item.submittedAt ? formatDateTime(item.submittedAt, language) : ''}</AppText>
+                  <AppText size={12} muted>{[
+                    item.score != null && item.maxScore != null ? `${item.score}/${item.maxScore}` : null,
+                    item.accuracy != null ? `${item.accuracy}%` : null,
+                    item.submittedAt ? formatDateTime(item.submittedAt, language) : null,
+                  ].filter(Boolean).join(' · ')}</AppText>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+                <Ionicons name="chevron-forward" size={18} color="#6B7280" />
               </Card>
             </Pressable>
           )}
@@ -115,10 +124,11 @@ export default function MyTests() {
 
 const styles = StyleSheet.create({
   segment: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: '#F3F4F6' },
-  segBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 10 },
-  segOn: { backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, elevation: 1 },
-  list: { padding: 20, gap: 12, flexGrow: 1 },
-  tRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F1F2F4' },
+  segBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 10 },
+  segLabel: { textAlign: 'center' },
+  segOn: { backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  list: { padding: 20, gap: 12, flexGrow: 1, maxWidth: 800, width: '100%', alignSelf: 'center' },
+  tRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' },
   tColor: { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   score: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
 });

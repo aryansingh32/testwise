@@ -4,8 +4,10 @@ describe('AiService', () => {
   let service: AiService;
   let mockConfig: { get: jest.Mock };
   const originalFetch = globalThis.fetch;
+  const originalKey = process.env.COARENA_API_KEY;
 
   beforeEach(() => {
+    process.env.COARENA_API_KEY = 'test-only-key';
     mockConfig = {
       get: jest.fn().mockResolvedValue({ model: 'gemini-3-8-flash' }),
     };
@@ -14,6 +16,20 @@ describe('AiService', () => {
 
   afterEach(() => {
     globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.COARENA_API_KEY;
+    else process.env.COARENA_API_KEY = originalKey;
+  });
+
+  it('never calls the provider without an explicitly configured key', async () => {
+    delete process.env.COARENA_API_KEY;
+    globalThis.fetch = jest.fn();
+    await expect(service.chatCompletion({ messages: [{ role: 'user', content: 'Hello' }] })).rejects.toThrow('unavailable');
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it('does not expose provider error bodies to clients', async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500, text: async () => 'private-provider-debug-data' });
+    await expect(service.chatCompletion({ messages: [] })).rejects.toThrow('AI completion service is unavailable');
   });
 
   it('lists models from Coarena API', async () => {
@@ -197,7 +213,7 @@ describe('AiService', () => {
     });
 
     await expect(service.chatCompletion({ messages: [{ role: 'user', content: 'test' }] })).rejects.toThrow(
-      'AI completion service failed',
+      'AI completion service is unavailable',
     );
   });
 });

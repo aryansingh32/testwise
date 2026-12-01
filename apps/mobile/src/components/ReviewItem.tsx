@@ -37,10 +37,10 @@ export function ReviewItem({ q, n }: { q: QuestionReview; n: number }) {
     : (q.correctLabels ?? []).map(formatChoice).join(', ');
   return (
     <Card style={{ gap: 10 }}>
-      <Pressable onPress={() => setOpen(!open)} style={{ flexDirection: 'row', gap: 10 }} accessibilityRole="button">
+      <Pressable onPress={() => setOpen(!open)} style={{ flexDirection: 'row', gap: 10, minHeight: 48 }} accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open}>
         <Ionicons name={icon} size={22} color={color} />
         <View style={{ flex: 1 }}>
-          <AppText weight="bold" size={14} numberOfLines={open ? undefined : 2}>{n}. {formatMath(L(q.textEn, q.textHi))}</AppText>
+          <AppText variant="card" numberOfLines={open ? undefined : 2}>{n}. {formatMath(L(q.textEn, q.textHi))}</AppText>
           <AppText size={12} muted style={{ marginTop: 4 }}>
             {t('result.yourAnswer')}: {yours ?? t('result.notAnswered')} · {t('result.correctAnswer')}: {correct} · {q.marksAwarded > 0 ? '+' : ''}{q.marksAwarded}
           </AppText>
@@ -56,14 +56,14 @@ export function ReviewItem({ q, n }: { q: QuestionReview; n: number }) {
             return (
               <View key={o.label} style={[styles.opt, isCorrect && styles.optCorrect, picked && !isCorrect && styles.optWrong]}>
                 <AppText weight="extrabold" size={12} color={isCorrect ? palette.green : picked ? palette.red : '#6B7280'}>{LETTERS[i] ?? o.label}</AppText>
-                <AppText size={13} style={{ flex: 1 }}>{formatMath(L(o.textEn, o.textHi))}</AppText>
+                <AppText variant="body" style={{ flex: 1 }}>{formatMath(L(o.textEn, o.textHi))}</AppText>
               </View>
             );
           })}
           {(q.solutionEn || q.solutionHi) && (
             <View style={styles.solution}>
               <AppText weight="bold" size={12} color={palette.blue}>{t('result.solution')}</AppText>
-              <AppText size={13} style={{ marginTop: 4 }}>{formatMath(L(q.solutionEn, q.solutionHi))}</AppText>
+              <AppText variant="body" prose style={{ marginTop: 8 }}>{formatMath(L(q.solutionEn, q.solutionHi))}</AppText>
             </View>
           )}
         </View>

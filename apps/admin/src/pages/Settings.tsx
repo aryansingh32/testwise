@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { History } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router';
-import { Badge, Button, Card, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, Select, Toggle } from '../components/ui';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { Badge, Button, Card, CsvInput, DraftNumberInput, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, Select, Toggle } from '../components/ui';
 import { FLAG_TYPES, PROCTOR_FLAG_TYPES } from '@testwise/shared';
-import { api, can } from '../lib/api';
+import { ApiError, api, can } from '../lib/api';
 
 interface ConfigEntry {
   key: string;
@@ -20,6 +20,8 @@ interface ConfigEntry {
 /** Friendly labels, enum options and warnings for individual fields. */
 const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: string; percent?: boolean }> = {
   'wallet.settings.enabled': { label: 'Wallet on', hint: 'Shows the wallet, top-ups and rewards in the app.' },
+  'wallet.settings.automaticCoinGrantsEnabled': { label: 'Allow automatic coin rewards', hint: 'Off by default. Applies to welcome, study, referral and casual-duel rewards and to bonuses on new coin pack purchases. Base pack coins, admin adjustments and approved settlements are separate.' },
+  'wallet.settings.newcomerBonusCoins': { label: 'Welcome bonus coins', hint: 'Set to 0 for no welcome bonus. A positive amount also requires automatic coin rewards to be on.' },
   'wallet.settings.coinNameEn': { label: 'Coin name (English)' },
   'wallet.settings.coinNameHi': { label: 'Coin name (Hindi)' },
   'wallet.settings.coinValuePaise': { label: 'Value of 1 coin (paise)', hint: 'Used for accounting (coin liability) and margins. Changing it later revalues outstanding coins.' },
@@ -36,22 +38,22 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
   'wallet.settings.tournamentPrizesAsCoins': { label: 'Allow paying tournament prizes as coins' },
   'wallet.settings.autoApproveBelowCoins': { label: 'Auto-approve non-UPI redemptions up to this many coins (0 = off)' },
   'referral.settings.enabled': { label: 'Multi-tier referral program active', hint: 'Enables 3-tier withdrawal commissions and student invite codes.' },
-  'referral.settings.tierAPercent': { label: 'Tier A commission % (Direct friends)', hint: 'Percentage earned when a direct friend redeems / withdraws cash (default 3%).' },
-  'referral.settings.tierBPercent': { label: 'Tier B commission % (Level 2 network)', hint: 'Percentage earned when a friend of friend redeems / withdraws cash (default 2%).' },
-  'referral.settings.tierCPercent': { label: 'Tier C commission % (Level 3 network)', hint: 'Percentage earned when a level 3 friend redeems / withdraws cash (default 1%).' },
+  'referral.settings.tierAPercent': { label: 'Tier A commission % (Direct friends)', hint: 'Rate on a direct friend’s UPI withdrawal. Defaults to 0%.' },
+  'referral.settings.tierBPercent': { label: 'Tier B commission % (Level 2 network)', hint: 'Rate on a second-tier friend’s UPI withdrawal. Defaults to 0%.' },
+  'referral.settings.tierCPercent': { label: 'Tier C commission % (Level 3 network)', hint: 'Rate on a third-tier friend’s UPI withdrawal. Defaults to 0%.' },
   'referral.settings.signupBonusCoins': { label: 'Welcome bonus coins for new student using invite code' },
   'referral.settings.referrerSignupBonusCoins': { label: 'Referrer bonus coins when a friend joins with their code' },
   'referral.settings.minWithdrawalForCommissionPaise': { label: 'Minimum withdrawal amount to trigger commissions (paise)', hint: '1000 paise = ₹10' },
   'features.flags.leaderboards': { label: 'Show Leaderboards on Home & Arena', hint: 'When disabled, a high-converting Spotlight of Offers, Quizzes, Series & Tournaments is shown instead.' },
   'duels.paid.enabled': { label: 'Coin duels on', hint: 'Master switch for admin-created coin duels. Needs the wallet to be enabled too.' },
-  'duels.paid.entrySource': { label: 'Which coins can pay the entry fee', options: ['EARNED_ONLY', 'EARNED_FIRST', 'ANY'], hint: 'EARNED_ONLY: only coins students earned by playing and learning (no real money flows into prizes). ANY: bought coins can also pay entries; get legal advice first (India: Online Gaming Act 2025). Under-18 accounts are always EARNED_ONLY, whatever you pick.' },
+  'duels.paid.entrySource': { label: 'Which coins can pay the entry fee', options: ['EARNED_ONLY', 'EARNED_FIRST', 'ANY'], hint: 'ANY uses purchased coins first. EARNED_FIRST uses earned coins first. EARNED_ONLY excludes purchased coins. Purchased stakes remain non-withdrawable in prizes. Underage accounts and accounts without a birth date can only use earned coins.' },
   'duels.paid.minorsAllowed': { label: 'Allow under-18 students (earned coins only, guardian consent required)' },
   'duels.paid.waitMinutes': { label: 'Refund a waiting player after (minutes)' },
   'duels.paid.readySeconds': { label: 'Both players must connect within (seconds) or the duel is cancelled and refunded' },
   'duels.paid.maxActiveRoomsPerUser': { label: 'Coin duels a student can hold at once' },
   'duels.paid.maxEntriesPerDay': { label: 'Max coin duels per student per day' },
   'duels.paid.maxEntryCoinsPerDay': { label: 'Max coins a student can stake per day' },
-  'gamification.coins.enabled': { label: 'Coin rewards on', hint: 'Daily check-in, streak milestones, level-ups and missions pay coins. Every grant is server-computed, written once to the ledger and capped per day.' },
+  'gamification.coins.enabled': { label: 'Study coin rewards on', hint: 'Requires automatic coin rewards to be on. Set the individual rewards and a daily cap to start granting coins.' },
   'gamification.coins.dailyRewards': { label: 'Daily check-in coins for day 1…7 of a streak' },
   'gamification.coins.levelUpCoinsBase': { label: 'Level-up coins per level (level 5 pays 5× this)' },
   'gamification.coins.levelUpCoinsMax': { label: 'Maximum coins for a single level-up' },
@@ -215,74 +217,241 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
 };
 
 const humanize = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
+const isPlainObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const PET_MANAGED_KEYS = new Set(['pet.published', 'pet.draft']);
+
+function NumberCsvInput({
+  values,
+  onChange,
+  disabled,
+  maxItems,
+  allowZero,
+  ariaLabel,
+}: {
+  values: number[];
+  onChange: (next: number[]) => void;
+  disabled?: boolean;
+  maxItems?: number;
+  allowZero?: boolean;
+  ariaLabel?: string;
+}) {
+  const joined = values.join(', ');
+  const [text, setText] = useState(joined);
+  const focused = useRef(false);
+  useEffect(() => {
+    if (!focused.current) setText(joined);
+  }, [joined]);
+  const commit = (raw: string) => {
+    const parsed = raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => Number(s))
+      .filter((n) => Number.isFinite(n) && (allowZero ? n >= 0 : n > 0));
+    onChange(maxItems ? parsed.slice(0, maxItems) : parsed);
+  };
+  return (
+    <Input
+      disabled={disabled}
+      aria-label={ariaLabel}
+      value={text}
+      onFocus={() => {
+        focused.current = true;
+      }}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setText(raw);
+        if (!raw.trimEnd().endsWith(',')) commit(raw);
+      }}
+      onBlur={() => {
+        focused.current = false;
+        commit(text);
+      }}
+    />
+  );
+}
 
 export function SettingsPage() {
-  const { data } = useQuery({ queryKey: ['config'], queryFn: () => api<ConfigEntry[]>('/v1/admin/config') });
+  const { data, error, isLoading, refetch, isFetching } = useQuery({ queryKey: ['config'], queryFn: () => api<ConfigEntry[]>('/v1/admin/config') });
   const { hash } = useLocation();
+  const writable = can('config.write');
 
   useEffect(() => {
-    if (hash && data) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!hash || !data) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
   }, [hash, data]);
 
   return (
     <>
       <PageHeader title="Settings" subtitle="Every switch here changes the live app without a release. Each save is versioned and recorded in the audit log." />
+      {!writable && (
+        <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          Read-only access: your role can view settings (<span className="font-mono">config.read</span>) but cannot save changes.
+        </div>
+      )}
+      {isLoading && <p role="status" className="text-sm text-gray-600">Loading settings…</p>}
+      {error && <div className="mb-4 space-y-3"><ErrorBox error={error} /><Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>Retry loading settings</Button></div>}
       <div className="space-y-6">
-        {data?.map((c) => <ConfigCard key={c.key} entry={c} />)}
+        {data?.map((c, index) =>
+          PET_MANAGED_KEYS.has(c.key) ? (
+            <PetManagedCard key={c.key} entry={c} />
+          ) : (
+            <ConfigCard key={c.key} entry={c} hash={hash} initiallyExpanded={index === 0} />
+          ),
+        )}
       </div>
     </>
   );
 }
 
-function ConfigCard({ entry }: { entry: ConfigEntry }) {
-  const qc = useQueryClient();
-  const [value, setValue] = useState(entry.value);
+function PetManagedCard({ entry }: { entry: ConfigEntry }) {
   const [showHistory, setShowHistory] = useState(false);
-  const writable = can('config.write');
-  useEffect(() => setValue(entry.value), [entry.value]);
-  const dirty = JSON.stringify(value) !== JSON.stringify(entry.value);
-
-  const save = useMutation({
-    mutationFn: () => api(`/v1/admin/config/${entry.key}`, { method: 'PUT', json: { value } }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['config'] }),
-  });
-
   return (
-    <div id={entry.key} className="scroll-mt-6">
+    <div id={entry.key} className="min-w-0 scroll-mt-[72px] lg:scroll-mt-6">
       <Card
         title={
-          <span className="flex items-center gap-2">
-            {entry.label} {entry.public && <Badge tone="blue">sent to app</Badge>}
+          <span className="flex flex-wrap items-center gap-2">
+            {entry.label}
+            {entry.public && <Badge tone="blue">sent to app</Badge>}
+            <Badge tone="violet">Managed in Pet Studio</Badge>
           </span>
         }
         actions={
-          <button onClick={() => setShowHistory(true)} className="flex items-center gap-1 text-xs text-gray-500 hover:text-ink">
-            <History size={14} /> v{entry.version}
-            {entry.updatedAt && ` · ${fmtDate(entry.updatedAt)}`}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/pet-studio"
+              className="inline-flex min-h-11 items-center rounded-xl bg-brand-500 px-3.5 py-2 text-xs font-semibold text-ink hover:bg-brand-600"
+            >
+              Open Pet Growth Studio →
+            </Link>
+            <Button size="sm" variant="secondary" onClick={() => setShowHistory(true)}>
+              <History size={14} /> v{entry.version}
+              {entry.updatedAt ? ` · ${fmtDate(entry.updatedAt)}` : ''}
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm text-gray-500">
+          {entry.description} Use Pet Growth Studio to edit animations, bilingual copy, tutorials, campaigns, and simulator safely without schema corruption.
+        </p>
+      </Card>
+      {showHistory && <HistoryModal configKey={entry.key} currentVersion={entry.version} onClose={() => setShowHistory(false)} />}
+    </div>
+  );
+}
+
+function ConfigCard({ entry, hash, initiallyExpanded }: { entry: ConfigEntry; hash: string; initiallyExpanded: boolean }) {
+  const qc = useQueryClient();
+  const [value, setValue] = useState(entry.value);
+  const [expanded, setExpanded] = useState(initiallyExpanded || hash === `#${entry.key}`);
+  const baseValue = useRef(entry.value);
+  const [showHistory, setShowHistory] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [reloadError, setReloadError] = useState<unknown>(null);
+  const writable = can('config.write');
+  useEffect(() => {
+    if (hash === `#${entry.key}`) setExpanded(true);
+  }, [hash, entry.key]);
+  useEffect(() => {
+    const previous = baseValue.current;
+    baseValue.current = entry.value;
+    setValue((draft) => JSON.stringify(draft) === JSON.stringify(previous) ? entry.value : draft);
+  }, [entry.value]);
+  const dirty = JSON.stringify(value) !== JSON.stringify(entry.value);
+
+  const save = useMutation({
+    mutationFn: () => api(`/v1/admin/config/${entry.key}`, { method: 'PUT', json: { value, expectedVersion: entry.version } }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['config'] });
+      void qc.invalidateQueries({ queryKey: ['pet-config'] });
+      void qc.invalidateQueries({ queryKey: ['bot-config'] });
+    },
+  });
+  const staleConfig = save.error instanceof ApiError && save.error.status === 409;
+  async function reloadCurrentConfig() {
+    setReloading(true);
+    setReloadError(null);
+    try {
+      const rows = await qc.fetchQuery({
+        queryKey: ['config'],
+        queryFn: () => api<ConfigEntry[]>('/v1/admin/config'),
+        staleTime: 0,
+      });
+      const latest = rows.find((row) => row.key === entry.key);
+      if (!latest) throw new Error('The current setting was not returned by the server.');
+      setValue(latest.value);
+      baseValue.current = latest.value;
+      save.reset();
+    } catch (error) {
+      setReloadError(error);
+    } finally {
+      setReloading(false);
+    }
+  }
+
+  const preview = useMutation({
+    mutationFn: async () => {
+      const source = JSON.stringify(value);
+      const result = await api<{ value: Record<string, unknown> }>(`/v1/admin/config/${entry.key}/preview`, { method: 'POST', json: { value } });
+      return { ...result, source };
+    },
+  });
+  const previewReset = preview.reset;
+  useEffect(() => { previewReset(); }, [value, previewReset]);
+
+  return (
+    <div id={entry.key} className="min-w-0 scroll-mt-[72px] lg:scroll-mt-6">
+      <Card
+        className="min-w-0"
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {entry.label} {entry.public && <Badge tone="blue">sent to app</Badge>}
+            {dirty && <Badge tone="amber">Unsaved changes</Badge>}
+          </span>
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => setExpanded((open) => !open)} aria-expanded={expanded} aria-controls={`${entry.key}-fields`} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-gray-100">
+              {expanded ? 'Hide fields' : 'Show fields'}
+            </button>
+            <button type="button" onClick={() => setShowHistory(true)} aria-label={`Version history for ${entry.label} (v${entry.version})`} className="flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-xs text-gray-600 hover:bg-gray-100 hover:text-ink">
+              <History size={14} /> v{entry.version}
+              {entry.updatedAt && ` · ${fmtDate(entry.updatedAt)}`}
+            </button>
+          </div>
         }
       >
         <p className="-mt-2 mb-4 text-sm text-gray-500">{entry.description}</p>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div id={`${entry.key}-fields`}>
+        {expanded && <div className="tw-motion-feedback">
+        <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {Object.entries(value).map(([field, v]) => {
             const meta = FIELD_META[`${entry.key}.${field}`] ?? {};
             const label = meta.label ?? humanize(field);
             const setField = (nv: unknown) => setValue({ ...value, [field]: nv });
+            const defField = entry.default[field];
+
             if (field === 'dailyRewards') {
               return (
                 <Field key={field} label={label} hint={meta.hint}>
-                  <Input value={(v as number[]).join(', ')} disabled={!writable} onChange={(e) => setField(e.target.value.split(',').map((x) => Number(x.trim())).filter((x) => Number.isFinite(x)).slice(0, 7))} />
+                  <NumberCsvInput values={(v as number[]) ?? []} allowZero maxItems={7} disabled={!writable} onChange={setField} />
                 </Field>
               );
             }
-            if (field === 'instantDisqualifyFlags') {
-              const chosen = new Set(v as string[]);
+            if (field === 'instantDisqualifyFlags' || field === 'strictFlags') {
+              const chosen = new Set((v as string[]) ?? []);
               return (
-                <Field key={field} label={label} hint={meta.hint}>
-                  <div className="grid gap-1 sm:grid-cols-2">
+                <Field key={field} label={label} hint={meta.hint} className="md:col-span-2">
+                  <div className="grid gap-2 rounded-xl border border-gray-200 p-3 sm:grid-cols-2 lg:grid-cols-3">
                     {PROCTOR_FLAG_TYPES.filter((t) => t !== 'ADMIN_NOTE').map((t) => (
-                      <label key={t} className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" disabled={!writable} checked={chosen.has(t)} onChange={(e) => setField(e.target.checked ? [...chosen, t] : [...chosen].filter((x) => x !== t))} />
+                      <label key={t} className="flex min-h-10 items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          disabled={!writable}
+                          checked={chosen.has(t)}
+                          onChange={(e) => setField(e.target.checked ? [...chosen, t] : [...chosen].filter((x) => x !== t))}
+                        />
                         {FLAG_TYPES[t].labelEn}
                       </label>
                     ))}
@@ -293,19 +462,49 @@ function ConfigCard({ entry }: { entry: ConfigEntry }) {
             if (field === 'attestationCertDigests') {
               return (
                 <Field key={field} label={label} hint={meta.hint}>
-                  <Input value={(v as string[]).join(', ')} disabled={!writable} onChange={(e) => setField(e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} />
+                  <CsvInput values={(v as string[]) ?? []} disabled={!writable} onChange={setField} />
                 </Field>
               );
             }
-            if (Array.isArray(v) && v.every((x) => typeof x === 'number')) {
+            if (field === 'streakMilestones' && Array.isArray(v)) {
+              return <ArrayEditor key={field} label={label} rows={v as Record<string, unknown>[]} template={{ days: 7, coins: 1 }} onChange={setField} disabled={!writable} />;
+            }
+            const isNumArray = Array.isArray(defField) ? defField.length === 0 ? false : typeof defField[0] === 'number' : Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'number');
+            if (isNumArray || (Array.isArray(v) && field.toLowerCase().includes('reminders'))) {
               return (
                 <Field key={field} label={label} hint={meta.hint}>
-                  <Input value={(v as number[]).join(', ')} disabled={!writable} onChange={(e) => setField(e.target.value.split(',').map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x > 0))} />
+                  <NumberCsvInput values={(v as number[]) ?? []} disabled={!writable} onChange={setField} />
                 </Field>
               );
             }
             if (Array.isArray(v)) {
-              return <ArrayEditor key={field} rows={v as Record<string, unknown>[]} template={((entry.default[field] as Record<string, unknown>[]) ?? [])[0] ?? {}} onChange={setField} disabled={!writable} />;
+              const rowTemplate = Array.isArray(defField) && isPlainObj(defField[0]) ? (defField[0] as Record<string, unknown>) : {};
+              return <ArrayEditor key={field} label={label} rows={v as Record<string, unknown>[]} template={rowTemplate} onChange={setField} disabled={!writable} />;
+            }
+            if (isPlainObj(v)) {
+              return (
+                <div key={field} className="space-y-3 rounded-xl border border-gray-200 p-4 md:col-span-2">
+                  <p className="text-xs font-bold uppercase tracking-wide text-gray-600">{label}</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {Object.entries(v).map(([subKey, subVal]) => (
+                      <Field key={subKey} label={humanize(subKey)}>
+                        {typeof subVal === 'boolean' ? (
+                          <Toggle checked={subVal} onChange={(nv) => setField({ ...v, [subKey]: nv })} label={humanize(subKey)} disabled={!writable} />
+                        ) : typeof subVal === 'number' ? (
+                          <DraftNumberInput value={subVal} disabled={!writable} onCommit={(nv) => setField({ ...v, [subKey]: nv })} />
+                        ) : (
+                          <Input
+                            className={subKey.endsWith('Hi') ? 'hindi' : ''}
+                            value={String(subVal ?? '')}
+                            disabled={!writable}
+                            onChange={(e) => setField({ ...v, [subKey]: e.target.value })}
+                          />
+                        )}
+                      </Field>
+                    ))}
+                  </div>
+                </div>
+              );
             }
             if (typeof v === 'boolean') {
               return (
@@ -326,47 +525,79 @@ function ConfigCard({ entry }: { entry: ConfigEntry }) {
             }
             if (typeof v === 'number') {
               return (
-                <Field key={field} label={label} hint={meta.hint}>
-                  <Input
-                    type="number"
-                    step={meta.percent ? 1 : 'any'}
+                <Field key={field} label={meta.percent ? `${label} (%)` : label} hint={meta.hint}>
+                  <DraftNumberInput
+                    step={meta.percent ? 0.5 : 'any'}
                     disabled={!writable}
-                    value={meta.percent ? Math.round(v * 100) : v}
-                    onChange={(e) => setField(meta.percent ? Number(e.target.value) / 100 : Number(e.target.value))}
+                    value={meta.percent ? Math.round(v * 1000) / 10 : v}
+                    onCommit={(num) => setField(meta.percent ? num / 100 : num)}
                   />
-                  {meta.percent && <span className="text-xs text-gray-400">percent</span>}
                 </Field>
               );
             }
             return (
-              <Field key={field} label={label} hint={meta.hint} className={String(v).length > 40 ? 'md:col-span-2' : ''}>
+              <Field key={field} label={label} hint={meta.hint} className={String(v ?? '').length > 40 ? 'md:col-span-2' : ''}>
                 <Input className={field.endsWith('Hi') ? 'hindi' : ''} value={String(v ?? '')} onChange={(e) => setField(e.target.value)} disabled={!writable} />
               </Field>
             );
           })}
         </div>
-        <div className="mt-4"><ErrorBox error={save.error} /></div>
+        <div className="mt-4 space-y-2">
+          <ErrorBox error={save.error} />
+          <ErrorBox error={preview.error} />
+          <ErrorBox error={reloadError} />
+          {staleConfig && (
+            <Button size="sm" variant="secondary" disabled={reloading} onClick={() => void reloadCurrentConfig()}>
+              {reloading ? 'Reloading current version…' : 'Reload current version'}
+            </Button>
+          )}
+        </div>
+        {preview.data && preview.data.source === JSON.stringify(value) && <div className="mt-3 rounded-xl border border-gray-200 p-3">
+          <p className="text-sm font-semibold" role="status">Valid configuration preview — not saved</p>
+          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(preview.data.value, null, 2)}</pre>
+        </div>}
         {writable && (
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" disabled={preview.isPending || save.isPending} onClick={() => preview.mutate()}>Validate & preview</Button>
             <Button size="sm" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>Save</Button>
             {dirty && <Button size="sm" variant="ghost" onClick={() => setValue(entry.value)}>Discard</Button>}
             <Button size="sm" variant="ghost" onClick={() => setValue(entry.default)}>Reset to defaults</Button>
           </div>
         )}
+        </div>}
+        </div>
       </Card>
-      {showHistory && <HistoryModal configKey={entry.key} onClose={() => setShowHistory(false)} />}
+      {showHistory && <HistoryModal configKey={entry.key} currentVersion={entry.version} onClose={() => setShowHistory(false)} />}
     </div>
   );
 }
 
-function HistoryModal({ configKey, onClose }: { configKey: string; onClose: () => void }) {
-  const { data } = useQuery({
+function HistoryModal({ configKey, currentVersion, onClose }: { configKey: string; currentVersion: number; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
+  const restore = useMutation({
+    mutationFn: (version: number) => api(`/v1/admin/config/${configKey}/restore`, { method: 'POST', json: { version, expectedVersion: currentVersion } }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['config'] });
+      void qc.invalidateQueries({ queryKey: ['pet-config'] });
+      void qc.invalidateQueries({ queryKey: ['bot-config'] });
+      void qc.invalidateQueries({ queryKey: ['config-history', configKey] });
+      onClose();
+    },
+  });
+  const { data, error, isLoading, refetch } = useQuery({
     queryKey: ['config-history', configKey],
     queryFn: () => api<{ id: string; version: number; oldValue: unknown; newValue: unknown; changedById: string; createdAt: string }[]>(`/v1/admin/config/${configKey}/history`),
   });
   return (
     <Modal open onClose={onClose} title={`History · ${configKey}`} wide>
-      {!data?.length ? (
+      <ErrorBox error={restore.error} />
+      {restore.error instanceof ApiError && restore.error.status === 409 && (
+        <Button size="sm" variant="secondary" className="mt-2" onClick={() => { restore.reset(); void qc.invalidateQueries({ queryKey: ['config'] }); void refetch(); }}>
+          Reload latest version
+        </Button>
+      )}
+      {isLoading ? <p role="status">Loading history…</p> : error ? <div className="space-y-3"><ErrorBox error={error} /><Button variant="secondary" onClick={() => void refetch()}>Retry loading history</Button></div> : !data?.length ? (
         <p className="text-sm text-gray-500">Never changed — using defaults.</p>
       ) : (
         <ul className="space-y-3">
@@ -374,6 +605,15 @@ function HistoryModal({ configKey, onClose }: { configKey: string; onClose: () =
             <li key={h.id} className="rounded-xl bg-gray-50 p-3 text-xs">
               <p className="mb-1 font-semibold">v{h.version} · {fmtDate(h.createdAt)}</p>
               <pre className="overflow-x-auto whitespace-pre-wrap text-gray-600">{JSON.stringify(h.newValue, null, 1)}</pre>
+              {can('config.write') && h.version !== currentVersion && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {selectedVersion === h.version ? <>
+                    <p className="w-full">Restore these values as a new version? Existing history is retained and current validation still applies.</p>
+                    <Button size="sm" disabled={restore.isPending} onClick={() => restore.mutate(h.version)}>Restore version {h.version}</Button>
+                    <Button size="sm" variant="ghost" disabled={restore.isPending} onClick={() => setSelectedVersion(null)}>Cancel</Button>
+                  </> : <Button size="sm" variant="secondary" disabled={restore.isPending} onClick={() => setSelectedVersion(h.version)}>Review restore</Button>}
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -386,46 +626,56 @@ const MISSION_TYPES = ['COMPLETE_TESTS', 'CORRECT_ANSWERS', 'JOIN_TOURNAMENT', '
 const COLOR_FIELDS = new Set(['color']);
 
 /** Editable table for list settings (e.g. daily missions). Columns come from the default's first row. */
-function ArrayEditor({ rows, template, onChange, disabled }: { rows: Record<string, unknown>[]; template: Record<string, unknown>; onChange: (rows: Record<string, unknown>[]) => void; disabled: boolean }) {
-  const cols = Object.keys(template);
+function ArrayEditor({ label, rows, template, onChange, disabled }: { label?: string; rows: Record<string, unknown>[]; template: Record<string, unknown>; onChange: (rows: Record<string, unknown>[]) => void; disabled: boolean }) {
+  const cols = Object.keys(template.id ? template : rows[0] ?? template);
   const update = (i: number, k: string, v: unknown) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   return (
-    <div className="md:col-span-2">
+    <div className="min-w-0 md:col-span-2">
+      {label && <p className="mb-1 text-xs font-semibold text-gray-600">{label}</p>}
       <div className="overflow-x-auto rounded-xl border border-gray-100">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-xs text-gray-500"><tr>{cols.map((c) => <th key={c} className="px-2 py-2 text-left">{humanize(c)}</th>)}<th /></tr></thead>
+          <thead className="bg-gray-50 text-xs text-gray-500"><tr>{cols.map((c) => <th key={c} className="px-2 py-2 text-left whitespace-nowrap">{humanize(c)}</th>)}<th /></tr></thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={i} className="border-t border-gray-50">
                 {cols.map((c) => {
-                  const t = template[c];
+                  const t = c in template ? template[c] : r[c];
                   return (
                     <td key={c} className="px-2 py-1">
                       {typeof t === 'boolean' ? (
-                        <Toggle checked={!!r[c]} onChange={(v) => update(i, c, v)} disabled={disabled} />
+                        <Toggle checked={!!r[c]} ariaLabel={`${humanize(c)} row ${i + 1}`} onChange={(v) => update(i, c, v)} disabled={disabled} />
                       ) : COLOR_FIELDS.has(c) ? (
-                        <Input type="color" className="h-9 w-14 p-1" value={String(r[c] ?? '#000000')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled} />
+                        <Input type="color" aria-label={`${humanize(c)} row ${i + 1}`} className="h-9 w-14 p-1" value={String(r[c] ?? '#000000')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled} />
                       ) : c === 'flag' ? (
-                        <Select value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled}>{PROCTOR_FLAG_TYPES.map((m) => <option key={m} value={m}>{FLAG_TYPES[m].labelEn}</option>)}</Select>
+                        <Select aria-label={`${humanize(c)} row ${i + 1}`} className="min-w-[140px]" value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled}>{PROCTOR_FLAG_TYPES.map((m) => <option key={m} value={m}>{FLAG_TYPES[m].labelEn}</option>)}</Select>
                       ) : c === 'severity' ? (
-                        <Select value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled}>{['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((m) => <option key={m}>{m}</option>)}</Select>
+                        <Select aria-label={`${humanize(c)} row ${i + 1}`} className="min-w-[110px]" value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled}>{['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].map((m) => <option key={m}>{m}</option>)}</Select>
                       ) : c === 'type' ? (
-                        <Select value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled}>{MISSION_TYPES.map((m) => <option key={m}>{m}</option>)}</Select>
+                        <Select aria-label={`${humanize(c)} row ${i + 1}`} className="min-w-[150px]" value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled}>{MISSION_TYPES.map((m) => <option key={m}>{m}</option>)}</Select>
                       ) : typeof t === 'number' ? (
-                        <Input type="number" className="w-20" value={Number(r[c] ?? 0)} onChange={(e) => update(i, c, Number(e.target.value))} disabled={disabled} />
+                        <DraftNumberInput ariaLabel={`${humanize(c)} row ${i + 1}`} className="w-24 min-w-[80px]" value={Number(r[c] ?? 0)} onCommit={(num) => update(i, c, num)} disabled={disabled} />
                       ) : (
-                        <Input className={c.endsWith('Hi') ? 'hindi' : ''} value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled} />
+                        <Input aria-label={`${humanize(c)} row ${i + 1}`} className={c.endsWith('Hi') ? 'hindi min-w-[130px]' : 'min-w-[130px]'} value={String(r[c] ?? '')} onChange={(e) => update(i, c, e.target.value)} disabled={disabled} />
                       )}
                     </td>
                   );
                 })}
-                <td className="px-2">{!disabled && <button type="button" className="text-xs text-red-600" onClick={() => onChange(rows.filter((_, j) => j !== i))}>Remove</button>}</td>
+                <td className="px-2">{!disabled && <Button size="sm" variant="ghost" className="text-red-700" aria-label={`Remove row ${i + 1}`} onClick={() => onChange(rows.filter((_, j) => j !== i))}>Remove</Button>}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {!disabled && <Button size="sm" variant="secondary" className="mt-2" onClick={() => onChange([...rows, { ...template, id: `m${Date.now().toString(36)}` }])}>Add row</Button>}
+      {!disabled && cols.length > 0 && (
+        <Button
+          size="sm"
+          variant="secondary"
+          className="mt-2"
+          onClick={() => onChange([...rows, { ...template, ...('id' in template ? { id: `m${Date.now().toString(36)}` } : {}) }])}
+        >
+          Add row
+        </Button>
+      )}
     </div>
   );
 }

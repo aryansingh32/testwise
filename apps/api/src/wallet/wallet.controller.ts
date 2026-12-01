@@ -55,11 +55,18 @@ export class WalletController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async topUp(@CurrentUser() u: User, @Body(new ZodPipe(topUpSchema)) body: z.infer<typeof topUpSchema>) {
-    const pack = await this.wallet.assertCanTopUp(u.id, body.packId);
     const order = await this.payments.singleFlight(body.idempotencyKey, () =>
       this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${u.id} FOR UPDATE`;
+        const prior = await tx.order.findUnique({ where: { idempotencyKey: body.idempotencyKey } });
+        if (prior) {
+          if (prior.userId !== u.id || prior.kind !== 'COIN_TOPUP' || prior.refId !== body.packId) throw new BadRequestException('Idempotency key reused for a different purchase');
+          return prior;
+        }
+        const pack = await this.wallet.assertCanTopUp(u.id, body.packId, tx);
+        const { coinValuePaise } = await this.wallet.settings();
         const o = await this.payments.createOrder(
-          { userId: u.id, kind: 'COIN_TOPUP', refId: pack.id, descriptionEn: `${pack.coins + pack.bonusCoins} coins (${pack.titleEn})`, amountPaise: pack.pricePaise, idempotencyKey: body.idempotencyKey },
+          { userId: u.id, kind: 'COIN_TOPUP', refId: pack.id, descriptionEn: `${pack.coins + pack.bonusCoins} coins (${pack.titleEn})`, amountPaise: pack.pricePaise, idempotencyKey: body.idempotencyKey, purchaseSnapshot: { version: 1, coins: pack.coins, bonusCoins: pack.bonusCoins, coinValuePaise, title: pack.titleEn } },
           tx,
         );
         if (o.status === 'PAID') await this.payments.fulfill(o.id, tx);

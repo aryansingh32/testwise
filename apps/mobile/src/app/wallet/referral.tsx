@@ -1,13 +1,17 @@
+import { storage } from '../../lib/storage';
 import { Ionicons } from '@expo/vector-icons';
 import { formatRupees } from '@testwise/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { CoinIcon } from '../../components/CoinIcon';
 import { Header } from '../../components/Header';
-import { AppText, Button, Card, ErrorState, Loading, Screen, StateView } from '../../components/ui';
+import { PetHelpButton } from '../../pet/PetProvider';
+import { PetAnchor } from '../../pet/anchors';
+import { AppText, Button, Card, ErrorState, Loading, Screen, StateView, useFont } from '../../components/ui';
 import { fmtCoins } from '../../components/Wallet';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
@@ -53,10 +57,12 @@ interface ReferralStats {
 }
 
 export default function ReferralHub() {
+  const font = useFont();
   const { t, i18n } = useTranslation();
   const { config } = useSession();
   const qc = useQueryClient();
   const [claimInput, setClaimInput] = useState('');
+  useEffect(() => { void storage.get('pending-referral').then((code) => { if (code) setClaimInput(code); }); }, []);
   const [copied, setCopied] = useState(false);
 
   const { data, isLoading, error, refetch, isRefetching } = useQuery({
@@ -69,9 +75,10 @@ export default function ReferralHub() {
     onSuccess: (res) => {
       Alert.alert(
         t('common.success') ?? 'Success',
-        `Linked to ${res.referrerName}! You received ${res.bonusCoins} bonus coins.`,
+        res.bonusCoins > 0 ? `Linked to ${res.referrerName}. You received ${res.bonusCoins} bonus coins.` : `Linked to ${res.referrerName}.`,
       );
       setClaimInput('');
+      void storage.remove('pending-referral');
       void qc.invalidateQueries({ queryKey: ['referral-stats'] });
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     },
@@ -98,10 +105,11 @@ export default function ReferralHub() {
 
   if (isLoading) return <Screen><Header title="Refer & Earn" fallback="/wallet" /><Loading /></Screen>;
   if (error || !data) return <Screen><Header title="Refer & Earn" fallback="/wallet" /><ErrorState error={error} onRetry={refetch} /></Screen>;
+  if (!data.enabled) return <Screen><Header title={t('wallet.referralHub')} fallback="/wallet" /><StateView icon="people-outline" title={t('wallet.referralOff')} /></Screen>;
 
   const crmReferral = config?.['crm.copy']?.referral;
-  const heroTitle = crmReferral?.heroTitle ?? 'Invite Friends & Earn Lifetime Commissions!';
-  const heroSubtitle = crmReferral?.heroSubtitle ?? 'Earn up to 6% total withdrawal commissions across 3 tiers (A: 3%, B: 2%, C: 1%) every time your network redeems cash.';
+  const heroTitle = crmReferral?.heroTitle ?? 'Invite Friends & Earn Rewards!';
+  const heroSubtitle = crmReferral?.heroSubtitle ?? 'See active referral terms, bonus caps, and your referral history.';
 
   return (
     <Screen>
@@ -110,7 +118,9 @@ export default function ReferralHub() {
         contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 16, paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={palette.amber} />}
       >
+        <PetHelpButton />
         {/* Top Hero Banner */}
+        <PetAnchor id="referral.overview">
         <Card style={styles.heroCard}>
           <View style={styles.heroGlow} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -150,10 +160,11 @@ export default function ReferralHub() {
             </View>
           </View>
         </Card>
+        </PetAnchor>
 
         {/* Total Commission Earnings Summary */}
         <Card style={{ gap: 12 }}>
-          <AppText weight="extrabold" size={16}>Total Referral Earnings</AppText>
+          <AppText variant="section">Total Referral Earnings</AppText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <CoinIcon size={34} />
             <View>
@@ -180,7 +191,7 @@ export default function ReferralHub() {
         </Card>
 
         {/* 3-Tier Multi-Level Breakdown */}
-        <AppText weight="extrabold" size={18}>3-Tier Commission Breakdown</AppText>
+        <AppText variant="section">3-Tier Commission Breakdown</AppText>
         <View style={{ gap: 12 }}>
           {/* Tier A */}
           <Card style={styles.tierCard}>
@@ -263,7 +274,7 @@ export default function ReferralHub() {
 
         {/* Claim / Apply Friend's Code */}
         <Card style={{ gap: 12 }}>
-          <AppText weight="extrabold" size={16}>Were you referred by a friend?</AppText>
+          <AppText variant="section">Were you referred by a friend?</AppText>
           {data.referredBy ? (
             <View style={styles.referredBox}>
               <Ionicons name="checkmark-circle" size={20} color={palette.green} />
@@ -273,7 +284,7 @@ export default function ReferralHub() {
             </View>
           ) : (
             <>
-              <AppText size={13} muted>Enter their referral code to receive welcome bonus coins.</AppText>
+              <AppText size={13} muted>Enter their referral code to link your account.</AppText>
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <TextInput
                   value={claimInput}
@@ -281,7 +292,7 @@ export default function ReferralHub() {
                   placeholder="e.g. TW7K89M"
                   placeholderTextColor="#9CA3AF"
                   autoCapitalize="characters"
-                  style={styles.claimInput}
+                  style={[styles.claimInput, { fontFamily: font('bold') }]}
                 />
                 <Button
                   title="Apply"
@@ -302,7 +313,7 @@ export default function ReferralHub() {
             <View style={styles.stepNum}><AppText weight="extrabold" size={13} color="#FFFFFF">1</AppText></View>
             <View style={{ flex: 1 }}>
               <AppText weight="bold" size={14}>Share Your Unique Code</AppText>
-              <AppText size={12} muted>Invite friends. They get bonus coins upon joining.</AppText>
+              <AppText size={12} muted>Invite friends to join Testwise with your code.</AppText>
             </View>
           </View>
           <View style={styles.stepRow}>
@@ -316,7 +327,7 @@ export default function ReferralHub() {
             <View style={styles.stepNum}><AppText weight="extrabold" size={13} color="#FFFFFF">3</AppText></View>
             <View style={{ flex: 1 }}>
               <AppText weight="bold" size={14}>Earn Real Withdrawal Commissions</AppText>
-              <AppText size={12} muted>Every time anyone in Tier A, B, or C redeems their coins for cash, you earn 3%, 2%, or 1% commission automatically!</AppText>
+              <AppText size={12} muted>See the current rates above for eligible withdrawals across your referral network.</AppText>
             </View>
           </View>
         </Card>
@@ -334,7 +345,7 @@ export default function ReferralHub() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <AppText weight="bold" size={13}>{c.percent}% withdrawal commission</AppText>
-                  <AppText size={11} muted>{formatDateTime(c.createdAt, i18n.language === 'HI' ? 'HI' : 'EN')}</AppText>
+                  <AppText size={11} muted>{formatDateTime(c.createdAt, i18n.language.toLowerCase().startsWith('hi') ? 'HI' : 'EN')}</AppText>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <CoinIcon size={14} />
@@ -362,7 +373,7 @@ const styles = StyleSheet.create({
   pctPill: { backgroundColor: '#FEF3C7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: '#FCD34D' },
   tierStatsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 10 },
   referredBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F0FDF4', padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: '#BBF7D0' },
-  claimInput: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, fontWeight: '700', color: palette.ink },
+  claimInput: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: palette.ink },
   stepRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   stepNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
   commRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },

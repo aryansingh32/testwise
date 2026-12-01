@@ -1,3 +1,4 @@
+import { assertNoReferralCycle, lockReferralGraph } from './referral-graph';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomInt } from 'crypto';
 import { AppConfigService } from '../app-config/app-config.service';
@@ -43,7 +44,7 @@ export class ReferralService {
   async getStats(userId: string) {
     const code = await this.ensureUserCode(userId);
     const settings = await this.config.get('referral.settings');
-    const { coinValuePaise } = await this.wallet.settings();
+    const { coinValuePaise, enabled, automaticCoinGrantsEnabled } = await this.wallet.settings();
 
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -109,7 +110,7 @@ export class ReferralService {
     return {
       referralCode: code,
       shareUrl: `https://testwise.duckdns.org/join?ref=${code}`,
-      enabled: settings.enabled,
+      enabled: settings.enabled && enabled && automaticCoinGrantsEnabled,
       rates: {
         tierAPercent: settings.tierAPercent,
         tierBPercent: settings.tierBPercent,
@@ -193,32 +194,39 @@ export class ReferralService {
 
     const settings = await this.config.get('referral.settings');
 
-    await this.prisma.$transaction(async (tx) => {
+    const bonusCoins = await this.prisma.$transaction(async (tx) => {
+      await lockReferralGraph(tx);
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const current = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { referredById: true } });
+      if (current.referredById) throw new ConflictException('You have already joined with a referral code');
+      await assertNoReferralCycle(tx, userId, referrer.id);
       await tx.user.update({
         where: { id: userId },
         data: { referredById: referrer.id },
       });
 
       // Bonus coins for new user
+      let creditedCoins = 0;
       if (settings.enabled && settings.signupBonusCoins > 0) {
-        await this.wallet.earn(tx, userId, settings.signupBonusCoins, 'GAME_REWARD', {
+        const credit = await this.wallet.grantAutomatic(tx, userId, settings.signupBonusCoins, 'GAME_REWARD', {
           memo: `Referral signup bonus (joined via ${code})`,
           refType: 'User',
           refId: referrer.id,
           idempotencyKey: `ref-signup-user:${userId}`,
         });
+        if (credit && !credit.replayed) creditedCoins = settings.signupBonusCoins;
       }
 
       // Bonus coins for referrer
       if (settings.enabled && settings.referrerSignupBonusCoins > 0) {
-        await this.wallet.earn(tx, referrer.id, settings.referrerSignupBonusCoins, 'GAME_REWARD', {
+        const credit = await this.wallet.grantAutomatic(tx, referrer.id, settings.referrerSignupBonusCoins, 'GAME_REWARD', {
           memo: `Referral bonus for inviting friend`,
           refType: 'User',
           refId: userId,
           idempotencyKey: `ref-signup-referrer:${referrer.id}:${userId}`,
         });
 
-        await this.notifications.event(
+        if (credit && !credit.replayed) await this.notifications.event(
           'COINS_CREDITED',
           referrer.id,
           {
@@ -231,12 +239,13 @@ export class ReferralService {
           { link: '/wallet/referral', tx },
         );
       }
+      return creditedCoins;
     });
 
     return {
       ok: true,
       referrerName: referrer.displayName,
-      bonusCoins: settings.signupBonusCoins,
+      bonusCoins,
     };
   }
 

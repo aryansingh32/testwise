@@ -24,6 +24,7 @@ describe('ReferralService', () => {
         count: jest.fn(),
       },
       $transaction: jest.fn(async (cb: any) => cb({
+        $queryRaw: jest.fn().mockResolvedValue([{ unsafe: false }]),
         user: prisma.user,
         referralCommission: prisma.referralCommission,
       })),
@@ -43,10 +44,12 @@ describe('ReferralService', () => {
 
     wallet = {
       settings: jest.fn().mockResolvedValue({
+        enabled: true,
+        automaticCoinGrantsEnabled: true,
         coinValuePaise: 10,
         withdrawalMinCoins: 100,
       }),
-      earn: jest.fn().mockResolvedValue({ id: 'tx-1' }),
+      grantAutomatic: jest.fn().mockResolvedValue({ id: 'tx-1' }),
     };
 
     notifications = {
@@ -116,8 +119,15 @@ describe('ReferralService', () => {
       expect(res.ok).toBe(true);
       expect(res.referrerName).toBe('Alice');
       expect(res.bonusCoins).toBe(50);
-      expect(wallet.earn).toHaveBeenCalledTimes(2); // student bonus + referrer bonus
+      expect(wallet.grantAutomatic).toHaveBeenCalledTimes(2);
       expect(notifications.event).toHaveBeenCalled();
+    });
+    it('reports zero bonus and sends no credit notification when grants are paused', async () => {
+      prisma.user.findUniqueOrThrow.mockResolvedValue({ id: 'u1', referredById: null });
+      prisma.user.findUnique.mockResolvedValue({ id: 'u2', displayName: 'Alice' });
+      wallet.grantAutomatic.mockResolvedValue(null);
+      await expect(service.claim('u1', 'TWPARENT')).resolves.toMatchObject({ ok: true, bonusCoins: 0 });
+      expect(notifications.event).not.toHaveBeenCalled();
     });
   });
 

@@ -18,7 +18,7 @@ import { AuditService, type AuditActor } from '../common/audit.service';
 import { TtlCache } from '../common/ttl-cache';
 import { PrismaService } from '../common/prisma.service';
 import { ZodPipe } from '../common/zod.pipe';
-import { MissionsService } from '../engagement/engagement.services';
+import { istDayStart, MissionsService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ResultsService } from '../results/results.service';
 import { TournamentsService } from '../tournaments/tournaments.service';
@@ -30,11 +30,27 @@ const toBannerDto = (b: Banner): BannerDto => ({
   color: b.color, imageUrl: b.imageUrl, linkType: b.linkType, linkTarget: b.linkTarget,
 });
 
-const bannerData = (b: BannerInput) => ({
-  ...b,
-  startsAt: b.startsAt ? new Date(b.startsAt) : null,
-  endsAt: b.endsAt ? new Date(b.endsAt) : null,
-});
+function bannerData(b: BannerInput, previous?: Pick<Banner, 'placement' | 'active'>) {
+  const placement = b.placement ?? previous?.placement ?? 'HOME_CAROUSEL';
+  const active = b.active ?? previous?.active ?? placement === 'HOME_CAROUSEL';
+  const startsAt = b.startsAt ? new Date(b.startsAt) : null;
+  const endsAt = b.endsAt ? new Date(b.endsAt) : null;
+  if (placement === 'EVENT_AD') {
+    if (startsAt && endsAt && endsAt <= startsAt) throw new BadRequestException('An event ad must end after it starts.');
+    if (active && (!startsAt || !endsAt)) throw new BadRequestException('Set a start and end time before publishing an event ad.');
+    if (active && b.linkType === 'TOURNAMENT' && !b.linkTarget) throw new BadRequestException('Select a tournament before publishing an event ad.');
+    if (active && b.linkType === 'URL') {
+      const target = b.linkTarget && URL.canParse(b.linkTarget) ? new URL(b.linkTarget) : null;
+      if (!target || target.protocol !== 'https:' || target.username || target.password) {
+        throw new BadRequestException('Use an HTTPS event link without credentials.');
+      }
+    }
+    if (b.linkType !== 'NONE' && b.linkType !== 'TOURNAMENT' && b.linkType !== 'URL') {
+      throw new BadRequestException('An event ad can open a tournament or a web page.');
+    }
+  }
+  return { ...b, placement, active, startsAt, endsAt };
+}
 
 @Controller('v1/home')
 @UseGuards(UserAuthGuard)
@@ -90,6 +106,26 @@ export class HomeController {
     return items;
   }
 
+  private async eventAds(banners: Banner[], tournamentsEnabled: boolean) {
+    const events = banners.filter((banner) => banner.placement === 'EVENT_AD');
+    const slugs = [...new Set(events.flatMap((banner) => banner.linkType === 'TOURNAMENT' && banner.linkTarget ? [banner.linkTarget] : []))].sort();
+    const tournaments = tournamentsEnabled && slugs.length
+      ? await this.shared.get(`event-ad-tournaments:${JSON.stringify(slugs)}`, () => this.prisma.tournament.findMany({
+        where: { slug: { in: slugs }, status: { in: ['SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE'] } },
+        select: { slug: true, endsAt: true },
+      }))
+      : [];
+    const endBySlug = new Map(tournaments.map((tournament) => [tournament.slug, tournament.endsAt.getTime()]));
+    const now = Date.now();
+    return events.flatMap((banner) => {
+      if (!banner.startsAt || !banner.endsAt || banner.startsAt.getTime() > now) return [];
+      const end = banner.linkType === 'TOURNAMENT' ? endBySlug.get(banner.linkTarget ?? '') : banner.endsAt.getTime();
+      if (end === undefined) return [];
+      const activeForMs = Math.min(end, banner.endsAt.getTime()) - now;
+      return activeForMs > 0 ? [{ ...toBannerDto(banner), activeForMs }] : [];
+    });
+  }
+
   /** Everything the Home screen renders, in the order and with the sections admin configured. */
   @Get()
   async home(@CurrentUser() user: User): Promise<HomeDto> {
@@ -142,8 +178,18 @@ export class HomeController {
       ...(!flags.leaderboards ? (['LEADERBOARD'] as const) : []),
     ]);
 
+    const [answeredToday, testsCompleted, eventAds] = await Promise.all([
+      this.prisma.attemptAnswer.count({ where: {
+        attempt: { userId: user.id, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: istDayStart() } },
+        OR: [{ selectedLabels: { isEmpty: false } }, { numericValue: { not: null } }],
+      } }),
+      this.prisma.attempt.count({ where: { userId: user.id, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } }),
+      this.eventAds(banners, flags.tournaments),
+    ]);
     return {
-      banners: banners.map(toBannerDto),
+      learning: { answeredToday, testsCompleted, dailyGoalQuestions: user.dailyGoalQuestions ?? 25 },
+      banners: banners.filter((banner) => banner.placement !== 'EVENT_AD').map(toBannerDto),
+      eventAds,
       sections: sections
         .filter((s) => !hidden.has(s.key as HomeSectionKey))
         .map((s) => ({ key: s.key as HomeSectionKey, titleEn: s.titleEn, titleHi: s.titleHi })),
@@ -196,7 +242,7 @@ export class AdminCmsController {
   async updateBanner(@Param('id') id: string, @Body(new ZodPipe(bannerSchema)) body: BannerInput, @AdminActor() actor: AuditActor) {
     const before = await this.prisma.banner.findUnique({ where: { id } });
     if (!before) throw new NotFoundException();
-    const b = await this.prisma.banner.update({ where: { id }, data: bannerData(body) });
+    const b = await this.prisma.banner.update({ where: { id }, data: bannerData(body, before) });
     await this.audit.log(actor, { action: 'banner.update', entityType: 'Banner', entityId: id, before, after: b });
     return b;
   }

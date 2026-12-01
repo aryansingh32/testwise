@@ -1,18 +1,24 @@
+import { MotionCue } from './Motion';
 import { Ionicons } from '@expo/vector-icons';
 import { coinsToPaise, formatRupees, paiseToCoins, type RedemptionStatus, RewardDto, WalletDto, WalletTxnDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { router } from 'expo-router';
-import { api, ApiError } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { formatDateTime } from '../lib/format';
 import { useSession } from '../lib/session';
+import { emitPetIntent, type PetCoinShortfallIntent } from '../pet/intent';
 import { palette, radius } from '../theme/tokens';
 import { AppText } from './ui';
 
+import { CoinIcon } from './CoinIcon';
+
 export interface WalletSettings {
   enabled: boolean;
+  automaticCoinGrantsEnabled: boolean;
   coinNameEn: string;
   coinNameHi: string;
   coinValuePaise: number;
@@ -38,16 +44,29 @@ export function useCoinName() {
 
 export const fmtCoins = (n: number) => n.toLocaleString('en-IN');
 
-/** Error alert for a coin purchase. A short balance offers a straight path to the top-up screen. */
-export function usePurchaseError() {
+/** Error alert for a coin purchase. A short balance offers a straight path to the top-up screen and informs the pet assistant with verified context. */
+export function usePurchaseError(returnTo?: string) {
   const { t } = useTranslation();
   const coinName = useCoinName();
-  return (e: unknown) => {
+  const w = useWallet();
+  return (
+    e: unknown,
+    shortfallMeta?: Omit<PetCoinShortfallIntent, 'type' | 'availableCoins' | 'returnTo' | 'timestamp'>,
+  ) => {
     const msg = e instanceof ApiError ? (e.status === 0 ? t('common.offline') : e.message) : String(e);
     if (e instanceof ApiError && /not enough coins/i.test(e.message)) {
+      if (shortfallMeta && shortfallMeta.verifiedPriceCoins > 0) {
+        emitPetIntent({
+          type: 'coin_shortfall',
+          ...shortfallMeta,
+          availableCoins: w.data?.wallet.available ?? 0,
+          returnTo: returnTo ?? '/wallet',
+          timestamp: Date.now(),
+        });
+      }
       Alert.alert(t('common.error'), t('wallet.notEnoughToBuy', { coin: coinName }), [
         { text: t('common.cancel'), style: 'cancel' },
-        { text: t('wallet.topUp'), onPress: () => router.push('/wallet/topup') },
+        { text: t('wallet.topUp'), onPress: () => router.push(returnTo ? { pathname: '/wallet/topup', params: { returnTo } } : '/wallet/topup') },
       ]);
     } else Alert.alert(t('common.error'), msg);
   };
@@ -69,8 +88,6 @@ export const STATUS_COLOR: Record<RedemptionStatus, string> = {
   FAILED: palette.red,
   CANCELLED: '#9CA3AF',
 };
-
-import { CoinIcon } from './CoinIcon';
 export { CoinIcon };
 
 /** Dark balance card with the purchased / earned / on-hold split. */
@@ -85,7 +102,7 @@ export function BalanceCard({ wallet }: { wallet: WalletDto }) {
       <AppText weight="semibold" size={13} color="rgba(255,255,255,0.7)">{t('wallet.available', { coin: coinName })}</AppText>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
         <CoinIcon size={30} />
-        <AppText weight="extrabold" size={36} color="#FFFFFF">{fmtCoins(wallet.available)}</AppText>
+        <MotionCue trigger={wallet.available}><AppText numeric weight="extrabold" size={36} color="#FFFFFF">{fmtCoins(wallet.available)}</AppText></MotionCue>
         <AppText weight="bold" size={14} color="#FCD34D" style={{ marginTop: 10 }}>{t('coinTools.worth', { amount: worth })}</AppText>
       </View>
       <View style={styles.split}>

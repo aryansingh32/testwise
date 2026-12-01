@@ -2,7 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, ScrollView, Share, View } from 'react-native';
+import { Platform, ScrollView, Share, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { Header } from '../components/Header';
 import { AppText, Button, Card, Screen } from '../components/ui';
 import { api, ApiError } from '../lib/api';
@@ -20,9 +21,13 @@ export default function Privacy() {
       if (Platform.OS === 'web') {
         const blob = new Blob([json], { type: 'application/json' });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        const url = URL.createObjectURL(blob);
+        a.href = url;
         a.download = 'testwise-my-data.json';
+        document.body.appendChild(a);
         a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       } else {
         await Share.share({ message: json, title: 'testwise-my-data.json' });
       }
@@ -57,16 +62,16 @@ export default function Privacy() {
 
   return (
     <Screen>
-      <Header title={t('privacy.title')} fallback="/profile" />
+      <Header title={t('privacy.title')} fallback="/profile" petAnchorId="privacy.overview" />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <Card style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="download-outline" size={22} color={palette.blue} /><AppText weight="bold" size={16}>{t('privacy.exportTitle')}</AppText></View>
-          <AppText size={13} muted>{t('privacy.exportBody')}</AppText>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="download-outline" size={22} color={palette.blue} /><AppText variant="section">{t('privacy.exportTitle')}</AppText></View>
+          <AppText variant="body" prose muted>{t('privacy.exportBody')}</AppText>
           <Button title={t('privacy.exportButton')} variant="secondary" size="md" onPress={exportData} loading={busy === 'export'} />
         </Card>
         <Card style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="trash-outline" size={22} color={palette.red} /><AppText weight="bold" size={16}>{t('privacy.deleteTitle')}</AppText></View>
-          <AppText size={13} muted>{t('privacy.deleteBody')}</AppText>
+          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="trash-outline" size={22} color={palette.red} /><AppText variant="section">{t('privacy.deleteTitle')}</AppText></View>
+          <AppText variant="body" prose muted>{t('privacy.deleteBody')}</AppText>
           <Button title={t('privacy.deleteButton')} variant="secondary" size="md" onPress={requestDelete} loading={busy === 'delete'} />
         </Card>
       </ScrollView>

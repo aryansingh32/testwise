@@ -2,41 +2,30 @@ import { Ionicons } from '@expo/vector-icons';
 import type { DuelFinishedDto, DuelPlayerDto, DuelQuestionDto, DuelQuestionResultDto } from '@testwise/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Animated, Easing, Image, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { motion, MotionCue } from '../../components/Motion';
 import { AppText, Avatar, Button, Screen, arena } from '../../components/ui';
 import { api } from '../../lib/api';
 import { duelSocket, emitAck } from '../../lib/duelSocket';
 import { useLocalized } from '../../lib/format';
 import { formatMath } from '../../lib/math';
+import { useSession } from '../../lib/session';
 import { palette, radius } from '../../theme/tokens';
 
 type Phase = 'connecting' | 'searching' | 'hosting' | 'waitingHost' | 'intro' | 'question' | 'finished' | 'error';
 interface Matched { duelId: string; you: DuelPlayerDto; opponent: DuelPlayerDto; questionCount: number; secondsPerQuestion: number; startsAt: string; mode: string; scores?: { you: number; opponent: number } }
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-function Orbit() {
-  const spin = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 6000, easing: Easing.linear, useNativeDriver: true }));
-    loop.start();
-    return () => loop.stop();
-  }, [spin]);
-  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const counter = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
-  const names = ['Aarav M', 'Ishita R', 'Kabir S', 'Diya P', 'Rohan V'];
+function MatchSearchMark() {
   return (
-    <View style={styles.orbitWrap}>
-      <View style={[styles.ring, { width: 300, height: 300 }]} />
-      <View style={[styles.ring, { width: 200, height: 200 }]} />
-      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>
-        {names.map((n, i) => {
-          const angle = (i / names.length) * Math.PI * 2;
-          return <Animated.View key={n} style={{ position: 'absolute', left: 150 + Math.cos(angle) * 140 - 24, top: 150 + Math.sin(angle) * 140 - 24, transform: [{ rotate: counter }] }}><Avatar name={n} size={48} ring={i + 1} /></Animated.View>;
-        })}
-      </Animated.View>
+    <View style={styles.orbitWrap} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+      <View style={[styles.ring, { width: 136, height: 136 }]} />
+      <View style={[styles.ring, { width: 102, height: 102 }]} />
+      <Ionicons name="search-outline" size={42} color={palette.amber} />
     </View>
   );
 }
@@ -57,12 +46,15 @@ function PlayerBadge({ p, score, align }: { p: DuelPlayerDto; score: number; ali
 }
 
 export default function DuelPlay() {
+  const { width } = useWindowDimensions();
+  const expanded = width >= 768;
   const params = useLocalSearchParams<{ examId?: string; host?: string; code?: string; join?: string; paid?: string; room?: string; entry?: string; prize?: string }>();
   const { t } = useTranslation();
   const L = useLocalized();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const qc = useQueryClient();
+  const { refreshUser } = useSession();
   const [phase, setPhase] = useState<Phase>('connecting');
   const [error, setError] = useState<string | null>(null);
   const [waited, setWaited] = useState(0);
@@ -75,12 +67,10 @@ export default function DuelPlay() {
   const [finished, setFinished] = useState<DuelFinishedDto | null>(null);
   const [rematchState, setRematchState] = useState<'idle' | 'waiting' | 'offered' | 'declined'>('idle');
   const [offerFrom, setOfferFrom] = useState('');
-  const [now, setNow] = useState(Date.now());
-  const offset = useRef(0);
+  const [now, setNow] = useState(() => Date.now());
+  const [offset, setOffset] = useState(0);
   const phaseRef = useRef(phase);
-  phaseRef.current = phase;
-  const ratingAnim = useRef(new Animated.Value(0)).current;
-  const [ratingShown, setRatingShown] = useState(0);
+  useLayoutEffect(() => { phaseRef.current = phase; }, [phase]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 250);
@@ -115,7 +105,7 @@ export default function DuelPlay() {
     s.on('queue:error', (d: { message: string }) => fail(d.message));
     s.on('challenge:joined', () => setPhase('waitingHost'));
     s.on('duel:matched', (m: Matched) => {
-      offset.current = 0;
+      setOffset(0);
       setMatch(m);
       setFinished(null);
       setRematchState('idle');
@@ -125,7 +115,7 @@ export default function DuelPlay() {
       setPhase(m.scores ? 'question' : 'intro');
     });
     s.on('duel:question', (q: DuelQuestionDto & { alreadyAnswered?: boolean }) => {
-      offset.current = new Date(q.serverNow).getTime() - Date.now();
+      setOffset(new Date(q.serverNow).getTime() - Date.now());
       setQuestion(q);
       setPicked(q.alreadyAnswered ? '?' : null);
       setOppAnswered(false);
@@ -138,13 +128,12 @@ export default function DuelPlay() {
       setFinished(f);
       setScores(f.scores);
       setPhase('finished');
-      ratingAnim.setValue(0);
-      Animated.timing(ratingAnim, { toValue: 1, duration: 1400, delay: 500, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
       void qc.invalidateQueries({ queryKey: ['wallet'] });
       void qc.invalidateQueries({ queryKey: ['paid-duels'] });
       void qc.invalidateQueries({ queryKey: ['duel-profile'] });
       void qc.invalidateQueries({ queryKey: ['duel-history'] });
       void qc.invalidateQueries({ queryKey: ['duel-leaderboard'] });
+      void refreshUser();
     });
     s.on('rematch:offer', (d: { from: string }) => { setOfferFrom(d.from); setRematchState('offered'); });
     s.on('rematch:declined', () => setRematchState('declined'));
@@ -160,11 +149,6 @@ export default function DuelPlay() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!finished) return;
-    const id = ratingAnim.addListener(({ value }) => setRatingShown(Math.round(finished.ratingBefore + (finished.ratingAfter - finished.ratingBefore) * value)));
-    return () => ratingAnim.removeListener(id);
-  }, [finished, ratingAnim]);
 
   // Leaving mid-duel forfeits; confirm first.
   useEffect(() => {
@@ -185,7 +169,7 @@ export default function DuelPlay() {
     duelSocket().emit('duel:answer', { duelId: match.duelId, index: question.index, label });
   }
 
-  const remainingMs = question ? Math.max(0, new Date(question.endsAt).getTime() - (now + offset.current)) : 0;
+  const remainingMs = question ? Math.max(0, new Date(question.endsAt).getTime() - (now + offset)) : 0;
   const fraction = question && match ? remainingMs / (match.secondsPerQuestion * 1000) : 0;
   const introLeft = match ? Math.max(0, Math.ceil((new Date(match.startsAt).getTime() - now) / 1000)) : 0;
 
@@ -210,19 +194,19 @@ export default function DuelPlay() {
           {hosting ? (
             <>
               <AppText weight="extrabold" size={24} theme={arena}>{t('duels.hostTitle')}</AppText>
-              <AppText size={14} theme={arena} muted style={{ textAlign: 'center' }}>{t('duels.hostBody')}</AppText>
+              <AppText variant="body" prose theme={arena} muted style={{ textAlign: 'center' }}>{t('duels.hostBody')}</AppText>
               <View style={styles.codeBox}><AppText weight="extrabold" size={40} color="#FFFFFF" style={{ letterSpacing: 8 }}>{params.code}</AppText></View>
               <Button title={t('duels.shareCode')} icon="share-social" onPress={() => Share.share({ message: t('duels.shareText', { code: params.code }) })} />
               <AppText size={13} theme={arena} muted>{t('duels.waitingFriend')}</AppText>
             </>
           ) : (
             <>
-              <Orbit />
+              <MatchSearchMark />
               <AppText weight="extrabold" size={26} theme={arena} style={{ fontStyle: 'italic' }}>{phase === 'waitingHost' ? t('duels.waitingHost') : params.paid ? t('coinDuels.waiting') : t('duels.searching')}</AppText>
               {phase === 'searching' && !params.paid && <AppText size={13} theme={arena} muted>{t('duels.searchingFor', { s: waited })}</AppText>}
               {phase === 'searching' && params.paid && (
                 <>
-                  <AppText size={13} theme={arena} muted style={{ textAlign: 'center', paddingHorizontal: 24 }}>{t('coinDuels.waitingBody', { coins: params.entry ?? '' })}</AppText>
+                  <AppText variant="body" prose theme={arena} muted style={{ textAlign: 'center', paddingHorizontal: 24 }}>{t('coinDuels.waitingBody', { coins: params.entry ?? '' })}</AppText>
                   <Button title={t('coinDuels.leave')} variant="light" onPress={() => router.back()} />
                 </>
               )}
@@ -242,12 +226,12 @@ export default function DuelPlay() {
       <Screen theme={arena}>
         <View style={styles.center}>
           <AppText weight="extrabold" size={22} theme={arena}>{t('duels.getReady')}</AppText>
-          <View style={styles.vsRow}>
+          <MotionCue trigger={match.duelId} entrance distance={motion.distance} duration={motion.reveal} style={styles.vsRow}>
             <View style={{ alignItems: 'center', gap: 6 }}><Avatar name={match.you.name} size={88} ring={0} /><AppText weight="bold" theme={arena}>{t('results.you')}</AppText><AppText weight="extrabold" color={palette.amber}>{match.you.rating}</AppText></View>
             <AppText weight="extrabold" size={30} color={palette.amber} style={{ fontStyle: 'italic' }}>{t('duels.vs')}</AppText>
             <View style={{ alignItems: 'center', gap: 6 }}><Avatar name={match.opponent.name} size={88} ring={1} /><AppText weight="bold" theme={arena}>{match.opponent.name}</AppText><AppText weight="extrabold" color="#F472B6">{match.opponent.rating}</AppText></View>
-          </View>
-          <AppText weight="extrabold" size={64} color="#FFFFFF">{introLeft || '⚡'}</AppText>
+          </MotionCue>
+          <AppText numeric weight="extrabold" size={64} color="#FFFFFF">{introLeft || '⚡'}</AppText>
         </View>
       </Screen>
     );
@@ -264,12 +248,14 @@ export default function DuelPlay() {
         </View>
         <View style={styles.timerTrack}><View style={[styles.timerFill, { width: `${fraction * 100}%`, backgroundColor: fraction < 0.25 ? palette.red : palette.amber }]} /></View>
         {q && (
-          <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 + insets.bottom, maxWidth: 680, width: '100%', alignSelf: 'center' }}>
+          <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 + insets.bottom, maxWidth: expanded ? 960 : 680, width: '100%', alignSelf: 'center' }}>
             <View style={styles.qCard}>
+              <MotionCue trigger={q.index} duration={motion.feedback}>
               <View style={styles.qTag}><AppText weight="extrabold" size={11} color="#FFFFFF">{t('duels.question', { n: q.index + 1 })}</AppText></View>
               <AppText weight="bold" size={17} style={{ lineHeight: 26 }}>{formatMath(L(q.textEn, q.textHi))}</AppText>
               {q.imageUrl && <Image source={{ uri: q.imageUrl }} style={{ width: '100%', height: 180, marginTop: 10, borderRadius: 12 }} resizeMode="contain" />}
-              <View style={{ gap: 10, marginTop: 18 }}>
+              </MotionCue>
+              <View style={[styles.optionGrid, expanded && styles.optionGridExpanded]}>
                 {q.options.map((o, i) => {
                   const isPicked = picked === o.label;
                   const isCorrect = reveal?.correctLabels.includes(o.label);
@@ -277,8 +263,8 @@ export default function DuelPlay() {
                   const bg = reveal ? (isCorrect ? '#DCFCE7' : isPicked ? '#FEE2E2' : '#F9FAFB') : isPicked ? '#FFFBEB' : '#F9FAFB';
                   const border = reveal ? (isCorrect ? palette.green : isPicked ? palette.red : '#EEF0F3') : isPicked ? palette.amber : '#EEF0F3';
                   return (
-                    <Pressable key={o.label} onPress={() => answer(o.label)} disabled={!!picked || !!reveal} style={[styles.option, { backgroundColor: bg, borderColor: border }]} accessibilityRole="radio" accessibilityState={{ selected: isPicked }}>
-                      <View style={[styles.letter, isPicked && { backgroundColor: palette.amber }]}><AppText weight="extrabold" size={12} color={isPicked ? '#FFFFFF' : '#6B7280'}>{LETTERS[i]}</AppText></View>
+                    <Pressable key={o.label} onPress={() => answer(o.label)} disabled={!!picked || !!reveal} style={({ pressed }) => [styles.option, expanded && styles.optionWide, { backgroundColor: bg, borderColor: border }, pressed && { opacity: 0.82 }]} accessibilityRole="radio" accessibilityState={{ checked: isPicked, disabled: !!picked || !!reveal }} aria-checked={isPicked}>
+                      <View style={[styles.letter, isPicked && { backgroundColor: palette.amber }]}><AppText weight="extrabold" size={12} color={isPicked ? palette.ink : '#6B7280'}>{LETTERS[i]}</AppText></View>
                       <AppText weight="semibold" size={15} style={{ flex: 1 }}>{formatMath(L(o.textEn, o.textHi))}</AppText>
                       {oppPicked && <View style={[styles.oppDot, { borderColor: match.opponent.color }]} />}
                     </Pressable>
@@ -287,10 +273,10 @@ export default function DuelPlay() {
               </View>
             </View>
             {reveal ? (
-              <View style={styles.revealRow}>
+              <MotionCue trigger={q.index} entrance duration={motion.feedback} style={styles.revealRow}>
                 <AppText weight="extrabold" size={16} color={reveal.yourPoints > 0 ? palette.green : 'rgba(255,255,255,0.6)'}>{t('results.you')} {t('duels.points', { n: reveal.yourPoints })}</AppText>
                 <AppText weight="extrabold" size={16} color={reveal.opponentPoints > 0 ? '#F472B6' : 'rgba(255,255,255,0.6)'}>{match.opponent.name.split(' ')[0]} {t('duels.points', { n: reveal.opponentPoints })}</AppText>
-              </View>
+              </MotionCue>
             ) : (
               <AppText size={13} theme={arena} muted style={{ textAlign: 'center' }}>
                 {picked ? t('duels.waitingOpponent') : oppAnswered ? t('duels.opponentAnswered') : `${Math.ceil(remainingMs / 1000)}s`}
@@ -327,7 +313,7 @@ export default function DuelPlay() {
           <View style={styles.ratingCard}>
             <AppText size={12} color="rgba(255,255,255,0.6)">{t('duels.newRating')}</AppText>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-              <AppText weight="extrabold" size={40} color="#FFFFFF">{ratingShown || finished.ratingBefore}</AppText>
+              <MotionCue trigger={finished.ratingAfter} entrance><AppText numeric weight="extrabold" size={40} color="#FFFFFF">{finished.ratingAfter}</AppText></MotionCue>
               {delta !== 0 && <AppText weight="extrabold" size={18} color={delta > 0 ? palette.green : palette.red}>{delta > 0 ? '+' : ''}{delta}</AppText>}
             </View>
             {finished.xpEarned > 0 && <View style={styles.xp}><Ionicons name="flash" size={12} color={palette.ink} /><AppText weight="extrabold" size={11}>{t('result.xpEarned', { xp: finished.xpEarned })}</AppText></View>}
@@ -337,7 +323,7 @@ export default function DuelPlay() {
               <AppText weight="extrabold" size={18} color={won ? palette.green : '#FFFFFF'} style={{ textAlign: 'center' }}>
                 {won ? t('coinDuels.won', { coins: params.prize ?? '' }) : finished.outcome === 'DRAW' ? t('coinDuels.drew') : t('coinDuels.lost', { coins: params.entry ?? '' })}
               </AppText>
-              <AppText size={11} color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>{t('coinDuels.rules')}</AppText>
+              <AppText variant="body" prose color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>{t('coinDuels.rules')}</AppText>
             </View>
           )}
           {rematchState === 'offered' ? (
@@ -369,7 +355,7 @@ export default function DuelPlay() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
-  orbitWrap: { width: 300, height: 300, alignItems: 'center', justifyContent: 'center' },
+  orbitWrap: { width: 148, height: 148, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', borderRadius: 999, borderWidth: 1, borderColor: 'rgba(96,165,250,0.25)' },
   codeBox: { paddingHorizontal: 28, paddingVertical: 18, borderRadius: radius.lg, borderWidth: 2, borderColor: palette.amber, borderStyle: 'dashed', backgroundColor: 'rgba(245,158,11,0.08)' },
   vsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', alignSelf: 'stretch', gap: 12 },
@@ -379,7 +365,10 @@ const styles = StyleSheet.create({
   timerFill: { height: '100%', borderRadius: 3 },
   qCard: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: 18, paddingTop: 26 },
   qTag: { position: 'absolute', top: -12, alignSelf: 'center', backgroundColor: '#1E3A8A', paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: radius.md, borderWidth: 1.5 },
+  optionGrid: { gap: 10, marginTop: 18 },
+  optionGridExpanded: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, minHeight: 56, borderRadius: radius.md, borderWidth: 1.5 },
+  optionWide: { width: '48.8%' },
   letter: { width: 30, height: 30, borderRadius: 9, backgroundColor: '#EEF0F3', alignItems: 'center', justifyContent: 'center' },
   oppDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 3 },
   revealRow: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 },

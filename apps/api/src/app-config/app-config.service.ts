@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { CONFIG_KEYS, CONFIG_REGISTRY, type ConfigKey, type ConfigValue, type PublicAppConfig } from '@testwise/shared';
+import { assertInputBudget } from '../common/input-budget';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
@@ -20,8 +21,40 @@ function redactPublic(key: ConfigKey, value: unknown) {
   return Object.fromEntries(Object.entries(value).filter(([k]) => !drop.includes(k)));
 }
 
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+/** Recursively merges stored config fields over defaults while keeping arrays intact. */
+function mergeConfigDefaults<T>(def: T, stored: unknown): T {
+  if (!isPlainObject(def) || !isPlainObject(stored)) return (stored === undefined ? def : stored) as T;
+  const out: Record<string, unknown> = { ...def };
+  for (const [k, v] of Object.entries(stored)) {
+    if (v === undefined) continue;
+    const base = out[k];
+    out[k] = isPlainObject(base) && isPlainObject(v) ? mergeConfigDefaults(base, v) : v;
+  }
+  return out as T;
+}
+
+function collectDiffPaths(before: unknown, after: unknown, prefix = '', depth = 0): string[] {
+  if (before === after || depth > 3) return [];
+  if (!isPlainObject(before) || !isPlainObject(after)) {
+    return JSON.stringify(before) === JSON.stringify(after) ? [] : [prefix || 'root'];
+  }
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const diffs: string[] = [];
+  for (const k of keys) {
+    const p = prefix ? `${prefix}.${k}` : k;
+    diffs.push(...collectDiffPaths(before[k], after[k], p, depth + 1));
+    if (diffs.length >= 25) break;
+  }
+  return diffs.slice(0, 25);
+}
+
 @Injectable()
 export class AppConfigService {
+  private readonly logger = new Logger(AppConfigService.name);
   private readonly validators = new Map<string, (value: unknown) => string | null>();
   private readonly local = new Map<string, { exp: number; value: unknown }>();
   private publicCache: { exp: number; value: PublicAppConfig } | null = null;
@@ -38,7 +71,7 @@ export class AppConfigService {
   ) {}
 
   isKey(key: string): key is ConfigKey {
-    return key in CONFIG_REGISTRY;
+    return Object.hasOwn(CONFIG_REGISTRY, key);
   }
 
   /** Stored value merged over the registry default, so new fields get defaults. */
@@ -54,8 +87,14 @@ export class AppConfigService {
     }
     let value: ConfigValue<K> = def;
     if (stored.v) {
-      const parsed = CONFIG_REGISTRY[key].schema.safeParse({ ...def, ...stored.v });
-      value = (parsed.success ? parsed.data : def) as ConfigValue<K>;
+      const merged = mergeConfigDefaults(def, stored.v);
+      const parsed = CONFIG_REGISTRY[key].schema.safeParse(merged);
+      if (parsed.success) {
+        value = parsed.data as ConfigValue<K>;
+      } else {
+        this.logger.warn(`Stored config ${key} failed schema validation; using defaults: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+        value = def;
+      }
     }
     this.local.set(key, { exp: Date.now() + LOCAL_TTL_MS, value });
     // Callers get their own copy so one request can never mutate what another reads.
@@ -75,22 +114,31 @@ export class AppConfigService {
   async listForAdmin() {
     const rows = await this.prisma.appConfig.findMany();
     const byKey = new Map(rows.map((r) => [r.key, r]));
-    return Promise.all(
-      CONFIG_KEYS.map(async (key) => ({
+    return CONFIG_KEYS.map((key) => {
+      const row = byKey.get(key);
+      const def = CONFIG_REGISTRY[key].default;
+      const merged = mergeConfigDefaults(def, row?.value);
+      const parsed = CONFIG_REGISTRY[key].schema.safeParse(merged);
+      if (row && !parsed.success) {
+        this.logger.warn(`Admin list config ${key} v${row.version} fell back to defaults: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+      }
+      return {
         key,
         label: CONFIG_REGISTRY[key].label,
         description: CONFIG_REGISTRY[key].description,
         public: CONFIG_REGISTRY[key].public,
-        value: await this.get(key),
-        default: CONFIG_REGISTRY[key].default,
-        version: byKey.get(key)?.version ?? 0,
-        updatedAt: byKey.get(key)?.updatedAt ?? null,
-      })),
-    );
+        // Values and versions must come from the same DB read, never a stale cache.
+        value: parsed.success ? parsed.data : def,
+        default: def,
+        version: row?.version ?? 0,
+        updatedAt: row?.updatedAt ?? null,
+      };
+    });
   }
 
-  async update(key: string, value: unknown, actor: AuditActor) {
+  private validateValue(key: string, value: unknown) {
     if (!this.isKey(key)) throw new NotFoundException(`Unknown config key ${key}`);
+    assertInputBudget(value);
     const parsed = CONFIG_REGISTRY[key].schema.safeParse(value);
     if (!parsed.success) {
       throw new BadRequestException({
@@ -100,9 +148,36 @@ export class AppConfigService {
     }
     const rule = this.validators.get(key)?.(parsed.data);
     if (rule) throw new BadRequestException(rule);
-    const newValue = parsed.data as Prisma.InputJsonValue;
+    return parsed.data as Prisma.InputJsonValue;
+  }
+
+  preview(key: string, value: unknown) {
+    return { value: this.validateValue(key, value) };
+  }
+
+  async restore(key: string, version: number, expectedVersion: number, actor: AuditActor) {
+    if (!this.isKey(key)) throw new NotFoundException(`Unknown config key ${key}`);
+    if (!Number.isSafeInteger(version) || version < 1 || !Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+      throw new BadRequestException('Valid source and current versions are required');
+    }
+    const source = await this.prisma.configChange.findFirst({ where: { key, version } });
+    if (!source) throw new NotFoundException('Configuration version not found');
+    // Restoration is a new validated, audited write; historical rows never change.
+    return this.update(key, source.newValue, actor, expectedVersion, version);
+  }
+
+  async update(key: string, value: unknown, actor: AuditActor, expectedVersion?: number, restoredFromVersion?: number) {
+    if (expectedVersion !== undefined && (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)) {
+      throw new BadRequestException('expectedVersion must be a non-negative integer');
+    }
+    const newValue = this.validateValue(key, value);
     const saved = await this.prisma.$transaction(async (tx) => {
+      // An advisory lock also protects the first write, when there is no row to lock.
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
       const existing = await tx.appConfig.findUnique({ where: { key } });
+      if (expectedVersion !== undefined && expectedVersion !== (existing?.version ?? 0)) {
+        throw new ConflictException('This setting changed since you opened it. Reload the current version before saving.');
+      }
       const version = (existing?.version ?? 0) + 1;
       const row = await tx.appConfig.upsert({
         where: { key },
@@ -118,9 +193,21 @@ export class AppConfigService {
           changedById: actor.id!,
         },
       });
+      const changedFields = collectDiffPaths(existing?.value ?? (this.isKey(key) ? CONFIG_REGISTRY[key].default : {}), newValue);
       await this.audit.log(
         actor,
-        { action: 'config.update', entityType: 'AppConfig', entityId: key, before: existing?.value, after: newValue },
+        {
+          action: 'config.update',
+          entityType: 'AppConfig',
+          entityId: key,
+          before: existing?.value,
+          after: newValue,
+          meta: {
+            changedFields,
+            version,
+            ...(restoredFromVersion !== undefined ? { restoredFromVersion } : {}),
+          },
+        },
         tx,
       );
       return row;
@@ -132,6 +219,7 @@ export class AppConfigService {
   }
 
   history(key: string) {
+    if (!this.isKey(key)) throw new NotFoundException(`Unknown config key ${key}`);
     return this.prisma.configChange.findMany({ where: { key }, orderBy: { createdAt: 'desc' }, take: 50 });
   }
 }

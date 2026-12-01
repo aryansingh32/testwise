@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { AudiencePicker, eligibilityToApi, type EligibilityForm } from '../components/AudiencePicker';
-import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal } from '../components/ui';
+import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal, Select } from '../components/ui';
 import { api, can } from '../lib/api';
 import { useTaxonomy } from '../lib/hooks';
 
@@ -19,11 +19,11 @@ export function PaidDuelsPanel() {
   const offers = useQuery({ queryKey: ['paid-duels'], queryFn: () => api<AdminPaidDuelOfferDto[]>('/v1/admin/paid-duels'), refetchInterval: 10_000 });
   const patch = useMutation({
     mutationFn: ({ id, body }: { id: string; body: object }) => api(`/v1/admin/paid-duels/${id}`, { method: 'PATCH', json: body }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['paid-duels'] }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['paid-duels'] }); void qc.invalidateQueries({ queryKey: ['duel-stats'] }); },
   });
   const cancel = useMutation({
     mutationFn: (roomId: string) => api(`/v1/admin/paid-duels/rooms/${roomId}/cancel`, { method: 'POST' }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['paid-duels'] }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['paid-duels'] }); void qc.invalidateQueries({ queryKey: ['duel-stats'] }); },
   });
   const totals = (offers.data ?? []).reduce((t, o) => ({ escrow: t.escrow + o.escrowCoins, fees: t.fees + o.feesCoins, playing: t.playing + o.playingRooms, waiting: t.waiting + o.waitingRooms }), { escrow: 0, fees: 0, playing: 0, waiting: 0 });
   return (
@@ -57,11 +57,11 @@ export function PaidDuelsPanel() {
                     <span>{o.escrowCoins} held · {o.feesCoins} fees</span>
                   </div>
                   {can('tournament.write') && (
-                    <div className="flex flex-wrap gap-1">
-                      {o.status !== 'LIVE' && o.status !== 'CLOSED' && <Button size="sm" onClick={() => patch.mutate({ id: o.id, body: { status: 'LIVE' } })}>Go live</Button>}
-                      {o.status === 'LIVE' && <Button size="sm" variant="secondary" onClick={() => patch.mutate({ id: o.id, body: { status: 'PAUSED' } })}>Pause</Button>}
-                      {o.status !== 'CLOSED' && <Button size="sm" variant="secondary" onClick={() => patch.mutate({ id: o.id, body: { addRooms: 10 } })}>+10 rooms</Button>}
-                      {o.status !== 'CLOSED' && <Button size="sm" variant="danger" onClick={() => { if (confirm('Close this duel? Waiting players are refunded; duels in play finish normally.')) patch.mutate({ id: o.id, body: { status: 'CLOSED' } }); }}>Close</Button>}
+                    <div className="flex flex-wrap gap-1.5">
+                      {o.status !== 'LIVE' && o.status !== 'CLOSED' && <Button size="sm" disabled={patch.isPending} onClick={() => patch.mutate({ id: o.id, body: { status: 'LIVE' } })}>Go live</Button>}
+                      {o.status === 'LIVE' && <Button size="sm" variant="secondary" disabled={patch.isPending} onClick={() => patch.mutate({ id: o.id, body: { status: 'PAUSED' } })}>Pause</Button>}
+                      {o.status !== 'CLOSED' && <Button size="sm" variant="secondary" disabled={patch.isPending} onClick={() => patch.mutate({ id: o.id, body: { addRooms: 10 } })}>+10 rooms</Button>}
+                      {o.status !== 'CLOSED' && <Button size="sm" variant="danger" disabled={patch.isPending} onClick={() => { if (confirm('Close this duel? Waiting players are refunded; duels in play finish normally.')) patch.mutate({ id: o.id, body: { status: 'CLOSED' } }); }}>Close</Button>}
                       <Button size="sm" variant="ghost" onClick={() => setOpen(open === o.id ? null : o.id)}>{open === o.id ? 'Hide rooms' : 'Rooms'}</Button>
                     </div>
                   )}
@@ -74,7 +74,7 @@ export function PaidDuelsPanel() {
                         <p className="mt-1 text-gray-600">{r.playerA ?? '—'} vs {r.playerB ?? '—'}</p>
                         {r.winner && <p className="text-emerald-700">Winner: {r.winner}</p>}
                         {['OPEN', 'WAITING', 'MATCHED', 'ACTIVE'].includes(r.status) && r.status !== 'OPEN' && can('tournament.write') && (
-                          <button className="mt-1 font-semibold text-red-600" onClick={() => { if (confirm('Cancel this room and refund both players?')) cancel.mutate(r.id); }}>Cancel &amp; refund</button>
+                          <Button size="sm" variant="ghost" disabled={cancel.isPending} className="mt-1 text-red-700" onClick={() => { if (confirm('Cancel this room and refund both players?')) cancel.mutate(r.id); }}>Cancel &amp; refund</Button>
                         )}
                       </div>
                     ))}
@@ -101,42 +101,57 @@ function CreateModal({ onClose }: { onClose: () => void }) {
   const { data: tax } = useTaxonomy();
   const [f, setF] = useState({ titleEn: '', titleHi: '', examId: '', entryCoins: '50', prizeCoins: '100', rooms: '20', questionCount: '5', secondsPerQuestion: '20', status: 'LIVE' as 'LIVE' | 'DRAFT' });
   const [el, setEl] = useState<EligibilityForm>({ audience: [], classLevels: [], examIds: [], minAge: '', maxAge: '' });
-  const entry = Number(f.entryCoins) || 0;
-  const prize = Number(f.prizeCoins) || 0;
+  const entry = Math.round(Number(f.entryCoins) || 0);
+  const prize = Math.round(Number(f.prizeCoins) || 0);
+  const rooms = Math.round(Number(f.rooms) || 0);
+  const qCount = Math.round(Number(f.questionCount) || 0);
+  const secs = Math.round(Number(f.secondsPerQuestion) || 0);
+  const offerValid =
+    f.titleEn.trim().length >= 3 &&
+    f.titleEn.trim().length <= 80 &&
+    entry >= 1 &&
+    prize >= 0 &&
+    prize <= entry * 2 &&
+    rooms >= 1 &&
+    rooms <= 200 &&
+    qCount >= 3 &&
+    qCount <= 15 &&
+    secs >= 5 &&
+    secs <= 90;
   const m = useMutation({
-    mutationFn: () => api('/v1/admin/paid-duels', { method: 'POST', json: { titleEn: f.titleEn, titleHi: f.titleHi || null, examId: f.examId || null, entryCoins: entry, prizeCoins: prize, rooms: Number(f.rooms), questionCount: Number(f.questionCount), secondsPerQuestion: Number(f.secondsPerQuestion), status: f.status, eligibility: eligibilityToApi(el) } }),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['paid-duels'] }); onClose(); },
+    mutationFn: () => api('/v1/admin/paid-duels', { method: 'POST', json: { titleEn: f.titleEn.trim(), titleHi: f.titleHi || null, examId: f.examId || null, entryCoins: entry, prizeCoins: prize, rooms, questionCount: qCount, secondsPerQuestion: secs, status: f.status, eligibility: eligibilityToApi(el) } }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['paid-duels'] }); void qc.invalidateQueries({ queryKey: ['duel-stats'] }); onClose(); },
   });
   const set = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
   return (
     <Modal open onClose={onClose} title="Create coin duels" wide>
       <div className="grid gap-3 md:grid-cols-2">
-        <Field label="Title (English)"><Input value={f.titleEn} onChange={(e) => set('titleEn', e.target.value)} placeholder="Quick 1v1 — Maths" /></Field>
-        <Field label="शीर्षक (Hindi, optional)"><Input value={f.titleHi} onChange={(e) => set('titleHi', e.target.value)} /></Field>
+        <Field label="Title (English)"><Input maxLength={80} value={f.titleEn} onChange={(e) => set('titleEn', e.target.value)} placeholder="Quick 1v1 — Maths" /></Field>
+        <Field label="शीर्षक (Hindi, optional)"><Input className="hindi" value={f.titleHi} onChange={(e) => set('titleHi', e.target.value)} /></Field>
         <Field label="Entry fee (coins)"><Input type="number" min={1} value={f.entryCoins} onChange={(e) => set('entryCoins', e.target.value)} /></Field>
         <Field label="Winner’s prize (coins)" hint={`Pool is ${entry * 2}. Platform fee: ${entry * 2 - prize} coins per duel.`}>
           <Input type="number" min={0} value={f.prizeCoins} onChange={(e) => set('prizeCoins', e.target.value)} />
-          <div className="mt-1 flex gap-1 text-xs">
-            <button type="button" className="rounded bg-gray-100 px-2 py-1" onClick={() => set('prizeCoins', String(Math.round(entry * 1.5)))}>75% of pool</button>
-            <button type="button" className="rounded bg-gray-100 px-2 py-1" onClick={() => set('prizeCoins', String(entry * 2))}>100% (no fee)</button>
+          <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
+            <Button size="sm" variant="secondary" onClick={() => set('prizeCoins', String(Math.round(entry * 1.5)))}>75% of pool</Button>
+            <Button size="sm" variant="secondary" onClick={() => set('prizeCoins', String(entry * 2))}>100% (no fee)</Button>
           </div>
         </Field>
-        <Field label="Number of duels (rooms)" hint="Each room is one 1v1 match."><Input type="number" min={1} max={200} value={f.rooms} onChange={(e) => set('rooms', e.target.value)} /></Field>
-        <Field label="Questions per duel"><Input type="number" min={3} max={15} value={f.questionCount} onChange={(e) => set('questionCount', e.target.value)} /></Field>
-        <Field label="Seconds per question"><Input type="number" min={5} max={90} value={f.secondsPerQuestion} onChange={(e) => set('secondsPerQuestion', e.target.value)} /></Field>
+        <Field label="Number of duels (rooms, 1–200)" hint="Each room is one 1v1 match."><Input type="number" min={1} max={200} value={f.rooms} onChange={(e) => set('rooms', e.target.value)} /></Field>
+        <Field label="Questions per duel (3–15)"><Input type="number" min={3} max={15} value={f.questionCount} onChange={(e) => set('questionCount', e.target.value)} /></Field>
+        <Field label="Seconds per question (5–90)"><Input type="number" min={5} max={90} value={f.secondsPerQuestion} onChange={(e) => set('secondsPerQuestion', e.target.value)} /></Field>
         <Field label="Question source">
-          <select className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm" value={f.examId} onChange={(e) => set('examId', e.target.value)}>
+          <Select value={f.examId} onChange={(e) => set('examId', e.target.value)}>
             <option value="">Any exam / subject</option>
             {tax?.exams.map((e) => <option key={e.id} value={e.id}>{e.nameEn}</option>)}
-          </select>
+          </Select>
         </Field>
       </div>
       <div className="mt-4"><p className="mb-2 text-sm font-semibold">Who can join</p><AudiencePicker value={el} onChange={setEl} exams={tax?.exams ?? []} /></div>
-      <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={f.status === 'LIVE'} onChange={(e) => setF({ ...f, status: e.target.checked ? 'LIVE' : 'DRAFT' })} /> Make them live now</label>
-      <ErrorBox error={m.error} />
+      <label className="mt-4 flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={f.status === 'LIVE'} onChange={(e) => setF({ ...f, status: e.target.checked ? 'LIVE' : 'DRAFT' })} /> Make them live now</label>
+      <div className="mt-3"><ErrorBox error={m.error} /></div>
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button disabled={f.titleEn.trim().length < 3 || entry < 1 || prize > entry * 2 || m.isPending} onClick={() => m.mutate()}>Create {f.rooms} duels</Button>
+        <Button disabled={!offerValid || m.isPending} onClick={() => m.mutate()}>Create {f.rooms} duels</Button>
       </div>
     </Modal>
   );

@@ -4,7 +4,7 @@ import { ArrowLeft, ImagePlus, Loader2, Plus, Sparkles, Trash2 } from 'lucide-re
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { MathText } from '../components/MathText';
-import { Badge, Button, Card, ErrorBox, Field, fmtDate, Input, PageHeader, Select, statusTone, Textarea, cx } from '../components/ui';
+import { Badge, Button, Card, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, Select, statusTone, Textarea, cx } from '../components/ui';
 import { api, ApiError, can } from '../lib/api';
 import { useTaxonomy } from '../lib/hooks';
 
@@ -92,24 +92,34 @@ export function QuestionEditorPage() {
   const { data: tax } = useTaxonomy();
   const [f, setF] = useState<FormState>(blank);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formIssues, setFormIssues] = useState<string[]>([]);
+  const [uploadError, setUploadError] = useState<unknown>(null);
+  const [uploadingField, setUploadingField] = useState<'imageUrl' | 'solutionImageUrl' | null>(null);
   const [previewLang, setPreviewLang] = useState<'EN' | 'HI'>('EN');
+  const [rejectModal, setRejectModal] = useState<{ note: string } | null>(null);
   const editable = can('content.write');
 
-  const { data: q } = useQuery({
+  const { data: q, error: loadError, isLoading, refetch } = useQuery({
     queryKey: ['question', id],
     queryFn: () => api<QuestionDetail>(`/v1/admin/questions/${id}`),
     enabled: !isNew,
   });
   useEffect(() => {
+    if (isNew) {
+      setF(blank);
+      setErrors({});
+      setFormIssues([]);
+      return;
+    }
     if (q) setF(fromApi(q));
-  }, [q]);
+  }, [q, isNew]);
 
   const save = useMutation({
     mutationFn: (payload: ReturnType<typeof toPayload>) =>
       isNew ? api<QuestionDetail>('/v1/admin/questions', { method: 'POST', json: payload }) : api<QuestionDetail>(`/v1/admin/questions/${id}`, { method: 'PUT', json: payload }),
     onSuccess: (saved) => {
+      qc.setQueryData(['question', saved.id], saved);
       void qc.invalidateQueries({ queryKey: ['questions'] });
-      qc.setQueryData(['question', saved.id], undefined);
       void qc.invalidateQueries({ queryKey: ['question', saved.id] });
       if (isNew) navigate(`/questions/${saved.id}`, { replace: true });
     },
@@ -118,6 +128,7 @@ export function QuestionEditorPage() {
   const review = useMutation({
     mutationFn: (body: { action: string; note?: string }) => api(`/v1/admin/questions/${id}/review`, { method: 'POST', json: body }),
     onSuccess: () => {
+      setRejectModal(null);
       void qc.invalidateQueries({ queryKey: ['question', id] });
       void qc.invalidateQueries({ queryKey: ['questions'] });
     },
@@ -137,13 +148,13 @@ export function QuestionEditorPage() {
   const enhanceMutation = useMutation({
     mutationFn: () =>
       api<{
-        textHi: string;
-        options: { label: Label; textEn: string; textHi: string }[];
-        correctLabels: Label[];
-        solutionEn: string;
-        solutionHi: string;
-        tags: string[];
-        difficulty: 'EASY' | 'MEDIUM' | 'HARD';
+        textHi?: string;
+        options?: { label: Label; textEn: string; textHi: string }[];
+        correctLabels?: Label[];
+        solutionEn?: string;
+        solutionHi?: string;
+        tags?: string[];
+        difficulty?: 'EASY' | 'MEDIUM' | 'HARD';
       }>('/v1/admin/ai/enhance-question', {
         method: 'POST',
         json: {
@@ -154,40 +165,66 @@ export function QuestionEditorPage() {
         },
       }),
     onSuccess: (data) => {
-      setF((prev) => ({
-        ...prev,
-        textHi: prev.textHi || data.textHi,
-        options: prev.options.some((o) => o.textEn) ? prev.options : data.options,
-        correctLabels: prev.correctLabels.length > 0 ? prev.correctLabels : data.correctLabels,
-        solutionEn: prev.solutionEn || data.solutionEn,
-        solutionHi: prev.solutionHi || data.solutionHi,
-        tags: prev.tags || (data.tags ? data.tags.join(', ') : ''),
-        difficulty: prev.difficulty || data.difficulty,
-      }));
+      setF((prev) => {
+        const aiOptions = Array.isArray(data.options) && data.options.length >= 2 ? data.options : prev.options;
+        const rawCorrect = Array.isArray(data.correctLabels) ? data.correctLabels : [];
+        const safeCorrect =
+          prev.correctLabels.length > 0
+            ? prev.correctLabels
+            : prev.type === 'MCQ_SINGLE'
+              ? rawCorrect.slice(0, 1)
+              : rawCorrect;
+        return {
+          ...prev,
+          textHi: prev.textHi || data.textHi || '',
+          options: prev.options.some((o) => o.textEn) ? prev.options : aiOptions,
+          correctLabels: safeCorrect,
+          solutionEn: prev.solutionEn || data.solutionEn || '',
+          solutionHi: prev.solutionHi || data.solutionHi || '',
+          tags: prev.tags || (Array.isArray(data.tags) ? data.tags.join(', ') : ''),
+          difficulty: prev.difficulty || data.difficulty || 'MEDIUM',
+        };
+      });
     },
   });
 
   function submit() {
     const payload = toPayload(f);
+    if (!f.subjectId) {
+      setErrors({ subjectId: 'Please choose a subject' });
+      setFormIssues(['subjectId: Please choose a subject']);
+      return;
+    }
     const parsed = questionSchema.safeParse(payload);
     if (!parsed.success) {
       const errs: Record<string, string> = {};
-      for (const i of parsed.error.issues) errs[i.path[0] as string] ??= i.message;
+      const issues: string[] = [];
+      for (const i of parsed.error.issues) {
+        const path = i.path.join('.') || 'form';
+        errs[i.path[0] as string] ??= i.message;
+        issues.push(`${path}: ${i.message}`);
+      }
       setErrors(errs);
+      setFormIssues(issues);
       return;
     }
     setErrors({});
+    setFormIssues([]);
     save.mutate(payload);
   }
 
   async function upload(field: 'imageUrl' | 'solutionImageUrl', file: File) {
     const fd = new FormData();
     fd.append('file', file);
+    setUploadError(null);
+    setUploadingField(field);
     try {
       const r = await api<{ url: string }>('/v1/admin/questions/images', { method: 'POST', body: fd });
       set(field, r.url);
     } catch (e) {
-      window.alert(e instanceof ApiError ? e.message : 'Upload failed');
+      setUploadError(e instanceof ApiError ? e : new Error('Upload failed'));
+    } finally {
+      setUploadingField(null);
     }
   }
 
@@ -203,14 +240,32 @@ export function QuestionEditorPage() {
 
   function removeOption(idx: number) {
     const remaining = f.options.filter((_, i) => i !== idx).map((o, i) => ({ ...o, label: OPTION_LABELS[i] }));
-    setF((p) => ({ ...p, options: remaining, correctLabels: [] }));
+    const oldToNew = new Map<Label, Label>();
+    f.options.forEach((o, i) => {
+      if (i < idx) oldToNew.set(o.label, OPTION_LABELS[i]);
+      else if (i > idx) oldToNew.set(o.label, OPTION_LABELS[i - 1]);
+    });
+    const nextCorrect = f.correctLabels.map((l) => oldToNew.get(l)).filter((l): l is Label => Boolean(l));
+    setF((p) => ({ ...p, options: remaining, correctLabels: nextCorrect }));
   }
 
   const lang = (en: string, hi: string) => (previewLang === 'HI' && hi ? hi : en);
+  const readOnly = !editable || q?.status === 'RETIRED';
+
+  if (!isNew && (loadError || isLoading)) {
+    return (
+      <>
+        <Link to="/questions" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Questions</Link>
+        <PageHeader title="Edit question" />
+        {loadError ? <ErrorBox error={loadError} /> : <p role="status" className="text-sm text-gray-500">Loading question…</p>}
+        {loadError && <Button className="mt-3" variant="secondary" onClick={() => void refetch()}>Try again</Button>}
+      </>
+    );
+  }
 
   return (
     <>
-      <Link to="/questions" className="mb-3 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Questions</Link>
+      <Link to="/questions" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Questions</Link>
       <PageHeader
         title={isNew ? 'New question' : `Edit question`}
         subtitle={q ? `Version ${q.version} · updated ${fmtDate(q.updatedAt)}${q.status === 'APPROVED' ? ' · saving changes sends it back to review' : ''}` : 'Fill English first; Hindi is optional but recommended.'}
@@ -219,7 +274,7 @@ export function QuestionEditorPage() {
       {q?.reviewNote && <div className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800"><b>Reviewer note:</b> {q.reviewNote}</div>}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
+        <fieldset disabled={readOnly} className="min-w-0 space-y-6">
           <Card title="Classification">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Field label="Type">
@@ -300,7 +355,8 @@ export function QuestionEditorPage() {
                 <Textarea rows={5} className="hindi" value={f.textHi} onChange={(e) => set('textHi', e.target.value)} />
               </Field>
             </div>
-            <ImageField label="Question image" url={f.imageUrl} onUpload={(file) => upload('imageUrl', file)} onClear={() => set('imageUrl', '')} />
+            <ImageField label="Question image" url={f.imageUrl} uploading={uploadingField === 'imageUrl'} disabled={readOnly} onUpload={(file) => void upload('imageUrl', file)} onClear={() => set('imageUrl', '')} />
+            <div className="mt-2"><ErrorBox error={uploadError} /></div>
             {enhanceMutation.error && <div className="mt-3"><ErrorBox error={enhanceMutation.error} /></div>}
           </Card>
 
@@ -321,17 +377,19 @@ export function QuestionEditorPage() {
                   <div key={o.label} className={cx('grid items-start gap-3 rounded-xl border p-3 md:grid-cols-[auto_1fr_1fr_auto]', f.correctLabels.includes(o.label) ? 'border-emerald-300 bg-emerald-50/50' : 'border-gray-100')}>
                     <button
                       type="button"
+                      aria-pressed={f.correctLabels.includes(o.label)}
                       onClick={() => toggleCorrect(o.label)}
-                      className={cx('flex h-9 w-9 items-center justify-center rounded-lg text-sm font-extrabold', f.correctLabels.includes(o.label) ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-600')}
-                      title="Mark as correct"
+                      className={cx('flex min-h-10 min-w-10 items-center justify-center rounded-lg text-sm font-extrabold', f.correctLabels.includes(o.label) ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-700')}
+                      title={`Mark option ${o.label} as correct`}
+                      aria-label={`Mark option ${o.label} as correct`}
                     >
                       {o.label}
                     </button>
-                    <Input placeholder="English" value={o.textEn} onChange={(e) => set('options', f.options.map((x, i) => (i === idx ? { ...x, textEn: e.target.value } : x)))} />
-                    <Input placeholder="हिन्दी" className="hindi" value={o.textHi} onChange={(e) => set('options', f.options.map((x, i) => (i === idx ? { ...x, textHi: e.target.value } : x)))} />
-                    <button type="button" onClick={() => removeOption(idx)} disabled={f.options.length <= 2} className="p-2 text-gray-400 hover:text-red-600 disabled:opacity-30" aria-label="Remove option">
+                    <Input aria-label={`Option ${o.label} English`} placeholder="English" value={o.textEn} onChange={(e) => set('options', f.options.map((x, i) => (i === idx ? { ...x, textEn: e.target.value } : x)))} />
+                    <Input aria-label={`Option ${o.label} Hindi`} placeholder="हिन्दी" className="hindi" value={o.textHi} onChange={(e) => set('options', f.options.map((x, i) => (i === idx ? { ...x, textHi: e.target.value } : x)))} />
+                    <Button size="sm" variant="ghost" onClick={() => removeOption(idx)} disabled={f.options.length <= 2} className="text-red-700" aria-label={`Remove option ${o.label}`}>
                       <Trash2 size={16} />
-                    </button>
+                    </Button>
                   </div>
                 ))}
                 {(errors.options || errors.correctLabels) && <p className="text-xs text-red-600">{errors.options ?? errors.correctLabels}</p>}
@@ -349,104 +407,120 @@ export function QuestionEditorPage() {
               <Field label="English"><Textarea rows={4} value={f.solutionEn} onChange={(e) => set('solutionEn', e.target.value)} /></Field>
               <Field label="हिन्दी (Hindi)"><Textarea rows={4} className="hindi" value={f.solutionHi} onChange={(e) => set('solutionHi', e.target.value)} /></Field>
             </div>
-            <ImageField label="Solution image" url={f.solutionImageUrl} onUpload={(file) => upload('solutionImageUrl', file)} onClear={() => set('solutionImageUrl', '')} />
+            <ImageField label="Solution image" url={f.solutionImageUrl} uploading={uploadingField === 'solutionImageUrl'} disabled={readOnly} onUpload={(file) => void upload('solutionImageUrl', file)} onClear={() => set('solutionImageUrl', '')} />
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label="Source"><Input value={f.source} onChange={(e) => set('source', e.target.value)} placeholder="In-house, publisher, PYQ 2023…" /></Field>
               <Field label="Licence / copyright"><Input value={f.licence} onChange={(e) => set('licence', e.target.value)} /></Field>
             </div>
           </Card>
 
-          <ErrorBox error={save.error} />
-          {editable && (
+          {formIssues.length > 0 && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <p className="font-semibold">Fix these fields before saving:</p>
+              <ul className="mt-1 list-disc pl-5">{formIssues.map((iss, idx) => <li key={`${idx}-${iss}`}>{iss}</li>)}</ul>
+            </div>
+          )}
+          <ErrorBox error={save.error ?? remove.error} />
+          {!readOnly && (
             <div className="flex flex-wrap gap-2">
-              <Button onClick={submit} disabled={save.isPending}>{save.isPending ? 'Saving…' : isNew ? 'Create draft' : 'Save changes'}</Button>
+              <Button onClick={submit} disabled={save.isPending || remove.isPending}>{save.isPending ? 'Saving…' : isNew ? 'Create draft' : 'Save changes'}</Button>
               {!isNew && q && ['DRAFT', 'REJECTED'].includes(q.status) && (
-                <Button variant="ghost" className="text-red-600" onClick={() => window.confirm('Delete this question permanently?') && remove.mutate()}>Delete</Button>
+                <Button variant="ghost" disabled={remove.isPending} className="text-red-700" onClick={() => window.confirm('Delete this question permanently?') && remove.mutate()}>Delete</Button>
               )}
             </div>
           )}
-        </div>
+        </fieldset>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card title="Student preview" actions={
-            <div className="flex rounded-lg bg-gray-100 p-0.5 text-xs font-semibold">
+            <div role="tablist" aria-label="Preview language" className="flex rounded-lg bg-gray-100 p-0.5 text-xs font-semibold">
               {(['EN', 'HI'] as const).map((l) => (
-                <button key={l} onClick={() => setPreviewLang(l)} className={cx('rounded-md px-2 py-1', previewLang === l && 'bg-white shadow')}>{l === 'EN' ? 'English' : 'हिन्दी'}</button>
+                <button type="button" role="tab" aria-selected={previewLang === l} key={l} onClick={() => setPreviewLang(l)} className={cx('min-h-8 rounded-md px-2.5 py-1', previewLang === l && 'bg-white shadow')}>{l === 'EN' ? 'English' : 'हिन्दी'}</button>
               ))}
             </div>
           }>
             <div className="rounded-2xl bg-arena p-3">
-              <div className="rounded-xl bg-white p-4">
+              <div className="rounded-xl bg-white p-4 text-ink">
                 <p className={cx('text-sm font-semibold leading-relaxed', previewLang === 'HI' && 'hindi')}>
-                  {f.textEn ? <MathText text={lang(f.textEn, f.textHi)} /> : <span className="text-gray-400">Question text…</span>}
+                  {f.textEn ? <MathText text={lang(f.textEn, f.textHi)} /> : <span className="text-gray-500">Question text…</span>}
                 </p>
                 {f.imageUrl && <img src={f.imageUrl} alt="" className="mt-3 max-h-40 rounded-lg" />}
                 {f.type !== 'NUMERIC' ? (
                   <div className="mt-4 space-y-2">
                     {f.options.map((o) => (
-                      <div key={o.label} className="flex items-center gap-3 rounded-xl border border-gray-100 p-2.5 text-sm">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs font-bold">{o.label}</span>
+                      <div key={o.label} className="flex items-center gap-3 rounded-xl border border-gray-200 p-2.5 text-sm">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-200 text-xs font-bold text-ink">{o.label}</span>
                         <span className={previewLang === 'HI' ? 'hindi' : ''}><MathText text={lang(o.textEn, o.textHi)} /></span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-4 rounded-xl border border-dashed border-gray-200 p-3 text-sm text-gray-400">Numeric answer box</div>
+                  <div className="mt-4 rounded-xl border border-dashed border-gray-300 p-3 text-sm text-gray-500">Numeric answer box</div>
                 )}
               </div>
             </div>
-            {previewLang === 'HI' && !f.textHi && <p className="mt-2 text-xs text-amber-600">No Hindi text — students will see English.</p>}
+            {previewLang === 'HI' && !f.textHi && <p className="mt-2 text-xs text-amber-700">No Hindi text — students will see English.</p>}
           </Card>
 
           {q && editable && (
             <Card title="Review">
               <ErrorBox error={review.error} />
               <div className="mt-2 flex flex-wrap gap-2">
-                {['DRAFT', 'REJECTED'].includes(q.status) && <Button size="sm" onClick={() => review.mutate({ action: 'SUBMIT' })}>Submit for review</Button>}
-                {can('content.review') && ['IN_REVIEW', 'DRAFT'].includes(q.status) && <Button size="sm" onClick={() => review.mutate({ action: 'APPROVE' })}>Approve</Button>}
+                {['DRAFT', 'REJECTED'].includes(q.status) && <Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ action: 'SUBMIT' })}>Submit for review</Button>}
+                {can('content.review') && ['IN_REVIEW', 'DRAFT'].includes(q.status) && <Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ action: 'APPROVE' })}>Approve</Button>}
                 {can('content.review') && q.status === 'IN_REVIEW' && (
-                  <Button size="sm" variant="secondary" onClick={() => {
-                    const note = window.prompt('Reason for rejection');
-                    if (note) review.mutate({ action: 'REJECT', note });
-                  }}>Reject</Button>
+                  <Button size="sm" variant="secondary" disabled={review.isPending} onClick={() => setRejectModal({ note: '' })}>Reject</Button>
                 )}
-                {can('content.review') && q.status === 'APPROVED' && <Button size="sm" variant="secondary" onClick={() => review.mutate({ action: 'RETIRE' })}>Retire</Button>}
-                {['RETIRED', 'REJECTED'].includes(q.status) && <Button size="sm" variant="secondary" onClick={() => review.mutate({ action: 'REOPEN' })}>Reopen as draft</Button>}
+                {can('content.review') && q.status === 'APPROVED' && <Button size="sm" variant="secondary" disabled={review.isPending} onClick={() => review.mutate({ action: 'RETIRE' })}>Retire</Button>}
+                {['RETIRED', 'REJECTED'].includes(q.status) && <Button size="sm" variant="secondary" disabled={review.isPending} onClick={() => review.mutate({ action: 'REOPEN' })}>Reopen as draft</Button>}
               </div>
-              <p className="mt-3 text-xs text-gray-400">Authors cannot approve their own questions (super admins excepted).</p>
+              <p className="mt-3 text-xs text-gray-500">Authors cannot approve their own questions (super admins excepted).</p>
             </Card>
           )}
 
           {q && q.versions.length > 0 && (
             <Card title="Version history">
               <ul className="space-y-2 text-sm">
-                <li className="flex justify-between"><span className="font-semibold">v{q.version} (current)</span><span className="text-gray-400">{fmtDate(q.updatedAt)}</span></li>
+                <li className="flex justify-between"><span className="font-semibold">v{q.version} (current)</span><span className="text-gray-500">{fmtDate(q.updatedAt)}</span></li>
                 {q.versions.map((v) => (
-                  <li key={v.id} className="flex justify-between text-gray-600"><span>v{v.version}</span><span className="text-gray-400">{fmtDate(v.createdAt)}</span></li>
+                  <li key={v.id} className="flex justify-between text-gray-600"><span>v{v.version}</span><span className="text-gray-500">{fmtDate(v.createdAt)}</span></li>
                 ))}
               </ul>
             </Card>
           )}
         </div>
       </div>
+      {rejectModal && (
+        <Modal open onClose={() => setRejectModal(null)} title="Reject question">
+          <div className="space-y-4">
+            <Field label="Reason for rejection (min 3 characters)">
+              <Input value={rejectModal.note} onChange={(e) => setRejectModal({ note: e.target.value })} placeholder="Explain what needs fixing" />
+            </Field>
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={review.isPending} onClick={() => setRejectModal(null)}>Cancel</Button>
+              <Button variant="danger" disabled={rejectModal.note.trim().length < 3 || review.isPending} onClick={() => review.mutate({ action: 'REJECT', note: rejectModal.note.trim() })}>Reject</Button>
+            </div>
+          </div>
+        </Modal>
+      )}
     </>
   );
 }
 
-function ImageField({ label, url, onUpload, onClear }: { label: string; url: string; onUpload: (f: File) => void; onClear: () => void }) {
+function ImageField({ label, url, uploading, disabled, onUpload, onClear }: { label: string; url: string; uploading?: boolean; disabled?: boolean; onUpload: (f: File) => void; onClear: () => void }) {
   return (
-    <div className="mt-4 flex items-center gap-3">
+    <div className="mt-4 flex flex-wrap items-center gap-3">
       {url ? (
         <>
           <img src={url} alt="" className="h-16 rounded-lg border border-gray-100" />
-          <Button variant="ghost" size="sm" onClick={onClear}>Remove</Button>
+          {!disabled && <Button variant="ghost" size="sm" onClick={onClear}>Remove</Button>}
         </>
-      ) : (
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
-          <ImagePlus size={14} /> {label}
-          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
+      ) : !disabled ? (
+        <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 focus-within:outline focus-within:outline-2 focus-within:outline-amber-500 hover:bg-gray-50">
+          <ImagePlus size={14} /> {uploading ? 'Uploading…' : label}
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={uploading} className="sr-only" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
         </label>
-      )}
+      ) : null}
     </div>
   );
 }

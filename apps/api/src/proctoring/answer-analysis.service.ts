@@ -7,6 +7,7 @@ import { RedisService } from '../common/redis.service';
 import { TtlCache } from '../common/ttl-cache';
 import { AppConfigService } from '../app-config/app-config.service';
 import { findCollusion, timingAnomalies, type AttemptRow, type QuestionMeta } from './answer-patterns';
+import { canonicalLabels } from './canonical-answers';
 import { ProctoringService } from './proctoring.service';
 
 const FINISHED = ['SUBMITTED', 'AUTO_SUBMITTED'] as const;
@@ -41,8 +42,8 @@ export class AnswerAnalysisService implements OnModuleInit, OnModuleDestroy {
     if (this.timer) clearInterval(this.timer);
   }
 
-  private toRow(a: { id: string; userId: string; answers: { questionId: string; selectedLabels: string[]; numericValue: number | null; isCorrect: boolean | null; timeSpentSec: number; changeCount: number }[] }): AttemptRow {
-    return { attemptId: a.id, userId: a.userId, answers: a.answers.map((x) => ({ questionId: x.questionId, labels: x.selectedLabels, numericValue: x.numericValue, isCorrect: x.isCorrect, timeSpentSec: x.timeSpentSec, changeCount: x.changeCount })) };
+  private toRow(a: { paper: unknown; id: string; userId: string; answers: { questionId: string; selectedLabels: string[]; numericValue: number | null; isCorrect: boolean | null; timeSpentSec: number; changeCount: number }[] }): AttemptRow {
+    return { attemptId: a.id, userId: a.userId, answers: a.answers.map((x) => ({ questionId: x.questionId, labels: canonicalLabels(a.paper as FrozenPaper, x.questionId, x.selectedLabels, a.id), numericValue: x.numericValue, isCorrect: x.isCorrect, timeSpentSec: x.timeSpentSec, changeCount: x.changeCount })) };
   }
 
   private meta(paper: FrozenPaper) {
@@ -81,7 +82,7 @@ export class AnswerAnalysisService implements OnModuleInit, OnModuleDestroy {
       if (right + wrong >= 20) rate.set(q, right / (right + wrong)); // ignore questions with too little data
     }
     for (const t of timingAnomalies(row, rate, { minSecondsPerAnswer: policy.minSecondsPerAnswer })) {
-      await this.report(a.id, a.userId, t.type, t.confidence, { reasons: t.reasons });
+      await this.report(a.id, a.userId, t.type, t.confidence, { reasons: [...t.reasons, 'Timing is client-reported supporting evidence, not proof of misconduct.'] });
       findings++;
     }
 
@@ -107,8 +108,8 @@ export class AnswerAnalysisService implements OnModuleInit, OnModuleDestroy {
     let entry = this.peers.get(tournamentId);
     if (!entry || entry.loadedAt < submittedAtMs) {
       const loadedAt = Date.now();
-      // `omit` keeps the large frozen paper out of every row (it is not needed to compare answers).
-      const all = await this.prisma.attempt.findMany({ where: { tournamentId, status: { in: [...FINISHED] } }, omit: { paper: true }, include: { answers: true } });
+      // Frozen options are required to normalize shuffled display letters before comparison.
+      const all = await this.prisma.attempt.findMany({ where: { tournamentId, status: { in: [...FINISHED] } }, include: { answers: true } });
       entry = { loadedAt, rows: all.map((o) => this.toRow(o)) };
       if (this.peers.size >= 3) this.peers.clear();
       this.peers.set(tournamentId, entry);

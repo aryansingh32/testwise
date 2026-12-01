@@ -1,5 +1,49 @@
-import { levelForXp, paidDuelOfferSchema } from '@testwise/shared';
+import { CONFIG_REGISTRY, levelForXp, paidDuelOfferSchema } from '@testwise/shared';
 import { audienceReason } from '../common/eligibility';
+import { PaidDuelsService } from './paid-duels.service';
+
+describe('paid duel entry funding', () => {
+  it.each([
+    ['adult', new Date('2000-01-01'), 'ANY', 'ANY'],
+    ['minor', new Date('2020-01-01'), 'ANY', 'EARNED_ONLY'],
+    ['unknown age', null, 'ANY', 'EARNED_ONLY'],
+    ['adult with a saved restriction', new Date('2000-01-01'), 'EARNED_ONLY', 'EARNED_ONLY'],
+  ])('sets the funding source for %s', async (_label, dateOfBirth, entrySource, expected) => {
+    const user = { id: 'student', status: 'ACTIVE', audience: 'EXAM', guardianConsent: true, dateOfBirth };
+    const room = { id: 'room', status: 'OPEN', entryCoins: 20, cycle: 0 };
+    const tx = { duelRoom: { findFirst: jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(room), updateMany: jest.fn().mockResolvedValue({ count: 1 }) } };
+    const prisma = {
+      user: { findUniqueOrThrow: jest.fn().mockResolvedValue(user) },
+      duelOffer: { findUnique: jest.fn().mockResolvedValue({ id: 'offer', status: 'LIVE', entryCoins: 20, eligibility: {} }) },
+      duelRoom: { count: jest.fn().mockResolvedValue(0) },
+      $transaction: jest.fn(async (fn) => fn(tx)),
+    };
+    const config = { get: jest.fn(async (key: keyof typeof CONFIG_REGISTRY) => key === 'duels.paid'
+      ? { ...CONFIG_REGISTRY['duels.paid'].default, enabled: true, entrySource }
+      : CONFIG_REGISTRY[key].default) };
+    const wallet = {
+      settings: jest.fn().mockResolvedValue({ enabled: true }),
+      duelEntriesToday: jest.fn().mockResolvedValue({ count: 0, coins: 0 }),
+      holdDuelEntry: jest.fn().mockResolvedValue({ balance: 0 }),
+    };
+    const service = new PaidDuelsService(prisma as never, config as never, wallet as never, {} as never, {} as never, {} as never);
+    await expect(service.join('student', 'offer')).resolves.toMatchObject({ roomId: 'room', status: 'WAITING' });
+    expect(wallet.holdDuelEntry).toHaveBeenCalledWith(tx, 'student', 'room', 1, 20, expected);
+  });
+
+  it('refunds the previous entry before taking a fresh entry in an expired room', async () => {
+    const target = { id: 'room', playerAId: 'previous', status: 'WAITING', entryCoins: 20, cycle: 3 };
+    const rooms = { findFirst: jest.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(null).mockResolvedValueOnce(target), updateMany: jest.fn().mockResolvedValue({ count: 1 }) };
+    const wallet = { refundDuelEntry: jest.fn().mockResolvedValue({}), holdDuelEntry: jest.fn().mockResolvedValue({ balance: 20 }) };
+    const service = new PaidDuelsService({} as never, {} as never, wallet as never, {} as never, {} as never, {} as never);
+    const tx = { duelRoom: rooms };
+    await service['takeSeat'](tx as never, { id: 'offer' } as never, 'next', 'ANY', 10, 90);
+    expect(rooms.updateMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ cycle: 3 }) }));
+    expect(wallet.refundDuelEntry).toHaveBeenCalledWith(tx, 'previous', 'room', 3, 'No opponent joined in time');
+    expect(wallet.holdDuelEntry).toHaveBeenCalledWith(tx, 'next', 'room', 4, 20, 'ANY');
+    expect(wallet.refundDuelEntry.mock.invocationCallOrder[0]).toBeLessThan(wallet.holdDuelEntry.mock.invocationCallOrder[0]);
+  });
+});
 
 describe('level curve', () => {
   it('starts at level 1 and slows down', () => {

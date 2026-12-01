@@ -1,3 +1,5 @@
+import { PetController, AdminPetController } from './pet/pet.controller';
+import { PetService } from './pet/pet.service';
 import { Controller, Get, Global, Module, Res } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -170,7 +172,7 @@ class CmsModule {}
     CmsModule,
     AiModule,
   ],
-  controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
+  controllers: [HealthController, PetController, AdminPetController],
+  providers: [PetService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
 export class AppModule {}

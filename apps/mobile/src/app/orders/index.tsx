@@ -9,6 +9,7 @@ import { AppText, Card, ErrorState, Loading, Screen, StateView } from '../../com
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
 import { useSession } from '../../lib/session';
+import { PetHelpButton } from '../../pet/PetProvider';
 import { palette } from '../../theme/tokens';
 
 const orderColor = (s: string) => (s === 'PAID' ? palette.green : s === 'REFUNDED' || s === 'REFUND_PENDING' ? palette.blue : s === 'CREATED' ? palette.amber : palette.red);
@@ -19,7 +20,7 @@ export default function Orders() {
   const { data, error, isLoading, refetch, isRefetching } = useQuery({ queryKey: ['orders'], queryFn: () => api<OrderDto[]>('/v1/me/orders') });
   return (
     <Screen>
-      <Header title={t('orders.title')} fallback="/profile" />
+      <Header title={t('orders.title')} fallback="/profile" petAnchorId="orders.overview" right={<PetHelpButton />} />
       {isLoading ? <Loading /> : error ? <ErrorState error={error} onRetry={refetch} /> : (
         <FlatList
           data={data}
@@ -27,7 +28,7 @@ export default function Orders() {
           contentContainerStyle={{ padding: 20, gap: 12, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={palette.amber} />}
           renderItem={({ item: o }) => (
-            <Pressable onPress={() => router.push({ pathname: '/orders/[id]', params: { id: o.id } })}>
+            <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/orders/[id]', params: { id: o.id } })}>
               <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                 <Ionicons name="receipt-outline" size={22} color={palette.amber} />
                 <View style={{ flex: 1 }}>

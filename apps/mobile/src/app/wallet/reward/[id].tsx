@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert } from '../../../lib/alert';
 import { Header } from '../../../components/Header';
 import { AppText, Button, Chip, ErrorState, Input, Loading, Screen } from '../../../components/ui';
 import { CoinIcon, fmtCoins, useCoinName, useRewards, useWallet } from '../../../components/Wallet';
@@ -104,7 +105,7 @@ export default function RewardDetail() {
               <AppText weight="extrabold" size={20}>{fmtCoins(r.coinCost)}</AppText>
               {r.valuePaise > 0 && <AppText size={13} muted>· {t('wallet.worth', { amount: formatRupees(r.valuePaise) })}</AppText>}
             </View>
-            {(r.descriptionEn || r.descriptionHi) && <AppText size={14} muted style={{ lineHeight: 21 }}>{L(r.descriptionEn, r.descriptionHi)}</AppText>}
+            {(r.descriptionEn || r.descriptionHi) && <AppText variant="body" prose muted style={{ }}>{L(r.descriptionEn, r.descriptionHi)}</AppText>}
           </View>
 
           {r.variants.length > 0 && (
@@ -125,7 +126,7 @@ export default function RewardDetail() {
 
           {r.requiresAddress && (
             <View style={{ gap: 12 }}>
-              <AppText weight="bold" size={16}>{t('wallet.address')}</AppText>
+              <AppText variant="section">{t('wallet.address')}</AppText>
               <Input label={t('wallet.addr.name')} value={address.name} onChangeText={(v) => setA('name', v)} error={errors.name} autoComplete="name" />
               <Input label={t('wallet.addr.phone')} value={address.phone} onChangeText={(v) => setA('phone', v.replace(/\D/g, '').slice(0, 10))} keyboardType="phone-pad" error={errors.phone} autoComplete="tel" />
               <Input label={t('wallet.addr.line1')} value={address.line1} onChangeText={(v) => setA('line1', v)} error={errors.line1} autoComplete="street-address" />

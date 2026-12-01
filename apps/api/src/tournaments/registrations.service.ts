@@ -105,7 +105,24 @@ export class RegistrationsService {
 
     const result = await this.payments.singleFlight(input.idempotencyKey, () => this.prisma.$transaction(async (tx) => {
       // Lock the tournament row so concurrent registrations cannot oversell seats.
-      await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${t.id} FOR UPDATE`;
+      const tournamentId = t.id;
+      await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${tournamentId} FOR UPDATE`;
+      const current = await tx.tournament.findUniqueOrThrow({ where: { id: tournamentId } });
+      if (current.status !== 'REG_OPEN' || current.registrationOpensAt > new Date() || current.registrationClosesAt <= new Date()) {
+        throw new ConflictException('Registration is not open');
+      }
+      const currentReason = await this.eligibility(current, user);
+      if (currentReason) throw new ForbiddenException(currentReason.en);
+      if (current.entryMode === 'PAID' && !(await this.config.get('policy.money')).paidEntryEnabled) {
+        throw new ForbiddenException('Paid entry is currently disabled');
+      }
+      const registered = await tx.registration.findUnique({ where: { tournamentId_userId: { tournamentId, userId } }, include: { order: true } });
+      if (registered && ['CONFIRMED', 'WAITLISTED'].includes(registered.status)) return { status: registered.status, order: null };
+      if (registered?.status === 'PENDING_PAYMENT' && registered.order?.status === 'CREATED' && registered.order.expiresAt > new Date()) {
+        return { status: registered.status, order: registered.order };
+      }
+      // All capacity and pricing below use the terms read while holding the row lock.
+      Object.assign(t, current);
       const taken = await tx.registration.count({
         where: {
           tournamentId: t.id,
@@ -169,19 +186,22 @@ export class RegistrationsService {
 
   /** Move the earliest waitlisted students into free seats (free tournaments only). */
   async promoteWaitlist(tournamentId: string) {
-    const t = await this.prisma.tournament.findUniqueOrThrow({ where: { id: tournamentId } });
-    if (t.entryMode !== 'FREE') return 0;
-    const confirmed = await this.prisma.registration.count({ where: { tournamentId, status: 'CONFIRMED' } });
-    const free = t.maxParticipants - confirmed;
-    if (free <= 0) return 0;
-    const next = await this.prisma.registration.findMany({ where: { tournamentId, status: 'WAITLISTED' }, orderBy: { createdAt: 'asc' }, take: free });
     const xpCfg = await this.config.get('gamification.xp');
-    for (const r of next) {
-      await this.prisma.registration.update({ where: { id: r.id }, data: { status: 'CONFIRMED' } });
-      await this.xp.award(r.userId, xpCfg.perTournamentJoined, 'tournament', tournamentId);
-      await this.notifications.event('TOURNAMENT_WAITLIST_PROMOTED', r.userId, { tournament: { en: t.titleEn, hi: t.titleHi } }, { link: `/tournament/${t.slug}` });
-    }
-    return next.length;
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${tournamentId} FOR UPDATE`;
+      const t = await tx.tournament.findUniqueOrThrow({ where: { id: tournamentId } });
+      if (t.entryMode !== 'FREE' || !['REG_OPEN', 'REG_CLOSED'].includes(t.status)) return 0;
+      const confirmed = await tx.registration.count({ where: { tournamentId, status: 'CONFIRMED' } });
+      const free = t.maxParticipants - confirmed;
+      if (free <= 0) return 0;
+      const next = await tx.registration.findMany({ where: { tournamentId, status: 'WAITLISTED' }, orderBy: { createdAt: 'asc' }, take: free });
+      for (const r of next) {
+        await tx.registration.update({ where: { id: r.id }, data: { status: 'CONFIRMED' } });
+        await this.xp.award(r.userId, xpCfg.perTournamentJoined, 'tournament', tournamentId, tx);
+        await this.notifications.event('TOURNAMENT_WAITLIST_PROMOTED', r.userId, { tournament: { en: t.titleEn, hi: t.titleHi } }, { link: `/tournament/${t.slug}`, tx });
+      }
+      return next.length;
+    });
   }
 
   /** On cancellation: refund every paid registration and release everyone. */

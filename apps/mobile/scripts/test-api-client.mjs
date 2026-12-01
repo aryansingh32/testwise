@@ -58,6 +58,16 @@ beforeEach(async () => {
   await saveSession({ accessToken: 'old-access', refreshToken: 'old-refresh' });
 });
 
+describe('stored session recovery', () => {
+  for (const raw of ['{broken', '{}', 'null', '42', '{"accessToken":"","refreshToken":"r"}', '{"accessToken":"a","refreshToken":4}']) {
+    it(`recovers from malformed stored session ${raw}`, async () => {
+      store.set('tw_session', raw);
+      assert.equal(await loadTokens(), null);
+      if (raw !== 'null') assert.equal(store.has('tw_session'), false);
+    });
+  }
+});
+
 describe('transient failures', () => {
   it('retries a GET on 503 honouring Retry-After, then succeeds', async () => {
     script = (req, res, n) => (n === 1 ? send(res, 503, { message: 'busy' }, { 'retry-after': '1' }) : send(res, 200, { ok: true }));

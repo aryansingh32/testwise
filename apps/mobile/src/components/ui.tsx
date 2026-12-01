@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { forwardRef, type ComponentProps, type ReactNode } from 'react';
+import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Platform,
   Pressable,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -18,33 +18,49 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../lib/session';
-import { arena, fonts, light, palette, radius, ringColors, type Theme } from '../theme/tokens';
+import { arena, fonts, light, palette, radius, ringColors, semanticColor, typography, type TextVariant, type Theme } from '../theme/tokens';
 
 export type Weight = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
+export const MIN_TOUCH_TARGET = 48;
 
 /** Font family for the current language: Devanagari font for Hindi (it includes Latin glyphs). */
 export function useFont() {
-  const { language } = useSession();
-  return (weight: Weight = 'regular') =>
-    language === 'HI' ? (weight === 'regular' || weight === 'medium' ? fonts.hindi : fonts.hindiBold) : fonts[weight];
+  const { i18n } = useTranslation();
+  return (weight: Weight = 'regular') => fontFamily(i18n.language, weight);
+}
+
+function fontFamily(language: string, weight: Weight) {
+  return language === 'hi' ? (weight === 'regular' || weight === 'medium' ? fonts.hindi : fonts.hindiBold) : fonts[weight];
 }
 
 export function AppText({
-  weight = 'regular',
-  size = 14,
+  variant = 'body',
+  weight = typography[variant].weight,
+  size = typography[variant].size,
+  prose = false,
+  numeric = false,
   color,
   theme = light,
   muted,
   style,
   ...props
-}: TextProps & { weight?: Weight; size?: number; color?: string; theme?: Theme; muted?: boolean }) {
-  const font = useFont();
+}: TextProps & { variant?: TextVariant; weight?: Weight; size?: number; prose?: boolean; numeric?: boolean; color?: string; theme?: Theme; muted?: boolean }) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
+  const heading = variant === 'page' || variant === 'section';
+  const webProps = Platform.OS === 'web' ? { dataSet: { typography: variant, ...(prose && { prose: 'true' }) } } : {};
+  const baseLeading = size >= 24 ? 1.25 : typography[variant].leading;
+  const leading = language === 'hi' ? Math.max(1.6, baseLeading) : baseLeading;
   return (
     <Text
+      accessibilityRole={heading ? 'header' : undefined}
+      {...webProps}
       {...props}
       style={[
-        { fontFamily: font(weight), fontSize: size, color: color ?? (muted ? theme.textMuted : theme.text), lineHeight: Math.round(size * 1.4) },
+        { fontFamily: fontFamily(language, weight), fontSize: size, color: color ?? (muted ? theme.textMuted : theme.text), lineHeight: Math.round(size * leading) },
+        heading && { flexShrink: 1 },
+        prose && { maxWidth: 640 },
+        (numeric || variant === 'metric') && { fontVariant: ['tabular-nums'] },
         style,
       ]}
     />
@@ -62,17 +78,20 @@ export function Screen({
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
 }) {
+  // Landscape phones, tablets, foldables, and split windows can expose left/right cut-outs.
+  // Every screen gets those safe edges even when an individual route only specifies top/bottom.
+  const safeEdges = Array.from(new Set<Edge>([...edges, 'left', 'right']));
   if (theme.name === 'arena') {
     return (
       <LinearGradient colors={theme.gradient} style={{ flex: 1 }}>
-        <SafeAreaView edges={edges} style={[{ flex: 1 }, style]}>
+        <SafeAreaView edges={safeEdges} style={[{ flex: 1 }, style]}>
           {children}
         </SafeAreaView>
       </LinearGradient>
     );
   }
   return (
-    <SafeAreaView edges={edges} style={[{ flex: 1, backgroundColor: theme.bg }, style]}>
+    <SafeAreaView edges={safeEdges} style={[{ flex: 1, backgroundColor: theme.bg }, style]}>
       {children}
     </SafeAreaView>
   );
@@ -99,17 +118,20 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   size?: 'md' | 'lg';
 }) {
-  const bg = { primary: palette.amber, dark: palette.ink, secondary: '#F3F4F6', ghost: 'transparent', light: '#FFFFFF' }[variant];
-  const fg = { primary: '#FFFFFF', dark: '#FFFFFF', secondary: palette.ink, ghost: palette.amber, light: palette.ink }[variant];
+  const bg = { primary: semanticColor.action, dark: palette.ink, secondary: light.surfaceAlt, ghost: 'transparent', light: light.surface }[variant];
+  const fg = { primary: semanticColor.actionForeground, dark: light.surface, secondary: light.text, ghost: semanticColor.actionText, light: light.text }[variant];
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: !!(disabled || loading), busy: !!loading }}
+      aria-disabled={!!(disabled || loading)}
+      aria-busy={!!loading}
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, height: size === 'lg' ? 54 : 44, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
-        variant === 'primary' && styles.primaryShadow,
+        { backgroundColor: bg, minHeight: size === 'lg' ? 54 : MIN_TOUCH_TARGET, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -118,7 +140,7 @@ export function Button({
       ) : (
         <>
           {icon && <Ionicons name={icon} size={18} color={fg} />}
-          <AppText weight="bold" size={size === 'lg' ? 15 : 13} color={fg}>
+          <AppText variant="label" weight="bold" size={size === 'lg' ? 15 : 13} color={fg} style={styles.buttonLabel}>
             {title}
           </AppText>
         </>
@@ -128,24 +150,29 @@ export function Button({
 }
 
 export const Input = forwardRef<TextInput, TextInputProps & { label: string; hint?: string; error?: string; icon?: ComponentProps<typeof Ionicons>['name'] }>(
-  function Input({ label, hint, error, icon, style, ...props }, ref) {
+  function Input({ label, hint, error, icon, style, onFocus, onBlur, ...props }, ref) {
     const font = useFont();
+    const [focused, setFocused] = useState(false);
     return (
       <View style={{ gap: 6 }}>
-        <AppText weight="semibold" size={12} muted>
+        <AppText weight="semibold" size={13}>
           {label}
         </AppText>
-        <View style={[styles.inputWrap, error ? { borderColor: palette.red } : null]}>
-          {icon && <Ionicons name={icon} size={18} color="#9CA3AF" />}
+        <View style={[styles.inputWrap, focused && { borderColor: semanticColor.focus, backgroundColor: light.surface }, error ? { borderColor: semanticColor.dangerText } : null]}>
+          {icon && <Ionicons name={icon} size={18} color={focused ? semanticColor.actionText : light.textMuted} />}
           <TextInput
             ref={ref}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={light.textMuted}
+            accessibilityLabel={label}
+            accessibilityHint={error ?? hint}
             {...props}
-            style={[{ flex: 1, fontFamily: font('medium'), fontSize: 15, color: palette.ink, paddingVertical: 14 }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as TextStyle), style as StyleProp<TextStyle>]}
+            onFocus={(event) => { setFocused(true); onFocus?.(event); }}
+            onBlur={(event) => { setFocused(false); onBlur?.(event); }}
+            style={[{ flex: 1, minWidth: 0, fontFamily: font('medium'), fontSize: 16, color: palette.ink, paddingVertical: 14 }, style as StyleProp<TextStyle>]}
           />
         </View>
         {(error || hint) && (
-          <AppText size={12} color={error ? palette.red : '#9CA3AF'}>
+          <AppText accessibilityLiveRegion="polite" size={12} color={error ? semanticColor.dangerText : light.textMuted}>
             {error ?? hint}
           </AppText>
         )}
@@ -173,35 +200,39 @@ export function Chip({
   active,
   onPress,
   theme = light,
+  compact = false,
 }: {
   label: string;
   active?: boolean;
   onPress?: () => void;
   theme?: Theme;
+  compact?: boolean;
 }) {
   const isArena = theme.name === 'arena';
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityState={{ selected: !!active }}
-      style={[
+      accessibilityState={{ selected: !!active }} aria-pressed={!!active}
+      style={({ pressed }) => [
         styles.chip,
+        compact && styles.chipCompact,
         { backgroundColor: active ? palette.amber : isArena ? 'rgba(255,255,255,0.08)' : '#F3F4F6' },
+        pressed && { opacity: 0.75 },
       ]}
     >
-      <AppText weight="bold" size={12} color={active ? '#FFFFFF' : isArena ? theme.textMuted : '#6B7280'}>
+      <AppText weight="bold" size={12} color={active ? palette.ink : theme.textMuted}>
         {label}
       </AppText>
     </Pressable>
   );
 }
 
-export function Pill({ label, color = palette.amber, textColor = '#FFFFFF', icon }: { label: string; color?: string; textColor?: string; icon?: ComponentProps<typeof Ionicons>['name'] }) {
+export function Pill({ label, color = palette.amber, textColor = color === palette.amber || color === palette.green ? palette.ink : color === palette.red ? '#450A0A' : '#FFFFFF', icon }: { label: string; color?: string; textColor?: string; icon?: ComponentProps<typeof Ionicons>['name'] }) {
   return (
     <View style={[styles.pill, { backgroundColor: color }]}>
       {icon && <Ionicons name={icon} size={11} color={textColor} />}
-      <AppText weight="extrabold" size={10} color={textColor} style={{ letterSpacing: 0.5, textTransform: 'uppercase' }}>
+      <AppText weight="bold" size={11} color={textColor} style={{ flexShrink: 1 }}>
         {label}
       </AppText>
     </View>
@@ -211,12 +242,12 @@ export function Pill({ label, color = palette.amber, textColor = '#FFFFFF', icon
 export function SectionHeader({ title, action, onAction, theme = light }: { title: string; action?: string; onAction?: () => void; theme?: Theme }) {
   return (
     <View style={styles.sectionHeader}>
-      <AppText weight="bold" size={18} theme={theme}>
+      <AppText variant="section" theme={theme} style={styles.sectionTitle}>
         {title}
       </AppText>
       {action && (
-        <Pressable onPress={onAction} hitSlop={{ top: 14, bottom: 14, left: 12, right: 12 }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
-          <AppText weight="bold" size={13} color={palette.amber}>
+        <Pressable onPress={onAction} hitSlop={{ top: 12, bottom: 12, left: 10, right: 10 }} accessibilityRole="button" style={{ minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' }}>
+          <AppText weight="bold" size={13} color={theme.name === 'arena' ? palette.amber : '#92400E'} style={styles.sectionAction}>
             {action} ›
           </AppText>
         </Pressable>
@@ -250,6 +281,7 @@ export function StateView({
   body,
   action,
   onAction,
+  loading,
   theme = light,
 }: {
   icon?: ComponentProps<typeof Ionicons>['name'];
@@ -257,6 +289,7 @@ export function StateView({
   body?: string;
   action?: string;
   onAction?: () => void;
+  loading?: boolean;
   theme?: Theme;
 }) {
   return (
@@ -264,15 +297,15 @@ export function StateView({
       <View style={[styles.stateIcon, { backgroundColor: theme.name === 'arena' ? 'rgba(255,255,255,0.06)' : '#FFF9F0' }]}>
         <Ionicons name={icon} size={30} color={palette.amber} />
       </View>
-      <AppText weight="bold" size={17} theme={theme} style={{ textAlign: 'center' }}>
+      <AppText variant="section" theme={theme} style={{ textAlign: 'center' }}>
         {title}
       </AppText>
       {body && (
-        <AppText size={13} muted theme={theme} style={{ textAlign: 'center', maxWidth: 300 }}>
+        <AppText variant="body" muted theme={theme} style={{ textAlign: 'center', maxWidth: 360 }}>
           {body}
         </AppText>
       )}
-      {action && <Button title={action} onPress={onAction} size="md" style={{ marginTop: 8, paddingHorizontal: 24 }} />}
+      {action && <Button title={action} onPress={onAction} loading={loading} size="md" style={{ marginTop: 8, paddingHorizontal: 24 }} />}
     </View>
   );
 }
@@ -293,8 +326,9 @@ export function ErrorState({ error, onRetry, theme }: { error: unknown; onRetry?
 }
 
 export function Loading({ theme = light }: { theme?: Theme }) {
+  const { t } = useTranslation();
   return (
-    <View style={[styles.state, { flex: 1 }]}>
+    <View style={[styles.state, { flex: 1 }]} accessibilityRole="progressbar" accessibilityLabel={t('common.loading')} accessibilityState={{ busy: true }}>
       <ActivityIndicator color={theme.name === 'arena' ? '#FFFFFF' : palette.amber} />
     </View>
   );
@@ -309,40 +343,34 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 8,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 6,
   },
-  primaryShadow: {
-    shadowColor: palette.amber,
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 4,
-  },
+  buttonLabel: { flexShrink: 1, textAlign: 'center' },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 52,
     gap: 10,
-    backgroundColor: '#F6F7F9',
+    backgroundColor: light.surfaceAlt,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: 'transparent',
+    borderColor: light.border,
     paddingHorizontal: 14,
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#F1F2F4',
+    borderColor: light.border,
     padding: 16,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 1,
   },
-  chip: { paddingHorizontal: 16, paddingVertical: 9, minHeight: 44, justifyContent: 'center', borderRadius: radius.sm + 2 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  state: { alignItems: 'center', justifyContent: 'center', padding: 32, gap: 10 },
+  chipCompact: { paddingHorizontal: 12 },
+  chip: { paddingHorizontal: 16, paddingVertical: 9, minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', borderRadius: radius.sm + 2 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 },
+  sectionTitle: { flex: 1, minWidth: 0 },
+  sectionAction: { textAlign: 'right' },
+  state: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28, gap: 10 },
   stateIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
 });

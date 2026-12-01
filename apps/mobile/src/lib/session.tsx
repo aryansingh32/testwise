@@ -1,7 +1,8 @@
 import type { AuthResponse, LoginInput, MeDto, OnboardingInput, PublicAppConfig, RegisterInput } from '@testwise/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { currentLanguage, setAppLanguage, type AppLanguage } from '../i18n';
+import { Platform } from 'react-native';
 import { api, clearSession, loadTokens, saveSession, setSignedOutHandler } from './api';
 import { firebaseSignOut } from './firebaseAuth';
 import { registerForPush, unregisterPush } from './push';
@@ -9,6 +10,8 @@ import { registerForPush, unregisterPush } from './push';
 interface SessionValue {
   ready: boolean;
   user: MeDto | null;
+  sessionUnavailable: boolean;
+  sessionRecovering: boolean;
   config: PublicAppConfig | null;
   configError: boolean;
   language: AppLanguage;
@@ -20,6 +23,7 @@ interface SessionValue {
   onboard(input: OnboardingInput): Promise<void>;
   setLanguage(lang: AppLanguage): Promise<void>;
   reloadConfig(): Promise<void>;
+  retrySession(): Promise<void>;
   refreshUser(): Promise<void>;
 }
 
@@ -29,12 +33,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<MeDto | null>(null);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  const [sessionRecovering, setSessionRecovering] = useState(false);
   const [config, setConfig] = useState<PublicAppConfig | null>(null);
   const [configError, setConfigError] = useState(false);
   const [language, setLang] = useState<AppLanguage>(currentLanguage());
+  const restoreInProgress = useRef<Promise<void> | null>(null);
+  const languageRequestId = useRef(0);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = language === 'HI' ? 'hi' : 'en';
+  }, [language]);
 
   const applyUser = useCallback((u: MeDto | null) => {
     setUser(u);
+    setSessionUnavailable(false);
     if (u) {
       setAppLanguage(u.language);
       setLang(u.language);
@@ -52,23 +65,38 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const restoreUser = useCallback((): Promise<void> => {
+    if (restoreInProgress.current) return restoreInProgress.current;
+    const pending = (async () => {
+      setSessionRecovering(true);
+      try {
+        applyUser(await api<MeDto>('/v1/me'));
+      } catch {
+        // A rejected refresh clears the saved tokens. A transient failure leaves them in place,
+        // so keep the user on a recovery screen instead of sending them to sign-in.
+        if (await loadTokens()) setSessionUnavailable(true);
+        else setSessionUnavailable(false);
+      } finally {
+        setSessionRecovering(false);
+        restoreInProgress.current = null;
+      }
+    })();
+    restoreInProgress.current = pending;
+    return pending;
+  }, [applyUser]);
+
   useEffect(() => {
     setSignedOutHandler(() => {
       setUser(null);
+      setSessionUnavailable(false);
       qc.clear();
     });
     void (async () => {
       await reloadConfig();
-      if (await loadTokens()) {
-        try {
-          applyUser(await api<MeDto>('/v1/me'));
-        } catch {
-          /* expired or offline: show sign-in */
-        }
-      }
+      if (await loadTokens()) await restoreUser();
       setReady(true);
     })();
-  }, [applyUser, qc, reloadConfig]);
+  }, [qc, reloadConfig, restoreUser]);
 
   const onAuth = useCallback(
     async (r: AuthResponse) => {
@@ -83,10 +111,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       user,
+      sessionUnavailable,
+      sessionRecovering,
       config,
       configError,
       language,
       reloadConfig,
+      async retrySession() {
+        if (!(await loadTokens())) {
+          setSessionUnavailable(false);
+          return;
+        }
+        await restoreUser();
+      },
       async refreshUser() {
         applyUser(await api<MeDto>('/v1/me'));
       },
@@ -102,14 +139,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const r = await api<AuthResponse>('/v1/auth/register', { method: 'POST', body: input, auth: false });
         await saveSession(r);
         // New accounts adopt the language chosen on the intro screens.
-        const u = language !== r.user.language ? await api<MeDto>('/v1/me/preferences', { method: 'PATCH', body: { language } }) : r.user;
-        applyUser(u);
+        applyUser(r.user);
+        if (language !== r.user.language) {
+          try {
+            applyUser(await api<MeDto>('/v1/me/preferences', { method: 'PATCH', body: { language } }));
+          } catch {
+            // Registration has already succeeded. Keep the chosen language for onboarding,
+            // where the preference is saved with the rest of the account setup.
+            setAppLanguage(language);
+            setLang(language);
+          }
+        }
       },
       async logout() {
-        await unregisterPush();
-        await firebaseSignOut();
+        // Remote cleanup must not trap a student in a session when offline.
+        await Promise.allSettled([unregisterPush(), firebaseSignOut()]);
         await clearSession();
         setUser(null);
+        setSessionUnavailable(false);
         qc.clear();
       },
       async onboard(input) {
@@ -117,12 +164,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         void qc.invalidateQueries();
       },
       async setLanguage(lang) {
+        if (lang === language) return;
+        const requestId = ++languageRequestId.current;
+        const previous = language;
         setAppLanguage(lang);
         setLang(lang);
-        if (user) applyUser(await api<MeDto>('/v1/me/preferences', { method: 'PATCH', body: { language: lang } }));
+        if (user) {
+          try {
+            const updated = await api<MeDto>('/v1/me/preferences', { method: 'PATCH', body: { language: lang } });
+            if (requestId === languageRequestId.current) applyUser(updated);
+          } catch (error) {
+            if (requestId === languageRequestId.current) {
+              setAppLanguage(previous);
+              setLang(previous);
+            }
+            throw error;
+          }
+        }
       },
     }),
-    [ready, user, config, configError, language, reloadConfig, onAuth, applyUser, qc],
+    [ready, user, sessionUnavailable, sessionRecovering, config, configError, language, reloadConfig, restoreUser, onAuth, applyUser, qc],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

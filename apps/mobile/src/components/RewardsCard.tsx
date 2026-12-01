@@ -1,37 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { CoinRewardsDto } from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Alert, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
 import { useSession } from '../lib/session';
 import { palette, radius } from '../theme/tokens';
+import { MotionCue } from './Motion';
 import { AppText } from './ui';
-
-const BURST = [-46, -28, -10, 10, 28, 46];
-
-/** Coins flying up from the claim button. Transform + opacity only. */
-function Burst({ run }: { run: number }) {
-  const t = useRef(BURST.map(() => new Animated.Value(0))).current;
-  const last = useRef(0);
-  if (run !== last.current) {
-    last.current = run;
-    t.forEach((v, i) => {
-      v.setValue(0);
-      Animated.timing(v, { toValue: 1, duration: 900, delay: i * 40, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-    });
-  }
-  return (
-    <View pointerEvents="none" style={styles.burst} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {BURST.map((dx, i) => (
-        <Animated.View key={dx} style={{ position: 'absolute', opacity: t[i].interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }), transform: [{ translateX: t[i].interpolate({ inputRange: [0, 1], outputRange: [0, dx] }) }, { translateY: t[i].interpolate({ inputRange: [0, 1], outputRange: [0, -70 - (i % 3) * 14] }) }, { scale: t[i].interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.1] }) }] }}>
-          <Ionicons name="logo-bitcoin" size={18} color={palette.amber} />
-        </Animated.View>
-      ))}
-    </View>
-  );
-}
 
 /**
  * Daily check-in, streak and level. The app displays what the server reports and asks to claim; the amount, the day and
@@ -41,11 +19,10 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { config } = useSession();
-  const on = config?.['gamification.coins']?.enabled && config?.['wallet.settings']?.enabled;
+  const walletSettings = config?.['wallet.settings'];
+  const on = config?.['gamification.coins']?.enabled && walletSettings?.enabled && walletSettings.automaticCoinGrantsEnabled;
   const q = useQuery({ queryKey: ['coin-rewards'], queryFn: () => api<CoinRewardsDto>('/v1/me/coin-rewards'), enabled: !!on });
   const [busy, setBusy] = useState(false);
-  const [burst, setBurst] = useState(0);
-  const press = useRef(new Animated.Value(1)).current;
   if (!on || !q.data?.enabled) return null;
   const r = q.data;
 
@@ -55,7 +32,6 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
       const res = await api<CoinRewardsDto & { granted: number }>('/v1/me/coin-rewards/daily/claim', { method: 'POST' });
       qc.setQueryData(['coin-rewards'], res);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
-      void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => { if (!reduce) setBurst((b) => b + 1); });
       if (res.granted > 0) void AccessibilityInfo.announceForAccessibility(t('rewards.coinsAdded', { coins: res.granted }));
     } catch (e) {
       Alert.alert(t('common.error'), e instanceof ApiError ? e.message : String(e));
@@ -66,19 +42,18 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
 
   const next = r.milestones.find((m) => !m.reached);
   const claimButton = (
-    <Animated.View style={{ transform: [{ scale: press }] }}>
+    <MotionCue trigger={r.daily.claimedToday}>
       <Pressable
         accessibilityRole="button"
         disabled={!r.daily.claimable || busy}
         onPress={claim}
-        onPressIn={() => Animated.spring(press, { toValue: 0.96, useNativeDriver: true }).start()}
-        onPressOut={() => Animated.spring(press, { toValue: 1, useNativeDriver: true }).start()}
-        style={[styles.claim, compact && styles.claimCompact, (!r.daily.claimable || busy) && { opacity: 0.55 }]}
+        accessibilityState={{ busy, disabled: !r.daily.claimable || busy }}
+        style={({ pressed }) => [styles.claim, compact && styles.claimCompact, (!r.daily.claimable || busy) && { opacity: 0.55 }, pressed && { opacity: 0.8 }]}
       >
         <Ionicons name={r.daily.claimable ? 'gift' : 'checkmark-circle'} size={18} color="#1F2937" />
         <AppText weight="extrabold" size={14} color="#1F2937">{r.daily.claimable ? t('rewards.claim', { coins: r.daily.todayCoins }) : t('rewards.claimed')}</AppText>
       </Pressable>
-    </Animated.View>
+    </MotionCue>
   );
 
   // Home screen: a single row with today's gift and the streak. The full level and 7-day grid is on the wallet screen.
@@ -94,7 +69,6 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
         </View>
         <View>
           {claimButton}
-          <Burst run={burst} />
         </View>
       </View>
     );
@@ -128,7 +102,6 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
 
       <View>
         {claimButton}
-        <Burst run={burst} />
       </View>
       <AppText size={11} color="rgba(255,255,255,0.6)">
         {next ? t('rewards.milestone', { days: next.days, coins: next.coins }) + ' · ' : ''}{t('rewards.earnedToday', { coins: r.earnedTodayCoins, cap: r.dailyEarnCap })}
@@ -151,5 +124,4 @@ const styles = StyleSheet.create({
   compact: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   claimCompact: { height: 40, paddingHorizontal: 14 },
   claim: { height: 46, borderRadius: radius.md, backgroundColor: palette.amber, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  burst: { position: 'absolute', left: 0, right: 0, top: 10, alignItems: 'center' },
 });

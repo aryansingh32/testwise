@@ -14,7 +14,7 @@ export const paidDuelOfferSchema = z
     secondsPerQuestion: z.number().int().min(5).max(90),
     /** How many identical rooms to create. */
     rooms: z.number().int().min(1).max(200),
-    eligibility: eligibilitySchema.default({}),
+    eligibility: eligibilitySchema.prefault({}),
     status: z.enum(['DRAFT', 'LIVE']).default('DRAFT'),
   })
   .refine((o) => o.prizeCoins <= o.entryCoins * 2, { path: ['prizeCoins'], message: 'The prize cannot be more than both entries together' });

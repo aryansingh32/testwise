@@ -13,6 +13,7 @@ import {
   type WalletDto,
   type WalletTxnDto,
 } from '@testwise/shared';
+import { readTopUpSnapshot } from './topup-snapshot';
 import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
 import { AuditService, type AuditActor } from '../common/audit.service';
@@ -22,6 +23,7 @@ import { Account, LedgerService } from '../payments/ledger.service';
 
 type Tx = Prisma.TransactionClient;
 type Delta = { purchased?: number; earned?: number; held?: number };
+type DuelPrizePayout = { purchased: number; earned: number };
 
 const OPEN_REDEMPTION = ['PENDING', 'APPROVED'] as const;
 
@@ -148,6 +150,24 @@ export class WalletService {
     return txn;
   }
 
+  /**
+   * Issue a promotional coin grant only when an administrator has explicitly enabled automatic grants.
+   * Keep this separate from `earn`: prizes, paid-duel settlement and manual admin adjustments remain
+   * deliberate financial events and must not be accidentally switched off with promotional rewards.
+   */
+  async grantAutomatic(
+    tx: Tx,
+    userId: string,
+    coins: number,
+    type: 'EARN_DUEL' | 'GAME_REWARD',
+    ctx: { memo: string; refType?: string; refId?: string; actorId?: string | null; idempotencyKey?: string },
+  ) {
+    if (coins <= 0) return null;
+    const settings = await this.settings();
+    if (!settings.enabled || !settings.automaticCoinGrantsEnabled) return null;
+    return this.earn(tx, userId, coins, type, ctx);
+  }
+
   // ------------------------------------------------------------- Duel escrow (server-side only)
 
   /**
@@ -164,7 +184,7 @@ export class WalletService {
     let fromEarned: number;
     let fromPurchased: number;
     if (source === 'EARNED_ONLY') {
-      if (w.earned < coins) throw new BadRequestException('You need more earned coins to enter this duel. Earn coins by learning and playing.');
+      if (w.earned < coins) throw new BadRequestException('You need more earned coins to enter this duel.');
       fromEarned = coins;
       fromPurchased = 0;
     } else if (source === 'EARNED_FIRST') {
@@ -210,15 +230,32 @@ export class WalletService {
     return txn;
   }
 
-  /** Pay the winner from escrow. The part of the pool that is not paid out is the platform fee. */
-  async payDuelPrize(tx: Tx, winnerId: string, roomId: string, cycle: number, prize: number, poolCoins: number) {
+  /** Settle the prize using the original entry debits, independent of later policy changes. */
+  async payDuelPrize(tx: Tx, winnerId: string, roomId: string, cycle: number, prize: number, entryCoins: number, playerIds: readonly string[]) {
+    const poolCoins = entryCoins * 2;
+    if (!Number.isSafeInteger(prize) || prize < 0 || prize > poolCoins) {
+      throw new BadRequestException('Invalid duel prize payout');
+    }
+    const entries = await tx.walletTxn.findMany({
+      where: { type: 'DUEL_ENTRY', idempotencyKey: { in: playerIds.map((id) => `duel:entry:${roomId}:${cycle}:${id}`) } },
+      select: { purchasedDelta: true, earnedDelta: true },
+    });
+    if (entries.length !== playerIds.length || entries.some((entry) =>
+      entry.purchasedDelta > 0 || entry.earnedDelta > 0 || entry.purchasedDelta + entry.earnedDelta !== -entryCoins
+    )) throw new ConflictException('Duel entry escrow does not match the room');
+
+    const purchasedStakes = entries.reduce((sum, entry) => sum - entry.purchasedDelta, 0);
+    // Apply the fee to earned value first. Bot bankroll stakes keep their existing treatment.
+    const purchased = Math.min(purchasedStakes, prize);
+    const split: DuelPrizePayout = { purchased, earned: prize - purchased };
     const { coinValuePaise } = await this.settings();
-    const txn = await this.move(tx, winnerId, 'DUEL_PRIZE', { earned: prize }, { memo: 'Duel prize', refType: 'DuelRoom', refId: roomId, idempotencyKey: `duel:prize:${roomId}:${cycle}` });
+    const txn = await this.move(tx, winnerId, 'DUEL_PRIZE', split, { memo: 'Duel prize', refType: 'DuelRoom', refId: roomId, idempotencyKey: `duel:prize:${roomId}:${cycle}` });
     if (!txn.replayed) {
       await this.ledger.post(
         [
           { account: Account.DUEL_ESCROW, debit: poolCoins * coinValuePaise },
-          { account: Account.COIN_LIABILITY_EARNED, credit: prize * coinValuePaise },
+          { account: Account.COIN_LIABILITY_PURCHASED, credit: split.purchased * coinValuePaise },
+          { account: Account.COIN_LIABILITY_EARNED, credit: split.earned * coinValuePaise },
           { account: Account.PLATFORM_REVENUE, credit: (poolCoins - prize) * coinValuePaise },
         ],
         { memo: `duel prize ${roomId}` },
@@ -272,32 +309,37 @@ export class WalletService {
 
   async packs(all = false) {
     const rows = await this.prisma.coinPack.findMany({ where: all ? {} : { active: true }, orderBy: [{ sortOrder: 'asc' }, { pricePaise: 'asc' }] });
+    if (!all && !(await this.settings()).automaticCoinGrantsEnabled) {
+      return rows.map((pack) => toCoinPackDto(pack.bonusCoins > 0 ? { ...pack, bonusCoins: 0, badgeEn: null, badgeHi: null } : pack));
+    }
     return rows.map(toCoinPackDto);
   }
 
   /** Checks before creating a top-up order. Returns the pack. */
-  async assertCanTopUp(userId: string, packId: string) {
+  async assertCanTopUp(userId: string, packId: string, tx: Tx | PrismaService = this.prisma) {
     const s = await this.requireEnabled();
     if (!s.topUpEnabled) throw new ForbiddenException('Top-ups are paused');
-    const pack = await this.prisma.coinPack.findUnique({ where: { id: packId } });
+    const pack = await tx.coinPack.findUnique({ where: { id: packId } });
     if (!pack || !pack.active) throw new NotFoundException('Coin pack not available');
-    const [user, w, age] = await Promise.all([this.prisma.user.findUniqueOrThrow({ where: { id: userId } }), this.ensure(userId), this.config.get('policy.age')]);
+    const [user, w, age] = await Promise.all([tx.user.findUniqueOrThrow({ where: { id: userId } }), this.ensure(userId, tx), this.config.get('policy.age')]);
     if (w.frozen) throw new ForbiddenException('Your wallet is frozen. Contact support.');
+    if (!user.dateOfBirth && !s.minorTopUpAllowed) throw new ForbiddenException('Complete your date of birth before purchasing coins');
     if (isMinor(user, age.adultAge) && !s.minorTopUpAllowed) throw new ForbiddenException('Coin top-ups are available only to adult accounts');
     const since = new Date(Date.now() - 86_400_000);
-    const spent = await this.prisma.order.aggregate({ where: { userId, kind: 'COIN_TOPUP', status: { in: ['PAID', 'CREATED'] }, createdAt: { gte: since } }, _sum: { amountPaise: true } });
+    const spent = await tx.order.aggregate({ where: { userId, kind: 'COIN_TOPUP', status: { in: ['PAID', 'CREATED'] }, createdAt: { gte: since } }, _sum: { amountPaise: true } });
     if ((spent._sum.amountPaise ?? 0) + pack.pricePaise > s.maxTopUpPaisePerDay) {
       throw new ForbiddenException(`Daily top-up limit is ${formatRupees(s.maxTopUpPaisePerDay)}`);
     }
-    return pack;
+    return s.automaticCoinGrantsEnabled ? pack : { ...pack, bonusCoins: 0 };
   }
 
   /** Called by PaymentsService inside the capture transaction. */
-  async fulfilTopUp(tx: Tx, order: { id: string; userId: string; refId: string; amountPaise: number; receiptNo: string }) {
-    const pack = await tx.coinPack.findUniqueOrThrow({ where: { id: order.refId } });
+  async fulfilTopUp(tx: Tx, order: { id: string; userId: string; refId: string; amountPaise: number; receiptNo: string; purchaseSnapshot?: Prisma.JsonValue | null }) {
+    const snapshot = readTopUpSnapshot(order.purchaseSnapshot);
+    const pack = snapshot ?? await tx.coinPack.findUniqueOrThrow({ where: { id: order.refId } });
     const coins = pack.coins + pack.bonusCoins;
-    const { coinValuePaise } = await this.settings();
-    const txn = await this.move(tx, order.userId, 'TOPUP', { purchased: coins }, { memo: `Top-up ${pack.titleEn}`, refType: 'Order', refId: order.id, idempotencyKey: `topup:${order.id}` });
+    const coinValuePaise = snapshot?.coinValuePaise ?? (await this.settings()).coinValuePaise;
+    const txn = await this.move(tx, order.userId, 'TOPUP', { purchased: coins }, { memo: `Top-up ${snapshot?.title ?? (pack as { titleEn: string }).titleEn}`, refType: 'Order', refId: order.id, idempotencyKey: `topup:${order.id}` });
     if (txn.replayed) return;
     // Payment capture credited COIN_LIABILITY_PURCHASED with the price; true it up to the coins' value.
     const diff = coins * coinValuePaise - order.amountPaise;
@@ -317,11 +359,12 @@ export class WalletService {
     if (w.purchased < txn.purchasedDelta) throw new ConflictException('These coins have already been spent, so this top-up cannot be refunded');
   }
 
-  async reverseTopUp(tx: Tx, order: { id: string; userId: string; amountPaise: number; receiptNo: string }) {
+  async reverseTopUp(tx: Tx, order: { id: string; userId: string; amountPaise: number; receiptNo: string; purchaseSnapshot?: Prisma.JsonValue | null }) {
     const txn = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
     if (!txn) return;
-    const { coinValuePaise } = await this.settings();
-    await this.move(tx, order.userId, 'TOPUP_REFUND', { purchased: -txn.purchasedDelta }, { memo: `Top-up refunded ${order.receiptNo}`, refType: 'Order', refId: order.id, idempotencyKey: `topup-refund:${order.id}` });
+    const coinValuePaise = readTopUpSnapshot(order.purchaseSnapshot)?.coinValuePaise ?? (await this.settings()).coinValuePaise;
+    const reversal = await this.move(tx, order.userId, 'TOPUP_REFUND', { purchased: -txn.purchasedDelta }, { memo: `Top-up refunded ${order.receiptNo}`, refType: 'Order', refId: order.id, idempotencyKey: `topup-refund:${order.id}` });
+    if (reversal.replayed) return;
     // The refund itself reverses capture → liability; reverse the bonus/margin true-up too.
     const diff = txn.purchasedDelta * coinValuePaise - order.amountPaise;
     if (diff > 0) await this.ledger.post([{ account: Account.COIN_LIABILITY_PURCHASED, debit: diff }, { account: Account.PLATFORM_PROMO_EXPENSE, credit: diff }], { memo: `top-up bonus reversed ${order.receiptNo}`, orderId: order.id }, tx);
@@ -380,7 +423,7 @@ export class WalletService {
   async redeem(userId: string, input: RedeemInput): Promise<RedemptionDto> {
     const existing = await this.prisma.redemption.findUnique({ where: { idempotencyKey: input.idempotencyKey }, include: { reward: true } });
     if (existing) {
-      if (existing.userId !== userId) throw new ConflictException('Idempotency key reused');
+      if (existing.userId !== userId || existing.rewardId !== input.rewardId) throw new ConflictException('Idempotency key reused');
       return this.toRedemptionDto(existing, true);
     }
     const s = await this.requireEnabled();
@@ -399,6 +442,7 @@ export class WalletService {
     const isUpi = reward.kind === 'UPI_CASH';
     if (isUpi) {
       if (!s.upiPayoutsEnabled || !money.cashRewardsEnabled) throw new ForbiddenException('UPI payouts are not available');
+      if (!user.dateOfBirth) throw new ForbiddenException('Complete your date of birth before requesting a payout');
       if (isMinor(user, age.adultAge)) throw new ForbiddenException('UPI payouts are available only to adult accounts');
       if (!input.upiVpa) throw new BadRequestException('Enter your UPI ID');
     }
@@ -412,16 +456,34 @@ export class WalletService {
       if (mine >= reward.perUserLimit) throw new ForbiddenException('You have reached the limit for this reward');
     }
 
-    // Spend purchased coins first (when allowed) so earned coins stay withdrawable.
-    const canUsePurchased = reward.allowPurchasedCoins && !isUpi;
-    const fromPurchased = canUsePurchased ? Math.min(w.purchased, reward.coinCost) : 0;
-    const fromEarned = reward.coinCost - fromPurchased;
-    if (fromEarned > w.earned) {
-      throw new BadRequestException(canUsePurchased ? 'Not enough coins' : 'Not enough earned coins. Purchased coins cannot be used for this reward.');
-    }
-
     const autoApprove = !isUpi && (reward.autoApprove || (s.autoApproveBelowCoins > 0 && reward.coinCost <= s.autoApproveBelowCoins));
     const created = await this.prisma.$transaction(async (tx) => {
+      // Serialize per-account limits and balance selection, and protect the quoted reward terms.
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const replay = await tx.redemption.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
+      if (replay) {
+        if (replay.userId !== userId || replay.rewardId !== input.rewardId) throw new ConflictException('Idempotency key reused');
+        return replay;
+      }
+      await tx.$queryRaw`SELECT id FROM "RewardItem" WHERE id = ${reward.id} FOR UPDATE`;
+      const currentReward = await tx.rewardItem.findUniqueOrThrow({ where: { id: reward.id } });
+      if (!currentReward.active || currentReward.updatedAt.getTime() !== reward.updatedAt.getTime()) throw new ConflictException('Reward changed. Reload its current terms before redeeming.');
+      const w = await tx.wallet.findUniqueOrThrow({ where: { userId } });
+      if (w.frozen) throw new ForbiddenException('Your wallet is frozen. Contact support.');
+      const recent = await tx.redemption.count({ where: { userId, createdAt: { gte: today }, status: { notIn: ['REJECTED', 'CANCELLED', 'FAILED'] } } });
+      if (recent >= s.maxRedemptionsPerDay) throw new ForbiddenException(`You can redeem up to ${s.maxRedemptionsPerDay} rewards a day`);
+      if (reward.perUserLimit) {
+        const mine = await tx.redemption.count({ where: { userId, rewardId: reward.id, status: { notIn: ['REJECTED', 'CANCELLED', 'FAILED'] } } });
+        if (mine >= reward.perUserLimit) throw new ForbiddenException('You have reached the limit for this reward');
+      }
+      // Spend purchased coins first (when allowed) so earned coins stay withdrawable.
+      const canUsePurchased = reward.allowPurchasedCoins && !isUpi;
+      const fromPurchased = canUsePurchased ? Math.min(w.purchased, reward.coinCost) : 0;
+      const fromEarned = reward.coinCost - fromPurchased;
+      if (fromEarned > w.earned) {
+        throw new BadRequestException(canUsePurchased ? 'Not enough coins' : 'Not enough earned coins. Purchased coins cannot be used for this reward.');
+      }
+
       // Reserve stock: a voucher code, or a unit of counted stock.
       let codeId: string | null = null;
       const codes = reward.kind === 'VOUCHER' ? await tx.voucherCode.count({ where: { rewardId: reward.id } }) : 0;
@@ -541,7 +603,7 @@ export class WalletService {
         tx,
       );
       // Distribute 3-tier referral commissions on friend's cash withdrawal
-      if (r.costPaise > 0) {
+      if (r.reward.kind === 'UPI_CASH' && r.costPaise > 0) {
         await this.distributeReferralCommissions(r.userId, r.costPaise, r.id, tx);
       }
       const detail =
@@ -562,7 +624,8 @@ export class WalletService {
   async distributeReferralCommissions(sourceUserId: string, withdrawalPaise: number, redemptionId: string, tx: Prisma.TransactionClient) {
     const settings = await this.config.get('referral.settings');
     if (!settings.enabled || withdrawalPaise < settings.minWithdrawalForCommissionPaise) return;
-    const { coinValuePaise } = await this.settings();
+    const { coinValuePaise, enabled, automaticCoinGrantsEnabled } = await this.settings();
+    if (!enabled || !automaticCoinGrantsEnabled) return;
 
     const student = await tx.user.findUnique({
       where: { id: sourceUserId },
@@ -603,19 +666,23 @@ export class WalletService {
       { user: tierCUser, tier: 'C' as const, percent: settings.tierCPercent },
     ];
 
+    const seen = new Set([sourceUserId]);
     for (const { user, tier, percent } of tiers) {
-      if (!user || percent <= 0) continue;
+      if (!user || percent <= 0 || seen.has(user.id)) continue;
+      seen.add(user.id);
       const commissionPaise = Math.round(withdrawalPaise * (percent / 100));
       if (commissionPaise <= 0) continue;
-      const coins = Math.max(1, Math.round(commissionPaise / coinValuePaise));
+      const coins = Math.floor(commissionPaise / coinValuePaise);
+      if (coins <= 0) continue;
 
-      await this.earn(tx, user.id, coins, 'GAME_REWARD', {
+      const credited = await this.grantAutomatic(tx, user.id, coins, 'GAME_REWARD', {
         memo: `Tier ${tier} referral commission (${percent}%) on friend's withdrawal`,
         refType: 'ReferralCommission',
         refId: redemptionId,
         idempotencyKey: `ref-comm:${tier}:${redemptionId}:${user.id}`,
       });
 
+      if (!credited || credited.replayed) continue;
       await tx.referralCommission.create({
         data: {
           userId: user.id,
@@ -623,7 +690,7 @@ export class WalletService {
           redemptionId,
           tier,
           percent,
-          amountPaise: commissionPaise,
+          amountPaise: coins * coinValuePaise,
           coinsAwarded: coins,
           status: 'CREDITED',
         },

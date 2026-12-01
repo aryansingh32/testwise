@@ -11,3 +11,17 @@ allowBuilds:
   prisma: true
   protobufjs: true
   unrs-resolver: true
+# Security patches within the existing major versions; review against pnpm audit when updating parents.
+overrides:
+  'body-parser@>=2.0.0 <2.4.0': 2.4.0
+  'multer@>=2.0.0 <2.5.0': 2.5.0
+  'qs@>=6.7.0 <=6.16.0': 6.16.1
+  '@grpc/grpc-js@<1.13.6': 1.13.6
+  'node-forge@<1.4.3': 1.4.3
+  're2js@<2.8.7': 2.8.7
+  'fast-xml-parser@>=5.0.0 <5.12.0': 5.12.0
+  # These parents use stable v4(), deepmerge(), and minimatch() APIs, verified by builds/tests.
+  'exceljs>uuid': 11.1.1
+  'teeny-request>uuid': 11.1.1
+  '@prisma/config>deepmerge-ts': 8.0.0
+  '@expo/fingerprint>minimatch': 11.0.1

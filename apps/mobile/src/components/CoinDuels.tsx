@@ -2,43 +2,27 @@ import { Ionicons } from '@expo/vector-icons';
 import type { PaidDuelOfferDto } from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Animated, Easing, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { PetAnchor } from '../pet/anchors';
+import { emitPetIntent } from '../pet/intent';
+import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
 import { useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
 import { palette, radius } from '../theme/tokens';
-import { useWallet } from './Wallet';
-import { AppText, Button, StateView, Loading, arena } from './ui';
+import { CoinIcon, fmtCoins, useWallet } from './Wallet';
+import { AppText, Button, ErrorState, StateView, Loading, arena } from './ui';
 
-/** A coin glyph that breathes slowly. Transform-only, native driver. */
-function Coin({ size = 18 }: { size?: number }) {
-  const pulse = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = Animated.loop(Animated.sequence([Animated.timing(pulse, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), Animated.timing(pulse, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.quad), useNativeDriver: true })]));
-    loop.start();
-    return () => loop.stop();
-  }, [pulse]);
-  return (
-    <Animated.View style={{ transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Ionicons name="logo-bitcoin" size={size} color={palette.amber} />
-    </Animated.View>
-  );
-}
-
-function OfferCard({ o, index, balance, onJoin, busy }: { o: PaidDuelOfferDto; index: number; balance: number; onJoin: (o: PaidDuelOfferDto) => void; busy: boolean }) {
+function OfferCard({ o, balance, onJoin, busy }: { o: PaidDuelOfferDto; balance: number | null; onJoin: (o: PaidDuelOfferDto) => void; busy: boolean }) {
   const { t } = useTranslation();
   const L = useLocalized();
-  const enter = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(enter, { toValue: 1, duration: 420, delay: Math.min(index, 6) * 70, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [enter, index]);
-  const canAfford = balance >= o.entryCoins;
+  const canAfford = balance !== null && balance >= o.entryCoins;
   const full = o.openRooms + o.waitingRooms === 0;
   const resume = !!o.myRoom;
   return (
-    <Animated.View style={[styles.card, { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }]}>
+    <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={{ flex: 1 }}>
           <AppText weight="extrabold" size={16} theme={arena} numberOfLines={2}>{L(o.titleEn, o.titleHi)}</AppText>
@@ -49,12 +33,12 @@ function OfferCard({ o, index, balance, onJoin, busy }: { o: PaidDuelOfferDto; i
       <View style={styles.stakes}>
         <View style={styles.stake}>
           <AppText size={11} color="rgba(255,255,255,0.6)">{t('coinDuels.entry')}</AppText>
-          <View style={styles.coinRow}><Coin size={16} /><AppText weight="extrabold" size={20} color="#FFFFFF">{o.entryCoins}</AppText></View>
+          <View style={styles.coinRow}><CoinIcon size={16} /><AppText weight="extrabold" size={20} color="#FFFFFF">{fmtCoins(o.entryCoins)}</AppText></View>
         </View>
         <Ionicons name="swap-horizontal" size={18} color="rgba(255,255,255,0.35)" />
         <View style={styles.stake}>
           <AppText size={11} color="rgba(255,255,255,0.6)">{t('coinDuels.prize')}</AppText>
-          <View style={styles.coinRow}><Coin size={16} /><AppText weight="extrabold" size={20} color={palette.green}>{o.prizeCoins}</AppText></View>
+          <View style={styles.coinRow}><CoinIcon size={16} /><AppText weight="extrabold" size={20} color={palette.green}>{fmtCoins(o.prizeCoins)}</AppText></View>
         </View>
       </View>
       <View style={styles.meta}>
@@ -67,24 +51,46 @@ function OfferCard({ o, index, balance, onJoin, busy }: { o: PaidDuelOfferDto; i
       ) : (
         <>
           <Button title={full ? t('coinDuels.full') : busy ? t('coinDuels.joining') : t('coinDuels.join', { coins: o.entryCoins })} disabled={full || !canAfford || busy} onPress={() => onJoin(o)} />
-          {!canAfford && <AppText size={12} color="#FCD34D">{t('coinDuels.needCoins', { coins: o.entryCoins })}</AppText>}
+          {balance !== null && !canAfford && (
+            <Pressable
+              accessibilityRole="button"
+              style={{ minHeight: 44, justifyContent: 'center' }}
+              onPress={() =>
+                emitPetIntent({
+                  type: 'coin_shortfall',
+                  kind: 'duel',
+                  slugOrId: o.id,
+                  titleEn: o.titleEn,
+                  titleHi: o.titleHi,
+                  verifiedPriceCoins: o.entryCoins,
+                  availableCoins: balance,
+                  returnTo: '/arena?tab=coin',
+                  timestamp: Date.now(),
+                })
+              }
+            >
+              <AppText size={12} color="#FCD34D" weight="semibold">
+                {t('coinDuels.needCoins', { coins: o.entryCoins })}
+              </AppText>
+            </Pressable>
+          )}
         </>
       )}
-    </Animated.View>
+    </View>
   );
 }
 
 /** Admin-created coin duels. The app only names the duel it wants; amounts, eligibility and results all come from the server. */
-export function CoinDuels() {
+export function CoinDuels({ header }: { header?: ReactNode } = {}) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const wallet = useWallet();
   const [busyId, setBusyId] = useState<string | null>(null);
   const offers = useQuery({ queryKey: ['paid-duels'], queryFn: () => api<PaidDuelOfferDto[]>('/v1/duels/paid'), refetchInterval: 8000 });
-  const { config } = useSession();
-  const source = config?.['duels.paid']?.entrySource ?? 'EARNED_ONLY';
+  const { config, user } = useSession();
+  const earnedOnly = !user?.dateOfBirth || user.isMinor || (config?.['duels.paid']?.entrySource ?? 'EARNED_ONLY') === 'EARNED_ONLY';
   // Only a hint for the button: the server decides which coins may pay and re-checks everything on join.
-  const balance = source === 'EARNED_ONLY' ? wallet.data?.wallet.earned ?? 0 : wallet.data?.wallet.available ?? 0;
+  const balance = (earnedOnly ? wallet.data?.wallet.earned : wallet.data?.wallet.available) ?? null;
 
   async function join(o: PaidDuelOfferDto) {
     if (o.myRoom) {
@@ -105,22 +111,36 @@ export function CoinDuels() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, gap: 14, paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={offers.isRefetching} onRefresh={() => { void offers.refetch(); void wallet.refetch(); }} tintColor="#FFFFFF" />}>
+    <ScrollView contentContainerStyle={{ paddingBottom: 40, maxWidth: 1100, width: '100%', alignSelf: 'center' }} refreshControl={<RefreshControl refreshing={offers.isRefetching} onRefresh={() => { void offers.refetch(); void wallet.refetch(); }} tintColor="#FFFFFF" />}>
+      {header}
+      <View style={{ padding: 20, paddingTop: 12, gap: 14 }}>
+      <PetAnchor id="coin.balance">
       <View style={styles.balance}>
-        <Coin size={20} />
-        <AppText weight="bold" size={14} color="#FFFFFF" style={{ flex: 1 }}>{t('coinDuels.balance', { coins: balance })}</AppText>
-        <AppText weight="bold" size={12} color={palette.amber} onPress={() => router.push('/wallet')}>{t('coinDuels.earn')} ›</AppText>
+        <CoinIcon size={20} />
+        <AppText weight="bold" size={14} color="#FFFFFF" style={{ flex: 1 }}>
+          {balance === null ? t(wallet.isLoading ? 'common.loading' : 'coinDuels.balanceUnavailable') : t(earnedOnly ? 'coinDuels.earnedBalance' : 'coinDuels.balance', { coins: fmtCoins(balance) })}
+        </AppText>
+        <Pressable accessibilityRole="button" onPress={() => wallet.error ? void wallet.refetch() : router.push('/wallet')} style={({ pressed }) => [styles.walletLink, pressed && { opacity: 0.75 }]}>
+          <AppText weight="bold" size={12} color={palette.amber}>{t(wallet.error ? 'common.retry' : 'wallet.title')}</AppText>
+          <Ionicons name={wallet.error ? 'refresh' : 'chevron-forward'} size={14} color={palette.amber} />
+        </Pressable>
       </View>
+      </PetAnchor>
+      {earnedOnly && <AppText size={12} theme={arena} muted>{t('coinDuels.earnedOnly')}</AppText>}
       <AppText size={12} theme={arena} muted>{t('coinDuels.rules')}</AppText>
-      {offers.isLoading ? <Loading theme={arena} /> : !offers.data?.length ? (
+      <PetAnchor id="coin.offers" style={{ gap: 14 }}>
+      {offers.isLoading ? <Loading theme={arena} /> : offers.error && !offers.data ? <ErrorState error={offers.error} onRetry={offers.refetch} theme={arena} /> : !offers.data?.length ? (
         <StateView theme={arena} icon="flash-outline" title={t('coinDuels.none')} />
-      ) : offers.data.map((o, i) => <OfferCard key={o.id} o={o} index={i} balance={balance} onJoin={join} busy={busyId === o.id} />)}
+      ) : offers.data.map((o) => <OfferCard key={o.id} o={o} balance={balance} onJoin={join} busy={busyId === o.id} />)}
+      </PetAnchor>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  balance: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: '#16244D', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, borderRadius: radius.md, backgroundColor: '#16244D', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  walletLink: { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 48, paddingLeft: 8 },
   card: { padding: 16, gap: 12, borderRadius: radius.lg, backgroundColor: '#0F1B3D', borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)' },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sword: { width: 36, height: 36, borderRadius: 18, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
@@ -129,4 +149,3 @@ const styles = StyleSheet.create({
   coinRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   meta: { flexDirection: 'row', justifyContent: 'space-between' },
 });
-export { Coin };

@@ -33,40 +33,51 @@ export function AudiencePicker({ value, onChange, exams }: { value: EligibilityF
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Who can join">
         {([['EVERYONE', 'Everyone'], ['SCHOOL', 'School students'], ['EXAM', 'Exam aspirants']] as const).map(([k, label]) => (
-          <button key={k} type="button" role="radio" aria-checked={who === k} onClick={() => choose(k)} className={`rounded-xl px-4 py-2 text-sm font-semibold ${who === k ? 'bg-ink text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{label}</button>
+          <button key={k} type="button" role="radio" aria-checked={who === k} onClick={() => choose(k)} className={`min-h-11 rounded-xl px-4 py-2 text-sm font-semibold ${who === k ? 'bg-ink text-white dark:bg-brand-500 dark:text-ink' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{label}</button>
         ))}
       </div>
       {who === 'SCHOOL' && (
         <Field label="Classes" hint="None selected = every class">
           <div className="flex flex-wrap gap-1.5 pt-1">
-            {[6, 7, 8, 9, 10, 11, 12].map((c) => (
-              <button type="button" key={c} onClick={() => onChange({ ...value, classLevels: toggle(value.classLevels, c) })} className={`h-8 w-10 rounded-lg text-xs font-bold ${value.classLevels.includes(c) ? 'bg-brand-500 text-white' : 'bg-gray-100'}`}>{c}</button>
-            ))}
+            {[6, 7, 8, 9, 10, 11, 12].map((c) => {
+              const active = value.classLevels.includes(c);
+              return (
+                <button type="button" key={c} aria-pressed={active} aria-label={`Class ${c}`} onClick={() => onChange({ ...value, classLevels: toggle(value.classLevels, c) })} className={`min-h-10 min-w-10 rounded-lg text-xs font-bold ${active ? 'bg-brand-500 text-ink' : 'bg-gray-100 text-gray-700'}`}>{c}</button>
+              );
+            })}
           </div>
         </Field>
       )}
       {who === 'EXAM' && (
         <Field label="Exams" hint="None selected = any exam. A student matches if they picked at least one.">
           <div className="flex flex-wrap gap-1.5 pt-1">
-            {exams.map((e) => (
-              <button type="button" key={e.id} onClick={() => onChange({ ...value, examIds: toggle(value.examIds, e.id) })} className={`rounded-lg px-3 py-1.5 text-xs font-bold ${value.examIds.includes(e.id) ? 'bg-brand-500 text-white' : 'bg-gray-100'}`}>{e.nameEn}</button>
-            ))}
+            {exams.map((e) => {
+              const active = value.examIds.includes(e.id);
+              return (
+                <button type="button" key={e.id} aria-pressed={active} onClick={() => onChange({ ...value, examIds: toggle(value.examIds, e.id) })} className={`min-h-10 rounded-lg px-3 py-1.5 text-xs font-bold ${active ? 'bg-brand-500 text-ink' : 'bg-gray-100 text-gray-700'}`}>{e.nameEn}</button>
+              );
+            })}
           </div>
         </Field>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Minimum age (optional)"><Input type="number" value={value.minAge} onChange={(e) => onChange({ ...value, minAge: e.target.value })} /></Field>
-        <Field label="Maximum age (optional)"><Input type="number" value={value.maxAge} onChange={(e) => onChange({ ...value, maxAge: e.target.value })} /></Field>
+        <Field label="Minimum age (optional)"><Input type="number" min={0} max={100} value={value.minAge} onChange={(e) => onChange({ ...value, minAge: e.target.value })} /></Field>
+        <Field label="Maximum age (optional)"><Input type="number" min={0} max={100} value={value.maxAge} onChange={(e) => onChange({ ...value, maxAge: e.target.value })} /></Field>
       </div>
       <p className="rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600"><b>Who can join:</b> {summary}</p>
     </div>
   );
 }
 
-export const eligibilityToApi = (v: EligibilityForm) => ({
-  audience: v.audience, classLevels: v.classLevels, examIds: v.examIds,
-  minAge: v.minAge === '' ? null : Number(v.minAge), maxAge: v.maxAge === '' ? null : Number(v.maxAge),
-});
+export const eligibilityToApi = (v: EligibilityForm) => {
+  const min = v.minAge.trim() ? Math.max(0, Math.round(Number(v.minAge))) : null;
+  const max = v.maxAge.trim() ? Math.max(0, Math.round(Number(v.maxAge))) : null;
+  return {
+    audience: v.audience, classLevels: v.classLevels, examIds: v.examIds,
+    minAge: min !== null && Number.isFinite(min) ? min : null,
+    maxAge: max !== null && Number.isFinite(max) ? max : null,
+  };
+};
 export const eligibilityFromApi = (e: Record<string, unknown> | undefined): EligibilityForm => ({
   audience: ((e?.audience as EligibilityForm['audience']) ?? []).slice(0, 1), classLevels: (e?.classLevels as number[]) ?? [], examIds: (e?.examIds as string[]) ?? [],
   minAge: e?.minAge == null ? '' : String(e.minAge), maxAge: e?.maxAge == null ? '' : String(e.maxAge),

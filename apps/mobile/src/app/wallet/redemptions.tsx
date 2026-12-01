@@ -4,7 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert } from '../../lib/alert';
 import { Header } from '../../components/Header';
 import { AppText, Button, Card, ErrorState, Loading, Screen, StateView } from '../../components/ui';
 import { fmtCoins, STATUS_COLOR } from '../../components/Wallet';
@@ -18,7 +19,7 @@ export default function Redemptions() {
   const q = useQuery({ queryKey: ['redemptions'], queryFn: () => api<RedemptionDto[]>('/v1/wallet/redemptions') });
   return (
     <Screen>
-      <Header title={t('wallet.myRewards')} fallback="/wallet" />
+      <Header title={t('wallet.myRewards')} fallback="/wallet" petAnchorId="redemptions.overview" />
       {q.isLoading ? <Loading /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <FlatList
           data={q.data}

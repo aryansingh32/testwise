@@ -1,3 +1,4 @@
+import { assertNoReferralCycle, lockReferralGraph } from '../referral/referral-graph';
 import {
   BadRequestException,
   ConflictException,
@@ -84,7 +85,7 @@ export class AuthService {
       if (refSettings.enabled) {
         if (refSettings.signupBonusCoins > 0) {
           await this.prisma.$transaction((tx) =>
-            this.wallet.earn(tx, user.id, refSettings.signupBonusCoins, 'GAME_REWARD', {
+            this.wallet.grantAutomatic(tx, user.id, refSettings.signupBonusCoins, 'GAME_REWARD', {
               memo: 'Referral welcome bonus',
               refType: 'User',
               refId: referredById,
@@ -94,7 +95,7 @@ export class AuthService {
         }
         if (refSettings.referrerSignupBonusCoins > 0) {
           await this.prisma.$transaction((tx) =>
-            this.wallet.earn(tx, referredById, refSettings.referrerSignupBonusCoins, 'GAME_REWARD', {
+            this.wallet.grantAutomatic(tx, referredById, refSettings.referrerSignupBonusCoins, 'GAME_REWARD', {
               memo: 'Friend referral signup reward',
               refType: 'User',
               refId: user.id,
@@ -214,8 +215,9 @@ export class AuthService {
 
   async onboard(userId: string, input: OnboardingInput) {
     const age = await this.config.get('policy.age');
+    if (!input.dateOfBirth) throw new BadRequestException('Date of birth is required to apply age and consent rules');
     const dob = input.dateOfBirth ? new Date(input.dateOfBirth) : null;
-    if (dob && (dob > new Date() || ageOn(dob) < 5)) throw new BadRequestException('Please enter a valid date of birth');
+    if (dob && (Number.isNaN(dob.getTime()) || dob.toISOString().slice(0, 10) !== input.dateOfBirth || dob > new Date() || ageOn(dob) < 5 || ageOn(dob) > 100)) throw new BadRequestException('Please enter a valid date of birth');
     const minor = dob ? ageOn(dob) < age.adultAge : input.audience === 'SCHOOL';
     if (minor && age.minorRequiresGuardianConsent && !input.guardianConsent) {
       throw new BadRequestException('A parent or guardian must consent for students under ' + age.adultAge);
@@ -225,6 +227,11 @@ export class AuthService {
       if (count !== input.examIds.length) throw new BadRequestException('Unknown exam selected');
     }
     const user = await this.prisma.$transaction(async (tx) => {
+      if (input.referralCode) await lockReferralGraph(tx);
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const existing = await tx.user.findUniqueOrThrow({ where: { id: userId }, include: withExams });
+      // Retried onboarding must not reset an established streak or re-link a referral.
+      if (existing.onboardedAt) return existing;
       await tx.userExam.deleteMany({ where: { userId } });
       if (input.examIds.length) {
         await tx.userExam.createMany({ data: input.examIds.map((examId) => ({ userId, examId })) });
@@ -238,10 +245,11 @@ export class AuthService {
         if (!currentUser?.referredById && currentUser?.referralCode !== refCode) {
           const referrer = await tx.user.findUnique({ where: { referralCode: refCode }, select: { id: true, displayName: true } });
           if (referrer && referrer.id !== userId) {
+            await assertNoReferralCycle(tx, userId, referrer.id);
             referredById = referrer.id;
             const refSettings = await this.config.get('referral.settings');
             if (refSettings?.enabled && refSettings.signupBonusCoins > 0) {
-              await this.wallet.earn(tx, userId, refSettings.signupBonusCoins, 'GAME_REWARD', {
+              await this.wallet.grantAutomatic(tx, userId, refSettings.signupBonusCoins, 'GAME_REWARD', {
                 memo: `Referral signup bonus (code ${refCode})`,
                 refType: 'User',
                 refId: referrer.id,
@@ -249,7 +257,7 @@ export class AuthService {
               });
             }
             if (refSettings?.enabled && refSettings.referrerSignupBonusCoins > 0) {
-              await this.wallet.earn(tx, referrer.id, refSettings.referrerSignupBonusCoins, 'GAME_REWARD', {
+              await this.wallet.grantAutomatic(tx, referrer.id, refSettings.referrerSignupBonusCoins, 'GAME_REWARD', {
                 memo: `Referral bonus for inviting friend`,
                 refType: 'User',
                 refId: userId,
@@ -260,20 +268,24 @@ export class AuthService {
         }
       }
 
-      // Welcome newcomer gift coins (50 coins)
-      await this.wallet.earn(tx, userId, 50, 'GAME_REWARD', {
-        memo: 'Newcomer welcome bonus',
-        refType: 'User',
-        refId: userId,
-        idempotencyKey: `newcomer-welcome:${userId}`,
-      });
+      const walletSettings = await this.config.get('wallet.settings');
+      if (walletSettings.enabled && walletSettings.automaticCoinGrantsEnabled && walletSettings.newcomerBonusCoins > 0) {
+        await this.wallet.grantAutomatic(tx, userId, walletSettings.newcomerBonusCoins, 'GAME_REWARD', {
+          memo: 'Newcomer welcome bonus',
+          refType: 'User',
+          refId: userId,
+          idempotencyKey: `newcomer-welcome:${userId}`,
+        });
+      }
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date(new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10) + 'T00:00:00.000Z');
       return tx.user.update({
         where: { id: userId },
         data: {
           audience: input.audience,
           classLevel: input.audience === 'SCHOOL' ? input.classLevel : null,
+          targetYear: input.targetYear ?? null,
+          dailyGoalQuestions: input.dailyGoalQuestions ?? 25,
           board: input.audience === 'SCHOOL' ? input.board : null,
           dateOfBirth: dob,
           guardianConsent: input.guardianConsent ?? false,
@@ -289,7 +301,7 @@ export class AuthService {
     return toMeDto(user, age.adultAge);
   }
 
-  async updatePreferences(userId: string, input: { language?: 'EN' | 'HI'; displayName?: string }) {
+  async updatePreferences(userId: string, input: { language?: 'EN' | 'HI'; displayName?: string; dailyGoalQuestions?: number; targetYear?: number | null }) {
     const user = await this.prisma.user.update({ where: { id: userId }, data: input, include: withExams });
     const { adultAge } = await this.config.get('policy.age');
     return toMeDto(user, adultAge);

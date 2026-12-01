@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Header } from '../components/Header';
+import { PetAnchor } from '../pet/anchors';
+import { PetHelpButton } from '../pet/PetProvider';
 import { AppText, Card, ErrorState, Loading, Screen, StateView } from '../components/ui';
 import { api } from '../lib/api';
 import { useLocalized } from '../lib/format';
@@ -25,23 +27,26 @@ export default function Analysis() {
   const { data, error, isLoading, refetch } = useQuery({ queryKey: ['analytics'], queryFn: () => api<Analytics>('/v1/me/analytics') });
   return (
     <Screen>
-      <Header title={t('analysis.title')} fallback="/profile" />
+      <Header title={t('analysis.title')} fallback="/profile" petAnchorId="analysis.overview" />
       {isLoading ? <Loading /> : error || !data ? <ErrorState error={error} onRetry={refetch} /> : (
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+          <PetHelpButton />
+          <PetAnchor id="analysis.summary">
           <View style={{ flexDirection: 'row', gap: 12 }}>
             {[
               { k: t('analysis.testsTaken'), v: String(data.testsTaken) },
               { k: t('analysis.avgAccuracy'), v: `${data.averageAccuracy}%` },
               { k: t('analysis.answered'), v: String(data.questionsAnswered) },
             ].map((s) => (
-              <Card key={s.k} style={{ flex: 1, alignItems: 'center', paddingVertical: 14 }}>
-                <AppText weight="extrabold" size={20}>{s.v}</AppText>
+              <Card key={s.k} style={{ flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 8, paddingVertical: 16, gap: 4 }}>
+                <AppText numeric weight="extrabold" size={20}>{s.v}</AppText>
                 <AppText size={11} muted style={{ textAlign: 'center' }}>{s.k}</AppText>
               </Card>
             ))}
           </View>
+          </PetAnchor>
 
-          <Pressable onPress={() => router.push('/mistakes')}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/mistakes')}>
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={styles.icon}><Ionicons name="bookmarks" size={20} color="#FFFFFF" /></View>
               <View style={{ flex: 1 }}>
@@ -56,30 +61,34 @@ export default function Analysis() {
             <StateView icon="analytics-outline" title={t('analysis.empty')} />
           ) : (
             <>
-              <Card style={{ gap: 14 }}>
-                <AppText weight="bold" size={16}>{t('analysis.bySubject')}</AppText>
-                {data.subjects.map((s) => (
-                  <View key={s.id} style={{ gap: 6 }}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <AppText weight="semibold" size={13}>{L(s.nameEn, s.nameHi)}</AppText>
-                      <AppText weight="bold" size={13} color={accColor(s.accuracy)}>{s.accuracy}% <AppText size={11} muted>({s.correct}/{s.attempted})</AppText></AppText>
-                    </View>
-                    <View style={styles.bar}><View style={[styles.barFill, { width: `${s.accuracy}%`, backgroundColor: accColor(s.accuracy) }]} /></View>
-                  </View>
-                ))}
-              </Card>
-              {data.trend.length > 1 && (
-                <Card style={{ gap: 12 }}>
-                  <AppText weight="bold" size={16}>{t('analysis.trend')}</AppText>
-                  <View style={styles.chart}>
-                    {data.trend.map((p) => (
-                      <View key={p.attemptId} style={styles.col}>
-                        <AppText size={10} muted>{Math.round(p.percent)}</AppText>
-                        <View style={[styles.colBar, { height: Math.max(4, (Math.max(0, p.percent) / 100) * 110) }]} />
+              <PetAnchor id="analysis.subjects">
+                <Card style={{ gap: 14 }}>
+                  <AppText variant="section">{t('analysis.bySubject')}</AppText>
+                  {data.subjects.map((s) => (
+                    <View key={s.id} style={{ gap: 6 }}>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
+                        <AppText weight="semibold" size={13}>{L(s.nameEn, s.nameHi)}</AppText>
+                        <AppText weight="bold" size={13} color={accColor(s.accuracy)}>{s.accuracy}% <AppText size={11} muted>({s.correct}/{s.attempted})</AppText></AppText>
                       </View>
-                    ))}
-                  </View>
+                      <View style={styles.bar}><View style={[styles.barFill, { width: `${s.accuracy}%`, backgroundColor: accColor(s.accuracy) }]} /></View>
+                    </View>
+                  ))}
                 </Card>
+              </PetAnchor>
+              {data.trend.length > 1 && (
+                <PetAnchor id="analysis.trend">
+                  <Card style={{ gap: 12 }}>
+                    <AppText variant="section">{t('analysis.trend')}</AppText>
+                    <View style={styles.chart}>
+                      {data.trend.map((p) => (
+                        <View key={p.attemptId} style={styles.col}>
+                          <AppText size={10} muted>{Math.round(p.percent)}</AppText>
+                          <View style={[styles.colBar, { height: Math.max(4, (Math.max(0, p.percent) / 100) * 110) }]} />
+                        </View>
+                      ))}
+                    </View>
+                  </Card>
+                </PetAnchor>
               )}
             </>
           )}

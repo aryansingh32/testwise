@@ -40,14 +40,14 @@ export default function NewTicket() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <Header title={t('support.newTicket')} fallback="/support" />
+      <Header title={t('support.newTicket')} fallback="/support" petAnchorId="support-new.overview" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
           <AppText weight="semibold" size={12} muted>{t('support.category')}</AppText>
           <View style={styles.chips}>
             {CATEGORIES.map((c) => (
-              <Pressable key={c} onPress={() => setCategory(c)} style={[styles.chip, category === c && styles.chipOn]}>
-                <AppText weight="bold" size={13} color={category === c ? palette.amber : palette.ink}>{t(`support.categories.${c}`)}</AppText>
+              <Pressable key={c} accessibilityRole="radio" accessibilityState={{ selected: category === c }} aria-checked={category === c} onPress={() => setCategory(c)} style={[styles.chip, category === c && styles.chipOn]}>
+                <AppText weight="bold" size={13} color={category === c ? '#92400E' : palette.ink}>{t(`support.categories.${c}`)}</AppText>
               </Pressable>
             ))}
           </View>
@@ -63,6 +63,6 @@ export default function NewTicket() {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -8 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, borderWidth: 2, borderColor: '#EEF0F3' },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, borderWidth: 2, borderColor: '#EEF0F3' },
   chipOn: { borderColor: palette.amber, backgroundColor: '#FFFBEB' },
 });

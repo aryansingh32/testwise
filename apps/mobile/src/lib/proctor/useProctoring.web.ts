@@ -6,6 +6,9 @@ import { API_URL, freshAccessToken } from '../api';
 import { installId } from './identity';
 import { loadFaceDetector } from './webMedia';
 
+// Kept as a tiny indirection so the hook body reads the same as the native one.
+import { useSession } from '../session';
+
 /**
  * Browser proctoring (Metro picks this file on web instead of useProctoring.ts).
  *
@@ -296,9 +299,6 @@ export function useProctoring(o: Options) {
   void user;
   return { live: false, sharing: false, faces, active, streamIssue: null as null, resumeStream: async () => undefined, features };
 }
-
-// Kept as a tiny indirection so the hook body reads the same as the native one.
-import { useSession } from '../session';
 function useSessionSafe() {
   return useSession();
 }

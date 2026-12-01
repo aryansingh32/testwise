@@ -143,12 +143,12 @@ export class DuelsService {
     if (duel.mode === 'PAID') await this.paid.settle(duel.id, winner as 'A' | 'B' | 'DRAW');
     else if (B && winner !== 'DRAW') {
       const ws = await this.wallet.settings();
-      if (ws.enabled && ws.duelWinCoins > 0) {
+      if (ws.enabled && ws.automaticCoinGrantsEnabled && ws.duelWinCoins > 0) {
         const winnerId = winner === 'A' ? A.id : B.id;
-        await this.prisma.$transaction((tx) =>
-          this.wallet.earn(tx, winnerId, ws.duelWinCoins, 'EARN_DUEL', { memo: 'Duel win', refType: 'Duel', refId: duel.id, idempotencyKey: `duel:${duel.id}` }),
+        const credit = await this.prisma.$transaction((tx) =>
+          this.wallet.grantAutomatic(tx, winnerId, ws.duelWinCoins, 'EARN_DUEL', { memo: 'Duel win', refType: 'Duel', refId: duel.id, idempotencyKey: `duel:${duel.id}` }),
         );
-        await this.notifications.event('COINS_CREDITED', winnerId, { coins: ws.duelWinCoins, reason: { en: 'You won a 1v1 duel!', hi: 'आपने 1v1 मुकाबला जीता!' } }, { link: '/wallet' });
+        if (credit && !credit.replayed) await this.notifications.event('COINS_CREDITED', winnerId, { coins: ws.duelWinCoins, reason: { en: 'You won a 1v1 duel!', hi: 'आपने 1v1 मुकाबला जीता!' } }, { link: '/wallet' });
       }
     }
 
@@ -363,10 +363,10 @@ export class DuelsService {
     return this.config.get('duels.bots');
   }
 
-  async updateBotConfig(patch: Partial<ConfigValue<'duels.bots'>>, actor: AuditActor) {
+  async updateBotConfig(patch: Partial<ConfigValue<'duels.bots'>>, actor: AuditActor, expectedVersion?: number) {
     const current = await this.config.get('duels.bots');
     const updated = { ...current, ...patch };
-    await this.config.update('duels.bots', updated, actor);
+    await this.config.update('duels.bots', updated, actor, expectedVersion);
     return updated;
   }
 }

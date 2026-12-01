@@ -132,13 +132,13 @@ export class AdminNotificationsController {
   @Post('campaigns/preview')
   @HttpCode(200)
   @RequirePermission(Permission.NOTIFY)
-  preview(@Body(new ZodPipe(campaignSchema)) body: CampaignInput) {
+  preview(@Body(new ZodPipe(campaignSchema, { maxArrayLength: 50_000, maxNodes: 100_000 })) body: CampaignInput) {
     return this.campaigns.preview(body);
   }
 
   @Post('campaigns')
   @RequirePermission(Permission.NOTIFY)
-  create(@Body(new ZodPipe(campaignSchema)) body: CampaignInput, @AdminActor() actor: AuditActor) {
+  create(@Body(new ZodPipe(campaignSchema, { maxArrayLength: 50_000, maxNodes: 100_000 })) body: CampaignInput, @AdminActor() actor: AuditActor) {
     return this.campaigns.create(body, actor);
   }
 

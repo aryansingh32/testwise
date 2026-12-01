@@ -8,12 +8,11 @@ import {
   type ProctorSessionDetailDto,
   type ProctorSessionDto,
 } from '@testwise/shared';
-import { Camera, CircleAlert, Eye, Mic, Monitor, Radio, ShieldBan, ShieldCheck, Smartphone, Square, TriangleAlert, Video, Wifi, WifiOff, X } from 'lucide-react';
-import { Room, RoomEvent, Track, type RemoteTrack } from 'livekit-client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { CircleAlert, Eye, Mic, Monitor, Radio, ShieldBan, ShieldCheck, Smartphone, Square, TriangleAlert, Video, Wifi, WifiOff, X } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { io, type Socket } from 'socket.io-client';
-import { Badge, Button, Card, cx, Empty, ErrorBox, Field, fmtDate, Modal, PageHeader, Select, Textarea } from '../components/ui';
+import { Badge, Button, Card, cx, Empty, ErrorBox, Field, fmtDate, Modal, PageHeader, QueryNotice, Select, TabBar, Textarea } from '../components/ui';
 import { api, API_BASE, can, getSession } from '../lib/api';
 
 interface Overview {
@@ -29,6 +28,7 @@ const TRUST_TONE = { OK: 'green', REVIEW: 'amber', LOW: 'red' } as const;
 const TRUST_RING = { OK: 'ring-emerald-300', REVIEW: 'ring-amber-300', LOW: 'ring-red-500' } as const;
 
 const WARN_PRESETS = ['Keep your face in the camera frame.', 'Please stay silent during the test.', 'Remove anyone else from the room.', 'Do not leave the test app.', 'Remove your earphones.'];
+const LiveProctorVideo = lazy(() => import('../components/LiveProctorVideo'));
 
 /** One /proctor socket per page; patches cached sessions as events arrive. */
 function useProctorSocket(scope: string, onFlag: (f: ProctorFlagDto) => void) {
@@ -37,12 +37,16 @@ function useProctorSocket(scope: string, onFlag: (f: ProctorFlagDto) => void) {
   const flagRef = useRef(onFlag);
   flagRef.current = onFlag;
   useEffect(() => {
-    const s: Socket = io(`${API_BASE}/proctor`, { auth: { token: getSession()?.accessToken, admin: true }, transports: ['websocket'] });
+    const s: Socket = io(`${API_BASE}/proctor`, {
+      auth: (cb) => cb({ token: getSession()?.accessToken, admin: true }),
+      transports: ['websocket'],
+    });
     s.on('connect', () => {
       setConnected(true);
       s.emit('watch', { scope });
     });
     s.on('disconnect', () => setConnected(false));
+    s.on('connect_error', () => setConnected(false));
     const patch = (sessionId: string, p: Partial<ProctorSessionDto>) => {
       qc.setQueriesData<ProctorSessionDto[]>({ queryKey: ['proctor-sessions'] }, (old) => old?.map((x) => (x.id === sessionId ? { ...x, ...p } : x)));
       qc.setQueryData<ProctorSessionDetailDto>(['proctor-session', sessionId], (old) => (old ? { ...old, ...p } : old));
@@ -97,7 +101,7 @@ export function ProctoringPage() {
           </>
         }
       />
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
           ['Active sessions', o?.totals.activeSessions],
           ['Open flags', o?.totals.openFlags],
@@ -108,14 +112,19 @@ export function ProctoringPage() {
         ))}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {(['live', 'flags', 'bans'] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cx('rounded-xl px-4 py-2 text-sm font-semibold', tab === t ? 'bg-ink text-white' : 'bg-white text-gray-600 hover:bg-gray-100')}>
-            {t === 'live' ? 'Live monitor' : t === 'bans' ? 'Banned devices' : `Flags queue${o?.totals.openFlags ? ` (${o.totals.openFlags})` : ''}`}
-          </button>
-        ))}
-        <div className="ml-auto w-72">
-          <Select value={scope} onChange={(e) => { pickedRef.current = true; setScope(e.target.value); }}>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <TabBar
+          label="Proctoring section"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: 'live', label: 'Live monitor' },
+            { id: 'flags', label: `Flags queue${o?.totals.openFlags ? ` (${o.totals.openFlags})` : ''}` },
+            { id: 'bans', label: 'Banned devices' },
+          ]}
+        />
+        <div className="ml-auto w-full sm:w-72">
+          <Select aria-label="Proctoring exam scope" value={scope} onChange={(e) => { pickedRef.current = true; setScope(e.target.value); }}>
             <option value="all">All exams (mixed)</option>
             <option value="practice">Practice tests (all)</option>
             {!!o?.tournaments.length && <optgroup label="Tournaments">
@@ -132,21 +141,22 @@ export function ProctoringPage() {
         </div>
       </div>
 
+      {overview.error && <div className="mt-4"><ErrorBox error={overview.error} /></div>}
       {tab === 'live' ? <LiveWall scope={scope} onOpen={setOpen} overview={o} /> : tab === 'bans' ? <BannedDevices /> : <FlagsQueue scope={scope} onOpen={setOpen} />}
       {open && <SessionDrawer id={open} onClose={() => setOpen(null)} liveConfigured={!!o?.liveConfigured} />}
 
-      <div className="fixed bottom-4 right-4 z-40 flex w-80 flex-col gap-2">
+      <div className="fixed bottom-4 left-4 right-4 z-40 flex w-auto flex-col gap-2 sm:left-auto sm:w-80">
         {toasts.map((f) => (
-          <div key={f.id} className="rounded-xl border border-red-200 bg-white p-3 shadow-lg">
+          <div key={f.id} role="alert" className="rounded-xl border border-red-200 bg-white p-3 shadow-lg">
             <div className="flex items-start gap-2">
-              <TriangleAlert size={16} className="mt-0.5 text-red-600" />
-              <div className="flex-1">
+              <TriangleAlert size={16} className="mt-0.5 shrink-0 text-red-600" />
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">{FLAG_TYPES[f.type]?.labelEn ?? f.type}</p>
                 <p className="text-xs text-gray-500">{f.user?.displayName} · {f.tournament?.titleEn ?? f.testTitle ?? 'Practice'}</p>
                 {typeof f.message === 'string' && f.type === 'APP_SWITCH' && <p className="text-xs font-semibold text-red-600">Left the test app — student has been warned</p>}
-                <button className="mt-1 text-xs font-semibold text-brand-600" onClick={() => { setOpen(f.sessionId); setToasts((t) => t.filter((x) => x.id !== f.id)); }}>Review now</button>
+                <button type="button" className="mt-1 min-h-9 text-xs font-semibold text-brand-700 underline" onClick={() => { setOpen(f.sessionId); setToasts((t) => t.filter((x) => x.id !== f.id)); }}>Review now</button>
               </div>
-              <button onClick={() => setToasts((t) => t.filter((x) => x.id !== f.id))}><X size={14} /></button>
+              <button type="button" aria-label="Dismiss alert" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-gray-100" onClick={() => setToasts((t) => t.filter((x) => x.id !== f.id))}><X size={14} /></button>
             </div>
           </div>
         ))}
@@ -197,19 +207,20 @@ function LiveWall({ scope, onOpen, overview }: { scope: string; onOpen: (id: str
         </Card>
       )}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="w-44"><Select value={status} onChange={(e) => setStatus(e.target.value)}><option value="ACTIVE">Taking now</option><option value="ENDED">Finished</option><option value="TERMINATED">Ended by proctor</option></Select></div>
-        <div className="w-44"><Select value={risk} onChange={(e) => setRisk(e.target.value)}><option value="">Any trust</option><option value="LOW">Low trust</option><option value="REVIEW">Needs review</option><option value="OK">Trusted</option></Select></div>
-        <div className="flex overflow-hidden rounded-xl border border-gray-200 bg-white text-sm">
-          {(['wall', 'cards'] as const).map((v) => <button key={v} onClick={() => pickView(v)} className={cx('whitespace-nowrap px-3 py-2 font-semibold', view === v ? 'bg-ink text-white' : 'text-gray-600 hover:bg-gray-50')}>{v === 'wall' ? 'Wall (all on one screen)' : 'Cards'}</button>)}
+        <div className="w-44"><Select aria-label="Session status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="ACTIVE">Taking now</option><option value="ENDED">Finished</option><option value="TERMINATED">Ended by proctor</option></Select></div>
+        <div className="w-44"><Select aria-label="Trust filter" value={risk} onChange={(e) => setRisk(e.target.value)}><option value="">Any trust</option><option value="LOW">Low trust</option><option value="REVIEW">Needs review</option><option value="OK">Trusted</option></Select></div>
+        <div role="group" aria-label="View layout" className="flex overflow-hidden rounded-xl border border-gray-200 bg-white text-sm">
+          {(['wall', 'cards'] as const).map((v) => <button key={v} type="button" onClick={() => pickView(v)} className={cx('min-h-11 whitespace-nowrap px-3 py-2 font-semibold', view === v ? 'bg-ink text-white dark:bg-brand-500 dark:text-ink' : 'text-gray-600 hover:bg-gray-50')}>{v === 'wall' ? 'Wall (all on one screen)' : 'Cards'}</button>)}
         </div>
-        <div className="whitespace-nowrap"><Button variant="secondary" onClick={() => void wallRef.current?.requestFullscreen?.()}>Full screen</Button></div>
+        <div className="whitespace-nowrap"><Button variant="secondary" onClick={() => void wallRef.current?.requestFullscreen?.().catch(() => undefined)}>Full screen</Button></div>
         <span className="self-center text-xs text-gray-500">{rows.length} students · lowest trust first · trust is visible to admins only</span>
       </div>
-      <ErrorBox error={sessions.error} />
-      {!rows.length ? (
+      {!sessions.data ? (
+        <QueryNotice error={sessions.error} onRetry={() => void sessions.refetch()} loadingLabel="Loading proctored sessions…" />
+      ) : !rows.length ? (
         <Empty>No {status === 'ACTIVE' ? 'students are taking a proctored test right now' : 'sessions'}.</Empty>
       ) : (
-        <div ref={wallRef} className={cx(view === 'wall' && 'bg-gray-50 p-2')}>
+        <div ref={wallRef} className={cx(view === 'wall' && 'rounded-xl bg-gray-50 p-3', 'fullscreen:overflow-y-auto fullscreen:bg-paper fullscreen:p-6')}>
         {view === 'wall' && (
           <>
             <div className="mb-2 flex flex-wrap gap-2 text-xs font-semibold">
@@ -221,9 +232,9 @@ function LiveWall({ scope, onOpen, overview }: { scope: string; onOpen: (id: str
             </div>
             <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
               {rows.map((s) => (
-                <button key={s.id} onClick={() => onOpen(s.id)} title={`${s.user.displayName} · trust ${s.trust} · ${s.openFlags} open flags`} className={cx('overflow-hidden rounded-xl bg-white text-left shadow-sm ring-2 transition hover:shadow-md', TRUST_RING[s.trustBand])}>
+                <button key={s.id} type="button" onClick={() => onOpen(s.id)} aria-label={`${s.user.displayName}, trust ${s.trust}, ${s.openFlags} open flags`} title={`${s.user.displayName} · trust ${s.trust} · ${s.openFlags} open flags`} className={cx('overflow-hidden rounded-xl bg-white text-left shadow-sm ring-2 transition hover:shadow-md', TRUST_RING[s.trustBand])}>
                   <div className="relative aspect-[4/3] bg-gray-900">
-                    {s.snapshotUrl ? <img src={s.snapshotUrl} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center px-1 text-center text-[10px] text-gray-400">{s.mode === 'BASIC' ? 'no camera' : 'waiting…'}</div>}
+                    {s.snapshotUrl ? <img src={s.snapshotUrl} alt={`Latest snapshot of ${s.user.displayName}`} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center px-1 text-center text-[10px] text-gray-300">{s.mode === 'BASIC' ? 'no camera' : 'waiting…'}</div>}
                     <span className={cx('absolute left-1 top-1 h-2 w-2 rounded-full ring-1 ring-white', s.online ? 'bg-emerald-500' : 'bg-gray-400')} />
                     {(s.live || s.features?.liveStream) && <span className="absolute right-1 top-1 rounded bg-red-600 px-1 text-[9px] font-bold text-white">LIVE</span>}
                     {s.appState && s.appState !== 'active' && <span className="absolute bottom-1 left-1 rounded bg-red-600/90 px-1 text-[9px] font-bold text-white">LEFT APP</span>}
@@ -243,9 +254,9 @@ function LiveWall({ scope, onOpen, overview }: { scope: string; onOpen: (id: str
         )}
         {view === 'cards' && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-6">
           {rows.map((s) => (
-            <button key={s.id} onClick={() => onOpen(s.id)} className={cx('overflow-hidden rounded-2xl bg-white text-left shadow-sm ring-2 transition hover:shadow-md', TRUST_RING[s.trustBand])}>
+            <button key={s.id} type="button" onClick={() => onOpen(s.id)} aria-label={`Inspect ${s.user.displayName}, trust ${s.trust}`} className={cx('overflow-hidden rounded-2xl bg-white text-left shadow-sm ring-2 transition hover:shadow-md', TRUST_RING[s.trustBand])}>
               <div className="relative aspect-[4/3] bg-gray-900">
-                {s.snapshotUrl ? <img src={s.snapshotUrl} alt="" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs text-gray-400">{s.mode === 'BASIC' ? 'No camera (basic mode)' : 'Waiting for snapshot'}</div>}
+                {s.snapshotUrl ? <img src={s.snapshotUrl} alt={`Latest snapshot of ${s.user.displayName}`} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-xs text-gray-300">{s.mode === 'BASIC' ? 'No camera (basic mode)' : 'Waiting for snapshot'}</div>}
                 <span className={cx('absolute left-2 top-2 h-2.5 w-2.5 rounded-full ring-2 ring-white', s.online ? 'bg-emerald-500' : 'bg-gray-400')} />
                 {(s.live || s.features?.liveStream) && <span className="absolute right-2 top-2 rounded bg-red-600 px-1.5 text-[10px] font-bold text-white">{s.live ? 'WATCHING' : 'STREAMING'}</span>}
                 {s.appState && s.appState !== 'active' && <span className="absolute bottom-2 left-2 rounded bg-red-600/90 px-1.5 text-[10px] font-bold text-white">LEFT APP</span>}
@@ -334,94 +345,30 @@ function FlagsQueue({ scope, onOpen }: { scope: string; onOpen: (id: string) => 
   const [status, setStatus] = useState('OPEN');
   const [severity, setSeverity] = useState('');
   const [type, setType] = useState('');
-  const params = new URLSearchParams({ status, ...(severity && { severity }), ...(type && { type }), ...(scope.startsWith('test:') ? { testId: scope.slice(5) } : scope !== 'all' && scope !== 'practice' && { tournamentId: scope }) });
+  const params = new URLSearchParams({
+    status,
+    ...(severity && { severity }),
+    ...(type && { type }),
+    ...(scope === 'practice'
+      ? { practice: '1' }
+      : scope.startsWith('test:')
+        ? { testId: scope.slice(5) }
+        : scope !== 'all'
+          ? { tournamentId: scope }
+          : {}),
+  });
   const flags = useQuery({ queryKey: ['proctor-flags', params.toString()], queryFn: () => api<ProctorFlagDto[]>(`/v1/admin/proctor/flags?${params}`), refetchInterval: 20_000 });
   return (
     <Card className="mt-4">
       <div className="mb-2 flex flex-wrap gap-2">
-        <Select className="w-36" value={status} onChange={(e) => setStatus(e.target.value)}><option>OPEN</option><option>CONFIRMED</option><option>DISMISSED</option></Select>
-        <Select className="w-44" value={severity} onChange={(e) => setSeverity(e.target.value)}><option value="">All severities</option><option value="CRITICAL">Critical</option><option value="HIGH,CRITICAL">High + critical</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></Select>
-        <Select className="w-56" value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{PROCTOR_FLAG_TYPES.map((t) => <option key={t} value={t}>{FLAG_TYPES[t].labelEn}</option>)}</Select>
+        <Select aria-label="Flag status" className="w-36" value={status} onChange={(e) => setStatus(e.target.value)}><option>OPEN</option><option>CONFIRMED</option><option>DISMISSED</option></Select>
+        <Select aria-label="Flag severity" className="w-44" value={severity} onChange={(e) => setSeverity(e.target.value)}><option value="">All severities</option><option value="CRITICAL">Critical</option><option value="HIGH,CRITICAL">High + critical</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></Select>
+        <Select aria-label="Flag type" className="w-56" value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{PROCTOR_FLAG_TYPES.map((t) => <option key={t} value={t}>{FLAG_TYPES[t].labelEn}</option>)}</Select>
       </div>
-      <ErrorBox error={flags.error} />
-      {!flags.data?.length ? <Empty>No flags match.</Empty> : <ul className="divide-y divide-gray-100">{flags.data.map((f) => <FlagRow key={f.id} f={f} showUser onOpen={() => onOpen(f.sessionId)} />)}</ul>}
+      {!flags.data ? (
+        <QueryNotice error={flags.error} onRetry={() => void flags.refetch()} loadingLabel="Loading flags…" />
+      ) : !flags.data.length ? <Empty>No flags match.</Empty> : <ul className="divide-y divide-gray-100">{flags.data.map((f) => <FlagRow key={f.id} f={f} showUser onOpen={() => onOpen(f.sessionId)} />)}</ul>}
     </Card>
-  );
-}
-
-/** Subscribes to the student's camera + mic over LiveKit. */
-function LiveVideo({ sessionId, onClose }: { sessionId: string; onClose: () => void }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const screenRef = useRef<HTMLVideoElement>(null);
-  const [hasScreen, setHasScreen] = useState(false);
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [state, setState] = useState('Requesting the student’s camera…');
-  const [error, setError] = useState<unknown>(null);
-  const [captured, setCaptured] = useState(false);
-  const qc = useQueryClient();
-  useEffect(() => {
-    const room = new Room({ adaptiveStream: true });
-    let cancelled = false;
-    (async () => {
-      try {
-        const t = await api<{ url: string; token: string }>(`/v1/admin/proctor/sessions/${sessionId}/live`, { method: 'POST' });
-        room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
-          if (track.kind === Track.Kind.Video && track.source === Track.Source.ScreenShare) {
-            if (screenRef.current) track.attach(screenRef.current);
-            setHasScreen(true);
-          } else if (track.kind === Track.Kind.Video && videoRef.current) track.attach(videoRef.current);
-          if (track.kind === Track.Kind.Audio && audioRef.current) track.attach(audioRef.current);
-          setState('Live');
-        });
-        room.on(RoomEvent.ParticipantDisconnected, () => setState('Student disconnected — waiting…'));
-        await room.connect(t.url, t.token);
-        if (!cancelled) setState('Connected — waiting for the student’s phone to start streaming…');
-      } catch (e) {
-        setError(e);
-      }
-    })();
-    return () => {
-      cancelled = true;
-      void room.disconnect();
-      void api(`/v1/admin/proctor/sessions/${sessionId}/live/stop`, { method: 'POST' }).catch(() => undefined);
-    };
-  }, [sessionId]);
-
-  async function capture() {
-    const v = videoRef.current;
-    if (!v || !v.videoWidth) return;
-    const c = document.createElement('canvas');
-    c.width = v.videoWidth;
-    c.height = v.videoHeight;
-    c.getContext('2d')!.drawImage(v, 0, 0);
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.85));
-    if (!blob) return;
-    const fd = new FormData();
-    fd.append('image', blob, 'capture.jpg');
-    fd.append('message', 'Captured from live view');
-    await api(`/v1/admin/proctor/sessions/${sessionId}/evidence`, { method: 'POST', body: fd });
-    setCaptured(true);
-    setTimeout(() => setCaptured(false), 2000);
-    void qc.invalidateQueries({ queryKey: ['proctor-session', sessionId] });
-  }
-
-  return (
-    <div className="rounded-2xl bg-gray-900 p-2">
-      <div className={cx('grid gap-2', hasScreen && 'sm:grid-cols-2')}>
-        <div><p className="mb-1 text-[11px] font-semibold uppercase text-gray-400">Camera</p><video ref={videoRef} autoPlay playsInline muted className="aspect-video w-full rounded-xl bg-black object-contain" /></div>
-        <div className={hasScreen ? '' : 'hidden'}><p className="mb-1 text-[11px] font-semibold uppercase text-gray-400">Screen</p><video ref={screenRef} autoPlay playsInline muted className="aspect-video w-full rounded-xl bg-black object-contain" /></div>
-      </div>
-      <audio ref={audioRef} autoPlay />
-      <div className="mt-2 flex items-center gap-2 text-xs text-gray-300">
-        <Radio size={14} className={state === 'Live' ? 'text-red-500' : ''} /> {state}
-        <span className="ml-auto flex gap-2">
-          {can('proctor.act') && <Button size="sm" variant="secondary" onClick={capture}><Camera size={14} /> {captured ? 'Saved as evidence' : 'Capture evidence'}</Button>}
-          <Button size="sm" variant="secondary" onClick={onClose}><Square size={14} /> Stop</Button>
-        </span>
-      </div>
-      <ErrorBox error={error} />
-      <p className="mt-1 text-[11px] text-gray-500">Your viewing is logged. The student sees a “proctor is watching” indicator.</p>
-    </div>
   );
 }
 
@@ -430,6 +377,17 @@ function SessionDrawer({ id, onClose, liveConfigured }: { id: string; onClose: (
   const q = useQuery({ queryKey: ['proctor-session', id], queryFn: () => api<ProctorSessionDetailDto>(`/v1/admin/proctor/sessions/${id}`), refetchInterval: 15_000 });
   const [live, setLive] = useState(false);
   const [dialog, setDialog] = useState<null | 'warn' | 'terminate' | 'block' | 'note' | 'disqualify' | 'ban-device' | 'reinstate'>(null);
+  const analyse = useMutation({
+    mutationFn: () => api(`/v1/admin/proctor/sessions/${id}/analyse`, { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['proctor-session', id] }),
+  });
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !dialog) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [dialog, onClose]);
   const s = q.data;
   const integrity = s?.integrity ?? {};
   const issues = useMemo(() => {
@@ -448,24 +406,31 @@ function SessionDrawer({ id, onClose, liveConfigured }: { id: string; onClose: (
   }, [integrity]);
 
   return (
-    <div className="fixed inset-0 z-30 flex justify-end bg-black/30" onClick={onClose}>
-      <div className="h-full w-full max-w-6xl overflow-y-auto bg-gray-50 p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-start gap-3">
-          <div className="flex-1">
-            <h2 className="text-xl font-extrabold">{s?.user.displayName ?? '…'}</h2>
-            <p className="text-sm text-gray-500">{s?.user.email} · {s?.tournament?.titleEn ?? 'Practice test'} · {s && PROCTOR_MODE_INFO[s.mode].labelEn} · consent v{s?.consentVersion} at {fmtDate(s?.consentAt)}</p>
+    <div className="fixed inset-0 z-30 flex justify-end overflow-hidden bg-black/30" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="proctor-drawer-title"
+        className="tw-motion-drawer h-full w-full max-w-6xl overflow-y-auto bg-paper p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-4 flex flex-wrap items-start gap-3">
+          <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+            <h2 id="proctor-drawer-title" className="break-words text-xl font-extrabold">{s?.user.displayName ?? '…'}</h2>
+            <p className="break-words text-sm text-gray-500">{s?.user.email} · {s?.tournament?.titleEn ?? 'Practice test'} · {s && PROCTOR_MODE_INFO[s.mode].labelEn} · consent v{s?.consentVersion} at {fmtDate(s?.consentAt)}</p>
           </div>
           {s && <Badge tone={s.risk === 'LOW' ? 'green' : s.risk === 'MEDIUM' ? 'amber' : s.risk === 'HIGH' ? 'red' : 'violet'}>Risk {s.riskScore} · {s.risk}</Badge>}
           {s && <Badge tone={s.status === 'ACTIVE' ? 'blue' : s.status === 'TERMINATED' ? 'red' : 'gray'}>{s.status}</Badge>}
-          <button onClick={onClose}><X /></button>
+          <button type="button" onClick={onClose} aria-label="Close proctoring details" className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-gray-100"><X /></button>
         </div>
-        <ErrorBox error={q.error} />
-        {s && (
+        {!s ? <QueryNotice error={q.error} onRetry={() => void q.refetch()} loadingLabel="Loading session…" /> : (
           <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
             <div className="space-y-4">
               <Card title={<span className="flex items-center gap-2"><Video size={16} /> Camera & voice</span>}>
                 {live ? (
-                  <LiveVideo sessionId={s.id} onClose={() => setLive(false)} />
+                  <Suspense fallback={<div role="status" className="flex aspect-video items-center justify-center rounded-xl bg-gray-900 text-sm text-gray-300">Connecting to live video…</div>}>
+                    <LiveProctorVideo sessionId={s.id} onClose={() => setLive(false)} />
+                  </Suspense>
                 ) : (
                   <div className="relative">
                     {s.snapshotUrl ? <img src={s.snapshotUrl} alt="latest snapshot" className="aspect-video w-full rounded-xl bg-black object-contain" /> : <div className="flex aspect-video items-center justify-center rounded-xl bg-gray-900 text-sm text-gray-400">No snapshot yet</div>}
@@ -554,8 +519,9 @@ function SessionDrawer({ id, onClose, liveConfigured }: { id: string; onClose: (
                     <Button variant="primary" disabled={s.status === 'ACTIVE'} onClick={() => setDialog('reinstate')}><Radio size={14} /> Reinstate attempt</Button>
                     <Button variant="danger" disabled={!s.tournament} onClick={() => setDialog('disqualify')}><CircleAlert size={14} /> Disqualify</Button>
                     <Button variant="danger" onClick={() => setDialog('ban-device')}><Smartphone size={14} /> Ban device</Button>
-                    <Button variant="secondary" onClick={() => void api(`/v1/admin/proctor/sessions/${s.id}/analyse`, { method: 'POST' }).then(() => qc.invalidateQueries({ queryKey: ['proctor-session', id] }))}><ShieldCheck size={14} /> Re-run answer analysis</Button>
+                    <Button variant="secondary" disabled={analyse.isPending} onClick={() => analyse.mutate()}><ShieldCheck size={14} /> {analyse.isPending ? 'Analysing…' : 'Re-run answer analysis'}</Button>
                   </div>
+                  <div className="mt-2"><ErrorBox error={analyse.error} /></div>
                   <p className="mt-2 text-xs text-gray-500">Disqualify removes the student from the ranking and rewards (applied at once while results are in review, otherwise when they are first generated). Ban device blocks this phone from proctored tests until lifted. Nothing here is automatic; every action is audited.</p>
                 </Card>
               )}
@@ -577,7 +543,19 @@ function SessionDrawer({ id, onClose, liveConfigured }: { id: string; onClose: (
             </div>
           </div>
         )}
-        {dialog && s && <ActionDialog kind={dialog} session={s} onClose={() => { setDialog(null); void qc.invalidateQueries({ queryKey: ['proctor-session', id] }); void qc.invalidateQueries({ queryKey: ['proctor-sessions'] }); }} />}
+        {dialog && s && (
+          <ActionDialog
+            kind={dialog}
+            session={s}
+            onClose={() => setDialog(null)}
+            onDone={() => {
+              setDialog(null);
+              void qc.invalidateQueries({ queryKey: ['proctor-session', id] });
+              void qc.invalidateQueries({ queryKey: ['proctor-sessions'] });
+              void qc.invalidateQueries({ queryKey: ['proctor-overview'] });
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -585,33 +563,36 @@ function SessionDrawer({ id, onClose, liveConfigured }: { id: string; onClose: (
 
 function Stat({ label, value, bad }: { label: string; value: string; bad?: boolean }) {
   return (
-    <div className={cx('rounded-xl p-3', bad ? 'bg-red-50 text-red-700' : 'bg-gray-50')}>
+    <div className={cx('rounded-xl border p-3', bad ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200' : 'border-gray-200 bg-gray-50')}>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">{label}</p>
       <p className="mt-1 font-bold">{value}</p>
     </div>
   );
 }
 
-function ActionDialog({ kind, session, onClose }: { kind: 'warn' | 'terminate' | 'block' | 'note' | 'disqualify' | 'ban-device' | 'reinstate'; session: ProctorSessionDetailDto; onClose: () => void }) {
+function ActionDialog({ kind, session, onClose, onDone }: { kind: 'warn' | 'terminate' | 'block' | 'note' | 'disqualify' | 'ban-device' | 'reinstate'; session: ProctorSessionDetailDto; onClose: () => void; onDone: () => void }) {
   const [text, setText] = useState(kind === 'warn' ? WARN_PRESETS[0] : '');
   const [severity, setSeverity] = useState<FlagSeverity>('HIGH');
   const [minutes, setMinutes] = useState('');
+  const parsedMin = minutes.trim() ? Number(minutes) : null;
+  const minutesInvalid = kind === 'reinstate' && parsedMin !== null && (!Number.isInteger(parsedMin) || parsedMin < 1 || parsedMin > 240);
   const m = useMutation({
     mutationFn: () => {
-      if (kind === 'reinstate') return api(`/v1/admin/proctor/attempts/${session.attemptId}/reinstate`, { method: 'POST', json: { reason: text, ...(minutes && { minutes: Number(minutes) }) } });
+      const clean = text.trim();
+      if (kind === 'reinstate') return api(`/v1/admin/proctor/attempts/${session.attemptId}/reinstate`, { method: 'POST', json: { reason: clean, ...(parsedMin !== null && { minutes: parsedMin }) } });
       const base = `/v1/admin/proctor/sessions/${session.id}`;
-      if (kind === 'warn') return api(`${base}/warn`, { method: 'POST', json: { message: text } });
-      if (kind === 'note') return api(`${base}/flags`, { method: 'POST', json: { type: 'ADMIN_NOTE', message: text, severity } });
-      return api(`${base}/${kind}`, { method: 'POST', json: { reason: text } });
+      if (kind === 'warn') return api(`${base}/warn`, { method: 'POST', json: { message: clean } });
+      if (kind === 'note') return api(`${base}/flags`, { method: 'POST', json: { type: 'ADMIN_NOTE', message: clean, severity } });
+      return api(`${base}/${kind}`, { method: 'POST', json: { reason: clean } });
     },
-    onSuccess: onClose,
+    onSuccess: onDone,
   });
   const title = { warn: 'Send a warning', terminate: 'End this test now', block: 'Block this account', note: 'Add an observation', disqualify: 'Disqualify from results', 'ban-device': 'Ban this device', reinstate: 'Reinstate this attempt' }[kind];
   return (
     <Modal open onClose={onClose} title={title}>
       {kind === 'warn' && (
-        <div className="mb-3 flex flex-wrap gap-1">
-          {WARN_PRESETS.map((p) => <button key={p} className="rounded-lg bg-gray-100 px-2 py-1 text-xs hover:bg-gray-200" onClick={() => setText(p)}>{p}</button>)}
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {WARN_PRESETS.map((p) => <button key={p} type="button" className="min-h-9 rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium hover:bg-gray-200" onClick={() => setText(p)}>{p}</button>)}
         </div>
       )}
       <Field label={kind === 'warn' ? 'Message shown to the student (and pushed)' : kind === 'note' ? 'What did you observe?' : 'Reason (shown to the student and kept in the audit log)'}>
@@ -623,17 +604,17 @@ function ActionDialog({ kind, session, onClose }: { kind: 'warn' | 'terminate' |
       {kind === 'terminate' && <p className="mt-2 text-sm text-gray-600">Saved answers are submitted and scored. The student is told why and can appeal.</p>}
       {kind === 'reinstate' && (
         <>
-          <Field label="Minutes to give (blank = the time that was left when it was submitted)" className="mt-3"><input className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm" type="number" min={1} max={240} value={minutes} onChange={(e) => setMinutes(e.target.value)} /></Field>
+          <Field label="Minutes to give (1–240, blank = time remaining)" error={minutesInvalid ? 'Enter a whole number of minutes between 1 and 240.' : undefined} className="mt-3"><input className="min-h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-ink" type="number" min={1} max={240} step={1} value={minutes} onChange={(e) => setMinutes(e.target.value)} /></Field>
           <p className="mt-2 text-sm text-gray-600">Reopens the test with the saved answers so {session.user.displayName} can continue. The old score is discarded and recalculated on the next submit; the automatic-submit count starts again. Tournament attempts can only be reinstated while the tournament is live. Students have no way to ask for this in the app except by contacting support.</p>
         </>
       )}
       {kind === 'disqualify' && <p className="mt-2 text-sm text-red-700">Removes {session.user.displayName} from the ranking and rewards for this tournament. The student is told why and can appeal. Reinstate from Tournaments → Results.</p>}
       {kind === 'ban-device' && <p className="mt-2 text-sm text-red-700">This phone (and its App Attest key) can no longer start proctored tests, even on a new account. Lift it under Proctoring → Banned devices.</p>}
       {kind === 'block' && <p className="mt-2 text-sm text-red-700">Suspends {session.user.displayName}’s account, ends any test in progress and signs them out everywhere. Reinstate from Students.</p>}
-      <ErrorBox error={m.error} />
+      <div className="mt-3"><ErrorBox error={m.error} /></div>
       <div className="mt-4 flex justify-end gap-2">
-        <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button variant={kind === 'terminate' || kind === 'block' || kind === 'disqualify' || kind === 'ban-device' ? 'danger' : 'primary'} disabled={text.trim().length < 3 || m.isPending} onClick={() => m.mutate()}>{title}</Button>
+        <Button variant="secondary" disabled={m.isPending} onClick={onClose}>Cancel</Button>
+        <Button variant={kind === 'terminate' || kind === 'block' || kind === 'disqualify' || kind === 'ban-device' ? 'danger' : 'primary'} disabled={text.trim().length < 3 || minutesInvalid || m.isPending} onClick={() => m.mutate()}>{m.isPending ? 'Saving…' : title}</Button>
       </div>
     </Modal>
   );
@@ -652,8 +633,8 @@ function BannedDevices() {
   });
   return (
     <Card title="Banned devices" className="mt-4">
-      <ErrorBox error={list.error ?? lift.error} />
-      {!list.data?.length ? <Empty>No banned devices.</Empty> : (
+      <div className="mb-2"><ErrorBox error={lift.error} /></div>
+      {!list.data ? <QueryNotice error={list.error} onRetry={() => void list.refetch()} loadingLabel="Loading banned devices…" /> : !list.data.length ? <Empty>No banned devices.</Empty> : (
         <ul className="divide-y divide-gray-100">
           {list.data.map((b) => (
             <li key={b.id} className="flex items-center gap-3 py-3 text-sm">

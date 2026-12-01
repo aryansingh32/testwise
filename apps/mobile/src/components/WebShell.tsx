@@ -1,48 +1,46 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { GLOBAL_CSS } from '../theme/web';
 import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-/** Widest the app column gets on desktop/tablet browsers; phones always fill the screen. */
-export const WEB_MAX_WIDTH = 480;
+/** Keep a phone-sized window focused, then open up to a useful tablet and desktop workspace. */
+export const WEB_MAX_WIDTH = 1180;
 
-/** Width the app actually renders at. Use instead of `useWindowDimensions().width` for anything sized from the screen width. */
-export function useAppWidth() {
+export type WindowClass = 'compact' | 'medium' | 'expanded';
+
+/** Window size classes work for tablets, split-screen windows, foldables, and browser resizing. */
+export function useWindowClass(): WindowClass {
   const { width } = useWindowDimensions();
-  return Platform.OS === 'web' && width > WEB_MAX_WIDTH + 32 ? WEB_MAX_WIDTH : width;
+  if (width >= 1024) return 'expanded';
+  if (width >= 768) return 'medium';
+  return 'compact';
 }
 
-/**
- * On the web, a wide window shows the app as a phone-sized column centred on a branded backdrop instead of
- * stretching layouts built for ~400px across a 1920px monitor. Narrow windows (real phones) are untouched.
- * On native this renders its children as-is.
- */
+export function useAppWidth() {
+  const { width } = useWindowDimensions();
+  return Platform.OS === 'web' ? Math.min(width, WEB_MAX_WIDTH) : width;
+}
+
 export function WebShell({ children }: { children: ReactNode }) {
-  const { width, height } = useWindowDimensions();
-  if (Platform.OS !== 'web' || width <= WEB_MAX_WIDTH + 32) return <>{children}</>;
-  // Tall enough windows get a framed "device" look; short ones just use the full height.
-  const framed = height >= 760;
+  const { width } = useWindowDimensions();
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const sheet = document.createElement('style');
+    sheet.id = 'testwise-browser-styles';
+    sheet.textContent = GLOBAL_CSS;
+    document.head.appendChild(sheet);
+    return () => sheet.remove();
+  }, []);
+  if (Platform.OS !== 'web') return <>{children}</>;
   return (
     <View style={styles.backdrop}>
-      <View aria-hidden pointerEvents="none" style={[styles.glow, { top: -160, left: -120, backgroundColor: 'rgba(245,158,11,0.16)' }]} />
-      <View aria-hidden pointerEvents="none" style={[styles.glow, { bottom: -200, right: -140, backgroundColor: 'rgba(96,165,250,0.16)' }]} />
-      <View style={[styles.column, framed && styles.framed]}>{children}</View>
+      <View style={[styles.column, width >= 768 && styles.tabletColumn, width > WEB_MAX_WIDTH && styles.columnBorder]}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: '#0B1530', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  glow: { position: 'absolute', width: 520, height: 520, borderRadius: 260 },
+  backdrop: { flex: 1, backgroundColor: '#EEF2F7', alignItems: 'center' },
   column: { flex: 1, width: '100%', maxWidth: WEB_MAX_WIDTH, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-  framed: {
-    flex: 0,
-    height: '92%',
-    maxHeight: 900,
-    borderRadius: 32,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    shadowColor: '#000000',
-    shadowOpacity: 0.45,
-    shadowRadius: 48,
-    shadowOffset: { width: 0, height: 24 },
-  },
+  tabletColumn: { backgroundColor: '#FFFFFF' },
+  columnBorder: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#E2E8F0' },
 });

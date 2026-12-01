@@ -1,3 +1,4 @@
+import { MotionCue, useReducedMotion } from './Motion';
 import { Ionicons } from '@expo/vector-icons';
 import { formatRupees, type CheckoutDto, type OrderDto } from '@testwise/shared';
 import { useEffect, useRef, useState } from 'react';
@@ -6,19 +7,39 @@ import { AppState, Linking, Modal, Platform, Pressable, StyleSheet, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { api, ApiError } from '../lib/api';
+import { emitPetIntent } from '../pet/intent';
 import { palette, radius } from '../theme/tokens';
 import { AppText, Button } from './ui';
 
+let razorpayScriptLoad: Promise<boolean> | null = null;
+
 function loadRazorpayScript(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (typeof window === 'undefined') return resolve(false);
-    if ((window as any).Razorpay) return resolve(true);
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if ((window as any).Razorpay) return Promise.resolve(true);
+  if (razorpayScriptLoad) return razorpayScriptLoad;
+  razorpayScriptLoad = new Promise((resolve) => {
     const script = document.createElement('script');
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    let settled = false;
+    const finish = (loaded: boolean) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      script.onload = null;
+      script.onerror = null;
+      const available = loaded && !!(window as any).Razorpay;
+      if (!available) {
+        script.remove();
+        razorpayScriptLoad = null;
+      }
+      resolve(available);
+    };
+    const timer = setTimeout(() => finish(false), 12_000);
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
     document.body.appendChild(script);
   });
+  return razorpayScriptLoad;
 }
 
 /**
@@ -33,22 +54,46 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const reduced = useReducedMotion();
+  const [messageState, setMessageState] = useState<{ orderId: string; value: { kind: 'success' | 'pending' | 'error'; text: string } } | null>(null);
   const paidRef = useRef(false);
+  const activeOrderId = useRef<string | undefined>(checkout?.order.id);
   const orderId = checkout?.order.id;
+  const message = messageState && messageState.orderId === orderId ? messageState.value : null;
   const hosted = !!checkout && checkout.provider !== 'MOCK';
   const inApp = hosted && Platform.OS !== 'web' && !!checkout?.checkoutUrl;
+
+  useEffect(() => {
+    activeOrderId.current = orderId;
+    paidRef.current = false;
+  }, [orderId]);
+
+  function setMessage(value: { kind: 'success' | 'pending' | 'error'; text: string } | null, targetOrderId = orderId) {
+    if (!targetOrderId) return;
+    setMessageState((current) => value ? { orderId: targetOrderId, value } : current?.orderId === targetOrderId ? null : current);
+  }
+
+  function markPaid(order: OrderDto) {
+    if (order.status !== 'PAID' || order.id !== activeOrderId.current || paidRef.current) return;
+    paidRef.current = true;
+    setMessage({ kind: 'success', text: t('checkout.success') }, order.id);
+    onPaid(order);
+  }
 
   const poll = async () => {
     if (paidRef.current || !orderId) return;
     try {
       const r = await api<OrderDto>(`/v1/me/orders/${orderId}`);
-      if (r.status === 'PAID' && !paidRef.current) {
-        paidRef.current = true;
-        setMessage({ ok: true, text: t('checkout.success') });
-        onPaid(r);
+      if (r.status === 'PAID') {
+        markPaid(r);
       } else if (r.status === 'FAILED' || r.status === 'CANCELLED') {
-        setMessage({ ok: false, text: t('checkout.failed') });
+        setMessage({ kind: 'error', text: t('checkout.failed') }, orderId);
+        emitPetIntent({
+          type: 'payment_failed',
+          orderId,
+          message: t('checkout.failed'),
+          timestamp: Date.now(),
+        });
       }
     } catch {
       /* transient network error: next tick retries */
@@ -75,13 +120,10 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
     setMessage(null);
     try {
       const r = await api<OrderDto>(`/v1/payments/mock/${o.id}/pay`, { method: 'POST', body: { outcome } });
-      if (r.status === 'PAID') {
-        paidRef.current = true;
-        setMessage({ ok: true, text: t('checkout.success') });
-        onPaid(r);
-      } else setMessage({ ok: false, text: t('checkout.failed') });
+      if (r.status === 'PAID') markPaid(r);
+      else setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
     } catch (e) {
-      setMessage({ ok: false, text: e instanceof ApiError ? e.message : t('common.error') });
+      setMessage({ kind: 'error', text: e instanceof ApiError ? e.message : t('common.error') }, o.id);
     } finally {
       setBusy(false);
     }
@@ -94,11 +136,16 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
     const loaded = await loadRazorpayScript();
     if (!loaded || !(window as any).Razorpay) {
       if (checkout?.checkoutUrl) {
-        void Linking.openURL(checkout.checkoutUrl);
-        setBusy(false);
+        try {
+          await Linking.openURL(checkout.checkoutUrl);
+        } catch {
+          setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+        } finally {
+          setBusy(false);
+        }
         return;
       }
-      setMessage({ ok: false, text: t('checkout.failed') });
+      setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
       setBusy(false);
       return;
     }
@@ -123,11 +170,9 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
               razorpaySignature: response.razorpay_signature,
             },
           });
-          paidRef.current = true;
-          setMessage({ ok: true, text: t('checkout.success') });
-          onPaid(verified);
+          markPaid(verified);
         } catch (e) {
-          setMessage({ ok: false, text: (e as Error).message });
+          setMessage({ kind: 'error', text: (e as Error).message }, o.id);
         } finally {
           setBusy(false);
         }
@@ -143,7 +188,22 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
       const rzp = new (window as any).Razorpay(options);
       rzp.open();
     } catch {
-      if (checkout?.checkoutUrl) void Linking.openURL(checkout.checkoutUrl);
+      if (checkout?.checkoutUrl) {
+        void Linking.openURL(checkout.checkoutUrl).catch(() => setMessage({ kind: 'error', text: t('checkout.failed') }, o.id));
+      } else setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+      setBusy(false);
+    }
+  }
+
+  async function openHostedCheckout() {
+    if (!checkout?.checkoutUrl || busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await Linking.openURL(checkout.checkoutUrl);
+    } catch {
+      setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+    } finally {
       setBusy(false);
     }
   }
@@ -153,11 +213,11 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
     try {
       const r = await api<OrderDto>(`/v1/me/orders/${o.id}`);
       if (r.status === 'PAID') {
-        paidRef.current = true;
-        setMessage({ ok: true, text: t('checkout.success') });
-        onPaid(r);
-      } else if (r.status === 'FAILED' || r.status === 'CANCELLED') setMessage({ ok: false, text: t('checkout.failed') });
-      else setMessage({ ok: true, text: t('checkout.pending') });
+        markPaid(r);
+      } else if (r.status === 'FAILED' || r.status === 'CANCELLED') setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+      else setMessage({ kind: 'pending', text: t('checkout.pending') }, o.id);
+    } catch {
+      setMessage({ kind: 'error', text: t('common.offline') }, o.id);
     } finally {
       setBusy(false);
     }
@@ -166,13 +226,13 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
   // Mobile In-App WebView Checkout
   if (inApp) {
     return (
-      <Modal visible animationType="slide" onRequestClose={onClose}>
+      <Modal visible animationType={reduced ? 'none' : 'slide'} onRequestClose={onClose}>
         <View style={{ flex: 1, backgroundColor: '#FFFFFF', paddingTop: insets.top }}>
           <View style={[styles.head, { paddingHorizontal: 16, paddingVertical: 12 }]}>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Ionicons name="shield-checkmark" size={16} color={palette.green} />
-                <AppText weight="extrabold" size={17}>{t('checkout.title')}</AppText>
+                <AppText variant="section">{t('checkout.title')}</AppText>
               </View>
               <AppText size={12} muted numberOfLines={1}>{o.descriptionEn} · {formatRupees(o.amountPaise)}</AppText>
             </View>
@@ -182,10 +242,10 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
           </View>
 
           {message && (
-            <View style={[styles.msg, { backgroundColor: message.ok ? '#ECFDF5' : '#FEF2F2', marginHorizontal: 16, marginBottom: 8 }]}>
-              <Ionicons name={message.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={message.ok ? palette.green : palette.red} />
-              <AppText size={13} color={message.ok ? '#065F46' : palette.red} style={{ flex: 1 }}>{message.text}</AppText>
-            </View>
+            <MotionCue trigger={message.kind} entrance accessibilityLiveRegion="polite" style={[styles.msg, { backgroundColor: message.kind === 'success' ? '#ECFDF5' : message.kind === 'pending' ? '#FFFBEB' : '#FEF2F2', marginHorizontal: 16, marginBottom: 8 }]}>
+              <Ionicons name={message.kind === 'success' ? 'checkmark-circle' : message.kind === 'pending' ? 'time-outline' : 'alert-circle'} size={18} color={message.kind === 'success' ? palette.green : message.kind === 'pending' ? palette.amberDark : palette.red} />
+              <AppText size={13} color={message.kind === 'success' ? '#065F46' : message.kind === 'pending' ? palette.amberDark : palette.red} style={{ flex: 1 }}>{message.text}</AppText>
+            </MotionCue>
           )}
 
           <WebView
@@ -218,7 +278,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
 
   // Web or Bottom Sheet Checkout Modal
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType={reduced ? 'none' : 'slide'} onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <View style={[styles.sheet, { paddingBottom: 20 + insets.bottom }]}>
         <View style={styles.handle} />
@@ -227,7 +287,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
             <View style={styles.badgeIcon}>
               <Ionicons name="shield-checkmark" size={18} color={palette.amberDark} />
             </View>
-            <AppText weight="extrabold" size={20}>{t('checkout.title')}</AppText>
+            <AppText variant="section">{t('checkout.title')}</AppText>
           </View>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t('common.cancel')}>
             <Ionicons name="close" size={22} color="#6B7280" />
@@ -256,10 +316,10 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
         </View>
 
         {message && (
-          <View style={[styles.msg, { backgroundColor: message.ok ? '#ECFDF5' : '#FEF2F2' }]}>
-            <Ionicons name={message.ok ? 'checkmark-circle' : 'alert-circle'} size={18} color={message.ok ? palette.green : palette.red} />
-            <AppText size={13} color={message.ok ? '#065F46' : palette.red} style={{ flex: 1 }}>{message.text}</AppText>
-          </View>
+          <MotionCue trigger={message.kind} entrance accessibilityLiveRegion="polite" style={[styles.msg, { backgroundColor: message.kind === 'success' ? '#ECFDF5' : message.kind === 'pending' ? '#FFFBEB' : '#FEF2F2' }]}>
+            <Ionicons name={message.kind === 'success' ? 'checkmark-circle' : message.kind === 'pending' ? 'time-outline' : 'alert-circle'} size={18} color={message.kind === 'success' ? palette.green : message.kind === 'pending' ? palette.amberDark : palette.red} />
+            <AppText size={13} color={message.kind === 'success' ? '#065F46' : message.kind === 'pending' ? palette.amberDark : palette.red} style={{ flex: 1 }}>{message.text}</AppText>
+          </MotionCue>
         )}
 
         {checkout.provider === 'MOCK' ? (
@@ -287,8 +347,9 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
               <Button
                 title={t('checkout.secure')}
                 icon="lock-closed"
-                onPress={() => checkout.checkoutUrl && Linking.openURL(checkout.checkoutUrl)}
+                onPress={openHostedCheckout}
                 disabled={!checkout.checkoutUrl}
+                loading={busy}
               />
             )}
             <Button title={t('checkout.checkStatus')} variant="secondary" onPress={checkStatus} loading={busy} style={{ marginTop: 8 }} />

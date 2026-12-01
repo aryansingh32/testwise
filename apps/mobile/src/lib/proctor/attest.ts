@@ -9,6 +9,8 @@ type AppIntegrity = typeof import('@expo/app-integrity');
 function lib(): AppIntegrity | null {
   if (Platform.OS === 'web') return null;
   try {
+    // Load native code only when supported by this runtime.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('@expo/app-integrity') as AppIntegrity;
   } catch {
     return null;

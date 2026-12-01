@@ -1,3 +1,4 @@
+import { DetailState } from '../../../components/Header';
 import { Ionicons } from '@expo/vector-icons';
 import { formatRupees, type TournamentDetailDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +11,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTournamentClock } from '../../../components/TournamentCard';
 import { useCoinPrice } from '../../../components/Wallet';
 import { TournamentActions } from '../../../components/TournamentActions';
-import { AppText, ErrorState, Loading, Pill, Screen, arena } from '../../../components/ui';
+import { PetHelpButton } from '../../../pet/PetProvider';
+import { PetAnchor } from '../../../pet/anchors';
+import { AppText, Pill, Screen, arena } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { compact, formatDateTime, useLocalized } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
@@ -43,8 +46,8 @@ function Expandable({ text }: { text: string | null }) {
 function KV({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
     <View style={styles.kv}>
-      <AppText size={13} theme={arena} muted>{k}</AppText>
-      <AppText weight={strong ? 'extrabold' : 'semibold'} size={13} theme={arena}>{v}</AppText>
+      <AppText size={13} theme={arena} muted style={{ flex: 1, minWidth: 0 }}>{k}</AppText>
+      <AppText weight={strong ? 'extrabold' : 'semibold'} size={13} theme={arena} style={{ flex: 1, minWidth: 0, textAlign: 'right' }}>{v}</AppText>
     </View>
   );
 }
@@ -62,8 +65,7 @@ export default function TournamentDetail() {
     refetchInterval: (q) => (['SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE'].includes(q.state.data?.status ?? '') ? 20_000 : false),
   });
 
-  if (isLoading) return <Screen theme={arena}><Loading theme={arena} /></Screen>;
-  if (error || !d) return <Screen theme={arena}><ErrorState theme={arena} error={error} onRetry={refetch} /></Screen>;
+  if (isLoading || error || !d) return <DetailState title={t('arena.tournaments')} fallback="/arena" theme={arena} loading={isLoading} error={error} onRetry={refetch} />;
   return <Detail d={d} insetsBottom={insets.bottom} language={language} t={t} L={L} />;
 }
 
@@ -80,7 +82,8 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
 
   return (
     <Screen theme={arena} edges={[]}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 + insetsBottom }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24, maxWidth: 960, width: '100%', alignSelf: 'center' }}>
+        <PetAnchor id="contest.hero">
         <LinearGradient colors={[d.bannerColor, '#050A1A']} style={styles.hero}>
           <View style={styles.heroTop}>
             <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/arena'))} style={styles.roundBtn} accessibilityLabel={t('common.back')}>
@@ -90,12 +93,13 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
               <Ionicons name="share-outline" size={20} color="#FFFFFF" />
             </Pressable>
           </View>
-          <View style={{ flexDirection: 'row', gap: 6, marginTop: 24 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 24 }}>
             {d.status === 'LIVE' && <Pill label={t('tournament.live')} color={palette.red} icon="radio-button-on" />}
             <Pill label={t(`tournament.formats.${d.format}`)} color="rgba(255,255,255,0.18)" />
             {d.exam && <Pill label={L(d.exam.nameEn, d.exam.nameHi) ?? ''} color="rgba(255,255,255,0.12)" />}
           </View>
           <AppText weight="extrabold" size={28} color="#FFFFFF" style={{ marginTop: 10 }}>{L(d.titleEn, d.titleHi)}</AppText>
+          <View style={{ marginTop: 6 }}><PetHelpButton dark /></View>
 
           {clock.active && d.status !== 'CANCELLED' && (
             <View style={styles.countdown}>
@@ -113,7 +117,7 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
               <View key={s.icon} style={styles.stat}>
                 <Ionicons name={s.icon} size={16} color={palette.amber} />
                 <AppText weight="extrabold" size={18} color="#FFFFFF">{s.v}</AppText>
-                <AppText size={11} color="rgba(255,255,255,0.6)">{s.k}</AppText>
+                <AppText size={11} color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>{s.k}</AppText>
               </View>
             ))}
           </View>
@@ -126,13 +130,14 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
             </View>
           </View>
         </LinearGradient>
+        </PetAnchor>
 
         <View style={{ paddingHorizontal: 20, gap: 14, marginTop: 4 }}>
           <View style={styles.trust}>
             <Ionicons name="shield-checkmark" size={22} color={palette.green} />
             <View style={{ flex: 1 }}>
               <AppText weight="bold" size={14} theme={arena}>{t('tournament.transparencyTitle')}</AppText>
-              <AppText size={12} theme={arena} muted>{t('tournament.transparencyBody')}</AppText>
+              <AppText variant="body" prose theme={arena} muted>{t('tournament.transparencyBody')}</AppText>
             </View>
           </View>
 
@@ -142,6 +147,7 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
             </Block>
           )}
 
+          <PetAnchor id="contest.prizes">
           <Block title={t('tournament.prizeTable')} icon="trophy-outline">
             {d.prizeTiers.length ? (
               <>
@@ -163,6 +169,7 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
               <AppText size={13} theme={arena} muted>{t('tournament.noPrizes')}</AppText>
             )}
           </Block>
+          </PetAnchor>
 
           <Block title={t('tournament.feeBreakdown')} icon="receipt-outline">
             {d.entryMode === 'FREE' ? (
@@ -207,9 +214,9 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: 16 + insetsBottom }]}>
-        <TournamentActions d={d} />
-      </View>
+      <PetAnchor id="contest.action" style={[styles.footer, { paddingBottom: 16 + insetsBottom }]}>
+        <View style={styles.footerContent}><TournamentActions d={d} /></View>
+      </PetAnchor>
     </Screen>
   );
 }
@@ -217,7 +224,7 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
 const styles = StyleSheet.create({
   hero: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 24 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between' },
-  roundBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+  roundBtn: { width: 48, height: 48, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   countdown: { marginTop: 16, padding: 14, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.25)', alignSelf: 'flex-start' },
   statsRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
   stat: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.07)' },
@@ -226,9 +233,10 @@ const styles = StyleSheet.create({
   trust: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: radius.md, backgroundColor: 'rgba(16,185,129,0.1)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.25)' },
   block: { padding: 16, borderRadius: radius.lg, backgroundColor: '#0F1B3D', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  kv: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 4 },
+  kv: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 4 },
   prizeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   prizeTop: { backgroundColor: 'rgba(245,158,11,0.08)', marginHorizontal: -8, paddingHorizontal: 8, borderRadius: 12 },
   rankBadge: { minWidth: 56, alignItems: 'center', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.1)' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, backgroundColor: '#050A1A', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  footer: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: '#050A1A', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
+  footerContent: { maxWidth: 920, width: '100%', alignSelf: 'center' },
 });

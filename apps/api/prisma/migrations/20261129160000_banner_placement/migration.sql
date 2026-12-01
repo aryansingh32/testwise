@@ -1,0 +1,3 @@
+CREATE TYPE "BannerPlacement" AS ENUM ('HOME_CAROUSEL', 'EVENT_AD');
+
+ALTER TABLE "Banner" ADD COLUMN "placement" "BannerPlacement" NOT NULL DEFAULT 'HOME_CAROUSEL';

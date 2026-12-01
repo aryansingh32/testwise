@@ -1,34 +1,62 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { StrictMode, useEffect, useState } from 'react';
+import { lazy, Suspense, StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import './index.css';
 import { ApiError, getSession, onSessionChange } from './lib/api';
-import { AdminsPage } from './pages/Admins';
-import { DuelsPage } from './pages/Duels';
-import { NotificationsPage } from './pages/Notifications';
-import { FinancePage, OrderDetailPage } from './pages/Finance';
-import { ResultsPage } from './pages/Results';
-import { SeriesEditorPage, StorePage } from './pages/Store';
-import { SupportPage, TicketPage } from './pages/Support';
-import { TestEditorPage } from './pages/TestEditor';
-import { TestsPage } from './pages/Tests';
-import { AuditPage } from './pages/Audit';
-import { CmsPage } from './pages/Cms';
-import { DashboardPage } from './pages/Dashboard';
-import { ImportPage } from './pages/Import';
-import { LoginPage } from './pages/Login';
-import { QuestionEditorPage } from './pages/QuestionEditor';
-import { QuestionsPage } from './pages/Questions';
-import { SettingsPage } from './pages/Settings';
-import { TaxonomyPage } from './pages/Taxonomy';
-import { TournamentEditorPage } from './pages/TournamentEditor';
-import { TournamentsPage } from './pages/Tournaments';
-import { UsersPage } from './pages/Users';
-import { ProctoringPage } from './pages/Proctoring';
-import { WalletPage } from './pages/Wallet';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const PetStudioPage = lazy(() => import('./pages/PetStudio').then(module => ({default:module.PetStudioPage})));
+const AdminsPage = lazy(() => import('./pages/Admins').then((module) => ({ default: module.AdminsPage })));
+const DuelsPage = lazy(() => import('./pages/Duels').then((module) => ({ default: module.DuelsPage })));
+const NotificationsPage = lazy(() => import('./pages/Notifications').then((module) => ({ default: module.NotificationsPage })));
+const FinancePage = lazy(() => import('./pages/Finance').then((module) => ({ default: module.FinancePage })));
+const OrderDetailPage = lazy(() => import('./pages/Finance').then((module) => ({ default: module.OrderDetailPage })));
+const ResultsPage = lazy(() => import('./pages/Results').then((module) => ({ default: module.ResultsPage })));
+const SeriesEditorPage = lazy(() => import('./pages/Store').then((module) => ({ default: module.SeriesEditorPage })));
+const StorePage = lazy(() => import('./pages/Store').then((module) => ({ default: module.StorePage })));
+const SupportPage = lazy(() => import('./pages/Support').then((module) => ({ default: module.SupportPage })));
+const TicketPage = lazy(() => import('./pages/Support').then((module) => ({ default: module.TicketPage })));
+const TestEditorPage = lazy(() => import('./pages/TestEditor').then((module) => ({ default: module.TestEditorPage })));
+const TestsPage = lazy(() => import('./pages/Tests').then((module) => ({ default: module.TestsPage })));
+const AuditPage = lazy(() => import('./pages/Audit').then((module) => ({ default: module.AuditPage })));
+const CmsPage = lazy(() => import('./pages/Cms').then((module) => ({ default: module.CmsPage })));
+const DashboardPage = lazy(() => import('./pages/Dashboard').then((module) => ({ default: module.DashboardPage })));
+const ImportPage = lazy(() => import('./pages/Import').then((module) => ({ default: module.ImportPage })));
+const LoginPage = lazy(() => import('./pages/Login').then((module) => ({ default: module.LoginPage })));
+const QuestionEditorPage = lazy(() => import('./pages/QuestionEditor').then((module) => ({ default: module.QuestionEditorPage })));
+const QuestionsPage = lazy(() => import('./pages/Questions').then((module) => ({ default: module.QuestionsPage })));
+const SettingsPage = lazy(() => import('./pages/Settings').then((module) => ({ default: module.SettingsPage })));
+const TaxonomyPage = lazy(() => import('./pages/Taxonomy').then((module) => ({ default: module.TaxonomyPage })));
+const TournamentEditorPage = lazy(() => import('./pages/TournamentEditor').then((module) => ({ default: module.TournamentEditorPage })));
+const TournamentsPage = lazy(() => import('./pages/Tournaments').then((module) => ({ default: module.TournamentsPage })));
+const UsersPage = lazy(() => import('./pages/Users').then((module) => ({ default: module.UsersPage })));
+const ProctoringPage = lazy(() => import('./pages/Proctoring').then((module) => ({ default: module.ProctoringPage })));
+const WalletPage = lazy(() => import('./pages/Wallet').then((module) => ({ default: module.WalletPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,9 +80,10 @@ function App() {
     [],
   );
   const location = useLocation();
-  if (!session) return <LoginPage />;
+  if (!session) return <Suspense fallback={<div role="status" className="p-8">Loading sign-in…</div>}><LoginPage /></Suspense>;
   return (
     <ErrorBoundary resetKey={location.pathname}>
+    <Suspense fallback={<div role="status" className="p-8 text-gray-600">Loading page…</div>}>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<DashboardPage />} />
@@ -84,12 +113,15 @@ function App() {
         <Route path="duels" element={<DuelsPage />} />
         <Route path="cms" element={<CmsPage />} />
         <Route path="users" element={<UsersPage />} />
+        <Route path="pet-studio" element={<PetStudioPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="admins" element={<AdminsPage />} />
         <Route path="audit" element={<AuditPage />} />
-        <Route path="*" element={<p className="text-gray-500">Page not found.</p>} />
+        <Route path="login" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<div role="status"><h1 className="text-xl font-bold">Page not found</h1><p className="mt-2 text-gray-600">Check the address or choose a page from the menu.</p></div>} />
       </Route>
     </Routes>
+    </Suspense>
     </ErrorBoundary>
   );
 }

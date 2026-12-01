@@ -123,7 +123,9 @@ export class AdminDuelsController {
   @Patch('bot-config')
   @RequirePermission(Permission.CONFIG_WRITE)
   updateBotConfig(@Body() body: Record<string, unknown>, @AdminActor() actor: AuditActor) {
-    return this.duels.updateBotConfig(body, actor);
+    const expectedVersion = typeof body.expectedVersion === 'number' ? body.expectedVersion : undefined;
+    const { expectedVersion: _ev, ...patch } = body;
+    return this.duels.updateBotConfig(patch, actor, expectedVersion);
   }
 }
 

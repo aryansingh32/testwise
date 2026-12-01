@@ -59,7 +59,7 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
       <LinearGradient colors={[t.bannerColor, '#0B1530']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
         <View style={styles.glow} />
         <View style={styles.row}>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', flex: 1, gap: 6 }}>
             {t.status === 'LIVE' ? (
               <Pill label={tr('tournament.live')} color={palette.red} icon="radio-button-on" />
             ) : (
@@ -72,7 +72,7 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
           </AppText>
         </View>
 
-        <AppText weight="extrabold" size={19} color="#FFFFFF" numberOfLines={2} style={{ marginTop: 12 }}>
+        <AppText variant="section" color="#FFFFFF" numberOfLines={2} style={{ marginTop: 12 }}>
           {L(t.titleEn, t.titleHi)}
         </AppText>
         <AppText size={12} color="rgba(255,255,255,0.7)" style={{ marginTop: 4 }}>
@@ -112,9 +112,9 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: 18, minHeight: 210, overflow: 'hidden' },
+  card: { borderRadius: radius.md, padding: 18, minHeight: 210, overflow: 'hidden' },
   glow: { position: 'absolute', width: 180, height: 180, borderRadius: 90, right: -60, top: -60, backgroundColor: 'rgba(255,255,255,0.08)' },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   reward: {
     flexDirection: 'row',
     alignItems: 'center',

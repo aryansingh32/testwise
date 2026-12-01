@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { Permission } from '@testwise/shared';
 import { AdminActor, AdminAuthGuard, RequirePermission } from '../common/auth.guards';
 import type { AuditActor } from '../common/audit.service';
@@ -32,9 +32,21 @@ export class AdminConfigController {
     return this.config.history(key);
   }
 
+  @Post(':key/preview')
+  @RequirePermission(Permission.CONFIG_WRITE)
+  preview(@Param('key') key: string, @Body() body: { value: unknown }) {
+    return this.config.preview(key, body?.value);
+  }
+
+  @Post(':key/restore')
+  @RequirePermission(Permission.CONFIG_WRITE)
+  restore(@Param('key') key: string, @Body() body: { version: number; expectedVersion: number }, @AdminActor() actor: AuditActor) {
+    return this.config.restore(key, body?.version, body?.expectedVersion, actor);
+  }
+
   @Put(':key')
   @RequirePermission(Permission.CONFIG_WRITE)
-  update(@Param('key') key: string, @Body() body: { value: unknown }, @AdminActor() actor: AuditActor) {
-    return this.config.update(key, body?.value, actor);
+  update(@Param('key') key: string, @Body() body: { value: unknown; expectedVersion?: number }, @AdminActor() actor: AuditActor) {
+    return this.config.update(key, body?.value, actor, body?.expectedVersion);
   }
 }

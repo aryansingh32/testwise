@@ -10,7 +10,7 @@ interface CoinIconProps {
  * Features an outer milled rim, metallic beveling, specular highlights,
  * and an embossed Testwise lightning-crest / medallion core.
  */
-export function CoinIcon({ size = 20 }: { size?: number }) {
+export function CoinIcon({ size = 20 }: CoinIconProps) {
   const rimWidth = Math.max(1.5, Math.round(size * 0.08));
   const innerSize = Math.max(8, size - rimWidth * 2 - 2);
 

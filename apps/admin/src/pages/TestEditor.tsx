@@ -78,9 +78,13 @@ export function TestEditorPage() {
     series: { series: { id: string; titleEn: string } }[];
     tournaments: { id: string; titleEn: string; status: string }[];
   };
-  const { data: t } = useQuery({ queryKey: ['test', id], queryFn: () => api<Detail>(`/v1/admin/tests/${id}`), enabled: !isNew });
+  const { data: t, error: loadError, isLoading, refetch } = useQuery({ queryKey: ['test', id], queryFn: () => api<Detail>(`/v1/admin/tests/${id}`), enabled: !isNew });
 
   useEffect(() => {
+    if (isNew) {
+      setF(blank);
+      return;
+    }
     if (!t) return;
     const s = (v: unknown) => (v == null ? '' : String(v));
     setF({
@@ -92,24 +96,35 @@ export function TestEditorPage() {
         questions: sec.questions.map((x) => ({ q: x.question, marks: x.marks == null ? '' : String(x.marks), negativeMarks: x.negativeMarks == null ? '' : String(x.negativeMarks) })),
       })),
     });
-  }, [t]);
+  }, [t, isNew]);
 
   const locked = !!t && t._count.attempts > 0;
   const allIds = useMemo(() => f.sections.flatMap((s) => s.questions.map((x) => x.q.id)), [f.sections]);
   const totals = useMemo(() => {
     const qs = f.sections.flatMap((s) => s.questions);
-    return { count: qs.length, marks: qs.reduce((sum, x) => sum + (x.marks === '' ? x.q.marks : Number(x.marks)), 0) };
+    const totalMarks = qs.reduce((sum, x) => {
+      const m = x.marks.trim() === '' ? x.q.marks : Number(x.marks);
+      return sum + (Number.isFinite(m) ? m : 0);
+    }, 0);
+    return { count: qs.length, marks: Math.round(totalMarks * 100) / 100 };
   }, [f.sections]);
 
-  const payload = () => ({
-    titleEn: f.titleEn, titleHi: f.titleHi || null, instructionsEn: f.instructionsEn || null, instructionsHi: f.instructionsHi || null,
-    examId: f.examId || null, kind: f.kind, durationMinutes: Number(f.durationMinutes), shuffleQuestions: f.shuffleQuestions,
-    shuffleOptions: f.shuffleOptions, allowLanguageSwitch: f.allowLanguageSwitch, answerKeyPolicy: f.answerKeyPolicy, maxAttempts: Number(f.maxAttempts), proctorMode: f.proctorMode, proctorOptions: f.proctorOptions,
-    sections: f.sections.map((s) => ({
-      titleEn: s.titleEn, titleHi: s.titleHi || null,
-      questions: s.questions.map((x) => ({ questionId: x.q.id, marks: x.marks === '' ? null : Number(x.marks), negativeMarks: x.negativeMarks === '' ? null : Number(x.negativeMarks) })),
-    })),
-  });
+  const payload = () => {
+    const parseOpt = (raw: string) => {
+      if (raw.trim() === '') return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    };
+    return {
+      titleEn: f.titleEn, titleHi: f.titleHi || null, instructionsEn: f.instructionsEn || null, instructionsHi: f.instructionsHi || null,
+      examId: f.examId || null, kind: f.kind, durationMinutes: Number(f.durationMinutes), shuffleQuestions: f.shuffleQuestions,
+      shuffleOptions: f.shuffleOptions, allowLanguageSwitch: f.allowLanguageSwitch, answerKeyPolicy: f.answerKeyPolicy, maxAttempts: Number(f.maxAttempts), proctorMode: f.proctorMode, proctorOptions: f.proctorOptions,
+      sections: f.sections.map((s) => ({
+        titleEn: s.titleEn, titleHi: s.titleHi || null,
+        questions: s.questions.map((x) => ({ questionId: x.q.id, marks: parseOpt(x.marks), negativeMarks: parseOpt(x.negativeMarks) })),
+      })),
+    };
+  };
 
   const save = useMutation({
     mutationFn: () => (isNew ? api<{ id: string }>('/v1/admin/tests', { method: 'POST', json: payload() }) : api<{ id: string }>(`/v1/admin/tests/${id}`, { method: 'PUT', json: payload() })),
@@ -142,19 +157,31 @@ export function TestEditorPage() {
     setSection(key, { questions: next });
   };
 
+  if (!isNew && (loadError || isLoading)) {
+    return (
+      <>
+        <Link to="/tests" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Tests</Link>
+        <PageHeader title="Test" />
+        {loadError ? <ErrorBox error={loadError} /> : <p role="status" className="text-sm text-gray-500">Loading test…</p>}
+        {loadError && <Button className="mt-3" variant="secondary" onClick={() => void refetch()}>Try again</Button>}
+      </>
+    );
+  }
+
   return (
     <>
-      <Link to="/tests" className="mb-3 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Tests</Link>
+      <Link to="/tests" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Tests</Link>
       <PageHeader
         title={isNew ? 'New test' : f.titleEn || 'Test'}
         subtitle={`${totals.count} questions · ${totals.marks} marks · ${f.durationMinutes || 0} min`}
         actions={t && (
           <>
             <Badge tone={statusTone(t.status === 'PUBLISHED' ? 'APPROVED' : t.status === 'ARCHIVED' ? 'RETIRED' : 'DRAFT')}>{t.status}</Badge>
-            {writable && <Button size="sm" variant="secondary" onClick={() => duplicate.mutate()}><Copy size={14} /> Duplicate</Button>}
+            {writable && <Button size="sm" variant="secondary" disabled={duplicate.isPending} onClick={() => duplicate.mutate()}><Copy size={14} /> Duplicate</Button>}
           </>
         )}
       />
+      <ErrorBox error={duplicate.error} />
       {locked && <div className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{t!._count.attempts} attempt(s) exist, so this paper is frozen. Duplicate it to make a new version.</div>}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
@@ -200,11 +227,11 @@ export function TestEditorPage() {
           {f.sections.map((s, si) => (
             <Card
               key={s.key}
-              title={<div className="flex flex-wrap items-center gap-2"><Input value={s.titleEn} onChange={(e) => setSection(s.key, { titleEn: e.target.value })} className="w-56" /><Input value={s.titleHi} placeholder="हिन्दी नाम" className="hindi w-48" onChange={(e) => setSection(s.key, { titleHi: e.target.value })} /></div>}
+              title={<div className="flex max-w-full flex-wrap items-center gap-2"><Input aria-label={`Section ${si + 1} English title`} value={s.titleEn} onChange={(e) => setSection(s.key, { titleEn: e.target.value })} className="w-56 max-w-full" /><Input aria-label={`Section ${si + 1} Hindi title`} value={s.titleHi} placeholder="हिन्दी नाम" className="hindi w-48 max-w-full" onChange={(e) => setSection(s.key, { titleHi: e.target.value })} /></div>}
               actions={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setPicker(s.key)}><Plus size={14} /> Add questions</Button>
-                  {f.sections.length > 1 && <Button size="sm" variant="ghost" onClick={() => set('sections', f.sections.filter((x) => x.key !== s.key))} aria-label="Remove section"><Trash2 size={14} /></Button>}
+                  {f.sections.length > 1 && <Button size="sm" variant="ghost" onClick={() => set('sections', f.sections.filter((x) => x.key !== s.key))} aria-label={`Remove section ${s.titleEn}`}><Trash2 size={14} /></Button>}
                 </div>
               }
             >
@@ -213,22 +240,22 @@ export function TestEditorPage() {
               ) : (
                 <ul className="divide-y divide-gray-50">
                   {s.questions.map((x, i) => (
-                    <li key={x.q.id} className="flex items-start gap-3 py-2">
-                      <span className="w-6 pt-1 text-xs text-gray-400">{i + 1}</span>
-                      <div className="min-w-0 flex-1">
+                    <li key={x.q.id} className="flex flex-wrap items-start gap-2.5 py-2.5 sm:flex-nowrap">
+                      <span className="w-6 pt-1 text-xs text-gray-500">{i + 1}</span>
+                      <div className="min-w-[180px] flex-1">
                         <p className="line-clamp-2 text-sm"><MathText text={x.q.textEn} /></p>
-                        <p className="text-xs text-gray-400">
+                        <p className="text-xs text-gray-500">
                           {x.q.refId ?? '—'} · {x.q.type} · {x.q.difficulty}
-                          {x.q.status && x.q.status !== 'APPROVED' && <span className="ml-1 font-semibold text-amber-600">{x.q.status}</span>}
+                          {x.q.status && x.q.status !== 'APPROVED' && <span className="ml-1 font-semibold text-amber-700">{x.q.status}</span>}
                         </p>
                       </div>
-                      <Input className="w-20" placeholder={String(x.q.marks)} title="Marks override" value={x.marks} onChange={(e) => setSection(s.key, { questions: s.questions.map((y, j) => (j === i ? { ...y, marks: e.target.value } : y)) })} />
-                      <Input className="w-20" placeholder={`-${x.q.negativeMarks}`} title="Negative marks override" value={x.negativeMarks} onChange={(e) => setSection(s.key, { questions: s.questions.map((y, j) => (j === i ? { ...y, negativeMarks: e.target.value } : y)) })} />
-                      <div className="flex flex-col">
-                        <button type="button" disabled={i === 0} onClick={() => moveQ(s.key, i, -1)} className="text-gray-400 disabled:opacity-20" aria-label="Up"><ArrowUp size={14} /></button>
-                        <button type="button" disabled={i === s.questions.length - 1} onClick={() => moveQ(s.key, i, 1)} className="text-gray-400 disabled:opacity-20" aria-label="Down"><ArrowDown size={14} /></button>
+                      <Input type="number" step="0.5" aria-label={`Question ${i + 1} marks override`} className="w-20" placeholder={String(x.q.marks)} title="Marks override" value={x.marks} onChange={(e) => setSection(s.key, { questions: s.questions.map((y, j) => (j === i ? { ...y, marks: e.target.value } : y)) })} />
+                      <Input type="number" step="0.25" min={0} aria-label={`Question ${i + 1} negative marks override`} className="w-20" placeholder={`-${x.q.negativeMarks}`} title="Negative marks override" value={x.negativeMarks} onChange={(e) => setSection(s.key, { questions: s.questions.map((y, j) => (j === i ? { ...y, negativeMarks: e.target.value } : y)) })} />
+                      <div className="flex flex-col gap-0.5">
+                        <button type="button" disabled={i === 0} onClick={() => moveQ(s.key, i, -1)} className="min-h-7 min-w-7 rounded text-gray-500 hover:bg-gray-100 disabled:opacity-20" aria-label={`Move question ${i + 1} up`}><ArrowUp size={14} /></button>
+                        <button type="button" disabled={i === s.questions.length - 1} onClick={() => moveQ(s.key, i, 1)} className="min-h-7 min-w-7 rounded text-gray-500 hover:bg-gray-100 disabled:opacity-20" aria-label={`Move question ${i + 1} down`}><ArrowDown size={14} /></button>
                       </div>
-                      <button type="button" onClick={() => setSection(s.key, { questions: s.questions.filter((_, j) => j !== i) })} className="p-1 text-gray-400 hover:text-red-600" aria-label="Remove"><X size={16} /></button>
+                      <Button size="sm" variant="ghost" onClick={() => setSection(s.key, { questions: s.questions.filter((_, j) => j !== i) })} className="text-red-700" aria-label={`Remove question ${i + 1}`}><X size={16} /></Button>
                     </li>
                   ))}
                 </ul>
@@ -238,7 +265,7 @@ export function TestEditorPage() {
           <Button variant="secondary" onClick={() => set('sections', [...f.sections, { key: newKey(), titleEn: `Section ${f.sections.length + 1}`, titleHi: '', questions: [] }])}><Plus size={14} /> Add section</Button>
 
           <ErrorBox error={save.error} />
-          {writable && !locked && <div><Button onClick={() => save.mutate()} disabled={save.isPending || !f.titleEn}>{save.isPending ? 'Saving…' : isNew ? 'Create draft' : 'Save changes'}</Button></div>}
+          {writable && !locked && <div><Button onClick={() => save.mutate()} disabled={save.isPending || !f.titleEn.trim()}>{save.isPending ? 'Saving…' : isNew ? 'Create draft' : 'Save changes'}</Button></div>}
         </fieldset>
 
         <div className="space-y-6">
@@ -246,10 +273,10 @@ export function TestEditorPage() {
             <Card title="Publishing">
               <p className="mb-3 text-xs text-gray-500">Publishing requires every question to be approved. Published tests can be added to series and tournaments.</p>
               <div className="flex flex-col gap-2">
-                {t.status !== 'PUBLISHED' && can('content.review') && <Button size="sm" onClick={() => setStatus.mutate('PUBLISHED')}>Publish</Button>}
-                {t.status === 'PUBLISHED' && can('content.review') && <Button size="sm" variant="secondary" onClick={() => setStatus.mutate('ARCHIVED')}>Archive</Button>}
-                {t.status === 'ARCHIVED' && can('content.review') && <Button size="sm" variant="secondary" onClick={() => setStatus.mutate('DRAFT')}>Back to draft</Button>}
-                {!locked && writable && <Button size="sm" variant="ghost" className="text-red-600" onClick={() => window.confirm('Delete this test?') && remove.mutate()}>Delete</Button>}
+                {t.status !== 'PUBLISHED' && can('content.review') && <Button size="sm" disabled={setStatus.isPending} onClick={() => setStatus.mutate('PUBLISHED')}>Publish</Button>}
+                {t.status === 'PUBLISHED' && can('content.review') && <Button size="sm" variant="secondary" disabled={setStatus.isPending} onClick={() => setStatus.mutate('ARCHIVED')}>Archive</Button>}
+                {t.status === 'ARCHIVED' && can('content.review') && <Button size="sm" variant="secondary" disabled={setStatus.isPending} onClick={() => setStatus.mutate('DRAFT')}>Back to draft</Button>}
+                {!locked && writable && <Button size="sm" variant="ghost" disabled={remove.isPending} className="text-red-700" onClick={() => window.confirm('Delete this test?') && remove.mutate()}>Delete</Button>}
               </div>
               <div className="mt-3"><ErrorBox error={setStatus.error ?? remove.error} /></div>
             </Card>
@@ -274,16 +301,23 @@ export function TestEditorPage() {
 function QuestionPicker({ excludeIds, onClose, onAdd }: { excludeIds: string[]; onClose: () => void; onAdd: (qs: QRef[]) => void }) {
   const { data: tax } = useTaxonomy();
   const [filters, setFilters] = useState({ q: '', examId: '', subjectId: '', topicId: '', difficulty: '' });
+  const [pickerPage, setPickerPage] = useState(1);
   const [picked, setPicked] = useState<Map<string, QRef>>(new Map());
   const [count, setCount] = useState('10');
-  const params = new URLSearchParams({ status: 'APPROVED', pageSize: '50', ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) });
-  const { data } = useQuery({ queryKey: ['picker', params.toString()], queryFn: () => api<{ items: QRef[]; total: number }>(`/v1/admin/questions?${params}`) });
+  const params = new URLSearchParams({ status: 'APPROVED', page: String(pickerPage), pageSize: '50', ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)) });
+  const { data, error, isLoading } = useQuery({ queryKey: ['picker', params.toString()], queryFn: () => api<{ items: QRef[]; total: number }>(`/v1/admin/questions?${params}`) });
   const assemble = useMutation({
     mutationFn: () => api<{ available: number; picked: QRef[] }>('/v1/admin/tests/assemble', {
       method: 'POST',
-      json: { examId: filters.examId || null, subjectId: filters.subjectId || null, topicId: filters.topicId || null, difficulty: filters.difficulty || null, count: Number(count), excludeIds },
+      json: { examId: filters.examId || null, subjectId: filters.subjectId || null, topicId: filters.topicId || null, difficulty: filters.difficulty || null, count: Math.max(1, Math.round(Number(count) || 10)), excludeIds },
     }),
-    onSuccess: (r) => setPicked(new Map(r.picked.map((q) => [q.id, q]))),
+    onSuccess: (r) => {
+      setPicked((prev) => {
+        const next = new Map(prev);
+        for (const q of r.picked) next.set(q.id, q);
+        return next;
+      });
+    },
   });
   const topics = tax?.subjects.find((s) => s.id === filters.subjectId)?.topics ?? [];
   const toggle = (q: QRef) => {
@@ -295,32 +329,41 @@ function QuestionPicker({ excludeIds, onClose, onAdd }: { excludeIds: string[]; 
   return (
     <Modal open onClose={onClose} title="Add approved questions" wide>
       <div className="grid gap-2 md:grid-cols-5">
-        <Input placeholder="Search text or ref_id" value={filters.q} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className="md:col-span-2" />
-        <Select value={filters.examId} onChange={(e) => setFilters({ ...filters, examId: e.target.value })}><option value="">Any exam</option>{tax?.exams.map((e) => <option key={e.id} value={e.id}>{e.nameEn}</option>)}</Select>
-        <Select value={filters.subjectId} onChange={(e) => setFilters({ ...filters, subjectId: e.target.value, topicId: '' })}><option value="">Any subject</option>{tax?.subjects.map((s) => <option key={s.id} value={s.id}>{s.nameEn}</option>)}</Select>
-        <Select value={filters.difficulty} onChange={(e) => setFilters({ ...filters, difficulty: e.target.value })}><option value="">Any difficulty</option>{['EASY', 'MEDIUM', 'HARD'].map((d) => <option key={d}>{d}</option>)}</Select>
-        {topics.length > 0 && <Select value={filters.topicId} onChange={(e) => setFilters({ ...filters, topicId: e.target.value })}><option value="">Any topic</option>{topics.map((t) => <option key={t.id} value={t.id}>{t.nameEn}</option>)}</Select>}
+        <Input aria-label="Search approved questions" placeholder="Search text or ref_id" value={filters.q} onChange={(e) => { setFilters({ ...filters, q: e.target.value }); setPickerPage(1); }} className="md:col-span-2" />
+        <Select aria-label="Filter by exam" value={filters.examId} onChange={(e) => { setFilters({ ...filters, examId: e.target.value }); setPickerPage(1); }}><option value="">Any exam</option>{tax?.exams.map((e) => <option key={e.id} value={e.id}>{e.nameEn}</option>)}</Select>
+        <Select aria-label="Filter by subject" value={filters.subjectId} onChange={(e) => { setFilters({ ...filters, subjectId: e.target.value, topicId: '' }); setPickerPage(1); }}><option value="">Any subject</option>{tax?.subjects.map((s) => <option key={s.id} value={s.id}>{s.nameEn}</option>)}</Select>
+        <Select aria-label="Filter by difficulty" value={filters.difficulty} onChange={(e) => { setFilters({ ...filters, difficulty: e.target.value }); setPickerPage(1); }}><option value="">Any difficulty</option>{['EASY', 'MEDIUM', 'HARD'].map((d) => <option key={d}>{d}</option>)}</Select>
+        {topics.length > 0 && <Select aria-label="Filter by topic" value={filters.topicId} onChange={(e) => { setFilters({ ...filters, topicId: e.target.value }); setPickerPage(1); }}><option value="">Any topic</option>{topics.map((t) => <option key={t.id} value={t.id}>{t.nameEn}</option>)}</Select>}
       </div>
-      <div className="mt-3 flex items-center gap-2 rounded-xl bg-gray-50 p-3 text-sm">
-        <Shuffle size={16} className="text-brand-600" /> Auto-pick
-        <Input type="number" min={1} max={200} value={count} onChange={(e) => setCount(e.target.value)} className="w-20" />
-        random questions matching the filters
-        <Button size="sm" variant="secondary" onClick={() => assemble.mutate()} disabled={assemble.isPending}>Pick</Button>
+      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 p-3 text-sm">
+        <Shuffle size={16} className="text-brand-700" /> Auto-pick
+        <Input aria-label="Number of random questions" type="number" min={1} max={200} value={count} onChange={(e) => setCount(e.target.value)} className="w-20" />
+        <span>random questions matching the filters</span>
+        <Button size="sm" variant="secondary" onClick={() => assemble.mutate()} disabled={assemble.isPending || !(Number(count) >= 1)}>Pick</Button>
         {assemble.data && <span className="text-xs text-gray-500">{assemble.data.available} available</span>}
       </div>
-      <ErrorBox error={assemble.error} />
-      <div className="mt-3 max-h-[50vh] overflow-y-auto rounded-xl border border-gray-100">
-        {(data?.items ?? []).filter((q) => !excludeIds.includes(q.id)).map((q) => (
+      <div className="mt-2"><ErrorBox error={assemble.error ?? error} /></div>
+      <div className="mt-3 max-h-[45vh] overflow-y-auto rounded-xl border border-gray-100">
+        {isLoading ? <p role="status" className="p-4 text-sm text-gray-500">Loading approved questions…</p> : (data?.items ?? []).filter((q) => !excludeIds.includes(q.id)).map((q) => (
           <label key={q.id} className="flex cursor-pointer items-start gap-3 border-b border-gray-50 p-3 hover:bg-gray-50">
             <input type="checkbox" checked={picked.has(q.id)} onChange={() => toggle(q)} className="mt-1" />
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm"><MathText text={q.textEn} /></p>
-              <p className="text-xs text-gray-400">{q.refId ?? '—'} · {q.type} · {q.difficulty} · {q.marks} marks</p>
+              <p className="text-xs text-gray-500">{q.refId ?? '—'} · {q.type} · {q.difficulty} · {q.marks} marks</p>
             </div>
           </label>
         ))}
-        {!data?.items.length && <p className="flex items-center gap-2 p-4 text-sm text-gray-500"><Search size={14} /> No approved questions match.</p>}
+        {!isLoading && !error && !data?.items.length && <p className="flex items-center gap-2 p-4 text-sm text-gray-500"><Search size={14} /> No approved questions match.</p>}
       </div>
+      {data && data.total > 50 && (
+        <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
+          <span>Page {pickerPage} of {Math.ceil(data.total / 50)} ({data.total} total)</span>
+          <div className="flex gap-2">
+            <Button size="sm" variant="secondary" disabled={pickerPage <= 1} onClick={() => setPickerPage((p) => p - 1)}>Prev</Button>
+            <Button size="sm" variant="secondary" disabled={pickerPage * 50 >= data.total} onClick={() => setPickerPage((p) => p + 1)}>Next</Button>
+          </div>
+        </div>
+      )}
       <div className="mt-4 flex items-center justify-between">
         <span className="text-sm text-gray-500">{picked.size} selected</span>
         <div className="flex gap-2">

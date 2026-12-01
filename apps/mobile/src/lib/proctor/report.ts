@@ -10,6 +10,8 @@ type Native = typeof import('../../../modules/device-integrity').default;
 function native(): Native | null {
   if (Platform.OS === 'web') return null;
   try {
+    // Load native code only when supported by this runtime.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return (require('../../../modules/device-integrity') as { default: Native }).default;
   } catch {
     return null;

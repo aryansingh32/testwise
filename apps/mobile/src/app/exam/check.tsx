@@ -67,6 +67,8 @@ export default function DeviceCheck() {
     }
   }, []);
   useEffect(() => {
+    // Start an external network probe when device requirements change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void probeNet();
     if (needMic && Platform.OS !== 'web') {
       AudioModule.getRecordingPermissionsAsync().then((p) => { setMicGranted(p.granted); setMicCanAsk(p.canAskAgain); }).catch(() => setMicGranted(false));
@@ -172,6 +174,8 @@ export default function DeviceCheck() {
           if (needCamera && cam.granted && cameraReady && camera.current) {
             setPhase(tx('Checking your face…', 'आपका चेहरा जाँचा जा रहा है…'));
             const shot = await camera.current.takePictureAsync({ quality: 0.4, skipProcessing: true, shutterSound: false });
+            // Load native code only when supported by this runtime.
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
             const FaceDetection = (require('@react-native-ml-kit/face-detection') as { default: typeof import('@react-native-ml-kit/face-detection').default }).default;
             const faces = shot?.uri ? await FaceDetection.detect(shot.uri, { performanceMode: 'fast' }) : [];
             faceCheck = { faces: faces.length, passed: faces.length === 1 };

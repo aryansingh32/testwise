@@ -163,10 +163,15 @@ export class ResultsService {
     const t = await this.prisma.tournament.findUnique({ where: { id: tournamentId } });
     if (!t || t.status !== 'FINAL') throw new ConflictException('Only final results can be reopened');
     const v = await this.currentVersion(tournamentId);
-    if (v?.entries.some((e) => e.rewardStatus === 'PAID' || e.rewardStatus === 'APPROVED')) {
-      throw new ConflictException('Rewards have been approved or paid; reverse them before reopening');
-    }
     await this.prisma.$transaction(async (tx) => {
+      if (v) {
+        await tx.$queryRaw`SELECT id FROM "ResultVersion" WHERE id = ${v.id} FOR UPDATE`;
+        const current = await tx.resultVersion.findUniqueOrThrow({ where: { id: v.id }, include: { entries: true } });
+        if (current.status !== 'FINAL') throw new ConflictException('Results are no longer final');
+        if (current.entries.some((e) => e.rewardStatus === 'PAID' || e.rewardStatus === 'APPROVED')) {
+          throw new ConflictException('Rewards have been approved or paid; reverse them before reopening');
+        }
+      }
       if (v) await tx.resultVersion.update({ where: { id: v.id }, data: { status: 'PROVISIONAL' } });
       await tx.tournament.update({ where: { id: tournamentId }, data: { status: 'IN_REVIEW', resultsFinalizedAt: null } });
       await this.audit.log(actor, { action: 'results.reopen', entityType: 'Tournament', entityId: tournamentId, meta: { reason } }, tx);
@@ -189,10 +194,20 @@ export class ResultsService {
     if (input.action === 'WITHHOLD' && !input.reason) throw new BadRequestException('Reason is required');
     const prizeSource = t.fundingSource === 'ENTRY_FEES' ? Account.PRIZE_POOL_LIABILITY : t.fundingSource === 'SPONSOR' ? Account.SPONSOR_FUNDS : Account.PLATFORM_PRIZE_EXPENSE;
     let changed = 0;
+    const changedEntries: ResultEntry[] = [];
     await this.prisma.$transaction(async (tx) => {
+      // Reopening results uses this same lock, so payout cannot race a return to provisional results.
+      await tx.$queryRaw`SELECT id FROM "ResultVersion" WHERE id = ${v.id} FOR UPDATE`;
+      const currentVersion = await tx.resultVersion.findUniqueOrThrow({ where: { id: v.id }, select: { status: true } });
+      if (currentVersion.status !== 'FINAL') throw new ConflictException('Results are no longer final');
       for (const e of targets) {
         if (!from.includes(e.rewardStatus) || e.disqualified) continue;
-        await tx.resultEntry.update({ where: { id: e.id }, data: { rewardStatus: to, ...(input.payoutRef && { payoutRef: input.payoutRef }), ...(input.action === 'PAY_COINS' && { payoutRef: `coins:${coinsFor(e.rewardPaise)}` }) } });
+        // Claim the state transition atomically before posting money. A concurrent action or retry loses this claim.
+        const claimed = await tx.resultEntry.updateMany({
+          where: { id: e.id, rewardStatus: e.rewardStatus, disqualified: false, version: { status: 'FINAL' } },
+          data: { rewardStatus: to, ...(input.payoutRef && { payoutRef: input.payoutRef }), ...(input.action === 'PAY_COINS' && { payoutRef: `coins:${coinsFor(e.rewardPaise)}` }) },
+        });
+        if (!claimed.count) continue;
         if (e.rewardPaise > 0) {
           if (input.action === 'APPROVE') {
             await this.ledger.post([{ account: prizeSource, debit: e.rewardPaise }, { account: Account.PRIZES_PAYABLE, credit: e.rewardPaise }], { memo: `prize approved rank ${e.rank}`, tournamentId }, tx);
@@ -207,10 +222,11 @@ export class ResultsService {
           }
         }
         changed++;
+        changedEntries.push(e);
       }
       await this.audit.log(actor, { action: `rewards.${input.action.toLowerCase()}`, entityType: 'Tournament', entityId: tournamentId, meta: { userIds: input.userIds, payoutRef: input.payoutRef, reason: input.reason, changed } }, tx);
     });
-    for (const e of targets) {
+    for (const e of changedEntries) {
       if (e.disqualified || !from.includes(e.rewardStatus)) continue;
       const reward = [e.rewardPaise ? formatRupees(e.rewardPaise) : null, e.rewardEn].filter(Boolean).join(' + ');
       const rewardHi = [e.rewardPaise ? formatRupees(e.rewardPaise) : null, e.rewardHi ?? e.rewardEn].filter(Boolean).join(' + ');

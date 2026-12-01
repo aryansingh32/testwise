@@ -12,6 +12,7 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { RedisIoAdapter } from './common/redis-io.adapter';
 import { lifecycle } from './common/lifecycle';
+import { validateProductionEnvironment } from './common/production-env';
 import { requestId } from './common/request-id';
 import { UPLOAD_DIR } from './common/storage.service';
 
@@ -27,6 +28,7 @@ process.on('uncaughtException', (err) => {
 });
 
 async function bootstrap() {
+  validateProductionEnvironment(process.env);
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   app.set('trust proxy', 1);
   // `simple` = Node's flat querystring: `?q[]=a&q[b]=c` stays plain strings instead of becoming arrays/objects that reach the database layer.
@@ -39,7 +41,15 @@ async function bootstrap() {
   });
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  app.enableCors({ origin: origins.length ? origins : true, credentials: false, exposedHeaders: ['x-request-id', 'retry-after'] });
+  const devLanOrigin = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+)(:\d+)?$/;
+  const corsOrigin =
+    process.env.NODE_ENV === 'production'
+      ? (origins.length ? origins : true)
+      : (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) => {
+          if (!origin || !origins.length || origins.includes(origin) || devLanOrigin.test(origin)) cb(null, true);
+          else cb(null, false);
+        };
+  app.enableCors({ origin: corsOrigin, credentials: false, exposedHeaders: ['x-request-id', 'retry-after'] });
   app.useWebSocketAdapter(new RedisIoAdapter(app));
   app.useStaticAssets(UPLOAD_DIR, { prefix: '/uploads/', maxAge: '7d', index: false });
   const port = Number(process.env.PORT ?? 4000);

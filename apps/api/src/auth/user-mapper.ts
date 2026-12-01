@@ -26,6 +26,8 @@ export function toMeDto(user: User & { exams?: { examId: string }[] }, adultAge 
     audience: user.audience,
     classLevel: user.classLevel,
     board: user.board,
+    targetYear: user.targetYear,
+    dailyGoalQuestions: user.dailyGoalQuestions,
     dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().slice(0, 10) : null,
     isMinor: isMinor(user, adultAge),
     guardianConsent: user.guardianConsent,

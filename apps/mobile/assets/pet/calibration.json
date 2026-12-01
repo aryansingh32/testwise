@@ -1,0 +1,126 @@
+{
+  "version": 2,
+  "method": "pixel-measured solid alpha transform, center-origin scale + foot-pinned translateY (~0.934)",
+  "animations": {
+    "Greetings": {
+      "scale": 1.045,
+      "translateY": 0.005,
+      "footAnchor": [
+        0.473,
+        0.934
+      ],
+      "headAnchor": [
+        0.48,
+        0.1
+      ]
+    },
+    "Idle_and_Blinking": {
+      "scale": 1,
+      "translateY": 0.0,
+      "footAnchor": [
+        0.473,
+        0.934
+      ],
+      "headAnchor": [
+        0.46,
+        0.06
+      ]
+    },
+    "Jump_and_Landing": {
+      "scale": 1,
+      "translateY": 0.0,
+      "footAnchor": [
+        0.473,
+        0.934
+      ],
+      "headAnchor": [
+        0.47,
+        0.06
+      ]
+    },
+    "Pointing_Left": {
+      "scale": 0.992,
+      "translateY": -0.004,
+      "footAnchor": [
+        0.484,
+        0.934
+      ],
+      "headAnchor": [
+        0.52,
+        0.06
+      ]
+    },
+    "Pointing_Right": {
+      "scale": 1.124,
+      "translateY": 0.003,
+      "footAnchor": [
+        0.45,
+        0.934
+      ],
+      "headAnchor": [
+        0.46,
+        0.06
+      ]
+    },
+    "Walking": {
+      "scale": 1,
+      "translateY": -0.006,
+      "footAnchor": [
+        0.473,
+        0.934
+      ],
+      "headAnchor": [
+        0.46,
+        0.06
+      ]
+    },
+    "Corner_Peeking": {
+      "scale": 1.07,
+      "translateY": -0.022,
+      "footAnchor": [
+        0.584,
+        0.934
+      ],
+      "headAnchor": [
+        0.45,
+        0.08
+      ]
+    },
+    "Corner_Hiding": {
+      "scale": 1.07,
+      "translateY": -0.022,
+      "footAnchor": [
+        0.64,
+        0.934
+      ],
+      "headAnchor": [
+        0.62,
+        0.08
+      ]
+    },
+    "Celebration": {
+      "scale": 1,
+      "translateY": 0.0,
+      "footAnchor": [
+        0.473,
+        0.934
+      ],
+      "headAnchor": [
+        0.47,
+        0.06
+      ]
+    },
+    "Thinking": {
+      "scale": 1,
+      "translateY": 0.0,
+      "footAnchor": [
+        0.473,
+        0.934
+      ],
+      "headAnchor": [
+        0.47,
+        0.06
+      ]
+    }
+  }
+}

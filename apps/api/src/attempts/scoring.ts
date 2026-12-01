@@ -18,6 +18,8 @@ export interface PaperKeyQuestion {
 }
 
 export interface FrozenPaper {
+  /** Absent only on legacy attempts created before policy snapshots. */
+  scoringPolicy?: MultiSelectScoring;
   sections: { id: string; titleEn: string; titleHi: string | null }[];
   questions: PaperKeyQuestion[];
 }

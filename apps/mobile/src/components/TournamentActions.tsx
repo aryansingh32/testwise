@@ -1,12 +1,15 @@
+import { MotionCue } from './Motion';
 import { Ionicons } from '@expo/vector-icons';
-import { type CheckoutDto, type MyTournamentStateDto, type TournamentDetailDto } from '@testwise/shared';
+import { paiseToCoins, type CheckoutDto, type MyTournamentStateDto, type TournamentDetailDto } from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Alert } from '../lib/alert';
 import { api } from '../lib/api';
 import { newKey, useLocalized } from '../lib/format';
+import { useSession } from '../lib/session';
 import { routeToDeviceCheck } from '../lib/proctor/startProctored';
 import { palette } from '../theme/tokens';
 import { CheckoutSheet } from './Checkout';
@@ -18,12 +21,16 @@ import { useTournamentClock } from './TournamentCard';
 export function TournamentActions({ d }: { d: TournamentDetailDto }) {
   const { t } = useTranslation();
   const L = useLocalized();
+  const { config } = useSession();
   const qc = useQueryClient();
   const clock = useTournamentClock(d);
   const coinPrice = useCoinPrice();
-  const purchaseError = usePurchaseError();
+  const purchaseError = usePurchaseError(`/tournament/${encodeURIComponent(d.slug)}`);
   const [checkout, setCheckout] = useState<CheckoutDto | null>(null);
   const [busy, setBusy] = useState(false);
+  const [registrationKeyOverrides, setRegistrationKeyOverrides] = useState<Record<string, string>>({});
+  const freshRegistrationKey = useMemo(() => ({ slug: d.slug, key: newKey() }), [d.slug]);
+  const registrationKey = registrationKeyOverrides[freshRegistrationKey.slug] ?? freshRegistrationKey.key;
   const { data: me, refetch } = useQuery({
     queryKey: ['tournament-me', d.slug],
     queryFn: () => api<MyTournamentStateDto>(`/v1/tournaments/${d.slug}/me`),
@@ -38,11 +45,24 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
   };
 
   const run = async (fn: () => Promise<void>) => {
+    if (busy) return;
     setBusy(true);
     try {
       await fn();
     } catch (e) {
-      purchaseError(e);
+      const cv = config?.['wallet.settings']?.coinValuePaise ?? 10;
+      purchaseError(
+        e,
+        d.entryMode === 'PAID'
+          ? {
+              kind: 'tournament',
+              slugOrId: d.slug,
+              titleEn: d.titleEn,
+              titleHi: d.titleHi,
+              verifiedPriceCoins: paiseToCoins(d.entryFeePaise, cv),
+            }
+          : undefined,
+      );
     } finally {
       setBusy(false);
     }
@@ -50,7 +70,8 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
 
   const register = () =>
     run(async () => {
-      const r = await api<{ status: string; checkout: CheckoutDto | null }>(`/v1/tournaments/${d.slug}/register`, { method: 'POST', body: { idempotencyKey: newKey() } });
+      const r = await api<{ status: string; checkout: CheckoutDto | null }>(`/v1/tournaments/${d.slug}/register`, { method: 'POST', body: { idempotencyKey: registrationKey } });
+      setRegistrationKeyOverrides((keys) => ({ ...keys, [d.slug]: newKey() }));
       if (r.checkout && !r.checkout.completed) setCheckout(r.checkout);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
       refresh();
@@ -96,7 +117,7 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
   return (
     <>
       {badge && (
-        <View style={styles.badge}>
+        <MotionCue trigger={status ?? badge.text} entrance accessibilityLiveRegion="polite" style={styles.badge}>
           <Ionicons name={badge.icon} size={16} color={badge.color} />
           <AppText weight="semibold" size={13} color={badge.color} style={{ flex: 1 }}>{badge.text}</AppText>
           {me?.canCancel && (
@@ -104,13 +125,13 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
               <AppText weight="bold" size={12} color="rgba(255,255,255,0.6)">{t('register.cancel')}</AppText>
             </Pressable>
           )}
-        </View>
+        </MotionCue>
       )}
       <Button title={primary.title} onPress={primary.onPress} disabled={primary.disabled || busy} loading={busy} />
       <CheckoutSheet
         checkout={checkout}
         onClose={() => { setCheckout(null); refresh(); }}
-        onPaid={() => { setTimeout(() => setCheckout(null), 900); refresh(); }}
+        onPaid={() => { setCheckout(null); refresh(); }}
       />
     </>
   );

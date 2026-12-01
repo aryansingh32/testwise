@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
-import { Button, ErrorBox, Field, Input, Modal, Select, Textarea } from './ui';
+import { Button, DraftNumberInput, ErrorBox, Field, Modal, Select, Textarea } from './ui';
+import { MathText } from './MathText';
 import { api } from '../lib/api';
 import { useTaxonomy } from '../lib/hooks';
 
@@ -43,7 +44,15 @@ export function AiQuestionGeneratorModal({
 
   const [generated, setGenerated] = useState<GeneratedQuestion[]>([]);
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
+  const [savedIndices, setSavedIndices] = useState<Set<number>>(new Set());
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   const subjectTopics = tax?.subjects.find((s) => s.id === subjectId)?.topics ?? [];
 
@@ -66,14 +75,17 @@ export function AiQuestionGeneratorModal({
     onSuccess: (res) => {
       setGenerated(res.questions);
       setSelectedIndices(new Set(res.questions.map((_, i) => i)));
+      setSavedIndices(new Set());
       setSaveSuccess(false);
     },
   });
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const toSave = generated.filter((_, i) => selectedIndices.has(i));
-      for (const q of toSave) {
+      const done = new Set(savedIndices);
+      for (let i = 0; i < generated.length; i += 1) {
+        if (!selectedIndices.has(i) || done.has(i)) continue;
+        const q = generated[i];
         await api('/v1/admin/questions', {
           method: 'POST',
           json: {
@@ -99,26 +111,34 @@ export function AiQuestionGeneratorModal({
             tags: q.tags,
           },
         });
+        done.add(i);
+        setSavedIndices(new Set(done));
       }
     },
     onSuccess: () => {
       setSaveSuccess(true);
       void qc.invalidateQueries({ queryKey: ['questions'] });
-      setTimeout(() => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = window.setTimeout(() => {
         onQuestionsSaved();
         onClose();
         setGenerated([]);
+        setSelectedIndices(new Set());
+        setSavedIndices(new Set());
         setSaveSuccess(false);
-      }, 1000);
+      }, 900);
     },
   });
 
   const toggleSelect = (idx: number) => {
+    if (savedIndices.has(idx)) return;
     const next = new Set(selectedIndices);
     if (next.has(idx)) next.delete(idx);
     else next.add(idx);
     setSelectedIndices(next);
   };
+
+  const pendingSelectedCount = generated.filter((_, i) => selectedIndices.has(i) && !savedIndices.has(i)).length;
 
   return (
     <Modal open={open} onClose={onClose} title="Generate Questions with Coarena AI" wide>
@@ -195,13 +215,26 @@ export function AiQuestionGeneratorModal({
                 </Select>
               </Field>
 
+              <Field label="Question Type">
+                <Select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as 'MCQ_SINGLE' | 'MCQ_MULTI' | 'NUMERIC')}
+                >
+                  <option value="MCQ_SINGLE">Single choice MCQ</option>
+                  <option value="MCQ_MULTI">Multiple choice MCQ</option>
+                  <option value="NUMERIC">Numeric answer</option>
+                </Select>
+              </Field>
+
               <Field label="Question Count">
-                <Input
-                  type="number"
+                <DraftNumberInput
+                  integer
                   min={1}
                   max={10}
+                  emptyValue={3}
                   value={count}
-                  onChange={(e) => setCount(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
+                  ariaLabel="Question count"
+                  onCommit={(n) => setCount(Math.min(10, Math.max(1, n)))}
                 />
               </Field>
             </div>
@@ -269,43 +302,56 @@ export function AiQuestionGeneratorModal({
                     <div className="flex items-center gap-2">
                       <input
                         type="checkbox"
+                        aria-label={`Select generated question ${idx + 1}`}
                         checked={selectedIndices.has(idx)}
+                        disabled={savedIndices.has(idx)}
                         onChange={() => toggleSelect(idx)}
-                        className="h-4 w-4 rounded text-brand-500"
+                        className="h-5 w-5 rounded text-brand-500"
                         onClick={(e) => e.stopPropagation()}
                       />
                       <span className="text-xs font-bold text-gray-500">Q{idx + 1}</span>
-                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600">
-                        {q.difficulty}
+                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-700">
+                        {q.difficulty} · {q.type}
                       </span>
+                      {savedIndices.has(idx) && (
+                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                          Saved
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <p className="mt-2 text-sm font-semibold text-ink">{q.textEn}</p>
-                  {q.textHi && <p className="mt-1 text-xs text-gray-600">{q.textHi}</p>}
+                  <p className="mt-2 text-sm font-semibold text-ink"><MathText text={q.textEn} /></p>
+                  {q.textHi && <p className="hindi mt-1 text-xs text-gray-600"><MathText text={q.textHi} /></p>}
 
-                  <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
-                    {q.options.map((o) => {
-                      const isCorrect = q.correctLabels.includes(o.label);
-                      return (
-                        <div
-                          key={o.label}
-                          className={`rounded-lg px-2.5 py-1.5 text-xs ${
-                            isCorrect ? 'border border-emerald-300 bg-emerald-50 text-emerald-900 font-medium' : 'bg-gray-50 text-gray-700'
-                          }`}
-                        >
-                          <span className="font-bold mr-1.5">{o.label}.</span>
-                          {o.textEn}
-                          {o.textHi && <span className="ml-1 text-gray-500">({o.textHi})</span>}
-                        </div>
-                      );
-                    })}
-                  </div>
+                  {q.type === 'NUMERIC' ? (
+                    <p className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-900">
+                      Correct numeric answer: {q.correctNumeric ?? '—'}
+                    </p>
+                  ) : (
+                    <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                      {q.options.map((o) => {
+                        const isCorrect = q.correctLabels.includes(o.label);
+                        return (
+                          <div
+                            key={o.label}
+                            className={`rounded-lg px-2.5 py-1.5 text-xs ${
+                              isCorrect ? 'border border-emerald-300 bg-emerald-50 font-medium text-emerald-900' : 'bg-gray-50 text-gray-700'
+                            }`}
+                          >
+                            <span className="mr-1.5 font-bold">{o.label}.</span>
+                            <MathText text={o.textEn} />
+                            {o.textHi && <span className="hindi ml-1 text-gray-500">(<MathText text={o.textHi} />)</span>}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
 
                   {q.solutionEn && (
-                    <div className="mt-2 rounded-lg bg-amber-50/60 p-2 text-xs text-amber-900">
+                    <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">
                       <span className="font-semibold">Explanation: </span>
-                      {q.solutionEn}
+                      <MathText text={q.solutionEn} />
                     </div>
                   )}
                 </div>
@@ -315,21 +361,21 @@ export function AiQuestionGeneratorModal({
             <ErrorBox error={saveMutation.error} />
 
             {saveSuccess && (
-              <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
+              <div role="status" className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
                 <CheckCircle2 size={16} /> Saved questions to question bank!
               </div>
             )}
 
             <div className="flex items-center justify-between pt-2">
               <span className="text-xs text-gray-500">
-                {selectedIndices.size} of {generated.length} questions selected
+                {pendingSelectedCount} ready to save · {savedIndices.size} saved
               </span>
               <div className="flex gap-2">
-                <Button variant="secondary" onClick={() => setGenerated([])}>
+                <Button variant="secondary" disabled={saveMutation.isPending} onClick={() => setGenerated([])}>
                   Cancel
                 </Button>
                 <Button
-                  disabled={selectedIndices.size === 0 || saveMutation.isPending || saveSuccess}
+                  disabled={pendingSelectedCount === 0 || saveMutation.isPending || saveSuccess}
                   onClick={() => saveMutation.mutate()}
                 >
                   {saveMutation.isPending ? (
@@ -337,7 +383,7 @@ export function AiQuestionGeneratorModal({
                       <Loader2 size={16} className="animate-spin" /> Saving...
                     </>
                   ) : (
-                    `Save ${selectedIndices.size} Question${selectedIndices.size > 1 ? 's' : ''}`
+                    `Save ${pendingSelectedCount} Question${pendingSelectedCount === 1 ? '' : 's'}`
                   )}
                 </Button>
               </div>

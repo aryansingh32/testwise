@@ -1,3 +1,5 @@
+import { DetailState } from '../../components/Header';
+import { MotionCue, motion, useReducedMotion } from '../../components/Motion';
 import { Ionicons } from '@expo/vector-icons';
 import type { AttemptPaperDto, PaperQuestion, SavedAnswer } from '@testwise/shared';
 import { useQueryClient } from '@tanstack/react-query';
@@ -7,11 +9,11 @@ import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, use
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ScreenCapture from 'expo-screen-capture';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, AppState, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, Button, ErrorState, Loading, Screen, useFont } from '../../components/ui';
+import { AppText, Button, Screen, useFont } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { formatMath } from '../../lib/math';
 import { useSession } from '../../lib/session';
@@ -53,14 +55,15 @@ const NOTICE_COLOR = { warn: { bg: '#FEF3C7', fg: '#B45309' }, danger: { bg: '#F
 
 /** One in-app dialog for every exam message (replaces the plain system alerts). */
 function NoticeModal({ notice, onClose }: { notice: Notice | null; onClose: () => void }) {
+  const reduced = useReducedMotion();
   const c = notice ? NOTICE_COLOR[notice.tone] : NOTICE_COLOR.info;
   return (
-    <Modal visible={!!notice} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={!!notice} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={onClose}>
       <View style={styles.center}>
         <View style={[styles.dialog, { alignItems: 'center', gap: 10 }]}>
           <View style={[styles.noticeIcon, { backgroundColor: c.bg }]}>{notice && <Ionicons name={notice.icon} size={30} color={c.fg} />}</View>
           <AppText weight="extrabold" size={19} style={{ textAlign: 'center' }}>{notice?.title}</AppText>
-          <AppText size={14} muted style={{ textAlign: 'center', lineHeight: 21 }}>{notice?.body}</AppText>
+          <AppText variant="body" prose muted style={{ textAlign: 'center' }}>{notice?.body}</AppText>
           <Button title={notice?.button ?? 'OK'} onPress={onClose} style={{ alignSelf: 'stretch', marginTop: 6 }} />
         </View>
       </View>
@@ -82,6 +85,7 @@ function postIntegrityEvent(attemptId: string, session: { id: string; seq: numbe
 
 export default function ExamPlayer() {
   const { attemptId } = useLocalSearchParams<{ attemptId: string }>();
+  const { t } = useTranslation();
   const [paper, setPaper] = useState<AttemptPaperDto | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [micGranted, setMicGranted] = useState(false);
@@ -102,11 +106,12 @@ export default function ExamPlayer() {
   }, [attemptId]);
 
   useEffect(() => {
+    // Synchronize the screen with the remote attempt when its route changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
-  if (error) return <Screen><ErrorState error={error} onRetry={load} /></Screen>;
-  if (!paper) return <Screen><Loading /></Screen>;
+  if (error || !paper) return <DetailState title={t('exam.instructions')} fallback="/tests" loading={!error} error={error} onRetry={load} />;
   // The timer has not started until the student taps Start on the instructions screen.
   if (!paper.begun) return <Instructions paper={paper} onBegun={(p, mic, lang) => { setMicGranted(mic); setStartLang(lang); setPaper(p); }} />;
   return <Player paper={paper} micGranted={micGranted} startLang={startLang} />;
@@ -200,8 +205,8 @@ function Instructions({ paper, onBegun }: { paper: AttemptPaperDto; onBegun: (p:
         </View>
         {!!(paper.instructionsEn || paper.instructionsHi) && (
           <>
-            <AppText weight="bold" size={16}>{t('exam.instructions')}</AppText>
-            <AppText size={14} muted>{text(paper.instructionsEn, paper.instructionsHi)}</AppText>
+            <AppText variant="section">{t('exam.instructions')}</AppText>
+            <AppText variant="body" prose muted>{text(paper.instructionsEn, paper.instructionsHi)}</AppText>
           </>
         )}
         <View style={styles.legend}>
@@ -229,13 +234,15 @@ function Instructions({ paper, onBegun }: { paper: AttemptPaperDto; onBegun: (p:
 }
 
 function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micGranted: boolean; startLang: 'EN' | 'HI' | null }) {
+  const { width } = useWindowDimensions();
   const { t } = useTranslation();
-  const { config } = useSession();
+  const { config, refreshUser } = useSession();
   const font = useFont();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const qc = useQueryClient();
   const integrity = config?.['exam.integrity'] ?? { gracePeriodSeconds: 20, autosaveIntervalSeconds: 10, warnOnAppBackground: true, autoSubmitAfterBackgroundCount: 0, cameraPreviewEnabled: false, preventScreenshots: false, microphoneLevelMonitoringEnabled: false, microphoneNoiseThresholdDb: -35 };
+  const reduced = useReducedMotion();
   const storeKey = `answers:${paper.attemptId}`;
 
   const [answers, setAnswers] = useState<Record<string, Ans>>(() =>
@@ -255,13 +262,15 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
   const [microphonePermissionGranted, setMicrophonePermissionGranted] = useState(micGranted);
   const audioRecorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const audioState = useAudioRecorderState(audioRecorder, 1000);
-  const offset = useRef(new Date(paper.serverNow).getTime() - Date.now());
+  const [offset] = useState(() => new Date(paper.serverNow).getTime() - Date.now());
   const deadline = new Date(paper.deadlineAt).getTime();
-  const [now, setNow] = useState(Date.now() + offset.current);
+  const [now, setNow] = useState(() => Date.now() + offset);
   const dirty = useRef(new Set<string>());
   const langDirty = useRef(startLang != null && startLang !== paper.language);
-  const enteredAt = useRef(Date.now());
+  const [openedAt] = useState(() => Date.now());
+  const enteredAt = useRef(openedAt);
   const submittingRef = useRef(false);
+  const autoSubmitStarted = useRef(false);
   const reminderId = useRef<string | null>(null);
   const clientSessionId = useRef(randomSessionId());
   const eventSequence = useRef(0);
@@ -391,7 +400,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
   };
 
   const answersRef = useRef(answers);
-  answersRef.current = answers;
+  useLayoutEffect(() => { answersRef.current = answers; }, [answers]);
 
   // The first question counts as visited as soon as the paper opens.
   useEffect(() => {
@@ -405,7 +414,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
     router.replace({ pathname: '/result/[attemptId]', params: { attemptId: paper.attemptId, auto: auto ? '1' : '0', ...(reason && { reason }) } });
   }, [paper.attemptId]);
 
-  indexRef.current = index;
+  useLayoutEffect(() => { indexRef.current = index; }, [index]);
   const proctoring = useProctoring({
     attemptId: paper.attemptId,
     proctor: paper.proctor,
@@ -478,6 +487,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
       await api(`/v1/attempts/${paper.attemptId}/submit`, { method: 'POST', idempotent: true, body: { answers: payload, language: lang } });
       await storage.remove(storeKey);
       void qc.invalidateQueries();
+      void refreshUser();
       goResult(auto);
     } catch (e) {
       submittingRef.current = false;
@@ -486,15 +496,19 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
       setConfirmExit(false);
       setNotice({ icon: 'cloud-offline', tone: 'danger', title: t('common.error'), body: e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message, button: lang === 'HI' ? 'ठीक है' : 'OK' });
     }
-  }, [goResult, lang, leaveQuestion, paper.attemptId, qc, storeKey, t]);
+  }, [goResult, lang, leaveQuestion, paper.attemptId, qc, refreshUser, storeKey, t]);
 
   // Server-synced countdown; auto-submit at zero.
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + offset.current), 500);
+    const id = setInterval(() => setNow(Date.now() + offset), 500);
     return () => clearInterval(id);
-  }, []);
+  }, [offset]);
   useEffect(() => {
-    if (remaining === 0 && phase !== 'submitting') void submit(true);
+    if (remaining === 0 && phase !== 'submitting' && !autoSubmitStarted.current) {
+      autoSubmitStarted.current = true;
+      // Network submission is triggered once by the clock; failures expose the retry action.
+      void submit(true);
+    }
   }, [remaining, phase, submit]);
 
   // Periodic autosave.
@@ -520,7 +534,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
       if (state === 'background') {
         void flush();
         // Remind the student on this phone 5 minutes before time runs out.
-        void scheduleLocal(t('push.examReminderTitle'), t('push.examReminderBody'), new Date(deadline - offset.current - 5 * 60_000), `/exam/${paper.attemptId}`).then((id) => (reminderId.current = id));
+        void scheduleLocal(t('push.examReminderTitle'), t('push.examReminderBody'), new Date(deadline - offset - 5 * 60_000), `/exam/${paper.attemptId}`).then((id) => (reminderId.current = id));
         try {
           const r = await logIntegrityEvent('APP_BACKGROUND');
           if (r.autoSubmitted) {
@@ -540,7 +554,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
       }
     });
     return () => sub.remove();
-  }, [flush, goResult, integrity.warnOnAppBackground, logIntegrityEvent, paper.attemptId, phase, t]);
+  }, [deadline, offset, flush, goResult, integrity.warnOnAppBackground, logIntegrityEvent, paper.attemptId, phase, t]);
 
   // Back button, swipe-back and the ✕ all ask first: leaving never stops the server timer.
   useEffect(() => {
@@ -575,7 +589,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
   return (
     <Screen edges={['top']}>
       <View style={styles.header}>
-        <Pressable onPress={() => setConfirmExit(true)} hitSlop={10} accessibilityLabel={t('common.back')}><Ionicons name="close" size={24} color="#9CA3AF" /></Pressable>
+        <Pressable onPress={() => setConfirmExit(true)} style={styles.close} accessibilityRole="button" accessibilityLabel={t('common.back')}><Ionicons name="close" size={24} color="#9CA3AF" /></Pressable>
         <View style={{ flex: 1 }}>
           <AppText weight="extrabold" size={14} numberOfLines={1}>{text(paper.titleEn, paper.titleHi)}</AppText>
           {sec && <AppText weight="bold" size={11} color={palette.green} numberOfLines={1}>{lang === 'HI' && sec.titleHi ? sec.titleHi : sec.titleEn}</AppText>}
@@ -598,7 +612,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
         </View>
       )}
       {proctoring.streamIssue && (
-        <Modal transparent animationType="fade" visible>
+        <Modal transparent animationType={reduced ? 'none' : 'fade'} visible>
           <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.85)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
             <View style={{ backgroundColor: '#FFF', borderRadius: 20, padding: 22, gap: 12, maxWidth: 420, width: '100%' }}>
               <AppText weight="extrabold" size={18}>{lang === 'HI' ? 'निगरानी स्ट्रीम रुक गई' : 'Proctoring stream stopped'}</AppText>
@@ -635,13 +649,16 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
         })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, maxWidth: width >= 768 ? 880 : 760, width: '100%', alignSelf: 'center' }}>
+        <MotionCue trigger={q.id} duration={motion.feedback}>
         <View style={styles.qHead}>
           <AppText weight="extrabold" size={11} color="#9CA3AF" style={{ letterSpacing: 1, textTransform: 'uppercase' }}>{t('exam.questionOf', { n: index + 1, total: questions.length })}</AppText>
           <AppText weight="bold" size={11} muted>{t('exam.marks', { plus: q.marks, minus: q.negativeMarks })}</AppText>
         </View>
         <AppText weight="bold" size={16} style={{ lineHeight: 26, marginTop: 8 }}>{text(q.textEn, q.textHi)}</AppText>
         {q.imageUrl && <Image source={{ uri: q.imageUrl }} style={styles.qImage} resizeMode="contain" />}
+
+        </MotionCue>
 
         <View style={{ gap: 12, marginTop: 24 }}>
           {q.type === 'NUMERIC' ? (
@@ -653,7 +670,8 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
               }}
               keyboardType="numeric"
               placeholder={t('exam.numericPlaceholder')}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor="#6B7280"
+              accessibilityLabel={t('exam.numericPlaceholder')}
               style={[styles.numeric, { fontFamily: font('bold') }]}
             />
           ) : (
@@ -667,14 +685,15 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
                     const next = q.type === 'MCQ_SINGLE' ? (selected ? [] : [o.label]) : selected ? cur.filter((l) => l !== o.label) : [...cur, o.label];
                     update(q.id, { selectedLabels: next });
                   }}
-                  style={[styles.option, selected && styles.optionOn]}
+                  style={({ pressed }) => [styles.option, selected && styles.optionOn, pressed && { opacity: 0.82 }]}
                   accessibilityRole={q.type === 'MCQ_SINGLE' ? 'radio' : 'checkbox'}
                   accessibilityState={{ checked: !!selected }}
+                  aria-checked={!!selected}
                 >
                   <View style={[styles.optionLetter, selected && { backgroundColor: palette.amber }]}>
-                    <AppText weight="extrabold" size={12} color={selected ? '#FFFFFF' : '#6B7280'}>{LETTERS[i]}</AppText>
+                    <AppText weight="extrabold" size={12} color={selected ? palette.ink : '#6B7280'}>{LETTERS[i]}</AppText>
                   </View>
-                  <AppText weight="semibold" size={14} style={{ flex: 1 }}>{text(o.textEn, o.textHi)}</AppText>
+                  <AppText variant="body" weight="medium" style={{ flex: 1 }}>{text(o.textEn, o.textHi)}</AppText>
                   {q.type === 'MCQ_MULTI' && <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={20} color={selected ? palette.amber : '#D1D5DB'} />}
                 </Pressable>
               );
@@ -716,10 +735,10 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
         )}
       </View>
 
-      <Modal visible={showPalette} transparent animationType="slide" onRequestClose={() => setShowPalette(false)}>
+      <Modal visible={showPalette} transparent animationType={reduced ? 'none' : 'slide'} onRequestClose={() => setShowPalette(false)}>
         <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' }} onPress={() => setShowPalette(false)} />
         <View style={[styles.sheet, { paddingBottom: 20 + insets.bottom }]}>
-          <AppText weight="extrabold" size={18}>{t('exam.palette')}</AppText>
+          <AppText variant="section">{t('exam.palette')}</AppText>
           <View style={styles.legend}>
             {(['answered', 'notAnswered', 'marked', 'notVisited'] as const).map((k) => (
               <View key={k} style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: STATUS_COLOR[k].bg }]} /><AppText size={12} muted>{t(`exam.${k}`)} ({counts[k]})</AppText></View>
@@ -742,23 +761,23 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
         </View>
       </Modal>
 
-      <Modal visible={confirmSubmit} transparent animationType="fade" onRequestClose={() => setConfirmSubmit(false)}>
+      <Modal visible={confirmSubmit} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setConfirmSubmit(false)}>
         <View style={styles.center}>
           <View style={styles.dialog}>
-            <AppText weight="extrabold" size={20}>{t('exam.submitTitle')}</AppText>
-            <AppText size={14} muted style={{ marginVertical: 12 }}>{t('exam.submitBody', { answered: counts.answered, marked: counts.marked, left: questions.length - counts.answered })}</AppText>
+            <AppText variant="section">{t('exam.submitTitle')}</AppText>
+            <AppText variant="body" prose muted style={{ marginVertical: 12 }}>{t('exam.submitBody', { answered: counts.answered, marked: counts.marked, left: questions.length - counts.answered })}</AppText>
             <Button title={t('exam.submitNow')} onPress={() => { setConfirmSubmit(false); void submit(false); }} />
             <Button title={t('exam.keepGoing')} variant="ghost" onPress={() => setConfirmSubmit(false)} style={{ marginTop: 6 }} />
           </View>
         </View>
       </Modal>
 
-      <Modal visible={confirmExit && phase === 'test'} transparent animationType="fade" onRequestClose={() => setConfirmExit(false)}>
+      <Modal visible={confirmExit && phase === 'test'} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setConfirmExit(false)}>
         <View style={styles.center}>
           <View style={[styles.dialog, { alignItems: 'center', gap: 10 }]}>
             <View style={[styles.noticeIcon, { backgroundColor: NOTICE_COLOR.warn.bg }]}><Ionicons name="exit-outline" size={30} color={NOTICE_COLOR.warn.fg} /></View>
             <AppText weight="extrabold" size={19} style={{ textAlign: 'center' }}>{t('exam.exitTitle')}</AppText>
-            <AppText size={14} muted style={{ textAlign: 'center', lineHeight: 21 }}>{t('exam.exitBody', { answered: counts.answered, left: questions.length - counts.answered })}</AppText>
+            <AppText variant="body" prose muted style={{ textAlign: 'center' }}>{t('exam.exitBody', { answered: counts.answered, left: questions.length - counts.answered })}</AppText>
             <Button title={t('exam.exitStay')} onPress={() => setConfirmExit(false)} style={{ alignSelf: 'stretch', marginTop: 6 }} />
             <Button title={t('exam.exitSubmit')} variant="secondary" onPress={() => { setConfirmExit(false); void submit(false); }} style={{ alignSelf: 'stretch' }} />
           </View>
@@ -793,27 +812,28 @@ function LangToggle({ lang, onChange, compact }: { lang: 'EN' | 'HI'; onChange: 
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F1F2F4' },
+  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   timer: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFF7E6', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 },
   offline: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#FEF3C7', paddingHorizontal: 16, paddingVertical: 6 },
   strip: { flexGrow: 0, paddingVertical: 10, backgroundColor: '#FAFAFB', borderBottomWidth: 1, borderBottomColor: '#F4F4F6' },
-  stripItem: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  stripItem: { width: 48, height: 48, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   stripCurrent: { borderWidth: 2, borderColor: palette.amber, backgroundColor: '#FFFFFF' },
   qHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   qImage: { width: '100%', height: 200, marginTop: 14, borderRadius: 12, backgroundColor: '#F6F7F9' },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#EEF0F3', backgroundColor: '#FFFFFF' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, minHeight: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: '#EEF0F3', backgroundColor: '#FFFFFF' },
   optionOn: { borderColor: palette.amber, backgroundColor: '#FFFBEB' },
   optionLetter: { width: 32, height: 32, borderRadius: 9, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center' },
-  numeric: { borderWidth: 1.5, borderColor: '#EEF0F3', borderRadius: radius.md, padding: 16, fontSize: 20, color: palette.ink },
+  numeric: { borderWidth: 1.5, borderColor: '#EEF0F3', borderRadius: radius.md, padding: 16, minHeight: 56, fontSize: 20, color: palette.ink },
   qTools: { flexDirection: 'row', gap: 20, marginTop: 24 },
-  tool: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tool: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48 },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F2F4', backgroundColor: '#FFFFFF' },
-  footBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 6, height: 42 },
+  footBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 6, minHeight: 48 },
   sheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: 20, gap: 14, maxWidth: 640, width: '100%', alignSelf: 'center' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 14, height: 14, borderRadius: 4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  gridItem: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  gridItem: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   dialog: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: 22, width: '100%', maxWidth: 420 },
   noticeIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },

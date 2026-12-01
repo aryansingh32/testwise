@@ -86,3 +86,13 @@ describe('AllExceptionsFilter', () => {
     expect(() => run(new Error('x'), { type: 'ws' })).toThrow('x');
   });
 });
+
+it('records a sanitized request-linked server error for the admin audit view', async () => {
+  const audit = { log: jest.fn().mockResolvedValue(undefined) };
+  const response = { headersSent: false, getHeader: jest.fn(), setHeader: jest.fn(), status: jest.fn().mockReturnThis(), json: jest.fn() };
+  const request = { id: 'request-safe', method: 'POST', route: { path: '/v1/wallet/topup' }, originalUrl: '/v1/wallet/topup?secret=hidden', body: { password: 'hidden' } };
+  const host = { getType: () => 'http', switchToHttp: () => ({ getResponse: () => response, getRequest: () => request }) } as unknown as ArgumentsHost;
+  new AllExceptionsFilter(audit as never).catch(new Error('sensitive internal error'), host);
+  expect(audit.log).toHaveBeenCalledWith({ type: 'SYSTEM' }, expect.objectContaining({ action: 'http.error', entityType: 'SystemError', entityId: 'request-safe' }));
+  expect(JSON.stringify(audit.log.mock.calls)).not.toMatch(/hidden|sensitive|password/);
+});

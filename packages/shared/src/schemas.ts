@@ -70,6 +70,8 @@ export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export const preferencesSchema = z.object({
   language: z.enum(['EN', 'HI']).optional(),
   displayName: z.string().trim().min(2).max(60).optional(),
+  dailyGoalQuestions: z.number().int().min(5).max(100).optional(),
+  targetYear: z.number().int().min(2025).max(2035).optional().nullable(),
 });
 
 // ---------- Admin auth ----------
@@ -260,7 +262,7 @@ export const tournamentSchema = z
     endsAt: isoDate,
     durationMinutes: z.number().int().min(1).max(600),
     questionCount: z.number().int().min(1).max(500),
-    eligibility: eligibilitySchema.default({}),
+    eligibility: eligibilitySchema.prefault({}),
     bannerColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#1E3A8A'),
     bannerImageUrl: z.string().max(500).optional().nullable(),
     featured: z.boolean().default(false),
@@ -335,10 +337,11 @@ export const bannerSchema = z.object({
   ctaHi: z.string().trim().max(30).optional().nullable(),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#F59E0B'),
   imageUrl: z.string().max(500).optional().nullable(),
+  placement: z.enum(['HOME_CAROUSEL', 'EVENT_AD']).optional(),
   linkType: z.enum(['NONE', 'TOURNAMENT', 'EXAM', 'SERIES', 'URL']).default('NONE'),
   linkTarget: z.string().trim().max(500).optional().nullable(),
   sortOrder: z.number().int().default(0),
-  active: z.boolean().default(true),
+  active: z.boolean().optional(),
   startsAt: isoDate.optional().nullable(),
   endsAt: isoDate.optional().nullable(),
 });

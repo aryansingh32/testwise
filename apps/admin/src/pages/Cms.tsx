@@ -1,14 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Badge, Button, Card, ErrorBox, Field, fromLocalInput, Input, Modal, PageHeader, Select, Toggle, toLocalInput } from '../components/ui';
+import { Badge, Button, Card, DraftNumberInput, Empty, ErrorBox, Field, fmtDate, fromLocalInput, Input, Modal, PageHeader, QueryNotice, Select, Toggle, toLocalInput } from '../components/ui';
 import { api, can } from '../lib/api';
+import { useTaxonomy } from '../lib/hooks';
 
 interface Banner {
   id: string;
   tagEn: string | null; tagHi: string | null; titleEn: string; titleHi: string | null;
   subtitleEn: string | null; subtitleHi: string | null; ctaEn: string | null; ctaHi: string | null;
   color: string; imageUrl: string | null; linkType: 'NONE' | 'TOURNAMENT' | 'EXAM' | 'SERIES' | 'URL'; linkTarget: string | null;
+  placement?: 'HOME_CAROUSEL' | 'EVENT_AD';
   sortOrder: number; active: boolean; startsAt: string | null; endsAt: string | null;
 }
 
@@ -29,11 +31,21 @@ export function CmsPage() {
   const sectionsQ = useQuery({ queryKey: ['sections'], queryFn: () => api<Section[]>('/v1/admin/cms/sections') });
   const [sections, setSections] = useState<Section[]>([]);
   const [editing, setEditing] = useState<Partial<Banner> | null>(null);
-  useEffect(() => sectionsQ.data && setSections(sectionsQ.data), [sectionsQ.data]);
+  useEffect(() => {
+    if (!sectionsQ.data) return;
+    setSections((curr) => (curr.length === 0 ? sectionsQ.data : curr));
+  }, [sectionsQ.data]);
 
   const saveSections = useMutation({
-    mutationFn: () => api('/v1/admin/cms/sections', { method: 'PUT', json: { sections: sections.map((s, i) => ({ ...s, sortOrder: i })) } }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['sections'] }),
+    mutationFn: () =>
+      api('/v1/admin/cms/sections', {
+        method: 'PUT',
+        json: { sections: sections.map((s, i) => ({ ...s, titleHi: s.titleHi?.trim() || null, sortOrder: i })) },
+      }),
+    onSuccess: (next) => {
+      if (Array.isArray(next)) setSections(next as Section[]);
+      void qc.invalidateQueries({ queryKey: ['sections'] });
+    },
   });
   const del = useMutation({
     mutationFn: (id: string) => api(`/v1/admin/cms/banners/${id}`, { method: 'DELETE' }),
@@ -46,57 +58,50 @@ export function CmsPage() {
     setSections(next);
   };
   const sectionsDirty = JSON.stringify(sections) !== JSON.stringify(sectionsQ.data);
+  const carousel = banners.data?.filter((banner) => banner.placement !== 'EVENT_AD') ?? [];
+  const eventAds = banners.data?.filter((banner) => banner.placement === 'EVENT_AD') ?? [];
+  const bannerActions = { onEdit: writable ? setEditing : undefined, onDelete: writable ? del.mutate : undefined, deleting: del.isPending };
 
   return (
     <>
-      <PageHeader title="Home screen" subtitle="Control the carousel and the order of sections students see on Home." />
+      <PageHeader title="Home screen" subtitle="Manage carousel banners, scheduled event ads and section order." />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <Card title="Carousel banners" actions={writable && <Button size="sm" onClick={() => setEditing({ color: '#F59E0B', linkType: 'NONE', active: true, sortOrder: banners.data?.length ?? 0 })}><Plus size={14} /> Banner</Button>}>
+        <div className="min-w-0 space-y-6">
           <ErrorBox error={del.error} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            {banners.data?.map((b) => (
-              <div key={b.id} className="overflow-hidden rounded-2xl border border-gray-100">
-                <div className="relative h-32 p-4 text-white" style={{ background: b.color }}>
-                  {b.tagEn && <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase">{b.tagEn}</span>}
-                  <p className="mt-2 text-lg font-extrabold leading-tight">{b.titleEn}</p>
-                  <p className="text-xs text-white/80">{b.subtitleEn}</p>
-                  {!b.active && <span className="absolute right-3 top-3"><Badge>hidden</Badge></span>}
-                </div>
-                <div className="flex items-center justify-between p-3 text-xs text-gray-500">
-                  <span>#{b.sortOrder} · {b.linkType === 'NONE' ? 'no link' : `${b.linkType.toLowerCase()}: ${b.linkTarget}`}</span>
-                  {writable && (
-                    <span className="flex gap-1">
-                      <button onClick={() => setEditing(b)} className="p-1 hover:text-ink" aria-label="Edit"><Pencil size={14} /></button>
-                      <button onClick={() => window.confirm('Delete banner?') && del.mutate(b.id)} className="p-1 hover:text-red-600" aria-label="Delete"><Trash2 size={14} /></button>
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
+          <Card title="Carousel banners" actions={writable && <Button size="sm" onClick={() => setEditing({ placement: 'HOME_CAROUSEL', color: '#F59E0B', linkType: 'NONE', active: true, sortOrder: carousel.length })}><Plus size={14} /> Banner</Button>}>
+            {banners.data ? <BannerList items={carousel} empty="No carousel banners." {...bannerActions} /> : <QueryNotice error={banners.error} onRetry={() => void banners.refetch()} loadingLabel="Loading banners…" />}
+          </Card>
+          <Card title="Special event ads" actions={writable && <Button size="sm" onClick={() => setEditing({ placement: 'EVENT_AD', color: '#24355A', linkType: 'NONE', active: false, sortOrder: eventAds.length })}><Plus size={14} /> Event ad</Button>}>
+            <p className="mb-4 text-sm text-gray-600">Active event ads appear above Continue on Home during their scheduled window.</p>
+            {banners.data && <BannerList items={eventAds} empty="No event ads scheduled." {...bannerActions} />}
+          </Card>
+        </div>
 
         <Card title="Section order">
-          <ul className="space-y-2">
-            {sections.map((s, i) => (
-              <li key={s.key} className="rounded-xl border border-gray-100 p-3">
-                <div className="flex items-center gap-2">
-                  <div className="flex flex-col">
-                    <button disabled={!writable || i === 0} onClick={() => move(i, -1)} className="text-gray-400 hover:text-ink disabled:opacity-20" aria-label="Move up"><ArrowUp size={14} /></button>
-                    <button disabled={!writable || i === sections.length - 1} onClick={() => move(i, 1)} className="text-gray-400 hover:text-ink disabled:opacity-20" aria-label="Move down"><ArrowDown size={14} /></button>
+          {sectionsQ.error || sectionsQ.isLoading ? (
+            <QueryNotice error={sectionsQ.error} onRetry={() => void sectionsQ.refetch()} loadingLabel="Loading sections…" />
+          ) : (
+            <ul className="space-y-2">
+              {sections.map((s, i) => (
+                <li key={s.key} className="rounded-xl border border-gray-100 p-3">
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-1">
+                      <button type="button" disabled={!writable || i === 0} onClick={() => move(i, -1)} className="flex min-h-9 min-w-9 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-ink disabled:opacity-25" aria-label={`Move ${s.titleEn} up`}><ArrowUp size={15} /></button>
+                      <button type="button" disabled={!writable || i === sections.length - 1} onClick={() => move(i, 1)} className="flex min-h-9 min-w-9 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-ink disabled:opacity-25" aria-label={`Move ${s.titleEn} down`}><ArrowDown size={15} /></button>
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <Input aria-label={`${s.key} English title`} value={s.titleEn} disabled={!writable} onChange={(e) => setSections(sections.map((x) => (x.key === s.key ? { ...x, titleEn: e.target.value } : x)))} />
+                      <Input aria-label={`${s.key} Hindi title`} className="hindi" value={s.titleHi ?? ''} disabled={!writable} onChange={(e) => setSections(sections.map((x) => (x.key === s.key ? { ...x, titleHi: e.target.value } : x)))} />
+                    </div>
+                    <Toggle checked={s.enabled} ariaLabel={`Show ${s.titleEn} section`} disabled={!writable} onChange={(v) => setSections(sections.map((x) => (x.key === s.key ? { ...x, enabled: v } : x)))} />
                   </div>
-                  <div className="flex-1 space-y-1">
-                    <Input value={s.titleEn} disabled={!writable} onChange={(e) => setSections(sections.map((x) => (x.key === s.key ? { ...x, titleEn: e.target.value } : x)))} />
-                    <Input className="hindi" value={s.titleHi ?? ''} disabled={!writable} onChange={(e) => setSections(sections.map((x) => (x.key === s.key ? { ...x, titleHi: e.target.value } : x)))} />
-                  </div>
-                  <Toggle checked={s.enabled} disabled={!writable} onChange={(v) => setSections(sections.map((x) => (x.key === s.key ? { ...x, enabled: v } : x)))} />
-                </div>
-                <p className="mt-1 pl-6 text-xs text-gray-400">{SECTION_HELP[s.key]}</p>
-              </li>
-            ))}
-          </ul>
-          <ErrorBox error={saveSections.error} />
-          {writable && <Button className="mt-4" size="sm" disabled={!sectionsDirty || saveSections.isPending} onClick={() => saveSections.mutate()}>Save order</Button>}
+                  <p className="mt-1 pl-11 text-xs text-gray-500">{SECTION_HELP[s.key]}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-3"><ErrorBox error={saveSections.error} /></div>
+          {writable && <Button className="mt-3" size="sm" disabled={!sectionsDirty || saveSections.isPending} onClick={() => saveSections.mutate()}>Save order</Button>}
         </Card>
       </div>
       {editing && <BannerForm initial={editing} onClose={() => setEditing(null)} />}
@@ -104,33 +109,74 @@ export function CmsPage() {
   );
 }
 
+function BannerList({ items, empty, onEdit, onDelete, deleting }: { items: Banner[]; empty: string; onEdit?: (banner: Banner) => void; onDelete?: (id: string) => void; deleting?: boolean }) {
+  if (!items.length) return <Empty>{empty}</Empty>;
+  const now = Date.now();
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {items.map((b) => {
+        const status = !b.active ? 'Hidden' : b.endsAt && Date.parse(b.endsAt) <= now ? 'Ended' : b.startsAt && Date.parse(b.startsAt) > now ? 'Scheduled' : 'Visible';
+        return (
+          <div key={b.id} className="overflow-hidden rounded-2xl border border-gray-100">
+            <div className="relative min-h-28 p-4 text-white" style={{ background: b.color }}>
+              {b.imageUrl && <img src={b.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+              <div className="absolute inset-0 bg-black/55" />
+              <div className="relative space-y-1">
+                {b.tagEn && <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase">{b.tagEn}</span>}
+                <p className="break-words text-lg font-extrabold leading-tight">{b.titleEn}</p>
+                <p className="break-words text-xs text-white/90">{b.subtitleEn}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-gray-600">
+              <div className="min-w-0 space-y-1">
+                <Badge tone={status === 'Visible' ? 'green' : status === 'Scheduled' ? 'blue' : 'gray'}>{status}</Badge>
+                {b.placement === 'EVENT_AD' && b.startsAt && b.endsAt && <p>{fmtDate(b.startsAt)} → {fmtDate(b.endsAt)}</p>}
+              </div>
+              {onEdit && onDelete && (
+                <div className="flex shrink-0 gap-1">
+                  <Button size="sm" variant="ghost" onClick={() => onEdit(b)} aria-label={`Edit ${b.titleEn}`}><Pencil size={15} /></Button>
+                  <Button size="sm" variant="ghost" disabled={deleting} onClick={() => window.confirm(`Delete “${b.titleEn}”?`) && onDelete(b.id)} aria-label={`Delete ${b.titleEn}`}><Trash2 size={15} /></Button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function BannerForm({ initial, onClose }: { initial: Partial<Banner>; onClose: () => void }) {
   const qc = useQueryClient();
   const [f, setF] = useState<Partial<Banner>>(initial);
+  const isEventAd = f.placement === 'EVENT_AD';
   const set = <K extends keyof Banner>(k: K, v: Banner[K]) => setF((p) => ({ ...p, [k]: v }));
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<unknown>(null);
   async function upload(file: File) {
     const fd = new FormData();
     fd.append('file', file);
     setUploading(true);
+    setUploadError(null);
     try {
       const r = await api<{ url: string }>('/v1/admin/cms/banners/image', { method: 'POST', body: fd });
       set('imageUrl', r.url);
     } catch (e) {
-      window.alert(e instanceof Error ? e.message : 'Upload failed');
+      setUploadError(e);
     } finally {
       setUploading(false);
     }
   }
-  const tournaments = useQuery({ queryKey: ['tournaments', '', ''], queryFn: () => api<{ slug: string; titleEn: string; status: string }[]>('/v1/admin/tournaments') });
-  const series = useQuery({ queryKey: ['admin-series'], queryFn: () => api<{ slug: string; titleEn: string; status: string }[]>('/v1/admin/store/series') });
+  const tournaments = useQuery({ queryKey: ['tournaments', '', ''], queryFn: () => api<{ slug: string; titleEn: string; status: string }[]>('/v1/admin/tournaments'), enabled: can('tournament.read') });
+  const series = useQuery({ queryKey: ['admin-series'], queryFn: () => api<{ slug: string; titleEn: string; status: string }[]>('/v1/admin/store/series'), enabled: !isEventAd && can('content.read') });
+  const { data: tax } = useTaxonomy(can('content.read'));
   const save = useMutation({
     mutationFn: () => {
       const body = {
         tagEn: f.tagEn || null, tagHi: f.tagHi || null, titleEn: f.titleEn ?? '', titleHi: f.titleHi || null,
         subtitleEn: f.subtitleEn || null, subtitleHi: f.subtitleHi || null, ctaEn: f.ctaEn || null, ctaHi: f.ctaHi || null,
-        color: f.color ?? '#F59E0B', imageUrl: f.imageUrl || null, linkType: f.linkType ?? 'NONE', linkTarget: f.linkTarget || null,
-        sortOrder: Number(f.sortOrder ?? 0), active: f.active ?? true, startsAt: f.startsAt || null, endsAt: f.endsAt || null,
+        color: f.color ?? '#F59E0B', imageUrl: f.imageUrl || null, placement: f.placement, linkType: f.linkType ?? 'NONE', linkTarget: f.linkTarget || null,
+        sortOrder: Math.round(Number(f.sortOrder ?? 0)), active: f.active ?? !isEventAd, startsAt: f.startsAt || null, endsAt: f.endsAt || null,
       };
       return f.id ? api(`/v1/admin/cms/banners/${f.id}`, { method: 'PUT', json: body }) : api('/v1/admin/cms/banners', { method: 'POST', json: body });
     },
@@ -139,10 +185,12 @@ function BannerForm({ initial, onClose }: { initial: Partial<Banner>; onClose: (
       onClose();
     },
   });
+  const missingTarget = (f.linkType ?? 'NONE') !== 'NONE' && !(f.linkTarget ?? '').trim();
+  const canSubmit = (f.titleEn ?? '').trim().length >= 2 && !missingTarget && !save.isPending && !uploading;
   return (
-    <Modal open onClose={onClose} title={f.id ? 'Edit banner' : 'New banner'} wide>
+    <Modal open onClose={onClose} title={isEventAd ? (f.id ? 'Edit event ad' : 'New event ad') : (f.id ? 'Edit banner' : 'New banner')} wide>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Tag (English)"><Input value={f.tagEn ?? ''} onChange={(e) => set('tagEn', e.target.value)} placeholder="Limited offer" /></Field>
+        <Field label="Tag (English)"><Input value={f.tagEn ?? ''} onChange={(e) => set('tagEn', e.target.value)} placeholder={isEventAd ? 'Olympiad, hackathon, coding contest…' : 'Limited offer'} /></Field>
         <Field label="टैग (Hindi)"><Input className="hindi" value={f.tagHi ?? ''} onChange={(e) => set('tagHi', e.target.value)} /></Field>
         <Field label="Title (English)"><Input value={f.titleEn ?? ''} onChange={(e) => set('titleEn', e.target.value)} /></Field>
         <Field label="शीर्षक (Hindi)"><Input className="hindi" value={f.titleHi ?? ''} onChange={(e) => set('titleHi', e.target.value)} /></Field>
@@ -151,11 +199,13 @@ function BannerForm({ initial, onClose }: { initial: Partial<Banner>; onClose: (
         <Field label="Button (English)"><Input value={f.ctaEn ?? ''} onChange={(e) => set('ctaEn', e.target.value)} /></Field>
         <Field label="बटन (Hindi)"><Input className="hindi" value={f.ctaHi ?? ''} onChange={(e) => set('ctaHi', e.target.value)} /></Field>
         <Field label="Opens">
-          <Select value={f.linkType ?? 'NONE'} onChange={(e) => set('linkType', e.target.value as Banner['linkType'])}>
-            <option value="NONE">Nothing</option><option value="TOURNAMENT">Tournament</option><option value="SERIES">Test series</option><option value="EXAM">Exam</option><option value="URL">Web link</option>
+          <Select value={f.linkType ?? 'NONE'} onChange={(e) => { set('linkType', e.target.value as Banner['linkType']); set('linkTarget', null); }}>
+            <option value="NONE">Nothing</option><option value="TOURNAMENT">Tournament</option>
+            {!isEventAd && <><option value="SERIES">Test series</option><option value="EXAM">Exam</option></>}
+            <option value="URL">Web link</option>
           </Select>
         </Field>
-        <Field label="Target">
+        <Field label="Target" error={missingTarget ? 'Select or enter a target' : undefined}>
           {f.linkType === 'SERIES' ? (
             <Select value={f.linkTarget ?? ''} onChange={(e) => set('linkTarget', e.target.value)}>
               <option value="">Select…</option>
@@ -166,32 +216,38 @@ function BannerForm({ initial, onClose }: { initial: Partial<Banner>; onClose: (
               <option value="">Select…</option>
               {tournaments.data?.map((t) => <option key={t.slug} value={t.slug}>{t.titleEn} ({t.status})</option>)}
             </Select>
+          ) : f.linkType === 'EXAM' && tax?.exams.length ? (
+            <Select value={f.linkTarget ?? ''} onChange={(e) => set('linkTarget', e.target.value)}>
+              <option value="">Select exam…</option>
+              {tax.exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
+            </Select>
           ) : (
-            <Input value={f.linkTarget ?? ''} disabled={f.linkType === 'NONE'} onChange={(e) => set('linkTarget', e.target.value)} placeholder={f.linkType === 'URL' ? 'https://…' : 'exam slug'} />
+            <Input value={f.linkTarget ?? ''} disabled={f.linkType === 'NONE'} onChange={(e) => set('linkTarget', e.target.value)} placeholder={f.linkType === 'URL' ? 'https://…' : f.linkType === 'NONE' ? 'No destination' : 'Exam slug'} />
           )}
         </Field>
-        <Field label="Show from (optional)"><Input type="datetime-local" value={toLocalInput(f.startsAt)} onChange={(e) => set('startsAt', fromLocalInput(e.target.value) || null)} /></Field>
-        <Field label="Show until (optional)"><Input type="datetime-local" value={toLocalInput(f.endsAt)} onChange={(e) => set('endsAt', fromLocalInput(e.target.value) || null)} /></Field>
+        <Field label={isEventAd ? 'Show from' : 'Show from (optional)'}><Input type="datetime-local" value={toLocalInput(f.startsAt)} onChange={(e) => set('startsAt', fromLocalInput(e.target.value) || null)} /></Field>
+        <Field label={isEventAd ? 'Show until' : 'Show until (optional)'}><Input type="datetime-local" value={toLocalInput(f.endsAt)} onChange={(e) => set('endsAt', fromLocalInput(e.target.value) || null)} /></Field>
         <div className="md:col-span-2">
           <Field label="Image / ad creative (optional, wide 16:7 works best — shown full-bleed; text is overlaid)">
             <div className="flex flex-wrap items-center gap-3">
               {f.imageUrl && <img src={f.imageUrl} alt="" className="h-20 rounded-lg border border-gray-100 object-cover" />}
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
+              <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-2 text-xs font-semibold text-gray-600 focus-within:outline focus-within:outline-2 focus-within:outline-amber-500 hover:bg-gray-50">
                 {uploading ? 'Uploading…' : f.imageUrl ? 'Replace image' : 'Upload image'}
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} />
               </label>
               {f.imageUrl && <Button variant="ghost" size="sm" onClick={() => set('imageUrl', null)}>Remove</Button>}
             </div>
           </Field>
+          <div className="mt-2"><ErrorBox error={uploadError} /></div>
         </div>
-        <Field label="Background colour"><Input type="color" value={f.color ?? '#F59E0B'} onChange={(e) => set('color', e.target.value)} className="h-10 p-1" /></Field>
-        <Field label="Position"><Input type="number" value={f.sortOrder ?? 0} onChange={(e) => set('sortOrder', Number(e.target.value))} /></Field>
-        <Toggle checked={f.active ?? true} onChange={(v) => set('active', v)} label="Visible" />
+        <Field label="Background colour"><Input type="color" value={f.color ?? '#F59E0B'} onChange={(e) => set('color', e.target.value)} className="h-12 p-1" /></Field>
+        <Field label="Position"><DraftNumberInput integer value={f.sortOrder ?? 0} onCommit={(n) => set('sortOrder', n)} /></Field>
+        <Toggle checked={f.active ?? !isEventAd} onChange={(v) => set('active', v)} label={isEventAd ? 'Activate during scheduled window' : 'Visible'} />
       </div>
       <div className="mt-4"><ErrorBox error={save.error} /></div>
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>Cancel</Button>
-        <Button onClick={() => save.mutate()} disabled={save.isPending}>Save</Button>
+        <Button onClick={() => save.mutate()} disabled={!canSubmit}>{save.isPending ? 'Saving…' : 'Save'}</Button>
       </div>
     </Modal>
   );

@@ -156,7 +156,9 @@ export class ImportService {
       sheet = wb.getWorksheet('Questions') ?? wb.worksheets[0];
     } else if (ext === '.csv') {
       const text = data.toString('utf8').replace(/^﻿/, '');
-      sheet = await wb.csv.read(Readable.from([text]));
+      // Question/option cells are content, not spreadsheet numbers or dates.
+      // ExcelJS defaults otherwise turn "001" into 1 and date-like options into Dates.
+      sheet = await wb.csv.read(Readable.from([text]), { map: (value: string) => value });
     } else {
       throw new BadRequestException('Upload a .xlsx or .csv file');
     }
@@ -206,7 +208,8 @@ export class ImportService {
     ]);
     const findBy = <T extends { slug: string; nameEn: string }>(list: T[], v: string) => {
       const k = v.toLowerCase();
-      return list.find((x) => x.slug === k || x.nameEn.toLowerCase() === k);
+      // Stable slugs take precedence over another entry's coincidentally matching name.
+      return list.find((x) => x.slug === k) ?? list.find((x) => x.nameEn.toLowerCase() === k);
     };
 
     const refIds = records.map((r) => r.ref_id).filter(Boolean);

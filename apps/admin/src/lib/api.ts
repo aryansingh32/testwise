@@ -1,6 +1,31 @@
-export const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+import { recordDiagnostic, setTelemetrySender, type DiagnosticEntry } from './diagnostics';
+
+const configuredApiUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const apiUrl = new URL(configuredApiUrl);
+if (['localhost', '127.0.0.1'].includes(apiUrl.hostname)) apiUrl.hostname = window.location.hostname;
+export const API_BASE = apiUrl.toString().replace(/\/$/, '');
 const BASE = API_BASE;
 const STORAGE_KEY = 'tw_admin_session';
+
+setTelemetrySender((entry: DiagnosticEntry) => {
+  if (!session || entry.path === '/v1/admin/client-telemetry') return;
+  void fetch(`${BASE}/v1/admin/client-telemetry`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Bearer ${session.accessToken}`,
+    },
+    body: JSON.stringify({
+      kind: entry.kind === 'api' ? 'api_error' : entry.kind,
+      route: entry.route || '/',
+      ...(entry.action ? { action: entry.action } : {}),
+      ...(typeof entry.status === 'number' ? { status: entry.status } : {}),
+      ...(entry.requestId ? { requestId: entry.requestId } : {}),
+      message: entry.message,
+      ...(entry.details?.length ? { details: entry.details } : {}),
+    }),
+  }).catch(() => undefined);
+});
 
 export interface AdminSession {
   accessToken: string;
@@ -12,6 +37,17 @@ export interface AdminSession {
     role: string;
     permissions: string[];
   };
+}
+
+function isAdminSession(value: unknown): value is AdminSession {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<AdminSession>;
+  const admin = candidate.admin;
+  return typeof candidate.accessToken === 'string' && candidate.accessToken.length > 0 &&
+    typeof candidate.refreshToken === 'string' && candidate.refreshToken.length > 0 &&
+    !!admin && typeof admin.id === 'string' && typeof admin.email === 'string' &&
+    typeof admin.name === 'string' && typeof admin.role === 'string' &&
+    Array.isArray(admin.permissions) && admin.permissions.every((permission) => typeof permission === 'string');
 }
 
 export class ApiError extends Error {
@@ -43,7 +79,11 @@ export class ApiError extends Error {
 let session: AdminSession | null = (() => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as AdminSession) : null;
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (isAdminSession(parsed)) return parsed;
+    localStorage.removeItem(STORAGE_KEY);
+    return null;
   } catch {
     return null;
   }
@@ -56,14 +96,15 @@ export function getSession() {
 }
 
 export function setSession(s: AdminSession | null) {
-  session = s;
+  const next = s && isAdminSession(s) ? s : null;
+  session = next;
   try {
-    if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    if (next) localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
     /* storage unavailable: session lives in memory only */
   }
-  listeners.forEach((l) => l(s));
+  listeners.forEach((l) => l(next));
 }
 
 export function onSessionChange(fn: (s: AdminSession | null) => void) {
@@ -87,11 +128,15 @@ function backoffMs(attempt: number, res?: Response | null) {
 /** fetch with a timeout so a stalled connection fails instead of leaving the screen spinning forever. */
 async function fetchWithTimeout(url: string, init: RequestInit) {
   const ctrl = new AbortController();
+  const forwardAbort = () => ctrl.abort();
+  if (init.signal?.aborted) ctrl.abort();
+  else init.signal?.addEventListener('abort', forwardAbort, { once: true });
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: init.signal ?? ctrl.signal });
+    return await fetch(url, { ...init, signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
+    init.signal?.removeEventListener('abort', forwardAbort);
   }
 }
 
@@ -113,7 +158,9 @@ async function refresh(): Promise<RefreshResult> {
         return 'rejected';
       }
       if (!res.ok) return 'unavailable';
-      setSession(await res.json());
+      const next: unknown = await res.json();
+      if (!isAdminSession(next)) return 'unavailable';
+      setSession(next);
       return 'ok';
     } catch {
       return 'unavailable';
@@ -145,6 +192,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
     headers.set('content-type', 'application/json');
     body = JSON.stringify(init.json);
   }
+  const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
   let res: Response | null = null;
   for (let attempt = 0; ; attempt++) {
     try {
@@ -156,13 +204,41 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
     if (!transient || !canRetry || attempt >= MAX_RETRIES) break;
     await sleep(backoffMs(attempt, res));
   }
-  if (!res) throw new ApiError('Cannot reach the server. Check your connection and try again.', 0, null);
+  const durationMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt;
+  if (!res) {
+    recordDiagnostic({
+      kind: 'api_error',
+      method,
+      path,
+      status: 0,
+      durationMs,
+      message: 'Network timeout or server unreachable',
+    });
+    throw new ApiError('Cannot reach the server. Check your connection and try again.', 0, null);
+  }
   if (res.status === 401 && retry && session) {
     const outcome = await refresh();
     if (outcome === 'ok') return api<T>(path, init, false);
     if (outcome === 'unavailable') throw new ApiError('The server is busy. Your session is kept; please try again in a moment.', 0, null);
   }
-  if (!res.ok) throw await parseError(res);
+  if (!res.ok) {
+    const err = await parseError(res);
+    recordDiagnostic({
+      kind: err.status === 409 ? 'config_conflict' : 'api_error',
+      method,
+      path,
+      status: err.status,
+      durationMs,
+      requestId: err.requestId,
+      message: err.message,
+      details: err.details,
+      reportToServer: err.status >= 500 || err.status === 409 || err.status === 403,
+    });
+    throw err;
+  }
+  if (path !== '/v1/admin/client-telemetry') {
+    recordDiagnostic({ kind: 'api', method, path, status: res.status, durationMs, message: 'OK' });
+  }
   if (res.status === 204) return undefined as T;
   const type = res.headers.get('content-type') ?? '';
   return (type.includes('application/json') ? res.json() : res.blob()) as Promise<T>;
@@ -190,12 +266,14 @@ export async function login(email: string, password: string) {
     throw new ApiError('Cannot reach the server. Check your connection and try again.', 0, null);
   }
   if (!res.ok) throw await parseError(res);
-  setSession(await res.json());
+  const next: unknown = await res.json();
+  if (!isAdminSession(next)) throw new ApiError('The server returned an invalid sign-in response. Please try again.', res.status, null);
+  setSession(next);
 }
 
 export async function logout() {
   if (session) {
-    await fetch(`${BASE}/v1/admin/auth/logout`, {
+    await fetchWithTimeout(`${BASE}/v1/admin/auth/logout`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ refreshToken: session.refreshToken }),

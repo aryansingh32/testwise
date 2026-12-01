@@ -378,8 +378,8 @@ async function main() {
     await prisma.coinPack.createMany({
       data: [
         { titleEn: 'Starter', titleHi: 'स्टार्टर', coins: 500, bonusCoins: 0, pricePaise: 5_000, sortOrder: 1 },
-        { titleEn: 'Value', titleHi: 'वैल्यू', coins: 1_000, bonusCoins: 100, pricePaise: 10_000, badgeEn: '+10% bonus', badgeHi: '+10% बोनस', sortOrder: 2 },
-        { titleEn: 'Pro', titleHi: 'प्रो', coins: 2_500, bonusCoins: 400, pricePaise: 25_000, badgeEn: 'Best value', badgeHi: 'सबसे फ़ायदेमंद', sortOrder: 3 },
+        { titleEn: 'Value', titleHi: 'वैल्यू', coins: 1_000, bonusCoins: 0, pricePaise: 10_000, sortOrder: 2 },
+        { titleEn: 'Pro', titleHi: 'प्रो', coins: 2_500, bonusCoins: 0, pricePaise: 25_000, sortOrder: 3 },
       ],
     });
   }

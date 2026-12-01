@@ -1,3 +1,4 @@
+import { assertInputBudget } from '../common/input-budget';
 import { Logger } from '@nestjs/common';
 import { ConnectedSocket, MessageBody, OnGatewayDisconnect, OnGatewayInit, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import { hasPermission, proctorHeartbeatSchema } from '@testwise/shared';
@@ -76,6 +77,7 @@ export class ProctoringGateway implements OnGatewayInit, OnGatewayDisconnect {
   async heartbeat(@ConnectedSocket() socket: Socket, @MessageBody() body: unknown) {
     const d = socket.data as SocketData;
     if (d.kind !== 'student' || !d.sessionId) return { ok: false };
+    try { assertInputBudget(body); } catch { return { ok: false, error: 'bad heartbeat' }; }
     const parsed = proctorHeartbeatSchema.safeParse(body);
     if (!parsed.success) return { ok: false, error: 'bad heartbeat' };
     try {

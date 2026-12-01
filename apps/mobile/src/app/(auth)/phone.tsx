@@ -2,8 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, Button, Input, Screen } from '../../components/ui';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert } from '../../lib/alert';
+import { AppText, Button, Input, Screen, StateView } from '../../components/ui';
 import { ApiError } from '../../lib/api';
 import { confirmPhoneCode, FirebaseUnavailable, sendPhoneCode } from '../../lib/firebaseAuth';
 import { useSession } from '../../lib/session';
@@ -12,7 +13,7 @@ import { palette } from '../../theme/tokens';
 /** Sign in with a phone number: Firebase sends the code, we only receive the verified Firebase token. */
 export default function PhoneSignIn() {
   const { t } = useTranslation();
-  const { loginWithFirebase } = useSession();
+  const { loginWithFirebase, config } = useSession();
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,7 @@ export default function PhoneSignIn() {
   };
 
   async function send() {
+    if (busy) return;
     setError(null);
     if (!/^\+\d{10,15}$/.test(e164())) return setError(t('auth.phoneInvalid'));
     setBusy(true);
@@ -33,7 +35,7 @@ export default function PhoneSignIn() {
       confirmation.current = await sendPhoneCode(e164());
       setSent(true);
     } catch (e) {
-      if (e instanceof FirebaseUnavailable) Alert.alert(t('common.comingSoon'), e.message);
+      if (e instanceof FirebaseUnavailable) Alert.alert(t('auth.methodUnavailable'), e.message);
       else setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -41,6 +43,7 @@ export default function PhoneSignIn() {
   }
 
   async function verify() {
+    if (busy) return;
     if (!confirmation.current) return;
     setError(null);
     setBusy(true);
@@ -54,12 +57,14 @@ export default function PhoneSignIn() {
     }
   }
 
+  if (Platform.OS === 'web' || !config?.['auth.methods']?.phoneOtp) return <Screen><StateView title={t('auth.methodUnavailable')} action={t('auth.signIn')} onAction={() => router.replace('/login')} /></Screen>;
+
   return (
     <Screen edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable onPress={() => router.back()} style={styles.back} hitSlop={10} accessibilityLabel={t('common.back')}><Ionicons name="chevron-back" size={22} color={palette.ink} /></Pressable>
-          <AppText weight="extrabold" size={28} style={{ marginTop: 24 }}>{t('auth.phoneTitle')}</AppText>
+          <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/login')} style={styles.back} hitSlop={10} accessibilityLabel={t('common.back')}><Ionicons name="chevron-back" size={22} color={palette.ink} /></Pressable>
+          <AppText variant="page" style={{ marginTop: 24 }}>{t('auth.phoneTitle')}</AppText>
           <AppText muted size={14} style={{ marginTop: 4, marginBottom: 24 }}>{sent ? t('auth.phoneSent', { phone: e164() }) : t('auth.phoneSubtitle')}</AppText>
           {!sent ? (
             <View style={{ gap: 16 }}>

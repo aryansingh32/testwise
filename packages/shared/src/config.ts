@@ -1,3 +1,4 @@
+import { petConfigSchema, PET_DEFAULT_CONFIG } from './pet';
 import { z } from 'zod';
 import { DEFAULT_ACCESSIBILITY_ALLOWLIST, DEFAULT_ANSWER_PATTERNS, DEFAULT_BLOCKED_APPS, FLAG_TYPES, PROCTOR_FLAG_TYPES } from './proctoring';
 
@@ -7,6 +8,8 @@ import { DEFAULT_ACCESSIBILITY_ALLOWLIST, DEFAULT_ANSWER_PATTERNS, DEFAULT_BLOCK
  * the defaults when a key has never been saved.
  */
 export const CONFIG_REGISTRY = {
+  'pet.published': { label: 'Pet companion', description: 'Published companion configuration.', public: true, schema: petConfigSchema, default: PET_DEFAULT_CONFIG },
+  'pet.draft': { label: 'Pet draft', description: 'Unpublished Pet Studio workspace.', public: false, schema: petConfigSchema, default: PET_DEFAULT_CONFIG },
   'auth.methods': {
     label: 'Login methods',
     description: 'Which sign-in options students see in the app.',
@@ -261,6 +264,16 @@ export const CONFIG_REGISTRY = {
       ],
     },
   },
+  'legal.links': {
+    label: 'Terms and privacy links',
+    description: 'Public HTTPS pages containing the approved terms and privacy policy. Configure before public launch.',
+    public: true,
+    schema: z.object({
+      termsUrl: z.union([z.literal(''), z.string().url().refine((url) => url.startsWith('https://'), 'Use an HTTPS URL')]),
+      privacyUrl: z.union([z.literal(''), z.string().url().refine((url) => url.startsWith('https://'), 'Use an HTTPS URL')]),
+    }),
+    default: { termsUrl: '', privacyUrl: '' },
+  },
   'support.contact': {
     label: 'Support contact',
     description: 'Shown in Help & support.',
@@ -352,6 +365,9 @@ export const CONFIG_REGISTRY = {
     public: true,
     schema: z.object({
       enabled: z.boolean(),
+      /** Master switch for welcome, referral, study, casual-duel and coin pack bonuses. */
+      automaticCoinGrantsEnabled: z.boolean().default(true),
+      newcomerBonusCoins: z.number().int().min(0).max(10000).default(0),
       coinNameEn: z.string().trim().min(1).max(20),
       coinNameHi: z.string().trim().min(1).max(20),
       coinValuePaise: z.number().int().min(1).max(10000),
@@ -370,6 +386,8 @@ export const CONFIG_REGISTRY = {
     }),
     default: {
       enabled: true,
+      automaticCoinGrantsEnabled: true,
+      newcomerBonusCoins: 0,
       coinNameEn: 'Coins',
       coinNameHi: 'कॉइन',
       coinValuePaise: 10,
@@ -421,11 +439,11 @@ export const CONFIG_REGISTRY = {
         bannerSubtitle: 'Live mock tournaments, 1v1 duels, and exam-grade test series.',
       },
       wallet: {
-        redeemNotice: 'Earn coins by learning, winning duels, and referring friends. Redeem anytime!',
+        redeemNotice: 'Your balance changes after a confirmed purchase, approved competition settlement, or authorized admin adjustment. Review transaction history before spending.',
       },
       referral: {
-        heroTitle: 'Invite Friends & Earn Lifetime Commissions!',
-        heroSubtitle: 'Earn up to 6% total withdrawal commissions across 3 tiers (A: 3%, B: 2%, C: 1%) every time your network redeems cash.',
+        heroTitle: 'Invite Friends & Earn Rewards!',
+        heroSubtitle: 'Earn up to 6% across active 3-tier referral commissions (A: 3%, B: 2%, C: 1%) on qualifying activity plus invite bonus coins under current program terms.',
       },
       store: {
         heroTitle: 'Exam Practice Series',
@@ -450,7 +468,7 @@ export const CONFIG_REGISTRY = {
       maxEntriesPerDay: z.number().int().min(1).max(500),
       maxEntryCoinsPerDay: z.number().int().min(1).max(1_000_000),
     }),
-    default: { enabled: false, entrySource: 'EARNED_ONLY' as 'EARNED_ONLY' | 'EARNED_FIRST' | 'ANY', minorsAllowed: true, waitMinutes: 10, readySeconds: 90, maxActiveRoomsPerUser: 1, maxEntriesPerDay: 20, maxEntryCoinsPerDay: 1000 },
+    default: { enabled: false, entrySource: 'ANY' as 'EARNED_ONLY' | 'EARNED_FIRST' | 'ANY', minorsAllowed: true, waitMinutes: 10, readySeconds: 90, maxActiveRoomsPerUser: 1, maxEntriesPerDay: 20, maxEntryCoinsPerDay: 1000 },
   },
   'gamification.coins': {
     label: 'Coin rewards (gamification)',
@@ -473,13 +491,13 @@ export const CONFIG_REGISTRY = {
     }),
     default: {
       enabled: false,
-      dailyRewards: [5, 5, 10, 10, 15, 20, 50],
-      streakMilestones: [{ days: 7, coins: 25 }, { days: 30, coins: 150 }, { days: 100, coins: 600 }],
-      levelUpCoinsBase: 5,
-      levelUpCoinsMax: 100,
-      missionCoins: 3,
+      dailyRewards: [0, 0, 0, 0, 0, 0, 0],
+      streakMilestones: [],
+      levelUpCoinsBase: 0,
+      levelUpCoinsMax: 0,
+      missionCoins: 0,
       xpPerLevel: 100,
-      dailyEarnCap: 150,
+      dailyEarnCap: 0,
     },
   },
   'proctoring.policy': {

@@ -4,8 +4,36 @@ import { storage } from './storage';
 
 const TOKEN_KEY = 'tw_session';
 
-export const API_URL: string =
+const configuredApiUrl: string =
   process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? 'https://testwise.duckdns.org';
+
+// A phone opening the laptop's preview (LAN or Tailscale) must call the laptop, not its own localhost.
+export const API_URL: string = (() => {
+  let url: URL;
+  try {
+    url = new URL(configuredApiUrl);
+  } catch {
+    return configuredApiUrl;
+  }
+  if (['localhost', '127.0.0.1'].includes(url.hostname)) {
+    const webHost = typeof window !== 'undefined' ? window.location?.hostname : undefined;
+    let metroHost: string | undefined;
+    const rawHostUri = Constants.expoConfig?.hostUri;
+    if (rawHostUri) {
+      try {
+        metroHost = new URL(`http://${rawHostUri}`).hostname;
+      } catch {
+        metroHost = rawHostUri.split(':')[0];
+      }
+    }
+    const resolvedHost = webHost || metroHost;
+    if (resolvedHost && !['localhost', '127.0.0.1'].includes(resolvedHost)) {
+      url.hostname = resolvedHost;
+      return url.toString().replace(/\/$/, '');
+    }
+  }
+  return configuredApiUrl;
+})();
 
 export class ApiError extends Error {
   constructor(
@@ -62,7 +90,16 @@ let onSignedOut: (() => void) | null = null;
 
 export async function loadTokens() {
   const raw = await storage.get(TOKEN_KEY);
-  tokens = raw ? (JSON.parse(raw) as Tokens) : null;
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (parsed === null) { tokens = null; return null; }
+    if (typeof parsed !== 'object' || !('accessToken' in parsed) || !('refreshToken' in parsed) ||
+      typeof parsed.accessToken !== 'string' || !parsed.accessToken || typeof parsed.refreshToken !== 'string' || !parsed.refreshToken) throw new Error('Invalid stored session');
+    tokens = { accessToken: parsed.accessToken, refreshToken: parsed.refreshToken };
+  } catch {
+    tokens = null;
+    await storage.remove(TOKEN_KEY);
+  }
   return tokens;
 }
 

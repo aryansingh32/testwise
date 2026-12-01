@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Download, FileSpreadsheet, FileArchive, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Badge, Button, Card, Empty, ErrorBox, fmtDate, PageHeader, statusTone, Table } from '../components/ui';
+import { Badge, Button, Card, Empty, ErrorBox, fmtDate, PageHeader, QueryNotice, statusTone, Table } from '../components/ui';
 import { api, download } from '../lib/api';
 
 interface ValidationResult {
@@ -35,6 +35,7 @@ export function ImportPage() {
   const [zip, setZip] = useState<File | null>(null);
   const [result, setResult] = useState<ValidationResult | null>(null);
   const [done, setDone] = useState<{ created: number; updated: number } | null>(null);
+  const [dlError, setDlError] = useState<unknown>(null);
 
   const batches = useQuery({ queryKey: ['imports'], queryFn: () => api<Batch[]>('/v1/admin/questions/import') });
 
@@ -45,12 +46,26 @@ export function ImportPage() {
       if (zip) fd.append('images', zip);
       return api<ValidationResult>('/v1/admin/questions/import/validate', { method: 'POST', body: fd });
     },
+    onMutate: () => {
+      setResult(null);
+      setDone(null);
+      commit.reset();
+    },
     onSuccess: (r) => {
       setResult(r);
       setDone(null);
       void qc.invalidateQueries({ queryKey: ['imports'] });
     },
   });
+
+  async function safeDownload(url: string, filename: string) {
+    setDlError(null);
+    try {
+      await download(url, filename);
+    } catch (e) {
+      setDlError(e);
+    }
+  }
 
   const commit = useMutation({
     mutationFn: (id: string) => api<{ created: number; updated: number }>(`/v1/admin/questions/import/${id}/commit`, { method: 'POST' }),
@@ -78,20 +93,21 @@ export function ImportPage() {
         <Card title="1. Get the template">
           <p className="mb-4 text-sm text-gray-600">The Excel template has dropdowns for exam, subject, difficulty and type, plus an Instructions sheet explaining every column.</p>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => download('/v1/admin/questions/import/template?format=xlsx', 'testwise-questions-template.xlsx')}>
+            <Button onClick={() => void safeDownload('/v1/admin/questions/import/template?format=xlsx', 'testwise-questions-template.xlsx')}>
               <Download size={16} /> Excel (.xlsx)
             </Button>
-            <Button variant="secondary" onClick={() => download('/v1/admin/questions/import/template?format=csv', 'testwise-questions-template.csv')}>
+            <Button variant="secondary" onClick={() => void safeDownload('/v1/admin/questions/import/template?format=csv', 'testwise-questions-template.csv')}>
               <Download size={16} /> CSV
             </Button>
           </div>
-          <p className="mt-4 text-xs text-gray-400">Subjects must exist first (Exams &amp; subjects). New topics are created automatically.</p>
+          <div className="mt-2"><ErrorBox error={dlError} /></div>
+          <p className="mt-4 text-xs text-gray-500">Subjects must exist first (Exams &amp; subjects). New topics are created automatically.</p>
         </Card>
 
         <Card title="2. Upload" className="lg:col-span-2">
           <div className="grid gap-4 sm:grid-cols-2">
             <FilePick icon={FileSpreadsheet} label="Question sheet" hint=".xlsx or .csv, up to 5,000 rows" accept=".xlsx,.csv" file={sheet} onPick={setSheet} />
-            <FilePick icon={FileArchive} label="Images (optional)" hint=".zip with files named in question_image / solution_image" accept=".zip" file={zip} onPick={setZip} />
+            <FilePick icon={FileArchive} label="Images (optional)" hint=".zip with files named in question_image / solution_image" accept=".zip" file={zip} onPick={setZip} allowClear />
           </div>
           <div className="mt-4">
             <Button disabled={!sheet || validate.isPending} onClick={() => validate.mutate()}>
@@ -167,7 +183,9 @@ export function ImportPage() {
 
       <h2 className="mb-3 mt-10 text-lg font-bold">Upload history</h2>
       <ErrorBox error={rollback.error} />
-      {batches.data?.length ? (
+      {batches.error || batches.isLoading ? (
+        <QueryNotice error={batches.error} onRetry={() => void batches.refetch()} loadingLabel="Loading upload history…" />
+      ) : batches.data?.length ? (
         <Table head={['File', 'Status', 'Rows', 'Uploaded', '']}>
           {batches.data.map((b) => (
             <tr key={b.id}>
@@ -178,8 +196,8 @@ export function ImportPage() {
               <td className="px-4 py-3 text-right">
                 {b.status === 'IMPORTED' && (
                   <div className="flex justify-end gap-2">
-                    <Link to={`/questions?importBatchId=${b.id}`}><Button size="sm" variant="secondary">View</Button></Link>
-                    <Button size="sm" variant="ghost" onClick={() => window.confirm('Undo this upload? Questions it created are deleted and updated ones restored. Blocked if any were reviewed since.') && rollback.mutate(b.id)}>
+                    <Link to={`/questions?importBatchId=${b.id}`} className="inline-flex min-h-11 items-center rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-ink hover:bg-gray-50">View</Link>
+                    <Button size="sm" variant="ghost" disabled={rollback.isPending} onClick={() => window.confirm('Undo this upload? Questions it created are deleted and updated ones restored. Blocked if any were reviewed since.') && rollback.mutate(b.id)}>
                       <Undo2 size={14} /> Undo
                     </Button>
                   </div>
@@ -204,13 +222,18 @@ function Summary({ label, value, tone }: { label: string; value: number | string
   );
 }
 
-function FilePick({ icon: Icon, label, hint, accept, file, onPick }: { icon: typeof FileSpreadsheet; label: string; hint: string; accept: string; file: File | null; onPick: (f: File | null) => void }) {
+function FilePick({ icon: Icon, label, hint, accept, file, onPick, allowClear }: { icon: typeof FileSpreadsheet; label: string; hint: string; accept: string; file: File | null; onPick: (f: File | null) => void; allowClear?: boolean }) {
   return (
-    <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 p-6 text-center hover:border-brand-500 hover:bg-brand-50/40">
-      <Icon size={28} className="text-brand-500" />
-      <span className="mt-2 text-sm font-semibold">{file ? file.name : label}</span>
-      <span className="mt-1 text-xs text-gray-400">{file ? `${(file.size / 1024).toFixed(0)} KB · click to change` : hint}</span>
-      <input type="file" accept={accept} className="hidden" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
-    </label>
+    <div className="relative">
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 p-6 text-center focus-within:outline focus-within:outline-2 focus-within:outline-amber-500 hover:border-brand-500 hover:bg-brand-50/40">
+        <Icon size={28} className="text-brand-500" />
+        <span className="mt-2 text-sm font-semibold">{file ? file.name : label}</span>
+        <span className="mt-1 text-xs text-gray-500">{file ? `${(file.size / 1024).toFixed(0)} KB · click to change` : hint}</span>
+        <input type="file" accept={accept} className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
+      </label>
+      {allowClear && file && (
+        <Button size="sm" variant="ghost" className="mt-1.5" onClick={() => onPick(null)}>Clear file</Button>
+      )}
+    </div>
   );
 }

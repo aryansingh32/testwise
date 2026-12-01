@@ -70,7 +70,7 @@ export class MeController {
   }
 
   @Patch('preferences')
-  preferences(@CurrentUser() user: User, @Body(new ZodPipe(preferencesSchema)) body: { language?: 'EN' | 'HI'; displayName?: string }) {
+  preferences(@CurrentUser() user: User, @Body(new ZodPipe(preferencesSchema)) body: { language?: 'EN' | 'HI'; displayName?: string; dailyGoalQuestions?: number; targetYear?: number | null }) {
     return this.auth.updatePreferences(user.id, body);
   }
 }

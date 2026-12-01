@@ -3,7 +3,8 @@ import { loginSchema, registerSchema } from '@testwise/shared';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { ApiError } from '../lib/api';
 import { FirebaseUnavailable, googleIdToken } from '../lib/firebaseAuth';
 import { useSession } from '../lib/session';
@@ -13,7 +14,8 @@ import { AppText, Button, Input, Screen } from './ui';
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation();
   const { login, register, loginWithFirebase, config } = useSession();
-  const methods = config?.['auth.methods'] ?? { emailPassword: true, google: false, phoneOtp: false };
+  const configuredMethods = config?.['auth.methods'] ?? { emailPassword: true, google: false, phoneOtp: false };
+  const methods = { ...configuredMethods, google: Platform.OS !== 'web' && configuredMethods.google, phoneOtp: Platform.OS !== 'web' && configuredMethods.phoneOtp };
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,6 +28,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const isLogin = mode === 'login';
 
   async function submit() {
+    if (busy) return;
     setFormError(null);
     const input = isLogin
       ? { email, password }
@@ -51,12 +54,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   async function google() {
+    if (busy) return;
     setFormError(null);
     setBusy(true);
     try {
       await loginWithFirebase(await googleIdToken());
     } catch (e) {
-      if (e instanceof FirebaseUnavailable) Alert.alert(t('common.comingSoon'), e.message);
+      if (e instanceof FirebaseUnavailable) Alert.alert(t('auth.methodUnavailable'), e.message);
       else if ((e as Error).message !== 'Google sign-in was cancelled') setFormError(e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message);
     } finally {
       setBusy(false);
@@ -74,13 +78,21 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <View style={styles.logo}>
             <Ionicons name="trophy" size={22} color="#FFFFFF" />
           </View>
-          <AppText weight="extrabold" size={28} style={{ marginTop: 20 }}>
+          <AppText variant="page" style={{ marginTop: 20 }}>
             {isLogin ? t('auth.loginTitle') : t('auth.registerTitle')}
           </AppText>
           <AppText muted size={14} style={{ marginTop: 4, marginBottom: 28 }}>
             {isLogin ? t('auth.loginSubtitle') : t('auth.registerSubtitle')}
           </AppText>
 
+              {formError && (
+                <View style={styles.formError}>
+                  <Ionicons name="alert-circle" size={16} color={palette.red} />
+                  <AppText size={13} color={palette.red} style={{ flex: 1 }}>{formError}</AppText>
+                </View>
+              )}
+
+          {!methods.emailPassword && !methods.google && !methods.phoneOtp && <AppText accessibilityRole="alert">{t('auth.useMobileSignIn')}</AppText>}
           {methods.emailPassword && (
             <View style={{ gap: 16 }}>
               {!isLogin && (
@@ -96,21 +108,15 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   onChangeText={(v) => setReferralCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
                   autoCapitalize="characters"
                   placeholder={t('onboarding.referralPlaceholder')}
-                  hint="+50 Bonus coins if you have an invite code"
+                  hint={t('auth.optionalInvite')}
                   returnKeyType="go"
                   onSubmitEditing={submit}
                 />
               )}
               {isLogin && (
-                <Pressable onPress={() => Alert.alert(t('auth.forgot'), t('auth.forgotSoon'))} style={{ alignSelf: 'flex-end' }}>
+                <Pressable onPress={() => { const email = config?.['support.contact']?.email; if (email) void Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('Testwise sign-in help')}`).catch(() => setFormError(t('auth.contactHelp', { email }))); else setFormError(t('auth.methodUnavailable')); }} style={{ alignSelf: 'flex-end' }}>
                   <AppText weight="bold" size={13} color={palette.amber}>{t('auth.forgot')}</AppText>
                 </Pressable>
-              )}
-              {formError && (
-                <View style={styles.formError}>
-                  <Ionicons name="alert-circle" size={16} color={palette.red} />
-                  <AppText size={13} color={palette.red} style={{ flex: 1 }}>{formError}</AppText>
-                </View>
               )}
               <Button title={isLogin ? t('auth.signIn') : t('auth.signUp')} onPress={submit} loading={busy} style={{ marginTop: 4 }} />
             </View>
@@ -136,7 +142,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               <AppText weight="bold" size={14} color={palette.amber}>{isLogin ? t('auth.createOne') : t('auth.signInLink')}</AppText>
             </Pressable>
           </View>
-          <AppText size={11} color="#9CA3AF" style={{ textAlign: 'center', marginTop: 16 }}>{t('auth.terms')}</AppText>
+          {!!config?.['legal.links']?.termsUrl && !!config?.['legal.links']?.privacyUrl && <View style={{ marginTop: 16, gap: 8 }}>
+            <AppText size={11} muted style={{ textAlign: 'center' }}>{t('auth.terms')}</AppText>
+            <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => void Linking.openURL(config['legal.links'].termsUrl).catch(() => setFormError(t('common.error')))}><AppText size={13} color={palette.amberDark}>{t('auth.termsLink')}</AppText></Pressable>
+              <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => void Linking.openURL(config['legal.links'].privacyUrl).catch(() => setFormError(t('common.error')))}><AppText size={13} color={palette.amberDark}>{t('auth.privacyLink')}</AppText></Pressable>
+            </View>
+          </View>}
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

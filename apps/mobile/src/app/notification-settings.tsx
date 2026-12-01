@@ -30,7 +30,7 @@ export default function NotificationSettings() {
 
   return (
     <Screen>
-      <Header title={t('push.settings')} fallback="/profile" />
+      <Header title={t('push.settings')} fallback="/profile" petAnchorId="notification-settings.overview" />
       {isLoading ? <Loading /> : error || !data ? <ErrorState error={error} onRetry={refetch} /> : (
         <ScrollView contentContainerStyle={{ padding: 20, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
           {!pushSupported && <Card><AppText size={13} muted>{t('push.webNote')}</AppText></Card>}
@@ -53,9 +53,9 @@ export default function NotificationSettings() {
                 <View style={{ flex: 1 }}>
                   <AppText weight="semibold" size={15}>{language === 'HI' ? p.labelHi : p.labelEn}</AppText>
                   <AppText size={12} muted>{language === 'HI' ? p.descriptionHi : p.descriptionEn}</AppText>
-                  {!p.mutable && <AppText size={11} color={palette.amber} weight="semibold">{t('push.alwaysOn')}</AppText>}
+                  {!p.mutable && <AppText size={11} color="#92400E" weight="semibold">{t('push.alwaysOn')}</AppText>}
                 </View>
-                <Switch value={p.push} disabled={!p.mutable} onValueChange={(v) => void toggle(p, v)} trackColor={{ true: palette.amber, false: '#E5E7EB' }} thumbColor="#FFFFFF" accessibilityLabel={`${p.labelEn} ${t('push.pushLabel')}`} />
+                <Switch value={p.push} disabled={!p.mutable} onValueChange={(v) => void toggle(p, v)} trackColor={{ true: palette.amber, false: '#E5E7EB' }} thumbColor="#FFFFFF" accessibilityLabel={`${language === 'HI' ? p.labelHi : p.labelEn} ${t('push.pushLabel')}`} />
               </View>
             ))}
           </Card>

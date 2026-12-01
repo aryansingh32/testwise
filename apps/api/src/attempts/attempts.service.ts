@@ -104,7 +104,8 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       }
     }
     if (!questions.length) throw new ConflictException('This test has no questions yet');
-    return { sections, questions, test: { shuffleQuestions: test.shuffleQuestions } };
+    const { multiSelectScoring } = await this.config.get('results.policy');
+    return { sections, questions, scoringPolicy: multiSelectScoring, test: { shuffleQuestions: test.shuffleQuestions } };
   }
 
   async paperDto(attemptId: string, userId: string): Promise<AttemptPaperDto> {
@@ -331,29 +332,37 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       const firstChange = labels.length > 0 || numeric != null ? 1 : 0;
       rows.push(Prisma.sql`(${'c' + randomUUID().replace(/-/g, '')}, ${attemptId}, ${ans.questionId}, ${labels}::text[], ${numeric}::double precision, ${last.markedForReview}::boolean, ${last.timeSpentSec}::int, ${firstChange}::int)`);
     }
-    const ops: Prisma.PrismaPromise<unknown>[] = [];
-    if (rows.length) {
-      // One atomic statement for the whole autosave (was: read all answers, then N upserts in a transaction).
-      ops.push(this.prisma.$executeRaw`
-        INSERT INTO "AttemptAnswer" ("id", "attemptId", "questionId", "selectedLabels", "numericValue", "markedForReview", "timeSpentSec", "changeCount", "updatedAt")
-        SELECT v.id, v.aid, v.qid, v.labels, v.num, v.mark, v.secs, v.chg, NOW()
-        FROM (VALUES ${Prisma.join(rows)}) AS v(id, aid, qid, labels, num, mark, secs, chg)
-        ON CONFLICT ("attemptId", "questionId") DO UPDATE SET
-          "selectedLabels" = EXCLUDED."selectedLabels",
-          "numericValue" = EXCLUDED."numericValue",
-          "markedForReview" = EXCLUDED."markedForReview",
-          "timeSpentSec" = GREATEST("AttemptAnswer"."timeSpentSec", EXCLUDED."timeSpentSec"),
-          "changeCount" = "AttemptAnswer"."changeCount" + CASE
-            WHEN "AttemptAnswer"."selectedLabels" IS DISTINCT FROM EXCLUDED."selectedLabels"
-              OR "AttemptAnswer"."numericValue" IS DISTINCT FROM EXCLUDED."numericValue" THEN 1 ELSE 0 END,
-          "updatedAt" = NOW()`);
-    }
-    if (input.language && input.language !== a.language) {
-      ops.push(this.prisma.attempt.update({ where: { id: attemptId }, data: { language: input.language } }));
-      ops.push(this.prisma.attemptEvent.create({ data: { attemptId, type: 'LANGUAGE_SWITCH', meta: { to: input.language } } }));
-    }
-    if (ops.length === 1) await ops[0];
-    else if (ops.length) await this.prisma.$transaction(ops);
+    const { gracePeriodSeconds } = await this.config.get('exam.integrity');
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Attempt" WHERE id = ${attemptId} FOR UPDATE`;
+      const current = await tx.attempt.findUnique({ where: { id: attemptId }, omit: { paper: true } });
+      if (!current || current.userId !== userId) throw new NotFoundException('Attempt not found');
+      if (current.status !== 'IN_PROGRESS') throw new ConflictException('This attempt has been submitted');
+      if (!current.beganAt) throw new ConflictException('Begin the attempt before saving answers');
+      if (Date.now() > current.deadlineAt.getTime() + gracePeriodSeconds * 1000) {
+        throw new ConflictException('Time is up. Answers can no longer be changed.');
+      }
+      if (rows.length) {
+        // One atomic statement for the whole autosave (was: read all answers, then N upserts in a transaction).
+        await tx.$executeRaw`
+          INSERT INTO "AttemptAnswer" ("id", "attemptId", "questionId", "selectedLabels", "numericValue", "markedForReview", "timeSpentSec", "changeCount", "updatedAt")
+          SELECT v.id, v.aid, v.qid, v.labels, v.num, v.mark, v.secs, v.chg, NOW()
+          FROM (VALUES ${Prisma.join(rows)}) AS v(id, aid, qid, labels, num, mark, secs, chg)
+          ON CONFLICT ("attemptId", "questionId") DO UPDATE SET
+            "selectedLabels" = EXCLUDED."selectedLabels",
+            "numericValue" = EXCLUDED."numericValue",
+            "markedForReview" = EXCLUDED."markedForReview",
+            "timeSpentSec" = GREATEST("AttemptAnswer"."timeSpentSec", EXCLUDED."timeSpentSec"),
+            "changeCount" = "AttemptAnswer"."changeCount" + CASE
+              WHEN "AttemptAnswer"."selectedLabels" IS DISTINCT FROM EXCLUDED."selectedLabels"
+                OR "AttemptAnswer"."numericValue" IS DISTINCT FROM EXCLUDED."numericValue" THEN 1 ELSE 0 END,
+            "updatedAt" = NOW()`;
+      }
+      if (input.language && input.language !== current.language) {
+        await tx.attempt.update({ where: { id: attemptId }, data: { language: input.language } });
+        await tx.attemptEvent.create({ data: { attemptId, type: 'LANGUAGE_SWITCH', meta: { to: input.language } } });
+      }
+    });
     return { saved: input.answers.length, serverNow: new Date().toISOString(), deadlineAt: a.deadlineAt.toISOString() };
   }
 
@@ -427,15 +436,18 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     const a = await this.prisma.attempt.findUnique({ where: { id: attemptId }, include: { answers: true }, omit: { paper: true } });
     if (!a || (userId && a.userId !== userId)) throw new NotFoundException('Attempt not found');
     if (a.status !== 'IN_PROGRESS') return a;
-    const { multiSelectScoring } = await this.config.get('results.policy');
     const paper = await this.paperOf(attemptId);
-    const result = scorePaper(paper, a.answers, multiSelectScoring);
-    const now = new Date();
-    const end = now < a.deadlineAt ? now : a.deadlineAt;
-    const timeTakenSec = Math.max(0, Math.round((end.getTime() - a.startedAt.getTime()) / 1000));
-    const byQ = new Map(result.perQuestion.map((p) => [p.questionId, p]));
-
+    const multiSelectScoring = paper.scoringPolicy ?? (await this.config.get('results.policy')).multiSelectScoring;
     const updated = await this.prisma.$transaction(async (tx) => {
+      // Same lock as autosave: grade the answers that actually committed before submission.
+      await tx.$queryRaw`SELECT id FROM "Attempt" WHERE id = ${attemptId} FOR UPDATE`;
+      const current = await tx.attempt.findUniqueOrThrow({ where: { id: attemptId }, include: { answers: true }, omit: { paper: true } });
+      if (current.status !== 'IN_PROGRESS') return null;
+      const result = scorePaper(paper, current.answers, multiSelectScoring);
+      const now = new Date();
+      const end = now < current.deadlineAt ? now : current.deadlineAt;
+      const timeTakenSec = Math.max(0, Math.round((end.getTime() - (current.beganAt ?? current.startedAt).getTime()) / 1000));
+      const byQ = new Map(result.perQuestion.map((p) => [p.questionId, p]));
       const res = await tx.attempt.updateMany({
         where: { id: a.id, status: 'IN_PROGRESS' },
         data: {
@@ -453,7 +465,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       if (!res.count) return null; // submitted concurrently
       await tx.proctorSession.updateMany({ where: { attemptId: a.id, status: 'ACTIVE' }, data: { status: 'ENDED', endedAt: now, liveRequested: false } });
       // One statement for all answers (a per-answer UPDATE loop held a pooled connection for ~N round trips per submit).
-      const graded = a.answers.flatMap((ans) => {
+      const graded = current.answers.flatMap((ans) => {
         const s = byQ.get(ans.questionId);
         return s ? [Prisma.sql`(${ans.id}, ${s.isCorrect}::boolean, ${s.marksAwarded}::double precision)`] : [];
       });
@@ -470,7 +482,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       const test = await this.prisma.test.findUnique({ where: { id: a.testId }, select: { titleEn: true, titleHi: true } });
       const name = { en: test?.titleEn ?? 'your test', hi: test?.titleHi ?? test?.titleEn ?? 'आपका टेस्ट' };
       if (auto) await this.notifications.event('ATTEMPT_AUTO_SUBMITTED', a.userId, { test: name }, { link: `/result/${a.id}` });
-      else if (!a.tournamentId) await this.notifications.event('TEST_RESULT_READY', a.userId, { test: name, score: `${result.score}/${result.maxScore}` }, { link: `/result/${a.id}` });
+      else if (!a.tournamentId) await this.notifications.event('TEST_RESULT_READY', a.userId, { test: name, score: `${updated.score}/${updated.maxScore}` }, { link: `/result/${a.id}` });
     }
     return updated ?? (await this.prisma.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } }));
   }
@@ -517,7 +529,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     if (!a || a.userId !== userId) throw new NotFoundException('Attempt not found');
     if (a.status === 'IN_PROGRESS') throw new ConflictException('Submit the test to see your result');
     const paper = await this.paperOf(attemptId);
-    const { multiSelectScoring } = await this.config.get('results.policy');
+    const multiSelectScoring = paper.scoringPolicy ?? (await this.config.get('results.policy')).multiSelectScoring;
     const scored = scorePaper(paper, a.answers, multiSelectScoring);
     const release = this.keyRelease(a, a.test.answerKeyPolicy);
     const byQ = new Map(a.answers.map((x) => [x.questionId, x]));

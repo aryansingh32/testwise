@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
 import { useLocalized } from '../lib/format';
 import { routeToDeviceCheck } from '../lib/proctor/startProctored';
@@ -40,8 +41,8 @@ export function TestCard({ test }: { test: TestCardDto }) {
         <View style={[styles.icon, test.locked && { backgroundColor: '#F3F4F6' }]}>
           <Ionicons name={test.locked ? 'lock-closed' : 'document-text'} size={20} color={test.locked ? '#9CA3AF' : palette.amber} />
         </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <AppText weight="bold" size={15}>{L(test.titleEn, test.titleHi)}</AppText>
+        <View style={{ flex: 1, gap: 6 }}>
+          <AppText variant="card">{L(test.titleEn, test.titleHi)}</AppText>
           <AppText size={12} muted>
             {t('exam.questions', { count: test.questionCount })} · {t('exam.totalMarks', { count: test.totalMarks })} · {t('exam.timeLimit', { count: test.durationMinutes })}
           </AppText>
@@ -52,9 +53,9 @@ export function TestCard({ test }: { test: TestCardDto }) {
         </View>
       </View>
       {test.lastAttempt && (
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <AppText size={12} muted>{t('store.lastScore', { score: test.lastAttempt.score ?? 0, max: test.lastAttempt.maxScore ?? 0 })}</AppText>
-          <AppText weight="bold" size={12} color={palette.blue} onPress={() => router.push({ pathname: '/result/[attemptId]', params: { attemptId: test.lastAttempt!.id } })}>{t('result.review')} ›</AppText>
+          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/result/[attemptId]', params: { attemptId: test.lastAttempt!.id } })} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}><AppText variant="label" color="#1D4ED8">{t('result.review')} ›</AppText></Pressable>
         </View>
       )}
       {!test.locked && (
