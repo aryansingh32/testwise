@@ -57,13 +57,18 @@ model User {
   duelLosses      Int          @default(0)
   duelDraws       Int          @default(0)
   duelStreak      Int          @default(0)
+  totalActiveMs   BigInt       @default(0)
   deletedAt       DateTime?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  petPreference PetPreference?
-  petTutorialHistory PetTutorialHistory[]
-  petEvents PetEvent[]
+  petPreference          PetPreference?
+  petState               PetState?
+  petTutorialHistory     PetTutorialHistory[]
+  petEvents              PetEvent[]
+  petDeliveries          PetDelivery[]
+  petAttributions        PetAttribution[]
+  petExperimentAssignments PetExperimentAssignment[]
   exams                UserExam[]
   refreshTokens        RefreshToken[]
   registrations        Registration[]
@@ -85,6 +90,14 @@ model User {
   referredBy           User?                 @relation("UserReferrals", fields: [referredById], references: [id], onDelete: SetNull)
   referrals            User[]                @relation("UserReferrals")
   referralCommissions  ReferralCommission[]
+  visitorSessions      VisitorSession[]
+  telemetryEvents      UserTelemetryEvent[]
+  routeStats           UserRouteStat[]
+  elementStats         UserElementStat[]
+  psychologyProfile    UserPsychologyProfile?
+  seriesReviews        SeriesReview[]
+  seriesBookmarks      SeriesBookmark[]
+  seriesViews          SeriesView[]
 
   @@index([createdAt])
   @@index([xp(sort: Desc), createdAt])
@@ -132,6 +145,9 @@ enum AdminRole {
   FINANCE
   FRAUD
   SUPPORT
+  SECURITY
+  INCIDENT_COMMANDER
+  DATA_OFFICER
 }
 
 model AdminUser {
@@ -171,8 +187,9 @@ model Exam {
   users       UserExam[]
   questions   Question[]
   tournaments Tournament[]
-  tests       Test[]
-  series      TestSeries[]
+  tests          Test[]
+  series         TestSeries[]
+  discountEvents StoreDiscountEvent[]
 }
 
 model Subject {
@@ -470,22 +487,26 @@ enum BannerLinkType {
 enum BannerPlacement {
   HOME_CAROUSEL
   EVENT_AD
+  HERO_CAROUSEL
+  STORE_CAROUSEL
 }
 
 model Banner {
-  id         String         @id @default(cuid())
-  tagEn      String?
-  tagHi      String?
-  titleEn    String
-  titleHi    String?
-  subtitleEn String?
-  subtitleHi String?
-  ctaEn      String?
-  ctaHi      String?
-  color      String         @default("#F59E0B")
-  imageUrl   String?
-  placement  BannerPlacement @default(HOME_CAROUSEL)
-  linkType   BannerLinkType @default(NONE)
+  id                 String          @id @default(cuid())
+  tagEn              String?
+  tagHi              String?
+  titleEn            String
+  titleHi            String?
+  subtitleEn         String?
+  subtitleHi         String?
+  ctaEn              String?
+  ctaHi              String?
+  color              String          @default("#F59E0B")
+  imageUrl           String?
+  videoUrl           String?
+  placement          BannerPlacement @default(HOME_CAROUSEL)
+  interactiveOverlay Json?
+  linkType           BannerLinkType  @default(NONE)
   linkTarget String?
   sortOrder  Int            @default(0)
   active     Boolean        @default(true)
@@ -732,6 +753,8 @@ model TestSeries {
   slug          String       @unique
   titleEn       String
   titleHi       String?
+  subtitleEn    String?
+  subtitleHi    String?
   descriptionEn String?
   descriptionHi String?
   examId        String?
@@ -747,12 +770,153 @@ model TestSeries {
   status        SeriesStatus @default(DRAFT)
   featured      Boolean      @default(false)
   sortOrder     Int          @default(0)
+  publishedAt   DateTime?
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  exam        Exam?        @relation(fields: [examId], references: [id])
-  tests       SeriesTest[]
-  enrollments Enrollment[]
+  exam            Exam?                 @relation(fields: [examId], references: [id])
+  tests           SeriesTest[]
+  enrollments     Enrollment[]
+  reviews         SeriesReview[]
+  bookmarks       SeriesBookmark[]
+  views           SeriesView[]
+  collectionItems StoreCollectionItem[]
+  discountEvents  StoreDiscountEventItem[]
+}
+
+model SeriesReview {
+  id               String   @id @default(cuid())
+  seriesId         String
+  userId           String
+  rating           Int
+  title            String?
+  comment          String?
+  verifiedPurchase Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  series TestSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([seriesId, userId])
+  @@index([seriesId, createdAt])
+}
+
+model SeriesBookmark {
+  userId    String
+  seriesId  String
+  createdAt DateTime @default(now())
+
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series TestSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@id([userId, seriesId])
+  @@index([userId, createdAt])
+}
+
+model SeriesView {
+  userId   String
+  seriesId String
+  viewedAt DateTime @default(now())
+
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  series TestSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@id([userId, seriesId])
+  @@index([userId, viewedAt])
+}
+
+model StoreSection {
+  key           String  @id
+  titleEn       String
+  titleHi       String?
+  subtitleEn    String?
+  subtitleHi    String?
+  layoutVariant String  @default("CAROUSEL")
+  maxItems      Int     @default(8)
+  enabled       Boolean @default(true)
+  sortOrder     Int     @default(0)
+}
+
+model StoreCollection {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  titleEn       String
+  titleHi       String?
+  subtitleEn    String?
+  subtitleHi    String?
+  badgeEn       String?
+  badgeHi       String?
+  accentColor   String    @default("#F59E0B")
+  ruleType      String    @default("CURATED")
+  examId        String?
+  subjectId     String?
+  testKind      String?
+  layoutVariant String    @default("CAROUSEL")
+  maxItems      Int       @default(8)
+  active        Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  items StoreCollectionItem[]
+
+  @@index([active, sortOrder])
+}
+
+model StoreCollectionItem {
+  collectionId String
+  seriesId     String
+  sortOrder    Int    @default(0)
+
+  collection StoreCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  series     TestSeries      @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, seriesId])
+}
+
+model StoreDiscountEvent {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  titleEn         String
+  titleHi         String?
+  subtitleEn      String?
+  subtitleHi      String?
+  badgeEn         String?
+  badgeHi         String?
+  accentColor     String    @default("#F59E0B")
+  bannerImageUrl  String?
+  scopeType       String    @default("ALL")
+  examId          String?
+  discountType    String    @default("PERCENT")
+  percentOff      Int?
+  amountOffPaise  Int?
+  stackWithCoupon Boolean   @default(false)
+  priority        Int       @default(0)
+  active          Boolean   @default(true)
+  startsAt        DateTime
+  endsAt          DateTime
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  exam  Exam?                    @relation(fields: [examId], references: [id], onDelete: SetNull)
+  items StoreDiscountEventItem[]
+
+  @@index([active, startsAt, endsAt])
+  @@index([priority])
+}
+
+model StoreDiscountEventItem {
+  eventId  String
+  seriesId String
+
+  event  StoreDiscountEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  series TestSeries         @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, seriesId])
+  @@index([seriesId])
 }
 
 model SeriesTest {
@@ -856,6 +1020,7 @@ model Order {
 
   @@index([userId, createdAt])
   @@index([status])
+  @@index([createdAt])
 }
 
 /// Every gateway webhook received. eventId is unique to reject replays.
@@ -898,6 +1063,9 @@ model Refund {
   createdAt        DateTime     @default(now())
 
   order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([status, createdAt])
 }
 
 /// Double-entry ledger. Each txnId's debits equal its credits. Never updated.
@@ -915,6 +1083,7 @@ model LedgerEntry {
   @@index([txnId])
   @@index([account])
   @@index([orderId])
+  @@index([createdAt])
 }
 
 // ---------------------------------------------------------------- Results (M5)
@@ -1075,6 +1244,7 @@ model SupportTicket {
   messages TicketMessage[]
 
   @@index([status, updatedAt])
+  @@index([userId, createdAt])
 }
 
 model TicketMessage {
@@ -1763,37 +1933,667 @@ model ReferralCommission {
 }
 
 model PetPreference {
-  userId String @id
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  hidden Boolean @default(false)
-  paused Boolean @default(false)
-  reducedMotion Boolean @default(false)
-  muted Boolean @default(true)
-  promotionsDisabled Boolean @default(false)
-  updatedAt DateTime @updatedAt
+  userId                 String   @id
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hidden                 Boolean  @default(false)
+  paused                 Boolean  @default(false)
+  reducedMotion          Boolean  @default(false)
+  muted                  Boolean  @default(true)
+  promotionsDisabled     Boolean  @default(false)
+  personalizationConsent Boolean  @default(true)
+  telemetryConsent       Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
 }
 
 model PetTutorialHistory {
-  userId String
+  userId     String
   tutorialId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status String
-  updatedAt DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status     String
+  version    Int      @default(1)
+  updatedAt  DateTime @updatedAt
   @@id([userId, tutorialId])
 }
 
 model PetEvent {
-  id String @id @default(cuid())
-  userId String
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  event String
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event      String
   tutorialId String?
-  route String
+  route      String
   experiment String
-  dedupeKey String?
-  meta Json?
-  createdAt DateTime @default(now())
+  dedupeKey  String?
+  sessionId  String?
+  campaignId String?
+  variantId  String?
+  deliveryId String?
+  meta       Json?
+  createdAt  DateTime @default(now())
   @@index([createdAt, event])
   @@index([userId, createdAt])
   @@index([userId, event, dedupeKey, createdAt])
+  @@index([sessionId])
+  @@index([campaignId, createdAt])
+  @@index([deliveryId])
+}
+
+model PetState {
+  userId          String    @id
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionsCount   Int       @default(0)
+  lastRoute       String?
+  lastGreetedAt   DateTime?
+  lastProactiveAt DateTime?
+  suppressedUntil DateTime?
+  dismissalCounts Json      @default("{}")
+  topicInterests  Json      @default("{}")
+  abandonedFlows  Json      @default("{}")
+  updatedAt       DateTime  @updatedAt
+}
+
+model PetDelivery {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId    String?
+  sourceKind   String
+  sourceId     String
+  variantId    String?
+  actionId     String?
+  route        String
+  shownAt      DateTime  @default(now())
+  clickedAt    DateTime?
+  dismissedAt  DateTime?
+  ignoredAt    DateTime?
+  outcomeKind  String?
+  outcomeRefId String?
+
+  @@index([userId, shownAt])
+  @@index([userId, sourceId, shownAt])
+  @@index([userId, sessionId])
+}
+
+model PetAttribution {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveryId      String?
+  sourceKind      String
+  sourceId        String
+  variantId       String?
+  conversionKind  String
+  refId           String
+  grossPaise      Int      @default(0)
+  cashPaise       Int      @default(0)
+  coinAmount      Int      @default(0)
+  refundedPaise   Int      @default(0)
+  gatewayFeePaise Int      @default(0)
+  attributionType String
+  attributedAt    DateTime @default(now())
+
+  @@unique([conversionKind, refId])
+  @@index([sourceId, attributedAt])
+  @@index([userId, attributedAt])
+}
+
+model PetExperimentAssignment {
+  experimentId String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variantId    String
+  assignedAt   DateTime @default(now())
+
+  @@id([experimentId, userId])
+  @@index([userId])
+}
+
+// ============ ENTERPRISE ADMIN MODELS ============
+
+enum IncidentSeverity {
+  SEV1
+  SEV2
+  SEV3
+  SEV4
+}
+
+enum IncidentStatus {
+  open
+  investigating
+  mitigating
+  resolved
+  closed
+}
+
+enum IncidentType {
+  outage
+  degradation
+  security
+  data
+  performance
+  payment
+  fraud
+}
+
+enum IncidentSource {
+  alert
+  manual
+  monitoring
+  user_report
+  external
+}
+
+model Incident {
+  id String @id @default(cuid())
+  title String @db.VarChar(200)
+  description String @db.VarChar(2000)
+  severity IncidentSeverity
+  status IncidentStatus @default(open)
+  type IncidentType
+  source IncidentSource
+  affectedServices String[]
+  affectedUsers Int @default(0)
+  assignee String?
+  commander String?
+  runbookId String?
+  runbookProgress Json?
+  postMortem PostMortem?
+  timeline Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  acknowledgedAt DateTime?
+  resolvedAt DateTime?
+  closedAt DateTime?
+  @@index([status, severity])
+  @@index([createdAt])
+  @@index([assignee])
+}
+
+model Runbook {
+  id String @id @default(cuid())
+  name String @db.VarChar(120)
+  description String @db.VarChar(500)
+  triggerConditions String[]
+  steps Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String
+  @@index([name])
+}
+
+model PostMortem {
+  id String @id @default(cuid())
+  incidentId String @unique
+  incident Incident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  summary String @db.VarChar(2000)
+  timeline Json
+  rootCause String @db.Text
+  contributingFactors String[]
+  impact Json
+  actionItems Json
+  lessonsLearned String @db.Text
+  createdAt DateTime @default(now())
+  createdBy String
+  reviewedBy String?
+  publishedAt DateTime?
+  @@index([createdAt])
+}
+
+model MaintenanceWindow {
+  id String @id @default(cuid())
+  name String @db.VarChar(120)
+  description String @db.VarChar(1000)
+  scheduledStart DateTime
+  scheduledEnd DateTime
+  actualStart DateTime?
+  actualEnd DateTime?
+  status String @default("scheduled")
+  affectedServices String[]
+  notificationSent Boolean @default(false)
+  createdBy String
+  createdAt DateTime @default(now())
+  @@index([status, scheduledStart])
+}
+
+model AlertRule {
+  id String @id @default(cuid())
+  name String @db.VarChar(120)
+  description String @db.VarChar(500)
+  metric String
+  condition String
+  threshold Float
+  windowMinutes Int
+  severity IncidentSeverity
+  enabled Boolean @default(true)
+  notificationChannels Json
+  cooldownMinutes Int @default(60)
+  lastTriggered DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([enabled, metric])
+}
+
+model NotificationChannel {
+  id String @id @default(cuid())
+  type String
+  config Json
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+}
+
+model BlockedIP {
+  id String @id @default(cuid())
+  cidr String @unique
+  reason String @db.VarChar(500)
+  blockedBy String
+  blockedAt DateTime @default(now())
+  expiresAt DateTime?
+  isPermanent Boolean @default(true)
+  metadata Json?
+  @@index([expiresAt])
+}
+
+model BlockedDevice {
+  id String @id @default(cuid())
+  fingerprint String @unique
+  reason String @db.VarChar(500)
+  blockedBy String
+  blockedAt DateTime @default(now())
+  expiresAt DateTime?
+  userId String?
+  metadata Json?
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model RateLimitRule {
+  id String @id @default(cuid())
+  path String
+  method String
+  limit Int
+  windowMs Int
+  keyGenerator String
+  customKey String?
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([enabled, path])
+}
+
+model WAFRule {
+  id String @id @default(cuid())
+  name String @db.VarChar(120)
+  description String @db.VarChar(500)
+  condition String
+  action String
+  priority Int @default(0)
+  enabled Boolean @default(true)
+  testMode Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([enabled, priority])
+}
+
+model FraudAlert {
+  id String @id @default(cuid())
+  userId String
+  type String
+  severity String
+  description String @db.VarChar(1000)
+  evidence Json
+  status String @default("open")
+  assignedTo String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([userId, status])
+  @@index([createdAt])
+}
+
+model ExportJob {
+  id String @id @default(cuid())
+  type String
+  status String @default("pending")
+  format String
+  filters Json
+  requestedBy String
+  requestedAt DateTime @default(now())
+  startedAt DateTime?
+  completedAt DateTime?
+  expiresAt DateTime
+  fileUrl String?
+  fileSize Int?
+  recordCount Int?
+  error String?
+  checksum String?
+  @@index([status, requestedAt])
+  @@index([requestedBy])
+}
+
+model GDPRRequest {
+  id String @id @default(cuid())
+  userId String
+  type String
+  status String @default("pending")
+  requestedAt DateTime @default(now())
+  processedAt DateTime?
+  processedBy String?
+  reason String?
+  exportJobId String?
+  verificationToken String @unique
+  verified Boolean @default(false)
+  @@index([userId, status])
+  @@index([verificationToken])
+}
+
+model ScheduledExport {
+  id String @id @default(cuid())
+  name String @db.VarChar(120)
+  type String
+  format String
+  filters Json
+  schedule String
+  cronExpression String?
+  destination String @default("local")
+  destinationConfig Json
+  enabled Boolean @default(true)
+  lastRun DateTime?
+  nextRun DateTime
+  createdBy String
+  createdAt DateTime @default(now())
+  @@index([enabled, nextRun])
+}
+
+model DataRetentionPolicy {
+  id String @id @default(cuid())
+  entityType String
+  retentionDays Int
+  archiveAfterDays Int?
+  deleteAfterDays Int?
+  enabled Boolean @default(true)
+  lastRun DateTime?
+  nextRun DateTime?
+  @@unique([entityType])
+}
+
+model PaymentProvider {
+  id String @id @default(cuid())
+  name String @unique
+  type String
+  config Json
+  capabilities String[]
+  limits Json
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Settlement {
+  id String @id @default(cuid())
+  provider String
+  periodStart DateTime
+  periodEnd DateTime
+  grossAmountPaise BigInt
+  feesPaise BigInt
+  netAmountPaise BigInt
+  currency String @default("INR")
+  status String @default("pending")
+  providerSettlementId String?
+  bankReference String?
+  settledAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([provider, status])
+  @@index([periodStart, periodEnd])
+}
+
+model Chargeback {
+  id String @id @default(cuid())
+  orderId String
+  provider String
+  providerChargebackId String @unique
+  amountPaise BigInt
+  currency String @default("INR")
+  reason String @db.VarChar(500)
+  reasonCode String @db.VarChar(20)
+  status String @default("received")
+  evidenceDeadline DateTime
+  evidenceSubmittedAt DateTime?
+  evidence Json?
+  resolvedAt DateTime?
+  netImpactPaise BigInt @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([orderId])
+  @@index([status, provider])
+}
+
+model RefundWorkflow {
+  id String @id @default(cuid())
+  orderId String
+  userId String
+  amountPaise BigInt
+  reason String @db.VarChar(500)
+  status String @default("requested")
+  requestedBy String
+  requestedAt DateTime @default(now())
+  reviewedBy String?
+  reviewedAt DateTime?
+  reviewNotes String?
+  approvalChain Json
+  processedAt DateTime?
+  providerRefundId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, requestedAt])
+  @@index([userId])
+}
+
+model PCIComplianceCheck {
+  id String @id @default(cuid())
+  requirement String @unique @db.VarChar(100)
+  description String @db.VarChar(500)
+  status String @default("not_applicable")
+  evidence String?
+  lastVerified DateTime
+  verifiedBy String
+  nextReview DateTime
+  @@index([status])
+}
+
+model CustomDashboard {
+  id String @id @default(cuid())
+  name String @db.VarChar(120)
+  description String @db.VarChar(500)
+  widgets Json
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDefault Boolean @default(false)
+  @@index([createdBy])
+}
+
+model RequestLog {
+  id String @id @default(cuid())
+  requestId String @unique
+  method String
+  path String
+  responseStatus Int
+  responseTimeMs Int
+  ip String
+  queryParams Json?
+  bodyParams Json?
+  responseBody Json?
+  userId String?
+  userAgent String?
+  createdBy String?
+  createdAt DateTime @default(now())
+  piiRedacted Boolean @default(false)
+  @@index([createdAt])
+  @@index([path, method])
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([ip, createdAt])
+  @@index([responseStatus])
+}
+
+model DashboardWidget {
+  id String @id @default(cuid())
+  dashboardId String
+  type String
+  title String
+  query String
+  visualization Json
+  position Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([dashboardId])
+}
+
+model DataSubjectRequest {
+  id String @id @default(cuid())
+  userId String
+  type String
+  status String @default("pending")
+  requestedAt DateTime @default(now())
+  processedAt DateTime?
+  processedBy String?
+  reason String?
+  exportJobId String?
+  verificationToken String @unique
+  verified Boolean @default(false)
+  @@index([userId, status])
+  @@index([verificationToken])
+}
+
+model VisitorSession {
+  id                String   @id @default(cuid())
+  visitorId         String
+  sessionId         String   @unique
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ip                String
+  userAgent         String?
+  deviceFingerprint String?
+  firstRoute        String   @default("/")
+  lastRoute         String   @default("/")
+  referrer          String?
+  pageViews         Int      @default(0)
+  clickCount        Int      @default(0)
+  durationMs        Int      @default(0)
+  activeDurationMs  Int      @default(0)
+  source            String   @default("app")
+  cookieConsent     Json?
+  startedAt         DateTime @default(now())
+  lastSeenAt        DateTime @default(now())
+  endedAt           DateTime?
+  meta              Json?
+
+  @@index([visitorId, startedAt])
+  @@index([userId, lastSeenAt])
+  @@index([ip, lastSeenAt])
+  @@index([deviceFingerprint])
+  @@index([source, lastSeenAt])
+}
+
+model UserRouteStat {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  route          String
+  visitCount     Int      @default(0)
+  totalActiveMs  BigInt   @default(0)
+  maxScrollDepth Float    @default(0)
+  clickCount     Int      @default(0)
+  lastVisitedAt  DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, route])
+  @@index([route, totalActiveMs])
+  @@index([userId, totalActiveMs])
+}
+
+model UserElementStat {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  route         String
+  elementId     String
+  elementTag    String?
+  label         String?
+  clickCount    Int      @default(0)
+  lastClickedAt DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, route, elementId])
+  @@index([elementId, clickCount])
+  @@index([route, clickCount])
+  @@index([userId, clickCount])
+}
+
+model UserTelemetryEvent {
+  id                String   @id @default(cuid())
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  visitorId         String?
+  sessionId         String?
+  eventType         String
+  route             String
+  elementId         String?
+  elementTag        String?
+  elementText       String?
+  x                 Float?
+  y                 Float?
+  viewportW         Int?
+  viewportH         Int?
+  scrollDepth       Float?
+  durationMs        Int?
+  statusCode        Int?
+  ip                String?
+  userAgent         String?
+  deviceFingerprint String?
+  referrer          String?
+  meta              Json?
+  createdAt         DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([visitorId, createdAt])
+  @@index([sessionId, createdAt])
+  @@index([route, eventType, createdAt])
+  @@index([ip, createdAt])
+}
+
+model UserPsychologyProfile {
+  userId               String   @id
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  openness             Float    @default(0.5)
+  conscientiousness    Float    @default(0.5)
+  extraversion         Float    @default(0.5)
+  agreeableness        Float    @default(0.5)
+  neuroticism          Float    @default(0.3)
+  competitiveness      Float    @default(0.5)
+  lossAversion         Float    @default(0.5)
+  instantGratification Float    @default(0.5)
+  segment              String   @default("general")
+  persona              String   @default("explorer")
+  confidence           Float    @default(0.2)
+  sampleCount          Int      @default(0)
+  features             Json?
+  updatedAt            DateTime @updatedAt
+
+  @@index([segment])
+  @@index([persona])
+}
+
+model CollectiveLearningModel {
+  id              String   @id @default(cuid())
+  version         Int      @unique
+  status          String   @default("active")
+  sampleCount     Int      @default(0)
+  explorationRate Float    @default(0.1)
+  arms            Json
+  segmentStats    Json
+  trainedAt       DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([status, version])
 }

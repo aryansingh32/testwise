@@ -1,0 +1,234 @@
+{
+  "status": "PASS",
+  "real_html_cases": 28,
+  "scraper_hashes": {
+    "v4": "d1fc42bbf85840cd2f01fa076b8e3fa6eb72ffacf5f383773bb9ed378cc633e2",
+    "turbo": "0de34463489600006d4ff93e0165082455879db12501af3c2c8efedd8c81f98d"
+  },
+  "cases": [
+    {
+      "scraper": "v4",
+      "exam": "gate/cse",
+      "id": "gate-cse_discrete-mathematics_367",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "gate/da",
+      "id": "gate-da_data-structures_1",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "gate/ec",
+      "id": "gate-ec_gate-ec-2026_1",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "iat",
+      "id": "iat_2025_bio_q1",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "TRUE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "jee/advanced",
+      "id": "adv2-2017-P1-P-Q1",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "jee/main",
+      "id": "31fa7c63-1ff4-45f7-84fd-45f4fb248996",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "neet",
+      "id": "neet_2026_q007",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "TRUE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "next/paper-1",
+      "id": "01269bac-1055-4bff-be40-9d95f026d67d",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "TRUE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "ssc/cgl",
+      "id": "ssc80d2d555d56f09b",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "ssc/chsl",
+      "id": "ssc2b067691641330e",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "ssc/cpo",
+      "id": "ssc04183b40744cb87",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "ssc/gd",
+      "id": "ssc026de8ddc15362a",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "ssc/mts",
+      "id": "ssc1f21458002b6d88",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "v4",
+      "exam": "ssc/steno",
+      "id": "ssc059e26708a9c6f1",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "gate/cse",
+      "id": "gate-cse_discrete-mathematics_367",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "gate/da",
+      "id": "gate-da_data-structures_1",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "gate/ec",
+      "id": "gate-ec_gate-ec-2026_1",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "iat",
+      "id": "iat_2025_bio_q1",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "TRUE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "jee/advanced",
+      "id": "adv2-2017-P1-P-Q1",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "jee/main",
+      "id": "31fa7c63-1ff4-45f7-84fd-45f4fb248996",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "neet",
+      "id": "neet_2026_q007",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "TRUE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "next/paper-1",
+      "id": "01269bac-1055-4bff-be40-9d95f026d67d",
+      "old_has_solution": "TRUE",
+      "new_has_solution": "TRUE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "ssc/cgl",
+      "id": "ssc80d2d555d56f09b",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "ssc/chsl",
+      "id": "ssc2b067691641330e",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "ssc/cpo",
+      "id": "ssc04183b40744cb87",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "ssc/gd",
+      "id": "ssc026de8ddc15362a",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "ssc/mts",
+      "id": "ssc1f21458002b6d88",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    },
+    {
+      "scraper": "turbo",
+      "exam": "ssc/steno",
+      "id": "ssc059e26708a9c6f1",
+      "old_has_solution": "FALSE",
+      "new_has_solution": "FALSE",
+      "all_content_and_answer_fields_unchanged": true
+    }
+  ]
+}

@@ -3,6 +3,106 @@ import Constants from 'expo-constants';
 import { storage } from './storage';
 
 const TOKEN_KEY = 'tw_session';
+const VISITOR_STORAGE_KEY = 'tw_visitor_id';
+const VISITOR_COOKIE_NAME = 'tw_vid';
+const VISITOR_ID_RE = /^[a-zA-Z0-9_-]{8,120}$/;
+
+let visitorIdCache: string | null = null;
+let visitorInitPromise: Promise<string> | null = null;
+
+export interface ApiErrorTelemetry {
+  path: string;
+  method: string;
+  status: number;
+  message: string;
+}
+let apiErrorListener: ((info: ApiErrorTelemetry) => void) | null = null;
+
+export function setApiErrorListener(fn: ((info: ApiErrorTelemetry) => void) | null) {
+  apiErrorListener = fn;
+}
+
+function readVisitorCookie(): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null;
+  for (const part of document.cookie.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === VISITOR_COOKIE_NAME) {
+      try {
+        const val = decodeURIComponent(part.slice(idx + 1).trim());
+        if (VISITOR_ID_RE.test(val)) return val;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function writeVisitorCookie(vid: string): void {
+  if (typeof document === 'undefined') return;
+  try {
+    const secure = typeof globalThis.location !== 'undefined' && globalThis.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${VISITOR_COOKIE_NAME}=${encodeURIComponent(vid)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+  } catch {
+    // Cookie writes may fail in restricted sandboxes
+  }
+}
+
+function createVisitorId(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  const raw = c?.randomUUID?.() ?? `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+  return `v_${raw.replace(/[^a-zA-Z0-9_-]/g, '')}`.slice(0, 120);
+}
+
+export function setVisitorId(vid: string): void {
+  if (!VISITOR_ID_RE.test(vid)) return;
+  visitorIdCache = vid;
+  writeVisitorCookie(vid);
+  void storage.set(VISITOR_STORAGE_KEY, vid);
+}
+
+export function getVisitorIdSync(): string {
+  if (visitorIdCache) return visitorIdCache;
+  const fromCookie = readVisitorCookie();
+  if (fromCookie) {
+    visitorIdCache = fromCookie;
+    return fromCookie;
+  }
+  const next = createVisitorId();
+  visitorIdCache = next;
+  writeVisitorCookie(next);
+  void storage.set(VISITOR_STORAGE_KEY, next);
+  return next;
+}
+
+export async function ensureVisitorId(): Promise<string> {
+  if (visitorIdCache) return visitorIdCache;
+  if (visitorInitPromise) return visitorInitPromise;
+  visitorInitPromise = (async () => {
+    const fromCookie = readVisitorCookie();
+    if (fromCookie) {
+      visitorIdCache = fromCookie;
+      await storage.set(VISITOR_STORAGE_KEY, fromCookie);
+      return fromCookie;
+    }
+    const stored = await storage.get(VISITOR_STORAGE_KEY);
+    if (stored && VISITOR_ID_RE.test(stored)) {
+      visitorIdCache = stored;
+      writeVisitorCookie(stored);
+      return stored;
+    }
+    const next = visitorIdCache ?? createVisitorId();
+    visitorIdCache = next;
+    writeVisitorCookie(next);
+    await storage.set(VISITOR_STORAGE_KEY, next);
+    return next;
+  })().finally(() => {
+    visitorInitPromise = null;
+  });
+  return visitorInitPromise;
+}
 
 const configuredApiUrl: string =
   process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? 'https://testwise.duckdns.org';
@@ -34,6 +134,17 @@ export const API_URL: string = (() => {
   }
   return configuredApiUrl;
 })();
+
+/** Resolve relative `/uploads/...` or dev `localhost` upload URLs cleanly against `API_URL`. */
+export function resolveMediaUrl(uri: string | null | undefined): string | null {
+  if (!uri) return null;
+  const trimmed = uri.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return `${API_URL}${trimmed}`;
+  const localMatch = trimmed.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/.*)$/i);
+  if (localMatch?.[1]) return `${API_URL}${localMatch[1]}`;
+  return trimmed;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -73,8 +184,13 @@ function backoffMs(attempt: number, res?: Response | null) {
 async function fetchWithTimeout(url: string, init: RequestInit) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  const isWeb = typeof window !== 'undefined' && typeof document !== 'undefined';
   try {
-    return await fetch(url, { ...init, signal: ctrl.signal });
+    return await fetch(url, {
+      ...init,
+      ...(isWeb && url.startsWith(API_URL) ? { credentials: 'include' as RequestCredentials } : {}),
+      signal: ctrl.signal,
+    });
   } finally {
     clearTimeout(timer);
   }
@@ -129,6 +245,10 @@ export async function freshAccessToken(): Promise<string | null> {
   return tokens?.accessToken ?? null;
 }
 
+export function getAccessTokenSync(): string | null {
+  return tokens?.accessToken ?? null;
+}
+
 export function setSignedOutHandler(fn: () => void) {
   onSignedOut = fn;
 }
@@ -170,7 +290,10 @@ export async function api<T>(
 ): Promise<T> {
   const method = init.method ?? 'GET';
   const canRetry = method === 'GET' || init.idempotent === true;
-  const headers: Record<string, string> = { accept: 'application/json' };
+  const headers: Record<string, string> = {
+    accept: 'application/json',
+    'x-visitor-id': getVisitorIdSync(),
+  };
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.auth !== false && tokens) headers.authorization = `Bearer ${tokens.accessToken}`;
 
@@ -185,7 +308,18 @@ export async function api<T>(
     if (!transient || !canRetry || attempt >= MAX_RETRIES) break;
     await sleep(backoffMs(attempt, res));
   }
-  if (!res) throw new ApiError('offline', 0);
+  const emitApiError = (status: number, message: string) => {
+    if (!path.startsWith('/v1/telemetry')) {
+      apiErrorListener?.({ path, method, status, message });
+    }
+  };
+  if (!res) {
+    emitApiError(0, 'offline');
+    throw new ApiError('offline', 0);
+  }
+
+  const responseVisitorId = res.headers?.get?.('x-visitor-id');
+  if (responseVisitorId) setVisitorId(responseVisitorId);
 
   if (res.status === 401 && retry && tokens && init.auth !== false) {
     const outcome = await refresh();
@@ -195,6 +329,7 @@ export async function api<T>(
       onSignedOut?.();
     } else {
       // Could not reach the server to refresh: keep the session and report a retryable failure instead of signing out.
+      emitApiError(0, 'offline');
       throw new ApiError('offline', 0);
     }
   }
@@ -208,6 +343,7 @@ export async function api<T>(
     const msg = Array.isArray(body.message) ? body.message.join(', ') : body.message ?? res.statusText;
     const err = new ApiError(msg, res.status, body.issues, body.code, body as Record<string, unknown>);
     err.requestId = body.requestId ?? res.headers.get('x-request-id') ?? undefined;
+    emitApiError(res.status, msg);
     throw err;
   }
   if (res.status === 204) return undefined as T;

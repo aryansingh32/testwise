@@ -1,0 +1,3258 @@
+{
+  "generatedAt": "2026-11-29T07:17:35.723Z",
+  "fixtureOnly": true,
+  "scope": "all",
+  "complete": true,
+  "results": [
+    {
+      "app": "mobile",
+      "path": "/",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today ",
+      "pageText": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic →\n\nPractice tests\nMock tests for your exam\n\nLive contests\nTake a test with everyone and see your rank\n\nQuiz battle\nAnswer faster than another student\n\nFix mistakes\nRevise questions you got wrong\n\nPage guide\n\nYour next reward\nYou can redeem Practice reward voucher now\n\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today ",
+      "pageText": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic →\n\nPractice tests\nMock tests for your exam\n\nLive contests\nTake a test with everyone and see your rank\n\nQuiz battle\nAnswer faster than another student\n\nFix mistakes\nRevise questions you got wrong\n\nPage guide\n\nYour next reward\nYou can redeem Practice reward voucher now\n\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1867qdf r-1o9pxga r-1udh08x r-whuqzp",
+          "text": "Test War\nFree\nMathematics — weekly practice challenge\n25 Qs · 30 min\n128 / 500 j",
+          "left": 20,
+          "right": 300,
+          "width": 280,
+          "clientWidth": 280,
+          "scrollWidth": 340
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-91ejfr r-1l17iur r-132bva r-u8s1d r-1bvyc61 r-axzv8h r-dqa1tq",
+          "text": "",
+          "left": 180,
+          "right": 360,
+          "width": 180,
+          "clientWidth": 180,
+          "scrollWidth": 180
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -157,
+          "right": 3,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -157,
+          "right": 3,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\nPage guide\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\nTest War\nFree\nMathematics — weekly practice challenge\n",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\nPage guide\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\nTest War\nFree\nMathematics — weekly practice challenge\n25 Qs · 30 min\n128 / 500 joined\n\n32d 16h 43m\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "My Tests\nContests\nTest series\nResults\n\nYou haven't joined a contest yet.\nBrowse\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "pageText": "My Tests\nContests\nTest series\nResults\n\nYou haven't joined a contest yet.\nBrowse\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/store",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1r950a3 r-1udh08x r-nsbfu8",
+          "text": "Practice\n\nEnrolled\nMathematics: foundations and problem solving",
+          "left": 21,
+          "right": 299,
+          "width": 278,
+          "clientWidth": 278,
+          "scrollWidth": 318
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-v1sgqt r-1k1kx5g r-1dciyrv r-u8s1d r-1md8qp7 r-1sdbnja r-62p4ah",
+          "text": "",
+          "left": 169,
+          "right": 339,
+          "width": 170,
+          "clientWidth": 170,
+          "scrollWidth": 170
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Practice tests\nPick a test series for your exam\n\nPage guide\n\n\nFilters\n1 series available\nPractice\n\nEnrolled\nMathematics: foundations and problem solving\nClass 10 · 12 tests\nFre",
+      "pageText": "Practice tests\nPick a test series for your exam\n\nPage guide\n\n\nFilters\n1 series available\nPractice\n\nEnrolled\nMathematics: foundations and problem solving\nClass 10 · 12 tests\nFree\n\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/profile",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\n3\nDay streak\n\n165\nXP\n\n12\nTests taken\nYour progress\n\nPerformance\n\n\nWallet\n\n\nPayments & receipts\n\nSettings\n\nApp lang",
+      "pageText": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\n3\nDay streak\n\n165\nXP\n\n12\nTests taken\nYour progress\n\nPerformance\n\n\nWallet\n\n\nPayments & receipts\n\nSettings\n\nApp language\nEN\nहि\n\nNotification settings\n\n\nSettings\n\n\nPrivacy & data\n\nHelp\n\nHelp & support\n\n\nSign out\nVersion 0.1.0\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/analysis",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/analysis",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPerformance\n12\nTests taken\n78%\nAvg. accuracy\n300\nQuestions\n\nMistakes notebook\nRevise questions you got wrong\n\nBy subject\nMathematics\n78% (78/100)\nRecent scores\n65\n78",
+      "pageText": "\nPerformance\n12\nTests taken\n78%\nAvg. accuracy\n300\nQuestions\n\nMistakes notebook\nRevise questions you got wrong\n\nBy subject\nMathematics\n78% (78/100)\nRecent scores\n65\n78",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/mistakes",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/mistakes",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMistakes notebook\n\n1. Which expression represents the sum of two consecutive integers?\nYour answer: B (n + 1) · Correct answer: A (2n + 1) · -1\n",
+      "pageText": "\nMistakes notebook\n\n1. Which expression represents the sum of two consecutive integers?\nYour answer: B (n + 1) · Correct answer: A (2n + 1) · -1\n",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/mistakes",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/notification-settings",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/notification-settings",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNotification settings\nPush notifications work in the Android and iOS apps.\nPractice reminders\nReminders for your daily study goal.",
+      "pageText": "\nNotification settings\nPush notifications work in the Android and iOS apps.\nPractice reminders\nReminders for your daily study goal.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notification-settings",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/me/notification-settings",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/notifications",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/notifications",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNotifications\n\nYour mathematics practice results are ready\nReview your answers and the worked explanations.\n29 Nov, 3:30 pm",
+      "pageText": "\nNotifications\n\nYour mathematics practice results are ready\nReview your answers and the worked explanations.\n29 Nov, 3:30 pm",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notifications",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notifications/read",
+          "method": "POST"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSettings\nDisplay name\n\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\nहिन्दी",
+      "pageText": "\nSettings\nDisplay name\n\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\nहिन्दी",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/privacy",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after ch",
+      "pageText": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after checking for pending refunds or rewards. Payment and result records are kept anonymously as required by law.\nRequest account deletion",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/duels",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-eqz5dr r-16y2uox r-1wbh5a2 r-11yh6sk r-1rnoaur r-agouwx",
+          "text": "Questions from\nAll subjects\n\nFind a match\n\nChallenge a friend\nJoin\nRecent duel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 349
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Questions from\nAll subjects\n\nFind a match\n\nChallenge a friend\nJoin\nRecent duel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 349
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz r-uaa2di",
+          "text": "Join",
+          "left": 20,
+          "right": 300,
+          "width": 280,
+          "clientWidth": 280,
+          "scrollWidth": 329
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-12vffkv r-14lw9ot r-1867qdf r-1777fci r-h0bjfv",
+          "text": "Join",
+          "left": 279,
+          "right": 349,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-146c3p1",
+          "text": "Join",
+          "left": 301,
+          "right": 327,
+          "width": 26,
+          "clientWidth": 26,
+          "scrollWidth": 26
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -154,
+          "right": 6,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -154,
+          "right": 6,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\nPage guide\nContests\nQuiz battle\nRankings\nQuestions from\nAll subjects\n\nFind a match\n\nChallenge a friend\nJoin\nRecent du",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\nPage guide\nContests\nQuiz battle\nRankings\nQuestions from\nAll subjects\n\nFind a match\n\nChallenge a friend\nJoin\nRecent duels\nNo duels yet. Find a match to get started!\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/history",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/duels/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/history",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels/play",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/duels/play",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-13awgt0 r-f4gmv6 r-1777fci r-d23pfw",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 386
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-erd55g r-1777fci r-1ipicw7",
+          "text": "AM\nIR\nKS\nDP\nRV",
+          "left": 10,
+          "right": 310,
+          "width": 300,
+          "clientWidth": 300,
+          "scrollWidth": 376
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "AM\nIR\nKS\nDP\nRV",
+          "left": -40,
+          "right": 360,
+          "width": 399,
+          "clientWidth": 300,
+          "scrollWidth": 322
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "pageText": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/duels/challenge/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/duels/play",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-13awgt0 r-f4gmv6 r-1777fci r-d23pfw",
+          "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 361
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-erd55g r-1777fci r-1ipicw7",
+          "text": "AM\nIR\nKS\nDP\nRV",
+          "left": 10,
+          "right": 310,
+          "width": 300,
+          "clientWidth": 300,
+          "scrollWidth": 351
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "AM\nIR\nKS\nDP\nRV",
+          "left": -20,
+          "right": 340,
+          "width": 360,
+          "clientWidth": 300,
+          "scrollWidth": 319
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "pageText": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/check",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/exam/check",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBefore you start\nThis test is proctored. You will be asked for permission once, here. Nothing is turned on before you agree.\nSystem check\n\nDevice security\nVerified with Google/A",
+      "pageText": "\nBefore you start\nThis test is proctored. You will be asked for permission once, here. Nothing is turned on before you agree.\nSystem check\n\nDevice security\nVerified with Google/Apple when you tap Start.\nWhat we ask for, and why\n\nDevice security: we verify with Google/Apple that this is an unmodified phone running the official app. This blocks rooted phones, emulators and remote-control tools.\nNo audio is stored. Photos are kept only when something is flagged, for a limited time.\nRules\n\nTake the test alone, in a quiet place. Keep your face in view.\n\nNo phones, books, notes, earphones, other devices or other apps.\n\nDo not leave this app, share your screen elsewhere or use remote-control tools.\n\nZero tolerance: the FIRST violation (leaving the app or tab, a screenshot attempt, covering the camera, another person on camera) submits your test automatically and is reported to the admin with a photo.\n\nAnything else suspicious is flagged to a proctor straight away. A person reviews it before any action is taken; confirmed cheating leads to disqualification.\n\nI have read and accept these permissions and rules, and I will take this test honestly.\nBrowser test: stay on this tab in full screen. Switching tabs or windows, leaving full screen, taking a screenshot or covering the camera submits your test immediately.\nAgree & start test\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/proctor/netcheck",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/proctor/netcheck",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/exam/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Mathematics — foundations and problem solving\n\n25 questions\n\n100 marks\n\n30 minutes\n\nYour 30-minute timer has NOT started. It starts only when you tap “Start test”.\nTest rules\n",
+      "pageText": "Mathematics — foundations and problem solving\n\n25 questions\n\n100 marks\n\n30 minutes\n\nYour 30-minute timer has NOT started. It starts only when you tap “Start test”.\nTest rules\n\nThe timer starts only when you tap “Start test” below. It cannot be paused after that.\n\nStay inside this app. Switching to another app or pressing Home is recorded, and too many times submits your test.\n\nYour answers save automatically. Tap Submit when you are done.\n\nTake the test on your own. Do not take help from anyone.\nAnswered\nNot answered\nMarked\nNot visited\nStart test\nNot now",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/orders",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/orders",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a",
+          "text": "Mathematics practice series — 90 day access",
+          "left": 71,
+          "right": 243,
+          "width": 172,
+          "clientWidth": 172,
+          "scrollWidth": 308
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPayments & receipts\n\nMathematics practice series — 90 day access\nTW-2026-000123 · 29 Nov, 3:30 pm\n₹99\nPaid",
+      "pageText": "\nPayments & receipts\n\nMathematics practice series — 90 day access\nTW-2026-000123 · 29 Nov, 3:30 pm\n₹99\nPaid",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/orders",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/orders/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/orders/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTW-2026-000123\n\n\n₹99\nPaid\nItem\nMathematics practice series — 90 day access\nTo pay\n₹99\nReceipt\nTW-2026-000123\nPaid on\n29 Nov, 3:30 pm\nGateway\nRAZORPAY\n\nNeed help with this paym",
+      "pageText": "\nTW-2026-000123\n\n\n₹99\nPaid\nItem\nMathematics practice series — 90 day access\nTo pay\n₹99\nReceipt\nTW-2026-000123\nPaid on\n29 Nov, 3:30 pm\nGateway\nRAZORPAY\n\nNeed help with this payment?",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/orders/fixture",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/result/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/result/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMathematics — foundations and problem solving\n75\n/ 100\nResult · 75%\nAccuracy 75% · Time 20m 00s\n\n+25 XP earned\n18\nCorrect\n5\nWrong\n2\nSkipped\nSolutions\n\n1. Which expression repre",
+      "pageText": "\nMathematics — foundations and problem solving\n75\n/ 100\nResult · 75%\nAccuracy 75% · Time 20m 00s\n\n+25 XP earned\n18\nCorrect\n5\nWrong\n2\nSkipped\nSolutions\n\n1. Which expression represents the sum of two consecutive integers?\nYour answer: B (n + 1) · Correct answer: A (2n + 1) · -1\n\nDone",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture/result",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1udh08x r-qn3fzs r-u9wvl5",
+          "text": "\nMathematics: foundations and problem solving\n1 test · 90 days access · 128 stu",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 380
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-v1sgqt r-q6qxhs r-key0ze r-u8s1d r-1bvyc61 r-1sdbnja r-y46g1k",
+          "text": "",
+          "left": 140,
+          "right": 380,
+          "width": 240,
+          "clientWidth": 240,
+          "scrollWidth": 240
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMathematics: foundations and problem solving\n1 test · 90 days access · 128 students enrolled\nReview core concepts and practise at your own pace.\nTests in this series\n\nAlgebra: e",
+      "pageText": "\nMathematics: foundations and problem solving\n1 test · 90 days access · 128 students enrolled\nReview core concepts and practise at your own pace.\nTests in this series\n\nAlgebra: equations and expressions\n25 questions · 100 marks · 30 minutes\nFree preview\n0/3 attempts\nStart\nApply\n990 Coins\n1,990 Coins\nBuy for 990 Coins",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my an",
+      "pageText": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my answers?\n",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/new",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/support/new",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "pageText": "\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/support/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/support/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp with reviewing a practice test\nGeneral · Open\nWhere can I see my completed test?\n29 Nov, 3:30 pm\nSupport team\nOpen My Tests, then select History to review your answers.\n29 N",
+      "pageText": "\nHelp with reviewing a practice test\nGeneral · Open\nWhere can I see my completed test?\n29 Nov, 3:30 pm\nSupport team\nOpen My Tests, then select History to review your answers.\n29 Nov, 3:31 pm\n",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets/fixture",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/me/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tournament/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/tournament/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nTest War\nWeekly mathematics challenge — problem solving round\nRegistration closes in\n32d 16h 42m\n\n25\nQs\n\n30\nmin\n\n3\nwinners\n128 / 500 joined\n372 seats left\n\nNothing hidden\nR",
+      "pageText": "\n\nTest War\nWeekly mathematics challenge — problem solving round\nRegistration closes in\n32d 16h 42m\n\n25\nQs\n\n30\nmin\n\n3\nwinners\n128 / 500 joined\n372 seats left\n\nNothing hidden\nRules, prizes and refund terms are fixed when published. Any change is listed below with a date.\n\nPrize distribution\n#1–3\nCertificate of achievement\nFunded by Testwise\n\nEntry fee breakdown\nThis tournament is free to enter.\n\nSchedule\nRegistration opens\n29 Nov, 3:30 pm\nRegistration closes\n1 Jan, 5:30 am\nTest starts\n1 Jan, 6:00 am\nTest window ends\n1 Jan, 6:30 am\nDuration\n30 min\n\nWho can join\nOpen to all students\nRuns only if at least 2 students register.\n\nRule-change history\nNo changes since publication.\nRegister · Free",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/tournament/fixture/results",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/tournament/fixture/results",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a",
+          "text": "A student with a long display name",
+          "left": 124,
+          "right": 256,
+          "width": 132,
+          "clientWidth": 132,
+          "scrollWidth": 234
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nWeekly mathematics challenge — problem solving round\nOfficial\n128 participants\nOfficial results, published 29 Nov, 3:30 pm.\nLeaderboard\n1\nAS\nA student with a long display name\n90",
+      "pageText": "\nWeekly mathematics challenge — problem solving round\nOfficial\n128 participants\nOfficial results, published 29 Nov, 3:30 pm.\nLeaderboard\n1\nAS\nA student with a long display name\n90% · 20m 00s\n90",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture/results",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1bau2jf r-1fuqb1j r-1udh08x r-1pcd2l5",
+          "text": "Available Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins",
+          "left": 20,
+          "right": 290,
+          "width": 270,
+          "clientWidth": 270,
+          "scrollWidth": 310
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1hwqs6z r-1qgnhu4 r-atnv13 r-u8s1d r-1md8qp7 r-1sdbnja r-3ew84i",
+          "text": "",
+          "left": 170,
+          "right": 330,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a",
+          "text": "My redemptions",
+          "left": 159,
+          "right": 221,
+          "width": 62,
+          "clientWidth": 62,
+          "scrollWidth": 87
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a",
+          "text": "Referral Hub",
+          "left": 229,
+          "right": 290,
+          "width": 62,
+          "clientWidth": 62,
+          "scrollWidth": 66
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nWallet\nAvailable Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\nPAGE GUIDE\n\nStart h",
+      "pageText": "\nWallet\nAvailable Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck your balance and transaction history before spending coins.\n\nRead the eligibility and redemption rules for each reward.\n\nContact support with the transaction reference if something looks wrong.\nGot it ✓\n\nEarn coins by learning, winning duels, and referring friends. Redeem anytime!\n\nHow Coins work\n\n\nTop up\n\nRedeem\n\nMy redemptions\n\nReferral Hub\n\nRefer & Earn (3 Tiers)\nHave an invite code? Add it here, or continue without one.\nTier A: 3%\nTier B: 2%\nTier C: 1%\nReferral Hub\n\nYour next reward\nYou can redeem Practice reward voucher now\n\nCoin history\nAll\nEarned\nSpent\n\nNo coin activity yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/transactions",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/wallet/transactions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/guide",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet/guide",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHow Coins work\n\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and qu",
+      "pageText": "\nHow Coins work\n\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and quiz battles.\n\nStep 2\nHow do I earn them free?\nOpen the app every day and tap “Claim” to get free Coins. Keep a streak going, finish daily missions, level up, and win contests or quiz battles to earn more.\n\nStep 3\nHow do I get more?\nTap “Top up” and pay with UPI or card to buy Coins. Ask a parent first if you need help paying. Coins you buy can be spent in the app but cannot be taken out as cash.\nTop up\n\nStep 4\nWhere can I use them?\nUse Coins to join live contests, play quiz battles and unlock practice test series. If you do not have enough, the app will tell you before anything is taken.\n\nStep 5\nHow do I take them out?\nOpen “Rewards” to swap your Coins for vouchers and gifts. Your Coins are on hold until the reward is delivered, and come back if it cannot be delivered.\nRedeem\nGood to know\nYour balance shows how many you bought and how many you earned. Never share your login or OTP with anyone. If something looks wrong, write to us from Profile → Help.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/redemptions",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet/redemptions",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMy redemptions\n\nYou haven’t redeemed anything yet.",
+      "pageText": "\nMy redemptions\n\nYou haven’t redeemed anything yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/redemptions",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/referral",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet/referral",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-eqz5dr r-16y2uox r-1wbh5a2 r-11yh6sk r-1rnoaur r-agouwx",
+          "text": "\nMULTI-LEVEL BOOST\nInvite Friends & Earn Lifetime Commissions!\nEarn up to 6% to",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 310,
+          "scrollWidth": 360
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\nMULTI-LEVEL BOOST\nInvite Friends & Earn Lifetime Commissions!\nEarn up to 6% to",
+          "left": 0,
+          "right": 310,
+          "width": 310,
+          "clientWidth": 310,
+          "scrollWidth": 360
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1w15a45 r-rs99b7 r-1bau2jf r-1fuqb1j r-1udh08x r-1pcd2l5",
+          "text": "\nMULTI-LEVEL BOOST\nInvite Friends & Earn Lifetime Commissions!\nEarn up to 6% to",
+          "left": 20,
+          "right": 290,
+          "width": 270,
+          "clientWidth": 268,
+          "scrollWidth": 308
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1jh566q r-18c69zk r-4d76ec r-u8s1d r-1md8qp7 r-1sdbnja r-l0gwng",
+          "text": "",
+          "left": 129,
+          "right": 329,
+          "width": 200,
+          "clientWidth": 200,
+          "scrollWidth": 200
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-1w15a45 r-1867qdf r-rs99b7 r-nsbfu8",
+          "text": "Total Referral Earnings\n\n\n100\n≈ ₹10 withdrawal commission earned\nTotal Network",
+          "left": 20,
+          "right": 290,
+          "width": 270,
+          "clientWidth": 268,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\n\n100\n≈ ₹10 withdrawal commission earned",
+          "left": 37,
+          "right": 273,
+          "width": 236,
+          "clientWidth": 236,
+          "scrollWidth": 262
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Tier C\n3rd-Tier Network\n1% Commission\nExtended community referrals",
+          "left": 37,
+          "right": 273,
+          "width": 236,
+          "clientWidth": 236,
+          "scrollWidth": 239
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "3rd-Tier Network\n1% Commission\nExtended community referrals",
+          "left": 101,
+          "right": 273,
+          "width": 172,
+          "clientWidth": 172,
+          "scrollWidth": 175
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "3rd-Tier Network\n1% Commission",
+          "left": 101,
+          "right": 273,
+          "width": 172,
+          "clientWidth": 172,
+          "scrollWidth": 175
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-1w15a45 r-1867qdf r-rs99b7 r-nsbfu8",
+          "text": "Were you referred by a friend?\nEnter their referral code to receive welcome bonu",
+          "left": 20,
+          "right": 290,
+          "width": 270,
+          "clientWidth": 268,
+          "scrollWidth": 339
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Apply",
+          "left": 37,
+          "right": 273,
+          "width": 236,
+          "clientWidth": 236,
+          "scrollWidth": 323
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "css-g5y9jx r-12vffkv r-1awozwy r-1867qdf r-18u37iz r-1cmwbt1 r-1777fci r-vuvdlw r-3pj75a",
+          "text": "Apply",
+          "left": 290,
+          "right": 360,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-146c3p1 r-1wbh5a2 r-q4m81j",
+          "text": "Apply",
+          "left": 306,
+          "right": 344,
+          "width": 38,
+          "clientWidth": 38,
+          "scrollWidth": 38
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRefer & Earn\n\nMULTI-LEVEL BOOST\nInvite Friends & Earn Lifetime Commissions!\nEarn up to 6% total withdrawal commissions across 3 tiers (A: 3%, B: 2%, C: 1%) every time your netwo",
+      "pageText": "\nRefer & Earn\n\nMULTI-LEVEL BOOST\nInvite Friends & Earn Lifetime Commissions!\nEarn up to 6% total withdrawal commissions across 3 tiers (A: 3%, B: 2%, C: 1%) every time your network redeems cash.\nYOUR REFERRAL CODE\nTW7K89M\n\n\nTotal Referral Earnings\n\n\n100\n≈ ₹10 withdrawal commission earned\nTotal Network\n10 friends\n3-Tier Rate\n3% + 2% + 1%\n3-Tier Commission Breakdown\nTier A\nDirect Friends\n3% Commission\nFriends who joined directly with your code\nNetwork\n2 friends\nCoins Earned\n\n\n+10\nTier B\nFriends of Friends\n2% Commission\nInvited by your direct friends\nNetwork\n2 friends\nCoins Earned\n\n\n+10\nTier C\n3rd-Tier Network\n1% Commission\nExtended community referrals\nNetwork\n2 friends\nCoins Earned\n\n\n+10\nWere you referred by a friend?\nEnter their referral code to receive welcome bonus coins.\nApply\nHow Multi-Level Referral Works\n1\nShare Your Unique Code\nInvite friends. They get bonus coins upon joining.\n2\nGrow Your 3-Level Network\nYour friends invite others (Tier B) and they invite others (Tier C).\n3\nEarn Real Withdrawal Commissions\nEvery time anyone in Tier A, B, or C redeems their coins for cash, you earn 3%, 2%, or 1% commission automatically!\nRecent Commission Ledger\n\nNo referral commissions yet\nShare your invite code to start earning passive commissions!",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/referral/stats",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/reward/fixture",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet/reward/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPractice reward voucher\n\nVOUCHERS · Testwise\nPractice reward voucher\n\n\n100\nIllustrative reward for local layout verification.\nFrom purchased coins\n100\nFrom earned coins\n0\nCoin",
+      "pageText": "\nPractice reward voucher\n\nVOUCHERS · Testwise\nPractice reward voucher\n\n\n100\nIllustrative reward for local layout verification.\nFrom purchased coins\n100\nFrom earned coins\n0\nCoins are put on hold until your reward is delivered. If it can’t be delivered, they come back to you.\nRedeem for 100",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/rewards",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet/rewards",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRedeem\n\n\n600\n· 100 earned\n\nPractice reward voucher\n\n\n100",
+      "pageText": "\nRedeem\n\n\n600\n· 100 earned\n\nPractice reward voucher\n\n\n100",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/topup",
+      "mode": "student",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/wallet/topup",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBuy Coins\nBalance: 600 Coins\n\n\n1,000\nPractice pack\n₹100\nCoins are added after payment succeeds. Purchased coins cannot be withdrawn as cash or transferred. Unspent top-ups can ",
+      "pageText": "\nBuy Coins\nBalance: 600 Coins\n\n\n1,000\nPractice pack\n₹100\nCoins are added after payment succeeds. Purchased coins cannot be withdrawn as cash or transferred. Unspent top-ups can be refunded through support.\nChoose a pack",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/packs",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/intro",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": -140,
+          "right": 200,
+          "width": 340,
+          "clientWidth": 340,
+          "scrollWidth": 340
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": 110,
+          "right": 490,
+          "width": 380,
+          "clientWidth": 380,
+          "scrollWidth": 380
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-18u37iz r-16y2uox r-1wbh5a2 r-lltvgl r-buy8e9 r-agouwx r-mfh4gg r-2eszeu",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 960,
+          "width": 960,
+          "clientWidth": 960,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 277
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-pbsvq8 r-1777fci",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 277
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-cpa5s6",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/login",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/login",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nWelcome back\nSign in to continue your streak\nEmail\n\nPassword\n\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "pageText": "\n\nWelcome back\nSign in to continue your streak\nEmail\n\nPassword\n\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/register",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/register",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nCreate your account\nIt takes less than a minute\nFull name\n\nEmail\n\nPassword\n\nAt least 8 characters\nHave an invite code?\n\nOptional. Programme rules apply.\nCreate account\nAlre",
+      "pageText": "\n\nCreate your account\nIt takes less than a minute\nFull name\n\nEmail\n\nPassword\n\nAt least 8 characters\nHave an invite code?\n\nOptional. Programme rules apply.\nCreate account\nAlready have an account?\nSign in",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/phone",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/phone",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nThis sign-in option isn’t available yet.\nSign in",
+      "pageText": "\nThis sign-in option isn’t available yet.\nSign in",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/join",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/join",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "You’re invited to Testwise\nPractise, compete with peers and see your progress.\nReview the code in the next steps. Rewards depend on the current programme rules.\nContinue",
+      "pageText": "You’re invited to Testwise\nPractise, compete with peers and see your progress.\nReview the code in the next steps. Rewards depend on the current programme rules.\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": -140,
+          "right": 200,
+          "width": 340,
+          "clientWidth": 340,
+          "scrollWidth": 340
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": 110,
+          "right": 490,
+          "width": 380,
+          "clientWidth": 380,
+          "scrollWidth": 380
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-18u37iz r-16y2uox r-1wbh5a2 r-lltvgl r-buy8e9 r-agouwx r-mfh4gg r-2eszeu",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 960,
+          "width": 960,
+          "clientWidth": 960,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 276
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-pbsvq8 r-1777fci",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 276
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-cpa5s6",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": -140,
+          "right": 200,
+          "width": 340,
+          "clientWidth": 340,
+          "scrollWidth": 340
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": 110,
+          "right": 490,
+          "width": 380,
+          "clientWidth": 380,
+          "scrollWidth": 380
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-18u37iz r-16y2uox r-1wbh5a2 r-lltvgl r-buy8e9 r-agouwx r-mfh4gg r-2eszeu",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 960,
+          "width": 960,
+          "clientWidth": 960,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-pbsvq8 r-1777fci",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-cpa5s6",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/fixture",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": -140,
+          "right": 200,
+          "width": 340,
+          "clientWidth": 340,
+          "scrollWidth": 340
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": 110,
+          "right": 490,
+          "width": 380,
+          "clientWidth": 380,
+          "scrollWidth": 380
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-18u37iz r-16y2uox r-1wbh5a2 r-lltvgl r-buy8e9 r-agouwx r-mfh4gg r-2eszeu",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 960,
+          "width": 960,
+          "clientWidth": 960,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-pbsvq8 r-1777fci",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-cpa5s6",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/missing-page",
+      "mode": "guest",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/missing-page",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nThis page could not be found\nBack",
+      "pageText": "\nThis page could not be found\nBack",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/onboarding",
+      "mode": "onboarding",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/onboarding",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can chang",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 410
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": 110,
+          "right": 410,
+          "width": 300,
+          "clientWidth": 300,
+          "scrollWidth": 300
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": -130,
+          "right": 130,
+          "width": 260,
+          "clientWidth": 260,
+          "scrollWidth": 260
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can change your preferences later.\n\nEnglish\nहिन्दी\n\nI’m in school\nClass 6 – 12, board exams and olympiads\n",
+      "pageText": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can change your preferences later.\n\nEnglish\nहिन्दी\n\nI’m in school\nClass 6 – 12, board exams and olympiads\n\n\nI’m preparing for an exam\nSSC, Banking, JEE, NEET, UPSC and more\n\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "hi",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "",
+          "left": -160,
+          "right": 0,
+          "width": 160,
+          "clientWidth": 160,
+          "scrollWidth": 160
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n600\n\n\nनमस्ते Study 👋\nआज आप क्या करना चाहेंगे?\n\n165 XP\nआज की प्रगति\nलेवल 2\nआज 12 / 25 प्रश्न\nआज (भारतीय समय) जमा किए गए टेस्ट के उत्तर दिए हुए प्रश्न गिने जाते है",
+      "pageText": "\nTestwise\n\n\n600\n\n\nनमस्ते Study 👋\nआज आप क्या करना चाहेंगे?\n\n165 XP\nआज की प्रगति\nलेवल 2\nआज 12 / 25 प्रश्न\nआज (भारतीय समय) जमा किए गए टेस्ट के उत्तर दिए हुए प्रश्न गिने जाते हैं।\nअगले लेवल के लिए 135 XP\nविषय का अभ्यास करें →\n\nअभ्यास टेस्ट\nआपकी परीक्षा के मॉक टेस्ट\n\nलाइव प्रतियोगिता\nसबके साथ टेस्ट दें और अपनी रैंक देखें\n\nक्विज़ मुकाबला\nदूसरे छात्र से तेज़ जवाब दें\n\nगलतियाँ सुधारें\nगलत हुए सवाल फिर से पढ़ें\n\nपेज गाइड देखें\n\nआपका अगला रिवॉर्ड\nआप अभी अभ्यास पुरस्कार वाउचर ले सकते हैं\n\n\nहोम\n\nप्रतियोगिता\n\nमेरे टेस्ट\n\nअभ्यास\n\nप्रोफ़ाइल",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "broken",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-14lw9ot r-13awgt0 r-1ge9hsw r-1udh08x r-13qz1uu",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0 r-1p0dtai r-1d2f490 r-u8s1d r-zchlnj r-ipm5af",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-13awgt0",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 490
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": -140,
+          "right": 200,
+          "width": 340,
+          "clientWidth": 340,
+          "scrollWidth": 340
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-633pao",
+          "text": "",
+          "left": 110,
+          "right": 490,
+          "width": 380,
+          "clientWidth": 380,
+          "scrollWidth": 380
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-150rngu r-18u37iz r-16y2uox r-1wbh5a2 r-lltvgl r-buy8e9 r-agouwx r-mfh4gg r-2eszeu",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 320,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "Y\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see ",
+          "left": 0,
+          "right": 960,
+          "width": 960,
+          "clientWidth": 960,
+          "scrollWidth": 960
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1awozwy r-pbsvq8 r-1777fci",
+          "text": "Y\nCK\nRD\nIS\nVS",
+          "left": 28,
+          "right": 292,
+          "width": 264,
+          "clientWidth": 264,
+          "scrollWidth": 278
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-cpa5s6",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-18u37iz",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        },
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx",
+          "text": "\nFair and transparent\nEvery rule, prize and result is published. No guessing, e",
+          "left": 320,
+          "right": 640,
+          "width": 320,
+          "clientWidth": 320,
+          "scrollWidth": 320
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "outage",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my an",
+      "pageText": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my answers?\n",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    }
+  ]
+}

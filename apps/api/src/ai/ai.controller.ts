@@ -2,27 +2,68 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   NotFoundException,
   Param,
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { User } from '@prisma/client';
+import { z } from 'zod';
 import {
+  PET_PAGE_REGISTRY,
   Permission,
   aiEnhanceQuestionSchema,
   aiExplainQuestionSchema,
   aiGenerateQuestionsSchema,
+  resolvePetPageEntry,
   type AiEnhanceQuestionInput,
   type AiExplainQuestionInput,
   type AiGenerateQuestionsInput,
 } from '@testwise/shared';
-import { AdminActor, AdminAuthGuard, RequirePermission, UserAuthGuard } from '../common/auth.guards';
+import { AdminActor, AdminAuthGuard, CurrentUser, RequirePermission, UserAuthGuard } from '../common/auth.guards';
 import type { AuditActor } from '../common/audit.service';
 import { AuditService } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 import { ZodPipe } from '../common/zod.pipe';
 import { AiService } from './ai.service';
+
+const proctoringSummarySchema = z.object({
+  candidateName: z.string().trim().min(1).max(80).default('Candidate'),
+  flags: z
+    .array(
+      z.object({
+        type: z.string().trim().min(1).max(80),
+        severity: z.string().trim().min(1).max(32),
+        message: z.string().trim().max(400).optional().nullable(),
+        count: z.number().int().min(0).max(10_000).optional(),
+      }),
+    )
+    .max(200),
+  trustScore: z.number().min(0).max(100).default(100),
+});
+
+const studentHintSchema = z.object({
+  language: z.enum(['EN', 'HI']).default('EN'),
+});
+
+const PET_PAGE_KEYS = new Set(PET_PAGE_REGISTRY.map((p) => p.pageKey));
+
+export const studentPageGuideSchema = z.object({
+  page: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .default('home')
+    .transform((v) => (v.startsWith('/') ? (resolvePetPageEntry(v)?.pageKey ?? v) : v))
+    .refine((v) => PET_PAGE_KEYS.has(v), {
+      message: 'Unsupported page key',
+    }),
+  language: z.enum(['EN', 'HI']).default('EN'),
+});
 
 @Controller('v1/admin/ai')
 @UseGuards(AdminAuthGuard)
@@ -104,22 +145,20 @@ export class AdminAiController {
   @Post('proctoring-summary')
   @RequirePermission(Permission.PROCTOR_VIEW)
   async proctoringSummary(
-    @Body()
-    body: {
-      candidateName: string;
-      flags: { type: string; severity: string; message?: string | null; count?: number }[];
-      trustScore: number;
-    },
+    @Body(new ZodPipe(proctoringSummarySchema)) body: z.infer<typeof proctoringSummarySchema>,
   ) {
-    if (!body || !Array.isArray(body.flags)) {
-      throw new BadRequestException('flags array is required');
-    }
     return this.ai.summarizeProctoringReview({
-      candidateName: body.candidateName || 'Candidate',
+      candidateName: body.candidateName,
       flags: body.flags,
-      trustScore: body.trustScore ?? 100,
+      trustScore: body.trustScore,
     });
   }
+}
+
+function paperContainsQuestion(paper: unknown, questionId: string): boolean {
+  if (!paper || typeof paper !== 'object') return false;
+  const qs = (paper as { questions?: { id?: string; questionId?: string }[] }).questions;
+  return Array.isArray(qs) && qs.some((q) => q.id === questionId || q.questionId === questionId);
 }
 
 @Controller('v1/student/ai')
@@ -130,18 +169,72 @@ export class StudentAiController {
     private readonly prisma: PrismaService,
   ) {}
 
+  private async assertQuestionAccess(userId: string, questionId: string, mode: 'explain' | 'hint') {
+    const q = await this.prisma.question.findUnique({
+      where: { id: questionId },
+      include: { options: { orderBy: { label: 'asc' } } },
+    });
+    if (!q || q.status !== 'APPROVED') throw new NotFoundException('Question not found');
+
+    const now = new Date();
+    const openAttempts = await this.prisma.attempt.findMany({
+      where: { userId, status: 'IN_PROGRESS', deadlineAt: { gt: now } },
+      select: { tournamentId: true, paper: true },
+      take: 10,
+    });
+    for (const a of openAttempts) {
+      if (paperContainsQuestion(a.paper, questionId)) {
+        if (mode === 'explain' || a.tournamentId !== null) {
+          throw new ForbiddenException(
+            mode === 'explain'
+              ? 'AI explanations unlock once you submit this test'
+              : 'Hints are disabled during live tournament exams',
+          );
+        }
+        return q; // Practice IN_PROGRESS hint allowed
+      }
+    }
+
+    const recentSubmitted = await this.prisma.attempt.findMany({
+      where: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } },
+      select: { paper: true },
+      orderBy: { submittedAt: 'desc' },
+      take: 50,
+    });
+    if (recentSubmitted.some((a) => paperContainsQuestion(a.paper, questionId))) return q;
+
+    const testAccess = await this.prisma.testQuestion.findFirst({
+      where: {
+        questionId,
+        test: {
+          status: 'PUBLISHED',
+          series: {
+            some: {
+              series: { status: 'PUBLISHED' },
+              OR: [
+                { freePreview: true },
+                { series: { enrollments: { some: { userId, revokedAt: null, expiresAt: { gt: now } } } } },
+              ],
+            },
+          },
+        },
+      },
+      select: { id: true },
+    });
+    if (!testAccess) {
+      throw new ForbiddenException('Unlock or complete a test containing this question first');
+    }
+    return q;
+  }
+
   @Post('explain/:questionId')
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
   async explain(
+    @CurrentUser() user: User,
     @Param('questionId') questionId: string,
     @Body(new ZodPipe(aiExplainQuestionSchema)) body: AiExplainQuestionInput,
   ) {
-    const q = await this.prisma.question.findUnique({
-      where: { id: questionId },
-      include: {
-        options: { orderBy: { label: 'asc' } },
-      },
-    });
-    if (!q) throw new NotFoundException('Question not found');
+    const q = await this.assertQuestionAccess(user.id, questionId, 'explain');
 
     const options = q.options.map((o) => ({
       label: o.label,
@@ -162,19 +255,15 @@ export class StudentAiController {
   }
 
   @Post('hint/:questionId')
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
   async hint(
+    @CurrentUser() user: User,
     @Param('questionId') questionId: string,
-    @Body() body: { language?: 'EN' | 'HI' },
+    @Body(new ZodPipe(studentHintSchema)) body: z.infer<typeof studentHintSchema>,
   ) {
-    const q = await this.prisma.question.findUnique({
-      where: { id: questionId },
-      include: {
-        options: { orderBy: { label: 'asc' } },
-      },
-    });
-    if (!q) throw new NotFoundException('Question not found');
+    const q = await this.assertQuestionAccess(user.id, questionId, 'hint');
 
-    const lang = body.language || 'EN';
+    const lang = body.language;
     const options = q.options.map((o) => ({
       label: o.label,
       text: lang === 'HI' && o.textHi ? o.textHi : o.textEn,
@@ -190,8 +279,8 @@ export class StudentAiController {
   }
 
   @Post('page-guide')
-  async pageGuide(@Body() body: { page: string; language?: 'EN' | 'HI' }) {
-    const lang = body.language || 'EN';
-    return this.ai.generatePageGuide(body.page || 'home', lang);
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  async pageGuide(@Body(new ZodPipe(studentPageGuideSchema)) body: z.infer<typeof studentPageGuideSchema>) {
+    return this.ai.generatePageGuide(body.page, body.language);
   }
 }

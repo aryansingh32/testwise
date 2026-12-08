@@ -220,7 +220,7 @@ function LiveWall({ scope, onOpen, overview }: { scope: string; onOpen: (id: str
       ) : !rows.length ? (
         <Empty>No {status === 'ACTIVE' ? 'students are taking a proctored test right now' : 'sessions'}.</Empty>
       ) : (
-        <div ref={wallRef} className={cx(view === 'wall' && 'rounded-xl bg-gray-50 p-3', 'fullscreen:overflow-y-auto fullscreen:bg-paper fullscreen:p-6')}>
+        <div ref={wallRef} className={cx(view === 'wall' && 'rounded-xl bg-gray-50 p-3', 'fullscreen:overflow-y-auto fullscreen:bg-slate-50 dark:fullscreen:bg-[#0b1020] fullscreen:p-6')}>
         {view === 'wall' && (
           <>
             <div className="mb-2 flex flex-wrap gap-2 text-xs font-semibold">
@@ -411,7 +411,7 @@ function SessionDrawer({ id, onClose, liveConfigured }: { id: string; onClose: (
         role="dialog"
         aria-modal="true"
         aria-labelledby="proctor-drawer-title"
-        className="tw-motion-drawer h-full w-full max-w-6xl overflow-y-auto bg-paper p-6"
+        className="tw-motion-drawer h-full w-full max-w-6xl overflow-y-auto bg-slate-50 p-6 dark:bg-[#0b1020]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex flex-wrap items-start gap-3">

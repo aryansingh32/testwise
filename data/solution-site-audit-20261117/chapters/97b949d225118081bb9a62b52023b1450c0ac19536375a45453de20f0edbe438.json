@@ -1,0 +1,31 @@
+{
+  "chapter_url": "/jee/main/physics/oscillations/",
+  "exam": "jee/main",
+  "checked_at": "2026-11-17T14:12:24.798785+00:00",
+  "results": [
+    {
+      "id": "26161667-306d-49e8-92c7-ec68135ee0d5",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 21,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 30,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "e93ee694ef9a10fdd69d1a31eb13aaf5c1f38b0e0b9b576b79be47aff98ab78d",
+      "control": false,
+      "batch": 7,
+      "chunk_url": "https://pyqbox.com/jee/main/physics/oscillations/q7.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/main/physics/oscillations/a-ring-is-suspended-from-a-point-s-on-its-rim-as-shown-26161667/"
+    }
+  ]
+}

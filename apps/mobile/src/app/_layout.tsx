@@ -15,7 +15,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -29,6 +29,7 @@ import { AlertHost } from '../lib/alert';
 import { ApiError } from '../lib/api';
 import { SessionProvider, useSession } from '../lib/session';
 import { startPushListeners } from '../lib/push';
+import { startTelemetry, trackTelemetryRoute } from '../lib/telemetry';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -49,6 +50,16 @@ function versionLess(a: string, b: string) {
 function PushBridge() {
   const { user } = useSession();
   useEffect(() => (user?.onboarded ? startPushListeners() : undefined), [user?.id, user?.onboarded]);
+  return null;
+}
+
+/** Captures route changes, clicks, scroll milestones, heartbeats, and API errors cleanly. */
+function TelemetryBridge() {
+  const pathname = usePathname();
+  useEffect(() => startTelemetry(), []);
+  useEffect(() => {
+    if (pathname) trackTelemetryRoute(pathname);
+  }, [pathname]);
   return null;
 }
 
@@ -197,6 +208,7 @@ export default function RootLayout() {
         <SessionProvider>
           <Gate>
             <StatusBar style="auto" />
+            <TelemetryBridge />
             <PushBridge />
             <AlertHost />
             <PetProvider><SessionStack /></PetProvider>

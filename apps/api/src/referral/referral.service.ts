@@ -110,7 +110,7 @@ export class ReferralService {
     return {
       referralCode: code,
       shareUrl: `https://testwise.duckdns.org/join?ref=${code}`,
-      enabled: settings.enabled && enabled && automaticCoinGrantsEnabled,
+      enabled: settings.enabled && enabled,
       rates: {
         tierAPercent: settings.tierAPercent,
         tierBPercent: settings.tierBPercent,

@@ -1,0 +1,472 @@
+[
+  {
+    "file": "xlsx/gate-cse-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/gate-cse-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/gate-cse-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/gate-cse-004.xlsx",
+    "rows": 450,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/gate-da-001.xlsx",
+    "rows": 173,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/gate-ec-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/gate-ec-002.xlsx",
+    "rows": 390,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/iat-001.xlsx",
+    "rows": 355,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-advanced-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-advanced-002.xlsx",
+    "rows": 741,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-005.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-006.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-007.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-008.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-009.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-010.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-011.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/jee-main-012.xlsx",
+    "rows": 991,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/neet-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/neet-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/neet-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/neet-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/neet-005.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/neet-006.xlsx",
+    "rows": 510,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/next-paper-1-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/next-paper-1-002.xlsx",
+    "rows": 862,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-005.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-006.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-007.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-008.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-009.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-010.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-011.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cgl-012.xlsx",
+    "rows": 748,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-005.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-006.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-007.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-008.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-009.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-chsl-010.xlsx",
+    "rows": 134,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-005.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-006.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-007.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-008.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-009.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-cpo-010.xlsx",
+    "rows": 596,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-gd-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-gd-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-gd-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-gd-004.xlsx",
+    "rows": 949,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-mts-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-mts-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-mts-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-mts-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-mts-005.xlsx",
+    "rows": 771,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-001.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-002.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-003.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-004.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-005.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-006.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-007.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-008.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-009.xlsx",
+    "rows": 1000,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/ssc-steno-010.xlsx",
+    "rows": 362,
+    "imagesZip": null
+  },
+  {
+    "file": "xlsx/with-images-gate-cse-001.xlsx",
+    "rows": 466,
+    "imagesZip": "bulk/with-images-gate-cse-001.zip"
+  },
+  {
+    "file": "xlsx/with-images-gate-da-002.xlsx",
+    "rows": 34,
+    "imagesZip": "bulk/with-images-gate-da-002.zip"
+  },
+  {
+    "file": "xlsx/with-images-gate-ec-003.xlsx",
+    "rows": 500,
+    "imagesZip": "bulk/with-images-gate-ec-003.zip"
+  },
+  {
+    "file": "xlsx/with-images-gate-ec-004.xlsx",
+    "rows": 500,
+    "imagesZip": "bulk/with-images-gate-ec-004.zip"
+  },
+  {
+    "file": "xlsx/with-images-gate-ec-005.xlsx",
+    "rows": 500,
+    "imagesZip": "bulk/with-images-gate-ec-005.zip"
+  },
+  {
+    "file": "xlsx/with-images-gate-ec-006.xlsx",
+    "rows": 205,
+    "imagesZip": "bulk/with-images-gate-ec-006.zip"
+  },
+  {
+    "file": "xlsx/with-images-iat-007.xlsx",
+    "rows": 85,
+    "imagesZip": "bulk/with-images-iat-007.zip"
+  },
+  {
+    "file": "xlsx/with-images-jee-advanced-008.xlsx",
+    "rows": 492,
+    "imagesZip": "bulk/with-images-jee-advanced-008.zip"
+  },
+  {
+    "file": "xlsx/with-images-jee-main-009.xlsx",
+    "rows": 500,
+    "imagesZip": "bulk/with-images-jee-main-009.zip"
+  },
+  {
+    "file": "xlsx/with-images-jee-main-010.xlsx",
+    "rows": 500,
+    "imagesZip": "bulk/with-images-jee-main-010.zip"
+  },
+  {
+    "file": "xlsx/with-images-jee-main-011.xlsx",
+    "rows": 500,
+    "imagesZip": "bulk/with-images-jee-main-011.zip"
+  },
+  {
+    "file": "xlsx/with-images-jee-main-012.xlsx",
+    "rows": 69,
+    "imagesZip": "bulk/with-images-jee-main-012.zip"
+  },
+  {
+    "file": "xlsx/with-images-neet-013.xlsx",
+    "rows": 426,
+    "imagesZip": "bulk/with-images-neet-013.zip"
+  }
+]

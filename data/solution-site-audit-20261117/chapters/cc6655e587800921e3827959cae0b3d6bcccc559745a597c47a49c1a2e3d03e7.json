@@ -1,0 +1,127 @@
+{
+  "chapter_url": "/jee/advanced/physics/motion-in-two-dimensions/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:12:07.908626+00:00",
+  "results": [
+    {
+      "id": "adv2-2020-P2-P-Q12",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct options: A, B, C, D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "db6a32ef0fbfa1dda0f32dfe3bf3dc007d9ef350211dd32a80da8b4865f0b58f",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/starting-at-time-t-0-from-the-origin-with-speed-1-m-s-adv2-202/"
+    },
+    {
+      "id": "adv2-2014-P2-P-Q2",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "0811d66877d5630c6d34b266be65fd6a35f6109f84f049ca560c69c9b6cca625",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/a-wire-which-passes-through-the-hole-in-a-small-bead-adv2-201/"
+    },
+    {
+      "id": "adv2-2011-P1-P-Q5",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "83a8d9d5a3a21e29c0a5b72d8b6ad3da58ac79f5692b4d0814374fac3b863b57",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/a-ball-of-mass-m-0-5-kg-is-attached-to-the-end-of-a-adv2-201/"
+    },
+    {
+      "id": "adv2-2011-P2-P-Q15",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 5",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "0fd6bb693843e2f39c3abfa24b6d8a1b87c325dd1434cc2287316dce33e52ebf",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/a-train-is-moving-along-a-straight-line-with-a-adv2-201/"
+    },
+    {
+      "id": "adv2-2008-P2-P-Q13",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "1ffebfb6210853f87eafc56d302f865a4c00e12d5dced5bb73957b1087238abd",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-two-dimensions/statement-1-for-an-observer-looking-out-through-the-adv2-200/"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "gemini-3-8-flash",
+  "pricing": {
+    "prompt": "0",
+    "completion": "0"
+  },
+  "checked_at": "2026-11-17T14:32:22Z",
+  "pilot_cap": 18,
+  "full_run_authorized": false,
+  "paid_calls_authorized": false
+}

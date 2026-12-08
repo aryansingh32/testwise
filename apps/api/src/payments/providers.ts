@@ -48,7 +48,7 @@ export class MockProvider implements PaymentProvider {
   name = 'MOCK' as const;
   constructor(private readonly secret: string) {}
   isConfigured() {
-    return true;
+    return process.env.NODE_ENV !== 'production';
   }
   async createOrder(input: { receiptNo: string }) {
     return { providerOrderId: `mock_order_${input.receiptNo}`, checkoutUrl: null, keyId: null };
@@ -72,14 +72,20 @@ export class MockProvider implements PaymentProvider {
 
 /**
  * Razorpay via Payment Links (hosted checkout, works without a native SDK).
- * Env: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET.
+ * Config: razorpayKeyId, razorpayKeySecret, razorpayWebhookSecret (from payments.gateway config).
  * Webhook events to enable in the Razorpay dashboard: payment_link.paid, payment.failed, refund.processed.
  */
 export class RazorpayProvider implements PaymentProvider {
   name = 'RAZORPAY' as const;
-  readonly keyId = process.env.RAZORPAY_KEY_ID ?? '';
-  private readonly keySecret = process.env.RAZORPAY_KEY_SECRET ?? '';
-  private readonly webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET ?? '';
+  readonly keyId: string;
+  private readonly keySecret: string;
+  private readonly webhookSecret: string;
+
+  constructor(config?: { keyId: string; keySecret: string; webhookSecret: string }) {
+    this.keyId = config?.keyId?.trim() || process.env.RAZORPAY_KEY_ID?.trim() || '';
+    this.keySecret = config?.keySecret?.trim() || process.env.RAZORPAY_KEY_SECRET?.trim() || '';
+    this.webhookSecret = config?.webhookSecret?.trim() || process.env.RAZORPAY_WEBHOOK_SECRET?.trim() || '';
+  }
 
   isConfigured() {
     return !!(this.keyId && this.keySecret && this.webhookSecret);
@@ -95,6 +101,47 @@ export class RazorpayProvider implements PaymentProvider {
     const json = (await res.json()) as T & { error?: { description?: string; code?: string } };
     if (!res.ok) throw new Error(`Razorpay: ${json.error?.description ?? json.error?.code ?? res.statusText}`);
     return json;
+  }
+
+  private isPublicHttpsCallback(baseUrl: string): boolean {
+    try {
+      const url = new URL(baseUrl);
+      return url.protocol === 'https:' && !['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname.toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+
+  private async createPaymentLink(
+    input: { receiptNo: string; amountPaise: number; description: string; customer: { name: string; email: string | null } },
+    orderId?: string,
+  ) {
+    const baseUrl = (process.env.PUBLIC_BASE_URL ?? 'https://testwise.duckdns.org').trim().replace(/\/+$/, '');
+    const payload = {
+      amount: input.amountPaise,
+      currency: 'INR',
+      reference_id: input.receiptNo,
+      description: input.description.slice(0, 2048),
+      customer: { name: input.customer.name, ...(input.customer.email && { email: input.customer.email }) },
+      notify: { sms: false, email: false },
+      expire_by: Math.floor(Date.now() / 1000) + 30 * 60,
+      notes: { receipt: input.receiptNo, ...(orderId ? { order_id: orderId } : {}) },
+    };
+
+    if (this.isPublicHttpsCallback(baseUrl)) {
+      try {
+        return await this.call<{ id: string; short_url: string }>('/payment_links', {
+          ...payload,
+          callback_url: `${baseUrl}/payment-return`,
+          callback_method: 'get',
+        });
+      } catch (err) {
+        if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) throw err;
+        // Retry without callback_url/callback_method if Razorpay rejects the callback URL
+      }
+    }
+
+    return this.call<{ id: string; short_url: string }>('/payment_links', payload);
   }
 
   async createOrder(input: { receiptNo: string; amountPaise: number; description: string; customer: { name: string; email: string | null } }) {
@@ -117,35 +164,13 @@ export class RazorpayProvider implements PaymentProvider {
       providerOrderId = rzpOrder.id;
     } catch {
       // Fallback: If /orders failed, create via /payment_links
-      const link = await this.call<{ id: string; short_url: string }>('/payment_links', {
-        amount: input.amountPaise,
-        currency: 'INR',
-        reference_id: input.receiptNo,
-        description: input.description.slice(0, 2048),
-        customer: { name: input.customer.name, ...(input.customer.email && { email: input.customer.email }) },
-        notify: { sms: false, email: false },
-        callback_url: `${process.env.PUBLIC_BASE_URL ?? 'https://testwise.duckdns.org'}/payment-return`,
-        callback_method: 'get',
-        expire_by: Math.floor(Date.now() / 1000) + 30 * 60,
-        notes: { receipt: input.receiptNo },
-      });
+      const link = await this.createPaymentLink(input);
       return { providerOrderId: link.id, checkoutUrl: link.short_url, keyId: this.keyId };
     }
 
     // 2. Also try generating a hosted payment link for webview / fallback
     try {
-      const link = await this.call<{ id: string; short_url: string }>('/payment_links', {
-        amount: input.amountPaise,
-        currency: 'INR',
-        reference_id: input.receiptNo,
-        description: input.description.slice(0, 2048),
-        customer: { name: input.customer.name, ...(input.customer.email && { email: input.customer.email }) },
-        notify: { sms: false, email: false },
-        callback_url: `${process.env.PUBLIC_BASE_URL ?? 'https://testwise.duckdns.org'}/payment-return`,
-        callback_method: 'get',
-        expire_by: Math.floor(Date.now() / 1000) + 30 * 60,
-        notes: { receipt: input.receiptNo, order_id: providerOrderId },
-      });
+      const link = await this.createPaymentLink(input, providerOrderId);
       checkoutUrl = link.short_url;
     } catch {
       // Payment link is optional when standard order ID is returned
@@ -154,23 +179,28 @@ export class RazorpayProvider implements PaymentProvider {
     return { providerOrderId, checkoutUrl, keyId: this.keyId };
   }
 
+  async fetchPayment(paymentId: string) {
+    return this.call<{ id: string; order_id: string; status: string; amount: number; currency: string }>(`/payments/${encodeURIComponent(paymentId)}`);
+  }
+
   async fetchStatus(providerOrderId: string) {
     if (providerOrderId.startsWith('order_')) {
-      const order = await this.call<{ id: string; status: string; amount_paid: number }>(`/orders/${encodeURIComponent(providerOrderId)}`);
+      const order = await this.call<{ id: string; status: string; amount?: number; amount_paid: number }>(`/orders/${encodeURIComponent(providerOrderId)}`);
       if (order.status !== 'paid') return { paid: false, paymentId: null, amountPaise: null };
       try {
         const payments = await this.call<{ count: number; items: { id: string; amount: number; status: string }[] }>(`/orders/${encodeURIComponent(providerOrderId)}/payments`);
         const captured = payments.items?.find((p) => p.status === 'captured') ?? payments.items?.[0];
-        return { paid: true, paymentId: captured?.id ?? null, amountPaise: captured?.amount ?? order.amount_paid };
+        return { paid: true, paymentId: captured?.id ?? null, amountPaise: captured?.amount ?? order.amount_paid ?? order.amount ?? null };
       } catch {
-        return { paid: true, paymentId: null, amountPaise: order.amount_paid };
+        return { paid: true, paymentId: null, amountPaise: order.amount_paid ?? order.amount ?? null };
       }
     }
 
-    const link = await this.call<{ status: string; amount_paid?: number; payments?: { payment_id: string; amount: number; status: string }[] | null }>(`/payment_links/${encodeURIComponent(providerOrderId)}`);
+    const link = await this.call<{ status: string; amount?: number; amount_paid?: number; payments?: { payment_id: string; amount?: number; status: string }[] | null }>(`/payment_links/${encodeURIComponent(providerOrderId)}`);
     if (link.status !== 'paid') return { paid: false, paymentId: null, amountPaise: null };
     const pay = link.payments?.find((p) => p.status === 'captured') ?? link.payments?.[0];
-    return { paid: true, paymentId: pay?.payment_id ?? null, amountPaise: pay?.amount ?? link.amount_paid ?? null };
+    const linkPaid = typeof link.amount_paid === 'number' && link.amount_paid > 0 ? link.amount_paid : undefined;
+    return { paid: true, paymentId: pay?.payment_id ?? null, amountPaise: pay?.amount ?? linkPaid ?? link.amount ?? null };
   }
 
   verifySignature(rawBody: Buffer, headers: Record<string, string | string[] | undefined>) {

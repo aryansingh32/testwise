@@ -1,0 +1,31 @@
+{
+  "chapter_url": "/jee/main/chemistry/biomolecules/",
+  "exam": "jee/main",
+  "checked_at": "2026-11-17T14:03:24.193531+00:00",
+  "results": [
+    {
+      "id": "31fa7c63-1ff4-45f7-84fd-45f4fb248996",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 21,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 30,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "694a49bb2c52ab82276716560f7e3e867ca0ff5e7c6c83e215ca5dd9db0b88dc",
+      "control": false,
+      "batch": 1,
+      "chunk_url": "https://pyqbox.com/jee/main/chemistry/biomolecules/q1.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/main/chemistry/biomolecules/which-of-the-following-statements-is-correct-31fa7c63/"
+    }
+  ]
+}

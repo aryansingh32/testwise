@@ -140,6 +140,7 @@ export class AdminController {
     private readonly tokens: TokensService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly redis: RedisService,
   ) {}
 
   // ----- Dashboard
@@ -279,7 +280,29 @@ export class AdminController {
     });
     if (!user) throw new NotFoundException();
     const { passwordHash: _ph, ...safe } = user;
-    const [audit, attempts, orders, enrollments, tickets] = await Promise.all([
+    const [
+      audit,
+      attempts,
+      orders,
+      enrollments,
+      tickets,
+      wallet,
+      walletTxns,
+      redemptions,
+      allVisitorSessions,
+      recentRequestIps,
+      totalClicks,
+      totalPageViews,
+      recentEvents,
+      fraudAlerts,
+      psychologyProfile,
+      routeStats,
+      elementStats,
+      petPreference,
+      petState,
+      petDeliveries,
+      petAttributions,
+    ] = await Promise.all([
       this.prisma.auditEvent.findMany({ where: { entityType: 'User', entityId: id }, orderBy: { createdAt: 'desc' }, take: 50 }),
       this.prisma.attempt.findMany({
         where: { userId: id }, orderBy: { startedAt: 'desc' }, take: 30,
@@ -288,8 +311,108 @@ export class AdminController {
       this.prisma.order.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take: 30, select: { id: true, receiptNo: true, descriptionEn: true, amountPaise: true, status: true, createdAt: true } }),
       this.prisma.enrollment.findMany({ where: { userId: id }, include: { series: { select: { titleEn: true } } } }),
       this.prisma.supportTicket.findMany({ where: { userId: id }, orderBy: { updatedAt: 'desc' }, take: 20, select: { id: true, subject: true, category: true, status: true } }),
+      this.prisma.wallet.findUnique({ where: { userId: id } }),
+      this.prisma.walletTxn.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take: 50 }),
+      this.prisma.redemption.findMany({
+        where: { userId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+        include: { reward: { select: { titleEn: true } } },
+      }),
+      this.prisma.visitorSession.findMany({ where: { userId: id }, orderBy: { lastSeenAt: 'desc' }, take: 50 }),
+      this.prisma.requestLog.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take: 50, select: { ip: true } }),
+      this.prisma.userTelemetryEvent.count({ where: { userId: id, eventType: 'click' } }),
+      this.prisma.userTelemetryEvent.count({ where: { userId: id, eventType: { in: ['page_view', 'route_change'] } } }),
+      this.prisma.userTelemetryEvent.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take: 40 }),
+      this.prisma.fraudAlert.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take: 20 }),
+      this.prisma.userPsychologyProfile.findUnique({ where: { userId: id } }),
+      this.prisma.userRouteStat?.findMany
+        ? this.prisma.userRouteStat.findMany({ where: { userId: id }, orderBy: { totalActiveMs: 'desc' }, take: 50 })
+        : Promise.resolve([]),
+      this.prisma.userElementStat?.findMany
+        ? this.prisma.userElementStat.findMany({ where: { userId: id }, orderBy: { clickCount: 'desc' }, take: 30 })
+        : Promise.resolve([]),
+      this.prisma.petPreference?.findUnique ? this.prisma.petPreference.findUnique({ where: { userId: id } }) : Promise.resolve(null),
+      this.prisma.petState?.findUnique ? this.prisma.petState.findUnique({ where: { userId: id } }) : Promise.resolve(null),
+      this.prisma.petDelivery?.findMany
+        ? this.prisma.petDelivery.findMany({ where: { userId: id }, orderBy: { shownAt: 'desc' }, take: 20 })
+        : Promise.resolve([]),
+      this.prisma.petAttribution?.findMany
+        ? this.prisma.petAttribution.findMany({ where: { userId: id }, orderBy: { attributedAt: 'desc' }, take: 20 })
+        : Promise.resolve([]),
     ]);
-    return { ...safe, audit, attempts, orders, enrollments, tickets };
+
+    const ipSet = new Set<string>();
+    for (const s of allVisitorSessions) {
+      if (s.ip) ipSet.add(s.ip);
+      const extraIps = (s.meta as { ips?: unknown } | null)?.ips;
+      if (Array.isArray(extraIps)) {
+        for (const ip of extraIps) {
+          if (typeof ip === 'string' && ip) ipSet.add(ip);
+        }
+      }
+    }
+    for (const row of recentRequestIps) {
+      if (row.ip) ipSet.add(row.ip);
+    }
+
+    const totalActiveMs = Number(user.totalActiveMs ?? 0);
+    const visitorSessions = allVisitorSessions.filter((s) => s.source !== 'http').slice(0, 30);
+
+    return {
+      ...safe,
+      totalActiveMs,
+      audit,
+      attempts,
+      orders,
+      enrollments,
+      tickets,
+      wallet,
+      walletTxns,
+      redemptions,
+      visitorSessions,
+      ipsSeen: [...ipSet],
+      telemetrySummary: {
+        totalClicks,
+        totalPageViews,
+        totalActiveMs,
+        recentEvents,
+      },
+      pageDwellStats: routeStats.map((r) => {
+        const ms = Number(r.totalActiveMs ?? 0);
+        return {
+          route: r.route,
+          visitCount: r.visitCount,
+          totalActiveMs: ms,
+          avgDwellMs: r.visitCount > 0 ? Math.round(ms / r.visitCount) : ms,
+          maxScrollDepth: r.maxScrollDepth,
+          clickCount: r.clickCount,
+          lastVisitedAt: r.lastVisitedAt,
+        };
+      }),
+      topClickedElements: elementStats.map((e) => ({
+        route: e.route,
+        elementId: e.elementId,
+        elementTag: e.elementTag,
+        label: e.label,
+        clickCount: e.clickCount,
+        lastClickedAt: e.lastClickedAt,
+      })),
+      fraudAlerts,
+      psychologyProfile,
+      petSummary: {
+        preference: petPreference ?? null,
+        state: petState ?? null,
+        deliveriesCount: petDeliveries.length,
+        clicksCount: petDeliveries.filter((d) => Boolean(d.clickedAt)).length,
+        dismissalsCount: petDeliveries.filter((d) => Boolean(d.dismissedAt)).length,
+        attributionsCount: petAttributions.length,
+        attributedGrossPaise: petAttributions.reduce((sum, a) => sum + (a.grossPaise ?? 0), 0),
+        attributedCoins: petAttributions.reduce((sum, a) => sum + (a.coinAmount ?? 0), 0),
+        recentDeliveries: petDeliveries,
+        recentAttributions: petAttributions,
+      },
+    };
   }
 
   @Patch('users/:id/status')
@@ -302,7 +425,14 @@ export class AdminController {
     const before = await this.prisma.user.findUnique({ where: { id }, select: { status: true } });
     if (!before) throw new NotFoundException();
     const after = await this.prisma.user.update({ where: { id }, data: { status: body.status }, select: { id: true, status: true } });
-    if (body.status === 'SUSPENDED') await this.tokens.revokeAll('USER', id);
+    if (body.status === 'SUSPENDED') {
+      await this.tokens.revokeAll('USER', id);
+      await this.redis.setJson(`revoked:user:${id}`, { at: Date.now() }, 30);
+      await this.redis.publish('user:invalidated', { userId: id });
+    } else {
+      await this.redis.del(`revoked:user:${id}`);
+      await this.redis.publish('user:invalidated', { userId: id });
+    }
     await this.notifications.event(body.status === 'SUSPENDED' ? 'ACCOUNT_SUSPENDED' : 'ACCOUNT_REINSTATED', id, { reason: body.reason });
     await this.audit.log(actor, { action: `user.${body.status.toLowerCase()}`, entityType: 'User', entityId: id, before, after, meta: { reason: body.reason } });
     return after;

@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/gate/cse/compiler-design/divide-and-conquer/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:04:52.523875+00:00",
+  "results": [
+    {
+      "id": "gate-cse_compiler-design_84",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "223d41a86bd94f9d195a397fe7865a6f89e80fa218ebbfae3c84158481ca4061",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/compiler-design/divide-and-conquer/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/compiler-design/divide-and-conquer/match-the-following-gate-cse-2015-set-2-q84/"
+    },
+    {
+      "id": "gate-cse_compiler-design_132",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "cfa59927a89df109bd6666285b996784a8a6895258adaecb882185a59a8065c1",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/compiler-design/divide-and-conquer/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/compiler-design/divide-and-conquer/match-the-following-gate-cse-2008-q132/"
+    }
+  ]
+}

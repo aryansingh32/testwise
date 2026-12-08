@@ -325,8 +325,17 @@ export class WalletService {
     if (w.frozen) throw new ForbiddenException('Your wallet is frozen. Contact support.');
     if (!user.dateOfBirth && !s.minorTopUpAllowed) throw new ForbiddenException('Complete your date of birth before purchasing coins');
     if (isMinor(user, age.adultAge) && !s.minorTopUpAllowed) throw new ForbiddenException('Coin top-ups are available only to adult accounts');
-    const since = new Date(Date.now() - 86_400_000);
-    const spent = await tx.order.aggregate({ where: { userId, kind: 'COIN_TOPUP', status: { in: ['PAID', 'CREATED'] }, createdAt: { gte: since } }, _sum: { amountPaise: true } });
+    const now = new Date();
+    const since = new Date(now.getTime() - 86_400_000);
+    const spent = await tx.order.aggregate({
+      where: {
+        userId,
+        kind: 'COIN_TOPUP',
+        createdAt: { gte: since },
+        OR: [{ status: 'PAID' }, { status: 'CREATED', expiresAt: { gt: now } }],
+      },
+      _sum: { amountPaise: true },
+    });
     if ((spent._sum.amountPaise ?? 0) + pack.pricePaise > s.maxTopUpPaisePerDay) {
       throw new ForbiddenException(`Daily top-up limit is ${formatRupees(s.maxTopUpPaisePerDay)}`);
     }
@@ -352,18 +361,54 @@ export class WalletService {
   }
 
   /** A top-up can be refunded only while its coins are unspent. */
-  async assertTopUpRefundable(order: { id: string; userId: string; refId: string }) {
-    const txn = await this.prisma.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
+  async assertTopUpRefundable(order: { id: string; userId: string; refId: string }, db: Tx | PrismaService = this.prisma) {
+    const txn = await db.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
     if (!txn) return;
-    const w = await this.ensure(order.userId);
+    const hold = await db.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${order.id}` } });
+    if (hold?.refType === 'TopupRefundHold') return;
+    const w = await this.ensure(order.userId, db);
     if (w.purchased < txn.purchasedDelta) throw new ConflictException('These coins have already been spent, so this top-up cannot be refunded');
+  }
+
+  /** Lock and move top-up coins into `held` when a refund is requested so they cannot be spent concurrently. */
+  async holdTopUpForRefund(tx: Tx, order: { id: string; userId: string; receiptNo: string }) {
+    const txn = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
+    if (!txn || txn.purchasedDelta <= 0) return;
+    const w = await this.ensure(order.userId, tx);
+    if (w.purchased < txn.purchasedDelta) {
+      throw new ConflictException('These coins have already been spent, so this top-up cannot be refunded');
+    }
+    await this.move(
+      tx,
+      order.userId,
+      'REDEEM_HOLD',
+      { purchased: -txn.purchasedDelta, held: txn.purchasedDelta },
+      { memo: `Refund hold ${order.receiptNo}`, refType: 'TopupRefundHold', refId: order.id, idempotencyKey: `topup-hold:${order.id}` },
+    );
+  }
+
+  /** Release top-up coins held for a refund back into `purchased` if the refund is rejected/failed. */
+  async releaseTopUpRefundHold(tx: Tx, order: { id: string; userId: string; receiptNo: string }) {
+    const hold = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${order.id}` } });
+    if (!hold || hold.refType !== 'TopupRefundHold' || hold.heldDelta <= 0) return;
+    await this.move(
+      tx,
+      order.userId,
+      'REDEEM_RELEASE',
+      { purchased: hold.heldDelta, held: -hold.heldDelta },
+      { memo: `Refund hold released ${order.receiptNo}`, refType: 'TopupRefundRelease', refId: order.id, idempotencyKey: `topup-release:${order.id}` },
+    );
   }
 
   async reverseTopUp(tx: Tx, order: { id: string; userId: string; amountPaise: number; receiptNo: string; purchaseSnapshot?: Prisma.JsonValue | null }) {
     const txn = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
     if (!txn) return;
+    const hold = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${order.id}` } });
     const coinValuePaise = readTopUpSnapshot(order.purchaseSnapshot)?.coinValuePaise ?? (await this.settings()).coinValuePaise;
-    const reversal = await this.move(tx, order.userId, 'TOPUP_REFUND', { purchased: -txn.purchasedDelta }, { memo: `Top-up refunded ${order.receiptNo}`, refType: 'Order', refId: order.id, idempotencyKey: `topup-refund:${order.id}` });
+    const delta = hold?.refType === 'TopupRefundHold' && hold.heldDelta === txn.purchasedDelta
+      ? { held: -txn.purchasedDelta }
+      : { purchased: -txn.purchasedDelta };
+    const reversal = await this.move(tx, order.userId, 'TOPUP_REFUND', delta, { memo: `Top-up refunded ${order.receiptNo}`, refType: 'Order', refId: order.id, idempotencyKey: `topup-refund:${order.id}` });
     if (reversal.replayed) return;
     // The refund itself reverses capture → liability; reverse the bonus/margin true-up too.
     const diff = txn.purchasedDelta * coinValuePaise - order.amountPaise;
@@ -437,8 +482,9 @@ export class WalletService {
       this.config.get('policy.money'),
     ]);
     if (w.frozen) throw new ForbiddenException('Your wallet is frozen. Contact support.');
-    const ageDays = (Date.now() - user.createdAt.getTime()) / 86_400_000;
-    if (ageDays < s.minAccountAgeDays) throw new ForbiddenException(`Rewards unlock ${s.minAccountAgeDays} days after you join`);
+    // Check minimum available coins for redemption (held coins were already deducted on hold)
+    const availableCoins = w.purchased + w.earned;
+    if (availableCoins < s.minRedemptionCoins) throw new ForbiddenException(`You need at least ${s.minRedemptionCoins} coins to redeem rewards`);
     const isUpi = reward.kind === 'UPI_CASH';
     if (isUpi) {
       if (!s.upiPayoutsEnabled || !money.cashRewardsEnabled) throw new ForbiddenException('UPI payouts are not available');
@@ -470,6 +516,9 @@ export class WalletService {
       if (!currentReward.active || currentReward.updatedAt.getTime() !== reward.updatedAt.getTime()) throw new ConflictException('Reward changed. Reload its current terms before redeeming.');
       const w = await tx.wallet.findUniqueOrThrow({ where: { userId } });
       if (w.frozen) throw new ForbiddenException('Your wallet is frozen. Contact support.');
+      // Check minimum available coins for redemption (held coins were already deducted on hold)
+      const availableCoins = w.purchased + w.earned;
+      if (availableCoins < s.minRedemptionCoins) throw new ForbiddenException(`You need at least ${s.minRedemptionCoins} coins to redeem rewards`);
       const recent = await tx.redemption.count({ where: { userId, createdAt: { gte: today }, status: { notIn: ['REJECTED', 'CANCELLED', 'FAILED'] } } });
       if (recent >= s.maxRedemptionsPerDay) throw new ForbiddenException(`You can redeem up to ${s.maxRedemptionsPerDay} rewards a day`);
       if (reward.perUserLimit) {
@@ -497,12 +546,16 @@ export class WalletService {
         const res = await tx.rewardItem.updateMany({ where: { id: reward.id, stock: { gt: 0 } }, data: { stock: { decrement: 1 } } });
         if (!res.count) throw new ConflictException('Out of stock');
       }
+      const instantVoucher = autoApprove && codes > 0 && reward.kind === 'VOUCHER' && !!codeId;
       const r = await tx.redemption.create({
         data: {
           userId, rewardId: reward.id, coins: reward.coinCost, fromPurchased, fromEarned, variant: input.variant ?? null,
           shippingAddress: input.shippingAddress ? (input.shippingAddress as Prisma.InputJsonValue) : Prisma.DbNull,
           upiVpa: isUpi ? input.upiVpa! : null, costPaise: isUpi ? reward.valuePaise : reward.costPaise, idempotencyKey: input.idempotencyKey,
-          status: autoApprove ? 'APPROVED' : 'PENDING', reviewedAt: autoApprove ? new Date() : null, reviewedById: autoApprove ? 'SYSTEM' : null,
+          status: instantVoucher ? 'FULFILLED' : autoApprove ? 'APPROVED' : 'PENDING',
+          reviewedAt: autoApprove ? new Date() : null,
+          reviewedById: autoApprove ? 'SYSTEM' : null,
+          fulfilledAt: instantVoucher ? new Date() : null,
         },
       });
       if (codeId) {
@@ -510,15 +563,35 @@ export class WalletService {
         await tx.redemption.update({ where: { id: r.id }, data: { voucherCode: code.code, voucherPin: code.pin } });
       }
       await this.move(tx, userId, 'REDEEM_HOLD', { purchased: -fromPurchased, earned: -fromEarned, held: reward.coinCost }, { memo: `Hold for ${reward.titleEn}`, refType: 'Redemption', refId: r.id });
-      await this.notifications.event('REDEMPTION_REQUESTED', userId, { reward: { en: reward.titleEn, hi: reward.titleHi }, coins: reward.coinCost }, { link: '/wallet/redemptions', tx });
+      if (instantVoucher) {
+        await this.move(tx, userId, 'REDEEM_SETTLE', { held: -reward.coinCost }, { memo: `Redeemed: ${reward.titleEn}`, refType: 'Redemption', refId: r.id });
+        const vp = fromPurchased * s.coinValuePaise;
+        const ve = fromEarned * s.coinValuePaise;
+        const margin = vp + ve - reward.costPaise;
+        await this.ledger.post(
+          [
+            { account: Account.COIN_LIABILITY_PURCHASED, debit: vp },
+            { account: Account.COIN_LIABILITY_EARNED, debit: ve },
+            { account: Account.PLATFORM_PROMO_EXPENSE, debit: margin < 0 ? -margin : 0 },
+            { account: Account.PAYOUTS_BANK, credit: reward.costPaise },
+            { account: Account.PLATFORM_REVENUE, credit: margin > 0 ? margin : 0 },
+          ],
+          { memo: `redemption ${reward.kind.toLowerCase()} ${r.id}` },
+          tx,
+        );
+        await this.notifications.event(
+          'REDEMPTION_FULFILLED',
+          userId,
+          { reward: { en: reward.titleEn, hi: reward.titleHi }, detail: { en: 'Your voucher code is ready in Wallet → My rewards.', hi: 'आपका वाउचर कोड वॉलेट → मेरे पुरस्कार में है।' } },
+          { link: '/wallet/redemptions', tx },
+        );
+        await this.audit.log({ type: 'SYSTEM' }, { action: 'redemption.fulfill', entityType: 'Redemption', entityId: r.id, meta: { instant: true } }, tx);
+      } else {
+        await this.notifications.event('REDEMPTION_REQUESTED', userId, { reward: { en: reward.titleEn, hi: reward.titleHi }, coins: reward.coinCost }, { link: '/wallet/redemptions', tx });
+      }
       return r;
     });
 
-    // Instant vouchers: approved automatically and a code was reserved, so deliver now.
-    if (autoApprove && created && reward.kind === 'VOUCHER') {
-      const withCode = await this.prisma.redemption.findUniqueOrThrow({ where: { id: created.id } });
-      if (withCode.voucherCode) await this.act(created.id, { action: 'FULFILL' }, { type: 'SYSTEM' });
-    }
     const full = await this.prisma.redemption.findUniqueOrThrow({ where: { id: created.id }, include: { reward: true } });
     return this.toRedemptionDto(full, true);
   }
@@ -535,7 +608,7 @@ export class WalletService {
   private async close(id: string, status: 'REJECTED' | 'CANCELLED' | 'FAILED', reason: string, actor: AuditActor) {
     await this.prisma.$transaction(async (tx) => {
       const r = await tx.redemption.findUniqueOrThrow({ where: { id }, include: { reward: true } });
-      const res = await tx.redemption.updateMany({ where: { id, status: { in: [...OPEN_REDEMPTION] } }, data: { status, rejectReason: reason, reviewedAt: new Date(), reviewedById: actor.id ?? actor.type } });
+      const res = await tx.redemption.updateMany({ where: { id, status: { in: actor.type === 'USER' ? ['PENDING'] : [...OPEN_REDEMPTION] } }, data: { status, rejectReason: reason, reviewedAt: new Date(), reviewedById: actor.id ?? actor.type } });
       if (!res.count) throw new ConflictException(`Redemption is already ${r.status.toLowerCase()}`);
       await this.move(tx, r.userId, 'REDEEM_RELEASE', { purchased: r.fromPurchased, earned: r.fromEarned, held: -r.coins }, { memo: `Returned: ${r.reward.titleEn}`, refType: 'Redemption', refId: r.id });
       const freed = await tx.voucherCode.updateMany({ where: { redemptionId: r.id }, data: { redemptionId: null } });

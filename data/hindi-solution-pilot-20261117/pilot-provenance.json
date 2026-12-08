@@ -1,0 +1,1367 @@
+[
+  {
+    "ref_id": "PYQBOX-gate-cse_engineering-mathematics_36",
+    "source_row": {
+      "ref_id": "PYQBOX-gate-cse_engineering-mathematics_36",
+      "exam": "gate-cse",
+      "class": "",
+      "subject": "engineering-mathematics",
+      "topic": "general-core-topics",
+      "difficulty": "MEDIUM",
+      "type": "NUMERIC",
+      "question_en": "The value of $3^{51} \\;mod \\;5$ is _____",
+      "question_hi": "",
+      "option_a_en": "",
+      "option_a_hi": "",
+      "option_b_en": "",
+      "option_b_hi": "",
+      "option_c_en": "",
+      "option_c_hi": "",
+      "option_d_en": "",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "2",
+      "numeric_tolerance": "0",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2019,chapter:7a2c07a4b1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "GATE CSE 2019 | https://pyqbox.com/gate/cse/engineering-mathematics/general-core-topics/the-value-of-3-51-mod-5-is-gate-cse/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-gate-cse_engineering-mathematics_36",
+      "question_hi": "$3^{51} \\;mod \\;5$ का मान _____ है।",
+      "options": [],
+      "solution_en": "To find $3^{51} \\pmod 5$, we can examine the powers of 3 modulo 5:\n$3^1 \\equiv 3 \\pmod 5$\n$3^2 \\equiv 9 \\equiv 4 \\equiv -1 \\pmod 5$\n$3^3 \\equiv 12 \\equiv 2 \\pmod 5$\n$3^4 \\equiv 1 \\pmod 5$\n\nSince $51 = 4 \\times 12 + 3$, we have:\n$3^{51} = (3^4)^{12} \\times 3^3 \\equiv 1^{12} \\times 27 \\equiv 2 \\pmod 5$.\n\nThus, the value of $3^{51} \\bmod 5$ is 2.",
+      "solution_hi": "$3^{51} \\pmod 5$ का मान ज्ञात करने के लिए, हम मॉड्यूलो 5 में 3 की घातों के चक्र का उपयोग करते हैं:\n$3^1 \\equiv 3 \\pmod 5$\n$3^2 \\equiv 9 \\equiv 4 \\equiv -1 \\pmod 5$\n$3^3 \\equiv 12 \\equiv 2 \\pmod 5$\n$3^4 \\equiv 1 \\pmod 5$\n\nचूँकि $51 = 4 \\times 12 + 3$ है, अतः:\n$3^{51} = (3^4)^{12} \\times 3^3 \\equiv 1^{12} \\times 27 \\equiv 2 \\pmod 5$\n\nअतः, $3^{51} \\bmod 5$ का मान 2 है।",
+      "status": "solved",
+      "proposed_labels": [],
+      "proposed_numeric": 2,
+      "exact_answer": "2",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-gate-cse_engineering-mathematics_36",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+    "source_row": {
+      "ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+      "exam": "gate-da",
+      "class": "",
+      "subject": "calculus-optimization",
+      "topic": "general-core-topics",
+      "difficulty": "MEDIUM",
+      "type": "NUMERIC",
+      "question_en": "$\\lim\\limits_{t \\to +\\infty} \\sqrt{t^2 + t} - t =$ _____ (Round off to one decimal place)",
+      "question_hi": "",
+      "option_a_en": "",
+      "option_a_hi": "",
+      "option_b_en": "",
+      "option_b_hi": "",
+      "option_c_en": "",
+      "option_c_hi": "",
+      "option_d_en": "",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "0.5",
+      "numeric_tolerance": "0",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2025,chapter:7a2c07a4b1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "GATE DA 2025 | https://pyqbox.com/gate/da/calculus-optimization/general-core-topics/t-t-2-t-t-round-off-to-one-decimal-place-gate-da_/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+      "question_hi": "$\\lim\\limits_{t \\to +\\infty} \\sqrt{t^2 + t} - t =$ _____ (एक दशमलव स्थान तक सन्निकटित करें)",
+      "options": [],
+      "solution_en": "To evaluate the limit:\n$$\\lim_{t \\to +\\infty} \\left(\\sqrt{t^2 + t} - t\\right)$$\nRationalize the expression by multiplying and dividing by the conjugate $(\\sqrt{t^2 + t} + t)$:\n$$\\lim_{t \\to +\\infty} \\frac{(\\sqrt{t^2 + t} - t)(\\sqrt{t^2 + t} + t)}{\\sqrt{t^2 + t} + t} = \\lim_{t \\to +\\infty} \\frac{(t^2 + t) - t^2}{\\sqrt{t^2 + t} + t} = \\lim_{t \\to +\\infty} \\frac{t}{\\sqrt{t^2 + t} + t}$$\nDivide the numerator and denominator by $t$ (since $t > 0$, $\\sqrt{t^2} = t$):\n$$= \\lim_{t \\to +\\infty} \\frac{1}{\\sqrt{1 + \\frac{1}{t}} + 1} = \\frac{1}{\\sqrt{1 + 0} + 1} = \\frac{1}{2} = 0.5$$\nRounding off to one decimal place gives 0.5.",
+      "solution_hi": "सीमा का मान ज्ञात करने के लिए:\n$$\\lim_{t \\to +\\infty} \\left(\\sqrt{t^2 + t} - t\\right)$$\nसंयुग्मी $(\\sqrt{t^2 + t} + t)$ से गुणा और भाग करके व्यंजक का परिमेयकरण करते हैं:\n$$\\lim_{t \\to +\\infty} \\frac{(\\sqrt{t^2 + t} - t)(\\sqrt{t^2 + t} + t)}{\\sqrt{t^2 + t} + t} = \\lim_{t \\to +\\infty} \\frac{(t^2 + t) - t^2}{\\sqrt{t^2 + t} + t} = \\lim_{t \\to +\\infty} \\frac{t}{\\sqrt{t^2 + t} + t}$$\nअंश और हर को $t$ से विभाजित करने पर ($t > 0$ होने पर $\\sqrt{t^2} = t$):\n$$= \\lim_{t \\to +\\infty} \\frac{1}{\\sqrt{1 + \\frac{1}{t}} + 1} = \\frac{1}{\\sqrt{1 + 0} + 1} = \\frac{1}{2} = 0.5$$\nएक दशमलव स्थान तक सन्निकटित मान 0.5 है।",
+      "status": "solved",
+      "proposed_labels": [],
+      "proposed_numeric": 0.5,
+      "exact_answer": "0.5",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+    "source_row": {
+      "ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+      "exam": "gate-ec",
+      "class": "",
+      "subject": "gate-ec-mixed",
+      "topic": "gate-ec-2010",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "If 137+276=435 how much is 731+672?",
+      "question_hi": "",
+      "option_a_en": "534",
+      "option_a_hi": "",
+      "option_b_en": "1403",
+      "option_b_hi": "",
+      "option_c_en": "1623",
+      "option_c_hi": "",
+      "option_d_en": "1513",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "C",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2010,chapter:de5ca782a7,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "GATE EC 2010 | https://pyqbox.com/gate/ec/full-exam-papers/gate-ec-2010/if-137-276-435-how-much-is-731-672-gate-ec_/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+      "question_hi": "यदि 137 + 276 = 435 है, तो 731 + 672 का मान कितना होगा?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "534"
+        },
+        {
+          "label": "B",
+          "text_hi": "1403"
+        },
+        {
+          "label": "C",
+          "text_hi": "1623"
+        },
+        {
+          "label": "D",
+          "text_hi": "1513"
+        }
+      ],
+      "solution_en": "Let the base of the number system be $b$. Since the digit 7 appears in the numbers, $b \\ge 8$.\nConverting the equation $137_b + 276_b = 435_b$ to base 10:\n$(1 \\cdot b^2 + 3 \\cdot b + 7) + (2 \\cdot b^2 + 7 \\cdot b + 6) = 4 \\cdot b^2 + 3 \\cdot b + 5$\n$3b^2 + 10b + 13 = 4b^2 + 3b + 5$\n$b^2 - 7b - 8 = 0$\n$(b - 8)(b + 1) = 0$\nSince the base must be positive, $b = 8$.\n\nNow, add $731_8$ and $672_8$ in base 8:\n- Least significant digit (units): $1 + 2 = 3$\n- Next digit: $3 + 7 = 10_{10} = 1 \\times 8 + 2 \\implies$ write 2, carry 1\n- Most significant digit: $7 + 6 + 1 \\text{ (carry)} = 14_{10} = 1 \\times 8 + 6 \\implies$ write 6, carry 1\n- Final carry: 1\nThus, $731_8 + 672_8 = 1623_8$.\nTherefore, the correct option is C.",
+      "solution_hi": "माना संख्या प्रणाली का आधार $b$ है। संख्याओं में अंक 7 आने के कारण $b \\ge 8$ होगा।\nसमीकरण $137_b + 276_b = 435_b$ को आधार 10 में परिवर्तित करने पर:\n$(1 \\cdot b^2 + 3 \\cdot b + 7) + (2 \\cdot b^2 + 7 \\cdot b + 6) = 4 \\cdot b^2 + 3 \\cdot b + 5$\n$3b^2 + 10b + 13 = 4b^2 + 3b + 5$\n$b^2 - 7b - 8 = 0$\n$(b - 8)(b + 1) = 0$\nचूँकि आधार धनात्मक होना चाहिए, अतः $b = 8$ (अष्टाधारी प्रणाली)।\n\nअब, आधार 8 में $731_8$ और $672_8$ का योग करते हैं:\n- इकाई स्थान: $1 + 2 = 3$\n- आधार-8 का दूसरा स्थान: $3 + 7 = 10_{10} = 1 \\times 8 + 2 \\implies 2$ लिखेंगे और हासिल 1\n- आधार-8 का तीसरा स्थान: $7 + 6 + 1 \\text{ (हासिल)} = 14_{10} = 1 \\times 8 + 6 \\implies 6$ लिखेंगे और हासिल 1\n- अंतिम हासिल: 1\nअतः, $731_8 + 672_8 = 1623_8$ प्राप्त होता है।\nअतः सही विकल्प C है।",
+      "status": "solved",
+      "proposed_labels": [
+        "C"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "1623",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-iat_2025_math_q6",
+    "source_row": {
+      "ref_id": "PYQBOX-iat_2025_math_q6",
+      "exam": "iat",
+      "class": "",
+      "subject": "mathematics",
+      "topic": "differentiation",
+      "difficulty": "EASY",
+      "type": "MCQ_SINGLE",
+      "question_en": "Evaluate $\\frac{d}{dx} \\left(\\frac{x}{x+1}\\right)^8$ at $x = 1$ . What is the value?",
+      "question_hi": "",
+      "option_a_en": "4",
+      "option_a_hi": "",
+      "option_b_en": "8",
+      "option_b_hi": "",
+      "option_c_en": "16",
+      "option_c_hi": "",
+      "option_d_en": "2",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "B",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "The solution involves evaluating the given expression. After careful computation, the answer evaluates to 8 . \n $$\\boxed{8 \\text{ — Option B}}$$",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2025,chapter:238c74df4f,topic:8c0e81b5bd,subtopic:3bb62871ce,hindi-pending,practice-scoring,licence-unverified",
+      "source": "IAT 2025 | https://pyqbox.com/iat/mathematics/differentiation/evaluate-d-dx-x-x-1-8-at-x-1-what-is-the-value-iat_2025/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-iat_2025_math_q6",
+      "question_hi": "$x = 1$ पर $\\frac{d}{dx} \\left(\\frac{x}{x+1}\\right)^8$ का मान ज्ञात कीजिए। इसका मान क्या है?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "4"
+        },
+        {
+          "label": "B",
+          "text_hi": "8"
+        },
+        {
+          "label": "C",
+          "text_hi": "16"
+        },
+        {
+          "label": "D",
+          "text_hi": "2"
+        }
+      ],
+      "solution_en": "Let $f(x) = \\left(\\frac{x}{x+1}\\right)^8$.\nUsing the chain rule and the quotient rule:\n$$f'(x) = 8 \\left(\\frac{x}{x+1}\\right)^7 \\cdot \\frac{d}{dx}\\left(\\frac{x}{x+1}\\right)$$\n$$\\frac{d}{dx}\\left(\\frac{x}{x+1}\\right) = \\frac{(x+1)(1) - x(1)}{(x+1)^2} = \\frac{1}{(x+1)^2}$$\nTherefore,\n$$f'(x) = 8 \\left(\\frac{x}{x+1}\\right)^7 \\cdot \\frac{1}{(x+1)^2}$$\nEvaluating at $x = 1$:\n$$f'(1) = 8 \\left(\\frac{1}{2}\\right)^7 \\cdot \\frac{1}{2^2} = 8 \\cdot \\frac{1}{2^9} = \\frac{2^3}{2^9} = \\frac{1}{2^6} = \\frac{1}{64}$$\nNone of the given options (4, 8, 16, 2) match the mathematically calculated value of $\\frac{1}{64}$.",
+      "solution_hi": "माना $f(x) = \\left(\\frac{x}{x+1}\\right)^8$ है।\nशृंखला नियम (chain rule) और भागफल नियम (quotient rule) का उपयोग करके अवकलन करने पर:\n$$f'(x) = 8 \\left(\\frac{x}{x+1}\\right)^7 \\cdot \\frac{d}{dx}\\left(\\frac{x}{x+1}\\right)$$\n$$\\frac{d}{dx}\\left(\\frac{x}{x+1}\\right) = \\frac{(x+1)(1) - x(1)}{(x+1)^2} = \\frac{1}{(x+1)^2}$$\nअतः,\n$$f'(x) = 8 \\left(\\frac{x}{x+1}\\right)^7 \\cdot \\frac{1}{(x+1)^2}$$\n$x = 1$ पर मान ज्ञात करने पर:\n$$f'(1) = 8 \\left(\\frac{1}{2}\\right)^7 \\cdot \\frac{1}{2^2} = 8 \\cdot \\frac{1}{2^9} = \\frac{2^3}{2^9} = \\frac{1}{2^6} = \\frac{1}{64}$$\nदिए गए विकल्पों (4, 8, 16, 2) में से कोई भी गणितीय रूप से प्राप्त मान $\\frac{1}{64}$ से मेल नहीं खाता है।",
+      "status": "solved",
+      "proposed_labels": [],
+      "proposed_numeric": null,
+      "exact_answer": "1/64",
+      "review_notes": [
+        "Calculated value of the derivative at x = 1 is 1/64 (or 2^(-6)), but the available options are 4, 8, 16, 2. No choice is valid."
+      ],
+      "structural_review_issues": [
+        "source_key_disagrees_with_independent_solution"
+      ],
+      "source_ref_id": "PYQBOX-iat_2025_math_q6",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "BLOCKED_SOURCE_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-adv2-2009-P1-M-Q16",
+    "source_row": {
+      "ref_id": "PYQBOX-adv2-2009-P1-M-Q16",
+      "exam": "jee-advanced",
+      "class": "",
+      "subject": "mathematics",
+      "topic": "matrices",
+      "difficulty": "EASY",
+      "type": "MCQ_SINGLE",
+      "question_en": "The number of matrices in Λ is",
+      "question_hi": "",
+      "option_a_en": "12",
+      "option_a_hi": "",
+      "option_b_en": "6",
+      "option_b_hi": "",
+      "option_c_en": "9",
+      "option_c_hi": "",
+      "option_d_en": "3",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "A",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2009,chapter:3b095cb6d8,topic:e3b0c44298,subtopic:3de836602b,hindi-pending,practice-scoring,licence-unverified,solution-missing",
+      "source": "JEE Advanced 2009 (Paper 1) | https://pyqbox.com/jee/advanced/maths/matrices/the-number-of-matrices-in-is-adv2-200/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-adv2-2009-P1-M-Q16",
+      "question_hi": "Λ में आव्यूहों की संख्या है",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "12"
+        },
+        {
+          "label": "B",
+          "text_hi": "6"
+        },
+        {
+          "label": "C",
+          "text_hi": "9"
+        },
+        {
+          "label": "D",
+          "text_hi": "3"
+        }
+      ],
+      "solution_en": "",
+      "solution_hi": "",
+      "status": "needs_context",
+      "proposed_labels": [],
+      "proposed_numeric": null,
+      "exact_answer": "",
+      "review_notes": [
+        "Missing the passage/paragraph definition for the set of matrices \\Lambda from JEE Advanced 2009 Paper 1."
+      ],
+      "structural_review_issues": [
+        "solver_needs_context",
+        "source_key_disagrees_with_independent_solution"
+      ],
+      "source_ref_id": "PYQBOX-adv2-2009-P1-M-Q16",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "BLOCKED_SOURCE_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+    "source_row": {
+      "ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+      "exam": "jee-main",
+      "class": "",
+      "subject": "chemistry",
+      "topic": "biomolecules",
+      "difficulty": "EASY",
+      "type": "MCQ_SINGLE",
+      "question_en": "The water soluble protein is:",
+      "question_hi": "",
+      "option_a_en": "Fibrin",
+      "option_a_hi": "",
+      "option_b_en": "Albumin",
+      "option_b_hi": "",
+      "option_c_en": "Myosin",
+      "option_c_hi": "",
+      "option_d_en": "Collagen",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "B",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "Albumin exhibits solubility in water.",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2021,chapter:c678938485,topic:a8d60ebf01,subtopic:681fafcc5b,hindi-pending,practice-scoring,licence-unverified",
+      "source": "JEE Main 2021 (25 Jul Shift 1) | https://pyqbox.com/jee/main/chemistry/biomolecules/the-water-soluble-protein-is-d6855824/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+      "question_hi": "जल में विलेय प्रोटीन है:",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "फाइब्रिन (Fibrin)"
+        },
+        {
+          "label": "B",
+          "text_hi": "ऐल्बुमिन (Albumin)"
+        },
+        {
+          "label": "C",
+          "text_hi": "मायोसीन (Myosin)"
+        },
+        {
+          "label": "D",
+          "text_hi": "कोलेजन (Collagen)"
+        }
+      ],
+      "solution_en": "Albumin is a water-soluble globular protein. Among the given choices, albumin is the water-soluble option, so B is correct.",
+      "solution_hi": "ऐल्बुमिन एक जल-विलेय गोलाकार (globular) प्रोटीन है। दिए गए विकल्पों में जल में विलेय प्रोटीन ऐल्बुमिन है; इसलिए विकल्प B सही है।",
+      "status": "solved",
+      "proposed_labels": [
+        "B"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "Albumin",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+    "source_row": {
+      "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+      "exam": "neet",
+      "class": "",
+      "subject": "biology",
+      "topic": "botany-plant-kingdom",
+      "difficulty": "EASY",
+      "type": "MCQ_SINGLE",
+      "question_en": "Which one of the following plants is monoecious?",
+      "question_hi": "",
+      "option_a_en": "Marchantia",
+      "option_a_hi": "",
+      "option_b_en": "Pinus",
+      "option_b_hi": "",
+      "option_c_en": "Cycas",
+      "option_c_hi": "",
+      "option_d_en": "Papaya",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "B",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "Pinus is a monoecious gymnosperm.",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2009,chapter:b6d3fe4eff,topic:d6533cfa2a,subtopic:c90875cbe3,hindi-pending,practice-scoring,licence-unverified,botany",
+      "source": "NEET 2009 | https://pyqbox.com/neet/botany/plant-kingdom/which-one-of-the-following-plants-is-monoecious-ca50c375/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+      "question_hi": "निम्नलिखित में से कौन-सा पौधा एकगृही (monoecious) है?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "मार्केन्शिया (Marchantia)"
+        },
+        {
+          "label": "B",
+          "text_hi": "पाइनस (Pinus)"
+        },
+        {
+          "label": "C",
+          "text_hi": "साइकस (Cycas)"
+        },
+        {
+          "label": "D",
+          "text_hi": "पपीता (Papaya)"
+        }
+      ],
+      "solution_en": "Pinus bears male and female cones on the same individual tree. A plant with both kinds of reproductive structures on the same individual is monoecious. Therefore B, Pinus, is correct.",
+      "solution_hi": "एक ही पाइनस वृक्ष पर नर तथा मादा दोनों शंकु बनते हैं। जिस पौधे पर दोनों प्रकार की जनन संरचनाएँ एक ही व्यष्टि पर होती हैं, वह एकगृही (monoecious) होता है। इसलिए विकल्प B, पाइनस, सही है।",
+      "status": "solved",
+      "proposed_labels": [
+        "B"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "B",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [
+      "https://sathee.iitk.ac.in/sathee-cuet/cuet-ug/biology/english/study-materials/ncert/nb-bio-11/bio-11-chapter-3-plant-kingdom/"
+    ],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f",
+    "source_row": {
+      "ref_id": "PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f",
+      "exam": "next-paper-1",
+      "class": "",
+      "subject": "fluid-electrolyte-acid-base-disorders",
+      "topic": "sodium-water-homeostasis-disorders",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "A 2-year-old child is admitted to the pediatric inpatient service for evaluation of failure to thrive and persistent metabolic acidosis. Serum chemistry analysis reveals: sodium (Na+) 140 mEq/L, potassium (K+) 3.0 mEq/L, chloride (Cl-) 112 mEq/L, bicarbonate (HCO3-) 16 mEq/L, calcium 8.8 mg/dL, and phosphate 3.2 mg/dL. Venous blood gas shows pH 7.22.\n\nUtilizing the traditional formula that incorporates potassium [Anion Gap = (Na+ + K+) - (Cl- + HCO3-)], which of the following represents the calculated serum anion gap value in mEq/L?",
+      "question_hi": "",
+      "option_a_en": "9 mEq/L",
+      "option_a_hi": "",
+      "option_b_en": "15 mEq/L",
+      "option_b_hi": "",
+      "option_c_en": "22 mEq/L",
+      "option_c_hi": "",
+      "option_d_en": "25 mEq/L",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "B",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "Educational Objective \n Calculate serum anion gap using serum electrolytes and recognize how traditional formulas incorporating potassium yield a calculated value of 15 mEq/L (compared to 12 mEq/L with the modern sodium-only formula). \n\n Pathophysiology & Mechanism \n The serum anion gap measures the difference between commonly measured serum cations and anions, representing the concentration of unmeasured plasma anions (principally albumin, phosphate, and sulfate). In the traditional formula utilized in classical pediatric examination curricula, potassium is included in the cation pool: Anion Gap = (Na+ + K+) - (Cl- + HCO3-). Substituting the patient's values: AG = (140 + 3.0) - (112 + 16) = 143 - 128 = 15 mEq/L. (With this traditional formula, the normal reference range is 12 to 16 mEq/L). In modern international clinical practice guidelines, potassium is typically omitted because of its small and tightly regulated extracellular concentration, using AG = Na+ - (Cl- + HCO3-) = 140 - 128 = 12 mEq/L (normal reference: 8 to 12 mEq/L). Under either calculation, this patient has a normal anion gap (hyperchloremic) metabolic acidosis with hypokalemia, which in a thriving-delayed toddler is classic for renal tubular acidosis (RTA, type 1 or type 2). \n\n Differential Distractor Analysis \n\n Option A \n 9 mEq/L is an incorrect calculation result that would indicate a low anion gap (seen in severe hypoalbuminemia or multiple myeloma). \n\n Option C \n 22 mEq/L would represent a high anion gap metabolic acidosis (e.g., ketoacidosis or lactic acidosis), which is not present here. \n\n Option D \n 25 mEq/L represents severe anion gap elevation, inconsistent with the patient's hyperchloremic profile. \n\n High-Yield Clinical Pearls & Pitfalls \n\n Clinical Pearl \n Anion Gap Calculation Nuance: Standard modern formula: Na - (Cl + HCO3) = 12 mEq/L. Traditional pediatric formula: (Na + K) - (Cl + HCO3) = 15 mEq/L. Both confirm a NORMAL anion gap (hyperchloremic RTA)! \n\n Curriculum Alignment & References \n IM9 \n\n CBME Competency IM9 (Sodium & Water Homeostasis Disorders) \n Cognitive Level Level 3 Problem-Solving \n Clinical Acuity Subacute \n Diagnostic Pivot Clue Calculation of anion gap using Na 140, K 3, Cl 112, HCO3 16 yielding 15 mEq/L.",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "source-question-bank,year:2026,chapter:e231178eb5,topic:9f24ae2480,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,difficulty-unverified",
+      "source": "https://pyqbox.com/next/paper-1/fluid-electrolyte-acid-base-disorders/sodium-water-homeostasis-disorders/a-2-year-old-child-is-admitted-to-the-pediatric-863c8dc3/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f",
+      "question_hi": "एक 2 वर्षीय बच्चे को विकास में विफलता (failure to thrive) और लगातार मेटाबोलिक एसिडोसिस के मूल्यांकन के लिए बाल रोग इनपेशेंट सेवा में भर्ती किया जाता है। सीरम रसायन विश्लेषण से पता चलता है: सोडियम (Na+) 140 mEq/L, पोटैशियम (K+) 3.0 mEq/L, क्लोराइड (Cl-) 112 mEq/L, बाइकार्बोनेट (HCO3-) 16 mEq/L, कैल्शियम 8.8 mg/dL, और फॉस्फेट 3.2 mg/dL। शिरापरक रक्त गैस (VBG) pH 7.22 दर्शाती है।\n\nपोटैशियम को सम्मिलित करने वाले पारंपरिक सूत्र [Anion Gap = (Na+ + K+) - (Cl- + HCO3-)] का उपयोग करते हुए, निम्नलिखित में से कौन-सा मान mEq/L में परिकलित सीरम एनायन गैप को दर्शाता है?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "9 mEq/L"
+        },
+        {
+          "label": "B",
+          "text_hi": "15 mEq/L"
+        },
+        {
+          "label": "C",
+          "text_hi": "22 mEq/L"
+        },
+        {
+          "label": "D",
+          "text_hi": "25 mEq/L"
+        }
+      ],
+      "solution_en": "To calculate the serum anion gap using the provided formula that includes potassium:\n\n$$\\text{Anion Gap} = (\\text{Na}^+ + \\text{K}^+) - (\\text{Cl}^- + \\text{HCO}_3^-)$$\n\nGiven values:\n- $\\text{Na}^+ = 140\\text{ mEq/L}$\n- $\\text{K}^+ = 3.0\\text{ mEq/L}$\n- $\\text{Cl}^- = 112\\text{ mEq/L}$\n- $\\text{HCO}_3^- = 16\\text{ mEq/L}$\n\nSubstitute the values into the formula:\n$$\\text{Anion Gap} = (140 + 3.0) - (112 + 16) = 143 - 128 = 15\\text{ mEq/L}$$\n\nThus, the calculated anion gap is $15\\text{ mEq/L}$.",
+      "solution_hi": "पोटैशियम को सम्मिलित करने वाले दिए गए सूत्र का उपयोग करके सीरम एनायन गैप की गणना निम्नानुसार की जाती है:\n\n$$\\text{Anion Gap} = (\\text{Na}^+ + \\text{K}^+) - (\\text{Cl}^- + \\text{HCO}_3^-)$$\n\nदिए गए मान:\n- $\\text{Na}^+ = 140\\text{ mEq/L}$\n- $\\text{K}^+ = 3.0\\text{ mEq/L}$\n- $\\text{Cl}^- = 112\\text{ mEq/L}$\n- $\\text{HCO}_3^- = 16\\text{ mEq/L}$\n\nसूत्र में मान रखने पर:\n$$\\text{Anion Gap} = (140 + 3.0) - (112 + 16) = 143 - 128 = 15\\text{ mEq/L}$$\n\nअतः, परिकलित सीरम एनायन गैप $15\\text{ mEq/L}$ है।",
+      "status": "solved",
+      "proposed_labels": [
+        "B"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "B",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-sscebac4a2747e1c04",
+    "source_row": {
+      "ref_id": "PYQBOX-sscebac4a2747e1c04",
+      "exam": "ssc-cgl",
+      "class": "",
+      "subject": "general-awareness",
+      "topic": "other",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "pH of milk of magnesia is .",
+      "question_hi": "",
+      "option_a_en": "12",
+      "option_a_hi": "",
+      "option_b_en": "8",
+      "option_b_hi": "",
+      "option_c_en": "10",
+      "option_c_hi": "",
+      "option_d_en": "14",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "C",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2022,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "SSC CGL 2022 | 6 Dec Shift 2",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-sscebac4a2747e1c04",
+      "question_hi": "मिल्क ऑफ मैग्नीशिया (milk of magnesia) का pH मान ______ होता है।",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "12"
+        },
+        {
+          "label": "B",
+          "text_hi": "8"
+        },
+        {
+          "label": "C",
+          "text_hi": "10"
+        },
+        {
+          "label": "D",
+          "text_hi": "14"
+        }
+      ],
+      "solution_en": "Milk of magnesia is an aqueous suspension of magnesium hydroxide. The school-textbook pH scale shows its approximate pH as 10; among these choices C (10) is the expected answer. This is an approximate educational value, not a concentration-independent constant.",
+      "solution_hi": "मिल्क ऑफ मैग्नीशिया, मैग्नीशियम हाइड्रॉक्साइड का जलीय निलंबन है। विद्यालयी पाठ्यपुस्तक के pH पैमाने पर इसका लगभग pH 10 दर्शाया जाता है। इसलिए दिए गए विकल्पों में C (10) अपेक्षित उत्तर है। यह सन्निकट मान है, सांद्रता से स्वतंत्र कोई नियतांक नहीं।",
+      "status": "solved",
+      "proposed_labels": [
+        "C"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "C",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-sscebac4a2747e1c04",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [
+      "https://ncert.nic.in/textbook/pdf/jesc102.pdf"
+    ],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-ssc04ef63f82264c93",
+    "source_row": {
+      "ref_id": "PYQBOX-ssc04ef63f82264c93",
+      "exam": "ssc-chsl",
+      "class": "",
+      "subject": "general-awareness",
+      "topic": "other",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "Atomic number of copper is",
+      "question_hi": "",
+      "option_a_en": "23",
+      "option_a_hi": "",
+      "option_b_en": "25",
+      "option_b_hi": "",
+      "option_c_en": "28",
+      "option_c_hi": "",
+      "option_d_en": "29",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "D",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2020,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "SSC CHSL 2020 | 17 Mar Shift 2",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-ssc04ef63f82264c93",
+      "question_hi": "कॉपर (तांबा) की परमाणु संख्या क्या है?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "23"
+        },
+        {
+          "label": "B",
+          "text_hi": "25"
+        },
+        {
+          "label": "C",
+          "text_hi": "28"
+        },
+        {
+          "label": "D",
+          "text_hi": "29"
+        }
+      ],
+      "solution_en": "Copper is a transition metal with the chemical symbol $\\text{Cu}$. Its atomic number is 29, corresponding to 29 protons in its nucleus. Its electronic configuration is $[\\text{Ar}]\\, 3d^{10} 4s^1$.",
+      "solution_hi": "कॉपर (तांबा) एक संक्रमण धातु है जिसका रासायनिक प्रतीक $\\text{Cu}$ है। इसकी परमाणु संख्या 29 होती है, अर्थात इसके नाभिक में 29 प्रोटॉन होते हैं। इसका इलेक्ट्रॉनिक विन्यास $[\\text{Ar}]\\, 3d^{10} 4s^1$ होता है।",
+      "status": "solved",
+      "proposed_labels": [
+        "D"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "D",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-ssc04ef63f82264c93",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [
+      "https://periodic-table.rsc.org/element/29/copper"
+    ],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-ssc471fa412983cbea",
+    "source_row": {
+      "ref_id": "PYQBOX-ssc471fa412983cbea",
+      "exam": "ssc-cpo",
+      "class": "",
+      "subject": "quantitative-aptitude",
+      "topic": "number-system",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "Find the HCF of 238 and 832.",
+      "question_hi": "",
+      "option_a_en": "16",
+      "option_a_hi": "",
+      "option_b_en": "8",
+      "option_b_hi": "",
+      "option_c_en": "2",
+      "option_c_hi": "",
+      "option_d_en": "14",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "C",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2022,chapter:d3cff90346,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified",
+      "source": "SSC CPO 2022 | 10 Nov Shift 1",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-ssc471fa412983cbea",
+      "question_hi": "238 और 832 का महत्तम समापवर्तक (HCF) ज्ञात कीजिए।",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "16"
+        },
+        {
+          "label": "B",
+          "text_hi": "8"
+        },
+        {
+          "label": "C",
+          "text_hi": "2"
+        },
+        {
+          "label": "D",
+          "text_hi": "14"
+        }
+      ],
+      "solution_en": "To find the Highest Common Factor (HCF) of 238 and 832:\n\nPrime factorization of 238:\n$$238 = 2 \\times 119 = 2 \\times 7 \\times 17$$\n\nPrime factorization of 832:\n$$832 = 2^6 \\times 13$$\n\nComparing the prime factors:\n- The only common prime factor is 2, with the lowest power being $2^1 = 2$.\n- 832 is not divisible by 7 ($832 = 7 \\times 118 + 6$).\n- 832 is not divisible by 17 ($832 = 17 \\times 48 + 16$).\n\nTherefore, $\\text{HCF}(238, 832) = 2$.",
+      "solution_hi": "238 और 832 का महत्तम समापवर्तक (HCF) ज्ञात करने के लिए:\n\n238 का अभाज्य गुणनखंडन:\n$$238 = 2 \\times 7 \\times 17$$\n\n832 का अभाज्य गुणनखंडन:\n$$832 = 2^6 \\times 13$$\n\nदोनों में उभयनिष्ठ अभाज्य गुणनखंड केवल 2 है, जिसकी न्यूनतम घात $2^1 = 2$ है।\n7 और 17 से 832 विभाजित नहीं होता है।\n\nअतः, $\\text{HCF}(238, 832) = 2$ है।",
+      "status": "solved",
+      "proposed_labels": [
+        "C"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "C",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-ssc471fa412983cbea",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-sscaefd5f84cba27ec",
+    "source_row": {
+      "ref_id": "PYQBOX-sscaefd5f84cba27ec",
+      "exam": "ssc-gd",
+      "class": "",
+      "subject": "quantitative-aptitude",
+      "topic": "simplification",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "Evaluate: 32 ÷ 8 × 3 - 3 × 3",
+      "question_hi": "",
+      "option_a_en": "3",
+      "option_a_hi": "",
+      "option_b_en": "2",
+      "option_b_hi": "",
+      "option_c_en": "6",
+      "option_c_hi": "",
+      "option_d_en": "5",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "A",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2025,chapter:11f797e8a2,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified",
+      "source": "SSC GD 2025 | 5 Feb Shift 2",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-sscaefd5f84cba27ec",
+      "question_hi": "मान ज्ञात कीजिए: 32 ÷ 8 × 3 - 3 × 3",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "3"
+        },
+        {
+          "label": "B",
+          "text_hi": "2"
+        },
+        {
+          "label": "C",
+          "text_hi": "6"
+        },
+        {
+          "label": "D",
+          "text_hi": "5"
+        }
+      ],
+      "solution_en": "Using the order of operations (BODMAS/PEMDAS):\n\nGiven expression:\n$$32 \\div 8 \\times 3 - 3 \\times 3$$\n\nStep 1: Perform division:\n$$32 \\div 8 = 4$$\n\nStep 2: Perform multiplications from left to right:\n$$4 \\times 3 = 12$$\n$$3 \\times 3 = 9$$\n\nStep 3: Perform subtraction:\n$$12 - 9 = 3$$\n\nTherefore, the evaluated value is 3.",
+      "solution_hi": "संक्रियाओं के क्रम (BODMAS नियम) के अनुसार:\n\nदिया गया व्यंजक:\n$$32 \\div 8 \\times 3 - 3 \\times 3$$\n\nचरण 1: पहले भाग करें:\n$$32 \\div 8 = 4$$\n\nचरण 2: फिर गुणा करें:\n$$4 \\times 3 = 12$$\n$$3 \\times 3 = 9$$\n\nचरण 3: अंत में घटाव करें:\n$$12 - 9 = 3$$\n\nअतः, सही मान 3 है।",
+      "status": "solved",
+      "proposed_labels": [
+        "A"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "A",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-sscaefd5f84cba27ec",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-sscffb32d328b00b24",
+    "source_row": {
+      "ref_id": "PYQBOX-sscffb32d328b00b24",
+      "exam": "ssc-mts",
+      "class": "",
+      "subject": "general-awareness",
+      "topic": "other",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "What is the symbol of gold?",
+      "question_hi": "",
+      "option_a_en": "Hg",
+      "option_a_hi": "",
+      "option_b_en": "Ag",
+      "option_b_hi": "",
+      "option_c_en": "Au",
+      "option_c_hi": "",
+      "option_d_en": "Mg",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "C",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2019,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "SSC MTS 2019 | 6 Aug Shift 2",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-sscffb32d328b00b24",
+      "question_hi": "सोने (गोल्ड) का रासायनिक प्रतीक क्या है?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "Hg"
+        },
+        {
+          "label": "B",
+          "text_hi": "Ag"
+        },
+        {
+          "label": "C",
+          "text_hi": "Au"
+        },
+        {
+          "label": "D",
+          "text_hi": "Mg"
+        }
+      ],
+      "solution_en": "The chemical symbol for gold is Au, which comes from the Latin word 'Aurum'.\n- Hg is the symbol for Mercury (Hydrargyrum).\n- Ag is the symbol for Silver (Argentum).\n- Mg is the symbol for Magnesium.",
+      "solution_hi": "सोने (गोल्ड) का रासायनिक प्रतीक Au है, जो लैटिन शब्द 'ऑरम' (Aurum) से लिया गया है।\n- Hg पारा (मर्करी) का प्रतीक है।\n- Ag चांदी (सिल्वर) का प्रतीक है।\n- Mg मैग्नीशियम का प्रतीक है।",
+      "status": "solved",
+      "proposed_labels": [
+        "C"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "C",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-sscffb32d328b00b24",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [
+      "https://periodic-table.rsc.org/element/79/gold"
+    ],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+    "source_row": {
+      "ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+      "exam": "ssc-steno",
+      "class": "",
+      "subject": "reasoning",
+      "topic": "other",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "B A F E J I P O $-^{?}$ U",
+      "question_hi": "",
+      "option_a_en": "V",
+      "option_a_hi": "",
+      "option_b_en": "T",
+      "option_b_hi": "",
+      "option_c_en": "S",
+      "option_c_hi": "",
+      "option_d_en": "Q",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "A",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2013,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review",
+      "source": "SSC Stenographer 2013 | 29 Dec",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+      "question_hi": "श्रृंखला में लुप्त अक्षर ज्ञात कीजिए: B A F E J I P O $-^{?}$ U",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "V"
+        },
+        {
+          "label": "B",
+          "text_hi": "T"
+        },
+        {
+          "label": "C",
+          "text_hi": "S"
+        },
+        {
+          "label": "D",
+          "text_hi": "Q"
+        }
+      ],
+      "solution_en": "The series can be divided into pairs of letters:\n(B, A), (F, E), (J, I), (P, O), (?, U)\n\nIn each pair:\n- The second letter is a vowel in order: A, E, I, O, U.\n- The first letter is the immediate successor of the second letter in the alphabet:\n  - A + 1 = B\n  - E + 1 = F\n  - I + 1 = J\n  - O + 1 = P\n  - U + 1 = V\n\nTherefore, the missing letter is V.",
+      "solution_hi": "इस श्रृंखला को अक्षरों के युग्मों में विभाजित किया जा सकता है:\n(B, A), (F, E), (J, I), (P, O), (?, U)\n\nप्रत्येक युग्म में:\n- दूसरा अक्षर वर्णमाला के स्वर (vowels) क्रम में है: A, E, I, O, U।\n- पहला अक्षर, दूसरे अक्षर के ठीक बाद आने वाला अक्षर है:\n  - A + 1 = B\n  - E + 1 = F\n  - I + 1 = J\n  - O + 1 = P\n  - U + 1 = V\n\nअतः, लुप्त अक्षर V है।",
+      "status": "solved",
+      "proposed_labels": [
+        "A"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "A",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-gate-cse_compiler-design_23",
+    "source_row": {
+      "ref_id": "PYQBOX-gate-cse_compiler-design_23",
+      "exam": "gate-cse",
+      "class": "",
+      "subject": "compiler-design",
+      "topic": "parsing",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_MULTI",
+      "question_en": "Which of the following is/are Bottom-Up Parser(s)?",
+      "question_hi": "",
+      "option_a_en": "Shift-reduce Parser",
+      "option_a_hi": "",
+      "option_b_en": "Predictive Parser",
+      "option_b_hi": "",
+      "option_c_en": "LL(1) Parser",
+      "option_c_hi": "",
+      "option_d_en": "LR Parser",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "A,D",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2024,chapter:eb6f099bde,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified",
+      "source": "GATE CSE 2024 SET-1 | https://pyqbox.com/gate/cse/compiler-design/parsing/which-of-the-following-is-are-bottom-up-parser-s-gate-cse/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-gate-cse_compiler-design_23",
+      "question_hi": "निम्नलिखित में से कौन-सा/से बॉटम-अप पार्सर (Bottom-Up Parser) है/हैं?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "शिफ्ट-रिड्यूस पार्सर (Shift-reduce Parser)"
+        },
+        {
+          "label": "B",
+          "text_hi": "प्रेडिक्टिव पार्सर (Predictive Parser)"
+        },
+        {
+          "label": "C",
+          "text_hi": "LL(1) पार्सर (LL(1) Parser)"
+        },
+        {
+          "label": "D",
+          "text_hi": "LR पार्सर (LR Parser)"
+        }
+      ],
+      "solution_en": "Parsers can be broadly classified into Top-Down and Bottom-Up parsers:\n- Bottom-Up Parsers include Shift-Reduce parsers, Operator Precedence parsers, and LR parsers (LR(0), SLR(1), LALR(1), CLR(1)).\n- Top-Down Parsers include Recursive Descent parsers, Predictive parsers, and LL parsers (like LL(1)).\n\nTherefore, Shift-reduce Parser (A) and LR Parser (D) are Bottom-Up Parsers.",
+      "solution_hi": "पार्सर्स को मुख्य रूप से टॉप-डाउन और बॉटम-अप पार्सर्स में वर्गीकृत किया जाता है:\n- बॉटम-अप पार्सर्स में शिफ्ट-रिड्यूस पार्सर, ऑपरेटर प्रेसिडेंस पार्सर और LR पार्सर (LR(0), SLR(1), LALR(1), CLR(1)) शामिल हैं।\n- टॉप-डाउन पार्सर्स में रिकर्सिव डिसेंट पार्सर, प्रेडिक्टिव पार्सर और LL पार्सर (जैसे LL(1)) शामिल हैं।\n\nअतः, शिफ्ट-रिड्यूस पार्सर (A) और LR पार्सर (D) बॉटम-अप पार्सर हैं।",
+      "status": "solved",
+      "proposed_labels": [
+        "A",
+        "D"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "A, D",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-gate-cse_compiler-design_23",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [
+      "https://www.gnu.org/software/bison/manual/bison.html"
+    ],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+    "source_row": {
+      "ref_id": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+      "exam": "gate-ec",
+      "class": "",
+      "subject": "gate-ec-mixed",
+      "topic": "gate-ec-2016-set-2",
+      "difficulty": "MEDIUM",
+      "type": "NUMERIC",
+      "question_en": "The energy of the signal $x(t)=\\frac{sin(4\\pi t)}{4\\pi t}$ is ________",
+      "question_hi": "",
+      "option_a_en": "",
+      "option_a_hi": "",
+      "option_b_en": "",
+      "option_b_hi": "",
+      "option_c_en": "",
+      "option_c_hi": "",
+      "option_d_en": "",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "0.25",
+      "numeric_tolerance": "0.01",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2016,chapter:442eef8fc7,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified,taxonomy-review,numeric-range-mapped",
+      "source": "GATE EC 2016 SET-2 | https://pyqbox.com/gate/ec/full-exam-papers/gate-ec-2016-set-2/the-energy-of-the-signal-x-t-sin-4-t-4-t-is-gate-ec_/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+      "question_hi": "सिग्नल $x(t)=\\frac{sin(4\\pi t)}{4\\pi t}$ की ऊर्जा (energy) ________ है।",
+      "options": [],
+      "solution_en": "The given signal is:\n$$x(t) = \\frac{\\sin(4\\pi t)}{4\\pi t}$$\n\nUsing Parseval's theorem, the energy of a signal $x(t)$ is given by:\n$$E = \\int_{-\\infty}^{\\infty} |x(t)|^2 dt = \\int_{-\\infty}^{\\infty} |X(f)|^2 df$$\n\nThe Fourier transform of $\\frac{\\sin(2\\pi W t)}{\\pi t}$ is a rectangular pulse $\\text{rect}\\left(\\frac{f}{2W}\\right)$ of width $2W$ and amplitude $1$.\nHere, we can rewrite $x(t)$ as:\n$$x(t) = \\frac{1}{4} \\left(\\frac{\\sin(2\\pi (2) t)}{\\pi t}\\right)$$\nwhere $W = 2$.\n\nThus, its Fourier transform is:\n$$X(f) = \\frac{1}{4} \\text{rect}\\left(\\frac{f}{4}\\right) = \\begin{cases} \\frac{1}{4}, & -2 \\le f \\le 2 \\\\ 0, & \\text{otherwise} \\end{cases}$$\n\nNow, calculate the energy:\n$$E = \\int_{-2}^{2} \\left|\\frac{1}{4}\\right|^2 df = \\frac{1}{16} \\times (2 - (-2)) = \\frac{4}{16} = 0.25$$",
+      "solution_hi": "दिया गया सिग्नल है:\n$$x(t) = \\frac{\\sin(4\\pi t)}{4\\pi t}$$\n\nपार्सिवल प्रमेय (Parseval's theorem) के अनुसार, सिग्नल $x(t)$ की ऊर्जा निम्न प्रकार दी जाती है:\n$$E = \\int_{-\\infty}^{\\infty} |x(t)|^2 dt = \\int_{-\\infty}^{\\infty} |X(f)|^2 df$$\n\n$\\frac{\\sin(2\\pi W t)}{\\pi t}$ का फूरियर रूपांतरण एक आयताकार पल्स $\\text{rect}\\left(\\frac{f}{2W}\\right)$ होता है, जिसकी चौड़ाई $2W$ और आयाम $1$ होता है।\nयहाँ, हम $x(t)$ को इस प्रकार लिख सकते हैं:\n$$x(t) = \\frac{1}{4} \\left(\\frac{\\sin(2\\pi (2) t)}{\\pi t}\\right)$$\nजहाँ $W = 2$ है।\n\nअतः, इसका फूरियर रूपांतरण है:\n$$X(f) = \\frac{1}{4} \\text{rect}\\left(\\frac{f}{4}\\right) = \\begin{cases} \\frac{1}{4}, & -2 \\le f \\le 2 \\\\ 0, & \\text{अन्यथा} \\end{cases}$$\n\nअब ऊर्जा की गणना करते हैं:\n$$E = \\int_{-2}^{2} \\left|\\frac{1}{4}\\right|^2 df = \\frac{1}{16} \\times 4 = 0.25$$",
+      "status": "solved",
+      "proposed_labels": [],
+      "proposed_numeric": 0.25,
+      "exact_answer": "0.25",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-ssc2d17c11ddc132ee",
+    "source_row": {
+      "ref_id": "PYQBOX-ssc2d17c11ddc132ee",
+      "exam": "ssc-cgl",
+      "class": "",
+      "subject": "english",
+      "topic": "spelling",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "Select the misspelt word.",
+      "question_hi": "",
+      "option_a_en": "sense",
+      "option_a_hi": "",
+      "option_b_en": "strech",
+      "option_b_hi": "",
+      "option_c_en": "swallow",
+      "option_c_hi": "",
+      "option_d_en": "survey",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "B",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "",
+      "solution_image": "",
+      "tags": "pyq,year:2020,chapter:a6105b3238,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified",
+      "source": "SSC CGL 2020 Tier 2 Paper 2 | 16 Nov",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-ssc2d17c11ddc132ee",
+      "question_hi": "गलत वर्तनी (misspelt) वाले शब्द का चयन कीजिए।",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "sense"
+        },
+        {
+          "label": "B",
+          "text_hi": "strech"
+        },
+        {
+          "label": "C",
+          "text_hi": "swallow"
+        },
+        {
+          "label": "D",
+          "text_hi": "survey"
+        }
+      ],
+      "solution_en": "The incorrectly spelt word is 'strech'. The correct spelling is 'stretch'.\nAll other words are spelled correctly:\n- sense\n- swallow\n- survey",
+      "solution_hi": "अशुद्ध वर्तनी वाला शब्द 'strech' है। इसका सही रूप 'stretch' है।\nअन्य सभी शब्दों की वर्तनी सही है:\n- sense\n- swallow\n- survey",
+      "status": "solved",
+      "proposed_labels": [
+        "B"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "B",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-ssc2d17c11ddc132ee",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [
+      "https://dictionary.cambridge.org/dictionary/english/stretch"
+    ],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  },
+  {
+    "ref_id": "PYQBOX-gate-cse_digital-logic_182",
+    "source_row": {
+      "ref_id": "PYQBOX-gate-cse_digital-logic_182",
+      "exam": "gate-cse",
+      "class": "",
+      "subject": "digital-logic",
+      "topic": "boolean-algebra",
+      "difficulty": "MEDIUM",
+      "type": "MCQ_SINGLE",
+      "question_en": "The output Y of the given circuit",
+      "question_hi": "",
+      "option_a_en": "1",
+      "option_a_hi": "",
+      "option_b_en": "0",
+      "option_b_hi": "",
+      "option_c_en": "X",
+      "option_c_hi": "",
+      "option_d_en": "X'",
+      "option_d_hi": "",
+      "option_e_en": "",
+      "option_e_hi": "",
+      "option_f_en": "",
+      "option_f_hi": "",
+      "correct": "C",
+      "numeric_tolerance": "",
+      "marks": "1",
+      "negative_marks": "0",
+      "solution_en": "",
+      "solution_hi": "",
+      "question_image": "36c76dd3e3d1a2b86ac8e9d54a90173b.webp",
+      "solution_image": "",
+      "tags": "pyq,year:2008,chapter:4653c0c17b,topic:e3b0c44298,subtopic:e3b0c44298,hindi-pending,practice-scoring,licence-unverified,solution-missing,difficulty-unverified",
+      "source": "GATE CSE 2008 | https://pyqbox.com/gate/cse/digital-logic/boolean-algebra/the-output-y-of-the-given-circuit-gate-cse/",
+      "licence": ""
+    },
+    "proposal": {
+      "ref_id": "PYQBOX-gate-cse_digital-logic_182",
+      "question_hi": "दिए गए परिपथ का आउटपुट Y क्या है?",
+      "options": [
+        {
+          "label": "A",
+          "text_hi": "1"
+        },
+        {
+          "label": "B",
+          "text_hi": "0"
+        },
+        {
+          "label": "C",
+          "text_hi": "X"
+        },
+        {
+          "label": "D",
+          "text_hi": "X'"
+        }
+      ],
+      "solution_en": "The circuit consists of three cascaded XOR gates:\n1. For the first XOR gate, the inputs are $0$ and $X$:\n   $$\\text{Output}_1 = 0 \\oplus X = X$$\n2. For the second XOR gate, the inputs are the output of the first gate (which is $X$) and $X$:\n   $$\\text{Output}_2 = X \\oplus X = 0$$\n3. For the third XOR gate, the inputs are the output of the second gate (which is $0$) and $X$:\n   $$Y = 0 \\oplus X = X$$\n\nThus, the output $Y$ is equal to $X$.",
+      "solution_hi": "दिए गए परिपथ में तीन XOR गेट श्रेणीबद्ध (cascaded) हैं:\n1. पहले XOR गेट के लिए इनपुट $0$ और $X$ हैं:\n   $$\\text{Output}_1 = 0 \\oplus X = X$$\n2. दूसरे XOR गेट के लिए इनपुट पहले गेट का आउटपुट ($X$) और $X$ हैं:\n   $$\\text{Output}_2 = X \\oplus X = 0$$\n3. तीसरे XOR गेट के लिए इनपुट दूसरे गेट का आउटपुट ($0$) और $X$ हैं:\n   $$Y = 0 \\oplus X = X$$\n\nअतः, आउटपुट $Y$ का मान $X$ है।",
+      "status": "solved",
+      "proposed_labels": [
+        "C"
+      ],
+      "proposed_numeric": null,
+      "exact_answer": "C",
+      "review_notes": [],
+      "structural_review_issues": [],
+      "source_ref_id": "PYQBOX-gate-cse_digital-logic_182",
+      "review_status": "UNREVIEWED_DRAFT",
+      "source_key_unchanged": true,
+      "model": "gemini-3-8-flash"
+    },
+    "review_status": "DRAFT_REQUIRES_HUMAN_REVIEW",
+    "references": [],
+    "human_expert_approved": false,
+    "source_keys_changed": false,
+    "original_english_explanation_retained": true
+  }
+]

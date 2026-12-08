@@ -86,6 +86,10 @@ export function AiQuestionGeneratorModal({
       for (let i = 0; i < generated.length; i += 1) {
         if (!selectedIndices.has(i) || done.has(i)) continue;
         const q = generated[i];
+        const isNumeric = q.type === 'NUMERIC';
+        if (isNumeric && (q.correctNumeric === null || q.correctNumeric === undefined || !Number.isFinite(q.correctNumeric))) {
+          throw new Error(`Question "${q.textEn.slice(0, 40)}" is NUMERIC and requires a valid numeric answer.`);
+        }
         await api('/v1/admin/questions', {
           method: 'POST',
           json: {
@@ -97,13 +101,15 @@ export function AiQuestionGeneratorModal({
             difficulty: q.difficulty,
             textEn: q.textEn,
             textHi: q.textHi || undefined,
-            options: q.options.map((o) => ({
-              label: o.label,
-              textEn: o.textEn,
-              textHi: o.textHi || undefined,
-            })),
-            correctLabels: q.correctLabels,
-            correctNumeric: q.correctNumeric ?? undefined,
+            options: isNumeric
+              ? []
+              : q.options.map((o) => ({
+                  label: o.label,
+                  textEn: o.textEn,
+                  textHi: o.textHi || undefined,
+                })),
+            correctLabels: isNumeric ? [] : q.correctLabels,
+            correctNumeric: isNumeric ? q.correctNumeric : undefined,
             solutionEn: q.solutionEn || undefined,
             solutionHi: q.solutionHi || undefined,
             marks: q.marks,

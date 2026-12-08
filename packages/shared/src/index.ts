@@ -12,3 +12,4 @@ export * from './wallet';
 export * from './paid-duels';
 
 export * from './pet';
+export * from './enterprise';

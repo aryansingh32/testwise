@@ -45,12 +45,21 @@ export const SEQUENCE_BOUNDS: Record<AnimationName, SequenceBounds> = Object.fro
   }),
 ) as Record<AnimationName, SequenceBounds>;
 
-/** Computes transformed right opaque edge ratio inside a `size x size` box for flush viewport alignment. */
-export function effectiveEdgeRatios(name: AnimationName) {
+/** Computes transformed edge ratios inside a `size x size` box for flush viewport alignment. */
+export function effectiveEdgeRatios(name: AnimationName, flipX = false) {
   const b = SEQUENCE_BOUNDS[name];
   const half = 0.5;
-  const left = half + (b.left - half) * b.scale + b.alignX;
-  const right = half + (b.right - half) * b.scale + b.alignX;
-  return { left: Math.max(0, left), right: Math.min(1.08, right), centerX: b.centerX + b.alignX, footY: b.footY };
+  const rawLeft = Math.max(0, half + (b.left - half) * b.scale + b.alignX);
+  const rawRight = Math.min(1.08, half + (b.right - half) * b.scale + b.alignX);
+  const centerX = b.centerX + b.alignX;
+  if (flipX) {
+    return {
+      left: Math.max(0, 1 - rawRight),
+      right: Math.min(1.08, 1 - rawLeft),
+      centerX: 1 - centerX,
+      footY: b.footY,
+    };
+  }
+  return { left: rawLeft, right: rawRight, centerX, footY: b.footY };
 }
 

@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { Prisma, type User } from '@prisma/client';
@@ -55,23 +55,31 @@ export class WalletController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   async topUp(@CurrentUser() u: User, @Body(new ZodPipe(topUpSchema)) body: z.infer<typeof topUpSchema>) {
-    const order = await this.payments.singleFlight(body.idempotencyKey, () =>
-      this.prisma.$transaction(async (tx) => {
-        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${u.id} FOR UPDATE`;
-        const prior = await tx.order.findUnique({ where: { idempotencyKey: body.idempotencyKey } });
-        if (prior) {
-          if (prior.userId !== u.id || prior.kind !== 'COIN_TOPUP' || prior.refId !== body.packId) throw new BadRequestException('Idempotency key reused for a different purchase');
-          return prior;
-        }
-        const pack = await this.wallet.assertCanTopUp(u.id, body.packId, tx);
-        const { coinValuePaise } = await this.wallet.settings();
-        const o = await this.payments.createOrder(
-          { userId: u.id, kind: 'COIN_TOPUP', refId: pack.id, descriptionEn: `${pack.coins + pack.bonusCoins} coins (${pack.titleEn})`, amountPaise: pack.pricePaise, idempotencyKey: body.idempotencyKey, purchaseSnapshot: { version: 1, coins: pack.coins, bonusCoins: pack.bonusCoins, coinValuePaise, title: pack.titleEn } },
-          tx,
-        );
-        if (o.status === 'PAID') await this.payments.fulfill(o.id, tx);
-        return o;
-      }),
+    const order = await this.payments.singleFlight(JSON.stringify([u.id, 'COIN_TOPUP', body.packId, body.idempotencyKey]), () =>
+      this.prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${u.id} FOR UPDATE`;
+          const prior = await tx.order.findUnique({ where: { idempotencyKey: body.idempotencyKey } });
+          if (prior) {
+            if (prior.userId !== u.id || prior.kind !== 'COIN_TOPUP' || prior.refId !== body.packId) {
+              throw new BadRequestException('Idempotency key reused for a different purchase');
+            }
+            if (prior.status === 'CANCELLED' || prior.status === 'FAILED' || (prior.status === 'CREATED' && prior.expiresAt <= new Date())) {
+              throw new ConflictException('Previous checkout expired or failed. Start a new payment.');
+            }
+            return prior;
+          }
+          const pack = await this.wallet.assertCanTopUp(u.id, body.packId, tx);
+          const { coinValuePaise } = await this.wallet.settings();
+          const o = await this.payments.createOrder(
+            { userId: u.id, kind: 'COIN_TOPUP', refId: pack.id, descriptionEn: `${pack.coins + pack.bonusCoins} coins (${pack.titleEn})`, amountPaise: pack.pricePaise, idempotencyKey: body.idempotencyKey, purchaseSnapshot: { version: 1, coins: pack.coins, bonusCoins: pack.bonusCoins, coinValuePaise, title: pack.titleEn } },
+            tx,
+          );
+          if (o.status === 'PAID') await this.payments.fulfill(o.id, tx);
+          return o;
+        },
+        { maxWait: 5_000, timeout: 25_000 },
+      ),
     );
     return this.payments.checkout(order);
   }
@@ -249,7 +257,11 @@ export class AdminWalletController {
   @RequirePermission(Permission.WALLET_WRITE)
   async shippingCsv() {
     const rows = await this.prisma.redemption.findMany({ where: { status: 'APPROVED', reward: { kind: 'MERCH' } }, include: { reward: true }, orderBy: { createdAt: 'asc' } });
-    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v: unknown) => {
+      const text = String(v ?? '');
+      const safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(text) ? `'${text}` : text;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const header = ['redemptionId', 'item', 'variant', 'name', 'phone', 'line1', 'line2', 'city', 'state', 'pincode'];
     const lines = rows.map((r) => {
       const a = (r.shippingAddress ?? {}) as Record<string, string>;

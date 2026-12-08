@@ -1,0 +1,3632 @@
+{
+  "scope": "All Git-enumerated first-party Admin files and selected cross-system source dependencies",
+  "files": [
+    {
+      "path": "apps/admin/src/pages/PetStudio.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          380
+        ],
+        [
+          381,
+          840
+        ],
+        [
+          841,
+          1260
+        ],
+        [
+          1261,
+          1634
+        ],
+        [
+          1635,
+          1907
+        ]
+      ],
+      "functionsUnderstood": [
+        "uniqueId",
+        "deepMergePetConfig",
+        "extractTokens",
+        "Preview",
+        "DecisionSimulator",
+        "PetStudioPage",
+        "forceReloadFromServer",
+        "save",
+        "restore",
+        "update",
+        "updateCamp",
+        "updateStep",
+        "updateKnowledge",
+        "updateRule",
+        "togglePeekZone",
+        "toggleSafeZone",
+        "toggleCampaignSegment",
+        "addCampaign"
+      ],
+      "dependencies": [
+        "@testwise/shared",
+        "React Query",
+        "components/ui",
+        "lib/api",
+        "PetStudioPanels",
+        "diagnostics-react",
+        "mobile Pet frame manifest and calibration",
+        "AdminController configuration",
+        "AdminPetController"
+      ],
+      "findings": [
+        "Simulator request always uses draft; published simulation option absent",
+        "Publish saves draft and live in two independent mutations",
+        "Linked Banner / Coupon Code label only edits couponCode",
+        "Analytics overview substitutes zero for unavailable data",
+        "Clipboard diagnostic success notice is unconditional"
+      ],
+      "unresolved": [
+        "Runtime consumers and attribution denominators for individual controls"
+      ],
+      "sha256": "cf156fbf72a4461ebae6a73ffcb65aec1c33df02693a91f981d41a4299391fe8",
+      "lineCount": 1907
+    },
+    {
+      "path": "apps/api/src/pet/pet.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          201
+        ]
+      ],
+      "functionsUnderstood": [
+        "PetController.me",
+        "context",
+        "preferences",
+        "history",
+        "event",
+        "collectiveModel",
+        "analyticsBatch",
+        "psychology",
+        "updatePsychology",
+        "AdminPetController.analytics",
+        "collectiveModel",
+        "retrainCollectiveModel",
+        "psychologySummary",
+        "simulate"
+      ],
+      "dependencies": [
+        "PetService",
+        "ZodPipe",
+        "UserAuthGuard",
+        "AdminAuthGuard",
+        "@testwise/shared"
+      ],
+      "findings": [
+        "Collective retraining requires config.write; analytics, collective model, psychology summary and simulation require config.read"
+      ],
+      "unresolved": [
+        "PetService validation, simulator side effects, and model provenance"
+      ],
+      "sha256": "04523e181205d872fe3dd6b0b940144100581e2050a172a0061c148b07967c99",
+      "lineCount": 201
+    },
+    {
+      "path": "packages/shared/src/permissions.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          81
+        ]
+      ],
+      "functionsUnderstood": [
+        "ROLE_PERMISSIONS",
+        "hasPermission"
+      ],
+      "dependencies": [
+        "AdminRole"
+      ],
+      "findings": [
+        "OPERATIONS has config.read without config.write; SUPER_ADMIN receives every permission"
+      ],
+      "unresolved": [
+        "AdminAuthGuard permission override semantics"
+      ],
+      "sha256": "5d866be4c828f035920bd98e4e053a5d0bb5e6a9eae28db78a4750083ef8f010",
+      "lineCount": 81
+    },
+    {
+      "path": "apps/admin/src/components/PetStudioPanels.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          485
+        ],
+        [
+          486,
+          980
+        ],
+        [
+          981,
+          1450
+        ],
+        [
+          1451,
+          1931
+        ]
+      ],
+      "functionsUnderstood": [
+        "sanitizeId",
+        "sanitizeRoutes",
+        "sanitizeActionRoute",
+        "nextUniqueId",
+        "MessageTemplatesPanel",
+        "RevenueCampaignsPanel",
+        "ExperimentsPanel",
+        "BehaviorRulesPanel",
+        "PsychologyAndCollectivePanel",
+        "nested add/update/delete/selection handlers"
+      ],
+      "dependencies": [
+        "PetStudioPage draft editor",
+        "@testwise/shared Pet schemas",
+        "React Query",
+        "lib/api",
+        "components/ui",
+        "AdminPetController"
+      ],
+      "findings": [
+        "Experiment UI labels statistical tests but does not edit variants config, targeting/date/secondary metrics/effect/confidence",
+        "Revenue editor exposes only first trigger event, no trigger conditions or secondary triggers, no session cap/dismissal limit/weights inputs, and no series/referral optimizer controls",
+        "Behavior rule UI offers seven action types but no trait/delay inputs",
+        "Psychology custom segment UI uses preset traits with no trait controls",
+        "Templates have no conditions editor"
+      ],
+      "unresolved": [
+        "Which omitted values and visible settings have active evaluator consumers",
+        "Operational consequences of each control"
+      ],
+      "sha256": "46068f6fcc9d520ae735474678ba876748e381e01aa9bc19a7d5dc1eb86540c4",
+      "lineCount": 1931
+    },
+    {
+      "path": "apps/admin/src/main.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          158
+        ]
+      ],
+      "functionsUnderstood": [
+        "App",
+        "PetStudioPage lazy registration",
+        "queryClient"
+      ],
+      "dependencies": [
+        "Layout",
+        "Admin API session"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "ca831bebc6bc8effecfc87c2bd3c038351b56ee621f468d250bab2420dc21eed",
+      "lineCount": 158
+    },
+    {
+      "path": "apps/admin/src/components/Layout.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          343
+        ]
+      ],
+      "functionsUnderstood": [
+        "isNavItemActive",
+        "PageAccess",
+        "SidebarContent",
+        "Layout"
+      ],
+      "dependencies": [
+        "lib/api.can",
+        "React Router"
+      ],
+      "findings": [
+        "A-PET-12"
+      ],
+      "unresolved": [],
+      "sha256": "11920e5e10006b7ae417815f4be779965a6748164d2bbeadef793c9b3dc970f4",
+      "lineCount": 343
+    },
+    {
+      "path": "apps/admin/src/lib/api.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          316
+        ]
+      ],
+      "functionsUnderstood": [
+        "resolveMediaUrl",
+        "isAdminSession",
+        "ApiError",
+        "getSession",
+        "setSession",
+        "onSessionChange",
+        "backoffMs",
+        "fetchWithTimeout",
+        "refresh",
+        "parseError",
+        "api",
+        "downloadWithAuth",
+        "download",
+        "login",
+        "logout",
+        "can"
+      ],
+      "dependencies": [
+        "browser fetch",
+        "session persistence",
+        "AdminAuthController",
+        "diagnostics"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "82ffce965fe71c5229b0a6e35fa3edfc59f346b6c3c91d9ab16c22f5958d179b",
+      "lineCount": 316
+    },
+    {
+      "path": "apps/admin/src/lib/diagnostics.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          150
+        ]
+      ],
+      "functionsUnderstood": [
+        "readInitial",
+        "sanitizePath",
+        "sanitizeText",
+        "persist",
+        "setTelemetrySender",
+        "recordDiagnostic",
+        "getDiagnostics",
+        "clearDiagnostics",
+        "subscribeDiagnostics",
+        "summarizeDiagnostics",
+        "formatDiagnosticsBundle"
+      ],
+      "dependencies": [
+        "sessionStorage",
+        "browser error handlers",
+        "api telemetry sender"
+      ],
+      "findings": [
+        "A-PET-14"
+      ],
+      "unresolved": [],
+      "sha256": "67622a5402e2c17348be1f54dd1087faae8e13d3e66011312432e795b12631b8",
+      "lineCount": 150
+    },
+    {
+      "path": "apps/admin/src/lib/diagnostics-react.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          13
+        ]
+      ],
+      "functionsUnderstood": [
+        "useDiagnosticsSnapshot"
+      ],
+      "dependencies": [
+        "lib/diagnostics",
+        "React"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "d8b8ae39ae2b84919225132858c10d7ab7768fdf4e1c6224fbec4c0f56941951",
+      "lineCount": 13
+    },
+    {
+      "path": "apps/admin/src/pages/Settings.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          149
+        ],
+        [
+          150,
+          276
+        ],
+        [
+          277,
+          380
+        ],
+        [
+          381,
+          540
+        ],
+        [
+          541,
+          754
+        ]
+      ],
+      "functionsUnderstood": [
+        "SettingsPage",
+        "PetManagedCard",
+        "ConfigCard",
+        "HistoryModal",
+        "SecretInput",
+        "NumberCsvInput",
+        "ArrayEditor"
+      ],
+      "dependencies": [
+        "app-config API",
+        "PetStudio deep link",
+        "lib/api",
+        "components/ui"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "67da26f110ff0e893b4d8df1a2f8be41a07f400f57035f1cb08e80cc5b87bfad",
+      "lineCount": 754
+    },
+    {
+      "path": "apps/admin/src/pages/BusinessIntelligence.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          360
+        ],
+        [
+          361,
+          762
+        ]
+      ],
+      "functionsUnderstood": [
+        "BusinessIntelligence",
+        "exportSummary",
+        "getWindowMs",
+        "formatPaiseCompact",
+        "triggerDownload",
+        "DailyRevenueSvgChart",
+        "ActiveUsersComparisonSvg",
+        "LtvSvgChart"
+      ],
+      "dependencies": [
+        "AdminPetController.analytics",
+        "EnterpriseOperationsController.experiments",
+        "EnterpriseAnalyticsController.features",
+        "MonitoringService.getBusinessMetrics"
+      ],
+      "findings": [
+        "A-PET-02",
+        "A-PET-12"
+      ],
+      "unresolved": [
+        "Remaining enterprise business/feature adoption source trace"
+      ],
+      "sha256": "d361e342b1768ce1bddf7086d87f7917600c24fde6556277a63cc1f47b36fb2a",
+      "lineCount": 762
+    },
+    {
+      "path": "apps/admin/src/pages/UserIntelligence.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          355
+        ],
+        [
+          356,
+          715
+        ],
+        [
+          716,
+          1090
+        ],
+        [
+          1091,
+          1455
+        ]
+      ],
+      "functionsUnderstood": [
+        "UserIntelligence",
+        "runFunnel",
+        "exportJourney",
+        "openSessionReplay",
+        "RouteBarChart",
+        "ClickHeatmapSvg",
+        "SessionReplayPlayer",
+        "UserOverviewModal"
+      ],
+      "dependencies": [
+        "EnterpriseAnalyticsController",
+        "MetricWidget",
+        "components/ui"
+      ],
+      "findings": [
+        "A-PET-12",
+        "A-PET-20"
+      ],
+      "unresolved": [],
+      "sha256": "a9369ea93ff17e84094f97bffffd0f75833b3d47e0e8d6577409134ce0772317",
+      "lineCount": 1455
+    },
+    {
+      "path": "apps/api/src/app-config/app-config.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          52
+        ]
+      ],
+      "functionsUnderstood": [
+        "PublicConfigController.getPublic",
+        "AdminConfigController.list",
+        "history",
+        "preview",
+        "restore",
+        "update"
+      ],
+      "dependencies": [
+        "AppConfigService",
+        "AdminAuthGuard",
+        "Permission"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "b063b0dcbec2d97835cf865b27dd454f2b42e7713c7778e2bf5df62249cebe08",
+      "lineCount": 52
+    },
+    {
+      "path": "apps/api/src/app-config/app-config.service.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          291
+        ]
+      ],
+      "functionsUnderstood": [
+        "redactPublic",
+        "mergeConfigDefaults",
+        "collectDiffPaths",
+        "maskAdminSecrets",
+        "hasMaskedSecret",
+        "preserveMaskedSecrets",
+        "AppConfigService.onModuleInit",
+        "registerValidator",
+        "isKey",
+        "get",
+        "getPublic",
+        "listForAdmin",
+        "parseSchema",
+        "runValidator",
+        "preview",
+        "restore",
+        "update",
+        "history"
+      ],
+      "dependencies": [
+        "Prisma AppConfig and ConfigChange",
+        "Redis cache/pubsub",
+        "AuditService",
+        "CONFIG_REGISTRY"
+      ],
+      "findings": [
+        "A-PET-10",
+        "A-PET-11"
+      ],
+      "unresolved": [],
+      "sha256": "cee334e95fd31e0a5fcc1e4228ad2355db20f662b61a059b58e3bcab603329f8",
+      "lineCount": 291
+    },
+    {
+      "path": "apps/api/src/app-config/config-concurrency.spec.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          68
+        ]
+      ],
+      "functionsUnderstood": [
+        "setup",
+        "version precondition tests",
+        "admin snapshot",
+        "preview",
+        "restore"
+      ],
+      "dependencies": [
+        "AppConfigService",
+        "mock Prisma transaction"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "738b05939c166cdd875f814528bd2845d7ae69b52d34085f63100f92c151e5eb",
+      "lineCount": 68
+    },
+    {
+      "path": "apps/api/src/common/auth.guards.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          134
+        ]
+      ],
+      "functionsUnderstood": [
+        "bearer",
+        "UserAuthGuard.onModuleInit",
+        "invalidateUser",
+        "canActivate",
+        "AdminAuthGuard.canActivate",
+        "RequirePermission",
+        "CurrentUser",
+        "CurrentAdmin",
+        "AdminActor"
+      ],
+      "dependencies": [
+        "TokensService",
+        "PrismaService",
+        "RedisService",
+        "ROLE_PERMISSIONS"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "b7d68ffd829f73ae35dc7a87f740e87f1256bd52cac0c1a2e5cf4ed35c742141",
+      "lineCount": 134
+    },
+    {
+      "path": "apps/api/src/admin/admin.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          454
+        ]
+      ],
+      "functionsUnderstood": [
+        "AdminAuthController.login",
+        "refresh",
+        "logout",
+        "me",
+        "AdminController.dashboard",
+        "listAdmins",
+        "createAdmin",
+        "updateAdmin",
+        "listUsers",
+        "getUser",
+        "setUserStatus",
+        "recordClientTelemetry",
+        "auditLog"
+      ],
+      "dependencies": [
+        "TokensService",
+        "Prisma",
+        "AdminAuthGuard",
+        "AuditService",
+        "NotificationsService"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "sha256": "fdb2623e6e97c1ddebe475eb04a1f142d41762ac132bda7263dbbfbcaddca847",
+      "lineCount": 454
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-operations.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          164
+        ],
+        [
+          165,
+          310
+        ],
+        [
+          311,
+          432
+        ],
+        [
+          433,
+          553
+        ],
+        [
+          554,
+          796
+        ],
+        [
+          797,
+          901
+        ]
+      ],
+      "functionsUnderstood": [
+        "EnterpriseOperationsController",
+        "compareMetric",
+        "impact/lessons/action normalization",
+        "runbook and maintenance controls",
+        "evaluateAlertRules",
+        "postmortem",
+        "experiments",
+        "incident and comment operations",
+        "executeRunbookStep"
+      ],
+      "dependencies": [
+        "Prisma",
+        "MonitoringService",
+        "SecurityEnforcerMiddleware",
+        "Pet config",
+        "PetEvent"
+      ],
+      "findings": [
+        "A-CORE-21",
+        "A-CORE-22",
+        "A-CORE-23"
+      ],
+      "unresolved": [],
+      "sha256": "a768762b680214b40d392f915bd4e76651113b7c61d2928fd44dfb18ca8190f4",
+      "lineCount": 901
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-analytics.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          124
+        ],
+        [
+          125,
+          218
+        ],
+        [
+          219,
+          423
+        ],
+        [
+          424,
+          442
+        ],
+        [
+          443,
+          468
+        ]
+      ],
+      "functionsUnderstood": [
+        "live",
+        "search",
+        "userOverview",
+        "userJourney",
+        "listSessions",
+        "getSessionReplay",
+        "computeFunnel",
+        "funnels",
+        "retention",
+        "heatmap",
+        "features",
+        "ltv"
+      ],
+      "dependencies": [
+        "AdminAuthGuard",
+        "Prisma telemetry/profile",
+        "MonitoringService"
+      ],
+      "findings": [
+        "A-PET-12",
+        "A-PET-19",
+        "A-PET-20"
+      ],
+      "unresolved": [],
+      "sha256": "56b2111b61541df061fc9ea2a23df6da7f2c4ae30be1ab85000182193ad0b2dc",
+      "lineCount": 468
+    },
+    {
+      "path": "apps/api/src/pet/pet.service.ts",
+      "status": "partial",
+      "lineRanges": [
+        [
+          177,
+          244
+        ],
+        [
+          561,
+          653
+        ],
+        [
+          717,
+          804
+        ],
+        [
+          813,
+          846
+        ],
+        [
+          857,
+          913
+        ],
+        [
+          953,
+          980
+        ],
+        [
+          1054,
+          1125
+        ],
+        [
+          1120,
+          1168
+        ],
+        [
+          1195,
+          1230
+        ],
+        [
+          1261,
+          1289
+        ],
+        [
+          1411,
+          2089
+        ],
+        [
+          2090,
+          2300
+        ]
+      ],
+      "functionsUnderstood": [
+        "getMe",
+        "savePreferences",
+        "saveHistory",
+        "recordEvent",
+        "partial getContext",
+        "getAnalytics",
+        "simulate",
+        "getCollectiveModel",
+        "retrainCollectiveModel",
+        "recordAnalyticsBatch",
+        "getPsychology",
+        "hydratePsychologyProfile",
+        "updatePsychology",
+        "getPsychologySummary"
+      ],
+      "dependencies": [
+        "AppConfigService",
+        "Prisma PetEvent/UserPsychologyProfile/Order/CollectiveLearningModel",
+        "AttemptsService",
+        "NotificationsService",
+        "MissionsService"
+      ],
+      "findings": [
+        "A-PET-01",
+        "A-PET-03",
+        "A-PET-04",
+        "A-PET-05",
+        "A-PET-06",
+        "A-PET-09",
+        "A-PET-13",
+        "A-PET-17",
+        "A-PET-18",
+        "A-PET-19",
+        "A-PET-23",
+        "A-PET-24",
+        "A-PET-25",
+        "A-PET-26"
+      ],
+      "unresolved": [
+        "Remaining service lines handled by Pet backend review"
+      ],
+      "sha256": "1633f5e8bb8dda07dfa58b4d0c9113bbbb2d3fe6bbb41ed6e3b02167162505e7",
+      "lineCount": 2300
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "status": "partial",
+      "lineRanges": [
+        [
+          1928,
+          1970
+        ],
+        [
+          2442,
+          2476
+        ]
+      ],
+      "functionsUnderstood": [
+        "PetPreference",
+        "PetTutorialHistory",
+        "PetEvent",
+        "UserPsychologyProfile",
+        "CollectiveLearningModel"
+      ],
+      "dependencies": [
+        "Prisma",
+        "PostgreSQL"
+      ],
+      "findings": [
+        "A-PET-05",
+        "A-PET-09"
+      ],
+      "unresolved": [
+        "Other Prisma models handled by backend review"
+      ],
+      "sha256": "191784b2f9c52b7cf1150086c2fc361654caafc2d0680446f15edfcc0b673f4d",
+      "lineCount": 2476
+    },
+    {
+      "path": "packages/shared/src/pet.ts",
+      "status": "partial",
+      "lineRanges": [
+        [
+          1017,
+          1098
+        ],
+        [
+          2180,
+          2263
+        ]
+      ],
+      "functionsUnderstood": [
+        "petConfigSchema",
+        "superRefine",
+        "PET_DEFAULT_CONFIG (top-level and advanced flag starts)"
+      ],
+      "dependencies": [
+        "Zod",
+        "PetCampaign/Tutorial/Template/Rule/Experiment schemas"
+      ],
+      "findings": [
+        "A-PET-15"
+      ],
+      "unresolved": [
+        "Remaining shared source handled by Pet backend review"
+      ],
+      "sha256": "e3744054b14f18721520c9ed4e4930b7850017f607015bd04a45280a59235a41",
+      "lineCount": 2290
+    },
+    {
+      "path": "apps/mobile/src/lib/session.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          196
+        ]
+      ],
+      "functionsUnderstood": [
+        "SessionProvider",
+        "applyUser",
+        "reloadConfig",
+        "restoreUser",
+        "onAuth",
+        "useSession",
+        "session actions"
+      ],
+      "dependencies": [
+        "student API",
+        "Firebase Auth",
+        "React Query",
+        "PublicConfigController"
+      ],
+      "findings": [
+        "A-PET-11"
+      ],
+      "unresolved": [],
+      "sha256": "02993c0e0bbafa370be804118b27db0ff5e42d7c6c576917456e01a9663c31d7",
+      "lineCount": 196
+    },
+    {
+      "path": "apps/mobile/src/pet/decisionEngine.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          155
+        ]
+      ],
+      "functionsUnderstood": [
+        "evaluatePetDecision"
+      ],
+      "dependencies": [
+        "promotionDecision",
+        "evaluateSegments",
+        "petProtectedRoute"
+      ],
+      "findings": [
+        "A-PET-01",
+        "A-PET-11"
+      ],
+      "unresolved": [],
+      "sha256": "ba59b7e8b5b187cfcbb79e0175dce4e1eb55008c47b0aea69a2d50edf9a32046",
+      "lineCount": 155
+    },
+    {
+      "path": "apps/mobile/src/pet/PetProvider.tsx",
+      "status": "partial",
+      "lineRanges": [
+        [
+          447,
+          464
+        ],
+        [
+          600,
+          780
+        ],
+        [
+          802,
+          965
+        ],
+        [
+          1180,
+          1220
+        ],
+        [
+          1690,
+          1730
+        ],
+        [
+          1794,
+          1826
+        ],
+        [
+          1998,
+          2100
+        ],
+        [
+          2504,
+          2550
+        ]
+      ],
+      "functionsUnderstood": [
+        "clearTransientOverlays (end)",
+        "showMessage",
+        "triggerPeekZone",
+        "initializeIntelligence",
+        "fetchContext (partial)",
+        "account reset effect (partial)"
+      ],
+      "dependencies": [
+        "revenueOptimizer",
+        "collectiveLearning",
+        "psychologyProfiler",
+        "event queue",
+        "Pet Context API"
+      ],
+      "findings": [
+        "A-PET-01",
+        "A-PET-02",
+        "A-PET-07",
+        "A-PET-11",
+        "A-PET-17",
+        "A-PET-21",
+        "A-PET-26"
+      ],
+      "unresolved": [
+        "Remaining provider lines handled by mobile review"
+      ],
+      "sha256": "8566745381b69187353637b6f7e4088d7a73186c61ff915cc230452359475991",
+      "lineCount": 2871
+    },
+    {
+      "path": "apps/mobile/src/pet/revenueOptimizer.ts",
+      "status": "partial",
+      "lineRanges": [
+        [
+          230,
+          436
+        ],
+        [
+          571,
+          650
+        ]
+      ],
+      "functionsUnderstood": [
+        "selectRevenueActions (end)",
+        "getEligibleCampaigns",
+        "evaluateTrigger",
+        "scoreCampaign",
+        "selectVariant (beginning)",
+        "applyRevenueOptimization",
+        "contextHasFreeContest",
+        "contextHasFreePreview",
+        "getScrollAnchorForCampaign",
+        "generateBaselineActions (beginning)"
+      ],
+      "dependencies": [
+        "message templates",
+        "PetConfig",
+        "psychology profile",
+        "campaign cap storage"
+      ],
+      "findings": [
+        "A-PET-02",
+        "A-PET-07",
+        "A-PET-08"
+      ],
+      "unresolved": [
+        "Remaining optimizer lines handled by Pet backend/mobile review"
+      ],
+      "sha256": "fbaa9e4836992a44e593a750d8290c6142b363799f83435e823daa07dcd7bc05",
+      "lineCount": 803
+    },
+    {
+      "path": "apps/mobile/src/pet/intelligence.ts",
+      "status": "partial",
+      "lineRanges": [
+        [
+          97,
+          122
+        ],
+        [
+          739,
+          826
+        ],
+        [
+          1035,
+          1135
+        ],
+        [
+          1981,
+          2020
+        ]
+      ],
+      "functionsUnderstood": [
+        "deriveContextEvents (end)",
+        "deriveHomePageContextEvents (beginning)"
+      ],
+      "dependencies": [
+        "PetContext promotionAuth",
+        "PetConfig rules",
+        "behavior profile"
+      ],
+      "findings": [
+        "A-PET-13",
+        "A-PET-23"
+      ],
+      "unresolved": [
+        "Remaining source handled by mobile review"
+      ],
+      "sha256": "4da51e2c1a7d3640f7a8a991efab4a10374cad0076158dfd434016bd0c0bc26c",
+      "lineCount": 2332
+    },
+    {
+      "path": "apps/api/src/admin/services/monitoring.service.ts",
+      "dependencies": [
+        "Prisma PetEvent",
+        "User",
+        "Order",
+        "WalletTxn",
+        "Attempt",
+        "retention aggregation"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          319
+        ],
+        [
+          320,
+          466
+        ],
+        [
+          467,
+          655
+        ]
+      ],
+      "functionsUnderstood": [
+        "logRequest",
+        "getLatencyPercentiles",
+        "getLatencyByEndpoint",
+        "getErrorRate",
+        "checkDependencies",
+        "getBusinessMetrics",
+        "buildRetentionGrid",
+        "calculateRetention",
+        "calculateAvgSessionDuration",
+        "getSLOs",
+        "widget methods",
+        "getRealtimeMetrics",
+        "checkMetricThresholds"
+      ],
+      "findings": [
+        "A-PET-19",
+        "A-PET-22"
+      ],
+      "unresolved": [],
+      "lineCount": 655,
+      "sha256": "f9fc923cb5e295664c91df47fa4131435e6279113ee9d449ee0225f09e663a0b"
+    },
+    {
+      "path": "apps/admin/src/components/ui.tsx",
+      "dependencies": [
+        "React",
+        "lib/api.ApiError",
+        "browser form controls"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          299
+        ],
+        [
+          300,
+          589
+        ]
+      ],
+      "functionsUnderstood": [
+        "cx",
+        "Button",
+        "Field",
+        "Input",
+        "Textarea",
+        "Select",
+        "Toggle",
+        "Card",
+        "Badge",
+        "PageHeader",
+        "Modal",
+        "extractErrorDetails",
+        "ErrorBox",
+        "QueryNotice",
+        "Empty",
+        "Table",
+        "Pager",
+        "TabBar",
+        "SearchBar",
+        "DraftNumberInput",
+        "CsvInput",
+        "fmtDate",
+        "toLocalInput",
+        "fromLocalInput"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 589,
+      "sha256": "59c2a8ef19e2f98eb698909d1c132ef41ad11b1c4d593fce94943b10fd309373"
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "dependencies": [
+        "NestJS",
+        "AdminConfigController",
+        "AdminPetController",
+        "PetService",
+        "SecurityEnforcerMiddleware"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          212
+        ]
+      ],
+      "functionsUnderstood": [
+        "HealthController.health",
+        "CoreModule",
+        "AdminModule",
+        "AppModule.configure",
+        "module wiring"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 212,
+      "sha256": "3163983ccec3cf8503982b92c4f473be675eda231c4177b6a61105d851ecee05"
+    },
+    {
+      "path": "apps/mobile/src/pet/promotionPolicy.ts",
+      "dependencies": [
+        "PetMicroEvent",
+        "PetContextDto",
+        "tracker"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          119
+        ],
+        [
+          120,
+          147
+        ]
+      ],
+      "functionsUnderstood": [
+        "commercialRules",
+        "promotionDecision",
+        "canShowCommercial"
+      ],
+      "findings": [
+        "Promotion classification fails open for newer source events"
+      ],
+      "unresolved": [],
+      "lineCount": 147,
+      "sha256": "073b06e7890399d3b34b15b93bd6ffb6340db9afac5409c4bcd11990832b484b"
+    },
+    {
+      "path": "apps/mobile/src/pet/psychologyProfiler.ts",
+      "dependencies": [
+        "storage",
+        "student API",
+        "PetContextDto"
+      ],
+      "status": "partial",
+      "lineRanges": [
+        [
+          413,
+          479
+        ],
+        [
+          553,
+          590
+        ]
+      ],
+      "functionsUnderstood": [
+        "buildPsychologyProfile",
+        "generateEmbedding (start)",
+        "fetchPsychologyProfile",
+        "syncPsychologyProfile"
+      ],
+      "findings": [
+        "A-PET-17"
+      ],
+      "unresolved": [
+        "Remaining profiler logic falls under mobile/backend sweep"
+      ],
+      "lineCount": 590,
+      "sha256": "bd638fc39b3888ec3237743a9f88c15357b95ee903f99324fb4a2a45ac570087"
+    },
+    {
+      "path": "apps/mobile/src/pet/collectiveLearning.ts",
+      "dependencies": [
+        "storage",
+        "student API",
+        "collective model helpers"
+      ],
+      "status": "partial",
+      "lineRanges": [
+        [
+          106,
+          198
+        ],
+        [
+          207,
+          272
+        ]
+      ],
+      "functionsUnderstood": [
+        "initializeCollectiveLearning",
+        "loadCachedModel",
+        "saveCachedModel",
+        "needsModelRefresh",
+        "fetchCollectiveModel",
+        "startSyncLoop",
+        "syncWithServer (start)"
+      ],
+      "findings": [
+        "A-PET-18",
+        "A-PET-26"
+      ],
+      "unresolved": [
+        "Remaining collective logic falls under mobile/backend sweep"
+      ],
+      "lineCount": 539,
+      "sha256": "b371f946277360f966ecef27f9f124c3d39b2b3b7ec89f403e94842658e3e6d8"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise.controller.ts",
+      "dependencies": [
+        "MonitoringService",
+        "Prisma",
+        "admin auth and validation"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          215
+        ]
+      ],
+      "functionsUnderstood": [
+        "EnterpriseMonitoringController",
+        "latency/error/dependency/throughput/live/SLO handlers",
+        "dashboard and widget CRUD"
+      ],
+      "findings": [
+        "A-CORE-20",
+        "A-CORE-28"
+      ],
+      "unresolved": [],
+      "lineCount": 215,
+      "sha256": "c5d515fd06db911a05ce4f3b91a5e1d148e19d965cc497e6bd660899f0df87f1"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261130120000_pet_companion/migration.sql",
+      "dependencies": [
+        "PostgreSQL migration",
+        "schema.prisma"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          18
+        ]
+      ],
+      "functionsUnderstood": [
+        "CREATE TABLE PetPreference",
+        "CREATE TABLE PetTutorialHistory",
+        "CREATE TABLE PetEvent",
+        "CREATE INDEX"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 18,
+      "sha256": "1d4eac020cf60adea9ea09b8fbc53462cf9f44696ded001212e181dc782c0720"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261130150000_pet_intelligence/migration.sql",
+      "dependencies": [
+        "PostgreSQL migration",
+        "schema.prisma"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          5
+        ]
+      ],
+      "functionsUnderstood": [
+        "ALTER PetEvent dedupeKey and meta",
+        "CREATE INDEX non-unique"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 5,
+      "sha256": "84a29c93f11b1ead2e79112755ba4123febb2d8e7f97caa99215f7f466458ca1"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261130180000_pet_promotion_preference/migration.sql",
+      "dependencies": [
+        "PostgreSQL migration",
+        "schema.prisma"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "functionsUnderstood": [
+        "ALTER PetPreference promotionsDisabled"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 1,
+      "sha256": "0b14522edf74fde17af069ae853b98f6c944de61a488cf8052972adb1db0919c"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261207120000_enterprise_telemetry_pet_hardening/migration.sql",
+      "dependencies": [
+        "PostgreSQL migration",
+        "schema.prisma"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          148
+        ]
+      ],
+      "functionsUnderstood": [
+        "ALTER Banner and PetEvent",
+        "CREATE VisitorSession",
+        "CREATE UserTelemetryEvent",
+        "CREATE UserPsychologyProfile",
+        "CREATE CollectiveLearningModel",
+        "CREATE INDEX and foreign keys"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 148,
+      "sha256": "744cde9d1d130183064bacb1baed6dc3a67ee77f69b1746c9e54adcd1d199694"
+    },
+    {
+      "path": "apps/admin/src/pages/Cms.tsx",
+      "dependencies": [
+        "AdminCmsController",
+        "shared UI",
+        "admin API",
+        "useTaxonomy",
+        "Banner"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          205
+        ],
+        [
+          206,
+          405
+        ]
+      ],
+      "functionsUnderstood": [
+        "isDarkHex",
+        "CmsPage",
+        "move",
+        "saveSections",
+        "BannerList",
+        "BannerForm",
+        "upload",
+        "uploadVideo",
+        "save banner"
+      ],
+      "findings": [
+        "A-PET-23"
+      ],
+      "unresolved": [],
+      "lineCount": 405,
+      "sha256": "29dda1c971fafd215073289f1f123e22713085dd4485478e163b4c0cdf31ee1b"
+    },
+    {
+      "path": "apps/api/src/cms/cms.controller.ts",
+      "dependencies": [
+        "Banner",
+        "Prisma",
+        "TtlCache",
+        "StorageService",
+        "AdminAuthGuard",
+        "MissionsService",
+        "AppConfigService"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          147
+        ],
+        [
+          148,
+          304
+        ]
+      ],
+      "functionsUnderstood": [
+        "toBannerDto",
+        "bannerData",
+        "HomeController.continueLearning",
+        "eventAds",
+        "home",
+        "AdminCmsController.bannerImage",
+        "bannerVideo",
+        "banners",
+        "createBanner",
+        "updateBanner",
+        "deleteBanner",
+        "sections",
+        "updateSections"
+      ],
+      "findings": [
+        "A-PET-23"
+      ],
+      "unresolved": [],
+      "lineCount": 304,
+      "sha256": "c42598ddd499b0910ed98a8082dd3094de165656f5634195ac189214a5bde933"
+    },
+    {
+      "path": "apps/api/src/engagement/engagement.services.ts",
+      "dependencies": [
+        "Prisma",
+        "AppConfigService",
+        "GameCoinsService",
+        "NotificationsService"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          88
+        ]
+      ],
+      "functionsUnderstood": [
+        "istDayStart",
+        "istDateKey",
+        "XpService.award",
+        "MissionsService.forUser",
+        "publicName"
+      ],
+      "findings": [
+        "A-PET-24"
+      ],
+      "unresolved": [],
+      "lineCount": 88,
+      "sha256": "c134f1e134be673df50180c8faa99adffbb9449e024fb13a587fdcddc88328fd"
+    },
+    {
+      "path": "apps/api/src/engagement/game-coins.service.ts",
+      "dependencies": [
+        "WalletService",
+        "Prisma ledger",
+        "AppConfigService",
+        "NotificationsService"
+      ],
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          116
+        ]
+      ],
+      "functionsUnderstood": [
+        "earnedToday",
+        "grant",
+        "enabled",
+        "sync",
+        "missionCompleted",
+        "rewards",
+        "claimDaily"
+      ],
+      "findings": [
+        "A-PET-24"
+      ],
+      "unresolved": [],
+      "lineCount": 116,
+      "sha256": "c99db2ab703f6adc35f5ceca5c501d961cb3442b5b52fa3b2d69c8a8dce3748a"
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.service.ts",
+      "dependencies": [
+        "AppConfigService",
+        "Prisma Wallet/CoinPack/Order"
+      ],
+      "status": "partial",
+      "lineRanges": [
+        [
+          309,
+          336
+        ]
+      ],
+      "functionsUnderstood": [
+        "packs",
+        "assertCanTopUp (core eligibility)"
+      ],
+      "findings": [
+        "A-PET-25"
+      ],
+      "unresolved": [
+        "Remaining wallet source in general audit"
+      ],
+      "lineCount": 861,
+      "sha256": "51e2ebcbe5000e82f812db4791c8f7fb6c5e35d45050c310d4d3aa0a46de747a"
+    },
+    {
+      "path": "packages/shared/src/schemas.ts",
+      "dependencies": [
+        "Zod"
+      ],
+      "status": "partial",
+      "lineRanges": [
+        [
+          339,
+          370
+        ]
+      ],
+      "functionsUnderstood": [
+        "bannerSchema",
+        "BannerInput",
+        "homeSectionUpdateSchema (start)"
+      ],
+      "findings": [
+        "A-PET-23"
+      ],
+      "unresolved": [
+        "Remaining shared schemas in general audit"
+      ],
+      "lineCount": 416,
+      "sha256": "bbf758180c65bb31da8c708f67d46841b62aa9628ecc4b1630dd0aee938a663b"
+    },
+    {
+      "path": "apps/admin/src/pages/Finance.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          357
+        ]
+      ],
+      "functionsUnderstood": [
+        "FinancePage",
+        "Stat",
+        "Overview",
+        "Orders",
+        "Refunds",
+        "Ledger",
+        "Webhooks",
+        "OrderDetailPage"
+      ],
+      "dependencies": [
+        "AdminFinanceController",
+        "React Query",
+        "admin API",
+        "shared formatRupees"
+      ],
+      "findings": [
+        "A-CORE-01"
+      ],
+      "unresolved": [
+        "Verify gateway reconciliation as provider evidence versus internal records"
+      ],
+      "lineCount": 357,
+      "sha256": "4c63c86274c9db313a07606218289e5199788a8afad874611b7facffb1c4a743"
+    },
+    {
+      "path": "apps/admin/src/pages/Wallet.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          274
+        ],
+        [
+          275,
+          548
+        ]
+      ],
+      "functionsUnderstood": [
+        "WalletPage",
+        "Redemptions",
+        "ProcessRedemption",
+        "Rewards",
+        "RewardEditor",
+        "VoucherCodes",
+        "Packs",
+        "UserWallets",
+        "UserWallet",
+        "ReferralsView"
+      ],
+      "dependencies": [
+        "AdminWalletController",
+        "AdminController user search",
+        "ReferralController.adminStats",
+        "wallet DTO"
+      ],
+      "findings": [
+        "A-CORE-02",
+        "A-CORE-03"
+      ],
+      "unresolved": [
+        "Trace student-facing payment and reward effects in backend coverage"
+      ],
+      "lineCount": 548,
+      "sha256": "ac5d1026acecb3ffc094fa16abf3cd185c9fbd762cef00a197b175e7fa078a9b"
+    },
+    {
+      "path": "apps/admin/src/pages/Store.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          305
+        ],
+        [
+          306,
+          607
+        ],
+        [
+          608,
+          907
+        ],
+        [
+          908,
+          1196
+        ],
+        [
+          1197,
+          1492
+        ],
+        [
+          1493,
+          1770
+        ],
+        [
+          1771,
+          2036
+        ]
+      ],
+      "functionsUnderstood": [
+        "StorePage",
+        "DiscountEventsTab",
+        "validateDiscountEventDraft",
+        "DiscountEventForm",
+        "CollectionForm",
+        "CouponForm",
+        "SeriesEditorPage",
+        "status/formatting/payload helpers"
+      ],
+      "dependencies": [
+        "AdminStoreController",
+        "AdminCmsController",
+        "shared discount event schema",
+        "catalog",
+        "wallet config"
+      ],
+      "findings": [
+        "A-CORE-04",
+        "A-CORE-05",
+        "A-CORE-06"
+      ],
+      "unresolved": [
+        "Trace archived item library behavior in student frontend"
+      ],
+      "lineCount": 2036,
+      "sha256": "5ee0a331af75b2556ebbc124459ef9c25ae0da47bddbbdae78a6321b7cbfbf51"
+    },
+    {
+      "path": "apps/api/src/referral/referral.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          37
+        ]
+      ],
+      "functionsUnderstood": [
+        "stats",
+        "claim",
+        "adminStats"
+      ],
+      "dependencies": [
+        "ReferralService",
+        "UserAuthGuard",
+        "AdminAuthGuard",
+        "ZodPipe"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Review adminStats aggregation separately"
+      ],
+      "lineCount": 37,
+      "sha256": "748fcc3fc52fd4455d3fe64492264f137994cecc85b40fd792b24563792464bf"
+    },
+    {
+      "path": "apps/admin/src/pages/PaymentOperations.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          320
+        ],
+        [
+          321,
+          680
+        ],
+        [
+          681,
+          1035
+        ],
+        [
+          1036,
+          1430
+        ]
+      ],
+      "functionsUnderstood": [
+        "PaymentOperations",
+        "buildParams",
+        "provider and payment formatting",
+        "overview/health/settlement/dispute/refund/PCI/analytics UI",
+        "mutation handlers"
+      ],
+      "dependencies": [
+        "EnterprisePaymentsController",
+        "MetricWidget",
+        "React Query"
+      ],
+      "findings": [
+        "A-CORE-07",
+        "A-CORE-08",
+        "A-CORE-09"
+      ],
+      "unresolved": [
+        "Verify operational row provenance outside first-party API source"
+      ],
+      "lineCount": 1430,
+      "sha256": "77e0525d481da722d2442f99a6a415a89554e045223dbc5527db2283410d69a6"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-payments.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          274
+        ]
+      ],
+      "functionsUnderstood": [
+        "providerHealth",
+        "analytics",
+        "settlements",
+        "reconcileSettlement",
+        "chargebacks",
+        "updateChargeback",
+        "refundWorkflows",
+        "processRefundWorkflow",
+        "actionRefundWorkflow",
+        "pciChecks",
+        "updatePciCheck"
+      ],
+      "dependencies": [
+        "PaymentsService",
+        "AuditService",
+        "Prisma Order/Refund/Settlement/Chargeback/RefundWorkflow/PCIComplianceCheck",
+        "ZodPipe"
+      ],
+      "findings": [
+        "A-CORE-07",
+        "A-CORE-08",
+        "A-CORE-09"
+      ],
+      "unresolved": [
+        "Verify deployed data/provisioning only with supplied safe fixture"
+      ],
+      "lineCount": 274,
+      "sha256": "5e2bb6cf6b51d705549f7927106cd98fdfff8922e849c5a99b0a58912bbc603d"
+    },
+    {
+      "path": "apps/admin/src/pages/PaidDuels.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          158
+        ]
+      ],
+      "functionsUnderstood": [
+        "PaidDuelsPanel",
+        "describe",
+        "CreateModal",
+        "patch/cancel/create handlers"
+      ],
+      "dependencies": [
+        "AdminPaidDuelsController",
+        "AudiencePicker",
+        "useTaxonomy",
+        "AdminPaidDuelOfferDto"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Backend settlement review assigned separately"
+      ],
+      "lineCount": 158,
+      "sha256": "0927d158305223e948539c6fb167ebee8d0645ffbd3b6cceea55baa0d448188a"
+    },
+    {
+      "path": "apps/admin/.env.example",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "functionsUnderstood": [
+        "local Vite API URL example"
+      ],
+      "dependencies": [
+        "Vite env"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 1,
+      "sha256": "274d8ec62819d2d3b9974b87b926d178476385c8eff1e209271bb5324ad29825"
+    },
+    {
+      "path": "apps/admin/DESIGN.md",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          33
+        ]
+      ],
+      "functionsUnderstood": [
+        "design notes"
+      ],
+      "dependencies": [
+        "context only"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 33,
+      "sha256": "72d9376d3b6bfb33ec5155ef905acdf741657e8aa971835c258ac22bcdc24906"
+    },
+    {
+      "path": "apps/admin/PRODUCT.md",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          17
+        ]
+      ],
+      "functionsUnderstood": [
+        "product notes"
+      ],
+      "dependencies": [
+        "context only"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 17,
+      "sha256": "9382c55ff895cccd57f4ed58f6d131d66237102240f6f1ff73635a67ed6efc2d"
+    },
+    {
+      "path": "apps/admin/index.html",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          15
+        ]
+      ],
+      "functionsUnderstood": [
+        "HTML bootstrap",
+        "theme init"
+      ],
+      "dependencies": [
+        "main.tsx",
+        "fonts"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 15,
+      "sha256": "a8e7b7c68c519bc5d9a2bab15e1439157f36da85967c23e591458b2618a33be5"
+    },
+    {
+      "path": "apps/admin/package.json",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          33
+        ]
+      ],
+      "functionsUnderstood": [
+        "build",
+        "lint",
+        "typecheck entry points"
+      ],
+      "dependencies": [
+        "Vite",
+        "React",
+        "shared"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 33,
+      "sha256": "6da2e62c67fbce518288c8ac01a76091c6ae78f719351b34f3026b3e8ad4a308"
+    },
+    {
+      "path": "apps/admin/tsconfig.json",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          16
+        ]
+      ],
+      "functionsUnderstood": [
+        "compiler options"
+      ],
+      "dependencies": [
+        "workspace tsconfig"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 16,
+      "sha256": "6399012db7bf4f20fe45b35cbcfe6e1d1e0a1a38fc3161ab2f07828bdfe182bb"
+    },
+    {
+      "path": "apps/admin/vite.config.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          10
+        ]
+      ],
+      "functionsUnderstood": [
+        "Vite and React plugin configuration"
+      ],
+      "dependencies": [
+        "Vite",
+        "React"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 10,
+      "sha256": "748bcc822951fb081c4b043c09699833fc590f6996388a905b0b8b1a33e5e7e2"
+    },
+    {
+      "path": "apps/admin/src/lib/appearance.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          36
+        ]
+      ],
+      "functionsUnderstood": [
+        "readMode",
+        "apply",
+        "setAppearance",
+        "useAppearance"
+      ],
+      "dependencies": [
+        "localStorage",
+        "matchMedia"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 36,
+      "sha256": "bfdb4eb669a44f350afed19450ab383edaad1bc2bff1c6790c45aa5d122719a1"
+    },
+    {
+      "path": "apps/admin/src/lib/hooks.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          41
+        ]
+      ],
+      "functionsUnderstood": [
+        "useTaxonomy"
+      ],
+      "dependencies": [
+        "admin taxonomy API"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 41,
+      "sha256": "9ec960535f16e1865cfb9e20302fa17a809a35769ba5ff4b2470116826f4b369"
+    },
+    {
+      "path": "apps/admin/src/components/ErrorBoundary.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          67
+        ]
+      ],
+      "functionsUnderstood": [
+        "componentDidCatch",
+        "copy",
+        "RouteErrorBoundary"
+      ],
+      "dependencies": [
+        "recordDiagnostic",
+        "React"
+      ],
+      "findings": [
+        "A-PET-14"
+      ],
+      "unresolved": [],
+      "lineCount": 67,
+      "sha256": "02d0c9a6f7586ebf8d29f949e43f21e2c473155ee3e3b87169f37e3d21847c46"
+    },
+    {
+      "path": "apps/admin/src/components/MathText.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          56
+        ]
+      ],
+      "functionsUnderstood": [
+        "MathText",
+        "math rendering"
+      ],
+      "dependencies": [
+        "KaTeX"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 56,
+      "sha256": "4cac3b340c87fd7a6a4583cdcbe7333f0a69602e7a799f53a9244d421e3fc876"
+    },
+    {
+      "path": "apps/admin/src/components/ProctorOptions.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          41
+        ]
+      ],
+      "functionsUnderstood": [
+        "ProctorOptions",
+        "setOverride"
+      ],
+      "dependencies": [
+        "shared proctor presets"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 41,
+      "sha256": "4d46e3fba7c33cba76f6fc469d434b453181f48cc2f40d492c88eaf49dcddc01"
+    },
+    {
+      "path": "apps/admin/src/components/AudiencePicker.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          84
+        ]
+      ],
+      "functionsUnderstood": [
+        "whoOf",
+        "AudiencePicker",
+        "eligibilityToApi",
+        "eligibilityFromApi"
+      ],
+      "dependencies": [
+        "store/promotional eligibility schema"
+      ],
+      "findings": [
+        "A-CORE-32"
+      ],
+      "unresolved": [],
+      "lineCount": 84,
+      "sha256": "9c0dddecb391fc7e9661b3752cefef21000b839f93543f5222dcc5bdeb673ab7"
+    },
+    {
+      "path": "apps/admin/src/components/IncidentForm.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          26
+        ]
+      ],
+      "functionsUnderstood": [
+        "IncidentForm",
+        "IncidentStatus"
+      ],
+      "dependencies": [
+        "admin incident create/update API"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 26,
+      "sha256": "beb4a94e51ba43c00875f224c1e1b2627d3a6dd8036d4d4fff8e0646ea543d27"
+    },
+    {
+      "path": "apps/admin/src/pages/Login.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          60
+        ]
+      ],
+      "functionsUnderstood": [
+        "LoginPage",
+        "submit"
+      ],
+      "dependencies": [
+        "API session helper"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 60,
+      "sha256": "d1bcabdb01440b8ff78045af7eae3b108bb60dca25fbe2148fff3103094f50ca"
+    },
+    {
+      "path": "apps/admin/src/pages/Admins.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          112
+        ]
+      ],
+      "functionsUnderstood": [
+        "AdminsPage",
+        "CreateAdmin"
+      ],
+      "dependencies": [
+        "admin accounts and role API"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 112,
+      "sha256": "b25f33ab6e67b2a8a67989565da66d68536f3c19026ba81dd9e4611cf483b09c"
+    },
+    {
+      "path": "apps/admin/src/pages/Tests.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          74
+        ]
+      ],
+      "functionsUnderstood": [
+        "TestsPage",
+        "test list and filters"
+      ],
+      "dependencies": [
+        "admin test API"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 74,
+      "sha256": "e04dc80a776e612b4f2e7559db6a82a8d1bc121318fc1d44023b9f6e8c1fe4f6"
+    },
+    {
+      "path": "apps/admin/src/pages/Tournaments.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          64
+        ]
+      ],
+      "functionsUnderstood": [
+        "TournamentsPage",
+        "status filter"
+      ],
+      "dependencies": [
+        "admin tournament API"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 64,
+      "sha256": "5241429cd46a37339ef12a0e7ddedee69b2a6418ec2aeb3efbfd721eb0bfda4c"
+    },
+    {
+      "path": "apps/admin/src/index.css",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          145
+        ]
+      ],
+      "functionsUnderstood": [
+        "dark theme",
+        "reduced motion",
+        "animations"
+      ],
+      "dependencies": [
+        "Tailwind"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 145,
+      "sha256": "84721693737ed47d2d3fcf6265d495e3bd0b9991317cd8293e934dd064779a2d"
+    },
+    {
+      "path": "apps/admin/src/components/PaidBotControls.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          330
+        ],
+        [
+          331,
+          655
+        ]
+      ],
+      "functionsUnderstood": [
+        "PaidBotControls",
+        "save",
+        "savePaidPolicy",
+        "reloadLatest",
+        "difficulty and guardrail controls"
+      ],
+      "dependencies": [
+        "duels.bots",
+        "duels.paid",
+        "React Query"
+      ],
+      "findings": [
+        "A-CORE-10",
+        "A-CORE-11"
+      ],
+      "unresolved": [],
+      "lineCount": 655,
+      "sha256": "10f89152d7d60a8a18e152abf693cf5553067aa898455356f37f78ef2329c233"
+    },
+    {
+      "path": "apps/admin/src/pages/Duels.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          231
+        ]
+      ],
+      "functionsUnderstood": [
+        "DuelsPage",
+        "PersonaForm",
+        "paid/free tabs",
+        "bot CRUD/topup"
+      ],
+      "dependencies": [
+        "duels admin controller",
+        "PaidBotControls",
+        "PaidDuelsPanel"
+      ],
+      "findings": [
+        "A-CORE-11",
+        "A-CORE-12"
+      ],
+      "unresolved": [],
+      "lineCount": 231,
+      "sha256": "55cf297d88dabea1cb365df3518ec53214e2d804ad4b5fe323dc5c344fcff20a"
+    },
+    {
+      "path": "apps/admin/src/pages/Notifications.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          144
+        ],
+        [
+          145,
+          166
+        ],
+        [
+          167,
+          355
+        ]
+      ],
+      "functionsUnderstood": [
+        "NotificationsPage",
+        "Compose",
+        "Campaigns",
+        "Templates",
+        "Deliveries",
+        "Setup"
+      ],
+      "dependencies": [
+        "notifications admin controller",
+        "taxonomy and tournaments API"
+      ],
+      "findings": [
+        "A-CORE-13",
+        "A-CORE-14"
+      ],
+      "unresolved": [],
+      "lineCount": 355,
+      "sha256": "292edef299d00047a55603492fb592381dfb0d068c0256b11eeae3641704d630"
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          192
+        ]
+      ],
+      "functionsUnderstood": [
+        "MeNotificationsController",
+        "AdminNotificationsController",
+        "templates",
+        "campaigns",
+        "delivery log",
+        "push diagnostics"
+      ],
+      "dependencies": [
+        "CampaignsService",
+        "NotificationsService",
+        "PushWorker",
+        "Prisma",
+        "ZodPipe"
+      ],
+      "findings": [
+        "A-CORE-13",
+        "A-CORE-14"
+      ],
+      "unresolved": [],
+      "lineCount": 192,
+      "sha256": "f7ec05bd6db3287757be407c14baa60c41e33f24d01ae483fbe9ea1ea0d5bfd5"
+    },
+    {
+      "path": "apps/api/src/notifications/campaigns.service.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          160
+        ]
+      ],
+      "functionsUnderstood": [
+        "resolveUsers",
+        "audienceUserIds",
+        "preview",
+        "create",
+        "dispatch",
+        "cancel",
+        "list",
+        "get"
+      ],
+      "dependencies": [
+        "NotificationsService",
+        "Prisma",
+        "scheduler"
+      ],
+      "findings": [
+        "A-CORE-13",
+        "A-CORE-14"
+      ],
+      "unresolved": [],
+      "lineCount": 160,
+      "sha256": "1531c55c7486596e54e9625db0f694e0d7764776b8f241ae8720d2ca63cb08cb"
+    },
+    {
+      "path": "apps/admin/src/pages/SecurityDashboard.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          395
+        ],
+        [
+          396,
+          790
+        ],
+        [
+          791,
+          1190
+        ],
+        [
+          1191,
+          1595
+        ]
+      ],
+      "functionsUnderstood": [
+        "SecurityDashboard",
+        "refreshAllSecurity",
+        "IP and device unblock",
+        "rate limit mutations",
+        "WAF mutations",
+        "runFraudScan",
+        "BlockIPModal",
+        "BlockDeviceModal",
+        "RateLimitModal",
+        "WAFRuleModal",
+        "TestWAFModal",
+        "VerifyCoinsModal",
+        "FraudAlertModal"
+      ],
+      "dependencies": [
+        "enterprise security controller",
+        "ThreatMap",
+        "MetricWidget"
+      ],
+      "findings": [
+        "A-CORE-15",
+        "A-CORE-16",
+        "A-CORE-17",
+        "A-CORE-18",
+        "A-CORE-19"
+      ],
+      "unresolved": [],
+      "lineCount": 1595,
+      "sha256": "43f4276e84160cff122b20227bf7f598e33c8067c5638e814f7c68fdc2a4bedf"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-security.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          260
+        ],
+        [
+          261,
+          503
+        ]
+      ],
+      "functionsUnderstood": [
+        "EnterpriseSecurityController",
+        "IP/device/rate/WAF CRUD",
+        "testWafRule",
+        "fraud triage",
+        "verifyCoinIntegrity",
+        "owaspStatus",
+        "live"
+      ],
+      "dependencies": [
+        "Prisma",
+        "SecurityEnforcerMiddleware",
+        "TelemetryService",
+        "Redis"
+      ],
+      "findings": [
+        "A-CORE-15",
+        "A-CORE-16",
+        "A-CORE-17",
+        "A-CORE-18",
+        "A-CORE-19"
+      ],
+      "unresolved": [],
+      "lineCount": 503,
+      "sha256": "bcd4c244780e406b2c2ccc024d090fee7c71ddc4971e72d938b46952baea8051"
+    },
+    {
+      "path": "apps/api/src/admin/security-enforcer.middleware.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          201
+        ]
+      ],
+      "functionsUnderstood": [
+        "ipv4ToInt",
+        "ipMatchesCidr",
+        "SecurityEnforcerMiddleware",
+        "loadRules",
+        "use"
+      ],
+      "dependencies": [
+        "Prisma",
+        "Redis",
+        "telemetry"
+      ],
+      "findings": [
+        "A-CORE-15",
+        "A-CORE-16"
+      ],
+      "unresolved": [],
+      "lineCount": 201,
+      "sha256": "9b873a6d780c13676d4cd7f243259b6db79e3ec37641f25f972239c995ee67bb"
+    },
+    {
+      "path": "apps/admin/src/pages/ApiMonitoring.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          360
+        ],
+        [
+          361,
+          720
+        ],
+        [
+          721,
+          1076
+        ]
+      ],
+      "functionsUnderstood": [
+        "ApiMonitoring",
+        "getWindowMs",
+        "formatMs",
+        "LatencyPercentileChart",
+        "CreateDashboardForm",
+        "AddWidgetForm",
+        "seven tabs",
+        "polling and widget deletion"
+      ],
+      "dependencies": [
+        "EnterpriseMonitoringController",
+        "MetricWidget",
+        "React Query"
+      ],
+      "findings": [
+        "A-CORE-20",
+        "A-CORE-28"
+      ],
+      "unresolved": [],
+      "lineCount": 1076,
+      "sha256": "7728b3bfd8ea9ea8b61c187a45a448ba5512a2298c0c98b8bb97ca9e6453c231"
+    },
+    {
+      "path": "apps/admin/src/components/MetricWidget.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          379
+        ]
+      ],
+      "functionsUnderstood": [
+        "MetricWidget",
+        "drawSparkline",
+        "formatValue",
+        "MetricGrid",
+        "specialized metric components"
+      ],
+      "dependencies": [
+        "Canvas",
+        "ResizeObserver",
+        "UI Badge and Button"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 379,
+      "sha256": "eda1bd9d9571cf4fe85817a672f28a730393d87ead1e4cc80dd2ee53cd70d4fe"
+    },
+    {
+      "path": "apps/admin/src/components/ThreatMap.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          359
+        ]
+      ],
+      "functionsUnderstood": [
+        "isLandCoordinate",
+        "projectCoord",
+        "ThreatMap",
+        "ThreatTooltip"
+      ],
+      "dependencies": [
+        "SecurityDashboard",
+        "ThreatPoint model"
+      ],
+      "findings": [
+        "A-CORE-18"
+      ],
+      "unresolved": [],
+      "lineCount": 359,
+      "sha256": "2aa3bd0192d0b0fe6eb44e27268674f234a9aa3856db2a3d7df1c5d4db8ece93"
+    },
+    {
+      "path": "apps/admin/src/hooks/useWebSocket.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          180
+        ]
+      ],
+      "functionsUnderstood": [
+        "useWebSocket",
+        "connect",
+        "disconnect",
+        "send",
+        "useServerSentEvents"
+      ],
+      "dependencies": [
+        "WebSocket",
+        "EventSource",
+        "React"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 180,
+      "sha256": "c87fdecb62feb206370421f4f2c6d0d6de0df1920f5e49ced319ac830e6c9ca9"
+    },
+    {
+      "path": "apps/admin/src/components/IncidentTimeline.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          342
+        ]
+      ],
+      "functionsUnderstood": [
+        "IncidentTimeline",
+        "handleAddComment",
+        "RunbookStepsPanel"
+      ],
+      "dependencies": [
+        "IncidentResponse",
+        "UI components"
+      ],
+      "findings": [
+        "A-CORE-21"
+      ],
+      "unresolved": [],
+      "lineCount": 342,
+      "sha256": "85cb5f78fa4939eb107946c25a95933e78ee414ef8c6a58915e3f6b2f1577010"
+    },
+    {
+      "path": "apps/admin/src/pages/IncidentResponse.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          360
+        ],
+        [
+          361,
+          720
+        ],
+        [
+          721,
+          1080
+        ],
+        [
+          1081,
+          1443
+        ]
+      ],
+      "functionsUnderstood": [
+        "IncidentResponse",
+        "comments",
+        "runbook execution",
+        "maintenance transition",
+        "alert evaluation",
+        "postmortem publishing",
+        "runbook, maintenance, alert and postmortem creation forms"
+      ],
+      "dependencies": [
+        "Enterprise incidents controller",
+        "IncidentForm",
+        "IncidentTimeline",
+        "MetricWidget"
+      ],
+      "findings": [
+        "A-CORE-21",
+        "A-CORE-22",
+        "A-CORE-23"
+      ],
+      "unresolved": [],
+      "lineCount": 1443,
+      "sha256": "2f69b6d82d7532ce23ef55977c94a995a5ec932a76bef6e5b558beacbc4fe2e4"
+    },
+    {
+      "path": "apps/admin/src/pages/DataExport.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          345
+        ],
+        [
+          346,
+          690
+        ],
+        [
+          691,
+          1035
+        ],
+        [
+          1036,
+          1380
+        ]
+      ],
+      "functionsUnderstood": [
+        "DataExport",
+        "filter jobs",
+        "trigger process",
+        "download",
+        "privacy request",
+        "create schedules",
+        "trigger scheduled runs",
+        "upsert retention",
+        "enforce retention",
+        "tabs and modals"
+      ],
+      "dependencies": [
+        "EnterpriseExportsController",
+        "downloadWithAuth",
+        "React Query"
+      ],
+      "findings": [
+        "A-CORE-24",
+        "A-CORE-25",
+        "A-CORE-26",
+        "A-CORE-27"
+      ],
+      "unresolved": [],
+      "lineCount": 1380,
+      "sha256": "6f57fb2d74332bf9fba634aa649174d000fef4e8543021ef851034ba1c610b87"
+    },
+    {
+      "path": "apps/admin/src/pages/Proctoring.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          327
+        ],
+        [
+          328,
+          464
+        ],
+        [
+          465,
+          510
+        ],
+        [
+          511,
+          653
+        ]
+      ],
+      "functionsUnderstood": [
+        "useProctorSocket",
+        "ProctoringPage",
+        "LiveWall",
+        "Evidence",
+        "FlagRow",
+        "FlagsQueue",
+        "SessionDrawer",
+        "ActionDialog",
+        "BannedDevices"
+      ],
+      "dependencies": [
+        "proctor admin API",
+        "SocketIO",
+        "shared proctor flags",
+        "LiveProctorVideo"
+      ],
+      "findings": [
+        "A-CORE-29",
+        "A-CORE-30"
+      ],
+      "unresolved": [],
+      "lineCount": 653,
+      "sha256": "1e613761732d4cd7fabeb32b3f91ccf8ffd665dc500680e06356e99f98e5e304"
+    },
+    {
+      "path": "apps/admin/src/components/LiveProctorVideo.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          113
+        ]
+      ],
+      "functionsUnderstood": [
+        "LiveProctorVideo",
+        "start/stop effect",
+        "subscribe tracks",
+        "capture"
+      ],
+      "dependencies": [
+        "proctor admin live and evidence API",
+        "LiveKit",
+        "Canvas"
+      ],
+      "findings": [
+        "A-CORE-29"
+      ],
+      "unresolved": [],
+      "lineCount": 113,
+      "sha256": "fa987cc5cf78c678d0644bbacee74f7e384f93da695fc47eac6d3e10b0253f85"
+    },
+    {
+      "path": "apps/admin/src/pages/Audit.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          197
+        ]
+      ],
+      "functionsUnderstood": [
+        "AuditPage",
+        "entity and text search",
+        "details",
+        "copy diagnostics"
+      ],
+      "dependencies": [
+        "admin audit API",
+        "diagnostics hooks"
+      ],
+      "findings": [
+        "A-PET-14"
+      ],
+      "unresolved": [],
+      "lineCount": 197,
+      "sha256": "5a140eae2c6c2535686445ffb035b29565e6c9711f08eec382b98454c9762a4a"
+    },
+    {
+      "path": "apps/admin/src/pages/Dashboard.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          191
+        ]
+      ],
+      "functionsUnderstood": [
+        "DashboardPage",
+        "greeting",
+        "Stat",
+        "attention and KPI cards"
+      ],
+      "dependencies": [
+        "admin dashboard",
+        "links to operational pages"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Verify aggregation visibility for limited roles"
+      ],
+      "lineCount": 191,
+      "sha256": "838a307cc7d98f8d41ea44f7fd8e06172eed9aa8eb7e55a0e88442ae3d82b70c"
+    },
+    {
+      "path": "apps/admin/src/pages/Taxonomy.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          180
+        ]
+      ],
+      "functionsUnderstood": [
+        "TaxonomyPage",
+        "ExamForm",
+        "NameForm",
+        "slugify"
+      ],
+      "dependencies": [
+        "taxonomy API",
+        "useTaxonomy"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 180,
+      "sha256": "4a865f3395fb0797e3896170cacbe2c382ee72032227e702973a07f58d4043af"
+    },
+    {
+      "path": "apps/admin/src/pages/Support.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          219
+        ]
+      ],
+      "functionsUnderstood": [
+        "SupportPage",
+        "Tickets",
+        "TicketPage",
+        "Faqs",
+        "FaqForm"
+      ],
+      "dependencies": [
+        "support API",
+        "user erasure",
+        "notification replies"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 219,
+      "sha256": "273cb98fb60fd53beaeb4ed0b15a1d21123ca8d10b874b54cc9836e530abf305"
+    },
+    {
+      "path": "apps/admin/src/pages/Users.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          145
+        ],
+        [
+          146,
+          318
+        ]
+      ],
+      "functionsUnderstood": [
+        "UsersPage",
+        "UserDetail",
+        "Info",
+        "account status",
+        "analytics overview and journey"
+      ],
+      "dependencies": [
+        "user admin endpoint",
+        "enterprise telemetry",
+        "finance/support links"
+      ],
+      "findings": [
+        "A-CORE-31"
+      ],
+      "unresolved": [],
+      "lineCount": 318,
+      "sha256": "a7c07ef302f82651106d24df8765454e26ab9fddfce7909cfb65ac138cf64300"
+    },
+    {
+      "path": "apps/admin/src/pages/Import.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          24
+        ],
+        [
+          25,
+          239
+        ]
+      ],
+      "functionsUnderstood": [
+        "ImportPage",
+        "safeDownload",
+        "validate",
+        "commit",
+        "rollback",
+        "Summary",
+        "FilePick"
+      ],
+      "dependencies": [
+        "question import API",
+        "file picker",
+        "query invalidation"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Verify stale selected files versus validated batch"
+      ],
+      "lineCount": 239,
+      "sha256": "ce99788ae8bc7866ce7ec083a9fbdcb8dad03e895cc9560537910f9d9a7072eb"
+    },
+    {
+      "path": "apps/admin/src/pages/Results.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          293
+        ]
+      ],
+      "functionsUnderstood": [
+        "ResultsPage",
+        "generate",
+        "finalize",
+        "reopen",
+        "score/disqualification actions",
+        "reward approval and payout",
+        "warn",
+        "proctor review"
+      ],
+      "dependencies": [
+        "results admin routes",
+        "public verify",
+        "finance permission"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Verify selected recipients and results version behavior"
+      ],
+      "lineCount": 293,
+      "sha256": "bac17de8a91b1cbe80ab1e2ac7931025191fddeb8f6a950e0e370c21ea3b55b9"
+    },
+    {
+      "path": "apps/admin/src/pages/Questions.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          241
+        ]
+      ],
+      "functionsUnderstood": [
+        "QuestionsPage",
+        "setFilter",
+        "bulk review",
+        "generator launch"
+      ],
+      "dependencies": [
+        "question list/review",
+        "taxonomy",
+        "AiQuestionGeneratorModal"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 241,
+      "sha256": "d816cc66fcfd27cd3aba4790ca29fc581ecc9a0d45fcca383aedf185ffec9d78"
+    },
+    {
+      "path": "apps/admin/src/pages/QuestionEditor.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          263
+        ],
+        [
+          264,
+          526
+        ]
+      ],
+      "functionsUnderstood": [
+        "fromApi",
+        "toPayload",
+        "QuestionEditorPage",
+        "AI enhancement",
+        "submit",
+        "upload",
+        "option mutations",
+        "ImageField",
+        "review and history"
+      ],
+      "dependencies": [
+        "questions API",
+        "admin AI enhance",
+        "questionSchema",
+        "MathText"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Verify author edit/version and reviewer-only role"
+      ],
+      "lineCount": 526,
+      "sha256": "3dd1e7992b32367bfd5180d7c8df3257918a735e8a178208851f1ea2e62e873a"
+    },
+    {
+      "path": "apps/admin/src/components/AiQuestionGeneratorModal.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          220
+        ],
+        [
+          221,
+          403
+        ]
+      ],
+      "functionsUnderstood": [
+        "AiQuestionGeneratorModal",
+        "generate",
+        "sequential save",
+        "selection and retry"
+      ],
+      "dependencies": [
+        "admin AI",
+        "question creation",
+        "taxonomy"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 403,
+      "sha256": "ea78710821dba5e40df1e42b8fd7dd750fe8ad976d3c00c7f7198732d5d7094f"
+    },
+    {
+      "path": "apps/admin/src/pages/TestEditor.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          185
+        ],
+        [
+          186,
+          376
+        ]
+      ],
+      "functionsUnderstood": [
+        "TestEditorPage",
+        "payload",
+        "save/status/duplicate/remove",
+        "question sections",
+        "QuestionPicker",
+        "assemble"
+      ],
+      "dependencies": [
+        "tests API",
+        "questions API",
+        "shared proctor settings"
+      ],
+      "findings": [],
+      "unresolved": [
+        "Verify auto-pick keyword filtering and re-pick semantics"
+      ],
+      "lineCount": 376,
+      "sha256": "c1d023a8460451329b6eb7f85b0835c97fdeeb14c513403ea32da1201649b029"
+    },
+    {
+      "path": "apps/admin/src/pages/TournamentEditor.tsx",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          120
+        ],
+        [
+          121,
+          271
+        ],
+        [
+          272,
+          300
+        ],
+        [
+          301,
+          442
+        ]
+      ],
+      "functionsUnderstood": [
+        "fromApi",
+        "toPayload",
+        "TournamentEditorPage",
+        "save",
+        "transitions",
+        "duplicate and delete",
+        "test binding",
+        "schedule",
+        "entry and tiers",
+        "eligibility",
+        "proctor",
+        "disclosure modals"
+      ],
+      "dependencies": [
+        "tournaments API",
+        "test API",
+        "shared tournamentSchema",
+        "AudiencePicker"
+      ],
+      "findings": [
+        "A-CORE-32"
+      ],
+      "unresolved": [
+        "Verify multi-audience edits, eligibility and lifecycle route"
+      ],
+      "lineCount": 442,
+      "sha256": "d6eec38c51b1a9a682fef64b5a3d1e265833847329fa5630922ba3d88e1eb6bf"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-exports.controller.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          247
+        ],
+        [
+          248,
+          465
+        ]
+      ],
+      "functionsUnderstood": [
+        "EnterpriseExportsController",
+        "rowsToCsv",
+        "job CRUD/process/download",
+        "privacy requests",
+        "schedules",
+        "retention enforcement"
+      ],
+      "dependencies": [
+        "Prisma",
+        "private filesystem",
+        "user revocation",
+        "auth and validation"
+      ],
+      "findings": [
+        "A-CORE-24",
+        "A-CORE-25",
+        "A-CORE-26",
+        "A-CORE-27"
+      ],
+      "unresolved": [],
+      "lineCount": 465,
+      "sha256": "4731e0c8f829b818589fe3bc474275afc52e919a19c52db2a9c771d319f571b1"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise.spec.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          41
+        ]
+      ],
+      "functionsUnderstood": [
+        "monitoring bounds",
+        "matching error filters",
+        "database errors",
+        "request log redaction and route templates"
+      ],
+      "dependencies": [
+        "EnterpriseMonitoringController",
+        "MonitoringService",
+        "requestMonitor"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 41,
+      "sha256": "c3158d2bed547c5674d3017ed7e360092bf15bce210317fe08c0fe4be7b284b6"
+    },
+    {
+      "path": "apps/api/src/admin/services/index.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          1
+        ]
+      ],
+      "functionsUnderstood": [
+        "MonitoringService and types re-export"
+      ],
+      "dependencies": [
+        "monitoring.service"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 1,
+      "sha256": "0e2310d83d1ed9917003f3476eb124172383226a24ca7c405806c1af9e1c5886"
+    },
+    {
+      "path": "apps/api/src/security-enterprise.spec.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          145
+        ],
+        [
+          146,
+          283
+        ]
+      ],
+      "functionsUnderstood": [
+        "mocked enterprise middleware",
+        "guarded AI",
+        "gateway redaction",
+        "storage validation",
+        "telemetry and manual wallet integrity",
+        "redemption rules"
+      ],
+      "dependencies": [
+        "SecurityEnforcerMiddleware",
+        "EnterpriseSecurityController",
+        "WalletService",
+        "AiService",
+        "TelemetryService"
+      ],
+      "findings": [
+        "A-CORE-19"
+      ],
+      "unresolved": [],
+      "lineCount": 283,
+      "sha256": "c43a9d796e257688140f279781d37fccc7581bba740db139af1ea2d9e6c2922f"
+    },
+    {
+      "path": "apps/api/src/duels/paid-economy.spec.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          85
+        ],
+        [
+          86,
+          103
+        ]
+      ],
+      "functionsUnderstood": [
+        "paid entry funding",
+        "expired seat refund",
+        "XP curve",
+        "offer limits",
+        "audience constraints"
+      ],
+      "dependencies": [
+        "PaidDuelsService",
+        "shared contracts",
+        "audienceReason"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 103,
+      "sha256": "75e42f615664a933e4faa6e2ff18b2df11770d5b5f1c89ebc2fb9720b732f57e"
+    },
+    {
+      "path": "apps/api/prisma/seed-original.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          137
+        ]
+      ],
+      "functionsUnderstood": [
+        "renderFigure",
+        "main",
+        "original question/sectional/test series content",
+        "addTests"
+      ],
+      "dependencies": [
+        "content/core",
+        "figures",
+        "quant",
+        "school",
+        "syllabus",
+        "content/db"
+      ],
+      "findings": [
+        "A-CORE-35"
+      ],
+      "unresolved": [],
+      "lineCount": 137,
+      "sha256": "0d0bab2fb78fee798511b8638171dcdb8933fd5bec77c6a6309142d6fdf36585"
+    },
+    {
+      "path": "apps/api/prisma/seed-real.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          95
+        ]
+      ],
+      "functionsUnderstood": [
+        "data reader",
+        "main",
+        "JEE/medical question conversion and test/series creation"
+      ],
+      "dependencies": [
+        "content/db",
+        "licensed content data"
+      ],
+      "findings": [
+        "A-CORE-35"
+      ],
+      "unresolved": [],
+      "lineCount": 95,
+      "sha256": "edc6209b3c83e8619ebe525ebad9f1ff24bf81723171c998fe53e57e933fed79"
+    },
+    {
+      "path": "apps/api/prisma/seed.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          135
+        ],
+        [
+          136,
+          310
+        ],
+        [
+          311,
+          499
+        ]
+      ],
+      "functionsUnderstood": [
+        "main",
+        "seed admin and taxonomy",
+        "questions/modules/tournaments/banners",
+        "ensureTest",
+        "ensureSeries",
+        "coupons",
+        "support FAQ",
+        "bot personas",
+        "wallet and reward catalogue",
+        "enterprise WAF/PCI/retention data"
+      ],
+      "dependencies": [
+        "Prisma",
+        "dotenv",
+        "bcrypt",
+        "Testwise database models"
+      ],
+      "findings": [
+        "A-CORE-27",
+        "A-CORE-33",
+        "A-CORE-34",
+        "A-CORE-35"
+      ],
+      "unresolved": [],
+      "lineCount": 499,
+      "sha256": "3f48fe6276357a761e149f6e14ee0fdff13da4dc736305171c89608bdc132a34"
+    },
+    {
+      "path": "apps/api/prisma/content/db.ts",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          39
+        ]
+      ],
+      "functionsUnderstood": [
+        "subjectId",
+        "topicId",
+        "createQuestion",
+        "ensureTest",
+        "ensureSeries"
+      ],
+      "dependencies": [
+        "Prisma",
+        "seed entrypoints"
+      ],
+      "findings": [
+        "A-CORE-35"
+      ],
+      "unresolved": [],
+      "lineCount": 39,
+      "sha256": "6275760476cf6d37d8466aafdeabb0eec67815324257f654b530ca4bb035ef16"
+    },
+    {
+      "path": "apps/api/package.json",
+      "status": "read",
+      "lineRanges": [
+        [
+          1,
+          75
+        ]
+      ],
+      "functionsUnderstood": [
+        "build and test scripts",
+        "Prisma seed configuration",
+        "dependencies"
+      ],
+      "dependencies": [
+        "Nest",
+        "Jest",
+        "Prisma",
+        "TypeScript"
+      ],
+      "findings": [],
+      "unresolved": [],
+      "lineCount": 75,
+      "sha256": "e5cbc759435cd52d0137d272625872f257887ab415f4229633b9251e8ceb459a"
+    }
+  ],
+  "checks": [
+    {
+      "command": "pnpm --filter @testwise/admin typecheck",
+      "exitCode": 0,
+      "output": "$ tsc -p tsconfig.json --noEmit"
+    },
+    {
+      "command": "pnpm --filter @testwise/admin exec vite build --outDir /tmp/testwise-pet-admin-audit-build",
+      "exitCode": 0,
+      "output": "2105 modules transformed; built in 2m 18s; PetStudio 106.07 kB / 25.12 kB gzip. Warnings for dependency annotations, external output directory, and >500 kB chunks."
+    },
+    {
+      "command": "pnpm --filter @testwise/api exec jest --runInBand src/app-config/config-concurrency.spec.ts src/pet/pet.spec.ts",
+      "exitCode": 0,
+      "output": "2 passed test suites, 16 passed tests, 30.101 s"
+    },
+    {
+      "command": "pnpm --filter @testwise/admin lint",
+      "exitCode": 1,
+      "output": "ERR_PNPM_RECURSIVE_RUN_NO_SCRIPT: None of the selected packages has a lint script"
+    },
+    {
+      "command": "pnpm --filter @testwise/api exec jest --runInBand src/admin/enterprise.spec.ts src/duels/paid-economy.spec.ts",
+      "exitCode": 0,
+      "output": "2 suites, 20 tests passed, 25.717 s; existing mocked checks"
+    },
+    {
+      "command": "pnpm --filter @testwise/api exec jest --runInBand src/security-enterprise.spec.ts",
+      "exitCode": 0,
+      "output": "1 suite, 6 tests passed, 14.422 s; existing mocked defensive checks"
+    }
+  ],
+  "reconciledAt": "2026-12-08T13:33:36.669681+00:00",
+  "adminCoverage": {
+    "discovered": 61,
+    "fullyRead": 61,
+    "remaining": 0,
+    "lineCount": 26629,
+    "ignoredGenerated": 200,
+    "ignoredDependencyEntries": 49,
+    "privateRuntimeEnvironmentFiles": 1
+  }
+}

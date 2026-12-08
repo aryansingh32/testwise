@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Animated, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useAnimatedValue } from '../lib/animated';
 
 import { motion, useReducedMotion } from './Motion';
 
@@ -23,7 +24,7 @@ export function Reveal({
   style?: StyleProp<ViewStyle>;
 }) {
   const reduced = useReducedMotion();
-  const [v] = useState(() => new Animated.Value(1));
+  const v = useAnimatedValue(1);
   useEffect(() => {
     if (reduced) {
       v.setValue(1);

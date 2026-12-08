@@ -2,6 +2,7 @@ import type { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useAnimatedValue } from '../lib/animated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PetAnchor } from '../pet/anchors';
 import { motion, useReducedMotion } from './Motion';
@@ -33,13 +34,14 @@ export function AnimatedTabBar({ state, descriptors, navigation }: BottomTabBarP
   const expanded = viewportWidth >= 768;
   const routes = state.routes.filter((r) => (descriptors[r.key].options as { href?: string | null }).href !== null);
   const focusedRoute = state.routes[state.index];
+  const currentTabRoute = `/${focusedRoute.name}`;
   const dark = DARK_ROUTES.has(focusedRoute.name);
   const colors = dark ? DARK : LIGHT;
   const activeSlot = Math.max(0, routes.findIndex((r) => r.key === focusedRoute.key));
   const slotWidth = width / Math.max(1, routes.length);
 
-  const [darkness] = useState(() => new Animated.Value(dark ? 1 : 0));
-  const [slide] = useState(() => new Animated.Value(activeSlot));
+  const darkness = useAnimatedValue(dark ? 1 : 0);
+  const slide = useAnimatedValue(activeSlot);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -62,7 +64,7 @@ export function AnimatedTabBar({ state, descriptors, navigation }: BottomTabBarP
     const focused = route.key === focusedRoute.key;
     const label = typeof options.tabBarLabel === 'string' ? options.tabBarLabel : options.title ?? route.name;
     return (
-      <PetAnchor key={route.key} id={`nav.${route.name}`} style={rail ? undefined : styles.tabWrap}>
+      <PetAnchor key={route.key} id={`nav.${route.name}`} route={currentTabRoute} label={label} style={rail ? undefined : styles.tabWrap}>
         <TabButton
           focused={focused}
           rail={rail}
@@ -84,7 +86,7 @@ export function AnimatedTabBar({ state, descriptors, navigation }: BottomTabBarP
 
   if (expanded) {
     return (
-      <PetAnchor id="nav.bar" style={[styles.rail, { paddingTop: Math.max(insets.top, 12), paddingBottom: Math.max(insets.bottom, 12) }]}>
+      <PetAnchor id="nav.bar" route={currentTabRoute} style={[styles.rail, { paddingTop: Math.max(insets.top, 12), paddingBottom: Math.max(insets.bottom, 12) }]}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: LIGHT.plate, borderRightColor: LIGHT.edge, borderRightWidth: StyleSheet.hairlineWidth }]} />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: darkness, backgroundColor: DARK.plate, borderRightColor: DARK.edge, borderRightWidth: StyleSheet.hairlineWidth }]} />
         <View style={styles.railList} accessibilityRole="tablist">
@@ -95,7 +97,7 @@ export function AnimatedTabBar({ state, descriptors, navigation }: BottomTabBarP
   }
 
   return (
-    <PetAnchor id="nav.bar">
+    <PetAnchor id="nav.bar" route={currentTabRoute}>
       <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {/* depth 0: plates */}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: LIGHT.plate, borderTopColor: LIGHT.edge, borderTopWidth: StyleSheet.hairlineWidth }]} />

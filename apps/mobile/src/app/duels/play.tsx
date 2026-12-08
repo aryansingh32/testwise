@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next';
 import { Image, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Alert } from '../../lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PetAnchor } from '../../pet/anchors';
+import { PetHelpButton, usePetPage } from '../../pet/PetProvider';
+import { usePetScrollContainer } from '../../pet/scroll';
 import { motion, MotionCue } from '../../components/Motion';
 import { AppText, Avatar, Button, Screen, arena } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -55,6 +58,7 @@ export default function DuelPlay() {
   const navigation = useNavigation();
   const qc = useQueryClient();
   const { refreshUser } = useSession();
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('duels-play', 0);
   const [phase, setPhase] = useState<Phase>('connecting');
   const [error, setError] = useState<string | null>(null);
   const [waited, setWaited] = useState(0);
@@ -69,6 +73,14 @@ export default function DuelPlay() {
   const [offerFrom, setOfferFrom] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [offset, setOffset] = useState(0);
+  usePetPage({
+    route: '/duels/play',
+    pageKey: 'duels_play',
+    subTab: phase,
+    scrollKey: 'duels-play',
+    dark: true,
+    mode: phase === 'question' ? 'blocked' : 'quiet_help_only',
+  });
   const phaseRef = useRef(phase);
   useLayoutEffect(() => { phaseRef.current = phase; }, [phase]);
 
@@ -103,6 +115,11 @@ export default function DuelPlay() {
     s.on('connect_error', () => setError(t('duels.disconnected')));
     s.on('queue:searching', (d: { waitedSec: number }) => setWaited(d.waitedSec));
     s.on('queue:error', (d: { message: string }) => fail(d.message));
+    s.on('paid:cancelled', (d: { message?: string }) => {
+      void qc.invalidateQueries({ queryKey: ['wallet'] });
+      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      fail(d?.message || t('duels.cancelled'));
+    });
     s.on('challenge:joined', () => setPhase('waitingHost'));
     s.on('duel:matched', (m: Matched) => {
       setOffset(0);
@@ -112,7 +129,7 @@ export default function DuelPlay() {
       setScores(m.scores ?? { you: 0, opponent: 0 });
       setReveal(null);
       setQuestion(null);
-      setPhase(m.scores ? 'question' : 'intro');
+      setPhase('intro');
     });
     s.on('duel:question', (q: DuelQuestionDto & { alreadyAnswered?: boolean }) => {
       setOffset(new Date(q.serverNow).getTime() - Date.now());
@@ -140,11 +157,11 @@ export default function DuelPlay() {
     if (s.connected) void onConnect();
     else s.connect();
     return () => {
-      if (phaseRef.current === 'searching') {
+      if (phaseRef.current === 'searching' || (params.paid && phaseRef.current === 'connecting')) {
         if (params.paid && params.room) void api(`/v1/duels/paid/rooms/${params.room}/leave`, { method: 'POST' }).then(() => qc.invalidateQueries({ queryKey: ['wallet'] })).catch(() => undefined);
         else s.emit('queue:leave');
       }
-      ['connect', 'connect_error', 'queue:searching', 'queue:error', 'challenge:joined', 'duel:matched', 'duel:question', 'duel:opponent_answered', 'duel:question_result', 'duel:finished', 'rematch:offer', 'rematch:declined'].forEach((e) => s.off(e));
+      ['connect', 'connect_error', 'queue:searching', 'queue:error', 'paid:cancelled', 'challenge:joined', 'duel:matched', 'duel:question', 'duel:opponent_answered', 'duel:question_result', 'duel:finished', 'rematch:offer', 'rematch:declined'].forEach((e) => s.off(e));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -191,28 +208,30 @@ export default function DuelPlay() {
     return (
       <Screen theme={arena} edges={['top', 'bottom']}>
         <View style={styles.center}>
-          {hosting ? (
-            <>
-              <AppText weight="extrabold" size={24} theme={arena}>{t('duels.hostTitle')}</AppText>
-              <AppText variant="body" prose theme={arena} muted style={{ textAlign: 'center' }}>{t('duels.hostBody')}</AppText>
-              <View style={styles.codeBox}><AppText weight="extrabold" size={40} color="#FFFFFF" style={{ letterSpacing: 8 }}>{params.code}</AppText></View>
-              <Button title={t('duels.shareCode')} icon="share-social" onPress={() => Share.share({ message: t('duels.shareText', { code: params.code }) })} />
-              <AppText size={13} theme={arena} muted>{t('duels.waitingFriend')}</AppText>
-            </>
-          ) : (
-            <>
-              <MatchSearchMark />
-              <AppText weight="extrabold" size={26} theme={arena} style={{ fontStyle: 'italic' }}>{phase === 'waitingHost' ? t('duels.waitingHost') : params.paid ? t('coinDuels.waiting') : t('duels.searching')}</AppText>
-              {phase === 'searching' && !params.paid && <AppText size={13} theme={arena} muted>{t('duels.searchingFor', { s: waited })}</AppText>}
-              {phase === 'searching' && params.paid && (
-                <>
-                  <AppText variant="body" prose theme={arena} muted style={{ textAlign: 'center', paddingHorizontal: 24 }}>{t('coinDuels.waitingBody', { coins: params.entry ?? '' })}</AppText>
-                  <Button title={t('coinDuels.leave')} variant="light" onPress={() => router.back()} />
-                </>
-              )}
-              {phase === 'connecting' && <AppText size={13} theme={arena} muted>{error ?? t('duels.connecting')}</AppText>}
-            </>
-          )}
+          <PetAnchor id="duel.waiting" style={{ alignItems: 'center', gap: 16, width: '100%' }}>
+            {hosting ? (
+              <>
+                <AppText weight="extrabold" size={24} theme={arena}>{t('duels.hostTitle')}</AppText>
+                <AppText variant="body" prose theme={arena} muted style={{ textAlign: 'center' }}>{t('duels.hostBody')}</AppText>
+                <View style={styles.codeBox}><AppText weight="extrabold" size={40} color="#FFFFFF" style={{ letterSpacing: 8 }}>{params.code}</AppText></View>
+                <Button title={t('duels.shareCode')} icon="share-social" onPress={() => Share.share({ message: t('duels.shareText', { code: params.code }) })} />
+                <AppText size={13} theme={arena} muted>{t('duels.waitingFriend')}</AppText>
+              </>
+            ) : (
+              <>
+                <MatchSearchMark />
+                <AppText weight="extrabold" size={26} theme={arena} style={{ fontStyle: 'italic' }}>{phase === 'waitingHost' ? t('duels.waitingHost') : params.paid ? t('coinDuels.waiting') : t('duels.searching')}</AppText>
+                {phase === 'searching' && !params.paid && <AppText size={13} theme={arena} muted>{t('duels.searchingFor', { s: waited })}</AppText>}
+                {phase === 'searching' && params.paid && (
+                  <>
+                    <AppText variant="body" prose theme={arena} muted style={{ textAlign: 'center', paddingHorizontal: 24 }}>{t('coinDuels.waitingBody', { coins: params.entry ?? '' })}</AppText>
+                    <Button title={t('coinDuels.leave')} variant="light" onPress={() => router.back()} />
+                  </>
+                )}
+                {phase === 'connecting' && <AppText size={13} theme={arena} muted>{error ?? t('duels.connecting')}</AppText>}
+              </>
+            )}
+          </PetAnchor>
         </View>
         <View style={{ padding: 20 }}>
           <Button title={t('duels.cancel')} variant="light" onPress={() => router.back()} />
@@ -225,13 +244,16 @@ export default function DuelPlay() {
     return (
       <Screen theme={arena}>
         <View style={styles.center}>
-          <AppText weight="extrabold" size={22} theme={arena}>{t('duels.getReady')}</AppText>
+          <PetAnchor id="duel.intro.title"><AppText weight="extrabold" size={22} theme={arena}>{t('duels.getReady')}</AppText></PetAnchor>
+          <PetAnchor id="duel.intro.vs">
           <MotionCue trigger={match.duelId} entrance distance={motion.distance} duration={motion.reveal} style={styles.vsRow}>
             <View style={{ alignItems: 'center', gap: 6 }}><Avatar name={match.you.name} size={88} ring={0} /><AppText weight="bold" theme={arena}>{t('results.you')}</AppText><AppText weight="extrabold" color={palette.amber}>{match.you.rating}</AppText></View>
             <AppText weight="extrabold" size={30} color={palette.amber} style={{ fontStyle: 'italic' }}>{t('duels.vs')}</AppText>
             <View style={{ alignItems: 'center', gap: 6 }}><Avatar name={match.opponent.name} size={88} ring={1} /><AppText weight="bold" theme={arena}>{match.opponent.name}</AppText><AppText weight="extrabold" color="#F472B6">{match.opponent.rating}</AppText></View>
           </MotionCue>
-          <AppText numeric weight="extrabold" size={64} color="#FFFFFF">{introLeft || '⚡'}</AppText>
+          </PetAnchor>
+          <PetAnchor id="duel.intro.timer"><AppText numeric weight="extrabold" size={64} color="#FFFFFF">{introLeft || '⚡'}</AppText></PetAnchor>
+          <View style={{ alignItems: 'center', marginTop: 4 }}><PetHelpButton dark /></View>
         </View>
       </Screen>
     );
@@ -241,20 +263,24 @@ export default function DuelPlay() {
     const q = question;
     return (
       <Screen theme={arena} edges={['top']}>
+        <PetAnchor id="duel.question.header">
         <View style={styles.header}>
           <PlayerBadge p={match.you} score={scores.you} align="left" />
           <View style={styles.qPill}><AppText weight="extrabold" size={11} color={palette.ink}>{q ? `${q.index + 1}/${q.total}` : '…'}</AppText></View>
           <PlayerBadge p={match.opponent} score={scores.opponent} align="right" />
         </View>
-        <View style={styles.timerTrack}><View style={[styles.timerFill, { width: `${fraction * 100}%`, backgroundColor: fraction < 0.25 ? palette.red : palette.amber }]} /></View>
+        </PetAnchor>
+        <PetAnchor id="duel.question.timer"><View style={styles.timerTrack}><View style={[styles.timerFill, { width: `${fraction * 100}%`, backgroundColor: fraction < 0.25 ? palette.red : palette.amber }]} /></View></PetAnchor>
         {q && (
           <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 40 + insets.bottom, maxWidth: expanded ? 960 : 680, width: '100%', alignSelf: 'center' }}>
+            <PetAnchor id="duel.question.card">
             <View style={styles.qCard}>
               <MotionCue trigger={q.index} duration={motion.feedback}>
               <View style={styles.qTag}><AppText weight="extrabold" size={11} color="#FFFFFF">{t('duels.question', { n: q.index + 1 })}</AppText></View>
               <AppText weight="bold" size={17} style={{ lineHeight: 26 }}>{formatMath(L(q.textEn, q.textHi))}</AppText>
               {q.imageUrl && <Image source={{ uri: q.imageUrl }} style={{ width: '100%', height: 180, marginTop: 10, borderRadius: 12 }} resizeMode="contain" />}
               </MotionCue>
+              <PetAnchor id="duel.question.options">
               <View style={[styles.optionGrid, expanded && styles.optionGridExpanded]}>
                 {q.options.map((o, i) => {
                   const isPicked = picked === o.label;
@@ -263,24 +289,30 @@ export default function DuelPlay() {
                   const bg = reveal ? (isCorrect ? '#DCFCE7' : isPicked ? '#FEE2E2' : '#F9FAFB') : isPicked ? '#FFFBEB' : '#F9FAFB';
                   const border = reveal ? (isCorrect ? palette.green : isPicked ? palette.red : '#EEF0F3') : isPicked ? palette.amber : '#EEF0F3';
                   return (
-                    <Pressable key={o.label} onPress={() => answer(o.label)} disabled={!!picked || !!reveal} style={({ pressed }) => [styles.option, expanded && styles.optionWide, { backgroundColor: bg, borderColor: border }, pressed && { opacity: 0.82 }]} accessibilityRole="radio" accessibilityState={{ checked: isPicked, disabled: !!picked || !!reveal }} aria-checked={isPicked}>
+                    <PetAnchor key={o.label} id={`duel.question.option.${o.label}`}>
+                    <Pressable onPress={() => answer(o.label)} disabled={!!picked || !!reveal} style={({ pressed }) => [styles.option, expanded && styles.optionWide, { backgroundColor: bg, borderColor: border }, pressed && { opacity: 0.82 }]} accessibilityRole="radio" accessibilityState={{ checked: isPicked, disabled: !!picked || !!reveal }} aria-checked={isPicked}>
                       <View style={[styles.letter, isPicked && { backgroundColor: palette.amber }]}><AppText weight="extrabold" size={12} color={isPicked ? palette.ink : '#6B7280'}>{LETTERS[i]}</AppText></View>
                       <AppText weight="semibold" size={15} style={{ flex: 1 }}>{formatMath(L(o.textEn, o.textHi))}</AppText>
                       {oppPicked && <View style={[styles.oppDot, { borderColor: match.opponent.color }]} />}
                     </Pressable>
+                    </PetAnchor>
                   );
                 })}
               </View>
+              </PetAnchor>
             </View>
+            </PetAnchor>
             {reveal ? (
+              <PetAnchor id="duel.question.reveal">
               <MotionCue trigger={q.index} entrance duration={motion.feedback} style={styles.revealRow}>
                 <AppText weight="extrabold" size={16} color={reveal.yourPoints > 0 ? palette.green : 'rgba(255,255,255,0.6)'}>{t('results.you')} {t('duels.points', { n: reveal.yourPoints })}</AppText>
                 <AppText weight="extrabold" size={16} color={reveal.opponentPoints > 0 ? '#F472B6' : 'rgba(255,255,255,0.6)'}>{match.opponent.name.split(' ')[0]} {t('duels.points', { n: reveal.opponentPoints })}</AppText>
               </MotionCue>
+              </PetAnchor>
             ) : (
-              <AppText size={13} theme={arena} muted style={{ textAlign: 'center' }}>
-                {picked ? t('duels.waitingOpponent') : oppAnswered ? t('duels.opponentAnswered') : `${Math.ceil(remainingMs / 1000)}s`}
-              </AppText>
+              <PetAnchor id="duel.question.waiting"><AppText size={13} theme={arena} muted style={{ textAlign: 'center' }}>
+                {picked ? t('duels.waitingOpponent') : oppAnswered ? t('duels.opponentAnswered') : `${Math.ceil(remainingMs / 1000)}${t('time.s')}`}
+              </AppText></PetAnchor>
             )}
           </ScrollView>
         )}
@@ -295,9 +327,13 @@ export default function DuelPlay() {
     const canRematch = new Date(finished.rematchAvailableUntil).getTime() > now && rematchState !== 'declined';
     return (
       <Screen theme={arena} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={{ padding: 24, gap: 20, alignItems: 'center', flexGrow: 1 }}>
-          <Pressable onPress={() => router.back()} style={{ alignSelf: 'flex-start' }} accessibilityLabel={t('common.back')}><Ionicons name="close" size={26} color="rgba(255,255,255,0.7)" /></Pressable>
-          <AppText weight="extrabold" size={28} theme={arena} style={{ textAlign: 'center', lineHeight: 36 }}>{title}</AppText>
+        <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} contentContainerStyle={{ padding: 24, gap: 20, alignItems: 'center', flexGrow: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' }}>
+            <PetAnchor id="duel.finished.back"><Pressable onPress={() => router.back()} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={t('common.back')}><Ionicons name="close" size={26} color="rgba(255,255,255,0.8)" /></Pressable></PetAnchor>
+            <PetHelpButton dark />
+          </View>
+          <PetAnchor id="duel.finished.title"><AppText weight="extrabold" size={28} theme={arena} style={{ textAlign: 'center', lineHeight: 36 }}>{title}</AppText></PetAnchor>
+          <PetAnchor id="duel.finished.vsRow">
           <View style={styles.vsRow}>
             <View style={{ alignItems: 'center', gap: 6 }}>
               <View style={[styles.glow, won && { shadowColor: palette.amber, shadowOpacity: 0.8 }]}><Avatar name={match.you.name} size={won ? 110 : 84} ring={0} /></View>
@@ -310,23 +346,31 @@ export default function DuelPlay() {
               <AppText weight="extrabold" size={24} color="#F472B6">{finished.scores.opponent}</AppText>
             </View>
           </View>
-          <View style={styles.ratingCard}>
-            <AppText size={12} color="rgba(255,255,255,0.6)">{t('duels.newRating')}</AppText>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-              <MotionCue trigger={finished.ratingAfter} entrance><AppText numeric weight="extrabold" size={40} color="#FFFFFF">{finished.ratingAfter}</AppText></MotionCue>
-              {delta !== 0 && <AppText weight="extrabold" size={18} color={delta > 0 ? palette.green : palette.red}>{delta > 0 ? '+' : ''}{delta}</AppText>}
-            </View>
-            {finished.xpEarned > 0 && <View style={styles.xp}><Ionicons name="flash" size={12} color={palette.ink} /><AppText weight="extrabold" size={11}>{t('result.xpEarned', { xp: finished.xpEarned })}</AppText></View>}
-          </View>
-          {params.paid && (
+          </PetAnchor>
+          {!params.paid && (
+            <PetAnchor id="duel.finished.rating" style={{ alignSelf: 'stretch' }}>
             <View style={styles.ratingCard}>
-              <AppText weight="extrabold" size={18} color={won ? palette.green : '#FFFFFF'} style={{ textAlign: 'center' }}>
-                {won ? t('coinDuels.won', { coins: params.prize ?? '' }) : finished.outcome === 'DRAW' ? t('coinDuels.drew') : t('coinDuels.lost', { coins: params.entry ?? '' })}
-              </AppText>
-              <AppText variant="body" prose color="rgba(255,255,255,0.6)" style={{ textAlign: 'center' }}>{t('coinDuels.rules')}</AppText>
+              <AppText size={12} color="rgba(255,255,255,0.6)">{t('duels.newRating')}</AppText>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+                <MotionCue trigger={finished.ratingAfter} entrance><AppText numeric weight="extrabold" size={40} color="#FFFFFF">{finished.ratingAfter}</AppText></MotionCue>
+                {delta !== 0 && <AppText weight="extrabold" size={18} color={delta > 0 ? palette.green : palette.red}>{delta > 0 ? '+' : ''}{delta}</AppText>}
+              </View>
+              {finished.xpEarned > 0 && <View style={styles.xp}><Ionicons name="flash" size={12} color={palette.ink} /><AppText weight="extrabold" size={11}>{t('result.xpEarned', { xp: finished.xpEarned })}</AppText></View>}
             </View>
+            </PetAnchor>
+          )}
+          {Boolean(params.paid) && (
+            <PetAnchor id="duel.finished.coins" style={{ alignSelf: 'stretch' }}>
+              <View style={styles.ratingCard}>
+                <AppText weight="extrabold" size={18} color={won ? palette.green : '#FFFFFF'} style={{ textAlign: 'center' }}>
+                  {won ? t('coinDuels.won', { coins: params.prize ?? '' }) : finished.outcome === 'DRAW' ? t('coinDuels.drew') : t('coinDuels.lost', { coins: params.entry ?? '' })}
+                </AppText>
+                <AppText variant="body" prose color="rgba(255,255,255,0.75)" style={{ textAlign: 'center' }}>{t('coinDuels.rules')}</AppText>
+              </View>
+            </PetAnchor>
           )}
           {rematchState === 'offered' ? (
+            <PetAnchor id="duel.finished.rematchOffer" style={{ alignSelf: 'stretch' }}>
             <View style={styles.offer}>
               <AppText weight="bold" size={15} theme={arena}>{t('duels.rematchOffer', { name: offerFrom })}</AppText>
               <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -334,7 +378,9 @@ export default function DuelPlay() {
                 <Button title={t('duels.decline')} size="md" variant="light" onPress={() => { setRematchState('declined'); duelSocket().emit('rematch:decline', { duelId: finished.duelId }); }} style={{ flex: 1 }} />
               </View>
             </View>
+            </PetAnchor>
           ) : canRematch ? (
+            <PetAnchor id="duel.finished.rematch" style={{ alignSelf: 'stretch' }}>
             <Button
               title={rematchState === 'waiting' ? t('duels.rematchWaiting', { name: finished.opponent.name.split(' ')[0] }) : t('duels.rematchWith', { name: finished.opponent.name.split(' ')[0] })}
               icon="refresh"
@@ -343,8 +389,9 @@ export default function DuelPlay() {
               onPress={() => { setRematchState('waiting'); duelSocket().emit('rematch:request', { duelId: finished.duelId }); }}
               style={{ alignSelf: 'stretch' }}
             />
+            </PetAnchor>
           ) : null}
-          <Button title={t('duels.backToArena')} onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
+          <PetAnchor id="duel.finished.backToArena" style={{ alignSelf: 'stretch' }}><Button title={t('duels.backToArena')} onPress={() => router.back()} style={{ alignSelf: 'stretch' }} /></PetAnchor>
         </ScrollView>
       </Screen>
     );

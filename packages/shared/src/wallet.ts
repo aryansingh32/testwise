@@ -121,6 +121,7 @@ export interface AdminRedemptionDto extends RedemptionDto {
 // ---------- Schemas ----------
 
 const optText = (max: number) => z.string().trim().max(max).optional().nullable();
+const idempotencyKeyField = z.string().trim().min(8).max(80).regex(/^[a-zA-Z0-9_-]+$/);
 
 export const shippingAddressSchema = z.object({
   name: z.string().trim().min(2).max(80),
@@ -140,11 +141,11 @@ export const redeemSchema = z.object({
   variant: z.string().trim().max(40).optional().nullable(),
   shippingAddress: shippingAddressSchema.optional().nullable(),
   upiVpa: upiVpaSchema.optional().nullable(),
-  idempotencyKey: z.string().uuid(),
+  idempotencyKey: idempotencyKeyField,
 });
 export type RedeemInput = z.infer<typeof redeemSchema>;
 
-export const topUpSchema = z.object({ packId: z.string().min(1), idempotencyKey: z.string().uuid() });
+export const topUpSchema = z.object({ packId: z.string().min(1), idempotencyKey: idempotencyKeyField });
 
 export const coinPackSchema = z.object({
   titleEn: z.string().trim().min(1).max(60),

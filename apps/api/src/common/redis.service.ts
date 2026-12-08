@@ -3,6 +3,8 @@ import { EventEmitter } from 'events';
 import Redis from 'ioredis';
 import { randomUUID } from 'crypto';
 
+// A single Redis operation prevents a process crash between INCR and EXPIRE from permanently locking an account.
+const INCREMENT_COUNTER = `local n = redis.call("incr", KEYS[1]); if n == 1 or redis.call("ttl", KEYS[1]) < 0 then redis.call("expire", KEYS[1], ARGV[1]); end; return n`;
 const RELEASE_LOCK = `if redis.call("get", KEYS[1]) == ARGV[1] then return redis.call("del", KEYS[1]) else return 0 end`;
 
 /**
@@ -19,6 +21,7 @@ export class RedisService implements OnModuleDestroy {
   readonly client: Redis | null;
   private readonly sub: Redis | null;
   private readonly local = new EventEmitter();
+  private readonly channels = new Set<string>();
   private readonly localLocks = new Map<string, number>();
   private readonly localCache = new Map<string, { value: string; until: number }>();
   /** Circuit breaker: while Date.now() < openUntil, Redis is considered down and callers use their in-process fallback. */
@@ -53,13 +56,19 @@ export class RedisService implements OnModuleDestroy {
       this.sub = null;
       return;
     }
-    // Fail fast when Redis is slow or gone: a command rejects after 1s instead of queueing for many seconds, and the
+    // Fail fast when Redis is slow or gone: a command rejects after 2s instead of queueing for many seconds, and the
     // circuit breaker below then skips Redis entirely for a few seconds so requests are not each made to wait.
-    const opts = { maxRetriesPerRequest: 1, commandTimeout: 1000, connectTimeout: 2000, enableReadyCheck: true, lazyConnect: false, retryStrategy: (times: number) => Math.min(times * 200, 2000) };
+    // Disable initial INFO ready-check & defer socket connect until first use so synchronous Nest route wiring doesn't trip commandTimeout at boot.
+    const opts = { maxRetriesPerRequest: 1, commandTimeout: 2000, connectTimeout: 2000, enableReadyCheck: false, lazyConnect: true, retryStrategy: (times: number) => Math.min(times * 200, 2000) };
     this.client = new Redis(url, opts);
     this.sub = new Redis(url, opts);
     this.client.on('error', (e) => this.logger.error(`client: ${e.message}`));
     this.sub.on('error', (e) => this.logger.error(`subscriber: ${e.message}`));
+    this.sub.on('ready', () => {
+      if (this.channels.size && this.sub) {
+        void this.sub.subscribe(...this.channels).catch((e) => this.logger.warn(`resubscribe failed: ${(e as Error).message}`));
+      }
+    });
     this.sub.on('message', (channel: string, message: string) => {
       try {
         this.local.emit(channel, JSON.parse(message));
@@ -155,9 +164,7 @@ export class RedisService implements OnModuleDestroy {
     return this.safe(
       async (c) => {
         const k = `ctr:${key}`;
-        const n = await c.incr(k);
-        if (n === 1) await c.expire(k, windowSeconds);
-        return n;
+        return Number(await c.eval(INCREMENT_COUNTER, 1, k, windowSeconds));
       },
       () => this.localIncr(key, windowSeconds),
     );
@@ -189,7 +196,14 @@ export class RedisService implements OnModuleDestroy {
 
   async subscribe(channel: string, handler: (payload: unknown) => void) {
     this.local.on(channel, handler);
-    if (this.sub) await this.sub.subscribe(channel);
+    this.channels.add(channel);
+    if (this.sub) {
+      try {
+        await this.sub.subscribe(channel);
+      } catch (e) {
+        this.logger.warn(`subscribe(${channel}) failed, will retry on reconnect: ${(e as Error).message}`);
+      }
+    }
   }
 
   async onModuleDestroy() {

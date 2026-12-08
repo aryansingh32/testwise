@@ -7,9 +7,14 @@ import { AppState, Linking, Modal, Platform, Pressable, StyleSheet, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import { api, ApiError } from '../lib/api';
+import { getActiveTelemetryPage, trackTelemetryFunnel } from '../lib/telemetry';
 import { emitPetIntent } from '../pet/intent';
 import { palette, radius } from '../theme/tokens';
 import { AppText, Button } from './ui';
+
+function checkoutFunnelName(kind?: OrderDto['kind']): 'topup' | 'checkout' {
+  return kind === 'COIN_TOPUP' ? 'topup' : 'checkout';
+}
 
 let razorpayScriptLoad: Promise<boolean> | null = null;
 
@@ -54,11 +59,18 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
+  const [webRzpOrderId, setWebRzpOrderId] = useState<string | null>(null);
   const reduced = useReducedMotion();
   const [messageState, setMessageState] = useState<{ orderId: string; value: { kind: 'success' | 'pending' | 'error'; text: string } } | null>(null);
   const paidRef = useRef(false);
+  const lastOpenedOrderIdRef = useRef<string | undefined>(undefined);
   const activeOrderId = useRef<string | undefined>(checkout?.order.id);
   const orderId = checkout?.order.id;
+  const orderKind = checkout?.order.kind;
+  const orderProvider = checkout?.provider;
+  const orderAmountPaise = checkout?.amountPaise;
+  const webRzpOpen = !!orderId && webRzpOrderId === orderId;
+  const setWebRzpOpen = (open: boolean, targetOrderId = orderId) => setWebRzpOrderId(open && targetOrderId ? targetOrderId : null);
   const message = messageState && messageState.orderId === orderId ? messageState.value : null;
   const hosted = !!checkout && checkout.provider !== 'MOCK';
   const inApp = hosted && Platform.OS !== 'web' && !!checkout?.checkoutUrl;
@@ -66,16 +78,61 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
   useEffect(() => {
     activeOrderId.current = orderId;
     paidRef.current = false;
-  }, [orderId]);
+    if (orderId && lastOpenedOrderIdRef.current !== orderId) {
+      lastOpenedOrderIdRef.current = orderId;
+      trackTelemetryFunnel(checkoutFunnelName(orderKind), 'checkout_open', getActiveTelemetryPage().route, {
+        orderId,
+        orderKind: orderKind ?? null,
+        provider: orderProvider ?? null,
+        amountPaise: orderAmountPaise ?? null,
+      });
+    } else if (!orderId) {
+      lastOpenedOrderIdRef.current = undefined;
+    }
+  }, [orderId, orderKind, orderProvider, orderAmountPaise]);
 
   function setMessage(value: { kind: 'success' | 'pending' | 'error'; text: string } | null, targetOrderId = orderId) {
     if (!targetOrderId) return;
     setMessageState((current) => value ? { orderId: targetOrderId, value } : current?.orderId === targetOrderId ? null : current);
   }
 
+  function handleClose() {
+    if (!paidRef.current && orderId) {
+      trackTelemetryFunnel(checkoutFunnelName(orderKind), 'checkout_cancel', getActiveTelemetryPage().route, {
+        orderId,
+        orderKind: orderKind ?? null,
+        provider: orderProvider ?? null,
+      });
+    }
+    onClose();
+  }
+
+  function notifyPaymentFailed(targetOrderId: string, text: string, step: 'checkout_failed' | 'checkout_cancel' = 'checkout_failed') {
+    setMessage({ kind: 'error', text }, targetOrderId);
+    trackTelemetryFunnel(checkoutFunnelName(orderKind), step, getActiveTelemetryPage().route, {
+      orderId: targetOrderId,
+      orderKind: orderKind ?? null,
+      provider: orderProvider ?? null,
+      reason: text,
+    });
+    emitPetIntent({
+      type: 'payment_failed',
+      orderId: targetOrderId,
+      message: text,
+      timestamp: Date.now(),
+    });
+  }
+
   function markPaid(order: OrderDto) {
     if (order.status !== 'PAID' || order.id !== activeOrderId.current || paidRef.current) return;
     paidRef.current = true;
+    trackTelemetryFunnel(checkoutFunnelName(order.kind), 'checkout_success', getActiveTelemetryPage().route, {
+      orderId: order.id,
+      orderKind: order.kind,
+      provider: orderProvider ?? null,
+      amountPaise: order.amountPaise,
+    });
+    setWebRzpOpen(false);
     setMessage({ kind: 'success', text: t('checkout.success') }, order.id);
     onPaid(order);
   }
@@ -86,14 +143,10 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
       const r = await api<OrderDto>(`/v1/me/orders/${orderId}`);
       if (r.status === 'PAID') {
         markPaid(r);
-      } else if (r.status === 'FAILED' || r.status === 'CANCELLED') {
-        setMessage({ kind: 'error', text: t('checkout.failed') }, orderId);
-        emitPetIntent({
-          type: 'payment_failed',
-          orderId,
-          message: t('checkout.failed'),
-          timestamp: Date.now(),
-        });
+      } else if (r.status === 'CANCELLED') {
+        notifyPaymentFailed(orderId, t('checkout.failed'), 'checkout_cancel');
+      } else if (r.status === 'FAILED') {
+        notifyPaymentFailed(orderId, t('checkout.failed'), 'checkout_failed');
       }
     } catch {
       /* transient network error: next tick retries */
@@ -121,9 +174,9 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
     try {
       const r = await api<OrderDto>(`/v1/payments/mock/${o.id}/pay`, { method: 'POST', body: { outcome } });
       if (r.status === 'PAID') markPaid(r);
-      else setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+      else notifyPaymentFailed(o.id, t('checkout.failed'));
     } catch (e) {
-      setMessage({ kind: 'error', text: e instanceof ApiError ? e.message : t('common.error') }, o.id);
+      notifyPaymentFailed(o.id, e instanceof ApiError ? e.message : t('common.error'));
     } finally {
       setBusy(false);
     }
@@ -136,16 +189,17 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
     const loaded = await loadRazorpayScript();
     if (!loaded || !(window as any).Razorpay) {
       if (checkout?.checkoutUrl) {
+        setMessage({ kind: 'pending', text: t('checkout.externalFallback') }, o.id);
         try {
           await Linking.openURL(checkout.checkoutUrl);
         } catch {
-          setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+          notifyPaymentFailed(o.id, t('checkout.failed'));
         } finally {
           setBusy(false);
         }
         return;
       }
-      setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+      notifyPaymentFailed(o.id, t('checkout.failed'));
       setBusy(false);
       return;
     }
@@ -159,6 +213,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
       order_id: checkout.providerOrderId?.startsWith('order_') ? checkout.providerOrderId : undefined,
       theme: { color: '#F59E0B' },
       handler: async (response: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }) => {
+        setWebRzpOpen(false);
         try {
           setBusy(true);
           const verified = await api<OrderDto>('/v1/payments/razorpay/verify', {
@@ -172,25 +227,40 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
           });
           markPaid(verified);
         } catch (e) {
-          setMessage({ kind: 'error', text: (e as Error).message }, o.id);
+          notifyPaymentFailed(o.id, (e as Error).message);
         } finally {
+          setWebRzpOpen(false);
           setBusy(false);
         }
       },
       modal: {
         ondismiss: () => {
+          setWebRzpOpen(false);
           setBusy(false);
+          if (!paidRef.current) {
+            trackTelemetryFunnel(checkoutFunnelName(o.kind), 'checkout_cancel', getActiveTelemetryPage().route, {
+              orderId: o.id,
+              orderKind: o.kind,
+              provider: checkout.provider,
+              source: 'razorpay_modal_dismiss',
+            });
+          }
         },
       },
     };
 
     try {
       const rzp = new (window as any).Razorpay(options);
+      setWebRzpOpen(true);
       rzp.open();
     } catch {
+      setWebRzpOpen(false);
       if (checkout?.checkoutUrl) {
-        void Linking.openURL(checkout.checkoutUrl).catch(() => setMessage({ kind: 'error', text: t('checkout.failed') }, o.id));
-      } else setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+        setMessage({ kind: 'pending', text: t('checkout.externalFallback') }, o.id);
+        void Linking.openURL(checkout.checkoutUrl).catch(() => notifyPaymentFailed(o.id, t('checkout.failed')));
+      } else {
+        notifyPaymentFailed(o.id, t('checkout.failed'));
+      }
       setBusy(false);
     }
   }
@@ -202,7 +272,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
     try {
       await Linking.openURL(checkout.checkoutUrl);
     } catch {
-      setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
+      notifyPaymentFailed(o.id, t('checkout.failed'));
     } finally {
       setBusy(false);
     }
@@ -214,8 +284,11 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
       const r = await api<OrderDto>(`/v1/me/orders/${o.id}`);
       if (r.status === 'PAID') {
         markPaid(r);
-      } else if (r.status === 'FAILED' || r.status === 'CANCELLED') setMessage({ kind: 'error', text: t('checkout.failed') }, o.id);
-      else setMessage({ kind: 'pending', text: t('checkout.pending') }, o.id);
+      } else if (r.status === 'CANCELLED') {
+        notifyPaymentFailed(o.id, t('checkout.failed'), 'checkout_cancel');
+      } else if (r.status === 'FAILED') {
+        notifyPaymentFailed(o.id, t('checkout.failed'), 'checkout_failed');
+      } else setMessage({ kind: 'pending', text: t('checkout.pending') }, o.id);
     } catch {
       setMessage({ kind: 'error', text: t('common.offline') }, o.id);
     } finally {
@@ -226,7 +299,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
   // Mobile In-App WebView Checkout
   if (inApp) {
     return (
-      <Modal visible animationType={reduced ? 'none' : 'slide'} onRequestClose={onClose}>
+      <Modal visible animationType={reduced ? 'none' : 'slide'} onRequestClose={handleClose}>
         <View style={{ flex: 1, backgroundColor: '#FFFFFF', paddingTop: insets.top }}>
           <View style={[styles.head, { paddingHorizontal: 16, paddingVertical: 12 }]}>
             <View style={{ flex: 1 }}>
@@ -236,7 +309,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
               </View>
               <AppText size={12} muted numberOfLines={1}>{o.descriptionEn} · {formatRupees(o.amountPaise)}</AppText>
             </View>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t('common.cancel')}>
+            <Pressable onPress={handleClose} hitSlop={10} accessibilityLabel={t('common.cancel')}>
               <Ionicons name="close" size={24} color="#6B7280" />
             </Pressable>
           </View>
@@ -278,8 +351,8 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
 
   // Web or Bottom Sheet Checkout Modal
   return (
-    <Modal visible transparent animationType={reduced ? 'none' : 'slide'} onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} />
+    <Modal visible={!webRzpOpen} transparent animationType={reduced ? 'none' : 'slide'} onRequestClose={handleClose}>
+      <Pressable style={styles.backdrop} onPress={handleClose} />
       <View style={[styles.sheet, { paddingBottom: 20 + insets.bottom }]}>
         <View style={styles.handle} />
         <View style={styles.head}>
@@ -289,7 +362,7 @@ export function CheckoutSheet({ checkout, onClose, onPaid }: { checkout: Checkou
             </View>
             <AppText variant="section">{t('checkout.title')}</AppText>
           </View>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel={t('common.cancel')}>
+          <Pressable onPress={handleClose} hitSlop={10} accessibilityLabel={t('common.cancel')}>
             <Ionicons name="close" size={22} color="#6B7280" />
           </Pressable>
         </View>

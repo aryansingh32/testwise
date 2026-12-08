@@ -1,0 +1,79 @@
+{
+  "chapter_url": "/jee/advanced/physics/magnetic-properties-of-matter/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:12:01.722555+00:00",
+  "results": [
+    {
+      "id": "adv2-2020-P1-P-Q2",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "ff32309054e302c4faa2192cda5c41b22828e494fb83acb08c0883187200de9c",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/magnetic-properties-of-matter/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/magnetic-properties-of-matter/a-light-disc-made-of-aluminium-a-nonmagnetic-material-adv2-202/"
+    },
+    {
+      "id": "adv2-2013-P2-P-Q14",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "89b9e01cba2de730ab30d8c8c5ce2dd1e86e9e04d2253457f33937dbfe5cb219",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/magnetic-properties-of-matter/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/magnetic-properties-of-matter/paragraph-for-questions-13-and-14-a-point-charge-q-is-adv2-201/"
+    },
+    {
+      "id": "adv2-2008-P2-P-Q12",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "790cadadb7df30b4c51de13f4c477b27e65f3281ae6e5a0672dd0f1b7592248b",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/magnetic-properties-of-matter/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/magnetic-properties-of-matter/statement-1-the-sensitivity-of-a-moving-coil-adv2-200/"
+    }
+  ]
+}

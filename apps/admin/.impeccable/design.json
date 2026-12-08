@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T15:05:00.000Z",
+  "title": "Design System: Testwise Admin Console",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Signal Amber", "canonical": "#f59e0b", "tonalRamp": ["#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fde68a", "#fffbeb"] },
+      "arena-navy": { "role": "neutral", "displayName": "Arena Navy", "canonical": "#0b1530", "tonalRamp": ["#050a1a", "#0b1020", "#0b1530", "#142039", "#1b2a45", "#34445f", "#64748b", "#b8c5d8"] },
+      "canvas-light": { "role": "neutral", "displayName": "Cool Slate Canvas", "canonical": "#f6f7f9", "tonalRamp": ["#1f2937", "#526174", "#94a3b8", "#cbd5e1", "#e5e7eb", "#f1f5f9", "#f6f7f9", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Admin page titles and primary workspace headings." },
+      "headline": { "displayName": "Headline", "purpose": "Major panel and tab section headings." },
+      "title": { "displayName": "Title", "purpose": "Card and dialog titles." },
+      "body": { "displayName": "Body", "purpose": "Table cells, audit details, and control copy." },
+      "label": { "displayName": "Label", "purpose": "Form field labels, column headers, and status pills." }
+    },
+    "shadows": [
+      { "name": "flat-border", "value": "none", "purpose": "Hairline 1px borders define separation without dark-mode shadow halos." }
+    ],
+    "motion": [
+      { "name": "tw-motion-feedback", "value": "140ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Button and toggle feedback transitions." },
+      { "name": "tw-motion-change", "value": "200ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Switch thumb and state transitions." },
+      { "name": "tw-motion-reveal", "value": "280ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Panel and drawer entrance transitions." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-table", "value": "639px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary operational CTA using Signal Amber fill with high-contrast dark slate ink.",
+      "html": "<button class=\"ds-btn-primary\">Publish Rules</button>",
+      "css": ".ds-btn-primary { min-height: 48px; padding: 8px 16px; border-radius: 12px; border: none; background: #f59e0b; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #d97706; } .ds-btn-primary:focus-visible { outline: 2px solid #b45309; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral bordered action button for secondary table and modal operations.",
+      "html": "<button class=\"ds-btn-secondary\">Inspect Logs</button>",
+      "css": ".ds-btn-secondary { min-height: 48px; padding: 8px 16px; border-radius: 12px; border: 1px solid #e5e7eb; background: #ffffff; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; } .ds-btn-secondary:hover { background: #f8fafc; } .ds-btn-secondary:focus-visible { outline: 2px solid #b45309; outline-offset: 3px; }"
+    },
+    {
+      "name": "Form Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard 48px accessible input field with crisp focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" value=\"ssc-cgl-2026\" aria-label=\"Exam filter\" />",
+      "css": ".ds-input { min-height: 48px; width: 100%; padding: 8px 12px; border-radius: 12px; border: 1px solid #e5e7eb; background: #ffffff; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; outline: none; } .ds-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 2px #fef3c7; }"
+    },
+    {
+      "name": "Operate Data Card",
+      "kind": "card",
+      "refersTo": "data-card",
+      "description": "Flat hairline-bordered surface holding KPIs, charts, or operational tables.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">Total Active Dwell</div><div class=\"ds-card-val\">42m 18s</div></div>",
+      "css": ".ds-card { border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; padding: 16px; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-card-label { font-size: 12px; font-weight: 600; color: #526174; } .ds-card-val { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Mission Control Ledger",
+    "overview": "The Admin Console uses Impeccable Operate discipline: cool neutral surfaces (#f6f7f9 light / #0b1020 dark), deep slate ink (#1f2937), amber-500 (#f59e0b) strictly reserved for primary actions and active navigation indicators, and high-contrast semantic pills for incidents, fraud alerts, payments, and live status.",
+    "keyCharacteristics": [
+      "Fixed modular scale with tabular-nums alignment on all counters, currency, latencies, and tables.",
+      "Dual-theme CSS variable tokens preserving WCAG AA contrast (>= 4.5:1).",
+      "Border-defined card elevation at rest with crisp 48px / 44px hit targets."
+    ],
+    "rules": [
+      { "name": "The Restrained Signal Rule", "body": "Reserve amber (#f59e0b) and saturated status pills for actionable buttons, status badges, and alerts.", "section": "colors" },
+      { "name": "The Flat-Table Rule", "body": "Data tables and cards rest flat with hairline borders so striped rows and status pills read without visual noise.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do associate every input, select, and textarea with a label htmlFor, Field, or unique aria-label.",
+      "Do apply tabular-nums to all numeric KPIs, rupees/coins, latencies, and conversion percentages."
+    ],
+    "donts": [
+      "Don't render fake or fallback counts inside funnels, trends, or empty analytics tables.",
+      "Don't omit reduced-motion overrides."
+    ]
+  }
+}

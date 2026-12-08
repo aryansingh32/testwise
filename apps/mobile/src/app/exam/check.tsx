@@ -106,21 +106,29 @@ export default function DeviceCheck() {
     ...(needCamera
       ? [{
           key: 'cam', icon: 'camera' as const, title: tx('Camera', 'कैमरा'),
-          state: camPerm?.granted ? 'ok' as const : 'bad' as const,
-          detail: camPerm?.granted ? tx('Allowed. Make sure your face is clearly visible below.', 'अनुमति मिली। नीचे अपना चेहरा साफ़ दिखाएँ।') : tx('Permission needed to take this test.', 'इस टेस्ट के लिए अनुमति ज़रूरी है।'),
-          action: camPerm?.granted ? undefined : { label: camPerm && !camPerm.canAskAgain ? tx('Open settings', 'सेटिंग खोलें') : tx('Allow', 'अनुमति दें'), onPress: () => void allowCamera() },
+          state: isWeb ? 'info' as const : camPerm?.granted ? 'ok' as const : 'bad' as const,
+          detail: isWeb
+            ? tx('Your browser will ask for camera access when you tap Start.', 'Start दबाने पर आपका ब्राउज़र कैमरा अनुमति मांगेगा।')
+            : camPerm?.granted
+              ? tx('Allowed. Make sure your face is clearly visible below.', 'अनुमति मिली। नीचे अपना चेहरा साफ़ दिखाएँ।')
+              : tx('Permission needed to take this test.', 'इस टेस्ट के लिए अनुमति ज़रूरी है।'),
+          action: isWeb || camPerm?.granted ? undefined : { label: camPerm && !camPerm.canAskAgain ? tx('Open settings', 'सेटिंग खोलें') : tx('Allow', 'अनुमति दें'), onPress: () => void allowCamera() },
         }]
       : []),
     ...(needMic
       ? [{
           key: 'mic', icon: 'mic' as const, title: tx('Microphone', 'माइक्रोफ़ोन'),
-          state: micGranted ? 'ok' as const : micGranted === null ? 'wait' as const : 'bad' as const,
-          detail: micGranted ? tx('Allowed.', 'अनुमति मिली।') : tx('Permission needed to take this test.', 'इस टेस्ट के लिए अनुमति ज़रूरी है।'),
-          action: micGranted || micGranted === null ? undefined : { label: micCanAsk ? tx('Allow', 'अनुमति दें') : tx('Open settings', 'सेटिंग खोलें'), onPress: () => void allowMic() },
+          state: isWeb ? 'info' as const : micGranted ? 'ok' as const : micGranted === null ? 'wait' as const : 'bad' as const,
+          detail: isWeb
+            ? tx('Your browser will ask for microphone access when you tap Start.', 'Start दबाने पर आपका ब्राउज़र माइक्रोफ़ोन अनुमति मांगेगा।')
+            : micGranted
+              ? tx('Allowed.', 'अनुमति मिली।')
+              : tx('Permission needed to take this test.', 'इस टेस्ट के लिए अनुमति ज़रूरी है।'),
+          action: isWeb || micGranted || micGranted === null ? undefined : { label: micCanAsk ? tx('Allow', 'अनुमति दें') : tx('Open settings', 'सेटिंग खोलें'), onPress: () => void allowMic() },
         }]
       : []),
     ...(needScreen
-      ? [{ key: 'screen', icon: 'phone-portrait' as const, title: tx('Screen sharing', 'स्क्रीन शेयरिंग'), state: 'info' as const, detail: tx('Android will ask you to share your screen when you tap Start. Choose “Entire screen”.', 'Start दबाने पर Android स्क्रीन शेयर करने को कहेगा। “Entire screen” चुनें।') }]
+      ? [{ key: 'screen', icon: 'phone-portrait' as const, title: tx('Screen sharing', 'स्क्रीन शेयरिंग'), state: 'info' as const, detail: isWeb ? tx('Your browser will ask you to share your screen when you tap Start. Choose “Entire screen”.', 'Start दबाने पर ब्राउज़र स्क्रीन शेयर करने को कहेगा। “Entire screen” चुनें।') : tx('Android will ask you to share your screen when you tap Start. Choose “Entire screen”.', 'Start दबाने पर Android स्क्रीन शेयर करने को कहेगा। “Entire screen” चुनें।') }]
       : []),
     { key: 'device', icon: 'shield-checkmark' as const, title: tx('Device security', 'डिवाइस सुरक्षा'), state: 'info' as const, detail: tx('Verified with Google/Apple when you tap Start.', 'Start दबाने पर Google/Apple से सत्यापित होगा।') },
   ];

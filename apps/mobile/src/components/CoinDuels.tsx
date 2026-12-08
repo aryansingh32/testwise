@@ -7,21 +7,35 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../pet/anchors';
 import { emitPetIntent } from '../pet/intent';
+import { usePetScrollContainer } from '../pet/scroll';
 import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
 import { useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
+import { trackTelemetryFunnel } from '../lib/telemetry';
 import { palette, radius } from '../theme/tokens';
 import { CoinIcon, fmtCoins, useWallet } from './Wallet';
 import { AppText, Button, ErrorState, StateView, Loading, arena } from './ui';
 
-function OfferCard({ o, balance, onJoin, busy }: { o: PaidDuelOfferDto; balance: number | null; onJoin: (o: PaidDuelOfferDto) => void; busy: boolean }) {
+function OfferCard({
+  o,
+  balance,
+  onJoin,
+  busy,
+  isFirst = false,
+}: {
+  o: PaidDuelOfferDto;
+  balance: number | null;
+  onJoin: (o: PaidDuelOfferDto) => void;
+  busy: boolean;
+  isFirst?: boolean;
+}) {
   const { t } = useTranslation();
   const L = useLocalized();
   const canAfford = balance !== null && balance >= o.entryCoins;
   const full = o.openRooms + o.waitingRooms === 0;
   const resume = !!o.myRoom;
-  return (
+  const content = (
     <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={{ flex: 1 }}>
@@ -47,36 +61,50 @@ function OfferCard({ o, balance, onJoin, busy }: { o: PaidDuelOfferDto; balance:
       {!o.eligible ? (
         <AppText size={12} color="#FCA5A5">{L(o.ineligibleReasonEn, o.ineligibleReasonHi) ?? t('coinDuels.notEligible')}</AppText>
       ) : resume ? (
-        <Button title={t('coinDuels.inRoom')} variant="light" onPress={() => onJoin(o)} />
+        <PetAnchor id="coin.joinOffer" route="/arena" subTab="coin" label={t('coinDuels.inRoom')} funnel="coin_duel">
+          <Button title={t('coinDuels.inRoom')} variant="light" onPress={() => onJoin(o)} />
+        </PetAnchor>
       ) : (
         <>
-          <Button title={full ? t('coinDuels.full') : busy ? t('coinDuels.joining') : t('coinDuels.join', { coins: o.entryCoins })} disabled={full || !canAfford || busy} onPress={() => onJoin(o)} />
+          <PetAnchor id="coin.joinOffer" route="/arena" subTab="coin" label={t('coinDuels.join', { coins: o.entryCoins })} funnel="coin_duel">
+            <Button title={full ? t('coinDuels.full') : busy ? t('coinDuels.joining') : t('coinDuels.join', { coins: o.entryCoins })} disabled={full || !canAfford || busy} onPress={() => onJoin(o)} />
+          </PetAnchor>
           {balance !== null && !canAfford && (
-            <Pressable
-              accessibilityRole="button"
-              style={{ minHeight: 44, justifyContent: 'center' }}
-              onPress={() =>
-                emitPetIntent({
-                  type: 'coin_shortfall',
-                  kind: 'duel',
-                  slugOrId: o.id,
-                  titleEn: o.titleEn,
-                  titleHi: o.titleHi,
-                  verifiedPriceCoins: o.entryCoins,
-                  availableCoins: balance,
-                  returnTo: '/arena?tab=coin',
-                  timestamp: Date.now(),
-                })
-              }
-            >
-              <AppText size={12} color="#FCD34D" weight="semibold">
-                {t('coinDuels.needCoins', { coins: o.entryCoins })}
-              </AppText>
-            </Pressable>
+            <PetAnchor id="coin.shortfallTopup" route="/arena" subTab="coin" label={t('coinDuels.needCoins', { coins: o.entryCoins })} funnel="topup">
+              <Pressable
+                accessibilityRole="button"
+                style={{ minHeight: 44, justifyContent: 'center' }}
+                onPress={() => {
+                  trackTelemetryFunnel('coin_duel', 'shortfall_topup', '/arena', { offerId: o.id });
+                  emitPetIntent({
+                    type: 'coin_shortfall',
+                    kind: 'duel',
+                    slugOrId: o.id,
+                    titleEn: o.titleEn,
+                    titleHi: o.titleHi,
+                    verifiedPriceCoins: o.entryCoins,
+                    availableCoins: balance,
+                    returnTo: '/arena?tab=coin',
+                    timestamp: Date.now(),
+                  });
+                }}
+              >
+                <AppText size={12} color="#FCD34D" weight="semibold">
+                  {t('coinDuels.needCoins', { coins: o.entryCoins })}
+                </AppText>
+              </Pressable>
+            </PetAnchor>
           )}
         </>
       )}
     </View>
+  );
+  return isFirst ? (
+    <PetAnchor id="coin.offerCard" route="/arena" subTab="coin" label={L(o.titleEn, o.titleHi) ?? o.titleEn} funnel="coin_duel">
+      {content}
+    </PetAnchor>
+  ) : (
+    content
   );
 }
 
@@ -88,15 +116,18 @@ export function CoinDuels({ header }: { header?: ReactNode } = {}) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const offers = useQuery({ queryKey: ['paid-duels'], queryFn: () => api<PaidDuelOfferDto[]>('/v1/duels/paid'), refetchInterval: 8000 });
   const { config, user } = useSession();
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('arena-coin', 0);
   const earnedOnly = !user?.dateOfBirth || user.isMinor || (config?.['duels.paid']?.entrySource ?? 'EARNED_ONLY') === 'EARNED_ONLY';
   // Only a hint for the button: the server decides which coins may pay and re-checks everything on join.
   const balance = (earnedOnly ? wallet.data?.wallet.earned : wallet.data?.wallet.available) ?? null;
 
   async function join(o: PaidDuelOfferDto) {
     if (o.myRoom) {
+      trackTelemetryFunnel('coin_duel', 'resume_offer', '/arena', { offerId: o.id, entryCoins: o.entryCoins });
       router.push({ pathname: '/duels/play', params: { paid: '1', room: o.myRoom.id, entry: String(o.entryCoins), prize: String(o.prizeCoins) } });
       return;
     }
+    trackTelemetryFunnel('coin_duel', 'join_offer', '/arena', { offerId: o.id, entryCoins: o.entryCoins });
     setBusyId(o.id);
     try {
       const r = await api<{ roomId: string; status: string }>(`/v1/duels/paid/offers/${o.id}/join`, { method: 'POST' });
@@ -111,27 +142,29 @@ export function CoinDuels({ header }: { header?: ReactNode } = {}) {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: 40, maxWidth: 1100, width: '100%', alignSelf: 'center' }} refreshControl={<RefreshControl refreshing={offers.isRefetching} onRefresh={() => { void offers.refetch(); void wallet.refetch(); }} tintColor="#FFFFFF" />}>
+    <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} contentContainerStyle={{ paddingBottom: 40, maxWidth: 1100, width: '100%', alignSelf: 'center' }} refreshControl={<RefreshControl refreshing={offers.isRefetching} onRefresh={() => { void offers.refetch(); void wallet.refetch(); }} tintColor="#FFFFFF" />}>
       {header}
       <View style={{ padding: 20, paddingTop: 12, gap: 14 }}>
-      <PetAnchor id="coin.balance">
+      <PetAnchor id="coin.balance" route="/arena" subTab="coin">
       <View style={styles.balance}>
         <CoinIcon size={20} />
         <AppText weight="bold" size={14} color="#FFFFFF" style={{ flex: 1 }}>
           {balance === null ? t(wallet.isLoading ? 'common.loading' : 'coinDuels.balanceUnavailable') : t(earnedOnly ? 'coinDuels.earnedBalance' : 'coinDuels.balance', { coins: fmtCoins(balance) })}
         </AppText>
-        <Pressable accessibilityRole="button" onPress={() => wallet.error ? void wallet.refetch() : router.push('/wallet')} style={({ pressed }) => [styles.walletLink, pressed && { opacity: 0.75 }]}>
-          <AppText weight="bold" size={12} color={palette.amber}>{t(wallet.error ? 'common.retry' : 'wallet.title')}</AppText>
-          <Ionicons name={wallet.error ? 'refresh' : 'chevron-forward'} size={14} color={palette.amber} />
-        </Pressable>
+        <PetAnchor id="coin.walletLink" route="/arena" subTab="coin" label={t(wallet.error ? 'common.retry' : 'wallet.title')} funnel="topup">
+          <Pressable accessibilityRole="button" onPress={() => wallet.error ? void wallet.refetch() : router.push('/wallet')} style={({ pressed }) => [styles.walletLink, pressed && { opacity: 0.75 }]}>
+            <AppText weight="bold" size={12} color={palette.amber}>{t(wallet.error ? 'common.retry' : 'wallet.title')}</AppText>
+            <Ionicons name={wallet.error ? 'refresh' : 'chevron-forward'} size={14} color={palette.amber} />
+          </Pressable>
+        </PetAnchor>
       </View>
       </PetAnchor>
       {earnedOnly && <AppText size={12} theme={arena} muted>{t('coinDuels.earnedOnly')}</AppText>}
       <AppText size={12} theme={arena} muted>{t('coinDuels.rules')}</AppText>
-      <PetAnchor id="coin.offers" style={{ gap: 14 }}>
+      <PetAnchor id="coin.offers" route="/arena" subTab="coin" style={{ gap: 14 }}>
       {offers.isLoading ? <Loading theme={arena} /> : offers.error && !offers.data ? <ErrorState error={offers.error} onRetry={offers.refetch} theme={arena} /> : !offers.data?.length ? (
         <StateView theme={arena} icon="flash-outline" title={t('coinDuels.none')} />
-      ) : offers.data.map((o) => <OfferCard key={o.id} o={o} balance={balance} onJoin={join} busy={busyId === o.id} />)}
+      ) : offers.data.map((o, idx) => <OfferCard key={o.id} o={o} balance={balance} onJoin={join} busy={busyId === o.id} isFirst={idx === 0} />)}
       </PetAnchor>
       </View>
     </ScrollView>

@@ -1,0 +1,55 @@
+{
+  "chapter_url": "/jee/advanced/chemistry/p-block-elements-group-13-14/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:10:45.608176+00:00",
+  "results": [
+    {
+      "id": "adv2-2008-P1-C-Q13",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "cecc666a0a66f369548c97137361d95b8630f89c5fda2287defbfc0e730cf9fb",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/p-block-elements-group-13-14/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/p-block-elements-group-13-14/statement-1-pb-4-compounds-are-stronger-oxidising-adv2-200/"
+    },
+    {
+      "id": "adv2-2007-P2-C-Q13",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "d142a466b57015cb0fdae168a66109b9d7115ec12f003e80d296db663cbaca70",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/p-block-elements-group-13-14/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/p-block-elements-group-13-14/statement-1-band-gap-in-germanium-is-small-because-adv2-200/"
+    }
+  ]
+}

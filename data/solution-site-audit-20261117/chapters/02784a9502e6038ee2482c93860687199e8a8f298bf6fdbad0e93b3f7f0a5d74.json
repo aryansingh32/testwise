@@ -1,0 +1,55 @@
+{
+  "chapter_url": "/ssc/steno/general-awareness/science-technology/",
+  "exam": "ssc/steno",
+  "checked_at": "2026-11-17T14:22:15.774478+00:00",
+  "results": [
+    {
+      "id": "ssc0e203a8b6c0b453",
+      "site_status": "site_explanation_present",
+      "raw_solution_text_length": 663,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 669,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": true,
+      "turbo_substantive_solution": true,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "57fd66de2c1f7a5be208da6976e8095f1b5c14f7fa5a795134f1dffb58b46b77",
+      "recovered_solution_v4": "AstroSat is India's first dedicated multi-wavelength space astronomy observatory, launched by ISRO in September 2015 aboard PSLV-C30. Its key distinguishing feature is the capability to carry out simultaneous multi-wavelength observations of celestial sources spanning from optical, near-ultraviolet (NUV), and far-ultraviolet (FUV) wavelengths to broad X-ray bands (0.3 to 100 keV) using five scientific payloads on a single platform. \n Answer: (a) Simultaneous multi-wavelength observations",
+      "recovered_solution_turbo": "AstroSat is India's first dedicated multi-wavelength space astronomy observatory, launched by ISRO in September 2015 aboard PSLV-C30. Its key distinguishing feature is the capability to carry out simultaneous multi-wavelength observations of celestial sources spanning from optical, near-ultraviolet (NUV), and far-ultraviolet (FUV) wavelengths to broad X-ray bands (0.3 to 100 keV) using five scientific payloads on a single platform. \n Answer: (a) Simultaneous multi-wavelength observations",
+      "control": true,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/science-technology/q0.json",
+      "source_solution_missing": false,
+      "source_share_url": ""
+    },
+    {
+      "id": "ssca58e943373a72db",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "b63496a578feab2b71f5d2828fa707ea06d76cbeaf87ebc7daf15eb65eaf89bc",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/science-technology/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

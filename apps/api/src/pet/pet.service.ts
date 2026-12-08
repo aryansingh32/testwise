@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   levelForXp,
@@ -6,28 +6,280 @@ import {
   petCohort,
   PET_DEFAULT_CONFIG,
   PET_DEFAULT_PREFERENCES,
+  PET_PEEK_ZONES,
   petRouteMatches,
+  type BehaviorRule,
+  type Eligibility,
   type PetCampaignSummary,
   type PetConfig,
   type PetContextDto,
-  type PetPreferences,
+  type PetPreferencesPatch,
+  type PetPromotionSummary,
   type PetSegmentId,
   type PrizeTier,
 } from '@testwise/shared';
+import { createHash } from 'crypto';
 import { AppConfigService } from '../app-config/app-config.service';
 import { AttemptsService } from '../attempts/attempts.service';
+import { isMinor as isUserMinor } from '../auth/user-mapper';
+import type { AuditActor } from '../common/audit.service';
+import { audienceReason } from '../common/eligibility';
 import { PrismaService } from '../common/prisma.service';
-import { istDateKey, istDayStart } from '../engagement/engagement.services';
+import { istDateKey, istDayStart, MissionsService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
+import {
+  CLICK_EVENTS,
+  clampUnit,
+  computeEmpiricalPsychology,
+  DISMISS_EVENTS,
+  evaluateRevenueCampaigns,
+  formatCollectiveModel,
+  inferPersonaFromTraits,
+  rankServerRecommendations,
+  TRAIT_KEYS,
+  trainCollectiveArtifacts,
+  zeroTraits,
+  type TraitKey,
+} from './pet-training';
 
-function ageFromDob(dob: Date | string | null | undefined, now = new Date()): number | null {
-  if (!dob) return null;
-  const d = dob instanceof Date ? dob : new Date(dob);
-  if (Number.isNaN(d.getTime())) return null;
-  let a = now.getFullYear() - d.getFullYear();
-  const m = now.getMonth() - d.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
-  return a;
+export interface AnalyticsBatchEventInput {
+  event?: string;
+  eventType?: string;
+  route?: string;
+  category?: string;
+  actionId?: string;
+  templateId?: string;
+  campaignId?: string;
+  variant?: string;
+  variantId?: string;
+  deliveryId?: string;
+  sessionId?: string;
+  experiment?: string;
+  tutorialId?: string;
+  outcome?:
+    | string
+    | {
+        action?: string;
+        reward?: number;
+        revenue?: number;
+        coinsSpent?: number;
+        timeToAction?: number;
+      };
+  reward?: number;
+  revenuePaise?: number;
+  timestamp?: number | string;
+  context?: {
+    route?: string;
+    petState?: string;
+    triggerId?: string;
+    variantId?: string;
+    experimentId?: string;
+  };
+  userPsychology?: {
+    segments?: string[];
+    [key: string]: unknown;
+  };
+  meta?: Record<string, unknown>;
+}
+
+export interface AnalyticsBatchInput {
+  sessionId?: string;
+  events: AnalyticsBatchEventInput[];
+}
+
+export interface DeliveryRecordInput {
+  action: 'shown' | 'click' | 'dismiss' | 'ignore';
+  sourceKind: string;
+  sourceId: string;
+  variantId?: string;
+  actionId?: string;
+  route: string;
+  sessionId: string;
+  deliveryId?: string;
+}
+
+export interface PsychologyPatchInput {
+  openness?: number;
+  conscientiousness?: number;
+  extraversion?: number;
+  agreeableness?: number;
+  neuroticism?: number;
+  competitiveness?: number;
+  lossAversion?: number;
+  instantGratification?: number;
+  traits?: Partial<Record<TraitKey, number>>;
+  segment?: string;
+  segments?: string[];
+  persona?: string;
+  confidence?: number;
+  sampleCount?: number;
+  features?: Record<string, unknown>;
+  revenuePropensity?: Record<string, number>;
+  currentState?: Record<string, unknown>;
+}
+
+const PROMO_SOURCE_KINDS = new Set(['campaign', 'revenue_campaign', 'banner']);
+const PSYCHOLOGY_STALE_MS = 6 * 3600_000;
+const SCHEDULED_RETRAIN_CHECK_MS = 60 * 60_000;
+const CONVERSION_OUTCOME_PRIORITY: Record<string, number> = {
+  ORDER: 6,
+  REGISTRATION: 5,
+  DUEL_ENTRY: 4,
+  DUEL: 3,
+  REFERRAL_COMMISSION: 2,
+  ATTEMPT: 1,
+};
+
+function normalizeBatchEventName(ev: AnalyticsBatchEventInput): string {
+  if (ev.event) return ev.event;
+  switch (ev.eventType) {
+    case 'impression':
+      return 'campaign_impression';
+    case 'click':
+      return 'campaign_clicked';
+    case 'dismiss':
+      return 'campaign_dismissed';
+    default:
+      return ev.eventType || '';
+  }
+}
+
+function parseEventTimestamp(ts: number | string | undefined): Date {
+  if (typeof ts === 'number' && Number.isFinite(ts) && ts > 0) {
+    const ms = ts < 1e12 ? ts * 1000 : ts;
+    const d = new Date(ms);
+    if (!Number.isNaN(d.getTime())) return d;
+  } else if (typeof ts === 'string' && ts.trim()) {
+    const d = new Date(ts);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+  return new Date();
+}
+
+const SAFE_INTERACTION_BATCH_EVENTS = new Set([
+  'impression',
+  'click',
+  'dismiss',
+  'campaign_impression',
+  'campaign_clicked',
+  'campaign_dismissed',
+]);
+
+function resolvePetConfig(raw: unknown): PetConfig {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return PET_DEFAULT_CONFIG;
+  }
+  const obj = raw as Partial<PetConfig>;
+  return {
+    ...PET_DEFAULT_CONFIG,
+    ...obj,
+    arbitration: {
+      ...PET_DEFAULT_CONFIG.arbitration,
+      ...(obj.arbitration ?? {}),
+      recommendationWeights: {
+        ...PET_DEFAULT_CONFIG.arbitration.recommendationWeights,
+        ...(obj.arbitration?.recommendationWeights ?? {}),
+      },
+    },
+    assetConfig: {
+      ...PET_DEFAULT_CONFIG.assetConfig,
+      ...(obj.assetConfig ?? {}),
+    },
+    analytics: {
+      ...PET_DEFAULT_CONFIG.analytics,
+      ...(obj.analytics ?? {}),
+    },
+    psychologyProfiling: {
+      ...PET_DEFAULT_CONFIG.psychologyProfiling,
+      ...(obj.psychologyProfiling ?? {}),
+    },
+    collectiveLearning: {
+      ...PET_DEFAULT_CONFIG.collectiveLearning,
+      ...(obj.collectiveLearning ?? {}),
+      featureFlags: {
+        ...PET_DEFAULT_CONFIG.collectiveLearning.featureFlags,
+        ...(obj.collectiveLearning?.featureFlags ?? {}),
+      },
+    },
+    revenueOptimization: {
+      ...PET_DEFAULT_CONFIG.revenueOptimization,
+      ...(obj.revenueOptimization ?? {}),
+    },
+    messageTemplates: Array.isArray(obj.messageTemplates) ? obj.messageTemplates : PET_DEFAULT_CONFIG.messageTemplates,
+    campaigns: Array.isArray(obj.campaigns) ? obj.campaigns : PET_DEFAULT_CONFIG.campaigns,
+    revenueCampaigns: Array.isArray(obj.revenueCampaigns) ? obj.revenueCampaigns : PET_DEFAULT_CONFIG.revenueCampaigns,
+    experiments: Array.isArray(obj.experiments) ? obj.experiments : PET_DEFAULT_CONFIG.experiments,
+    behaviorRules: Array.isArray(obj.behaviorRules) ? obj.behaviorRules : PET_DEFAULT_CONFIG.behaviorRules,
+    tutorials: Array.isArray(obj.tutorials) ? obj.tutorials : PET_DEFAULT_CONFIG.tutorials,
+  };
+}
+
+function computeConfigDigest(cfg: PetConfig): string {
+  return createHash('sha256').update(JSON.stringify(cfg)).digest('hex').slice(0, 16);
+}
+
+function sanitizeDismissalCounts(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+      out[k] = Math.floor(v);
+    }
+  }
+  return out;
+}
+
+function isWithinIstQuietHours(now: Date, startHour: number, endHour: number): boolean {
+  const istHour = new Date(now.getTime() + 330 * 60_000).getUTCHours();
+  if (startHour === endHour) return false;
+  if (startHour < endHour) return istHour >= startHour && istHour < endHour;
+  return istHour >= startHour || istHour < endHour;
+}
+
+function serializePsychology(row: {
+  userId: string;
+  openness: number;
+  conscientiousness: number;
+  extraversion: number;
+  agreeableness: number;
+  neuroticism: number;
+  competitiveness: number;
+  lossAversion: number;
+  instantGratification: number;
+  segment: string;
+  persona: string;
+  confidence: number;
+  sampleCount: number;
+  features: unknown;
+  updatedAt: Date;
+}) {
+  return {
+    userId: row.userId,
+    openness: row.openness,
+    conscientiousness: row.conscientiousness,
+    extraversion: row.extraversion,
+    agreeableness: row.agreeableness,
+    neuroticism: row.neuroticism,
+    competitiveness: row.competitiveness,
+    lossAversion: row.lossAversion,
+    instantGratification: row.instantGratification,
+    traits: {
+      openness: row.openness,
+      conscientiousness: row.conscientiousness,
+      extraversion: row.extraversion,
+      agreeableness: row.agreeableness,
+      neuroticism: row.neuroticism,
+      competitiveness: row.competitiveness,
+      lossAversion: row.lossAversion,
+      instantGratification: row.instantGratification,
+    },
+    segment: row.segment,
+    persona: row.persona,
+    confidence: row.confidence,
+    sampleCount: row.sampleCount,
+    features: (row.features ?? null) as Record<string, unknown> | null,
+    updatedAt: row.updatedAt instanceof Date ? row.updatedAt.toISOString() : new Date(row.updatedAt).toISOString(),
+  };
 }
 
 function clipSummary(value: string | null | undefined, max = 180): string | null {
@@ -35,6 +287,58 @@ function clipSummary(value: string | null | undefined, max = 180): string | null
   const clean = value.replace(/\s+/g, ' ').trim();
   if (!clean) return null;
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+interface DiscountEventRow {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleHi: string | null;
+  badgeEn: string | null;
+  badgeHi: string | null;
+  scopeType: string;
+  examId: string | null;
+  discountType: string;
+  percentOff: number | null;
+  amountOffPaise: number | null;
+  stackWithCoupon: boolean;
+  priority: number;
+  endsAt: Date | string;
+  items?: { seriesId: string }[];
+  itemSeriesIds?: Set<string>;
+}
+
+function resolveSeriesDiscount(
+  series: { id: string; examId?: string | null; pricePaise: number },
+  events: DiscountEventRow[],
+): { effectivePricePaise: number; winningEventSlug: string | null } {
+  if (series.pricePaise <= 0 || events.length === 0) {
+    return { effectivePricePaise: series.pricePaise, winningEventSlug: null };
+  }
+  let best: { priority: number; effectivePricePaise: number; slug: string } | null = null;
+  for (const ev of events) {
+    const itemIds = ev.itemSeriesIds ?? new Set((ev.items ?? []).map((i) => i.seriesId));
+    const matches =
+      ev.scopeType === 'ALL' ||
+      (ev.scopeType === 'EXAM' && Boolean(ev.examId) && series.examId === ev.examId) ||
+      (ev.scopeType === 'SELECTED' && itemIds.has(series.id));
+    if (!matches) continue;
+
+    let rawPrice: number | null = null;
+    if (ev.discountType === 'PERCENT' && ev.percentOff != null && ev.percentOff > 0) {
+      rawPrice = Math.round((series.pricePaise * (100 - ev.percentOff)) / 100);
+    } else if (ev.discountType === 'FLAT_PAISE' && ev.amountOffPaise != null && ev.amountOffPaise > 0) {
+      rawPrice = series.pricePaise - ev.amountOffPaise;
+    }
+    if (rawPrice === null) continue;
+    const effective = Math.max(0, Math.min(series.pricePaise, rawPrice));
+    if (effective >= series.pricePaise) continue;
+
+    if (!best || ev.priority > best.priority || (ev.priority === best.priority && effective < best.effectivePricePaise)) {
+      best = { priority: ev.priority, effectivePricePaise: effective, slug: ev.slug };
+    }
+  }
+  return best ? { effectivePricePaise: best.effectivePricePaise, winningEventSlug: best.slug } : { effectivePricePaise: series.pricePaise, winningEventSlug: null };
 }
 
 function deriveServerSegments(input: {
@@ -71,52 +375,195 @@ function deriveServerSegments(input: {
   return segs;
 }
 
+function evaluateBehaviorRules(
+  rules: BehaviorRule[],
+  ctx: {
+    now: Date;
+    activeRoute?: string;
+    segments: PetSegmentId[];
+    urgencySignals: string[];
+    psychology?: Record<TraitKey, number> | null;
+  },
+): { matchedRuleIds: string[]; suppressedByRule: boolean } {
+  const ist = new Date(ctx.now.getTime() + 330 * 60_000);
+  const istHour = ist.getUTCHours();
+  const istDay = ist.getUTCDay();
+  const sorted = [...rules].filter((r) => r.enabled).sort((a, b) => b.priority - a.priority);
+  const matchedRuleIds: string[] = [];
+  let suppressedByRule = false;
+
+  for (const rule of sorted) {
+    const cond = rule.condition;
+    if (cond.segments && cond.segments.length > 0 && !cond.segments.some((s) => ctx.segments.includes(s))) {
+      continue;
+    }
+    if (cond.context?.route) {
+      if (!ctx.activeRoute) continue;
+      if (cond.context.route !== '*' && !petRouteMatches(cond.context.route, ctx.activeRoute)) continue;
+    }
+    if (cond.context?.timeOfDay) {
+      const { min, max } = cond.context.timeOfDay;
+      const inRange = min <= max ? istHour >= min && istHour <= max : istHour >= min || istHour <= max;
+      if (!inRange) continue;
+    }
+    if (cond.context?.dayOfWeek && cond.context.dayOfWeek.length > 0 && !cond.context.dayOfWeek.includes(istDay)) {
+      continue;
+    }
+    if (cond.userState?.urgencySignals && cond.userState.urgencySignals.length > 0) {
+      if (!cond.userState.urgencySignals.some((sig) => ctx.urgencySignals.includes(sig))) continue;
+    }
+    if (cond.traits) {
+      if (!ctx.psychology) continue;
+      let traitsOk = true;
+      for (const [k, range] of Object.entries(cond.traits)) {
+        const val = ctx.psychology[k as TraitKey];
+        if (val === undefined || val < range.min || val > range.max) {
+          traitsOk = false;
+          break;
+        }
+      }
+      if (!traitsOk) continue;
+    }
+    matchedRuleIds.push(rule.id);
+    if (rule.action.type === 'suppress_pet') {
+      suppressedByRule = true;
+    }
+  }
+
+  return { matchedRuleIds, suppressedByRule };
+}
+
 @Injectable()
-export class PetService {
+export class PetService implements OnModuleInit, OnModuleDestroy {
+  private retrainTimer: ReturnType<typeof setInterval> | null = null;
+  private retrainStartupTimer: ReturnType<typeof setTimeout> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
     private readonly attempts: AttemptsService,
     private readonly notifications: NotificationsService,
+    private readonly missions: MissionsService,
   ) {}
+
+  onModuleInit() {
+    if (process.env.NODE_ENV === 'test' || process.env.JEST_WORKER_ID !== undefined) return;
+    this.retrainTimer = setInterval(() => {
+      void this.maybeRunScheduledRetrain().catch(() => undefined);
+    }, SCHEDULED_RETRAIN_CHECK_MS);
+    this.retrainTimer.unref?.();
+
+    this.retrainStartupTimer = setTimeout(() => {
+      void this.maybeRunScheduledRetrain().catch(() => undefined);
+    }, 30_000);
+    this.retrainStartupTimer.unref?.();
+  }
+
+  onModuleDestroy() {
+    if (this.retrainTimer) {
+      clearInterval(this.retrainTimer);
+      this.retrainTimer = null;
+    }
+    if (this.retrainStartupTimer) {
+      clearTimeout(this.retrainStartupTimer);
+      this.retrainStartupTimer = null;
+    }
+  }
+
+  private async maybeRunScheduledRetrain() {
+    const rawCfg = await Promise.resolve(this.config?.get?.('pet.published')).catch(() => null);
+    const petCfg = resolvePetConfig(rawCfg);
+    if (!petCfg.collectiveLearning?.enabled) return;
+    const latest = await this.prisma.collectiveLearningModel?.findFirst?.({
+      where: { status: 'active' },
+      orderBy: { version: 'desc' },
+      select: { trainedAt: true },
+    });
+    const intervalHours = Math.max(1, petCfg.collectiveLearning.retrainIntervalHours ?? 168);
+    if (!latest || Date.now() - new Date(latest.trainedAt).getTime() >= intervalHours * 3600_000) {
+      await this.retrainCollectiveModel('scheduled');
+    }
+  }
 
   async getMe(userId: string) {
     const [preferences, rows] = await Promise.all([
       this.prisma.petPreference.findUnique({
         where: { userId },
-        select: { hidden: true, paused: true, reducedMotion: true, muted: true, promotionsDisabled: true },
+        select: {
+          hidden: true,
+          paused: true,
+          reducedMotion: true,
+          muted: true,
+          promotionsDisabled: true,
+          personalizationConsent: true,
+          telemetryConsent: true,
+        },
       }),
       this.prisma.petTutorialHistory.findMany({
         where: { userId },
-        select: { tutorialId: true, status: true },
+        select: { tutorialId: true, status: true, version: true },
       }),
     ]);
     return {
-      preferences: preferences ?? PET_DEFAULT_PREFERENCES,
+      preferences: { ...PET_DEFAULT_PREFERENCES, ...(preferences ?? {}) },
       history: Object.fromEntries(rows.map((r) => [r.tutorialId, r.status])),
+      historyVersions: Object.fromEntries(rows.map((r) => [r.tutorialId, r.version ?? 1])),
     };
   }
 
-  savePreferences(userId: string, body: PetPreferences) {
-    return this.prisma.petPreference.upsert({
+  async savePreferences(userId: string, body: PetPreferencesPatch) {
+    const saved = await this.prisma.petPreference.upsert({
       where: { userId },
-      create: { userId, ...body },
+      create: { userId, ...PET_DEFAULT_PREFERENCES, ...body },
       update: body,
-      select: { hidden: true, paused: true, reducedMotion: true, muted: true, promotionsDisabled: true },
+      select: {
+        hidden: true,
+        paused: true,
+        reducedMotion: true,
+        muted: true,
+        promotionsDisabled: true,
+        personalizationConsent: true,
+        telemetryConsent: true,
+      },
     });
+    if (body.personalizationConsent === false) {
+      if (this.prisma.userPsychologyProfile?.deleteMany) {
+        await this.prisma.userPsychologyProfile.deleteMany({ where: { userId } });
+      } else if (this.prisma.userPsychologyProfile?.updateMany) {
+        await this.prisma.userPsychologyProfile.updateMany({
+          where: { userId },
+          data: {
+            openness: 0.5,
+            conscientiousness: 0.5,
+            extraversion: 0.5,
+            agreeableness: 0.5,
+            neuroticism: 0.3,
+            competitiveness: 0.5,
+            lossAversion: 0.5,
+            instantGratification: 0.5,
+            segment: 'general',
+            persona: 'explorer',
+            confidence: 0,
+            sampleCount: 0,
+            features: Prisma.DbNull,
+          },
+        });
+      }
+    }
+    return saved;
   }
 
-  async saveHistory(userId: string, tutorialId: string, status: string) {
+  async saveHistory(userId: string, tutorialId: string, status: string, version = 1) {
     if (status === 'started') {
       await this.prisma.petTutorialHistory.createMany({
-        data: [{ userId, tutorialId, status }],
+        data: [{ userId, tutorialId, status, version }],
         skipDuplicates: true,
       });
     } else {
       await this.prisma.petTutorialHistory.upsert({
         where: { userId_tutorialId: { userId, tutorialId } },
-        create: { userId, tutorialId, status },
-        update: { status },
+        create: { userId, tutorialId, status, version },
+        update: { status, version },
       });
     }
     return { ok: true };
@@ -131,9 +578,21 @@ export class PetService {
       experiment: string;
       dedupeKey?: string;
       dedupeWindowSeconds?: number;
+      sessionId?: string;
+      campaignId?: string;
+      variantId?: string;
+      deliveryId?: string;
       meta?: Record<string, string | number | boolean | null>;
     },
   ) {
+    const pref = await this.prisma.petPreference?.findUnique?.({
+      where: { userId },
+      select: { telemetryConsent: true },
+    });
+    if (pref?.telemetryConsent === false) {
+      return { ok: true, deduplicated: false, skipped: 'telemetry_opt_out' as const };
+    }
+
     if (input.dedupeKey) {
       const windowSec = Math.max(10, Math.min(86400, input.dedupeWindowSeconds ?? 1800));
       const since = new Date(Date.now() - windowSec * 1000);
@@ -143,6 +602,8 @@ export class PetService {
       });
       if (existing) return { ok: true, deduplicated: true };
     }
+    const campaignId = input.campaignId ?? (typeof input.meta?.campaignId === 'string' ? input.meta.campaignId : null);
+    const variantId = input.variantId ?? (typeof input.meta?.variantId === 'string' ? input.meta.variantId : null);
     await this.prisma.petEvent.create({
       data: {
         userId,
@@ -151,19 +612,293 @@ export class PetService {
         route: input.route,
         experiment: input.experiment,
         dedupeKey: input.dedupeKey ?? null,
+        sessionId: input.sessionId ?? null,
+        campaignId,
+        variantId,
+        deliveryId: input.deliveryId ?? null,
         meta: input.meta ? (input.meta as Prisma.InputJsonValue) : Prisma.DbNull,
       },
     });
     return { ok: true, deduplicated: false };
   }
 
+  async recordDelivery(userId: string, input: DeliveryRecordInput) {
+    const now = new Date();
+    const dayStart = istDayStart(now);
+    const [rawCfg, prefRow, stateRow, todayDeliveries, lastSourceDelivery] = await Promise.all([
+      Promise.resolve(this.config.get?.('pet.published')).catch(() => null),
+      this.prisma.petPreference?.findUnique?.({
+        where: { userId },
+        select: { hidden: true, paused: true, promotionsDisabled: true },
+      }) ?? Promise.resolve(null),
+      this.prisma.petState?.findUnique?.({
+        where: { userId },
+      }) ?? Promise.resolve(null),
+      this.prisma.petDelivery?.findMany?.({
+        where: { userId, shownAt: { gte: dayStart } },
+        orderBy: { shownAt: 'desc' },
+      }) ?? Promise.resolve([]),
+      this.prisma.petDelivery?.findFirst?.({
+        where: { userId, sourceId: input.sourceId },
+        orderBy: { shownAt: 'desc' },
+        select: { id: true, shownAt: true },
+      }) ?? Promise.resolve(null),
+    ]);
+
+    const petCfg = resolvePetConfig(rawCfg);
+    const dismissalCounts = sanitizeDismissalCounts(stateRow?.dismissalCounts);
+    const camp =
+      petCfg.campaigns.find((c) => c.id === input.sourceId) ??
+      petCfg.revenueCampaigns.find((c) => c.id === input.sourceId);
+
+    if (input.action === 'shown') {
+      const isPromo = PROMO_SOURCE_KINDS.has(input.sourceKind);
+      const deny = (reason: string) => ({ ok: false, allowed: false, reason, deliveryId: null as string | null });
+
+      if (petCfg.enabled === false) return deny('companion_disabled');
+      if (prefRow?.hidden || prefRow?.paused) return deny('user_opt_out');
+      if (isPromo && !petCfg.promotionsEnabled) return deny('promotion_kill_switch');
+      if (isPromo && prefRow?.promotionsDisabled) return deny('promotions_opted_out');
+      if (stateRow?.suppressedUntil && new Date(stateRow.suppressedUntil).getTime() > now.getTime()) {
+        return deny('user_suppressed');
+      }
+
+      const hideAfterDismissals = camp?.hideAfterDismissals ?? petCfg.quietAfterDismissals ?? 2;
+      if ((dismissalCounts[input.sourceId] ?? 0) >= hideAfterDismissals) {
+        return deny('dismissal_suppressed');
+      }
+
+      if (isPromo) {
+        const promoToday = todayDeliveries.filter((d) => PROMO_SOURCE_KINDS.has(d.sourceKind));
+        const promoSession = promoToday.filter((d) => d.sessionId === input.sessionId);
+        const dailyCap = petCfg.maxPromotionsPerDay ?? 2;
+        const sessionCap = petCfg.maxPromotionsPerSession ?? 1;
+        if (promoToday.length >= dailyCap) return deny('daily_promo_cap');
+        if (promoSession.length >= sessionCap) return deny('session_promo_cap');
+        const minIntervalMs = (petCfg.minSecondsBetweenUnsolicited ?? 90) * 1000;
+        if (stateRow?.lastProactiveAt && now.getTime() - new Date(stateRow.lastProactiveAt).getTime() < minIntervalMs) {
+          return deny('cooldown_active');
+        }
+      }
+
+      const campDailyCap = camp?.maxImpressionsPerDay ?? petCfg.maxPromotionsPerDay ?? 2;
+      const campSessionCap = camp?.maxImpressionsPerSession ?? petCfg.maxPromotionsPerSession ?? 1;
+      const sourceToday = todayDeliveries.filter((d) => d.sourceId === input.sourceId);
+      const sourceSession = sourceToday.filter((d) => d.sessionId === input.sessionId);
+      if (sourceToday.length >= campDailyCap) return deny('source_daily_cap');
+      if (sourceSession.length >= campSessionCap) return deny('source_session_cap');
+
+      const cooldownMs = (camp?.cooldownSeconds ?? petCfg.cooldownSeconds ?? 180) * 1000;
+      if (lastSourceDelivery && now.getTime() - new Date(lastSourceDelivery.shownAt).getTime() < cooldownMs) {
+        return deny('source_cooldown');
+      }
+
+      const created = this.prisma.petDelivery?.create
+        ? await this.prisma.petDelivery.create({
+            data: {
+              userId,
+              sessionId: input.sessionId,
+              sourceKind: input.sourceKind,
+              sourceId: input.sourceId,
+              variantId: input.variantId ?? null,
+              actionId: input.actionId ?? null,
+              route: input.route,
+              shownAt: now,
+            },
+            select: { id: true },
+          })
+        : { id: `del-${now.getTime()}` };
+
+      if (this.prisma.petState?.upsert) {
+        await this.prisma.petState.upsert({
+          where: { userId },
+          create: {
+            userId,
+            sessionsCount: 1,
+            lastRoute: input.route,
+            lastProactiveAt: now,
+            dismissalCounts: dismissalCounts as Prisma.InputJsonValue,
+          },
+          update: {
+            lastRoute: input.route,
+            lastProactiveAt: now,
+          },
+        });
+      }
+
+      return { ok: true, allowed: true, deliveryId: created.id };
+    }
+
+    // click | dismiss | ignore
+    let targetId = input.deliveryId ?? null;
+    const fieldPatch =
+      input.action === 'click'
+        ? { clickedAt: now }
+        : input.action === 'dismiss'
+          ? { dismissedAt: now }
+          : { ignoredAt: now };
+
+    if (targetId && this.prisma.petDelivery?.findFirst) {
+      const owned = await this.prisma.petDelivery.findFirst({
+        where: { id: targetId, userId },
+        select: { id: true },
+      });
+      if (!owned) targetId = null;
+    }
+    if (!targetId && this.prisma.petDelivery?.findFirst) {
+      const recent = await this.prisma.petDelivery.findFirst({
+        where: { userId, sourceKind: input.sourceKind, sourceId: input.sourceId },
+        orderBy: { shownAt: 'desc' },
+        select: { id: true },
+      });
+      targetId = recent?.id ?? null;
+    }
+
+    if (targetId && this.prisma.petDelivery?.update) {
+      await this.prisma.petDelivery.update({
+        where: { id: targetId },
+        data: fieldPatch,
+      });
+    } else if (this.prisma.petDelivery?.create) {
+      const created = await this.prisma.petDelivery.create({
+        data: {
+          userId,
+          sessionId: input.sessionId,
+          sourceKind: input.sourceKind,
+          sourceId: input.sourceId,
+          variantId: input.variantId ?? null,
+          actionId: input.actionId ?? null,
+          route: input.route,
+          shownAt: now,
+          ...fieldPatch,
+        },
+        select: { id: true },
+      });
+      targetId = created.id;
+    }
+
+    if (input.action === 'dismiss') {
+      dismissalCounts[input.sourceId] = (dismissalCounts[input.sourceId] ?? 0) + 1;
+      const totalDismissals = Object.values(dismissalCounts).reduce((sum, n) => sum + n, 0);
+      const quietLimit = petCfg.quietAfterDismissals ?? 2;
+      const shouldQuiet = totalDismissals >= quietLimit && (totalDismissals % quietLimit === 0);
+      const suppressedUntil = shouldQuiet
+        ? new Date(now.getTime() + Math.max(60, petCfg.cooldownSeconds ?? 180) * 1000)
+        : undefined;
+
+      if (this.prisma.petState?.upsert) {
+        await this.prisma.petState.upsert({
+          where: { userId },
+          create: {
+            userId,
+            sessionsCount: 1,
+            lastRoute: input.route,
+            dismissalCounts: dismissalCounts as Prisma.InputJsonValue,
+            ...(suppressedUntil ? { suppressedUntil } : {}),
+          },
+          update: {
+            lastRoute: input.route,
+            dismissalCounts: dismissalCounts as Prisma.InputJsonValue,
+            ...(suppressedUntil ? { suppressedUntil } : {}),
+          },
+        });
+      }
+    }
+
+    return { ok: true, allowed: true, deliveryId: targetId, dismissalCounts };
+  }
+
+  async setKillSwitch(
+    input: { target: 'companion' | 'promotions'; enabled: boolean; reason: string },
+    actor: AuditActor = { type: 'ADMIN', id: null },
+  ) {
+    const currentRaw = await Promise.resolve(this.config.get?.('pet.published')).catch(() => null);
+    const current = resolvePetConfig(currentRaw);
+    const before = { enabled: current.enabled, promotionsEnabled: current.promotionsEnabled };
+    const next: PetConfig = {
+      ...current,
+      ...(input.target === 'companion' ? { enabled: input.enabled } : { promotionsEnabled: input.enabled }),
+    };
+
+    const configSvc = this.config as unknown as {
+      set?: (key: 'pet.published', value: PetConfig, actor?: AuditActor) => Promise<unknown>;
+      update?: (key: 'pet.published', value: PetConfig, actor?: AuditActor) => Promise<unknown>;
+    };
+    if (typeof configSvc.set === 'function') {
+      await configSvc.set('pet.published', next, actor);
+    } else if (typeof configSvc.update === 'function') {
+      await configSvc.update('pet.published', next, actor);
+    }
+
+    return {
+      ok: true,
+      target: input.target,
+      enabled: input.enabled,
+      reason: input.reason,
+      before,
+      after: { enabled: next.enabled, promotionsEnabled: next.promotionsEnabled },
+    };
+  }
+
+  private buildRuntimeSettings(
+    petCfg: PetConfig,
+    telemetryConsent: boolean,
+    personalizationConsent = true,
+  ): NonNullable<PetContextDto['runtimeSettings']> {
+    return {
+      enabled: Boolean(petCfg.enabled),
+      promotionsEnabled: Boolean(petCfg.promotionsEnabled),
+      recommendations: Boolean(petCfg.recommendations),
+      celebrate: Boolean(petCfg.celebrate),
+      peekingEnabled: Boolean(petCfg.peekingEnabled),
+      autonomyEnabled: Boolean(petCfg.autonomyEnabled),
+      notificationsEnabled: Boolean(petCfg.notificationsEnabled),
+      scrollSuggestionsEnabled: Boolean(petCfg.scrollSuggestionsEnabled),
+      supportEnabled: Boolean(petCfg.supportEnabled),
+      speed: petCfg.speed,
+      greetingHours: petCfg.greetingHours,
+      greetingDelayMs: petCfg.greetingDelayMs ?? 1400,
+      alwaysGreetOnOpen: petCfg.alwaysGreetOnOpen ?? true,
+      cooldownSeconds: petCfg.cooldownSeconds,
+      maxAppearances: petCfg.maxAppearances,
+      maxUnsolicitedPerSession: petCfg.maxUnsolicitedPerSession ?? 2,
+      minSecondsBetweenUnsolicited: petCfg.minSecondsBetweenUnsolicited ?? 90,
+      maxPromotionsPerDay: petCfg.maxPromotionsPerDay ?? 2,
+      maxPromotionsPerSession: petCfg.maxPromotionsPerSession ?? 1,
+      quietAfterDismissals: petCfg.quietAfterDismissals ?? 2,
+      idleSeconds: petCfg.idleSeconds,
+      idlePeekSeconds: petCfg.idlePeekSeconds ?? 90,
+      peekProbability: petCfg.peekProbability ?? 0.35,
+      dock: petCfg.dock,
+      rolloutPercent: petCfg.rolloutPercent,
+      peekZones: petCfg.peekZones ?? [...PET_PEEK_ZONES],
+      safeZones: petCfg.safeZones ?? ['dock', 'upper-right', 'middle-right', 'lower-right', 'middle-left', 'upper-left'],
+      arbitration: petCfg.arbitration ?? PET_DEFAULT_CONFIG.arbitration,
+      assetConfig: petCfg.assetConfig ?? PET_DEFAULT_CONFIG.assetConfig,
+      consentRequired: petCfg.analytics?.consentRequired ?? true,
+      analyticsEnabled: (petCfg.analytics?.enabled ?? true) && telemetryConsent,
+      psychologyEnabled: Boolean(petCfg.psychologyProfiling?.enabled) && personalizationConsent,
+      collectiveEnabled: Boolean(petCfg.collectiveLearning?.enabled),
+      revenueEnabled: Boolean(petCfg.revenueOptimization?.enabled) && Boolean(petCfg.promotionsEnabled),
+    };
+  }
+
   /**
    * Builds a strictly grounded, authorized student context snapshot without sending
-   * raw database rows or unredacted private financial/notification details.
+   * raw database rows, triggering side-effect coin grants, or leaking unredacted PII.
    */
-  async getContext(userId: string): Promise<PetContextDto> {
+  async getContext(
+    userId: string,
+    route?: string,
+    sessionId?: string,
+    options?: { readOnly?: boolean },
+  ): Promise<PetContextDto> {
     const now = new Date();
     const soonWindow = new Date(now.getTime() + 48 * 3600_000);
+    const activeRoute = route && /^\/[a-zA-Z0-9/_:-]*$/.test(route) ? route.slice(0, 180) : undefined;
+    const activeSessionId = sessionId && /^[a-zA-Z0-9_.:-]{1,120}$/.test(sessionId) ? sessionId : undefined;
+    const dayStart = istDayStart(now);
+    const dayKey = istDateKey(now);
 
     const [
       user,
@@ -176,33 +911,11 @@ export class PetService {
       flagsCfg,
       supportCfg,
       ageCfg,
+      moneyCfg,
+      proctorCfg,
       publishedPetCfg,
       petPrefRow,
-      answeredToday,
-      openAttempt,
-      latestEnrollment,
-      allEnrollments,
-      analytics,
-      mistakes,
-      unreadCount,
-      inbox,
-      liveCount,
-      upcomingCount,
-      upcomingRegs,
-      featuredTournaments,
-      publishedSeriesRows,
-      activeBanners,
-      walletRow,
-      cheapestPack,
-      allPacksRows,
-      recentOrders,
-      dailyClaimRow,
-      cheapestDuelOffer,
-      referralFriendsCount,
-      referralCommissionAgg,
-      tickets,
-      faqs,
-      petPromoEventsToday,
+      petStateRow,
     ] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({
         where: { id: userId },
@@ -213,15 +926,24 @@ export class PetService {
           audience: true,
           classLevel: true,
           dateOfBirth: true,
+          guardianConsent: true,
+          onboardedAt: true,
+          referredById: true,
+          email: true,
+          firebaseUid: true,
+          authProvider: true,
           createdAt: true,
           xp: true,
           streakDays: true,
           dailyGoalQuestions: true,
           duelRating: true,
           duelWins: true,
+          duelLosses: true,
+          duelDraws: true,
           duelStreak: true,
           referralCode: true,
           lastActiveOn: true,
+          totalActiveMs: true,
         },
       }),
       this.prisma.userExam.findMany({
@@ -236,14 +958,286 @@ export class PetService {
       this.config.get('features.flags'),
       this.config.get('support.contact'),
       this.config.get('policy.age'),
+      Promise.resolve(this.config.get?.('policy.money')).catch(() => null),
+      Promise.resolve(this.config.get?.('proctoring.policy')).catch(() => null),
       this.config.get('pet.published'),
       this.prisma.petPreference?.findUnique?.({
         where: { userId },
-        select: { promotionsDisabled: true },
+        select: {
+          hidden: true,
+          paused: true,
+          promotionsDisabled: true,
+          personalizationConsent: true,
+          telemetryConsent: true,
+        },
       }) ?? Promise.resolve(null),
+      this.prisma.petState?.findUnique?.({
+        where: { userId },
+      }) ?? Promise.resolve(null),
+    ]);
+
+    const petCfg = resolvePetConfig(publishedPetCfg);
+    const configDigest = computeConfigDigest(petCfg);
+    const telemetryConsent = petPrefRow?.telemetryConsent !== false;
+    const personalizationConsent = petPrefRow?.personalizationConsent !== false;
+    const runtimeSettings = this.buildRuntimeSettings(petCfg, telemetryConsent, personalizationConsent);
+
+    const adultAge = (ageCfg as { adultAge?: number } | null)?.adultAge ?? 18;
+    const minorPaidEntryAllowed = Boolean((ageCfg as { minorPaidEntryAllowed?: boolean } | null)?.minorPaidEntryAllowed);
+    const isMinor = isUserMinor({ dateOfBirth: user.dateOfBirth ?? null, audience: user.audience ?? null }, adultAge);
+    const dobSet = Boolean(user.dateOfBirth);
+    const minorTopUpAllowed = Boolean(walletCfg?.minorTopUpAllowed) || (dobSet && !isMinor);
+    const emailVerified = Boolean(user.email && (user.firebaseUid || user.authProvider !== 'PASSWORD'));
+    const firstName = user.displayName.trim().split(/\s+/)[0] || user.displayName;
+    const levelInfo = levelForXp(user.xp, coinsCfg?.xpPerLevel ?? 100);
+    const goal = user.dailyGoalQuestions ?? 25;
+    const coinValuePaise = Math.max(1, walletCfg?.coinValuePaise ?? 10);
+    const createdAtDate = (user as { createdAt?: Date | string }).createdAt;
+    const accountAgeDays = createdAtDate
+      ? Math.max(0, Math.floor((now.getTime() - new Date(createdAtDate).getTime()) / 86_400_000))
+      : 0;
+    const daysSinceLastActivity = user.lastActiveOn
+      ? Math.max(0, Math.floor((now.getTime() - new Date(user.lastActiveOn).getTime()) / 86_400_000))
+      : null;
+
+    const persistentDismissals = sanitizeDismissalCounts(petStateRow?.dismissalCounts);
+    const baseMemory: NonNullable<PetContextDto['memory']> = {
+      sessionsCount: petStateRow?.sessionsCount ?? 0,
+      lastRoute: petStateRow?.lastRoute ?? activeRoute ?? null,
+      dismissalCounts: persistentDismissals,
+      suppressedUntil: petStateRow?.suppressedUntil ? new Date(petStateRow.suppressedUntil).toISOString() : null,
+      lastProactiveAt: petStateRow?.lastProactiveAt ? new Date(petStateRow.lastProactiveAt).toISOString() : null,
+    };
+
+    const tiers = [...(duelsCfg?.tiers ?? [])].sort((a, b) => a.minRating - b.minRating);
+    const rating = user.duelRating ?? 1200;
+    const matchedTier = tiers.filter((t) => rating >= t.minRating).pop() ?? tiers[0] ?? { name: 'Bronze', nameHi: 'कांस्य' };
+
+    const sessionCap = petCfg.maxPromotionsPerSession ?? 1;
+    const dailyCap = petCfg.maxPromotionsPerDay ?? 2;
+    const minIntervalSeconds = petCfg.minSecondsBetweenUnsolicited ?? 90;
+    const cohortBucket = petCohort(userId, `${petCfg.experiment}:ab`);
+    const cohort: 'control' | 'treatment' = petCfg.experiment.includes('-ab') && cohortBucket < 15 ? 'control' : 'treatment';
+
+    // Immediate kill-switch / paused short-circuit
+    if (petCfg.enabled === false || petPrefRow?.paused) {
+      const disabledReason = petCfg.enabled === false ? 'companion_disabled' : 'user_paused';
+      const dailyArr = (coinsCfg as { dailyRewards?: number[] } | null)?.dailyRewards ?? [10, 15, 20, 25, 30, 40, 50];
+      const streakCount = Math.max(1, user.streakDays ?? 0);
+      const cycleDay = ((streakCount - 1) % dailyArr.length) + 1;
+      const streakMilestonesCfg = (coinsCfg as { streakMilestones?: { days: number; coins: number }[] } | null)?.streakMilestones ?? [];
+      const referralEnabled = Boolean(referralCfg?.enabled && walletCfg?.enabled && walletCfg?.automaticCoinGrantsEnabled);
+      return {
+        generatedAt: now.toISOString(),
+        companionEnabled: false,
+        configDigest,
+        runtimeSettings,
+        user: {
+          id: user.id,
+          firstName,
+          displayName: user.displayName,
+          language: user.language,
+          audience: user.audience,
+          classLevel: user.classLevel,
+          examNames: userExams.map((ue) => ({ en: ue.exam.nameEn, hi: ue.exam.nameHi })),
+          xp: user.xp,
+          level: levelInfo.level,
+          xpForNextLevel: levelInfo.xpForNext,
+          xpIntoLevel: levelInfo.xpIntoLevel,
+          streakDays: user.streakDays,
+          dailyGoalQuestions: goal,
+          answeredToday: 0,
+          goalCompletedToday: false,
+          accountAgeDays,
+          isMinor,
+          minorTopUpAllowed,
+          minorPaidEntryAllowed,
+          onboarded: user.onboardedAt != null,
+          guardianConsent: Boolean(user.guardianConsent),
+          dobSet,
+          emailVerified,
+          referredByClaimed: Boolean(user.referredById),
+        },
+        learning: {
+          testsCompleted: 0,
+          averageAccuracy: 0,
+          lastScorePercent: null,
+          bestScorePercent: null,
+          isLatestPersonalBest: false,
+          daysSinceLastActivity,
+          unfinishedAttempt: null,
+          openAttemptsCount: 0,
+          enrolledSeries: null,
+          weakSubject: null,
+          weakSubjects: [],
+          weakTopics: [],
+          recentAttempts: [],
+          mistakesCount: 0,
+          missions: [],
+        },
+        competitions: {
+          liveCount: 0,
+          upcomingCount: 0,
+          upcomingRegistered: [],
+          featuredContests: [],
+        },
+        duels: {
+          enabled: flagsCfg?.duels !== false,
+          paidEnabled: Boolean(paidDuelsCfg?.enabled && walletCfg?.enabled && flagsCfg?.duels !== false),
+          rating,
+          tierName: matchedTier.name,
+          tierNameHi: matchedTier.nameHi || matchedTier.name,
+          wins: user.duelWins ?? 0,
+          streak: user.duelStreak ?? 0,
+          losses: user.duelLosses ?? 0,
+          draws: user.duelDraws ?? 0,
+          cheapestPaidOffer: null,
+        },
+        promotions: { ads: [] },
+        notifications: { unreadCount: 0, recentUnread: [] },
+        support: {
+          ticketsEnabled: supportCfg.ticketsEnabled,
+          contactEmail: supportCfg.email,
+          hoursEn: supportCfg.hoursEn,
+          hoursHi: supportCfg.hoursHi,
+          openTicketsCount: 0,
+          latestTicket: null,
+          faqs: [],
+        },
+        wallet: {
+          enabled: Boolean(walletCfg?.enabled),
+          coinBalanceSummaryVisible: Boolean(walletCfg?.enabled),
+          availableCoins: 0,
+          earnedCoins: 0,
+          purchasedCoins: 0,
+          withdrawableCoins: 0,
+          heldCoins: 0,
+          frozen: false,
+          frozenReason: null,
+          topUpEnabled: Boolean(walletCfg?.enabled && walletCfg?.topUpEnabled),
+          redemptionsEnabled: Boolean(walletCfg?.enabled && walletCfg?.redemptionsEnabled),
+          upiPayoutsEnabled: Boolean(walletCfg?.enabled && walletCfg?.upiPayoutsEnabled),
+          coinValuePaise,
+          minRedemptionCoins: walletCfg?.minRedemptionCoins ?? 0,
+          maxRedemptionsPerDay: walletCfg?.maxRedemptionsPerDay ?? 3,
+          maxTopUpPaisePerDay: walletCfg?.maxTopUpPaisePerDay ?? 200_000,
+          automaticCoinGrantsEnabled: Boolean(walletCfg?.automaticCoinGrantsEnabled),
+          minorTopUpAllowed,
+          pendingRedemptionsCount: 0,
+          cheapestPack: null,
+        },
+        referral: {
+          enabled: referralEnabled,
+          code: user.referralCode ?? null,
+          totalFriends: 0,
+          totalCoinsEarned: 0,
+          signupBonusCoins: referralCfg?.signupBonusCoins ?? 0,
+          referrerSignupBonusCoins: referralCfg?.referrerSignupBonusCoins ?? 0,
+          tierAPercent: referralCfg?.tierAPercent ?? 0,
+          tierBPercent: referralCfg?.tierBPercent ?? 0,
+          tierCPercent: referralCfg?.tierCPercent ?? 0,
+          pendingFriends: 0,
+          qualifiedFriends: 0,
+          minWithdrawalForCommissionPaise: referralCfg?.minWithdrawalForCommissionPaise ?? 25000,
+          automaticCoinGrantsEnabled: Boolean(walletCfg?.automaticCoinGrantsEnabled),
+          canClaimInviteCode: !user.referredById && Boolean(referralCfg?.enabled && walletCfg?.enabled),
+          shareUrl: user.referralCode ? `/join?ref=${encodeURIComponent(user.referralCode)}` : '',
+          termsSummaryEn: '',
+          termsSummaryHi: '',
+        },
+        dailyRewards: {
+          enabled: false,
+          streakCount: user.streakDays ?? 0,
+          dailyClaimable: false,
+          nextDailyCoins: dailyArr[cycleDay - 1] ?? 10,
+          earnedTodayCoins: 0,
+          dailyEarnCap: (coinsCfg as { dailyEarnCap?: number } | null)?.dailyEarnCap ?? 0,
+          claimableMissionsCount: 0,
+          milestones: streakMilestonesCfg.map((m) => ({
+            days: m.days,
+            coins: m.coins,
+            reached: (user.streakDays ?? 0) >= m.days,
+          })),
+        },
+        rewardedAds: {
+          available: false,
+          provider: null,
+          dailyRemaining: 0,
+          dailyCap: 0,
+          cooldownRemainingSeconds: 0,
+          rewardCoins: 0,
+        },
+        memory: baseMemory,
+        promotionAuth: {
+          authorized: false,
+          reason: disabledReason,
+          sessionCap,
+          dailyCap,
+          usedToday: 0,
+          minIntervalSeconds,
+          cohort,
+          experiment: petCfg.experiment,
+          assignedVariants: {},
+          matchedRuleIds: [],
+          campaigns: [],
+        },
+      };
+    }
+
+    const tournamentsEnabled = flagsCfg?.tournaments !== false;
+    const duelsEnabled = flagsCfg?.duels !== false;
+    const storeEnabled = flagsCfg?.store !== false;
+    const paidDuelsEnabled = Boolean(duelsEnabled && walletCfg?.enabled && paidDuelsCfg?.enabled);
+
+    const [
+      answeredToday,
+      openAttempt,
+      openAttemptsCount,
+      recentAttemptsRows,
+      recentAttemptAnswers,
+      latestEnrollment,
+      allEnrollments,
+      analytics,
+      mistakes,
+      missionsList,
+      unreadCount,
+      inbox,
+      liveCount,
+      upcomingCount,
+      upcomingRegs,
+      featuredTournaments,
+      publishedSeriesRows,
+      activeDiscountEventsRaw,
+      activeCouponsRaw,
+      bookmarkedRows,
+      viewedRows,
+      activeBanners,
+      walletRow,
+      cheapestPack,
+      allPacksRows,
+      recentOrders,
+      dailyClaimRow,
+      earnedTodayAgg,
+      duelOffersRows,
+      duelEntriesTodayRows,
+      pendingFriendInvites,
+      tierARows,
+      fallbackReferralCount,
+      referralCommissionAgg,
+      pendingRedemptionsCount,
+      tickets,
+      faqs,
+      petPromoEventsToday,
+      deliveriesToday,
+      existingAssignments,
+      psychologyRow,
+      activeRewards,
+      userRouteStats,
+      activeCollectiveRow,
+    ] = await Promise.all([
       this.prisma.attemptAnswer.count({
         where: {
-          attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: istDayStart() } },
+          attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: dayStart } },
           OR: [{ selectedLabels: { isEmpty: false } }, { numericValue: { not: null } }],
         },
       }),
@@ -256,6 +1250,31 @@ export class PetService {
           _count: { select: { answers: true } },
         },
       }),
+      this.prisma.attempt?.count?.({
+        where: { userId, status: 'IN_PROGRESS', deadlineAt: { gt: now } },
+      }) ?? Promise.resolve(null),
+      this.prisma.attempt?.findMany?.({
+        where: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } },
+        orderBy: { submittedAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          score: true,
+          maxScore: true,
+          correctCount: true,
+          wrongCount: true,
+          skippedCount: true,
+          submittedAt: true,
+          test: { select: { titleEn: true, titleHi: true } },
+          tournament: { select: { titleEn: true, titleHi: true } },
+        },
+      }) ?? Promise.resolve([]),
+      this.prisma.attemptAnswer?.findMany?.({
+        where: { attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } },
+        select: { questionId: true, isCorrect: true },
+        orderBy: { updatedAt: 'desc' },
+        take: 300,
+      }) ?? Promise.resolve([]),
       this.prisma.enrollment.findFirst({
         where: { userId, revokedAt: null, expiresAt: { gt: now }, series: { status: 'PUBLISHED' } },
         orderBy: { createdAt: 'desc' },
@@ -267,71 +1286,132 @@ export class PetService {
       }),
       this.prisma.enrollment.findMany?.({
         where: { userId, revokedAt: null, expiresAt: { gt: now } },
-        select: { seriesId: true },
+        select: {
+          seriesId: true,
+          expiresAt: true,
+          series: { select: { slug: true, titleEn: true, status: true } },
+        },
       }) ?? Promise.resolve([]),
       this.attempts.analytics(userId),
       this.attempts.mistakes(userId),
+      this.missions?.readOnlyForUser ? this.missions.readOnlyForUser(user.id) : Promise.resolve([]),
       this.notifications.unreadCount(userId),
       this.notifications.inbox(userId),
-      this.prisma.tournament.count({ where: { status: 'LIVE' } }),
-      this.prisma.tournament.count({ where: { status: { in: ['REG_OPEN', 'SCHEDULED'] } } }),
-      this.prisma.registration.findMany({
-        where: {
-          userId,
-          status: 'CONFIRMED',
-          tournament: { status: { in: ['REG_OPEN', 'REG_CLOSED', 'SCHEDULED', 'LIVE'] }, endsAt: { gt: now }, startsAt: { lte: soonWindow } },
-        },
-        include: { tournament: { select: { slug: true, titleEn: true, titleHi: true, startsAt: true } } },
-        orderBy: { tournament: { startsAt: 'asc' } },
-        take: 3,
-      }),
-      this.prisma.tournament.findMany?.({
-        where: { status: { in: ['LIVE', 'REG_OPEN', 'SCHEDULED'] }, endsAt: { gt: now } },
-        orderBy: [{ featured: 'desc' }, { startsAt: 'asc' }],
-        take: 6,
-        select: {
-          slug: true,
-          examId: true,
-          titleEn: true,
-          titleHi: true,
-          status: true,
-          format: true,
-          entryMode: true,
-          entryFeePaise: true,
-          prizePoolPaise: true,
-          prizeTiers: true,
-          maxParticipants: true,
-          startsAt: true,
-          questionCount: true,
-          durationMinutes: true,
-          rulesEn: true,
-          rulesHi: true,
-          _count: { select: { registrations: { where: { status: 'CONFIRMED' } } } },
-        },
-      }) ?? Promise.resolve([]),
-      this.prisma.testSeries?.findMany?.({
-        where: { status: 'PUBLISHED' },
-        orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }],
-        take: 12,
-        select: {
-          id: true,
-          slug: true,
-          titleEn: true,
-          titleHi: true,
-          examId: true,
-          pricePaise: true,
-          mrpPaise: true,
-          exam: { select: { nameEn: true, nameHi: true } },
-          tests: { where: { test: { status: 'PUBLISHED' } }, select: { freePreview: true } },
-        },
-      }) ?? Promise.resolve([]),
+      tournamentsEnabled ? this.prisma.tournament.count({ where: { status: 'LIVE' } }) : Promise.resolve(0),
+      tournamentsEnabled ? this.prisma.tournament.count({ where: { status: { in: ['REG_OPEN', 'SCHEDULED'] } } }) : Promise.resolve(0),
+      tournamentsEnabled
+        ? this.prisma.registration.findMany({
+            where: {
+              userId,
+              status: 'CONFIRMED',
+              tournament: { status: { in: ['REG_OPEN', 'REG_CLOSED', 'SCHEDULED', 'LIVE'] }, endsAt: { gt: now }, startsAt: { lte: soonWindow } },
+            },
+            include: { tournament: { select: { slug: true, titleEn: true, titleHi: true, startsAt: true } } },
+            orderBy: { tournament: { startsAt: 'asc' } },
+            take: 3,
+          })
+        : Promise.resolve([]),
+      tournamentsEnabled
+        ? (this.prisma.tournament.findMany?.({
+            where: { status: { in: ['LIVE', 'REG_OPEN', 'SCHEDULED'] }, endsAt: { gt: now } },
+            orderBy: [{ featured: 'desc' }, { startsAt: 'asc' }],
+            take: 6,
+            select: {
+              slug: true,
+              examId: true,
+              titleEn: true,
+              titleHi: true,
+              status: true,
+              format: true,
+              entryMode: true,
+              entryFeePaise: true,
+              prizePoolPaise: true,
+              prizeTiers: true,
+              maxParticipants: true,
+              registrationClosesAt: true,
+              startsAt: true,
+              endsAt: true,
+              questionCount: true,
+              durationMinutes: true,
+              proctorMode: true,
+              eligibility: true,
+              rulesEn: true,
+              rulesHi: true,
+              _count: {
+                select: {
+                  registrations: {
+                    where: {
+                      OR: [
+                        { status: 'CONFIRMED' },
+                        { status: 'PENDING_PAYMENT', order: { status: 'CREATED', expiresAt: { gt: now } } },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
+      storeEnabled
+        ? (this.prisma.testSeries?.findMany?.({
+            where: { status: 'PUBLISHED' },
+            orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }],
+            take: 12,
+            select: {
+              id: true,
+              slug: true,
+              titleEn: true,
+              titleHi: true,
+              examId: true,
+              pricePaise: true,
+              mrpPaise: true,
+              exam: { select: { nameEn: true, nameHi: true } },
+              tests: { where: { test: { status: 'PUBLISHED' } }, select: { freePreview: true } },
+            },
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
+      storeEnabled
+        ? (this.prisma.storeDiscountEvent?.findMany?.({
+            where: { active: true, startsAt: { lte: now }, endsAt: { gt: now } },
+            include: { items: { select: { seriesId: true } } },
+            orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
+      storeEnabled
+        ? (this.prisma.coupon?.findMany?.({
+            where: {
+              active: true,
+              appliesTo: { in: ['ALL', 'SERIES'] },
+              AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 10,
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
+      storeEnabled
+        ? (this.prisma.seriesBookmark?.findMany?.({
+            where: { userId },
+            orderBy: { createdAt: 'desc' },
+            take: 6,
+            include: { series: { select: { id: true, slug: true, titleEn: true, pricePaise: true, examId: true, status: true } } },
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
+      storeEnabled
+        ? (this.prisma.seriesView?.findMany?.({
+            where: { userId },
+            orderBy: { viewedAt: 'desc' },
+            take: 6,
+            include: { series: { select: { id: true, slug: true, titleEn: true, pricePaise: true, examId: true, status: true } } },
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
       this.prisma.banner?.findMany?.({
         where: {
           active: true,
+          placement: { in: ['EVENT_AD', 'HERO_CAROUSEL', 'HOME_CAROUSEL', 'STORE_CAROUSEL'] },
           AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
         },
-        orderBy: [{ placement: 'desc' }, { sortOrder: 'asc' }],
-        take: 6,
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+        take: 15,
         select: {
           id: true,
           placement: true,
@@ -345,11 +1425,14 @@ export class PetService {
           ctaHi: true,
           linkType: true,
           linkTarget: true,
+          active: true,
+          videoUrl: true,
+          interactiveOverlay: true,
         },
       }) ?? Promise.resolve([]),
       this.prisma.wallet?.findUnique?.({
         where: { userId },
-        select: { purchased: true, earned: true },
+        select: { purchased: true, earned: true, held: true, frozen: true, frozenReason: true },
       }) ?? Promise.resolve(null),
       this.prisma.coinPack?.findFirst?.({
         where: { active: true },
@@ -365,22 +1448,58 @@ export class PetService {
         where: { userId },
         orderBy: { createdAt: 'desc' },
         take: 15,
-        select: { id: true, kind: true, status: true, amountPaise: true, descriptionEn: true, createdAt: true, updatedAt: true },
+        select: { id: true, kind: true, status: true, amountPaise: true, descriptionEn: true, refId: true, expiresAt: true, createdAt: true, updatedAt: true },
       }) ?? Promise.resolve([]),
       this.prisma.walletTxn?.findUnique?.({
-        where: { idempotencyKey: `game:daily:${userId}:${istDateKey()}` },
+        where: { idempotencyKey: `game:daily:${userId}:${dayKey}` },
         select: { id: true },
       }) ?? Promise.resolve(null),
-      this.prisma.duelOffer?.findFirst?.({
-        where: { status: 'LIVE' },
-        orderBy: { entryCoins: 'asc' },
-        select: { id: true, titleEn: true, titleHi: true, entryCoins: true, prizeCoins: true, questionCount: true },
-      }) ?? Promise.resolve(null),
+      this.prisma.walletTxn?.aggregate?.({
+        where: { userId, type: 'GAME_REWARD', createdAt: { gte: dayStart } },
+        _sum: { earnedDelta: true },
+      }) ?? Promise.resolve({ _sum: { earnedDelta: 0 } }),
+      paidDuelsEnabled
+        ? (this.prisma.duelOffer?.findMany
+            ? this.prisma.duelOffer.findMany({
+                where: { status: 'LIVE' },
+                orderBy: { entryCoins: 'asc' },
+                include: { rooms: { select: { id: true, status: true, playerAId: true, playerBId: true, duelId: true } } },
+              })
+            : this.prisma.duelOffer?.findFirst
+              ? this.prisma.duelOffer
+                  .findFirst({
+                    where: { status: 'LIVE' },
+                    orderBy: { entryCoins: 'asc' },
+                    select: { id: true, titleEn: true, titleHi: true, entryCoins: true, prizeCoins: true, questionCount: true },
+                  })
+                  .then((row) => (row ? [row] : []))
+              : Promise.resolve([]))
+        : Promise.resolve([]),
+      paidDuelsEnabled
+        ? (this.prisma.walletTxn?.findMany?.({
+            where: { userId, type: 'DUEL_ENTRY', createdAt: { gte: dayStart } },
+            select: { purchasedDelta: true, earnedDelta: true },
+          }) ?? Promise.resolve([]))
+        : Promise.resolve([]),
+      duelsEnabled
+        ? (this.prisma.duel?.count?.({
+            where: { mode: 'FRIEND', status: 'WAITING', playerAId: userId },
+          }) ?? Promise.resolve(0))
+        : Promise.resolve(0),
+      this.prisma.user?.findMany
+        ? this.prisma.user.findMany({
+            where: { referredById: userId },
+            select: { id: true, onboardedAt: true },
+          })
+        : Promise.resolve(null),
       this.prisma.user?.count?.({ where: { referredById: userId } }) ?? Promise.resolve(0),
       this.prisma.referralCommission?.aggregate?.({
         where: { userId },
         _sum: { coinsAwarded: true },
       }) ?? Promise.resolve({ _sum: { coinsAwarded: 0 } }),
+      this.prisma.redemption?.count?.({
+        where: { userId, status: { in: ['PENDING', 'APPROVED'] } },
+      }) ?? Promise.resolve(0),
       this.prisma.supportTicket.findMany({
         where: { userId },
         orderBy: { updatedAt: 'desc' },
@@ -396,17 +1515,85 @@ export class PetService {
       this.prisma.petEvent?.findMany?.({
         where: {
           userId,
-          createdAt: { gte: istDayStart() },
+          createdAt: { gte: dayStart },
           event: { in: ['campaign_impression', 'campaign_dismissed', 'ad_suggested', 'referral_suggested', 'topup_suggested', 'contest_suggested'] },
         },
-        select: { event: true, meta: true },
+        select: { event: true, meta: true, campaignId: true },
       }) ?? Promise.resolve([]),
+      this.prisma.petDelivery?.findMany?.({
+        where: { userId, shownAt: { gte: dayStart } },
+        orderBy: { shownAt: 'desc' },
+      }) ?? Promise.resolve([]),
+      this.prisma.petExperimentAssignment?.findMany?.({
+        where: { userId },
+      }) ?? Promise.resolve([]),
+      personalizationConsent
+        ? (this.prisma.userPsychologyProfile?.findUnique?.({
+            where: { userId },
+          }) ?? Promise.resolve(null))
+        : Promise.resolve(null),
+      this.prisma.rewardItem?.findMany?.({
+        where: { active: true },
+        orderBy: [{ coinCost: 'asc' }, { sortOrder: 'asc' }],
+        select: { id: true, kind: true, titleEn: true, titleHi: true, coinCost: true, stock: true, allowPurchasedCoins: true },
+        take: 50,
+      }) ?? Promise.resolve([]),
+      this.prisma.userRouteStat?.findMany?.({
+        where: { userId },
+        orderBy: { totalActiveMs: 'desc' },
+        take: 50,
+      }) ?? Promise.resolve([]),
+      this.prisma.collectiveLearningModel?.findFirst?.({
+        where: { status: 'active' },
+        orderBy: { version: 'desc' },
+      }) ?? Promise.resolve(null),
     ]);
 
-    const levelInfo = levelForXp(user.xp, coinsCfg?.xpPerLevel ?? 100);
-    const goal = user.dailyGoalQuestions ?? 25;
-    const coinValuePaise = Math.max(1, walletCfg?.coinValuePaise ?? 10);
+    // Update PetState session memory when not readOnly
+    let resolvedSessionsCount = petStateRow?.sessionsCount ?? 0;
+    let resolvedLastRoute = petStateRow?.lastRoute ?? activeRoute ?? null;
+    if (!options?.readOnly && this.prisma.petState?.upsert) {
+      const isNewSession =
+        !petStateRow ||
+        (activeSessionId
+          ? !(await this.prisma.petEvent?.findFirst?.({ where: { userId, sessionId: activeSessionId }, select: { id: true } })) &&
+            !deliveriesToday.some((d) => d.sessionId === activeSessionId)
+          : petStateRow.updatedAt && now.getTime() - new Date(petStateRow.updatedAt).getTime() > 30 * 60_000);
+      resolvedSessionsCount = petStateRow ? petStateRow.sessionsCount + (isNewSession ? 1 : 0) : 1;
+      resolvedLastRoute = activeRoute ?? petStateRow?.lastRoute ?? null;
+      await this.prisma.petState.upsert({
+        where: { userId },
+        create: {
+          userId,
+          sessionsCount: 1,
+          lastRoute: resolvedLastRoute,
+          dismissalCounts: persistentDismissals as Prisma.InputJsonValue,
+        },
+        update: {
+          ...(isNewSession ? { sessionsCount: { increment: 1 } } : {}),
+          ...(activeRoute ? { lastRoute: activeRoute } : {}),
+        },
+      });
+    }
 
+    // Referral Tier A/B/C counts
+    let totalFriends = fallbackReferralCount ?? 0;
+    let pendingFriends = 0;
+    if (Array.isArray(tierARows)) {
+      const tierAIds = tierARows.map((r) => r.id);
+      pendingFriends = tierARows.filter((r) => !r.onboardedAt).length;
+      const tierBRows = tierAIds.length && this.prisma.user?.findMany
+        ? await this.prisma.user.findMany({ where: { referredById: { in: tierAIds } }, select: { id: true } })
+        : [];
+      const tierBIds = tierBRows.map((r) => r.id);
+      const tierCRows = tierBIds.length && this.prisma.user?.findMany
+        ? await this.prisma.user.findMany({ where: { referredById: { in: tierBIds } }, select: { id: true } })
+        : [];
+      totalFriends = tierARows.length + tierBRows.length + tierCRows.length;
+    }
+    const qualifiedFriends = Math.max(0, totalFriends - pendingFriends);
+
+    // Enrolled series progress
     let enrolledSeries: PetContextDto['learning']['enrolledSeries'] = null;
     if (latestEnrollment) {
       const testIds = latestEnrollment.series.tests.map((t) => t.testId);
@@ -425,6 +1612,51 @@ export class PetService {
       };
     }
 
+    // Weak topics from recent submitted answers
+    let weakTopics: NonNullable<PetContextDto['learning']['weakTopics']> = [];
+    const typedAns = (recentAttemptAnswers ?? []) as { questionId: string; isCorrect: boolean | null }[];
+    const answerQIds = [...new Set(typedAns.map((a) => a.questionId))];
+    if (answerQIds.length > 0 && this.prisma.question?.findMany) {
+      const questionsMeta = await this.prisma.question.findMany({
+        where: { id: { in: answerQIds } },
+        select: {
+          id: true,
+          topic: { select: { id: true, nameEn: true, nameHi: true } },
+          subject: { select: { nameEn: true } },
+        },
+      });
+      const qTopicMap = new Map(questionsMeta.map((q) => [q.id, q]));
+      const byTopic = new Map<string, { id: string; nameEn: string; nameHi: string | null; subjectNameEn: string; correct: number; attempted: number }>();
+      for (const a of typedAns) {
+        if (a.isCorrect == null) continue;
+        const qm = qTopicMap.get(a.questionId);
+        if (!qm?.topic) continue;
+        const cur = byTopic.get(qm.topic.id) ?? {
+          id: qm.topic.id,
+          nameEn: qm.topic.nameEn,
+          nameHi: qm.topic.nameHi,
+          subjectNameEn: qm.subject?.nameEn ?? '',
+          correct: 0,
+          attempted: 0,
+        };
+        cur.attempted += 1;
+        if (a.isCorrect) cur.correct += 1;
+        byTopic.set(qm.topic.id, cur);
+      }
+      weakTopics = [...byTopic.values()]
+        .map((t) => ({
+          id: t.id,
+          nameEn: t.nameEn,
+          nameHi: t.nameHi,
+          subjectNameEn: t.subjectNameEn,
+          accuracy: t.attempted > 0 ? Math.round((t.correct / t.attempted) * 1000) / 10 : 0,
+          attempted: t.attempted,
+        }))
+        .filter((t) => t.attempted >= 1 && t.accuracy < 80)
+        .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted)
+        .slice(0, 5);
+    }
+
     const trendPercents = analytics.trend.map((t) => t.percent);
     const lastScorePercent = trendPercents.length ? trendPercents[trendPercents.length - 1] : null;
     const bestScorePercent = trendPercents.length ? Math.max(...trendPercents) : null;
@@ -433,53 +1665,263 @@ export class PetService {
       lastScorePercent !== null &&
       ((trendPercents.length === 1 && lastScorePercent > 0) || (priorBest !== null && lastScorePercent > priorBest));
 
-    const weak = analytics.subjects.find((s) => s.attempted >= 1 && s.accuracy < 80) ?? analytics.subjects[0] ?? null;
+    // Only populate weakSubject & weakSubjects when accuracy < 80%
+    const weakSubjects = (analytics.subjects ?? [])
+      .filter((s) => s.attempted >= 1 && s.accuracy < 80)
+      .sort((a, b) => a.accuracy - b.accuracy)
+      .slice(0, 5)
+      .map((s) => ({
+        id: s.id,
+        nameEn: s.nameEn,
+        nameHi: s.nameHi,
+        accuracy: s.accuracy,
+        correct: s.correct,
+        attempted: s.attempted,
+      }));
+    const weak = weakSubjects[0] ?? null;
 
-    const firstName = user.displayName.trim().split(/\s+/)[0] || user.displayName;
+    const recentAttempts = ((recentAttemptsRows ?? []) as {
+      id: string;
+      score: number | null;
+      maxScore: number | null;
+      correctCount: number | null;
+      wrongCount: number | null;
+      skippedCount: number | null;
+      submittedAt: Date | null;
+      test: { titleEn: string; titleHi: string | null };
+      tournament: { titleEn: string; titleHi: string | null } | null;
+    }[]).map((a) => ({
+      attemptId: a.id,
+      titleEn: a.tournament?.titleEn ?? a.test.titleEn,
+      titleHi: a.tournament?.titleHi ?? a.test.titleHi,
+      scorePercent: a.maxScore && a.maxScore > 0 ? Math.round(((a.score ?? 0) / a.maxScore) * 1000) / 10 : 0,
+      totalQuestions: (a.correctCount ?? 0) + (a.wrongCount ?? 0) + (a.skippedCount ?? 0),
+      submittedAt: (a.submittedAt ?? now).toISOString(),
+    }));
+
     const openTicketsCount = tickets.filter((t) => t.status !== 'CLOSED').length;
-    const daysSinceLastActivity = user.lastActiveOn
-      ? Math.max(0, Math.floor((now.getTime() - new Date(user.lastActiveOn).getTime()) / 86_400_000))
-      : null;
 
+    // Competitions eligibility & seatsLeft
     const registeredSlugs = new Set(upcomingRegs.map((r) => r.tournament.slug));
-    const userExamIds = new Set(userExams.map((e) => e.exam.id));
+    const userExamIds = userExams.map((e) => e.exam.id);
+    const userExamIdSet = new Set(userExamIds);
     const sortedContests = [...(featuredTournaments ?? [])].sort((a, b) => {
-      const aMatch = a.examId && userExamIds.has(a.examId) ? 0 : 1;
-      const bMatch = b.examId && userExamIds.has(b.examId) ? 0 : 1;
+      const aMatch = a.examId && userExamIdSet.has(a.examId) ? 0 : 1;
+      const bMatch = b.examId && userExamIdSet.has(b.examId) ? 0 : 1;
       if (aMatch !== bMatch) return aMatch - bMatch;
-      return a.startsAt.getTime() - b.startsAt.getTime();
+      return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
     });
 
-    const tiers = [...(duelsCfg?.tiers ?? [])].sort((a, b) => a.minRating - b.minRating);
-    const rating = user.duelRating ?? 1200;
-    const matchedTier = tiers.filter((t) => rating >= t.minRating).pop() ?? tiers[0] ?? { name: 'Bronze', nameHi: 'कांस्य' };
+    const featuredContests = sortedContests.map((t) => {
+      const prizeTiers = (t.prizeTiers as unknown as PrizeTier[]) ?? [];
+      const top = [...prizeTiers].sort((a, b) => a.fromRank - b.fromRank)[0];
+      const el = ((t as { eligibility?: Partial<Eligibility> }).eligibility ?? {}) as Partial<Eligibility>;
+      let reason = audienceReason(
+        el,
+        { audience: user.audience ?? null, classLevel: user.classLevel ?? null, dateOfBirth: user.dateOfBirth ?? null },
+        userExamIds,
+      );
+      if (!reason && el.requiresVerifiedEmail && !emailVerified) {
+        reason = { en: 'Requires a verified email address on your account.', hi: 'आपके खाते पर सत्यापित ईमेल पता आवश्यक है।' };
+      }
+      if (!reason && t.entryMode === 'PAID' && moneyCfg && (moneyCfg as { paidEntryEnabled?: boolean }).paidEntryEnabled === false) {
+        reason = { en: 'Paid entry is currently disabled.', hi: 'सशुल्क प्रवेश वर्तमान में बंद है।' };
+      }
+      if (!reason && t.entryMode === 'PAID' && isMinor && !minorPaidEntryAllowed) {
+        reason = { en: `Paid tournaments are for students aged ${adultAge}+.`, hi: `सशुल्क टूर्नामेंट ${adultAge}+ आयु के छात्रों के लिए हैं।` };
+      }
+      const pMode = (t as { proctorMode?: string | null }).proctorMode ?? null;
+      const pCfg = proctorCfg as { enabled?: boolean; allowMinors?: boolean } | null;
+      if (!reason && isMinor && (pMode === 'AI' || pMode === 'LIVE') && pCfg?.enabled && !pCfg?.allowMinors) {
+        reason = { en: 'This tournament uses camera and microphone proctoring, which is open to adults only.', hi: 'इस टूर्नामेंट में कैमरा और माइक से निगरानी होती है, जो केवल वयस्कों के लिए है।' };
+      }
+      if (!reason && isMinor && (ageCfg as { minorRequiresGuardianConsent?: boolean } | null)?.minorRequiresGuardianConsent && !user.guardianConsent) {
+        reason = { en: 'Parent or guardian consent is required.', hi: 'माता-पिता या अभिभावक की सहमति आवश्यक है।' };
+      }
+      const regClosesAt = (t as { registrationClosesAt?: Date | string | null }).registrationClosesAt;
+      const endsAt = (t as { endsAt?: Date | string | null }).endsAt;
 
+      return {
+        slug: t.slug,
+        titleEn: t.titleEn,
+        titleHi: t.titleHi,
+        status: t.status,
+        format: t.format,
+        entryMode: t.entryMode as 'FREE' | 'PAID',
+        entryCoins: t.entryMode === 'FREE' ? 0 : paiseToCoins(t.entryFeePaise, coinValuePaise),
+        prizePoolCoins: paiseToCoins(t.prizePoolPaise, coinValuePaise),
+        topRewardEn: top?.rewardEn ?? null,
+        topRewardHi: top?.rewardHi ?? null,
+        startsAt: new Date(t.startsAt).toISOString(),
+        registrationClosesAt: regClosesAt ? new Date(regClosesAt).toISOString() : null,
+        endsAt: endsAt ? new Date(endsAt).toISOString() : null,
+        proctorMode: pMode,
+        minutesUntilStart: Math.max(0, Math.round((new Date(t.startsAt).getTime() - now.getTime()) / 60_000)),
+        questionCount: t.questionCount,
+        durationMinutes: t.durationMinutes,
+        seatsLeft: Math.max(0, t.maxParticipants - (t._count?.registrations ?? 0)),
+        rulesSummaryEn: clipSummary(t.rulesEn),
+        rulesSummaryHi: clipSummary(t.rulesHi),
+        registered: registeredSlugs.has(t.slug),
+        eligible: !reason,
+        ineligibleReasonEn: reason?.en ?? null,
+        ineligibleReasonHi: reason?.hi ?? null,
+      };
+    });
+
+    // Wallet & Rewards
     const purchasedCoins = walletRow?.purchased ?? 0;
     const earnedCoins = walletRow?.earned ?? 0;
+    const heldCoins = (walletRow as { held?: number } | null)?.held ?? 0;
+    const walletFrozen = Boolean((walletRow as { frozen?: boolean } | null)?.frozen);
+    const walletFrozenReason = (walletRow as { frozenReason?: string | null } | null)?.frozenReason ?? null;
     const availableCoins = purchasedCoins + earnedCoins;
+    const automaticCoinGrantsEnabled = Boolean(walletCfg?.automaticCoinGrantsEnabled);
+    const upiPayoutsEnabled = Boolean(walletCfg?.enabled && walletCfg?.upiPayoutsEnabled);
+    const cashRewardsEnabled = Boolean((moneyCfg as { cashRewardsEnabled?: boolean } | null)?.cashRewardsEnabled);
+    const upiAllowed = upiPayoutsEnabled && cashRewardsEnabled;
 
-    const createdAtDate = (user as { createdAt?: Date | string }).createdAt;
-    const accountAgeDays = createdAtDate
-      ? Math.max(0, Math.floor((now.getTime() - new Date(createdAtDate).getTime()) / 86_400_000))
-      : 0;
-    const adultAge = (ageCfg as { adultAge?: number } | null)?.adultAge ?? 18;
-    const minorPaidEntryAllowed = Boolean((ageCfg as { minorPaidEntryAllowed?: boolean } | null)?.minorPaidEntryAllowed);
-    const dob = (user as { dateOfBirth?: Date | string | null }).dateOfBirth;
-    const exactAge = ageFromDob(dob, now);
-    const isMinor = exactAge !== null ? exactAge < adultAge : false;
-    const minorTopUpAllowed = !isMinor || minorPaidEntryAllowed;
+    // Voucher stock check if available
+    const rewardsRaw = (activeRewards ?? []) as {
+      id: string;
+      kind?: string;
+      titleEn: string;
+      titleHi: string | null;
+      coinCost: number;
+      stock?: number | null;
+      allowPurchasedCoins?: boolean;
+    }[];
+    const voucherIds = rewardsRaw.filter((r) => r.kind === 'VOUCHER').map((r) => r.id);
+    const voucherTotalById = new Map<string, number>();
+    const voucherAvailById = new Map<string, number>();
+    if (voucherIds.length > 0 && this.prisma.voucherCode?.groupBy) {
+      const [totGroups, availGroups] = await Promise.all([
+        this.prisma.voucherCode.groupBy({ by: ['rewardId'], where: { rewardId: { in: voucherIds } }, _count: { _all: true } }),
+        this.prisma.voucherCode.groupBy({
+          by: ['rewardId'],
+          where: { rewardId: { in: voucherIds }, redemptionId: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+          _count: { _all: true },
+        }),
+      ]);
+      for (const g of totGroups) voucherTotalById.set(g.rewardId, g._count._all);
+      for (const g of availGroups) voucherAvailById.set(g.rewardId, g._count._all);
+    }
 
-    const petCfg =
-      publishedPetCfg && typeof publishedPetCfg === 'object' && 'campaigns' in publishedPetCfg
-        ? (publishedPetCfg as typeof PET_DEFAULT_CONFIG)
-        : PET_DEFAULT_CONFIG;
+    const filteredRewards = rewardsRaw
+      .filter((r) => {
+        if (r.kind === 'UPI_CASH' && !upiAllowed) return false;
+        if (r.stock !== undefined && r.stock !== null && r.stock <= 0) return false;
+        if (r.kind === 'VOUCHER' && (voucherTotalById.get(r.id) ?? 0) > 0 && (voucherAvailById.get(r.id) ?? 0) <= 0) {
+          return false;
+        }
+        return true;
+      })
+      .map((r) => {
+        const isUpi = r.kind === 'UPI_CASH';
+        const allowPurchased = r.allowPurchasedCoins !== false && !isUpi;
+        const policyOk =
+          !walletFrozen &&
+          Boolean(walletCfg?.enabled && walletCfg?.redemptionsEnabled) &&
+          (!isUpi || (upiAllowed && dobSet && !isMinor));
+        return {
+          id: r.id,
+          titleEn: r.titleEn,
+          titleHi: r.titleHi,
+          coinCost: r.coinCost,
+          kind: r.kind ?? 'OTHER',
+          allowPurchasedCoins: allowPurchased,
+          eligible: policyOk,
+        };
+      });
+    const nextReward = filteredRewards.find((r) => r.coinCost > availableCoins) ?? filteredRewards[0] ?? null;
 
+    // Duels (Read-Only)
+    const typedOffers = (duelOffersRows ?? []) as {
+      id: string;
+      titleEn: string;
+      titleHi: string | null;
+      entryCoins: number;
+      prizeCoins: number;
+      questionCount: number;
+      eligibility?: Partial<Eligibility>;
+      rooms?: { id: string; status: string; playerAId: string | null; playerBId: string | null; duelId: string | null }[];
+    }[];
+    let openRoomsTotal = 0;
+    let waitingRoomsTotal = 0;
+    let activePaidRoom: { id: string; status: string; duelId: string | null } | null = null;
+    for (const offer of typedOffers) {
+      for (const rm of offer.rooms ?? []) {
+        if (rm.status === 'OPEN') openRoomsTotal += 1;
+        if (rm.status === 'WAITING') waitingRoomsTotal += 1;
+        if (!activePaidRoom && (rm.playerAId === userId || rm.playerBId === userId) && ['WAITING', 'MATCHED', 'ACTIVE'].includes(rm.status)) {
+          activePaidRoom = { id: rm.id, status: rm.status, duelId: rm.duelId ?? null };
+        }
+      }
+    }
+    const duelEntryTxns = (duelEntriesTodayRows ?? []) as { purchasedDelta: number; earnedDelta: number }[];
+    const duelEntriesToday = duelEntryTxns.length;
+    const duelCoinsToday = duelEntryTxns.reduce((sum, r) => sum - r.purchasedDelta - r.earnedDelta, 0);
+    const maxDuelEntriesPerDay = (paidDuelsCfg as { maxEntriesPerDay?: number } | null)?.maxEntriesPerDay ?? null;
+    const maxDuelEntryCoinsPerDay = (paidDuelsCfg as { maxEntryCoinsPerDay?: number } | null)?.maxEntryCoinsPerDay ?? null;
+
+    let paidIneligible: { en: string; hi: string } | null = null;
+    if (!paidDuelsEnabled) {
+      paidIneligible = { en: 'Coin duels are not available right now.', hi: 'कॉइन मुकाबले अभी उपलब्ध नहीं हैं।' };
+    } else if (walletFrozen) {
+      paidIneligible = { en: 'Your wallet is frozen. Contact support.', hi: 'आपका वॉलेट फ़्रीज़ है। सहायता से संपर्क करें।' };
+    } else if (
+      isMinor &&
+      (!(paidDuelsCfg as { minorsAllowed?: boolean } | null)?.minorsAllowed ||
+        ((ageCfg as { minorRequiresGuardianConsent?: boolean } | null)?.minorRequiresGuardianConsent && !user.guardianConsent))
+    ) {
+      paidIneligible = {
+        en: 'Coin duels need a parent or guardian’s consent for under-18 students.',
+        hi: '18 वर्ष से कम उम्र के छात्रों के लिए कॉइन मुकाबलों हेतु अभिभावक की सहमति आवश्यक है।',
+      };
+    } else if (maxDuelEntriesPerDay !== null && duelEntriesToday >= maxDuelEntriesPerDay) {
+      paidIneligible = { en: 'You have reached today’s coin duel limit. Come back tomorrow.', hi: 'आपने आज की कॉइन मुकाबले की सीमा पूरी कर ली है।' };
+    } else if (activePaidRoom) {
+      paidIneligible = { en: 'Finish your current coin duel first.', hi: 'पहले अपना वर्तमान कॉइन मुकाबला पूरा करें।' };
+    }
+
+    const firstOffer = typedOffers[0] ?? null;
+    const firstOfferIssue = firstOffer
+      ? audienceReason(
+          firstOffer.eligibility,
+          { audience: user.audience ?? null, classLevel: user.classLevel ?? null, dateOfBirth: user.dateOfBirth ?? null },
+          userExamIds,
+          'duel',
+        )
+      : null;
+    const cheapestPaidOffer = firstOffer
+      ? {
+          id: firstOffer.id,
+          titleEn: firstOffer.titleEn,
+          titleHi: firstOffer.titleHi,
+          entryCoins: firstOffer.entryCoins,
+          prizeCoins: firstOffer.prizeCoins,
+          questionCount: firstOffer.questionCount,
+          openRooms: (firstOffer.rooms ?? []).filter((r) => r.status === 'OPEN').length,
+          waitingRooms: (firstOffer.rooms ?? []).filter((r) => r.status === 'WAITING').length,
+          eligible: !paidIneligible && !firstOfferIssue && (maxDuelEntryCoinsPerDay === null || duelCoinsToday + firstOffer.entryCoins <= maxDuelEntryCoinsPerDay),
+        }
+      : null;
+
+    // Banners
+    const placementPriority: Record<string, number> = { HERO_CAROUSEL: 0, EVENT_AD: 1, HOME_CAROUSEL: 2, STORE_CAROUSEL: 3 };
+    const sortedBanners = [...(activeBanners ?? [])].sort(
+      (a, b) => (placementPriority[a.placement] ?? 9) - (placementPriority[b.placement] ?? 9),
+    );
+
+    // Orders & Store
     const ordersList = (recentOrders ?? []) as {
       id: string;
       kind: string;
       status: 'CREATED' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
       amountPaise: number;
       descriptionEn: string;
+      refId?: string | null;
+      expiresAt?: Date | string | null;
       createdAt: Date;
       updatedAt: Date;
     }[];
@@ -492,8 +1934,31 @@ export class PetService {
         now.getTime() - new Date(o.createdAt).getTime() <= 24 * 3600_000,
     );
 
-    const ownedSeriesIds = (allEnrollments ?? []).map((e) => e.seriesId);
+    const typedEnrollments = (allEnrollments ?? []) as {
+      seriesId: string;
+      expiresAt?: Date | string;
+      series?: { slug: string; titleEn: string; status: string } | null;
+    }[];
+    const ownedSeriesIds = typedEnrollments.map((e) => e.seriesId);
     const ownedSet = new Set(ownedSeriesIds);
+    const sevenDaysMs = 7 * 86_400_000;
+    const expiringEnrollments = typedEnrollments
+      .filter((e) => {
+        if (!e.expiresAt || !e.series || e.series.status === 'DRAFT') return false;
+        const diff = new Date(e.expiresAt).getTime() - now.getTime();
+        return diff > 0 && diff <= sevenDaysMs;
+      })
+      .map((e) => {
+        const expDate = new Date(e.expiresAt!);
+        return {
+          slug: e.series!.slug,
+          titleEn: e.series!.titleEn,
+          expiresAt: expDate.toISOString(),
+          daysRemaining: Math.max(0, Math.ceil((expDate.getTime() - now.getTime()) / 86_400_000)),
+        };
+      });
+
+    const discountEvents = (activeDiscountEventsRaw ?? []) as DiscountEventRow[];
     const seriesList = (publishedSeriesRows ?? []) as unknown as {
       id: string;
       slug: string;
@@ -505,29 +1970,116 @@ export class PetService {
       exam: { nameEn: string; nameHi: string | null } | null;
       tests: { freePreview: boolean }[];
     }[];
-    const recommendedSeries = seriesList
-      .filter((s) => !ownedSet.has(s.id))
-      .sort((a, b) => {
-        const am = a.examId && userExamIds.has(a.examId) ? 0 : 1;
-        const bm = b.examId && userExamIds.has(b.examId) ? 0 : 1;
-        return am - bm;
-      })
-      .slice(0, 3)
-      .map((s) => ({
-        id: s.id,
-        slug: s.slug,
-        titleEn: s.titleEn,
-        titleHi: s.titleHi,
-        pricePaise: s.pricePaise,
-        mrpPaise: s.mrpPaise,
-        priceCoins: paiseToCoins(s.pricePaise, coinValuePaise),
-        mrpCoins: s.mrpPaise ? paiseToCoins(s.mrpPaise, coinValuePaise) : null,
-        freeTestCount: s.tests.filter((t) => t.freePreview).length,
-        totalTests: s.tests.length,
-        examNameEn: s.exam?.nameEn ?? null,
-        examNameHi: s.exam?.nameHi ?? null,
-      }));
 
+    const recommendedSeries = storeEnabled
+      ? seriesList
+          .filter((s) => !ownedSet.has(s.id))
+          .sort((a, b) => {
+            const am = a.examId && userExamIdSet.has(a.examId) ? 0 : 1;
+            const bm = b.examId && userExamIdSet.has(b.examId) ? 0 : 1;
+            return am - bm;
+          })
+          .slice(0, 3)
+          .map((s) => {
+            const discount = resolveSeriesDiscount(s, discountEvents);
+            return {
+              id: s.id,
+              slug: s.slug,
+              titleEn: s.titleEn,
+              titleHi: s.titleHi,
+              pricePaise: discount.effectivePricePaise,
+              basePricePaise: s.pricePaise,
+              mrpPaise: s.mrpPaise,
+              priceCoins: paiseToCoins(discount.effectivePricePaise, coinValuePaise),
+              mrpCoins: s.mrpPaise ? paiseToCoins(s.mrpPaise, coinValuePaise) : null,
+              freeTestCount: s.tests.filter((t) => t.freePreview).length,
+              totalTests: s.tests.length,
+              examNameEn: s.exam?.nameEn ?? null,
+              examNameHi: s.exam?.nameHi ?? null,
+              activeDiscountEventSlug: discount.winningEventSlug,
+            };
+          })
+      : [];
+
+    const activeDiscountEvents = storeEnabled
+      ? discountEvents.map((ev) => {
+          const itemIds = ev.itemSeriesIds ?? new Set((ev.items ?? []).map((i) => i.seriesId));
+          const seriesCount =
+            ev.scopeType === 'SELECTED'
+              ? itemIds.size
+              : seriesList.filter(
+                  (s) => s.pricePaise > 0 && (ev.scopeType === 'ALL' || (ev.scopeType === 'EXAM' && s.examId === ev.examId)),
+                ).length;
+          return {
+            id: ev.id,
+            slug: ev.slug,
+            titleEn: ev.titleEn,
+            titleHi: ev.titleHi ?? null,
+            badgeEn: ev.badgeEn ?? null,
+            badgeHi: ev.badgeHi ?? null,
+            discountType: (ev.discountType === 'FLAT_PAISE' ? 'FLAT_PAISE' : 'PERCENT') as 'PERCENT' | 'FLAT_PAISE',
+            percentOff: ev.percentOff ?? null,
+            amountOffPaise: ev.amountOffPaise ?? null,
+            endsAt: new Date(ev.endsAt).toISOString(),
+            seriesCount,
+          };
+        })
+      : [];
+
+    const couponsRaw = (activeCouponsRaw ?? []) as {
+      code: string;
+      percentOff: number | null;
+      amountOffPaise: number | null;
+      maxUses: number | null;
+      usedCount: number;
+      endsAt: Date | null;
+    }[];
+    const allowStackWithEvents = discountEvents.length === 0 || discountEvents.some((e) => e.stackWithCoupon);
+    const activeCoupons = storeEnabled
+      ? couponsRaw
+          .filter((c) => c.maxUses == null || c.usedCount < c.maxUses)
+          .map((c) => ({
+            code: c.code,
+            discountType: (c.percentOff != null && c.percentOff > 0 ? 'PERCENT' : 'FLAT_PAISE') as 'PERCENT' | 'FLAT_PAISE',
+            percentOff: c.percentOff ?? null,
+            amountOffPaise: c.amountOffPaise ?? null,
+            endsAt: c.endsAt ? new Date(c.endsAt).toISOString() : null,
+            stackWithCoupon: allowStackWithEvents,
+          }))
+      : [];
+
+    const bookmarkedSeries = storeEnabled
+      ? ((bookmarkedRows ?? []) as { series?: { id: string; slug: string; titleEn: string; pricePaise: number; examId: string | null; status: string } | null }[])
+          .filter((b) => b.series && b.series.status === 'PUBLISHED' && !ownedSet.has(b.series.id))
+          .map((b) => ({
+            id: b.series!.id,
+            slug: b.series!.slug,
+            titleEn: b.series!.titleEn,
+            pricePaise: resolveSeriesDiscount(b.series!, discountEvents).effectivePricePaise,
+          }))
+      : [];
+
+    const recentlyViewedSeries = storeEnabled
+      ? ((viewedRows ?? []) as { series?: { id: string; slug: string; titleEn: string; pricePaise: number; examId: string | null; status: string } | null }[])
+          .filter((v) => v.series && v.series.status === 'PUBLISHED' && !ownedSet.has(v.series.id))
+          .map((v) => ({
+            id: v.series!.id,
+            slug: v.series!.slug,
+            titleEn: v.series!.titleEn,
+            pricePaise: resolveSeriesDiscount(v.series!, discountEvents).effectivePricePaise,
+          }))
+      : [];
+
+    const sanitizePack = (p: { id: string; titleEn: string; titleHi: string | null; coins: number; bonusCoins: number; pricePaise: number }) => ({
+      id: p.id,
+      titleEn: p.titleEn,
+      titleHi: p.titleHi,
+      coins: p.coins,
+      bonusCoins: automaticCoinGrantsEnabled ? p.bonusCoins : 0,
+      pricePaise: p.pricePaise,
+    });
+
+    const sanitizedCheapestPack = cheapestPack ? sanitizePack(cheapestPack) : null;
     const packsList = (
       (allPacksRows?.length ? allPacksRows : cheapestPack ? [{ ...cheapestPack, badgeEn: null, badgeHi: null }] : []) as {
         id: string;
@@ -539,20 +2091,47 @@ export class PetService {
         badgeEn: string | null;
         badgeHi: string | null;
       }[]
-    ).map((p) => ({
-      ...p,
-      coinsPerRupee: Math.round(((p.coins + p.bonusCoins) / Math.max(1, p.pricePaise / 100)) * 10) / 10,
-    }));
+    ).map((p) => {
+      const effectiveBonus = automaticCoinGrantsEnabled ? p.bonusCoins : 0;
+      return {
+        ...p,
+        bonusCoins: effectiveBonus,
+        coinsPerRupee: Math.round(((p.coins + effectiveBonus) / Math.max(1, p.pricePaise / 100)) * 10) / 10,
+      };
+    });
 
-    const dailyArr = (coinsCfg as { dailyRewards?: number[]; enabled?: boolean; dailyEarnCap?: number } | null)?.dailyRewards ?? [10, 15, 20, 25, 30, 40, 50];
+    // Daily rewards & claimable missions
+    const dailyArr = (coinsCfg as { dailyRewards?: number[] } | null)?.dailyRewards ?? [10, 15, 20, 25, 30, 40, 50];
     const streakCount = Math.max(1, user.streakDays ?? 0);
     const cycleDay = ((streakCount - 1) % dailyArr.length) + 1;
     const dailyEnabled = Boolean(
       (coinsCfg as { enabled?: boolean } | null)?.enabled && walletCfg?.enabled && walletCfg?.automaticCoinGrantsEnabled,
     );
+    const earnedTodayCoins = (earnedTodayAgg as { _sum?: { earnedDelta?: number | null } } | null)?._sum?.earnedDelta ?? 0;
+    const rawDailyEarnCap = (coinsCfg as { dailyEarnCap?: number } | null)?.dailyEarnCap;
+    const dailyEarnCap = rawDailyEarnCap ?? 0;
+    const underEarnCap = rawDailyEarnCap === undefined || (rawDailyEarnCap > 0 && earnedTodayCoins < rawDailyEarnCap);
     const nextDailyCoins = dailyArr[cycleDay - 1] ?? 10;
-    const dailyClaimable = Boolean(dailyEnabled && !dailyClaimRow && nextDailyCoins > 0);
+    const dailyClaimable = Boolean(dailyEnabled && !dailyClaimRow && nextDailyCoins > 0 && underEarnCap);
 
+    const missionCoins = (coinsCfg as { missionCoins?: number } | null)?.missionCoins ?? 0;
+    const doneMissions = missionsList.filter((m) => m.done);
+    let claimableMissionsCount = 0;
+    if (dailyEnabled && missionCoins > 0 && underEarnCap && doneMissions.length > 0) {
+      const expectedKeys = doneMissions.map((m) => `game:mission:${userId}:${m.id}:${dayKey}`);
+      const claimedMissionRows = this.prisma.walletTxn?.findMany
+        ? await this.prisma.walletTxn.findMany({
+            where: { userId, idempotencyKey: { in: expectedKeys } },
+            select: { idempotencyKey: true },
+          })
+        : [];
+      const claimedSet = new Set(claimedMissionRows.map((r) => r.idempotencyKey));
+      claimableMissionsCount = expectedKeys.filter((k) => !claimedSet.has(k)).length;
+    }
+
+    const streakMilestonesCfg = (coinsCfg as { streakMilestones?: { days: number; coins: number }[] } | null)?.streakMilestones ?? [];
+
+    // Referral terms
     const referralEnabled = Boolean(referralCfg?.enabled && walletCfg?.enabled && walletCfg?.automaticCoinGrantsEnabled);
     const minWithdrawalPaise = referralCfg?.minWithdrawalForCommissionPaise ?? 25000;
     const refTermsEn = referralEnabled
@@ -568,41 +2147,165 @@ export class PetService {
       paidOrdersCount,
       hasUnfinished: Boolean(openAttempt),
       examCount: userExams.length,
-      totalFriends: referralFriendsCount ?? 0,
+      totalFriends,
       openTicketsCount,
       daysSinceLastActivity,
       streakDays: user.streakDays ?? 0,
       level: levelInfo.level,
       upcomingRegisteredCount: upcomingRegs.length,
-      optedOut: Boolean(petPrefRow?.promotionsDisabled),
+      optedOut: Boolean(petPrefRow?.hidden),
       recommendedSeriesCount: recommendedSeries.length,
     });
 
-    const promoEvents = (petPromoEventsToday ?? []) as { event: string; meta: Record<string, unknown> | null }[];
-    const usedToday = promoEvents.filter((e) => e.event !== 'campaign_dismissed').length;
-    const dismissalsByCamp: Record<string, number> = {};
-    const impressionsByCamp: Record<string, number> = {};
-    for (const ev of promoEvents) {
-      const cid = typeof ev.meta?.campaignId === 'string' ? ev.meta.campaignId : '';
-      if (!cid) continue;
-      if (ev.event === 'campaign_dismissed') dismissalsByCamp[cid] = (dismissalsByCamp[cid] ?? 0) + 1;
-      if (ev.event === 'campaign_impression') impressionsByCamp[cid] = (impressionsByCamp[cid] ?? 0) + 1;
+    // Sticky A/B Experiment Assignments
+    const assignmentByExp = new Map<string, string>(
+      ((existingAssignments ?? []) as { experimentId: string; variantId: string }[]).map((a) => [a.experimentId, a.variantId]),
+    );
+    const assignedVariants: Record<string, string> = {};
+    for (const exp of petCfg.experiments ?? []) {
+      if (exp.status !== 'RUNNING') continue;
+      if (exp.targetSegments.length > 0 && !exp.targetSegments.some((s) => segments.includes(s))) continue;
+      if (exp.targetRoutes.length > 0 && activeRoute && !exp.targetRoutes.some((r) => r === '*' || petRouteMatches(r, activeRoute))) {
+        continue;
+      }
+      const existingVar = assignmentByExp.get(exp.id);
+      if (existingVar && exp.variants.some((v) => v.id === existingVar)) {
+        assignedVariants[exp.id] = existingVar;
+        continue;
+      }
+      const alloc = petCohort(userId, `${exp.id}:traffic`) / 100;
+      if (alloc >= exp.trafficAllocation) continue;
+      const totalWeight = exp.variants.reduce((sum, v) => sum + Math.max(0, v.weight), 0) || exp.variants.length;
+      let cursor = (petCohort(userId, `${exp.id}:variant`) / 100) * totalWeight;
+      let chosen = exp.variants[0]?.id;
+      for (const v of exp.variants) {
+        cursor -= Math.max(0, v.weight || 1);
+        if (cursor <= 0) {
+          chosen = v.id;
+          break;
+        }
+      }
+      if (!chosen) continue;
+      assignedVariants[exp.id] = chosen;
+      if (!options?.readOnly && this.prisma.petExperimentAssignment?.upsert) {
+        await this.prisma.petExperimentAssignment.upsert({
+          where: { experimentId_userId: { experimentId: exp.id, userId } },
+          create: { experimentId: exp.id, userId, variantId: chosen },
+          update: { variantId: chosen },
+        });
+      }
     }
 
-    const sessionCap = petCfg.maxPromotionsPerSession ?? 1;
-    const dailyCap = petCfg.maxPromotionsPerDay ?? 2;
-    const minIntervalSeconds = petCfg.minSecondsBetweenUnsolicited ?? 90;
-    const cohortBucket = petCohort(userId, `${petCfg.experiment}:ab`);
-    const cohort: 'control' | 'treatment' = petCfg.experiment.includes('-ab') && cohortBucket < 15 ? 'control' : 'treatment';
+    // Safely hydrate stale (>6h) UserPsychologyProfile & PetState.topicInterests when personalization consented
+    let resolvedPsychology = psychologyRow;
+    let resolvedPetState = petStateRow;
+    const isPsychStale =
+      !psychologyRow ||
+      (psychologyRow.updatedAt ? now.getTime() - new Date(psychologyRow.updatedAt).getTime() > PSYCHOLOGY_STALE_MS : false);
+    if (
+      !options?.readOnly &&
+      personalizationConsent &&
+      isPsychStale &&
+      typeof this.prisma.userPsychologyProfile?.upsert === 'function'
+    ) {
+      const hydrated = await this.hydrateUserPsychology(userId).catch(() => null);
+      if (hydrated) {
+        resolvedPsychology = hydrated as unknown as typeof psychologyRow;
+        if (this.prisma.petState?.findUnique) {
+          resolvedPetState = await this.prisma.petState.findUnique({ where: { userId } }).catch(() => petStateRow);
+        }
+      }
+    }
+
+    // Evaluate Behavior Rules
+    const urgencySignals: string[] = [];
+    if (openAttempt) urgencySignals.push('unfinished_activity');
+    if (expiringEnrollments.length > 0) urgencySignals.push('expiring_access');
+    if (upcomingRegs.length > 0) urgencySignals.push('upcoming_contest');
+    if (dailyClaimable) urgencySignals.push('daily_reward');
+    if (pendingOrFailed) urgencySignals.push('pending_checkout');
+
+    const psychologyTraits =
+      personalizationConsent && resolvedPsychology
+        ? {
+            openness: resolvedPsychology.openness,
+            conscientiousness: resolvedPsychology.conscientiousness,
+            extraversion: resolvedPsychology.extraversion,
+            agreeableness: resolvedPsychology.agreeableness,
+            neuroticism: resolvedPsychology.neuroticism,
+            competitiveness: resolvedPsychology.competitiveness,
+            lossAversion: resolvedPsychology.lossAversion,
+            instantGratification: resolvedPsychology.instantGratification,
+          }
+        : null;
+
+    const { matchedRuleIds, suppressedByRule } = evaluateBehaviorRules(petCfg.behaviorRules ?? [], {
+      now,
+      activeRoute,
+      segments,
+      urgencySignals,
+      psychology: psychologyTraits,
+    });
+
+    // Deliveries & legacy PetEvent counts for promotion capping
+    const promoEvents = (petPromoEventsToday ?? []) as { event: string; campaignId?: string | null; meta: Record<string, unknown> | null }[];
+    const legacyUsedToday = promoEvents.filter((e) => e.event !== 'campaign_dismissed').length;
+    const dismissalsByCamp: Record<string, number> = { ...persistentDismissals };
+    const impressionsByCamp: Record<string, number> = {};
+    const sessionImpressionsByCamp: Record<string, number> = {};
+    const lastShownAtByCamp: Record<string, number> = {};
+
+    for (const ev of promoEvents) {
+      const cid = ev.campaignId || (typeof ev.meta?.campaignId === 'string' ? ev.meta.campaignId : '');
+      if (!cid) continue;
+      if (ev.event === 'campaign_dismissed') {
+        dismissalsByCamp[cid] = Math.max(dismissalsByCamp[cid] ?? 0, (persistentDismissals[cid] ?? 0)) + 1;
+      }
+      if (ev.event === 'campaign_impression' && deliveriesToday.length === 0) {
+        impressionsByCamp[cid] = (impressionsByCamp[cid] ?? 0) + 1;
+      }
+    }
+
+    const promoDeliveriesToday = deliveriesToday.filter((d) => PROMO_SOURCE_KINDS.has(d.sourceKind));
+    for (const d of deliveriesToday) {
+      impressionsByCamp[d.sourceId] = (impressionsByCamp[d.sourceId] ?? 0) + 1;
+      if (activeSessionId && d.sessionId === activeSessionId) {
+        sessionImpressionsByCamp[d.sourceId] = (sessionImpressionsByCamp[d.sourceId] ?? 0) + 1;
+      }
+      const ts = new Date(d.shownAt).getTime();
+      if (!lastShownAtByCamp[d.sourceId] || ts > lastShownAtByCamp[d.sourceId]) {
+        lastShownAtByCamp[d.sourceId] = ts;
+      }
+    }
+
+    const usedToday = promoDeliveriesToday.length > 0 ? promoDeliveriesToday.length : legacyUsedToday;
+    const usedInSession = activeSessionId
+      ? promoDeliveriesToday.filter((d) => d.sessionId === activeSessionId).length
+      : 0;
 
     let authReason = 'authorized';
     let authorized = true;
-    if (petPrefRow?.promotionsDisabled) {
+    if (petPrefRow?.hidden) {
       authorized = false;
       authReason = 'user_opt_out';
+    } else if (petPrefRow?.promotionsDisabled) {
+      authorized = false;
+      authReason = 'promotions_opted_out';
     } else if (!petCfg.promotionsEnabled) {
       authorized = false;
       authReason = 'promotion_kill_switch';
+    } else if (petStateRow?.suppressedUntil && new Date(petStateRow.suppressedUntil).getTime() > now.getTime()) {
+      authorized = false;
+      authReason = 'user_suppressed';
+    } else if (suppressedByRule) {
+      authorized = false;
+      authReason = 'behavior_rule_suppressed';
+    } else if (
+      petCfg.arbitration?.respectQuietHours &&
+      isWithinIstQuietHours(now, petCfg.arbitration.quietHoursStartIst, petCfg.arbitration.quietHoursEndIst)
+    ) {
+      authorized = false;
+      authReason = 'quiet_hours';
     } else if (analytics.testsTaken === 0) {
       authorized = false;
       authReason = 'beginner_journey';
@@ -612,12 +2315,15 @@ export class PetService {
     } else if (usedToday >= dailyCap) {
       authorized = false;
       authReason = 'daily_promo_cap';
+    } else if (usedInSession >= sessionCap) {
+      authorized = false;
+      authReason = 'session_promo_cap';
     } else if (cohort === 'control') {
       authorized = false;
       authReason = 'experiment_holdout_control';
     }
 
-    const activeCampaigns: PetCampaignSummary[] = authorized
+    const standardCampaigns: PetCampaignSummary[] = authorized
       ? (petCfg.campaigns ?? [])
           .filter((c) => {
             if (!c.enabled || c.status !== 'ACTIVE') return false;
@@ -626,12 +2332,21 @@ export class PetService {
             if (c.minBalanceCoins !== null && availableCoins < c.minBalanceCoins) return false;
             if (c.maxBalanceCoins !== null && availableCoins > c.maxBalanceCoins) return false;
             if (c.targetSegments.length > 0 && !c.targetSegments.some((s) => segments.includes(s))) return false;
+            if (activeRoute && c.routes.length > 0 && !c.routes.some((r) => r === '*' || petRouteMatches(r, activeRoute))) {
+              return false;
+            }
             if ((dismissalsByCamp[c.id] ?? 0) >= (c.hideAfterDismissals ?? 2)) return false;
             if ((impressionsByCamp[c.id] ?? 0) >= (c.maxImpressionsPerDay ?? 1)) return false;
-            if (c.actionId === 'SHOW_TOPUP_OPTIONS' && !minorTopUpAllowed) return false;
+            if ((sessionImpressionsByCamp[c.id] ?? 0) >= (c.maxImpressionsPerSession ?? 1)) return false;
+            const lastShown = lastShownAtByCamp[c.id];
+            if (lastShown && now.getTime() - lastShown < (c.cooldownSeconds ?? 3600) * 1000) return false;
+            if (c.actionId === 'SHOW_TOPUP_OPTIONS' && (!minorTopUpAllowed || !walletCfg?.enabled || !walletCfg?.topUpEnabled)) return false;
+            if ((c.actionId === 'SHOW_ACTIVE_EVENTS' || c.actionId === 'OPEN_EVENT_DETAILS' || Boolean(c.linkedTournamentSlug)) && !tournamentsEnabled) return false;
+            if ((c.actionId === 'SHOW_TEST_SERIES' || c.type === 'premium_series' || Boolean(c.linkedSeriesSlug)) && !storeEnabled) return false;
+            if ((c.actionId === 'SHOW_REFERRAL_PROGRAM' || c.actionId === 'COPY_REFERRAL_CODE' || c.actionId === 'SHARE_REFERRAL_LINK' || c.type === 'referral_growth') && !referralEnabled) return false;
+            if (c.actionId === 'SHOW_REWARDED_AD') return false;
             return true;
           })
-          .slice(0, 6)
           .map((c) => ({
             id: c.id,
             name: c.name,
@@ -645,6 +2360,7 @@ export class PetService {
             ctaLabelHi: c.ctaLabelHi,
             actionId: c.actionId,
             actionRoute: c.actionRoute,
+            routes: c.routes,
             linkedPackId: c.linkedPackId,
             linkedSeriesSlug: c.linkedSeriesSlug,
             linkedTournamentSlug: c.linkedTournamentSlug,
@@ -653,11 +2369,166 @@ export class PetService {
             maxImpressionsPerDay: c.maxImpressionsPerDay,
             maxImpressionsPerSession: c.maxImpressionsPerSession,
             hideAfterDismissals: c.hideAfterDismissals,
+            variantId: c.variantAWeight < 100 ? (petCohort(userId, `${c.id}:variant`) < c.variantAWeight ? 'A' : 'B') : 'A',
           }))
       : [];
 
+    const matchedRevCampaigns = authorized
+      ? evaluateRevenueCampaigns({
+          now,
+          userId,
+          petCfg,
+          activeRoute,
+          segments,
+          psychologyTraits,
+          personalizationConsent,
+          dismissalsByCamp,
+          impressionsByCamp,
+          sessionImpressionsByCamp,
+          lastShownAtByCamp,
+          gates: {
+            minorTopUpAllowed,
+            walletTopUpEnabled: Boolean(walletCfg?.enabled && walletCfg?.topUpEnabled && !walletFrozen),
+            duelsEnabled,
+            paidDuelsEligible: Boolean(paidDuelsEnabled && !paidIneligible),
+            tournamentsEnabled,
+            storeEnabled,
+            referralEnabled,
+          },
+        })
+      : [];
+
+    const seenCampIds = new Set<string>();
+    const activeCampaigns: PetCampaignSummary[] = [...standardCampaigns, ...matchedRevCampaigns]
+      .filter((c) => {
+        if (seenCampIds.has(c.id)) return false;
+        seenCampIds.add(c.id);
+        return true;
+      })
+      .sort((a, b) => b.priority - a.priority)
+      .slice(0, 6);
+
+    const activeCollectiveModel = activeCollectiveRow ? formatCollectiveModel(activeCollectiveRow) : null;
+    const rawAbandoned =
+      resolvedPetState?.abandonedFlows && typeof resolvedPetState.abandonedFlows === 'object' && !Array.isArray(resolvedPetState.abandonedFlows)
+        ? (resolvedPetState.abandonedFlows as Record<string, { count: number; lastRoute: string }>)
+        : {};
+    const intelligenceHints = rankServerRecommendations({
+      now,
+      activeRoute,
+      segments,
+      authorizedForPromos: authorized,
+      suppressed: Boolean(
+        petPrefRow?.hidden ||
+          suppressedByRule ||
+          (petStateRow?.suppressedUntil && new Date(petStateRow.suppressedUntil).getTime() > now.getTime()),
+      ),
+      personalizationConsent,
+      petCfg,
+      user: {
+        firstName,
+        language: user.language,
+        streakDays: user.streakDays,
+        answeredToday,
+        goal,
+        isMinor,
+        minorTopUpAllowed,
+        minorPaidEntryAllowed,
+        totalActiveMs: Number((user as { totalActiveMs?: bigint | number | null }).totalActiveMs ?? 0),
+        referralCode: user.referralCode ?? null,
+      },
+      wallet: {
+        enabled: Boolean(walletCfg?.enabled),
+        topUpEnabled: Boolean(walletCfg?.enabled && walletCfg?.topUpEnabled),
+        frozen: walletFrozen,
+        availableCoins,
+        earnedCoins,
+        cheapestPack: sanitizedCheapestPack,
+      },
+      learning: {
+        testsCompleted: analytics.testsTaken,
+        unfinishedAttempt: openAttempt
+          ? {
+              attemptId: openAttempt.id,
+              titleEn: openAttempt.tournament?.titleEn ?? openAttempt.test.titleEn,
+              titleHi: openAttempt.tournament?.titleHi ?? openAttempt.test.titleHi,
+              deadlineAt: openAttempt.deadlineAt ? new Date(openAttempt.deadlineAt).toISOString() : null,
+            }
+          : null,
+        enrolledSeries,
+        weakSubject: weak,
+        weakTopic: weakTopics[0] ?? null,
+        mistakesCount: mistakes.length,
+      },
+      commerce: {
+        pendingOrFailedOrder: pendingOrFailed
+          ? {
+              id: pendingOrFailed.id,
+              kind: pendingOrFailed.kind,
+              status: pendingOrFailed.status,
+              amountPaise: pendingOrFailed.amountPaise,
+            }
+          : null,
+        recommendedSeries,
+        bookmarkedSeries,
+        expiringEnrollments,
+        activeCoupons,
+      },
+      duels: {
+        enabled: duelsEnabled,
+        paidEnabled: paidDuelsEnabled,
+        eligibleForPaid: !paidIneligible,
+        rating,
+        tierName: matchedTier.name,
+        pendingFriendInvites,
+        cheapestPaidOffer,
+      },
+      competitions: {
+        enabled: tournamentsEnabled,
+        upcomingRegistered: upcomingRegs.map((r) => ({
+          slug: r.tournament.slug,
+          titleEn: r.tournament.titleEn,
+          titleHi: r.tournament.titleHi,
+          minutesUntilStart: Math.max(0, Math.round((new Date(r.tournament.startsAt).getTime() - now.getTime()) / 60_000)),
+        })),
+        featuredContests,
+      },
+      referral: {
+        enabled: referralEnabled,
+        signupBonusCoins: referralCfg?.signupBonusCoins ?? 0,
+        referrerSignupBonusCoins: referralCfg?.referrerSignupBonusCoins ?? 0,
+        totalFriends,
+      },
+      routeStats: userRouteStats as { route: string; visitCount?: number | null; totalActiveMs?: bigint | number | null }[],
+      psychologyProfile: resolvedPsychology
+        ? {
+            segment: resolvedPsychology.segment,
+            traits: psychologyTraits,
+            features:
+              resolvedPsychology.features && typeof resolvedPsychology.features === 'object' && !Array.isArray(resolvedPsychology.features)
+                ? (resolvedPsychology.features as Record<string, unknown>)
+                : null,
+          }
+        : null,
+      abandonedFlows: rawAbandoned,
+      collectiveModel: activeCollectiveModel
+        ? {
+            arms: activeCollectiveModel.arms,
+            segmentStats: activeCollectiveModel.segmentStats,
+            optimalTiming: activeCollectiveModel.optimalTiming,
+          }
+        : null,
+      matchedRuleIds,
+      behaviorRules: petCfg.behaviorRules ?? [],
+      campaigns: activeCampaigns,
+      dismissals: dismissalsByCamp,
+    });
+
     return {
       generatedAt: now.toISOString(),
+      companionEnabled: true,
+      configDigest,
+      runtimeSettings,
       user: {
         id: user.id,
         firstName,
@@ -678,6 +2549,11 @@ export class PetService {
         isMinor,
         minorTopUpAllowed,
         minorPaidEntryAllowed,
+        onboarded: user.onboardedAt != null,
+        guardianConsent: Boolean(user.guardianConsent),
+        dobSet,
+        emailVerified,
+        referredByClaimed: Boolean(user.referredById),
       },
       learning: {
         testsCompleted: analytics.testsTaken,
@@ -695,20 +2571,17 @@ export class PetService {
               total: Array.isArray((openAttempt.paper as { questions?: unknown[] })?.questions)
                 ? (openAttempt.paper as { questions: unknown[] }).questions.length
                 : 0,
+              deadlineAt: openAttempt.deadlineAt ? new Date(openAttempt.deadlineAt).toISOString() : null,
             }
           : null,
+        openAttemptsCount: openAttemptsCount ?? (openAttempt ? 1 : 0),
         enrolledSeries,
-        weakSubject: weak
-          ? {
-              id: weak.id,
-              nameEn: weak.nameEn,
-              nameHi: weak.nameHi,
-              accuracy: weak.accuracy,
-              correct: weak.correct,
-              attempted: weak.attempted,
-            }
-          : null,
+        weakSubject: weak,
+        weakSubjects,
+        weakTopics,
+        recentAttempts,
         mistakesCount: mistakes.length,
+        missions: missionsList,
       },
       competitions: {
         liveCount,
@@ -717,48 +2590,37 @@ export class PetService {
           slug: r.tournament.slug,
           titleEn: r.tournament.titleEn,
           titleHi: r.tournament.titleHi,
-          startsAt: r.tournament.startsAt.toISOString(),
-          minutesUntilStart: Math.max(0, Math.round((r.tournament.startsAt.getTime() - now.getTime()) / 60_000)),
+          startsAt: new Date(r.tournament.startsAt).toISOString(),
+          minutesUntilStart: Math.max(0, Math.round((new Date(r.tournament.startsAt).getTime() - now.getTime()) / 60_000)),
         })),
-        featuredContests: sortedContests.map((t) => {
-          const prizeTiers = (t.prizeTiers as unknown as PrizeTier[]) ?? [];
-          const top = [...prizeTiers].sort((a, b) => a.fromRank - b.fromRank)[0];
-          return {
-            slug: t.slug,
-            titleEn: t.titleEn,
-            titleHi: t.titleHi,
-            status: t.status,
-            format: t.format,
-            entryMode: t.entryMode as 'FREE' | 'PAID',
-            entryCoins: t.entryMode === 'FREE' ? 0 : paiseToCoins(t.entryFeePaise, coinValuePaise),
-            prizePoolCoins: paiseToCoins(t.prizePoolPaise, coinValuePaise),
-            topRewardEn: top?.rewardEn ?? null,
-            topRewardHi: top?.rewardHi ?? null,
-            startsAt: t.startsAt.toISOString(),
-            minutesUntilStart: Math.max(0, Math.round((t.startsAt.getTime() - now.getTime()) / 60_000)),
-            questionCount: t.questionCount,
-            durationMinutes: t.durationMinutes,
-            seatsLeft: Math.max(0, t.maxParticipants - t._count.registrations),
-            rulesSummaryEn: clipSummary(t.rulesEn),
-            rulesSummaryHi: clipSummary(t.rulesHi),
-            registered: registeredSlugs.has(t.slug),
-          };
-        }),
+        featuredContests,
       },
       duels: {
-        enabled: flagsCfg?.duels !== false,
-        paidEnabled: Boolean(paidDuelsCfg?.enabled && walletCfg?.enabled && flagsCfg?.duels !== false),
+        enabled: duelsEnabled,
+        paidEnabled: paidDuelsEnabled,
         rating,
         tierName: matchedTier.name,
         tierNameHi: matchedTier.nameHi || matchedTier.name,
         wins: user.duelWins ?? 0,
         streak: user.duelStreak ?? 0,
-        cheapestPaidOffer: cheapestDuelOffer ?? null,
+        losses: user.duelLosses ?? 0,
+        draws: user.duelDraws ?? 0,
+        waitingRoomsTotal,
+        openRoomsTotal,
+        eligibleForPaid: !paidIneligible,
+        paidIneligibleReasonEn: paidIneligible?.en ?? null,
+        paidIneligibleReasonHi: paidIneligible?.hi ?? null,
+        duelEntriesToday,
+        maxEntriesPerDay: maxDuelEntriesPerDay,
+        maxEntryCoinsPerDay: maxDuelEntryCoinsPerDay,
+        pendingFriendInvites,
+        activePaidRoom,
+        cheapestPaidOffer,
       },
       promotions: {
-        ads: (activeBanners ?? []).map((b) => ({
+        ads: sortedBanners.map((b) => ({
           id: b.id,
-          placement: b.placement as 'HOME_CAROUSEL' | 'EVENT_AD',
+          placement: b.placement as 'HOME_CAROUSEL' | 'EVENT_AD' | 'HERO_CAROUSEL' | 'STORE_CAROUSEL',
           tagEn: b.tagEn,
           tagHi: b.tagHi,
           titleEn: b.titleEn,
@@ -769,6 +2631,11 @@ export class PetService {
           ctaHi: b.ctaHi,
           linkType: b.linkType,
           linkTarget: b.linkTarget,
+          active: b.active ?? true,
+          videoUrl: b.videoUrl ?? null,
+          ...(b.interactiveOverlay
+            ? { interactiveOverlay: b.interactiveOverlay as PetPromotionSummary['interactiveOverlay'] }
+            : {}),
         })),
       },
       notifications: {
@@ -808,27 +2675,38 @@ export class PetService {
         availableCoins,
         earnedCoins,
         purchasedCoins,
+        withdrawableCoins: earnedCoins, // only earned coins can be withdrawn
+        heldCoins,
+        frozen: walletFrozen,
+        frozenReason: walletFrozenReason,
         topUpEnabled: Boolean(walletCfg?.enabled && walletCfg?.topUpEnabled),
         redemptionsEnabled: Boolean(walletCfg?.enabled && walletCfg?.redemptionsEnabled),
-        upiPayoutsEnabled: Boolean(walletCfg?.enabled && walletCfg?.upiPayoutsEnabled),
+        upiPayoutsEnabled,
         coinValuePaise,
-        cheapestPack: cheapestPack ?? null,
+        minRedemptionCoins: walletCfg?.minRedemptionCoins ?? 0,
+        maxRedemptionsPerDay: walletCfg?.maxRedemptionsPerDay ?? 3,
+        maxTopUpPaisePerDay: walletCfg?.maxTopUpPaisePerDay ?? 200_000,
+        automaticCoinGrantsEnabled,
+        minorTopUpAllowed,
+        pendingRedemptionsCount: pendingRedemptionsCount ?? 0,
+        cheapestPack: sanitizedCheapestPack,
       },
       referral: {
         enabled: referralEnabled,
         code: user.referralCode ?? null,
-        totalFriends: referralFriendsCount ?? 0,
+        totalFriends,
         totalCoinsEarned: referralCommissionAgg?._sum?.coinsAwarded ?? 0,
         signupBonusCoins: referralCfg?.signupBonusCoins ?? 0,
         referrerSignupBonusCoins: referralCfg?.referrerSignupBonusCoins ?? 0,
         tierAPercent: referralCfg?.tierAPercent ?? 0,
         tierBPercent: referralCfg?.tierBPercent ?? 0,
         tierCPercent: referralCfg?.tierCPercent ?? 0,
-        pendingFriends: 0,
-        qualifiedFriends: referralFriendsCount ?? 0,
+        pendingFriends,
+        qualifiedFriends,
         minWithdrawalForCommissionPaise: minWithdrawalPaise,
-        automaticCoinGrantsEnabled: Boolean(walletCfg?.automaticCoinGrantsEnabled),
-        shareUrl: user.referralCode ? `/join?code=${encodeURIComponent(user.referralCode)}` : '',
+        automaticCoinGrantsEnabled,
+        canClaimInviteCode: !user.referredById && Boolean(referralCfg?.enabled && walletCfg?.enabled),
+        shareUrl: user.referralCode ? `/join?ref=${encodeURIComponent(user.referralCode)}` : '',
         termsSummaryEn: refTermsEn,
         termsSummaryHi: refTermsHi,
       },
@@ -854,18 +2732,33 @@ export class PetService {
               amountPaise: pendingOrFailed.amountPaise,
               descriptionEn: pendingOrFailed.descriptionEn,
               createdAt: new Date(pendingOrFailed.createdAt).toISOString(),
+              expiresAt: pendingOrFailed.expiresAt ? new Date(pendingOrFailed.expiresAt).toISOString() : null,
+              refId: pendingOrFailed.refId ?? null,
             }
           : null,
         ownedSeriesIds,
         recommendedSeries,
+        activeDiscountEvents,
+        activeCoupons,
+        bookmarkedSeries,
+        recentlyViewedSeries,
+        expiringEnrollments,
         packs: packsList,
+        nextReward,
       },
       dailyRewards: {
         enabled: dailyEnabled,
         streakCount: user.streakDays ?? 0,
         dailyClaimable,
         nextDailyCoins,
-        claimableMissionsCount: 0,
+        earnedTodayCoins,
+        dailyEarnCap,
+        claimableMissionsCount,
+        milestones: streakMilestonesCfg.map((m) => ({
+          days: m.days,
+          coins: m.coins,
+          reached: (user.streakDays ?? 0) >= m.days,
+        })),
       },
       rewardedAds: {
         available: false,
@@ -874,6 +2767,11 @@ export class PetService {
         dailyCap: 0,
         cooldownRemainingSeconds: 0,
         rewardCoins: 0,
+      },
+      memory: {
+        ...baseMemory,
+        sessionsCount: resolvedSessionsCount,
+        lastRoute: resolvedLastRoute,
       },
       promotionAuth: {
         authorized,
@@ -884,14 +2782,371 @@ export class PetService {
         minIntervalSeconds,
         cohort,
         experiment: petCfg.experiment,
+        assignedVariants,
+        matchedRuleIds,
         campaigns: activeCampaigns,
       },
+      intelligenceHints,
     };
   }
 
+  /**
+   * Idempotently reconciles real PetDelivery impressions/clicks with real server conversion rows
+   * (Order, Registration, DuelRoom/Duel, Attempt, ReferralCommission) in PetAttribution.
+   */
+  async syncRecentAttributions(since = new Date(Date.now() - 30 * 86_400_000)): Promise<{ synced: number }> {
+    if (!this.prisma.petDelivery?.findMany || !this.prisma.petAttribution) {
+      return { synced: 0 };
+    }
+
+    const deliveryLookback = new Date(since.getTime() - 72 * 3600_000);
+    const deliveries = await this.prisma.petDelivery.findMany({
+      where: { shownAt: { gte: deliveryLookback } },
+      orderBy: { shownAt: 'desc' },
+      take: 50_000,
+    });
+    if (deliveries.length === 0) return { synced: 0 };
+
+    const byUser = new Map<string, typeof deliveries>();
+    for (const d of deliveries) {
+      const list = byUser.get(d.userId) ?? [];
+      list.push(d);
+      byUser.set(d.userId, list);
+    }
+    const exposedUsers = [...byUser.keys()];
+
+    const [payCfg, walletCfg, orders, registrations, duelRooms, duels, attempts, commissions, existingAttrs] = await Promise.all([
+      Promise.resolve(this.config.get?.('payments.policy')).catch(() => null),
+      Promise.resolve(this.config.get?.('wallet.settings')).catch(() => null),
+      this.prisma.order?.findMany?.({
+        where: { userId: { in: exposedUsers }, status: { in: ['PAID', 'REFUND_PENDING', 'REFUNDED'] }, createdAt: { gte: since } },
+        select: {
+          id: true,
+          userId: true,
+          kind: true,
+          status: true,
+          provider: true,
+          amountPaise: true,
+          paidAt: true,
+          createdAt: true,
+          refunds: { where: { status: 'PROCESSED' }, select: { amountPaise: true } },
+        },
+      }) ?? Promise.resolve([]),
+      this.prisma.registration?.findMany?.({
+        where: { userId: { in: exposedUsers }, status: 'CONFIRMED', createdAt: { gte: since } },
+        select: { id: true, userId: true, createdAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.duelRoom?.findMany?.({
+        where: {
+          OR: [{ playerAId: { in: exposedUsers } }, { playerBId: { in: exposedUsers } }],
+          status: { in: ['WAITING', 'MATCHED', 'ACTIVE', 'FINISHED'] },
+          updatedAt: { gte: since },
+        },
+        select: { id: true, cycle: true, entryCoins: true, playerAId: true, playerBId: true, matchedAt: true, updatedAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.duel?.findMany?.({
+        where: {
+          OR: [{ playerAId: { in: exposedUsers } }, { playerBId: { in: exposedUsers } }],
+          createdAt: { gte: since },
+        },
+        select: { id: true, playerAId: true, playerBId: true, createdAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.attempt?.findMany?.({
+        where: { userId: { in: exposedUsers }, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: since } },
+        select: { id: true, userId: true, submittedAt: true, startedAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.referralCommission?.findMany?.({
+        where: { userId: { in: exposedUsers }, createdAt: { gte: since } },
+        select: { id: true, userId: true, coinsAwarded: true, createdAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.petAttribution.findMany?.({
+        where: { attributedAt: { gte: since } },
+        select: { id: true, conversionKind: true, refId: true, refundedPaise: true },
+      }) ?? Promise.resolve([]),
+    ]);
+
+    const gatewayFeePct = (payCfg as { gatewayFeePercent?: number } | null)?.gatewayFeePercent ?? 2;
+    const coinValuePaise = Math.max(1, (walletCfg as { coinValuePaise?: number } | null)?.coinValuePaise ?? 10);
+    const existingMap = new Map(existingAttrs.map((a) => [`${a.conversionKind}:${a.refId}`, a]));
+    const queuedKeys = new Set<string>();
+
+    const matchDelivery = (userId: string, convertedAt: Date | string) => {
+      const userDeliveries = byUser.get(userId);
+      if (!userDeliveries?.length) return null;
+      const convMs = new Date(convertedAt).getTime();
+
+      let clickMatch: { delivery: (typeof deliveries)[number]; ms: number } | null = null;
+      for (const d of userDeliveries) {
+        if (!d.clickedAt) continue;
+        const cMs = new Date(d.clickedAt).getTime();
+        const diff = convMs - cMs;
+        if (diff >= 0 && diff <= 72 * 3600_000 && (!clickMatch || cMs > clickMatch.ms)) {
+          clickMatch = { delivery: d, ms: cMs };
+        }
+      }
+      if (clickMatch) return { delivery: clickMatch.delivery, attributionType: 'CLICK_72H' as const };
+
+      let viewMatch: { delivery: (typeof deliveries)[number]; ms: number } | null = null;
+      for (const d of userDeliveries) {
+        const sMs = new Date(d.shownAt).getTime();
+        const diff = convMs - sMs;
+        if (diff >= 0 && diff <= 24 * 3600_000 && (!viewMatch || sMs > viewMatch.ms)) {
+          viewMatch = { delivery: d, ms: sMs };
+        }
+      }
+      return viewMatch ? { delivery: viewMatch.delivery, attributionType: 'VIEW_24H' as const } : null;
+    };
+
+    const toCreate: Prisma.PetAttributionCreateManyInput[] = [];
+    const toUpdateRefund: { id: string; refundedPaise: number }[] = [];
+    const deliveryMap = new Map(deliveries.map((d) => [d.id, d]));
+    const matchedDeliveryOutcomes = new Map<string, { outcomeKind: string; outcomeRefId: string }>();
+
+    const recordDeliveryOutcome = (deliveryId: string | null | undefined, conversionKind: string, refId: string) => {
+      if (!deliveryId) return;
+      const existingOutcome = matchedDeliveryOutcomes.get(deliveryId);
+      const nextScore = CONVERSION_OUTCOME_PRIORITY[conversionKind] ?? 0;
+      const prevScore = existingOutcome ? (CONVERSION_OUTCOME_PRIORITY[existingOutcome.outcomeKind] ?? 0) : -1;
+      if (nextScore >= prevScore) {
+        matchedDeliveryOutcomes.set(deliveryId, { outcomeKind: conversionKind, outcomeRefId: refId });
+      }
+    };
+
+    const queueAttr = (input: Omit<Prisma.PetAttributionCreateManyInput, 'attributedAt'> & { attributedAt: Date }) => {
+      recordDeliveryOutcome(input.deliveryId, input.conversionKind, input.refId);
+      const key = `${input.conversionKind}:${input.refId}`;
+      if (queuedKeys.has(key)) return;
+      const prev = existingMap.get(key);
+      if (!prev) {
+        queuedKeys.add(key);
+        toCreate.push(input);
+      } else if (input.conversionKind === 'ORDER' && prev.refundedPaise !== (input.refundedPaise ?? 0)) {
+        queuedKeys.add(key);
+        toUpdateRefund.push({ id: prev.id, refundedPaise: input.refundedPaise ?? 0 });
+      }
+    };
+
+    for (const o of orders as {
+      id: string;
+      userId: string;
+      status: string;
+      provider?: string;
+      amountPaise: number;
+      paidAt?: Date | null;
+      createdAt: Date;
+      refunds?: { amountPaise: number }[];
+    }[]) {
+      const convDate = o.paidAt ?? o.createdAt;
+      const m = matchDelivery(o.userId, convDate);
+      if (!m) continue;
+      const isCash = o.provider !== 'COINS' && o.provider !== 'NONE';
+      const cashPaise = isCash ? o.amountPaise : 0;
+      const coinAmount = o.provider === 'COINS' ? paiseToCoins(o.amountPaise, coinValuePaise) : 0;
+      const refundRowsSum = Array.isArray(o.refunds) ? o.refunds.reduce((s, r) => s + (r.amountPaise ?? 0), 0) : 0;
+      const refundedPaise = isCash
+        ? refundRowsSum > 0
+          ? Math.min(o.amountPaise, refundRowsSum)
+          : o.status === 'REFUNDED'
+            ? o.amountPaise
+            : 0
+        : 0;
+      const gatewayFeePaise = cashPaise > 0 ? Math.round((cashPaise * gatewayFeePct) / 100) : 0;
+
+      queueAttr({
+        userId: o.userId,
+        deliveryId: m.delivery.id,
+        sourceKind: m.delivery.sourceKind,
+        sourceId: m.delivery.sourceId,
+        variantId: m.delivery.variantId ?? null,
+        conversionKind: 'ORDER',
+        refId: o.id,
+        grossPaise: cashPaise,
+        cashPaise,
+        coinAmount,
+        refundedPaise,
+        gatewayFeePaise,
+        attributionType: m.attributionType,
+        attributedAt: new Date(convDate),
+      });
+    }
+
+    for (const reg of registrations as { id: string; userId: string; createdAt: Date }[]) {
+      const m = matchDelivery(reg.userId, reg.createdAt);
+      if (!m) continue;
+      queueAttr({
+        userId: reg.userId,
+        deliveryId: m.delivery.id,
+        sourceKind: m.delivery.sourceKind,
+        sourceId: m.delivery.sourceId,
+        variantId: m.delivery.variantId ?? null,
+        conversionKind: 'REGISTRATION',
+        refId: reg.id,
+        grossPaise: 0,
+        cashPaise: 0,
+        coinAmount: 0,
+        refundedPaise: 0,
+        gatewayFeePaise: 0,
+        attributionType: m.attributionType,
+        attributedAt: new Date(reg.createdAt),
+      });
+    }
+
+    const exposedSet = new Set(exposedUsers);
+    for (const room of duelRooms as {
+      id: string;
+      cycle: number;
+      entryCoins: number;
+      playerAId: string | null;
+      playerBId: string | null;
+      matchedAt: Date | null;
+      updatedAt: Date;
+    }[]) {
+      const convDate = room.matchedAt ?? room.updatedAt;
+      for (const pid of [room.playerAId, room.playerBId]) {
+        if (!pid || !exposedSet.has(pid)) continue;
+        const m = matchDelivery(pid, convDate);
+        if (!m) continue;
+        queueAttr({
+          userId: pid,
+          deliveryId: m.delivery.id,
+          sourceKind: m.delivery.sourceKind,
+          sourceId: m.delivery.sourceId,
+          variantId: m.delivery.variantId ?? null,
+          conversionKind: 'DUEL_ENTRY',
+          refId: `${room.id}:${room.cycle}:${pid}`,
+          grossPaise: 0,
+          cashPaise: 0,
+          coinAmount: room.entryCoins ?? 0,
+          refundedPaise: 0,
+          gatewayFeePaise: 0,
+          attributionType: m.attributionType,
+          attributedAt: new Date(convDate),
+        });
+      }
+    }
+
+    for (const duel of duels as { id: string; playerAId: string; playerBId: string | null; createdAt: Date }[]) {
+      for (const pid of [duel.playerAId, duel.playerBId]) {
+        if (!pid || !exposedSet.has(pid)) continue;
+        const m = matchDelivery(pid, duel.createdAt);
+        if (!m) continue;
+        queueAttr({
+          userId: pid,
+          deliveryId: m.delivery.id,
+          sourceKind: m.delivery.sourceKind,
+          sourceId: m.delivery.sourceId,
+          variantId: m.delivery.variantId ?? null,
+          conversionKind: 'DUEL',
+          refId: `${duel.id}:${pid}`,
+          grossPaise: 0,
+          cashPaise: 0,
+          coinAmount: 0,
+          refundedPaise: 0,
+          gatewayFeePaise: 0,
+          attributionType: m.attributionType,
+          attributedAt: new Date(duel.createdAt),
+        });
+      }
+    }
+
+    for (const att of attempts as { id: string; userId: string; submittedAt: Date | null; startedAt: Date }[]) {
+      const convDate = att.submittedAt ?? att.startedAt;
+      const m = matchDelivery(att.userId, convDate);
+      if (!m) continue;
+      queueAttr({
+        userId: att.userId,
+        deliveryId: m.delivery.id,
+        sourceKind: m.delivery.sourceKind,
+        sourceId: m.delivery.sourceId,
+        variantId: m.delivery.variantId ?? null,
+        conversionKind: 'ATTEMPT',
+        refId: att.id,
+        grossPaise: 0,
+        cashPaise: 0,
+        coinAmount: 0,
+        refundedPaise: 0,
+        gatewayFeePaise: 0,
+        attributionType: m.attributionType,
+        attributedAt: new Date(convDate),
+      });
+    }
+
+    for (const comm of commissions as { id: string; userId: string; coinsAwarded: number; createdAt: Date }[]) {
+      const m = matchDelivery(comm.userId, comm.createdAt);
+      if (!m) continue;
+      queueAttr({
+        userId: comm.userId,
+        deliveryId: m.delivery.id,
+        sourceKind: m.delivery.sourceKind,
+        sourceId: m.delivery.sourceId,
+        variantId: m.delivery.variantId ?? null,
+        conversionKind: 'REFERRAL_COMMISSION',
+        refId: comm.id,
+        grossPaise: 0,
+        cashPaise: 0,
+        coinAmount: comm.coinsAwarded ?? 0,
+        refundedPaise: 0,
+        gatewayFeePaise: 0,
+        attributionType: m.attributionType,
+        attributedAt: new Date(comm.createdAt),
+      });
+    }
+
+    if (toCreate.length > 0 && this.prisma.petAttribution.createMany) {
+      await this.prisma.petAttribution.createMany({ data: toCreate, skipDuplicates: true });
+    }
+    if (toUpdateRefund.length > 0 && this.prisma.petAttribution.update) {
+      await Promise.all(
+        toUpdateRefund.map((u) =>
+          this.prisma.petAttribution.update({ where: { id: u.id }, data: { refundedPaise: u.refundedPaise } }),
+        ),
+      );
+    }
+    if (matchedDeliveryOutcomes.size > 0 && this.prisma.petDelivery?.update) {
+      const deliveryOutcomeUpdates: Promise<unknown>[] = [];
+      for (const [deliveryId, outcome] of matchedDeliveryOutcomes) {
+        const deliv = deliveryMap.get(deliveryId) as { outcomeKind?: string | null; outcomeRefId?: string | null } | undefined;
+        if (deliv?.outcomeKind === outcome.outcomeKind && deliv?.outcomeRefId === outcome.outcomeRefId) continue;
+        deliveryOutcomeUpdates.push(
+          this.prisma.petDelivery
+            .update({
+              where: { id: deliveryId },
+              data: { outcomeKind: outcome.outcomeKind, outcomeRefId: outcome.outcomeRefId },
+            })
+            .catch(() => undefined),
+        );
+      }
+      if (deliveryOutcomeUpdates.length > 0) {
+        await Promise.all(deliveryOutcomeUpdates);
+      }
+    }
+
+    return { synced: toCreate.length + toUpdateRefund.length };
+  }
+
   async getAnalytics() {
-    const since = new Date(Date.now() - 30 * 86400000);
-    const [events, tutorials, rawEvents, optOutCount, totalPrefsCount, payCfg, walletCfg, draftCfg, pubCfg] = await Promise.all([
+    const now = Date.now();
+    const since = new Date(now - 30 * 86400000);
+    const sevenDaysAgo = new Date(now - 7 * 86400000);
+
+    await this.syncRecentAttributions(since);
+
+    const [
+      events,
+      tutorials,
+      recentEventRows,
+      trendEventRows,
+      silenceEventRows,
+      distinctUsersRows,
+      deliveriesRows,
+      attributionRows,
+      optOutCount,
+      totalPrefsCount,
+      payCfg,
+      walletCfg,
+      draftCfg,
+      pubCfg,
+    ] = await Promise.all([
       this.prisma.petEvent.groupBy({
         by: ['event', 'experiment'],
         where: { createdAt: { gte: since } },
@@ -904,10 +3159,35 @@ export class PetService {
       this.prisma.petEvent.findMany?.({
         where: { createdAt: { gte: since } },
         select: { id: true, userId: true, event: true, route: true, tutorialId: true, experiment: true, meta: true, createdAt: true },
-        orderBy: { createdAt: 'asc' },
-        take: 15_000,
+        orderBy: { createdAt: 'desc' },
+        take: 40,
       }) ?? Promise.resolve([]),
-      this.prisma.petPreference?.count?.({ where: { promotionsDisabled: true } }) ?? Promise.resolve(0),
+      this.prisma.petEvent.findMany?.({
+        where: { createdAt: { gte: sevenDaysAgo } },
+        select: { userId: true, event: true, experiment: true, meta: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 50_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.petEvent.findMany?.({
+        where: { createdAt: { gte: since }, event: 'silence_chosen' },
+        select: { event: true, meta: true },
+        orderBy: { createdAt: 'desc' },
+        take: 10_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.petEvent.findMany?.({
+        where: { createdAt: { gte: since } },
+        distinct: ['userId'],
+        select: { userId: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.petDelivery?.findMany?.({
+        where: { shownAt: { gte: since } },
+        orderBy: { shownAt: 'desc' },
+        take: 50_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.petAttribution?.findMany?.({
+        where: { attributedAt: { gte: since } },
+      }) ?? Promise.resolve([]),
+      this.prisma.petPreference?.count?.({ where: { hidden: true } }) ?? Promise.resolve(0),
       this.prisma.petPreference?.count?.() ?? Promise.resolve(0),
       Promise.resolve(this.config.get('payments.policy')).catch(() => null),
       Promise.resolve(this.config.get('wallet.settings')).catch(() => null),
@@ -918,15 +3198,30 @@ export class PetService {
     const gatewayFeePct = (payCfg as { gatewayFeePercent?: number } | null)?.gatewayFeePercent ?? 2;
     const coinValuePaise = Math.max(1, (walletCfg as { coinValuePaise?: number } | null)?.coinValuePaise ?? 10);
 
-    const exposedUsers = new Set<string>();
+    const exposedUsers = new Set<string>(
+      (distinctUsersRows as { userId: string }[]).map((r) => r.userId).filter(Boolean),
+    );
+    for (const d of deliveriesRows) exposedUsers.add(d.userId);
+
     const expMap = new Map<string, { users: Set<string>; interactions: number; clicks: number; dismissals: number }>();
-    const campMap = new Map<string, { impressions: number; clicks: number; dismissals: number; exposedUsers: Map<string, Date> }>();
-    const silenceReasonCounts = new Map<string, number>();
-    const dayBuckets = new Map<string, { date: string; interactions: number; clicks: number; dismissals: number; shortfalls: number; events: number }>();
-    const userFirstPromoAt = new Map<string, { at: Date; experiment: string; campaignId?: string }>();
     let shortfallsDetected = 0;
     let assetFailures = 0;
-    const sevenDaysAgoMs = Date.now() - 7 * 86_400_000;
+
+    for (const g of events as { event: string; experiment: string; _count: { _all: number } }[]) {
+      const count = g._count._all;
+      if (g.event === 'coin_shortfall_detected') shortfallsDetected += count;
+      if (g.event === 'asset_failure') assetFailures += count;
+      let exp = expMap.get(g.experiment);
+      if (!exp) {
+        exp = { users: new Set(), interactions: 0, clicks: 0, dismissals: 0 };
+        expMap.set(g.experiment, exp);
+      }
+      if (g.event === 'interaction' || g.event === 'greeting') exp.interactions += count;
+      if (['topup_clicked', 'ad_clicked', 'campaign_clicked', 'referral_clicked', 'referral_shared', 'contest_clicked'].includes(g.event)) {
+        exp.clicks += count;
+      }
+      if (['tutorial_dismissed', 'campaign_dismissed'].includes(g.event)) exp.dismissals += count;
+    }
 
     type RawPetEventRow = {
       id?: string;
@@ -938,106 +3233,166 @@ export class PetService {
       meta: Record<string, unknown> | null;
       createdAt: Date;
     };
-    const typedRawEvents = rawEvents as RawPetEventRow[];
-    for (const row of typedRawEvents) {
-      exposedUsers.add(row.userId);
-      if (row.event === 'coin_shortfall_detected') shortfallsDetected++;
-      if (row.event === 'asset_failure') assetFailures++;
-      if (row.event === 'decision_silenced') {
-        const reason = typeof row.meta?.reason === 'string' && row.meta.reason ? row.meta.reason : 'unspecified';
-        silenceReasonCounts.set(reason, (silenceReasonCounts.get(reason) ?? 0) + 1);
-      }
 
-      const createdAtMs = new Date(row.createdAt).getTime();
-      if (createdAtMs >= sevenDaysAgoMs) {
-        const day = new Date(createdAtMs).toISOString().slice(0, 10);
-        const bucket = dayBuckets.get(day) ?? { date: day, interactions: 0, clicks: 0, dismissals: 0, shortfalls: 0, events: 0 };
-        bucket.events++;
-        if (row.event === 'interaction' || row.event === 'greeting') bucket.interactions++;
-        if (['topup_clicked', 'ad_clicked', 'campaign_clicked', 'referral_clicked', 'referral_shared', 'contest_clicked'].includes(row.event)) {
-          bucket.clicks++;
-        }
-        if (['tutorial_dismissed', 'campaign_dismissed'].includes(row.event)) bucket.dismissals++;
-        if (row.event === 'coin_shortfall_detected') bucket.shortfalls++;
-        dayBuckets.set(day, bucket);
-      }
-
-      let exp = expMap.get(row.experiment);
-      if (!exp) {
-        exp = { users: new Set(), interactions: 0, clicks: 0, dismissals: 0 };
-        expMap.set(row.experiment, exp);
-      }
-      exp.users.add(row.userId);
-      if (row.event === 'interaction' || row.event === 'greeting') exp.interactions++;
-      if (['topup_clicked', 'ad_clicked', 'campaign_clicked', 'referral_clicked', 'referral_shared', 'contest_clicked'].includes(row.event)) {
-        exp.clicks++;
-      }
-      if (['tutorial_dismissed', 'campaign_dismissed'].includes(row.event)) exp.dismissals++;
-
-      const cid = typeof row.meta?.campaignId === 'string' ? row.meta.campaignId : '';
-      if (cid) {
-        let camp = campMap.get(cid);
-        if (!camp) {
-          camp = { impressions: 0, clicks: 0, dismissals: 0, exposedUsers: new Map() };
-          campMap.set(cid, camp);
-        }
-        if (row.event === 'campaign_impression') {
-          camp.impressions++;
-          if (!camp.exposedUsers.has(row.userId)) camp.exposedUsers.set(row.userId, row.createdAt);
-        } else if (row.event === 'campaign_clicked') {
-          camp.clicks++;
-          if (!camp.exposedUsers.has(row.userId)) camp.exposedUsers.set(row.userId, row.createdAt);
-        } else if (row.event === 'campaign_dismissed') {
-          camp.dismissals++;
-        }
-      }
-
-      if (
-        ['topup_clicked', 'campaign_clicked', 'campaign_impression', 'ad_clicked', 'coin_shortfall_detected'].includes(row.event) &&
-        !userFirstPromoAt.has(row.userId)
-      ) {
-        userFirstPromoAt.set(row.userId, { at: row.createdAt, experiment: row.experiment, ...(cid ? { campaignId: cid } : {}) });
-      }
+    const silenceReasonCounts = new Map<string, number>();
+    for (const row of silenceEventRows as { event?: string; meta: Record<string, unknown> | null }[]) {
+      if (row.event && row.event !== 'silence_chosen') continue;
+      const reason = typeof row.meta?.reason === 'string' && row.meta.reason ? row.meta.reason : 'unspecified';
+      silenceReasonCounts.set(reason, (silenceReasonCounts.get(reason) ?? 0) + 1);
     }
 
-    const attributedOrders =
-      userFirstPromoAt.size > 0 && this.prisma.order?.findMany
-        ? await this.prisma.order.findMany({
-            where: {
-              userId: { in: [...userFirstPromoAt.keys()] },
-              status: { in: ['PAID', 'REFUNDED', 'REFUND_PENDING'] },
-              createdAt: { gte: since },
-            },
-            select: { userId: true, status: true, amountPaise: true, createdAt: true },
-          })
-        : [];
+    const dayBuckets = new Map<string, { date: string; interactions: number; clicks: number; dismissals: number; shortfalls: number; events: number }>();
+    for (const row of trendEventRows as RawPetEventRow[]) {
+      exposedUsers.add(row.userId);
+      const exp = expMap.get(row.experiment);
+      if (exp) exp.users.add(row.userId);
 
-    const expFinancials = new Map<string, { paidOrders: number; grossPaise: number; refundedPaise: number }>();
-    const campFinancials = new Map<string, { paidOrders: number; grossPaise: number; refundedPaise: number }>();
-    for (const o of attributedOrders) {
-      const ref = userFirstPromoAt.get(o.userId);
-      if (!ref) continue;
-      const diffMs = new Date(o.createdAt).getTime() - new Date(ref.at).getTime();
-      if (diffMs < 0 || diffMs > 72 * 3600_000) continue;
-
-      const ef = expFinancials.get(ref.experiment) ?? { paidOrders: 0, grossPaise: 0, refundedPaise: 0 };
-      if (o.status === 'PAID') {
-        ef.paidOrders++;
-        ef.grossPaise += o.amountPaise;
-      } else {
-        ef.refundedPaise += o.amountPaise;
+      const createdAtMs = new Date(row.createdAt).getTime();
+      if (createdAtMs < sevenDaysAgo.getTime()) continue;
+      const day = new Date(createdAtMs).toISOString().slice(0, 10);
+      const bucket = dayBuckets.get(day) ?? { date: day, interactions: 0, clicks: 0, dismissals: 0, shortfalls: 0, events: 0 };
+      bucket.events++;
+      if (row.event === 'interaction' || row.event === 'greeting') bucket.interactions++;
+      if (['topup_clicked', 'ad_clicked', 'campaign_clicked', 'referral_clicked', 'referral_shared', 'contest_clicked'].includes(row.event)) {
+        bucket.clicks++;
       }
-      expFinancials.set(ref.experiment, ef);
+      if (['tutorial_dismissed', 'campaign_dismissed'].includes(row.event)) bucket.dismissals++;
+      if (row.event === 'coin_shortfall_detected') bucket.shortfalls++;
+      dayBuckets.set(day, bucket);
+    }
 
-      if (ref.campaignId) {
-        const cf = campFinancials.get(ref.campaignId) ?? { paidOrders: 0, grossPaise: 0, refundedPaise: 0 };
-        if (o.status === 'PAID') {
-          cf.paidOrders++;
-          cf.grossPaise += o.amountPaise;
+    const campMap = new Map<
+      string,
+      {
+        impressions: number;
+        clicks: number;
+        dismissals: number;
+        paidOrders: number;
+        grossPaise: number;
+        cashPaise: number;
+        coinAmount: number;
+        refundedPaise: number;
+        gatewayFeePaise: number;
+        clickConversions: number;
+        viewConversions: number;
+        retentionActions: number;
+      }
+    >();
+
+    const ensureCamp = (cid: string) => {
+      let entry = campMap.get(cid);
+      if (!entry) {
+        entry = {
+          impressions: 0,
+          clicks: 0,
+          dismissals: 0,
+          paidOrders: 0,
+          grossPaise: 0,
+          cashPaise: 0,
+          coinAmount: 0,
+          refundedPaise: 0,
+          gatewayFeePaise: 0,
+          clickConversions: 0,
+          viewConversions: 0,
+          retentionActions: 0,
+        };
+        campMap.set(cid, entry);
+      }
+      return entry;
+    };
+
+    const expFinancials = new Map<string, { paidOrders: number; grossPaise: number; refundedPaise: number; gatewayFeesPaise: number }>();
+
+    if (deliveriesRows.length > 0) {
+      for (const d of deliveriesRows) {
+        const entry = ensureCamp(d.sourceId);
+        entry.impressions += 1;
+        if (d.clickedAt) entry.clicks += 1;
+        if (d.dismissedAt) entry.dismissals += 1;
+      }
+      for (const attr of attributionRows) {
+        const entry = ensureCamp(attr.sourceId);
+        if (attr.attributionType === 'CLICK_72H') entry.clickConversions += 1;
+        else entry.viewConversions += 1;
+        if (attr.conversionKind === 'ORDER') {
+          if (attr.cashPaise > 0) entry.paidOrders += 1;
+          entry.grossPaise += attr.grossPaise;
+          entry.cashPaise += attr.cashPaise;
+          entry.coinAmount += attr.coinAmount;
+          entry.refundedPaise += attr.refundedPaise;
+          entry.gatewayFeePaise += attr.gatewayFeePaise;
         } else {
-          cf.refundedPaise += o.amountPaise;
+          entry.coinAmount += attr.coinAmount;
+          entry.retentionActions += 1;
         }
-        campFinancials.set(ref.campaignId, cf);
+      }
+    } else {
+      // Fallback for legacy/mocked PetEvent-only tests with fixed refunded & cash-vs-coin math
+      const userFirstPromoAt = new Map<string, { at: Date; experiment: string; campaignId?: string }>();
+      for (const row of trendEventRows as RawPetEventRow[]) {
+        const cid = typeof row.meta?.campaignId === 'string' ? row.meta.campaignId : '';
+        if (cid) {
+          const entry = ensureCamp(cid);
+          if (row.event === 'campaign_impression') entry.impressions++;
+          else if (row.event === 'campaign_clicked') entry.clicks++;
+          else if (row.event === 'campaign_dismissed') entry.dismissals++;
+        }
+        if (
+          ['topup_clicked', 'campaign_clicked', 'campaign_impression', 'ad_clicked', 'coin_shortfall_detected'].includes(row.event) &&
+          !userFirstPromoAt.has(row.userId)
+        ) {
+          userFirstPromoAt.set(row.userId, { at: row.createdAt, experiment: row.experiment, ...(cid ? { campaignId: cid } : {}) });
+        }
+      }
+
+      const attributedOrders =
+        userFirstPromoAt.size > 0 && this.prisma.order?.findMany
+          ? await this.prisma.order.findMany({
+              where: {
+                userId: { in: [...userFirstPromoAt.keys()] },
+                status: { in: ['PAID', 'REFUNDED', 'REFUND_PENDING'] },
+                createdAt: { gte: since },
+              },
+              select: { userId: true, status: true, provider: true, amountPaise: true, createdAt: true, refunds: { where: { status: 'PROCESSED' }, select: { amountPaise: true } } },
+            })
+          : [];
+
+      for (const o of attributedOrders as {
+        userId: string;
+        status: string;
+        provider?: string;
+        amountPaise: number;
+        createdAt: Date;
+        refunds?: { amountPaise: number }[];
+      }[]) {
+        const ref = userFirstPromoAt.get(o.userId);
+        if (!ref) continue;
+        const diffMs = new Date(o.createdAt).getTime() - new Date(ref.at).getTime();
+        if (diffMs < 0 || diffMs > 72 * 3600_000) continue;
+
+        const isCash = o.provider !== 'COINS' && o.provider !== 'NONE';
+        const cashPaise = isCash ? o.amountPaise : 0;
+        const coinAmount = o.provider === 'COINS' ? paiseToCoins(o.amountPaise, coinValuePaise) : 0;
+        const refundSum = Array.isArray(o.refunds) ? o.refunds.reduce((s, r) => s + (r.amountPaise ?? 0), 0) : 0;
+        const refundedPaise = isCash ? (refundSum > 0 ? Math.min(o.amountPaise, refundSum) : o.status === 'REFUNDED' ? o.amountPaise : 0) : 0;
+        const gatewayFeesPaise = cashPaise > 0 ? Math.round((cashPaise * gatewayFeePct) / 100) : 0;
+
+        const ef = expFinancials.get(ref.experiment) ?? { paidOrders: 0, grossPaise: 0, refundedPaise: 0, gatewayFeesPaise: 0 };
+        if (cashPaise > 0) ef.paidOrders++;
+        ef.grossPaise += cashPaise;
+        ef.refundedPaise += refundedPaise;
+        ef.gatewayFeesPaise += gatewayFeesPaise;
+        expFinancials.set(ref.experiment, ef);
+
+        if (ref.campaignId) {
+          const cf = ensureCamp(ref.campaignId);
+          if (cashPaise > 0) cf.paidOrders++;
+          cf.grossPaise += cashPaise;
+          cf.cashPaise += cashPaise;
+          cf.coinAmount += coinAmount;
+          cf.refundedPaise += refundedPaise;
+          cf.gatewayFeePaise += gatewayFeesPaise;
+        }
       }
     }
 
@@ -1059,9 +3414,8 @@ export class PetService {
 
     const parsedDraft = draftCfg && typeof draftCfg === 'object' ? (draftCfg as PetConfig) : PET_DEFAULT_CONFIG;
     const parsedPub = pubCfg && typeof pubCfg === 'object' ? (pubCfg as PetConfig) : PET_DEFAULT_CONFIG;
-    const recentEvents = typedRawEvents
-      .slice(-40)
-      .reverse()
+    const recentEvents = (recentEventRows as RawPetEventRow[])
+      .slice(0, 40)
       .map((e, idx) => ({
         id: e.id ?? `evt-${idx}`,
         event: e.event,
@@ -1101,8 +3455,7 @@ export class PetService {
         referralCoinCostPaise: totalCoinCostPaise,
       },
       experiments: [...expMap.entries()].map(([experiment, stats]) => {
-        const fin = expFinancials.get(experiment) ?? { paidOrders: 0, grossPaise: 0, refundedPaise: 0 };
-        const gatewayFeesPaise = Math.round((fin.grossPaise * gatewayFeePct) / 100);
+        const fin = expFinancials.get(experiment) ?? { paidOrders: 0, grossPaise: 0, refundedPaise: 0, gatewayFeesPaise: 0 };
         return {
           experiment,
           usersExposed: stats.users.size,
@@ -1112,26 +3465,27 @@ export class PetService {
           paidOrdersCount: fin.paidOrders,
           grossRevenuePaise: fin.grossPaise,
           refundedPaise: fin.refundedPaise,
-          gatewayFeesPaise,
-          netContributionPaise: fin.grossPaise - fin.refundedPaise - gatewayFeesPaise,
+          gatewayFeesPaise: fin.gatewayFeesPaise,
+          netContributionPaise: fin.grossPaise - fin.refundedPaise - fin.gatewayFeesPaise,
         };
       }),
-      campaigns: [...campMap.entries()].map(([campaignId, stats]) => {
-        const fin = campFinancials.get(campaignId) ?? { paidOrders: 0, grossPaise: 0, refundedPaise: 0 };
-        const gatewayFeesPaise = Math.round((fin.grossPaise * gatewayFeePct) / 100);
-        return {
-          campaignId,
-          impressions: stats.impressions,
-          clicks: stats.clicks,
-          dismissals: stats.dismissals,
-          ctrPct: stats.impressions > 0 ? Math.round((stats.clicks / stats.impressions) * 1000) / 10 : 0,
-          paidOrdersCount: fin.paidOrders,
-          grossRevenuePaise: fin.grossPaise,
-          refundedPaise: fin.refundedPaise,
-          gatewayFeesPaise,
-          netContributionPaise: fin.grossPaise - fin.refundedPaise - gatewayFeesPaise,
-        };
-      }),
+      campaigns: [...campMap.entries()].map(([campaignId, stats]) => ({
+        campaignId,
+        impressions: stats.impressions,
+        clicks: stats.clicks,
+        dismissals: stats.dismissals,
+        ctrPct: stats.impressions > 0 ? Math.round((stats.clicks / stats.impressions) * 1000) / 10 : 0,
+        paidOrdersCount: stats.paidOrders,
+        grossRevenuePaise: stats.grossPaise,
+        cashRevenuePaise: stats.cashPaise,
+        coinSpendAmount: stats.coinAmount,
+        refundedPaise: stats.refundedPaise,
+        gatewayFeesPaise: stats.gatewayFeePaise,
+        netContributionPaise: stats.grossPaise - stats.refundedPaise - stats.gatewayFeePaise,
+        clickThroughConversions: stats.clickConversions,
+        viewThroughConversions: stats.viewConversions,
+        retentionConversions: stats.retentionActions,
+      })),
     };
   }
 
@@ -1143,10 +3497,7 @@ export class PetService {
     draftConfig?: PetConfig;
   }) {
     const rawCfg = input.draftConfig ?? (await this.config.get(input.useDraft ? 'pet.draft' : 'pet.published'));
-    const petCfg =
-      rawCfg && typeof rawCfg === 'object' && 'tutorials' in rawCfg
-        ? (rawCfg as PetConfig)
-        : PET_DEFAULT_CONFIG;
+    const petCfg = resolvePetConfig(rawCfg);
 
     const scenarioDefaults: Record<
       string,
@@ -1194,14 +3545,15 @@ export class PetService {
     });
 
     if (input.userId) {
-      const ctx = await this.getContext(input.userId);
+      // Strictly read-only simulation: never mutate PetState, PetExperimentAssignment, Wallet, XpEvent, PetDelivery, or Notification
+      const ctx = await this.getContext(input.userId, input.route, undefined, { readOnly: true });
       evalState.accountAgeDays = ctx.user.accountAgeDays ?? evalState.accountAgeDays;
       evalState.testsCompleted = ctx.learning.testsCompleted;
       evalState.paidOrdersCount = ctx.commerce?.paidOrdersCount ?? 0;
       evalState.availableCoins = ctx.wallet.availableCoins;
       evalState.isMinor = Boolean(ctx.user.isMinor);
       evalState.openTicketsCount = ctx.support.openTicketsCount;
-      evalState.optedOut = ctx.promotionAuth?.reason === 'user_opt_out';
+      evalState.optedOut = ctx.promotionAuth?.reason === 'user_opt_out' || ctx.promotionAuth?.reason === 'promotions_opted_out';
       evalState.hasUnfinished = Boolean(ctx.learning.unfinishedAttempt);
       evalState.examCount = ctx.user.examNames.length;
       evalState.totalFriends = ctx.referral.totalFriends;
@@ -1221,9 +3573,13 @@ export class PetService {
         optedOut: evalState.optedOut,
         recommendedSeriesCount: ctx.commerce?.recommendedSeries?.length ?? 0,
       });
-      decisionTrace.push(`loadedRealUser=${input.userId} balance=${evalState.availableCoins} minor=${evalState.isMinor} optedOut=${evalState.optedOut} openTickets=${evalState.openTicketsCount}`);
+      decisionTrace.push(
+        `loadedRealUser=true balance=${evalState.availableCoins} minor=${evalState.isMinor} optedOut=${evalState.optedOut} openTickets=${evalState.openTicketsCount}`,
+      );
     } else {
-      decisionTrace.push(`scenario=${input.scenario} balance=${evalState.availableCoins} minor=${evalState.isMinor} optedOut=${evalState.optedOut} openTickets=${evalState.openTicketsCount}`);
+      decisionTrace.push(
+        `scenario=${input.scenario} balance=${evalState.availableCoins} minor=${evalState.isMinor} optedOut=${evalState.optedOut} openTickets=${evalState.openTicketsCount}`,
+      );
     }
 
     const matched: { id: string; name: string; priority: number }[] = [];
@@ -1281,6 +3637,761 @@ export class PetService {
       matchingTutorials,
       finalDecision,
       decisionTrace,
+    };
+  }
+
+  async getCollectiveModel() {
+    const existing = await this.prisma.collectiveLearningModel?.findFirst?.({
+      where: { status: 'active' },
+      orderBy: { version: 'desc' },
+    });
+    if (existing) return formatCollectiveModel(existing);
+    return this.retrainCollectiveModel();
+  }
+
+  async retrainCollectiveModel(reason = 'manual', actorId?: string) {
+    const now = new Date();
+    const since = new Date(now.getTime() - 30 * 86_400_000);
+    await this.syncRecentAttributions(since);
+
+    // 2. Collect up to 500 recently active users across telemetry, sessions, deliveries, attempts & orders
+    const [telUsers, sessUsers, delivUsers, attUsers, ordUsers] = await Promise.all([
+      this.prisma.userTelemetryEvent?.findMany?.({
+        where: { userId: { not: null }, createdAt: { gte: since } },
+        distinct: ['userId'],
+        select: { userId: true },
+        take: 250,
+      }) ?? Promise.resolve([]),
+      this.prisma.visitorSession?.findMany?.({
+        where: { userId: { not: null }, lastSeenAt: { gte: since } },
+        distinct: ['userId'],
+        select: { userId: true },
+        take: 250,
+      }) ?? Promise.resolve([]),
+      this.prisma.petDelivery?.findMany?.({
+        where: { shownAt: { gte: since } },
+        distinct: ['userId'],
+        select: { userId: true },
+        take: 250,
+      }) ?? Promise.resolve([]),
+      this.prisma.attempt?.findMany?.({
+        where: { createdAt: { gte: since } },
+        distinct: ['userId'],
+        select: { userId: true },
+        take: 250,
+      }) ?? Promise.resolve([]),
+      this.prisma.order?.findMany?.({
+        where: { createdAt: { gte: since } },
+        distinct: ['userId'],
+        select: { userId: true },
+        take: 250,
+      }) ?? Promise.resolve([]),
+    ]);
+
+    const activeUserSet = new Set<string>();
+    for (const rows of [telUsers, sessUsers, delivUsers, attUsers, ordUsers] as { userId?: string | null }[][]) {
+      for (const r of rows) {
+        if (r?.userId) activeUserSet.add(r.userId);
+      }
+    }
+    const activeUserIds = [...activeUserSet].slice(0, 500);
+
+    let usersProfiled = 0;
+    if (
+      activeUserIds.length > 0 &&
+      typeof this.prisma.userPsychologyProfile?.upsert === 'function' &&
+      typeof this.prisma.user?.findUnique === 'function'
+    ) {
+      const optedOutRows =
+        (await (this.prisma.petPreference?.findMany?.({
+          where: { userId: { in: activeUserIds }, personalizationConsent: false },
+          select: { userId: true },
+        }) ?? Promise.resolve([]))) as { userId: string }[];
+      const optedOutSet = new Set(optedOutRows.map((r) => r.userId));
+      const eligibleUsers = activeUserIds.filter((uid) => !optedOutSet.has(uid));
+
+      for (let i = 0; i < eligibleUsers.length; i += 10) {
+        const batch = eligibleUsers.slice(i, i + 10);
+        const results = await Promise.all(batch.map((uid) => this.hydrateUserPsychology(uid).catch(() => null)));
+        usersProfiled += results.filter(Boolean).length;
+      }
+    }
+
+    // 3. Read deliveries, attributions, telemetry, dwell stats, element stats, and domain conversions
+    const [
+      rawEvents,
+      deliveries,
+      attributions,
+      profiles,
+      latestModel,
+      routeStats,
+      elementStats,
+      telemetryEvents,
+      orders,
+      duelRooms,
+      duels,
+      registrations,
+      attempts,
+      commissions,
+      payCfg,
+      rawPetCfg,
+    ] = await Promise.all([
+      this.prisma.petEvent?.findMany?.({
+        where: { createdAt: { gte: since } },
+        select: { userId: true, event: true, route: true, experiment: true, campaignId: true, variantId: true, meta: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.petDelivery?.findMany?.({
+        where: { shownAt: { gte: since } },
+        orderBy: { shownAt: 'desc' },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.petAttribution?.findMany?.({
+        where: { attributedAt: { gte: since } },
+      }) ?? Promise.resolve([]),
+      this.prisma.userPsychologyProfile?.findMany?.({
+        select: { userId: true, segment: true },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.collectiveLearningModel?.findFirst?.({
+        orderBy: { version: 'desc' },
+        select: { version: true },
+      }) ?? Promise.resolve(null),
+      this.prisma.userRouteStat?.findMany?.({
+        where: { lastVisitedAt: { gte: since } },
+        select: { userId: true, route: true, visitCount: true, totalActiveMs: true, clickCount: true },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.userElementStat?.findMany?.({
+        where: { lastClickedAt: { gte: since } },
+        select: { userId: true, route: true, elementId: true, elementTag: true, label: true, clickCount: true, lastClickedAt: true },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.userTelemetryEvent?.findMany?.({
+        where: { createdAt: { gte: since } },
+        select: { userId: true, eventType: true, route: true, elementId: true, elementTag: true, elementText: true, durationMs: true, meta: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.order?.findMany?.({
+        where: { status: { in: ['PAID', 'REFUNDED', 'REFUND_PENDING'] }, createdAt: { gte: since } },
+        select: {
+          id: true,
+          userId: true,
+          kind: true,
+          status: true,
+          provider: true,
+          amountPaise: true,
+          paidAt: true,
+          createdAt: true,
+          refunds: { where: { status: 'PROCESSED' }, select: { amountPaise: true } },
+        },
+        take: 25_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.duelRoom?.findMany?.({
+        where: { status: { in: ['WAITING', 'MATCHED', 'ACTIVE', 'FINISHED'] }, updatedAt: { gte: since } },
+        select: { id: true, playerAId: true, playerBId: true, entryCoins: true, matchedAt: true, updatedAt: true },
+        take: 15_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.duel?.findMany?.({
+        where: { createdAt: { gte: since } },
+        select: { id: true, playerAId: true, playerBId: true, createdAt: true },
+        take: 15_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.registration?.findMany?.({
+        where: { status: 'CONFIRMED', createdAt: { gte: since } },
+        select: { id: true, userId: true, createdAt: true },
+        take: 15_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.attempt?.findMany?.({
+        where: { status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: since } },
+        select: { id: true, userId: true, submittedAt: true, startedAt: true },
+        take: 20_000,
+      }) ?? Promise.resolve([]),
+      this.prisma.referralCommission?.findMany?.({
+        where: { createdAt: { gte: since } },
+        select: { id: true, userId: true, coinsAwarded: true, createdAt: true },
+        take: 15_000,
+      }) ?? Promise.resolve([]),
+      Promise.resolve(this.config?.get?.('payments.policy')).catch(() => null),
+      Promise.resolve(this.config?.get?.('pet.published')).catch(() => null),
+    ]);
+
+    const userSegment = new Map<string, string>(
+      (profiles as { userId: string; segment: string }[]).map((p) => [p.userId, p.segment || 'general']),
+    );
+    const typedEvents = [...(rawEvents as {
+      userId: string;
+      event: string;
+      route: string;
+      experiment: string;
+      campaignId?: string | null;
+      variantId?: string | null;
+      meta: Record<string, unknown> | null;
+      createdAt: Date;
+    }[])].reverse();
+
+    const gatewayFeePercent = (payCfg as { gatewayFeePercent?: number } | null)?.gatewayFeePercent ?? 2;
+    const petCfg = resolvePetConfig(rawPetCfg);
+    const previousVersion = latestModel?.version ?? 0;
+
+    const artifacts = trainCollectiveArtifacts({
+      now,
+      previousVersion,
+      usersProfiled,
+      reason,
+      actorId: actorId ?? null,
+      userSegment,
+      deliveries: deliveries as Parameters<typeof trainCollectiveArtifacts>[0]['deliveries'],
+      attributions: attributions as Parameters<typeof trainCollectiveArtifacts>[0]['attributions'],
+      petEvents: typedEvents,
+      routeStats: routeStats as Parameters<typeof trainCollectiveArtifacts>[0]['routeStats'],
+      elementStats: elementStats as Parameters<typeof trainCollectiveArtifacts>[0]['elementStats'],
+      telemetryEvents: telemetryEvents as Parameters<typeof trainCollectiveArtifacts>[0]['telemetryEvents'],
+      orders: orders as Parameters<typeof trainCollectiveArtifacts>[0]['orders'],
+      duelRooms: duelRooms as Parameters<typeof trainCollectiveArtifacts>[0]['duelRooms'],
+      duels: duels as Parameters<typeof trainCollectiveArtifacts>[0]['duels'],
+      registrations: registrations as Parameters<typeof trainCollectiveArtifacts>[0]['registrations'],
+      attempts: attempts as Parameters<typeof trainCollectiveArtifacts>[0]['attempts'],
+      commissions: commissions as Parameters<typeof trainCollectiveArtifacts>[0]['commissions'],
+      gatewayFeePercent,
+    });
+
+    const trainingMeta = {
+      optimalTiming: artifacts.optimalTiming,
+      trainingSummary: artifacts.trainingSummary,
+    };
+    const persistedSegmentStats = {
+      ...artifacts.segmentStats,
+      __trainingMeta: trainingMeta,
+    };
+
+    const nextVersion = previousVersion + 1;
+    const payload = {
+      version: nextVersion,
+      status: 'active',
+      sampleCount: artifacts.sampleCount,
+      explorationRate: petCfg.collectiveLearning?.explorationRate ?? 0.1,
+      arms: artifacts.arms as unknown as Prisma.InputJsonValue,
+      segmentStats: persistedSegmentStats as unknown as Prisma.InputJsonValue,
+      trainedAt: now,
+    };
+
+    if (!this.prisma.collectiveLearningModel?.create) {
+      return formatCollectiveModel(payload, trainingMeta);
+    }
+
+    try {
+      const saved = this.prisma.$transaction
+        ? await this.prisma.$transaction(async (tx) => {
+            await tx.collectiveLearningModel.updateMany({ where: { status: 'active' }, data: { status: 'archived' } });
+            return tx.collectiveLearningModel.create({ data: payload });
+          })
+        : await this.prisma.collectiveLearningModel.create({ data: payload });
+      return formatCollectiveModel(saved, trainingMeta);
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        const winner = await this.prisma.collectiveLearningModel.findFirst({
+          where: { status: 'active' },
+          orderBy: { version: 'desc' },
+        });
+        if (winner) return formatCollectiveModel(winner, trainingMeta);
+      }
+      throw e;
+    }
+  }
+
+  /**
+   * Records safe student interaction telemetry only (impression, click, dismiss).
+   * Respects telemetryConsent and NEVER trusts client reward/revenue/conversion/psychology payloads.
+   */
+  async recordAnalyticsBatch(userId: string, input: AnalyticsBatchInput) {
+    const pref = await this.prisma.petPreference?.findUnique?.({
+      where: { userId },
+      select: { telemetryConsent: true },
+    });
+    if (pref?.telemetryConsent === false) {
+      return { ok: true, inserted: 0, banditUpdated: 0, skipped: 'telemetry_opt_out' as const };
+    }
+
+    const rows: {
+      userId: string;
+      event: string;
+      tutorialId: string | null;
+      route: string;
+      experiment: string;
+      sessionId: string | null;
+      campaignId: string | null;
+      variantId: string | null;
+      deliveryId: string | null;
+      meta: Prisma.InputJsonValue;
+      createdAt: Date;
+    }[] = [];
+
+    for (const ev of input.events) {
+      const eventName = normalizeBatchEventName(ev);
+      if (!SAFE_INTERACTION_BATCH_EVENTS.has(eventName)) continue;
+
+      const route = ev.route ?? ev.context?.route ?? '/';
+      const experiment = ev.experiment ?? ev.context?.experimentId ?? 'companion-v1';
+      const action = ev.actionId ?? ev.templateId ?? ev.campaignId ?? ev.context?.triggerId ?? eventName;
+      const variantId = ev.variantId ?? ev.variant ?? ev.context?.variantId ?? null;
+      const campaignId = ev.campaignId ?? (typeof ev.meta?.campaignId === 'string' ? ev.meta.campaignId : null);
+      const deliveryId = ev.deliveryId ?? (typeof ev.meta?.deliveryId === 'string' ? ev.meta.deliveryId : null);
+      const sessionId = ev.sessionId ?? input.sessionId ?? null;
+
+      // Strip any untrusted financial/reward/psychology claims from meta
+      const rawMeta = ev.meta && typeof ev.meta === 'object' ? { ...ev.meta } : {};
+      delete rawMeta.reward;
+      delete rawMeta.revenuePaise;
+      delete rawMeta.revenue;
+      delete rawMeta.conversion;
+      delete rawMeta.userPsychology;
+      delete rawMeta.outcome;
+
+      const mergedMeta: Record<string, unknown> = {
+        ...rawMeta,
+        ...(ev.eventType && { eventType: ev.eventType }),
+        ...(ev.category && { category: ev.category }),
+        ...(action && { actionId: action }),
+        ...(ev.templateId && { templateId: ev.templateId }),
+        ...(campaignId && { campaignId }),
+        ...(variantId && { variantId }),
+      };
+
+      rows.push({
+        userId,
+        event: eventName,
+        tutorialId: ev.tutorialId ?? null,
+        route,
+        experiment,
+        sessionId,
+        campaignId,
+        variantId,
+        deliveryId,
+        meta: mergedMeta as Prisma.InputJsonValue,
+        createdAt: parseEventTimestamp(ev.timestamp),
+      });
+    }
+
+    if (rows.length > 0) {
+      if (this.prisma.petEvent?.createMany) {
+        await this.prisma.petEvent.createMany({ data: rows });
+      } else if (this.prisma.petEvent?.create) {
+        await Promise.all(rows.map((data) => this.prisma.petEvent.create({ data })));
+      }
+    }
+
+    return {
+      ok: true,
+      inserted: rows.length,
+      banditUpdated: 0,
+    };
+  }
+
+  async getPsychology(userId: string) {
+    const existing = await this.prisma.userPsychologyProfile?.findUnique?.({ where: { userId } });
+    if (existing) return serializePsychology(existing);
+    const hydrated = await this.hydrateUserPsychology(userId);
+    if (hydrated) return hydrated;
+    return serializePsychology({
+      userId,
+      openness: 0.5,
+      conscientiousness: 0.5,
+      extraversion: 0.5,
+      agreeableness: 0.5,
+      neuroticism: 0.3,
+      competitiveness: 0.5,
+      lossAversion: 0.5,
+      instantGratification: 0.5,
+      segment: 'general',
+      persona: 'explorer',
+      confidence: 0,
+      sampleCount: 0,
+      features: null,
+      updatedAt: new Date(),
+    });
+  }
+
+  /**
+   * Computes empirical Big-Five + behavioral traits from server telemetry & domain activity tables,
+   * upserts UserPsychologyProfile, and updates PetState.topicInterests / abandonedFlows when consented.
+   */
+  async hydrateUserPsychology(userId: string, options?: { readOnly?: boolean }) {
+    const pref = await (this.prisma.petPreference?.findUnique?.({
+      where: { userId },
+      select: { personalizationConsent: true },
+    }) ?? Promise.resolve(null));
+    if (pref?.personalizationConsent === false) {
+      return null;
+    }
+
+    const now = new Date();
+    const since30d = new Date(now.getTime() - 30 * 86_400_000);
+    const [
+      user,
+      userExams,
+      routeStats,
+      elementStats,
+      telemetryEvents,
+      attempts,
+      attemptAnswers,
+      orders,
+      duels,
+      duelRooms,
+      registrations,
+      referralCount,
+      referralCommissions,
+      seriesViews,
+      deliveries,
+      petEvents,
+      petStateRow,
+    ] = await Promise.all([
+      this.prisma.user?.findUnique?.({
+        where: { id: userId },
+        select: {
+          xp: true,
+          streakDays: true,
+          duelRating: true,
+          duelWins: true,
+          duelLosses: true,
+          duelDraws: true,
+          duelStreak: true,
+          totalActiveMs: true,
+          createdAt: true,
+          lastActiveOn: true,
+        },
+      }) ?? Promise.resolve(null),
+      this.prisma.userExam?.findMany?.({
+        where: { userId },
+        include: { exam: { select: { id: true, slug: true, nameEn: true } } },
+      }) ?? Promise.resolve([]),
+      this.prisma.userRouteStat?.findMany?.({
+        where: { userId },
+        orderBy: { totalActiveMs: 'desc' },
+        take: 100,
+      }) ?? Promise.resolve([]),
+      this.prisma.userElementStat?.findMany?.({
+        where: { userId },
+        orderBy: { clickCount: 'desc' },
+        take: 100,
+      }) ?? Promise.resolve([]),
+      this.prisma.userTelemetryEvent?.findMany?.({
+        where: { userId, createdAt: { gte: since30d } },
+        select: { eventType: true, route: true, elementId: true, durationMs: true, scrollDepth: true, meta: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 500,
+      }) ?? Promise.resolve([]),
+      this.prisma.attempt?.findMany?.({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          status: true,
+          score: true,
+          maxScore: true,
+          correctCount: true,
+          wrongCount: true,
+          skippedCount: true,
+          accuracy: true,
+          timeTakenSec: true,
+          startedAt: true,
+          submittedAt: true,
+          deadlineAt: true,
+          test: { select: { examId: true, exam: { select: { slug: true } } } },
+        },
+      }) ?? Promise.resolve([]),
+      this.prisma.attemptAnswer?.findMany?.({
+        where: { attempt: { userId } },
+        select: {
+          questionId: true,
+          isCorrect: true,
+          timeSpentSec: true,
+          changeCount: true,
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 300,
+      }) ?? Promise.resolve([]),
+      this.prisma.order?.findMany?.({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: { id: true, kind: true, refId: true, status: true, provider: true, amountPaise: true, createdAt: true, paidAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.duel?.findMany?.({
+        where: { OR: [{ playerAId: userId }, { playerBId: userId }] },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        select: { id: true, mode: true, status: true, winner: true, playerAId: true, playerBId: true, createdAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.duelRoom?.findMany?.({
+        where: { OR: [{ playerAId: userId }, { playerBId: userId }] },
+        orderBy: { updatedAt: 'desc' },
+        take: 50,
+        select: { id: true, status: true, entryCoins: true, updatedAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.registration?.findMany?.({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+        select: { id: true, status: true, createdAt: true, tournament: { select: { slug: true, entryMode: true } } },
+      }) ?? Promise.resolve([]),
+      this.prisma.user?.count?.({ where: { referredById: userId } }) ?? Promise.resolve(0),
+      this.prisma.referralCommission?.findMany?.({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 30,
+        select: { id: true, coinsAwarded: true, createdAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.seriesView?.findMany?.({
+        where: { userId },
+        orderBy: { viewedAt: 'desc' },
+        take: 30,
+        select: { seriesId: true, viewedAt: true, series: { select: { slug: true, exam: { select: { slug: true } } } } },
+      }) ?? Promise.resolve([]),
+      this.prisma.petDelivery?.findMany?.({
+        where: { userId, shownAt: { gte: since30d } },
+        orderBy: { shownAt: 'desc' },
+        take: 100,
+        select: { id: true, sourceId: true, actionId: true, route: true, shownAt: true, clickedAt: true, dismissedAt: true, ignoredAt: true },
+      }) ?? Promise.resolve([]),
+      this.prisma.petEvent?.findMany?.({
+        where: { userId },
+        select: { event: true, route: true, createdAt: true },
+        orderBy: { createdAt: 'desc' },
+        take: 100,
+      }) ?? Promise.resolve([]),
+      this.prisma.petState?.findUnique?.({
+        where: { userId },
+        select: { topicInterests: true, abandonedFlows: true },
+      }) ?? Promise.resolve(null),
+    ]);
+
+    const typedAnsList = (attemptAnswers ?? []) as {
+      questionId: string;
+      isCorrect?: boolean | null;
+      timeSpentSec?: number | null;
+      changeCount?: number | null;
+      question?: {
+        subject?: { slug?: string | null; nameEn?: string | null } | null;
+        topic?: { slug?: string | null; nameEn?: string | null } | null;
+        exam?: { slug?: string | null } | null;
+      } | null;
+    }[];
+    const qIdsForPsych = [...new Set(typedAnsList.filter((a) => !a.question).map((a) => a.questionId))];
+    let enrichedAnswers = typedAnsList;
+    if (qIdsForPsych.length > 0 && typeof this.prisma.question?.findMany === 'function') {
+      const qMeta = await this.prisma.question.findMany({
+        where: { id: { in: qIdsForPsych } },
+        select: {
+          id: true,
+          subject: { select: { slug: true, nameEn: true } },
+          topic: { select: { slug: true, nameEn: true } },
+          exam: { select: { slug: true } },
+        },
+      });
+      const qMetaMap = new Map(qMeta.map((q) => [q.id, q]));
+      enrichedAnswers = typedAnsList.map((a) => ({
+        ...a,
+        question: a.question ?? qMetaMap.get(a.questionId) ?? null,
+      }));
+    }
+
+    const empirical = computeEmpiricalPsychology({
+      now,
+      user: user as Parameters<typeof computeEmpiricalPsychology>[0]['user'],
+      userExams: userExams as Parameters<typeof computeEmpiricalPsychology>[0]['userExams'],
+      routeStats: routeStats as Parameters<typeof computeEmpiricalPsychology>[0]['routeStats'],
+      elementStats: elementStats as Parameters<typeof computeEmpiricalPsychology>[0]['elementStats'],
+      telemetryEvents: telemetryEvents as Parameters<typeof computeEmpiricalPsychology>[0]['telemetryEvents'],
+      attempts: attempts as Parameters<typeof computeEmpiricalPsychology>[0]['attempts'],
+      attemptAnswers: enrichedAnswers as Parameters<typeof computeEmpiricalPsychology>[0]['attemptAnswers'],
+      orders: orders as Parameters<typeof computeEmpiricalPsychology>[0]['orders'],
+      duels: duels as Parameters<typeof computeEmpiricalPsychology>[0]['duels'],
+      duelRooms: duelRooms as Parameters<typeof computeEmpiricalPsychology>[0]['duelRooms'],
+      registrations: registrations as Parameters<typeof computeEmpiricalPsychology>[0]['registrations'],
+      referralCount: Number(referralCount ?? 0),
+      referralCommissions: referralCommissions as Parameters<typeof computeEmpiricalPsychology>[0]['referralCommissions'],
+      seriesViews: seriesViews as Parameters<typeof computeEmpiricalPsychology>[0]['seriesViews'],
+      deliveries: deliveries as Parameters<typeof computeEmpiricalPsychology>[0]['deliveries'],
+      petEvents: petEvents as Parameters<typeof computeEmpiricalPsychology>[0]['petEvents'],
+      existingState: petStateRow,
+    });
+
+    const data = {
+      ...empirical.traits,
+      segment: empirical.segment,
+      persona: empirical.persona,
+      confidence: empirical.confidence,
+      sampleCount: empirical.sampleCount,
+      features: empirical.features as Prisma.InputJsonValue,
+    };
+
+    const saved =
+      !options?.readOnly && this.prisma.userPsychologyProfile?.upsert
+        ? await this.prisma.userPsychologyProfile.upsert({
+            where: { userId },
+            create: { userId, ...data },
+            update: data,
+          })
+        : { userId, ...data, updatedAt: now };
+
+    if (!options?.readOnly && this.prisma.petState?.upsert) {
+      await this.prisma.petState
+        .upsert({
+          where: { userId },
+          create: {
+            userId,
+            sessionsCount: 1,
+            topicInterests: empirical.topicInterests as Prisma.InputJsonValue,
+            abandonedFlows: empirical.abandonedFlows as Prisma.InputJsonValue,
+          },
+          update: {
+            topicInterests: empirical.topicInterests as Prisma.InputJsonValue,
+            abandonedFlows: empirical.abandonedFlows as Prisma.InputJsonValue,
+          },
+        })
+        .catch(() => undefined);
+    }
+
+    return serializePsychology(saved);
+  }
+
+  async updatePsychology(userId: string, input: PsychologyPatchInput) {
+    const existing = await this.prisma.userPsychologyProfile?.findUnique?.({ where: { userId } });
+    const base: Record<TraitKey, number> = {
+      openness: existing?.openness ?? 0.5,
+      conscientiousness: existing?.conscientiousness ?? 0.5,
+      extraversion: existing?.extraversion ?? 0.5,
+      agreeableness: existing?.agreeableness ?? 0.5,
+      neuroticism: existing?.neuroticism ?? 0.3,
+      competitiveness: existing?.competitiveness ?? 0.5,
+      lossAversion: existing?.lossAversion ?? 0.5,
+      instantGratification: existing?.instantGratification ?? 0.5,
+    };
+
+    const mergedTraits = { ...base };
+    for (const key of TRAIT_KEYS) {
+      const val = input[key] ?? input.traits?.[key];
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        mergedTraits[key] = clampUnit(val);
+      }
+    }
+
+    const segment = input.segment ?? input.segments?.[0] ?? existing?.segment ?? 'general';
+    const persona = input.persona ?? inferPersonaFromTraits(mergedTraits);
+    const confidence =
+      input.confidence !== undefined
+        ? clampUnit(input.confidence)
+        : clampUnit(Math.max(existing?.confidence ?? 0.25, 0.35));
+    const sampleCount = input.sampleCount ?? (existing?.sampleCount ?? 0) + 1;
+    const prevFeatures =
+      existing?.features && typeof existing.features === 'object' && !Array.isArray(existing.features)
+        ? (existing.features as Record<string, unknown>)
+        : {};
+    const mergedFeatures: Record<string, unknown> = {
+      ...prevFeatures,
+      ...(input.features ?? {}),
+      ...(input.segments && { segments: input.segments }),
+      ...(input.revenuePropensity && { revenuePropensity: input.revenuePropensity }),
+      ...(input.currentState && { currentState: input.currentState }),
+    };
+
+    const data = {
+      ...mergedTraits,
+      segment,
+      persona,
+      confidence,
+      sampleCount,
+      features: mergedFeatures as Prisma.InputJsonValue,
+    };
+
+    const saved = this.prisma.userPsychologyProfile?.upsert
+      ? await this.prisma.userPsychologyProfile.upsert({
+          where: { userId },
+          create: { userId, ...data },
+          update: data,
+        })
+      : { userId, ...data, updatedAt: new Date() };
+
+    return serializePsychology(saved);
+  }
+
+  async getPsychologySummary() {
+    const [profilesRaw, latestModel] = await Promise.all([
+      this.prisma.userPsychologyProfile?.findMany?.({ take: 5000 }) ?? Promise.resolve([]),
+      this.prisma.collectiveLearningModel?.findFirst?.({
+        where: { status: 'active' },
+        orderBy: { version: 'desc' },
+        select: { trainedAt: true },
+      }) ?? Promise.resolve(null),
+    ]);
+
+    const profiles = profilesRaw as {
+      openness: number;
+      conscientiousness: number;
+      extraversion: number;
+      agreeableness: number;
+      neuroticism: number;
+      competitiveness: number;
+      lossAversion: number;
+      instantGratification: number;
+      segment: string;
+      persona: string;
+      confidence: number;
+      sampleCount?: number;
+    }[];
+
+    const segmentCounts: Record<string, number> = {};
+    const personaCounts: Record<string, number> = {};
+    const traitSums = zeroTraits();
+    const highCounts = zeroTraits();
+    let hydratedUsers = 0;
+
+    for (const p of profiles) {
+      const seg = p.segment || 'general';
+      const per = p.persona || 'explorer';
+      segmentCounts[seg] = (segmentCounts[seg] ?? 0) + 1;
+      personaCounts[per] = (personaCounts[per] ?? 0) + 1;
+      if (p.sampleCount === undefined || p.sampleCount > 0) {
+        hydratedUsers += 1;
+      }
+      for (const k of TRAIT_KEYS) {
+        const val = Number(p[k] ?? 0);
+        traitSums[k] += val;
+        if (val >= 0.65) highCounts[k] += 1;
+      }
+    }
+
+    const totalProfiles = profiles.length;
+    const averageTraits = Object.fromEntries(
+      TRAIT_KEYS.map((k) => [k, totalProfiles > 0 ? Math.round((traitSums[k] / totalProfiles) * 1000) / 1000 : 0]),
+    ) as Record<TraitKey, number>;
+
+    const topHighPropensityTraits = TRAIT_KEYS.map((trait) => ({
+      trait,
+      avgScore: averageTraits[trait],
+      highScoreCount: highCounts[trait],
+      highScorePct: totalProfiles > 0 ? Math.round((highCounts[trait] / totalProfiles) * 1000) / 10 : 0,
+    })).sort((a, b) => b.highScoreCount - a.highScoreCount || b.avgScore - a.avgScore);
+
+    return {
+      totalProfiles,
+      hydratedUsers,
+      segmentCounts,
+      personaCounts,
+      segments: Object.entries(segmentCounts)
+        .map(([segment, count]) => ({ segment, count }))
+        .sort((a, b) => b.count - a.count),
+      personas: Object.entries(personaCounts)
+        .map(([persona, count]) => ({ persona, count }))
+        .sort((a, b) => b.count - a.count),
+      averageTraits,
+      traitMeans: averageTraits,
+      lastTrainedAt: latestModel?.trainedAt ? new Date(latestModel.trainedAt).toISOString() : null,
+      topHighPropensityTraits,
     };
   }
 }

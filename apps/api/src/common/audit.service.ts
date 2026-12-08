@@ -20,7 +20,9 @@ export interface AuditEntry {
 type Tx = Prisma.TransactionClient | PrismaService;
 
 const toJson = (v: unknown) =>
-  v === undefined || v === null ? Prisma.DbNull : (JSON.parse(JSON.stringify(v)) as Prisma.InputJsonValue);
+  v === undefined || v === null
+    ? Prisma.DbNull
+    : (JSON.parse(JSON.stringify(v, (_, val) => (typeof val === 'bigint' ? val.toString() : val))) as Prisma.InputJsonValue);
 
 @Injectable()
 export class AuditService {

@@ -5,6 +5,17 @@ const apiUrl = new URL(configuredApiUrl);
 if (['localhost', '127.0.0.1'].includes(apiUrl.hostname)) apiUrl.hostname = window.location.hostname;
 export const API_BASE = apiUrl.toString().replace(/\/$/, '');
 const BASE = API_BASE;
+
+/** Resolve relative `/uploads/...` or dev `localhost` upload URLs cleanly against `API_BASE`. */
+export function resolveMediaUrl(uri?: string | null): string {
+  if (!uri) return '';
+  const trimmed = uri.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return `${API_BASE}${trimmed}`;
+  const localMatch = trimmed.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/.*)$/i);
+  if (localMatch?.[1]) return `${API_BASE}${localMatch[1]}`;
+  return trimmed;
+}
 const STORAGE_KEY = 'tw_admin_session';
 
 setTelemetrySender((entry: DiagnosticEntry) => {
@@ -133,7 +144,7 @@ async function fetchWithTimeout(url: string, init: RequestInit) {
   else init.signal?.addEventListener('abort', forwardAbort, { once: true });
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: ctrl.signal });
+    return await fetch(url, { credentials: 'include', ...init, signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
     init.signal?.removeEventListener('abort', forwardAbort);
@@ -244,14 +255,34 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   return (type.includes('application/json') ? res.json() : res.blob()) as Promise<T>;
 }
 
-export async function download(path: string, fileName: string) {
-  const blob = await api<Blob>(path);
+export async function downloadWithAuth(path: string, filename: string, retry = true): Promise<void> {
+  const headers = new Headers();
+  if (session) headers.set('authorization', `Bearer ${session.accessToken}`);
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(`${BASE}${path}`, { method: 'GET', headers });
+  } catch {
+    throw new ApiError('Cannot reach the server. Check your connection and try again.', 0, null);
+  }
+  if (res.status === 401 && retry && session) {
+    const outcome = await refresh();
+    if (outcome === 'ok') return downloadWithAuth(path, filename, false);
+    if (outcome === 'unavailable') throw new ApiError('The server is busy. Your session is kept; please try again in a moment.', 0, null);
+  }
+  if (!res.ok) throw await parseError(res);
+  const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = fileName;
+  a.download = filename;
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function download(path: string, fileName: string) {
+  return downloadWithAuth(path, fileName);
 }
 
 export async function login(email: string, password: string) {
@@ -283,3 +314,337 @@ export async function logout() {
 }
 
 export const can = (permission: string) => !!session?.admin.permissions.includes(permission);
+
+/** Format a millisecond duration cleanly as `Xh Ym Zs` / `Ym Zs` / `Zs` for tabular telemetry tables. */
+export function formatDurationHms(ms?: number | null): string {
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms <= 0) return '0s';
+  if (ms < 1000) return '<1s';
+  const totalSeconds = Math.round(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+  if (minutes > 0) return `${minutes}m ${seconds}s`;
+  return `${seconds}s`;
+}
+
+export interface TopClickedElement {
+  elementId: string;
+  route?: string;
+  elementTag?: string | null;
+  label?: string | null;
+  clicks?: number;
+  clickCount?: number;
+  uniqueUsers?: number;
+  lastClickedAt?: string | null;
+}
+
+export interface PageDwellStat {
+  route: string;
+  visitCount?: number;
+  visits?: number;
+  visitors?: number;
+  totalActiveMs: number;
+  avgDwellMs?: number;
+  maxScrollDepth: number;
+  clickCount: number;
+  lastVisitedAt?: string | null;
+  topElements?: Array<{ elementId: string; label?: string | null; clicks: number }>;
+}
+
+export interface AnalyticsRecentSearch {
+  id?: string;
+  query: string;
+  route?: string | null;
+  filters?: Record<string, unknown> | null;
+  resultCount?: number | null;
+  createdAt?: string | null;
+}
+
+export interface PetPsychologyProfile {
+  openness: number;
+  conscientiousness: number;
+  extraversion: number;
+  agreeableness: number;
+  neuroticism: number;
+  competitiveness: number;
+  lossAversion: number;
+  instantGratification: number;
+  segment: string;
+  persona: string;
+  confidence: number;
+  sampleCount: number;
+  updatedAt?: string;
+}
+
+export interface PetDeliveryRecord {
+  id: string;
+  sourceKind?: string;
+  sourceId?: string;
+  actionId?: string | null;
+  variantId?: string | null;
+  route?: string | null;
+  shownAt?: string | null;
+  clickedAt?: string | null;
+  dismissedAt?: string | null;
+  ignoredAt?: string | null;
+  status?: string | null;
+  createdAt?: string | null;
+}
+
+export interface PetAttributionRecord {
+  id: string;
+  sourceKind?: string;
+  sourceId?: string;
+  conversionKind?: string;
+  conversionType?: string;
+  revenuePaise?: number;
+  cashPaise?: number;
+  amountPaise?: number;
+  coinSpend?: number;
+  orderId?: string | null;
+  attributedAt?: string | null;
+  createdAt?: string | null;
+}
+
+export interface PetUserSummary {
+  deliveriesCount?: number;
+  shownCount?: number;
+  clicksCount?: number;
+  dismissalsCount?: number;
+  attributionsCount?: number;
+  conversionsCount?: number;
+  attributedRevenuePaise?: number;
+  cashRevenuePaise?: number;
+  coinSpend?: number;
+  lastShownAt?: string | null;
+  lastAttributedAt?: string | null;
+  recentDeliveries?: PetDeliveryRecord[];
+  recentAttributions?: PetAttributionRecord[];
+}
+
+export interface VisitorSessionSummary {
+  id: string;
+  visitorId: string;
+  sessionId: string;
+  userId: string | null;
+  ip: string;
+  userAgent: string | null;
+  deviceFingerprint: string | null;
+  firstRoute: string;
+  lastRoute: string;
+  pageViews: number;
+  clickCount: number;
+  durationMs: number;
+  activeMs?: number;
+  source?: string | null;
+  startedAt: string;
+  lastSeenAt: string;
+}
+
+export interface AnalyticsOverviewPayload {
+  activeUsers: number;
+  eventsPerSecond: number;
+  topRoutes: { route: string; count: number }[];
+  totalActiveMs?: number;
+  avgDwellMs?: number;
+  topClickedElements?: TopClickedElement[];
+  recentSessions?: VisitorSessionSummary[];
+}
+
+export interface AnalyticsPageSummary {
+  route: string;
+  visitors: number;
+  visits: number;
+  totalActiveMs: number;
+  avgDwellMs: number;
+  maxScrollDepth: number;
+  clickCount: number;
+  topElements: { elementId: string; label?: string | null; clicks: number }[];
+}
+
+export interface AnalyticsElementStat {
+  route: string;
+  elementId: string;
+  elementTag?: string | null;
+  label?: string | null;
+  uniqueUsers: number;
+  clickCount: number;
+  lastClickedAt: string | null;
+}
+
+export type HeatmapBreakpoint = 'all' | 'desktop' | 'mobile';
+
+export interface HeatmapPoint {
+  x: number;
+  y: number;
+  count: number;
+}
+
+export interface HeatmapPayload {
+  route: string;
+  breakpoint?: HeatmapBreakpoint;
+  points?: HeatmapPoint[];
+  clicks?: HeatmapPoint[];
+  scrollDepth: { depth: number; users: number }[];
+  elements?: TopClickedElement[];
+}
+
+export interface CollectiveFunnelDriver {
+  funnel?: string;
+  name?: string;
+  category?: string;
+  label?: string;
+  action?: string;
+  users?: number;
+  conversions?: number;
+  count?: number;
+  clicks?: number;
+  impressions?: number;
+  conversionRate?: number;
+  ratePct?: number;
+  revenuePaise?: number;
+  avgDwellMs?: number;
+  topRoute?: string;
+}
+
+export interface CollectiveElementDriver {
+  elementId: string;
+  route?: string;
+  elementTag?: string | null;
+  label?: string | null;
+  funnel?: string;
+  category?: string;
+  clicks?: number;
+  clickCount?: number;
+  conversions?: number;
+  conversionRate?: number;
+  ratePct?: number;
+  lift?: number;
+  revenuePaise?: number;
+}
+
+export type CollectiveOptimalTiming =
+  | Record<string, unknown>
+  | Array<Record<string, unknown>>;
+
+export interface CollectiveTrainingSummary {
+  usersProfiled?: number;
+  telemetryEventsProcessed?: number;
+  dwellRoutesAnalyzed?: number;
+  elementSignalsAnalyzed?: number;
+  deliveriesProcessed?: number;
+  attributionsProcessed?: number;
+  previousVersion?: number;
+  topFunnels?: CollectiveFunnelDriver[] | Record<string, CollectiveFunnelDriver>;
+  elementConversionDrivers?: CollectiveElementDriver[] | Record<string, CollectiveElementDriver>;
+}
+
+export interface CollectiveModelResponse {
+  version: number;
+  modelVersion?: number;
+  status: string;
+  sampleCount: number;
+  explorationRate: number;
+  trainedAt: string;
+  arms: Record<
+    string,
+    {
+      pulls: number;
+      rewards: number;
+      avgReward: number;
+      ucb: number;
+      impressions: number;
+      clicks: number;
+      conversions: number;
+      dismissals: number;
+      revenuePaise: number;
+      context: string;
+      action: string;
+    }
+  >;
+  segmentResponseRates?: Record<string, Record<string, number>>;
+  trainingSummary?: CollectiveTrainingSummary;
+  optimalTiming?: CollectiveOptimalTiming;
+}
+
+/** Fetch 24h analytics overview (active users, dwell, top elements, real app sessions), falling back to live/sessions if needed. */
+export async function getAnalyticsOverview(hours = 24): Promise<AnalyticsOverviewPayload> {
+  try {
+    return await api<AnalyticsOverviewPayload>(`/v1/admin/enterprise/analytics/overview?hours=${hours}`);
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
+      const [live, sessions] = await Promise.all([
+        api<{ activeUsers: number; eventsPerSecond: number; topRoutes: { route: string; count: number }[] }>(
+          '/v1/admin/enterprise/analytics/live',
+        ),
+        api<VisitorSessionSummary[]>('/v1/admin/enterprise/analytics/sessions'),
+      ]);
+      const appSessions = sessions.some((s) => s.source === 'app')
+        ? sessions.filter((s) => s.source === 'app')
+        : sessions;
+      return {
+        ...live,
+        recentSessions: appSessions,
+      };
+    }
+    throw err;
+  }
+}
+
+/** Fetch per-route dwell, scroll depth, and element click summaries. */
+export async function getAnalyticsPages(days = 30): Promise<AnalyticsPageSummary[]> {
+  const res = await api<AnalyticsPageSummary[] | { pages?: AnalyticsPageSummary[]; items?: AnalyticsPageSummary[] }>(
+    `/v1/admin/enterprise/analytics/pages?days=${days}`,
+  );
+  if (Array.isArray(res)) return res;
+  return res?.pages ?? res?.items ?? [];
+}
+
+/** Fetch filterable element click leaderboard across routes. */
+export async function getAnalyticsElements(options: { days?: number; route?: string } = {}): Promise<AnalyticsElementStat[]> {
+  const params = new URLSearchParams({ days: String(options.days ?? 30) });
+  if (options.route?.trim()) params.set('route', options.route.trim());
+  const res = await api<AnalyticsElementStat[] | { elements?: AnalyticsElementStat[]; items?: AnalyticsElementStat[] }>(
+    `/v1/admin/enterprise/analytics/elements?${params.toString()}`,
+  );
+  if (Array.isArray(res)) return res;
+  return res?.elements ?? res?.items ?? [];
+}
+
+/** Fetch route click/scroll heatmap filtered by desktop/mobile/all breakpoint. */
+export async function getRouteHeatmap(route: string, breakpoint: HeatmapBreakpoint = 'all'): Promise<HeatmapPayload> {
+  const trimmed = route.trim() || '/home';
+  const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  const params = new URLSearchParams({
+    route: normalized,
+    breakpoint,
+  });
+  const res = await api<HeatmapPayload>(
+    `/v1/admin/enterprise/analytics/heatmap/${encodeURIComponent(normalized)}?${params.toString()}`,
+  );
+  const points = res.points ?? res.clicks ?? [];
+  return {
+    ...res,
+    points,
+    clicks: points,
+    scrollDepth: res.scrollDepth ?? [],
+    elements: res.elements ?? [],
+  };
+}
+
+/** Trigger collective Pet ML training (`POST /train`, fallback `/retrain` on 404/405). */
+export async function trainPetCollectiveModel(): Promise<CollectiveModelResponse> {
+  try {
+    return await api<CollectiveModelResponse>('/v1/admin/pet/collective-model/train', {
+      method: 'POST',
+    });
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 405)) {
+      return api<CollectiveModelResponse>('/v1/admin/pet/collective-model/retrain', {
+        method: 'POST',
+      });
+    }
+    throw err;
+  }
+}

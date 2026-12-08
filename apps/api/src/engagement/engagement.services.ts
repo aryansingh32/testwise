@@ -44,15 +44,14 @@ export class MissionsService {
     private readonly game: GameCoinsService,
   ) {}
 
-  /** Today's mission progress; completes and rewards missions as a side effect (idempotent). */
-  async forUser(userId: string): Promise<MissionDto[]> {
+  /** Pure read-only daily mission progress; never awards XP, mints Coins, writes ledger entries, or sends notifications. */
+  async readOnlyForUser(userId: string): Promise<MissionDto[]> {
     const [{ missions }, flags] = await Promise.all([this.config.get('gamification.missions'), this.config.get('features.flags')]);
     if (!flags.dailyMissions) return [];
-    const since = istDayStart();
-    const day = istDateKey();
     const active = missions.filter((m) => m.active);
     if (!active.length) return [];
 
+    const since = istDayStart();
     // Opening Home counts as today's login.
     const [tests, correct, joined] = await Promise.all([
       this.prisma.attempt.count({ where: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: since } } }),
@@ -60,21 +59,29 @@ export class MissionsService {
       this.prisma.registration.count({ where: { userId, status: 'CONFIRMED', updatedAt: { gte: since } } }),
     ]);
 
-    const out: MissionDto[] = [];
-    for (const m of active) {
+    return active.map((m) => {
       const progress =
         m.type === 'COMPLETE_TESTS' ? tests : m.type === 'CORRECT_ANSWERS' ? correct._sum.correctCount ?? 0 : m.type === 'JOIN_TOURNAMENT' ? joined : 1;
       const done = progress >= m.target;
-      if (done) {
-        const awarded = await this.xp.award(userId, m.xp, `mission:${m.id}`, day);
-        // Coin grants have their own idempotency key. Retry independently of XP so a
-        // transient wallet failure does not permanently lose a completed reward.
-        await this.game.missionCompleted(userId, m.id, day).catch(() => undefined);
-        if (awarded > 0) {
-          await this.notifications.event('MISSION_COMPLETED', userId, { mission: { en: m.titleEn, hi: m.titleHi }, xp: m.xp }, { link: '/home' }).catch(() => undefined);
-        }
+      return { id: m.id, titleEn: m.titleEn, titleHi: m.titleHi, target: m.target, progress: Math.min(progress, m.target), xp: m.xp, done };
+    });
+  }
+
+  /** Today's mission progress; completes and rewards missions as a side effect (idempotent). */
+  async forUser(userId: string): Promise<MissionDto[]> {
+    const out = await this.readOnlyForUser(userId);
+    if (!out.length) return [];
+    const day = istDateKey();
+
+    for (const m of out) {
+      if (!m.done) continue;
+      const awarded = await this.xp.award(userId, m.xp, `mission:${m.id}`, day);
+      // Coin grants have their own idempotency key. Retry independently of XP so a
+      // transient wallet failure does not permanently lose a completed reward.
+      await this.game.missionCompleted(userId, m.id, day).catch(() => undefined);
+      if (awarded > 0) {
+        await this.notifications.event('MISSION_COMPLETED', userId, { mission: { en: m.titleEn, hi: m.titleHi }, xp: m.xp }, { link: '/home' }).catch(() => undefined);
       }
-      out.push({ id: m.id, titleEn: m.titleEn, titleHi: m.titleHi, target: m.target, progress: Math.min(progress, m.target), xp: m.xp, done });
     }
     return out;
   }

@@ -1,0 +1,33 @@
+{
+  "chapter_url": "/neet/physics/alternating-current/",
+  "exam": "neet",
+  "checked_at": "2026-11-17T14:03:24.576068+00:00",
+  "results": [
+    {
+      "id": "neet_2026_q007",
+      "site_status": "site_explanation_present",
+      "raw_solution_text_length": 288,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 294,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": true,
+      "turbo_substantive_solution": true,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "fec0e0a62a82d9deca2b9d2281560a47058a70e7d91fff2738008c570b7a7930",
+      "recovered_solution_v4": "$v_{rms}=\\frac{}{}$ For same temperature, $v_{rms}\\propto \\frac{1}{\\sqrt{}M}\\frac{V^{Ar}_{rms}}{V^{Cl}_{rms}}=\\frac{}{}=\\frac{}{}=\\frac{\\sqrt{}7}{2}$",
+      "recovered_solution_turbo": "$v_{rms}=\\frac{}{}$ For same temperature, $v_{rms}\\propto \\frac{1}{\\sqrt{}M}\\frac{V^{Ar}_{rms}}{V^{Cl}_{rms}}=\\frac{}{}=\\frac{}{}=\\frac{\\sqrt{}7}{2}$",
+      "control": true,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/neet/physics/alternating-current/q0.json",
+      "source_solution_missing": false,
+      "source_share_url": "https://pyqbox.com/neet/physics/alternating-current/a-flask-contains-argon-and-chlorine-in-the-ratio-of-2-neet_202/"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T15:05:00.000Z",
+  "title": "Design System: Testwise Student App",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Coin Gold", "canonical": "#f59e0b", "tonalRamp": ["#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fde68a", "#fffbeb"] },
+      "arena-bg": { "role": "neutral", "displayName": "Arena Deep Navy", "canonical": "#050a1a", "tonalRamp": ["#050a1a", "#0b1530", "#0f1b3d", "#16244d", "#24376d", "#4860a0", "#93a8dc", "#dbe5ff"] },
+      "canvas-light": { "role": "neutral", "displayName": "Daylight Paper", "canonical": "#ffffff", "tonalRamp": ["#1f2937", "#4b5563", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f6f7f9", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Screen headings and key metrics." },
+      "headline": { "displayName": "Headline", "purpose": "Section headers and shelves." },
+      "title": { "displayName": "Title", "purpose": "Cards and dialog titles." },
+      "body": { "displayName": "Body", "purpose": "Learner questions, guides, and descriptions." },
+      "label": { "displayName": "Label", "purpose": "Filter chips, counts, and status pills." }
+    },
+    "shadows": [
+      { "name": "surface-hairline", "value": "0 1px 2px rgba(15, 23, 42, 0.04)", "purpose": "Minimal surface definition paired with 1px #e5e7eb border." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Snappy responsive popover and shelf reveals." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "tablet", "value": "768px" },
+      { "name": "desktop-max", "value": "1180px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill CTA",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast amber pill button used across Store checkout, contests, and wallet actions.",
+      "html": "<button class=\"ds-cta-pill\">Unlock Test Series</button>",
+      "css": ".ds-cta-pill { min-height: 48px; padding: 12px 20px; border-radius: 999px; border: none; background: #f59e0b; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-cta-pill:hover { background: #d97706; } .ds-cta-pill:focus-visible { outline: 2px solid #b45309; outline-offset: 2px; }"
+    },
+    {
+      "name": "Practice Series Card",
+      "kind": "card",
+      "refersTo": "store-card",
+      "description": "Daylight practice catalog card with crisp hairline border and amber deal highlight.",
+      "html": "<div class=\"ds-series-card\"><div class=\"ds-series-title\">SSC CGL Tier-1 Pack</div><div class=\"ds-series-meta\">25 Full Mocks • 199 Coins</div></div>",
+      "css": ".ds-series-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px; color: #1f2937; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-series-title { font-size: 16px; font-weight: 700; } .ds-series-meta { font-size: 13px; color: #6b7280; margin-top: 6px; }"
+    },
+    {
+      "name": "Arena Compete Card",
+      "kind": "card",
+      "refersTo": "arena-card",
+      "description": "Deep navy card used in Test War tournaments and 1v1 Coin Battles.",
+      "html": "<div class=\"ds-arena-card\"><div class=\"ds-arena-title\">Weekend Speed Battle</div><div class=\"ds-arena-meta\">Entry: 10 Coins • Prize Pool Active</div></div>",
+      "css": ".ds-arena-card { background: #0f1b3d; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px; color: #ffffff; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-arena-title { font-size: 16px; font-weight: 700; } .ds-arena-meta { font-size: 13px; color: #cbd5e1; margin-top: 6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Focused Daylight Desk & Floodlit Arena",
+    "overview": "Testwise splits cleanly across two purposeful visual modes: a clean daylight paper palette (#ffffff / #f6f7f9) with hairline #e5e7eb borders for sustained practice, reading, and marketplace browsing, and a deep navy Arena mode (#050a1a / #0f1b3d) reserved strictly for live contests, 1v1 quiz battles, coin duels, and leaderboards.",
+    "keyCharacteristics": [
+      "High-contrast amber primary CTAs (#f59e0b fill with dark #1f2937 ink).",
+      "Language-aware Devanagari and Latin font pairing with expanded line height for Hindi.",
+      "Minimum 48px touch targets across web and mobile viewports."
+    ],
+    "rules": [
+      { "name": "The Dual-World Mode Rule", "body": "Daylight surfaces govern studying, store discovery, and results; deep Arena navy appears strictly on competitive and onboarding routes.", "section": "colors" }
+    ],
+    "dos": [
+      "Do enforce truthful ratings, real discounts, and authoritatively fetched balances.",
+      "Do preserve 48px minimum hit targets and sibling non-nested interactive controls."
+    ],
+    "donts": [
+      "Don't invent placeholder star ratings, fake countdowns, or unverified reward claims.",
+      "Don't mutate wallet balances or spend coins without explicit student confirmation."
+    ]
+  }
+}

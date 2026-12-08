@@ -1,4 +1,3 @@
-import { storage } from '../../lib/storage';
 import { Ionicons } from '@expo/vector-icons';
 import { formatRupees } from '@testwise/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -6,16 +5,19 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
-import { Alert } from '../../lib/alert';
 import { CoinIcon } from '../../components/CoinIcon';
 import { Header } from '../../components/Header';
-import { PetHelpButton } from '../../pet/PetProvider';
-import { PetAnchor } from '../../pet/anchors';
 import { AppText, Button, Card, ErrorState, Loading, Screen, StateView, useFont } from '../../components/ui';
 import { fmtCoins } from '../../components/Wallet';
+import { Alert } from '../../lib/alert';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
 import { useSession } from '../../lib/session';
+import { storage } from '../../lib/storage';
+import { trackTelemetryFunnel } from '../../lib/telemetry';
+import { PetAnchor } from '../../pet/anchors';
+import { PetHelpButton, usePetPage } from '../../pet/PetProvider';
+import { usePetScrollContainer } from '../../pet/scroll';
 import { palette, radius } from '../../theme/tokens';
 
 interface ReferralStats {
@@ -61,8 +63,14 @@ export default function ReferralHub() {
   const { t, i18n } = useTranslation();
   const { config } = useSession();
   const qc = useQueryClient();
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('wallet-referral', 0);
+  usePetPage({ route: '/wallet/referral', pageKey: 'wallet_referral', scrollKey: 'wallet-referral' });
   const [claimInput, setClaimInput] = useState('');
-  useEffect(() => { void storage.get('pending-referral').then((code) => { if (code) setClaimInput(code); }); }, []);
+  useEffect(() => {
+    void storage.get('pending-referral').then((code) => {
+      if (code) setClaimInput(code);
+    });
+  }, []);
   const [copied, setCopied] = useState(false);
 
   const { data, isLoading, error, refetch, isRefetching } = useQuery({
@@ -71,11 +79,19 @@ export default function ReferralHub() {
   });
 
   const claim = useMutation({
-    mutationFn: (code: string) => api<{ ok: boolean; referrerName: string; bonusCoins: number }>('/v1/referral/claim', { method: 'POST', body: { code } }),
+    mutationFn: (code: string) => {
+      trackTelemetryFunnel('referral', 'claim', '/wallet/referral');
+      return api<{ ok: boolean; referrerName: string; bonusCoins: number }>('/v1/referral/claim', {
+        method: 'POST',
+        body: { code },
+      });
+    },
     onSuccess: (res) => {
       Alert.alert(
-        t('common.success') ?? 'Success',
-        res.bonusCoins > 0 ? `Linked to ${res.referrerName}. You received ${res.bonusCoins} bonus coins.` : `Linked to ${res.referrerName}.`,
+        t('common.success'),
+        res.bonusCoins > 0
+          ? t('referral.claimSuccessBonus', { name: res.referrerName, coins: res.bonusCoins })
+          : t('referral.claimSuccess', { name: res.referrerName }),
       );
       setClaimInput('');
       void storage.remove('pending-referral');
@@ -83,278 +99,299 @@ export default function ReferralHub() {
       void qc.invalidateQueries({ queryKey: ['wallet'] });
     },
     onError: (err: { message?: string }) => {
-      Alert.alert(t('common.error') ?? 'Error', err.message || 'Could not claim referral code');
+      Alert.alert(t('common.error'), err.message || t('referral.claimError'));
     },
   });
 
   const copyCode = async (code: string) => {
     await Clipboard.setStringAsync(code);
+    trackTelemetryFunnel('referral', 'copy', '/wallet/referral', { code });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const shareCode = async (code: string, shareUrl: string) => {
+    trackTelemetryFunnel('referral', 'share', '/wallet/referral', { code });
     try {
       await Share.share({
-        message: `Join me on Testwise to practice mock tests, compete in live tournaments and win cash rewards! Use my invite code: ${code}\n${shareUrl}`,
+        message: t('referral.shareMessage', { code, url: shareUrl }),
       });
     } catch {
       // User cancelled
     }
   };
 
-  if (isLoading) return <Screen><Header title="Refer & Earn" fallback="/wallet" /><Loading /></Screen>;
-  if (error || !data) return <Screen><Header title="Refer & Earn" fallback="/wallet" /><ErrorState error={error} onRetry={refetch} /></Screen>;
-  if (!data.enabled) return <Screen><Header title={t('wallet.referralHub')} fallback="/wallet" /><StateView icon="people-outline" title={t('wallet.referralOff')} /></Screen>;
+  if (isLoading) return <Screen><Header title={t('referral.title')} fallback="/wallet" petAnchorId="referral.title" right={<PetHelpButton />} /><Loading /></Screen>;
+  if (error || !data) return <Screen><Header title={t('referral.title')} fallback="/wallet" petAnchorId="referral.title" right={<PetHelpButton />} /><ErrorState error={error} onRetry={refetch} /></Screen>;
+  if (!data.enabled) {
+    return (
+      <Screen>
+        <Header title={t('referral.title')} fallback="/wallet" petAnchorId="referral.title" right={<PetHelpButton />} />
+        <PetAnchor id="referral.disabled" style={{ flex: 1 }}>
+          <StateView icon="people-outline" title={t('wallet.referralOff')} />
+        </PetAnchor>
+      </Screen>
+    );
+  }
 
   const crmReferral = config?.['crm.copy']?.referral;
-  const heroTitle = crmReferral?.heroTitle ?? 'Invite Friends & Earn Rewards!';
-  const heroSubtitle = crmReferral?.heroSubtitle ?? 'See active referral terms, bonus caps, and your referral history.';
+  const heroTitle = crmReferral?.heroTitle ?? t('referral.heroTitle');
+  const heroSubtitle = crmReferral?.heroSubtitle ?? t('referral.heroSubtitle');
+
+  const tierCards = [
+    {
+      id: 'referral.tierA',
+      tier: 'A',
+      title: t('referral.tierATitle'),
+      desc: t('referral.tierADesc'),
+      data: data.tiers.a,
+      badgeBg: '#FEF3C7',
+      badgeBorder: '#F59E0B',
+      badgeText: '#92400E',
+      pillBg: '#FEF3C7',
+      pillBorder: '#FCD34D',
+    },
+    {
+      id: 'referral.tierB',
+      tier: 'B',
+      title: t('referral.tierBTitle'),
+      desc: t('referral.tierBDesc'),
+      data: data.tiers.b,
+      badgeBg: '#EFF6FF',
+      badgeBorder: '#3B82F6',
+      badgeText: '#1E40AF',
+      pillBg: '#DBEAFE',
+      pillBorder: '#93C5FD',
+    },
+    {
+      id: 'referral.tierC',
+      tier: 'C',
+      title: t('referral.tierCTitle'),
+      desc: t('referral.tierCDesc'),
+      data: data.tiers.c,
+      badgeBg: '#FDF2F8',
+      badgeBorder: '#EC4899',
+      badgeText: '#9D174D',
+      pillBg: '#FCE7F3',
+      pillBorder: '#F472B6',
+    },
+  ];
 
   return (
     <Screen>
-      <Header title="Refer & Earn" fallback="/wallet" />
+      <Header title={t('referral.title')} fallback="/wallet" petAnchorId="referral.title" right={<PetHelpButton />} />
       <ScrollView
-        contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 16, paddingBottom: 40 }}
+        ref={bindScrollRef}
+        onScroll={onPetScroll}
+        scrollEventThrottle={32}
+        contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 16, paddingBottom: 40, maxWidth: 880, width: '100%', alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={palette.amber} />}
       >
-        <PetHelpButton />
         {/* Top Hero Banner */}
         <PetAnchor id="referral.overview">
-        <Card style={styles.heroCard}>
-          <View style={styles.heroGlow} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={styles.heroBadge}>
-              <Ionicons name="sparkles" size={16} color="#FFFFFF" />
-              <AppText weight="extrabold" size={11} color="#FFFFFF">MULTI-LEVEL BOOST</AppText>
+          <Card style={styles.heroCard}>
+            <View style={styles.heroGlow} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={styles.heroBadge}>
+                <Ionicons name="sparkles" size={16} color="#FFFFFF" />
+                <AppText weight="extrabold" size={11} color="#FFFFFF">{t('referral.multiLevelBadge')}</AppText>
+              </View>
             </View>
-          </View>
-          <AppText weight="extrabold" size={22} color="#FFFFFF" style={{ marginTop: 10 }}>{heroTitle}</AppText>
-          <AppText size={13} color="rgba(255,255,255,0.75)" style={{ marginTop: 4, lineHeight: 19 }}>{heroSubtitle}</AppText>
+            <AppText weight="extrabold" size={22} color="#FFFFFF" style={{ marginTop: 10 }}>{heroTitle}</AppText>
+            <AppText size={13} color="rgba(255,255,255,0.82)" style={{ marginTop: 4, lineHeight: 19 }}>{heroSubtitle}</AppText>
 
-          {/* Referral Code Box */}
-          <View style={styles.codeBox}>
-            <View style={{ flex: 1 }}>
-              <AppText size={11} color="rgba(255,255,255,0.6)" weight="bold">YOUR REFERRAL CODE</AppText>
-              <AppText weight="extrabold" size={26} color="#FDE68A" style={{ letterSpacing: 2, marginTop: 2 }}>
-                {data.referralCode}
-              </AppText>
+            {/* Referral Code Box */}
+            <View style={styles.codeBox}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <AppText size={11} color="rgba(255,255,255,0.75)" weight="bold">{t('referral.yourCode')}</AppText>
+                <AppText weight="extrabold" size={24} color="#FDE68A" style={{ letterSpacing: 2, marginTop: 2 }} numberOfLines={1}>
+                  {data.referralCode}
+                </AppText>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8, flexShrink: 0 }}>
+                <PetAnchor id="referral.copy">
+                  <Pressable
+                    onPress={() => void copyCode(data.referralCode)}
+                    style={[styles.codeBtn, copied && { backgroundColor: '#047857' }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('referral.copyCode')}
+                  >
+                    <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={18} color="#FFFFFF" />
+                  </Pressable>
+                </PetAnchor>
+                <PetAnchor id="referral.share">
+                  <Pressable
+                    onPress={() => void shareCode(data.referralCode, data.shareUrl)}
+                    style={[styles.codeBtn, { backgroundColor: palette.amber }]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('referral.shareCode')}
+                  >
+                    <Ionicons name="share-social" size={18} color={palette.ink} />
+                  </Pressable>
+                </PetAnchor>
+              </View>
             </View>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable
-                onPress={() => copyCode(data.referralCode)}
-                style={[styles.codeBtn, copied && { backgroundColor: palette.green }]}
-                accessibilityRole="button"
-                accessibilityLabel="Copy code"
-              >
-                <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={18} color="#FFFFFF" />
-              </Pressable>
-              <Pressable
-                onPress={() => shareCode(data.referralCode, data.shareUrl)}
-                style={[styles.codeBtn, { backgroundColor: palette.amber }]}
-                accessibilityRole="button"
-                accessibilityLabel="Share code"
-              >
-                <Ionicons name="share-social" size={18} color="#FFFFFF" />
-              </Pressable>
-            </View>
-          </View>
-        </Card>
+          </Card>
         </PetAnchor>
 
         {/* Total Commission Earnings Summary */}
-        <Card style={{ gap: 12 }}>
-          <AppText variant="section">Total Referral Earnings</AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <CoinIcon size={34} />
-            <View>
-              <AppText weight="extrabold" size={28} color={palette.ink}>
-                {fmtCoins(data.summary.totalCoinsEarned)}
-              </AppText>
-              <AppText size={12} color={palette.green} weight="bold">
-                ≈ {formatRupees(data.summary.totalPaiseEarned)} withdrawal commission earned
-              </AppText>
+        <PetAnchor id="referral.earnings">
+          <Card style={{ gap: 12 }}>
+            <AppText variant="section">{t('referral.totalEarnings')}</AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <CoinIcon size={34} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <AppText numeric weight="extrabold" size={28} color={palette.ink}>
+                  {fmtCoins(data.summary.totalCoinsEarned)}
+                </AppText>
+                <AppText size={12} color="#047857" weight="bold">
+                  {t('referral.withdrawalCommissionEarned', { amount: formatRupees(data.summary.totalPaiseEarned) })}
+                </AppText>
+              </View>
             </View>
-          </View>
-          <View style={styles.summaryBar}>
-            <View style={styles.summaryItem}>
-              <AppText size={11} muted>Total Network</AppText>
-              <AppText weight="extrabold" size={16}>{data.summary.totalFriends} friends</AppText>
+            <View style={styles.summaryBar}>
+              <View style={styles.summaryItem}>
+                <AppText size={11} muted>{t('referral.totalNetwork')}</AppText>
+                <AppText weight="extrabold" size={16}>{t('referral.friendsCount', { count: data.summary.totalFriends })}</AppText>
+              </View>
+              <View style={[styles.summaryItem, styles.summaryItemDivided]}>
+                <AppText size={11} muted>{t('referral.threeTierRate')}</AppText>
+                <AppText numeric weight="extrabold" size={16} color="#92400E">
+                  {data.rates.tierAPercent}% + {data.rates.tierBPercent}% + {data.rates.tierCPercent}%
+                </AppText>
+              </View>
             </View>
-            <View style={[styles.summaryItem, { borderLeftWidth: 1, borderLeftColor: '#F3F4F6', paddingLeft: 16 }]}>
-              <AppText size={11} muted>3-Tier Rate</AppText>
-              <AppText weight="extrabold" size={16} color={palette.amber}>
-                {data.rates.tierAPercent}% + {data.rates.tierBPercent}% + {data.rates.tierCPercent}%
-              </AppText>
-            </View>
-          </View>
-        </Card>
+          </Card>
+        </PetAnchor>
 
         {/* 3-Tier Multi-Level Breakdown */}
-        <AppText variant="section">3-Tier Commission Breakdown</AppText>
-        <View style={{ gap: 12 }}>
-          {/* Tier A */}
-          <Card style={styles.tierCard}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={[styles.tierBadge, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}>
-                <AppText weight="extrabold" size={14} color="#92400E">Tier A</AppText>
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <AppText weight="extrabold" size={15}>Direct Friends</AppText>
-                  <View style={styles.pctPill}><AppText weight="extrabold" size={12} color="#92400E">{data.tiers.a.percent}% Commission</AppText></View>
-                </View>
-                <AppText size={12} muted style={{ marginTop: 2 }}>Friends who joined directly with your code</AppText>
-              </View>
-            </View>
-            <View style={styles.tierStatsRow}>
-              <View><AppText size={11} muted>Network</AppText><AppText weight="bold" size={14}>{data.tiers.a.count} friends</AppText></View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <AppText size={11} muted>Coins Earned</AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <CoinIcon size={14} />
-                  <AppText weight="extrabold" size={14} color={palette.green}>+{fmtCoins(data.tiers.a.coinsEarned)}</AppText>
-                </View>
-              </View>
-            </View>
-          </Card>
-
-          {/* Tier B */}
-          <Card style={styles.tierCard}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={[styles.tierBadge, { backgroundColor: '#EFF6FF', borderColor: '#3B82F6' }]}>
-                <AppText weight="extrabold" size={14} color="#1E40AF">Tier B</AppText>
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <AppText weight="extrabold" size={15}>Friends of Friends</AppText>
-                  <View style={[styles.pctPill, { backgroundColor: '#DBEAFE', borderColor: '#93C5FD' }]}><AppText weight="extrabold" size={12} color="#1E40AF">{data.tiers.b.percent}% Commission</AppText></View>
-                </View>
-                <AppText size={12} muted style={{ marginTop: 2 }}>Invited by your direct friends</AppText>
-              </View>
-            </View>
-            <View style={styles.tierStatsRow}>
-              <View><AppText size={11} muted>Network</AppText><AppText weight="bold" size={14}>{data.tiers.b.count} friends</AppText></View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <AppText size={11} muted>Coins Earned</AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <CoinIcon size={14} />
-                  <AppText weight="extrabold" size={14} color={palette.green}>+{fmtCoins(data.tiers.b.coinsEarned)}</AppText>
-                </View>
-              </View>
-            </View>
-          </Card>
-
-          {/* Tier C */}
-          <Card style={styles.tierCard}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={[styles.tierBadge, { backgroundColor: '#FDF2F8', borderColor: '#EC4899' }]}>
-                <AppText weight="extrabold" size={14} color="#9D174D">Tier C</AppText>
-              </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <AppText weight="extrabold" size={15}>3rd-Tier Network</AppText>
-                  <View style={[styles.pctPill, { backgroundColor: '#FCE7F3', borderColor: '#F472B6' }]}><AppText weight="extrabold" size={12} color="#9D174D">{data.tiers.c.percent}% Commission</AppText></View>
-                </View>
-                <AppText size={12} muted style={{ marginTop: 2 }}>Extended community referrals</AppText>
-              </View>
-            </View>
-            <View style={styles.tierStatsRow}>
-              <View><AppText size={11} muted>Network</AppText><AppText weight="bold" size={14}>{data.tiers.c.count} friends</AppText></View>
-              <View style={{ alignItems: 'flex-end' }}>
-                <AppText size={11} muted>Coins Earned</AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <CoinIcon size={14} />
-                  <AppText weight="extrabold" size={14} color={palette.green}>+{fmtCoins(data.tiers.c.coinsEarned)}</AppText>
-                </View>
-              </View>
-            </View>
-          </Card>
-        </View>
+        <PetAnchor id="referral.tiers">
+          <AppText variant="section" style={{ marginBottom: 12 }}>{t('referral.tierBreakdown')}</AppText>
+          <View style={{ gap: 12 }}>
+            {tierCards.map((tier) => (
+              <PetAnchor key={tier.id} id={tier.id}>
+                <Card style={styles.tierCard}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <View style={[styles.tierBadge, { backgroundColor: tier.badgeBg, borderColor: tier.badgeBorder }]}>
+                      <AppText weight="extrabold" size={13} color={tier.badgeText}>
+                        {t('referral.tierLabel', { tier: tier.tier })}
+                      </AppText>
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                        <AppText weight="extrabold" size={15}>{tier.title}</AppText>
+                        <View style={[styles.pctPill, { backgroundColor: tier.pillBg, borderColor: tier.pillBorder }]}>
+                          <AppText weight="extrabold" size={12} color={tier.badgeText}>
+                            {t('referral.commissionPct', { percent: tier.data.percent })}
+                          </AppText>
+                        </View>
+                      </View>
+                      <AppText size={12} muted style={{ marginTop: 2 }}>{tier.desc}</AppText>
+                    </View>
+                  </View>
+                  <View style={styles.tierStatsRow}>
+                    <View>
+                      <AppText size={11} muted>{t('referral.network')}</AppText>
+                      <AppText weight="bold" size={14}>{t('referral.friendsCount', { count: tier.data.count })}</AppText>
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <AppText size={11} muted>{t('referral.coinsEarned')}</AppText>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <CoinIcon size={14} />
+                        <AppText numeric weight="extrabold" size={14} color="#047857">+{fmtCoins(tier.data.coinsEarned)}</AppText>
+                      </View>
+                    </View>
+                  </View>
+                </Card>
+              </PetAnchor>
+            ))}
+          </View>
+        </PetAnchor>
 
         {/* Claim / Apply Friend's Code */}
-        <Card style={{ gap: 12 }}>
-          <AppText variant="section">Were you referred by a friend?</AppText>
-          {data.referredBy ? (
-            <View style={styles.referredBox}>
-              <Ionicons name="checkmark-circle" size={20} color={palette.green} />
-              <AppText size={13} weight="bold" color="#166534">
-                Referred by {data.referredBy.name}
-              </AppText>
-            </View>
-          ) : (
-            <>
-              <AppText size={13} muted>Enter their referral code to link your account.</AppText>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
-                <TextInput
-                  value={claimInput}
-                  onChangeText={setClaimInput}
-                  placeholder="e.g. TW7K89M"
-                  placeholderTextColor="#9CA3AF"
-                  autoCapitalize="characters"
-                  style={[styles.claimInput, { fontFamily: font('bold') }]}
-                />
-                <Button
-                  title="Apply"
-                  onPress={() => claim.mutate(claimInput)}
-                  disabled={!claimInput.trim() || claim.isPending}
-                  loading={claim.isPending}
-                  size="md"
-                />
+        <PetAnchor id="referral.claim">
+          <Card style={{ gap: 12 }}>
+            <AppText variant="section">{t('referral.referredQuestion')}</AppText>
+            {data.referredBy ? (
+              <View style={styles.referredBox}>
+                <Ionicons name="checkmark-circle" size={20} color="#047857" />
+                <AppText size={13} weight="bold" color="#166534">
+                  {t('referral.referredBy', { name: data.referredBy.name })}
+                </AppText>
               </View>
-            </>
-          )}
-        </Card>
+            ) : (
+              <PetAnchor id="referral.claimForm" style={{ gap: 12 }}>
+                <AppText size={13} muted>{t('referral.claimPrompt')}</AppText>
+                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                  <TextInput
+                    value={claimInput}
+                    onChangeText={setClaimInput}
+                    placeholder={t('referral.claimPlaceholder')}
+                    accessibilityLabel={t('referral.claimPrompt')}
+                    placeholderTextColor="#6B7280"
+                    autoCapitalize="characters"
+                    style={[styles.claimInput, { fontFamily: font('bold') }]}
+                  />
+                  <Button
+                    title={t('referral.apply')}
+                    onPress={() => claim.mutate(claimInput)}
+                    disabled={!claimInput.trim() || claim.isPending}
+                    loading={claim.isPending}
+                    size="md"
+                  />
+                </View>
+              </PetAnchor>
+            )}
+          </Card>
+        </PetAnchor>
 
         {/* How it Works Explainer */}
-        <Card style={{ gap: 12, backgroundColor: '#F8FAFC' }}>
-          <AppText weight="extrabold" size={16}>How Multi-Level Referral Works</AppText>
-          <View style={styles.stepRow}>
-            <View style={styles.stepNum}><AppText weight="extrabold" size={13} color="#FFFFFF">1</AppText></View>
-            <View style={{ flex: 1 }}>
-              <AppText weight="bold" size={14}>Share Your Unique Code</AppText>
-              <AppText size={12} muted>Invite friends to join Testwise with your code.</AppText>
-            </View>
-          </View>
-          <View style={styles.stepRow}>
-            <View style={styles.stepNum}><AppText weight="extrabold" size={13} color="#FFFFFF">2</AppText></View>
-            <View style={{ flex: 1 }}>
-              <AppText weight="bold" size={14}>Grow Your 3-Level Network</AppText>
-              <AppText size={12} muted>Your friends invite others (Tier B) and they invite others (Tier C).</AppText>
-            </View>
-          </View>
-          <View style={styles.stepRow}>
-            <View style={styles.stepNum}><AppText weight="extrabold" size={13} color="#FFFFFF">3</AppText></View>
-            <View style={{ flex: 1 }}>
-              <AppText weight="bold" size={14}>Earn Real Withdrawal Commissions</AppText>
-              <AppText size={12} muted>See the current rates above for eligible withdrawals across your referral network.</AppText>
-            </View>
-          </View>
-        </Card>
-
-        {/* Recent Commissions Ledger */}
-        <Card style={{ gap: 10 }}>
-          <AppText weight="extrabold" size={16}>Recent Commission Ledger</AppText>
-          {!data.recentCommissions.length ? (
-            <StateView icon="gift-outline" title="No referral commissions yet" body="Share your invite code to start earning passive commissions!" />
-          ) : (
-            data.recentCommissions.map((c) => (
-              <View key={c.id} style={styles.commRow}>
-                <View style={[styles.commTier, { backgroundColor: c.tier === 'A' ? '#FEF3C7' : c.tier === 'B' ? '#EFF6FF' : '#FDF2F8' }]}>
-                  <AppText weight="extrabold" size={11} color="#92400E">Tier {c.tier}</AppText>
+        <PetAnchor id="referral.howItWorks">
+          <Card style={{ gap: 12, backgroundColor: '#F8FAFC' }}>
+            <AppText weight="extrabold" size={16}>{t('referral.howItWorks')}</AppText>
+            {[
+              { n: '1', title: t('referral.step1Title'), desc: t('referral.step1Desc') },
+              { n: '2', title: t('referral.step2Title'), desc: t('referral.step2Desc') },
+              { n: '3', title: t('referral.step3Title'), desc: t('referral.step3Desc') },
+            ].map((stepItem) => (
+              <View key={stepItem.n} style={styles.stepRow}>
+                <View style={styles.stepNum}>
+                  <AppText weight="extrabold" size={13} color={palette.ink}>{stepItem.n}</AppText>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <AppText weight="bold" size={13}>{c.percent}% withdrawal commission</AppText>
-                  <AppText size={11} muted>{formatDateTime(c.createdAt, i18n.language.toLowerCase().startsWith('hi') ? 'HI' : 'EN')}</AppText>
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <CoinIcon size={14} />
-                  <AppText weight="extrabold" size={14} color={palette.green}>+{fmtCoins(c.coinsAwarded)}</AppText>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <AppText weight="bold" size={14}>{stepItem.title}</AppText>
+                  <AppText size={12} muted>{stepItem.desc}</AppText>
                 </View>
               </View>
-            ))
-          )}
-        </Card>
+            ))}
+          </Card>
+        </PetAnchor>
+
+        {/* Recent Commissions Ledger */}
+        <PetAnchor id="referral.commissions">
+          <Card style={{ gap: 10 }}>
+            <AppText weight="extrabold" size={16}>{t('referral.ledgerTitle')}</AppText>
+            {!data.recentCommissions.length ? (
+              <StateView icon="gift-outline" title={t('referral.ledgerEmpty')} body={t('referral.ledgerEmptyBody')} />
+            ) : (
+              data.recentCommissions.map((c) => (
+                <View key={c.id} style={styles.commRow}>
+                  <View style={[styles.commTier, { backgroundColor: c.tier === 'A' ? '#FEF3C7' : c.tier === 'B' ? '#EFF6FF' : '#FDF2F8' }]}>
+                    <AppText weight="extrabold" size={11} color="#92400E">{t('referral.tierLabel', { tier: c.tier })}</AppText>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <AppText weight="bold" size={13}>{t('referral.withdrawalCommissionRow', { percent: c.percent })}</AppText>
+                    <AppText size={11} muted>{formatDateTime(c.createdAt, i18n.language.toLowerCase().startsWith('hi') ? 'HI' : 'EN')}</AppText>
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <CoinIcon size={14} />
+                    <AppText numeric weight="extrabold" size={14} color="#047857">+{fmtCoins(c.coinsAwarded)}</AppText>
+                  </View>
+                </View>
+              ))
+            )}
+          </Card>
+        </PetAnchor>
       </ScrollView>
     </Screen>
   );
@@ -364,18 +401,19 @@ const styles = StyleSheet.create({
   heroCard: { backgroundColor: '#0B1530', padding: 20, overflow: 'hidden', borderRadius: radius.lg },
   heroGlow: { position: 'absolute', right: -40, top: -40, width: 200, height: 200, borderRadius: 100, backgroundColor: 'rgba(245,158,11,0.22)' },
   heroBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(245,158,11,0.3)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  codeBox: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: radius.md, padding: 14, marginTop: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
+  codeBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: radius.md, padding: 14, marginTop: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
   codeBtn: { width: 44, height: 44, borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  summaryBar: { flexDirection: 'row', backgroundColor: '#F8FAFC', borderRadius: radius.md, padding: 12, marginTop: 6 },
-  summaryItem: { flex: 1 },
-  tierCard: { borderColor: '#F1F2F4', borderWidth: 1, gap: 12 },
-  tierBadge: { width: 52, height: 32, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  pctPill: { backgroundColor: '#FEF3C7', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, borderColor: '#FCD34D' },
+  summaryBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, backgroundColor: '#F8FAFC', borderRadius: radius.md, padding: 12, marginTop: 6 },
+  summaryItem: { flex: 1, minWidth: 120 },
+  summaryItemDivided: { borderLeftWidth: 1, borderLeftColor: '#E2E8F0', paddingLeft: 12 },
+  tierCard: { borderColor: '#E2E8F0', borderWidth: 1, gap: 12 },
+  tierBadge: { minWidth: 58, paddingHorizontal: 8, height: 32, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  pctPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
   tierStatsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 10 },
   referredBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F0FDF4', padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: '#BBF7D0' },
-  claimInput: { flex: 1, backgroundColor: '#F3F4F6', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15, color: palette.ink },
+  claimInput: { flex: 1, minWidth: 0, minHeight: 48, backgroundColor: '#F3F4F6', borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, color: palette.ink },
   stepRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  stepNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
+  stepNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   commRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   commTier: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
 });

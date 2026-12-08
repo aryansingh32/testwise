@@ -112,6 +112,8 @@ export const seriesSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(80),
   titleEn: z.string().trim().min(2).max(160),
   titleHi: z.string().trim().max(160).optional().nullable(),
+  subtitleEn: z.string().trim().max(240).optional().nullable(),
+  subtitleHi: z.string().trim().max(240).optional().nullable(),
   descriptionEn: optionalText,
   descriptionHi: optionalText,
   examId: z.string().optional().nullable(),
@@ -128,6 +130,105 @@ export const seriesSchema = z.object({
   tests: z.array(z.object({ testId: z.string(), freePreview: z.boolean().default(false) })).max(500),
 });
 export type SeriesInput = z.infer<typeof seriesSchema>;
+
+export const seriesReviewSchema = z.object({
+  rating: z.number().int().min(1).max(5),
+  title: z.string().trim().max(100).optional().nullable(),
+  comment: z.string().trim().max(1000).optional().nullable(),
+});
+export type SeriesReviewInput = z.infer<typeof seriesReviewSchema>;
+
+export const storeSectionUpdateSchema = z.object({
+  sections: z
+    .array(
+      z.object({
+        key: z.enum([
+          'STORE_PROMOS',
+          'SHOP_BY_EXAM',
+          'RECENTLY_VIEWED',
+          'RECOMMENDED',
+          'TRENDING',
+          'BEST_OFFERS',
+          'WITHIN_BALANCE',
+          'FREE_PRACTICE',
+          'NEW_RELEASES',
+          'SUBJECT_PATHWAYS',
+          'CUSTOM_COLLECTIONS',
+          'BROWSE_ALL',
+        ]),
+        titleEn: z.string().trim().min(1).max(80),
+        titleHi: z.string().trim().max(80).optional().nullable(),
+        subtitleEn: z.string().trim().max(160).optional().nullable(),
+        subtitleHi: z.string().trim().max(160).optional().nullable(),
+        layoutVariant: z.enum(['CAROUSEL', 'GRID_2COL', 'HORIZONTAL_LIST', 'DEAL_GRID', 'EXAM_GRID', 'CATALOG']),
+        maxItems: z.number().int().min(1).max(40),
+        enabled: z.boolean(),
+        sortOrder: z.number().int(),
+      }),
+    )
+    .min(1),
+});
+export type StoreSectionUpdateInput = z.infer<typeof storeSectionUpdateSchema>;
+
+export const storeCollectionSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(80),
+  titleEn: z.string().trim().min(2).max(120),
+  titleHi: z.string().trim().max(120).optional().nullable(),
+  subtitleEn: z.string().trim().max(240).optional().nullable(),
+  subtitleHi: z.string().trim().max(240).optional().nullable(),
+  badgeEn: z.string().trim().max(30).optional().nullable(),
+  badgeHi: z.string().trim().max(30).optional().nullable(),
+  accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#F59E0B'),
+  ruleType: z.enum(['CURATED', 'EXAM', 'SUBJECT', 'TEST_KIND', 'FREE', 'OFFERS']).default('CURATED'),
+  examId: z.string().optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+  testKind: z.enum(['TOURNAMENT', 'PRACTICE', 'MOCK', 'SECTIONAL', 'PREVIOUS_YEAR']).optional().nullable(),
+  layoutVariant: z.enum(['CAROUSEL', 'GRID_2COL', 'HORIZONTAL_LIST', 'DEAL_GRID']).default('CAROUSEL'),
+  maxItems: z.number().int().min(1).max(24).default(8),
+  active: z.boolean().default(true),
+  sortOrder: z.number().int().default(0),
+  startsAt: isoDate.optional().nullable(),
+  endsAt: isoDate.optional().nullable(),
+  seriesIds: z.array(z.string()).max(50).default([]),
+});
+export type StoreCollectionInput = z.infer<typeof storeCollectionSchema>;
+
+export const storeDiscountEventSchema = z
+  .object({
+    slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(80),
+    titleEn: z.string().trim().min(2).max(120),
+    titleHi: z.string().trim().max(120).optional().nullable(),
+    subtitleEn: z.string().trim().max(240).optional().nullable(),
+    subtitleHi: z.string().trim().max(240).optional().nullable(),
+    badgeEn: z.string().trim().max(30).optional().nullable(),
+    badgeHi: z.string().trim().max(30).optional().nullable(),
+    accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#F59E0B'),
+    bannerImageUrl: z.string().max(500).optional().nullable(),
+    scopeType: z.enum(['ALL', 'EXAM', 'SELECTED']).default('ALL'),
+    examId: z.string().optional().nullable(),
+    discountType: z.enum(['PERCENT', 'FLAT_PAISE']).default('PERCENT'),
+    percentOff: z.number().int().min(1).max(90).optional().nullable(),
+    amountOffPaise: z.number().int().min(100).optional().nullable(),
+    stackWithCoupon: z.boolean().default(false),
+    priority: z.number().int().min(-100).max(1000).default(0),
+    active: z.boolean().default(true),
+    startsAt: isoDate,
+    endsAt: isoDate,
+    seriesIds: z.array(z.string()).max(200).default([]),
+  })
+  .refine((e) => (e.discountType === 'PERCENT' ? !!e.percentOff : !!e.amountOffPaise), {
+    message: 'Specify percentage or rupee discount amount',
+    path: ['percentOff'],
+  })
+  .refine((e) => Date.parse(e.endsAt) > Date.parse(e.startsAt), {
+    message: 'End time must be after start time',
+    path: ['endsAt'],
+  })
+  .refine((e) => e.scopeType !== 'EXAM' || !!e.examId, {
+    message: 'Select an exam for exam-scoped event',
+    path: ['examId'],
+  });
+export type StoreDiscountEventInput = z.infer<typeof storeDiscountEventSchema>;
 
 export const couponSchema = z
   .object({
@@ -149,7 +250,7 @@ export const checkoutSchema = z.object({
 });
 
 export const razorpayVerifySchema = z.object({
-  orderId: z.string().uuid(),
+  orderId: z.string().trim().min(8).max(64).regex(/^[a-zA-Z0-9_-]+$/),
   razorpayOrderId: z.string().min(1),
   razorpayPaymentId: z.string().min(1),
   razorpaySignature: z.string().min(1),

@@ -1,4 +1,5 @@
-import { BadRequestException, Body, ConflictException, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, NotFoundException, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Prisma, type AdminUser, type SeriesStatus, type TestStatus } from '@prisma/client';
 import {
   assembleSchema,
@@ -9,16 +10,22 @@ import {
   resultActionSchema,
   rewardActionSchema,
   seriesSchema,
+  storeCollectionSchema,
+  storeDiscountEventSchema,
+  storeSectionUpdateSchema,
   testSchema,
   ticketReplySchema,
   type SeriesInput,
+  type StoreDiscountEventInput,
   type TestInput,
 } from '@testwise/shared';
 import { z } from 'zod';
-import { AdminActor, AdminAuthGuard, CurrentAdmin, RequirePermission } from '../common/auth.guards';
+import { AdminActor, AdminAuthGuard, CurrentAdmin, RequirePermission, UserAuthGuard } from '../common/auth.guards';
 import { parsePaging } from '../common/pagination';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
+import { RedisService } from '../common/redis.service';
+import { StorageService } from '../common/storage.service';
 import { TokensService } from '../common/tokens.service';
 import { ZodPipe } from '../common/zod.pipe';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -95,7 +102,16 @@ export class AdminStoreController {
     private readonly store: StoreService,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly storage: StorageService,
   ) {}
+
+  @Post('series/image')
+  @RequirePermission(Permission.STORE_WRITE)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
+  async seriesImage(@UploadedFile() file?: { originalname: string; buffer: Buffer }) {
+    if (!file) throw new BadRequestException('Attach an image as "file"');
+    return { url: await this.storage.saveImage(file.originalname, file.buffer, 'series') };
+  }
 
   @Get('series')
   @RequirePermission(Permission.CONTENT_READ)
@@ -162,6 +178,73 @@ export class AdminStoreController {
     const c = await this.prisma.coupon.update({ where: { id }, data: this.couponData(body) });
     await this.audit.log(actor, { action: 'coupon.update', entityType: 'Coupon', entityId: id, before, after: c });
     return c;
+  }
+
+  @Get('sections')
+  @RequirePermission(Permission.CONTENT_READ)
+  sections() {
+    return this.store.adminListSections();
+  }
+
+  @Put('sections')
+  @RequirePermission(Permission.STORE_WRITE)
+  updateSections(@Body(new ZodPipe(storeSectionUpdateSchema)) body: z.infer<typeof storeSectionUpdateSchema>, @AdminActor() actor: AuditActor) {
+    return this.store.adminUpdateSections(body, actor);
+  }
+
+  @Get('collections')
+  @RequirePermission(Permission.CONTENT_READ)
+  collections() {
+    return this.store.adminListCollections();
+  }
+
+  @Post('collections')
+  @RequirePermission(Permission.STORE_WRITE)
+  createCollection(@Body(new ZodPipe(storeCollectionSchema)) body: z.infer<typeof storeCollectionSchema>, @AdminActor() actor: AuditActor) {
+    return this.store.adminCreateCollection(body, actor);
+  }
+
+  @Put('collections/:id')
+  @RequirePermission(Permission.STORE_WRITE)
+  updateCollection(@Param('id') id: string, @Body(new ZodPipe(storeCollectionSchema)) body: z.infer<typeof storeCollectionSchema>, @AdminActor() actor: AuditActor) {
+    return this.store.adminUpdateCollection(id, body, actor);
+  }
+
+  @Delete('collections/:id')
+  @RequirePermission(Permission.STORE_WRITE)
+  deleteCollection(@Param('id') id: string, @AdminActor() actor: AuditActor) {
+    return this.store.adminDeleteCollection(id, actor);
+  }
+
+  @Get('discount-events')
+  @RequirePermission(Permission.CONTENT_READ)
+  discountEvents() {
+    return this.store.adminListDiscountEvents();
+  }
+
+  @Post('discount-events')
+  @RequirePermission(Permission.STORE_WRITE)
+  createDiscountEvent(
+    @Body(new ZodPipe(storeDiscountEventSchema)) body: StoreDiscountEventInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.store.adminCreateDiscountEvent(body, actor);
+  }
+
+  @Put('discount-events/:id')
+  @RequirePermission(Permission.STORE_WRITE)
+  updateDiscountEvent(
+    @Param('id') id: string,
+    @Body(new ZodPipe(storeDiscountEventSchema)) body: StoreDiscountEventInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.store.adminUpdateDiscountEvent(id, body, actor);
+  }
+
+  @Delete('discount-events/:id')
+  @RequirePermission(Permission.STORE_WRITE)
+  deleteDiscountEvent(@Param('id') id: string, @AdminActor() actor: AuditActor) {
+    return this.store.adminDeleteDiscountEvent(id, actor);
   }
 }
 
@@ -320,6 +403,7 @@ export class AdminSupportController {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly tokens: TokensService,
+    private readonly redis: RedisService,
   ) {}
 
   @Get('tickets')
@@ -359,17 +443,25 @@ export class AdminSupportController {
   async deleteUser(@Param('userId') userId: string, @Body(new ZodPipe(reasonSchema)) body: { reason: string }, @AdminActor() actor: AuditActor) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user || user.deletedAt) throw new NotFoundException('User not found');
-    const [pendingRefunds, pendingRewards] = await Promise.all([
+    const [pendingRefunds, pendingRewards, pendingRedemptions, walletRow, activeDuelRooms] = await Promise.all([
       this.prisma.refund.count({ where: { order: { userId }, status: { in: ['REQUESTED', 'APPROVED'] } } }),
       this.prisma.resultEntry.count({ where: { userId, rewardStatus: { in: ['ELIGIBLE', 'APPROVED'] } } }),
+      this.prisma.redemption?.count ? this.prisma.redemption.count({ where: { userId, status: { in: ['PENDING', 'APPROVED'] } } }) : Promise.resolve(0),
+      this.prisma.wallet?.findUnique ? this.prisma.wallet.findUnique({ where: { userId }, select: { held: true } }) : Promise.resolve(null),
+      this.prisma.duelRoom?.count ? this.prisma.duelRoom.count({ where: { OR: [{ playerAId: userId }, { playerBId: userId }], status: { in: ['WAITING', 'MATCHED', 'ACTIVE'] } } }) : Promise.resolve(0),
     ]);
-    if (pendingRefunds || pendingRewards) throw new ConflictException('Resolve pending refunds and rewards before deleting this account');
+    if (pendingRefunds || pendingRewards || pendingRedemptions || (walletRow?.held ?? 0) > 0 || activeDuelRooms) {
+      throw new ConflictException('Resolve pending refunds, rewards, redemptions, held coins, and active duel seats before deleting this account');
+    }
     await this.prisma.user.update({
       where: { id: userId },
       data: { email: null, passwordHash: null, phone: null, firebaseUid: null, displayName: 'Deleted user', avatarUrl: null, dateOfBirth: null, status: 'SUSPENDED', deletedAt: new Date() },
     });
     await this.tokens.revokeAll('USER', userId);
     await this.prisma.supportTicket.updateMany({ where: { userId, category: 'DATA_DELETION', status: { not: 'CLOSED' } }, data: { status: 'CLOSED' } });
+    await this.prisma.$executeRaw`UPDATE "VisitorSession" SET "endedAt" = COALESCE("endedAt", now()) WHERE "userId" = ${userId}`;
+    await this.redis.setJson(`revoked:user:${userId}`, { at: Date.now() }, 30);
+    await this.redis.publish('user:invalidated', { userId });
     // Financial records and results are retained (anonymised) as required for audit.
     await this.audit.log(actor, { action: 'user.deleted', entityType: 'User', entityId: userId, meta: { reason: body.reason } });
     return { ok: true };

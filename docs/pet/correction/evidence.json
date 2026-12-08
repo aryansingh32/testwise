@@ -1,0 +1,2812 @@
+{
+  "fixture": true,
+  "states": [
+    {
+      "width": 320,
+      "trace": [
+        {
+          "state": "pet-state-GREETING",
+          "time": 2051.800000000745
+        },
+        {
+          "state": "pet-state-JUMPING",
+          "time": 4654.900000002235
+        }
+      ]
+    },
+    {
+      "width": 393,
+      "trace": [
+        {
+          "state": "pet-state-GREETING",
+          "time": 746.0999999977648
+        },
+        {
+          "state": "pet-state-JUMPING",
+          "time": 2481.39999999851
+        },
+        {
+          "state": "pet-state-LANDING",
+          "time": 3784.099999997765
+        },
+        {
+          "state": "pet-state-IDLE",
+          "time": 4030
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "trace": [
+        {
+          "state": "pet-state-GREETING",
+          "time": 725.1999999992549
+        },
+        {
+          "state": "pet-state-JUMPING",
+          "time": 2475.60000000149
+        },
+        {
+          "state": "pet-state-LANDING",
+          "time": 3731.300000000745
+        },
+        {
+          "state": "pet-state-IDLE",
+          "time": 3975.300000000745
+        }
+      ]
+    },
+    {
+      "width": 1115,
+      "trace": [
+        {
+          "state": "pet-state-GREETING",
+          "time": 1146.9000000022352
+        },
+        {
+          "state": "pet-state-JUMPING",
+          "time": 3267.300000000745
+        },
+        {
+          "state": "pet-state-LANDING",
+          "time": 4757.10000000149
+        },
+        {
+          "state": "pet-state-IDLE",
+          "time": 5005.900000002235
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "trace": [
+        {
+          "state": "pet-state-GREETING",
+          "time": 838.1000000014901
+        },
+        {
+          "state": "pet-state-JUMPING",
+          "time": 2506.900000002235
+        },
+        {
+          "state": "pet-state-LANDING",
+          "time": 3892.300000000745
+        },
+        {
+          "state": "pet-state-IDLE",
+          "time": 4135.70000000298
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "width": 320,
+      "performance": {
+        "lcp": 2192,
+        "cls": 0.1418202835648148,
+        "inp": null,
+        "shifts": [
+          {
+            "at": 1033.300000000745,
+            "value": 0.008888888888888889,
+            "sources": [
+              {
+                "html": "<body>\n    <!-- Use static rendering with Expo Router to support running without JavaScript. -->\n    <noscript>\n      You need to enable JavaScript to run this app.\n    </noscript>\n    <!-- The root e",
+                "previous": [
+                  8,
+                  8,
+                  304,
+                  892
+                ],
+                "current": [
+                  0,
+                  0,
+                  320,
+                  900
+                ]
+              }
+            ]
+          },
+          {
+            "at": 1797.1000000014901,
+            "value": 0.13021201388888887,
+            "sources": [
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; align-items: center; gap: 10px;\"><div class=\"css-g5y9jx r-1awozwy r-m0idy1 r-1q9bdsx r-eu3ka r-1777fci r-1aockid\"><div dir=\"auto\" class=\"css-146c3p1",
+                "previous": [
+                  20,
+                  16,
+                  119.71875,
+                  40
+                ],
+                "current": [
+                  20,
+                  12,
+                  136.5625,
+                  40
+                ]
+              },
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; gap: 8px;\"><div class=\"css-g5y9jx r-1awozwy r-1skz2e0 r-16uyjmq r-18u37iz\"><button aria-label=\"Wallet\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx ",
+                "previous": [
+                  150.5,
+                  12,
+                  149.5,
+                  48
+                ],
+                "current": [
+                  20,
+                  60,
+                  151.90625,
+                  48
+                ]
+              },
+              {
+                "html": "<div aria-label=\"Loading…\" role=\"progressbar\" class=\"css-g5y9jx r-1awozwy r-uaa2di r-1777fci r-1qrrd7t r-cxgwc0\" style=\"flex: 1 1 0%;\"><div role=\"progressbar\" aria-valuemax=\"1\" aria-valuemin=\"0\" class",
+                "previous": [
+                  0,
+                  72,
+                  320,
+                  754
+                ],
+                "current": [
+                  0,
+                  120,
+                  320,
+                  706
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  74.328125,
+                  869.5,
+                  43.328125,
+                  17
+                ],
+                "current": [
+                  68.125,
+                  869.5,
+                  55.734375,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  138.015625,
+                  869.5,
+                  43.953125,
+                  17
+                ],
+                "current": [
+                  134.90625,
+                  869.5,
+                  50.1875,
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "at": 1989.699999999255,
+            "value": 0.0003844270833333333,
+            "sources": [
+              {
+                "html": "<button aria-label=\"How coins work\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-1fuqb1j r-1777fci r-1pl7oy7 r-rwqe4o\" type=\"button\"><div dir=\"auto\" class=\"css-146c3p1 ",
+                "previous": [
+                  67.90625,
+                  60,
+                  48,
+                  48
+                ],
+                "current": [
+                  85.0625,
+                  60,
+                  48,
+                  48
+                ]
+              },
+              {
+                "html": "<button aria-label=\"Notifications\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-1w914xz r-1fuqb1j r-h3s6tt r-1777fci r-rwqe4o\" type=\"button\"><div dir=\"auto\" class=\"css-",
+                "previous": [
+                  123.90625,
+                  60,
+                  48,
+                  48
+                ],
+                "current": [
+                  141.0625,
+                  60,
+                  48,
+                  48
+                ]
+              }
+            ]
+          },
+          {
+            "at": 2168.400000002235,
+            "value": 0.0023349537037037037,
+            "sources": [
+              {
+                "html": "<button aria-label=\"Quiz battle. Answer faster than another student\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1w914xz r-1il36b r-1867qdf r-rs99b7 r-ojf8lh r-1aiv68t r-nsbfu8 ",
+                "previous": [
+                  20,
+                  721,
+                  130.9375,
+                  105
+                ],
+                "current": [
+                  20,
+                  743,
+                  130.9375,
+                  83
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"body\" class=\"css-146c3p1\" style=\"font-family: PlusJakartaSans_400Regular; font-size: 14px; color: rgb(107, 114, 128); line-height: 22px;\">Answer faster than another st",
+                "previous": [
+                  37,
+                  822,
+                  96.9375,
+                  4
+                ],
+                "current": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "html": "<button aria-label=\"Fix mistakes. Revise questions you got wrong\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1w914xz r-1il36b r-1867qdf r-rs99b7 r-ojf8lh r-1aiv68t r-nsbfu8 r-1",
+                "previous": [
+                  159.0625,
+                  721,
+                  130.9375,
+                  105
+                ],
+                "current": [
+                  159.0625,
+                  743,
+                  130.9375,
+                  83
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"body\" class=\"css-146c3p1\" style=\"font-family: PlusJakartaSans_400Regular; font-size: 14px; color: rgb(107, 114, 128); line-height: 22px;\">Revise questions you got wron",
+                "previous": [
+                  176.0625,
+                  822,
+                  98,
+                  4
+                ],
+                "current": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "resources": 61
+    },
+    {
+      "width": 320,
+      "spotlight": true
+    },
+    {
+      "width": 320,
+      "hidden": true,
+      "instances": 1
+    },
+    {
+      "width": 393,
+      "performance": {
+        "lcp": 652,
+        "cls": 0.020552562395941318,
+        "inp": null,
+        "shifts": [
+          {
+            "at": 291.69999999925494,
+            "value": 0.008888888888888889,
+            "sources": [
+              {
+                "html": "<body>\n    <!-- Use static rendering with Expo Router to support running without JavaScript. -->\n    <noscript>\n      You need to enable JavaScript to run this app.\n    </noscript>\n    <!-- The root e",
+                "previous": [
+                  8,
+                  8,
+                  377,
+                  892
+                ],
+                "current": [
+                  0,
+                  0,
+                  393,
+                  900
+                ]
+              }
+            ]
+          },
+          {
+            "at": 585.5999999977648,
+            "value": 0.00005167809348788993,
+            "sources": [
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  96.21875,
+                  869.5,
+                  43.328125,
+                  17
+                ],
+                "current": [
+                  90.015625,
+                  869.5,
+                  55.734375,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  174.5,
+                  869.5,
+                  43.953125,
+                  17
+                ],
+                "current": [
+                  171.390625,
+                  869.5,
+                  50.1875,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  255.75,
+                  869.5,
+                  38.65625,
+                  17
+                ],
+                "current": [
+                  250.5,
+                  869.5,
+                  49.140625,
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "at": 617.3999999985099,
+            "value": 0.0004371925360474979,
+            "sources": [
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; gap: 8px;\"><div class=\"css-g5y9jx r-1awozwy r-1skz2e0 r-16uyjmq r-18u37iz\"><button aria-label=\"Wallet\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx ",
+                "previous": [
+                  221.09375,
+                  12,
+                  151.90625,
+                  48
+                ],
+                "current": [
+                  203.9375,
+                  12,
+                  169.0625,
+                  48
+                ]
+              }
+            ]
+          },
+          {
+            "at": 634.5,
+            "value": 0.011174802877517043,
+            "sources": [
+              {
+                "html": "<div dir=\"auto\" data-typography=\"body\" class=\"css-146c3p1\" style=\"font-family: PlusJakartaSans_400Regular; font-size: 12px; color: rgb(107, 114, 128); line-height: 19px;\">135 XP to the next level</div",
+                "previous": [
+                  37,
+                  305,
+                  309,
+                  19
+                ],
+                "current": [
+                  37,
+                  324,
+                  309,
+                  19
+                ]
+              },
+              {
+                "html": "<button role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73\" type=\"button\" style=\"min-height: 44px; justify-content: center;\"><div dir=\"auto\" data-typography=\"body\" class=\"css-146c3p1\" st",
+                "previous": [
+                  37,
+                  336,
+                  309,
+                  44
+                ],
+                "current": [
+                  37,
+                  355,
+                  309,
+                  44
+                ]
+              },
+              {
+                "html": "<div class=\"css-g5y9jx r-u9wvl5\" style=\"margin-top: 16px;\"><div class=\"css-g5y9jx r-18u37iz r-1w6e6rj r-1wtj0ep r-1i6dfp5\"><div class=\"css-g5y9jx\" data-testid=\"pet-anchor-home.practice\" style=\"width: ",
+                "previous": [
+                  0,
+                  413,
+                  383,
+                  358
+                ],
+                "current": [
+                  0,
+                  432,
+                  383,
+                  358
+                ]
+              },
+              {
+                "html": "<div class=\"css-g5y9jx r-u9wvl5\" style=\"margin-top: 12px;\"><div class=\"css-g5y9jx\" data-testid=\"pet-anchor-home.overview\"><button role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73\" type",
+                "previous": [
+                  0,
+                  783,
+                  383,
+                  43
+                ],
+                "current": [
+                  0,
+                  802,
+                  383,
+                  24
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "resources": 69
+    },
+    {
+      "width": 393,
+      "spotlight": true
+    },
+    {
+      "width": 393,
+      "hidden": true,
+      "instances": 1
+    },
+    {
+      "width": 768,
+      "performance": {
+        "lcp": 648,
+        "cls": 0.013884783609021348,
+        "inp": null,
+        "shifts": [
+          {
+            "at": 294.6000000014901,
+            "value": 0.008888888888888889,
+            "sources": [
+              {
+                "html": "<body>\n    <!-- Use static rendering with Expo Router to support running without JavaScript. -->\n    <noscript>\n      You need to enable JavaScript to run this app.\n    </noscript>\n    <!-- The root e",
+                "previous": [
+                  8,
+                  8,
+                  752,
+                  892
+                ],
+                "current": [
+                  0,
+                  0,
+                  768,
+                  900
+                ]
+              }
+            ]
+          },
+          {
+            "at": 554.5,
+            "value": 0.000026444649402006172,
+            "sources": [
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  34.328125,
+                  122.5,
+                  43.328125,
+                  17
+                ],
+                "current": [
+                  28.125,
+                  122.5,
+                  55.734375,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  34.015625,
+                  194.5,
+                  43.953125,
+                  17
+                ],
+                "current": [
+                  30.90625,
+                  194.5,
+                  50.1875,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  36.671875,
+                  266.5,
+                  38.65625,
+                  17
+                ],
+                "current": [
+                  31.421875,
+                  266.5,
+                  49.140625,
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "at": 602.6999999992549,
+            "value": 0.00022371961805555554,
+            "sources": [
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; gap: 8px;\"><div class=\"css-g5y9jx r-1awozwy r-1skz2e0 r-16uyjmq r-18u37iz\"><button aria-label=\"Wallet\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx ",
+                "previous": [
+                  596.09375,
+                  12,
+                  151.90625,
+                  48
+                ],
+                "current": [
+                  578.9375,
+                  12,
+                  169.0625,
+                  48
+                ]
+              }
+            ]
+          },
+          {
+            "at": 634.8999999985099,
+            "value": 0.004745730452674898,
+            "sources": [
+              {
+                "html": "<button aria-label=\"Quiz battle. Answer faster than another student\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1w914xz r-1il36b r-1867qdf r-rs99b7 r-ojf8lh r-1aiv68t r-nsbfu8 ",
+                "previous": [
+                  132,
+                  565,
+                  298.75,
+                  140
+                ],
+                "current": [
+                  132,
+                  587,
+                  298.75,
+                  140
+                ]
+              },
+              {
+                "html": "<button aria-label=\"Fix mistakes. Revise questions you got wrong\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1w914xz r-1il36b r-1867qdf r-rs99b7 r-ojf8lh r-1aiv68t r-nsbfu8 r-1",
+                "previous": [
+                  449.25,
+                  565,
+                  298.75,
+                  140
+                ],
+                "current": [
+                  449.25,
+                  587,
+                  298.75,
+                  140
+                ]
+              },
+              {
+                "html": "<div class=\"css-g5y9jx r-u9wvl5\" style=\"margin-top: 12px;\"><div class=\"css-g5y9jx\" data-testid=\"pet-anchor-home.overview\"><button role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73\" type",
+                "previous": [
+                  112,
+                  717,
+                  656,
+                  44
+                ],
+                "current": [
+                  112,
+                  739,
+                  656,
+                  44
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "resources": 69
+    },
+    {
+      "width": 768,
+      "spotlight": true
+    },
+    {
+      "width": 768,
+      "hidden": true,
+      "instances": 1
+    },
+    {
+      "width": 1115,
+      "performance": {
+        "lcp": 1088,
+        "cls": 0.0073314177843914015,
+        "inp": null,
+        "shifts": [
+          {
+            "at": 515,
+            "value": 0.007174887892376682,
+            "sources": [
+              {
+                "html": "<body>\n    <!-- Use static rendering with Expo Router to support running without JavaScript. -->\n    <noscript>\n      You need to enable JavaScript to run this app.\n    </noscript>\n    <!-- The root e",
+                "previous": [
+                  8,
+                  8,
+                  1099,
+                  892
+                ],
+                "current": [
+                  0,
+                  0,
+                  1115,
+                  900
+                ]
+              }
+            ]
+          },
+          {
+            "at": 942.3000000007451,
+            "value": 0.00001470252099713782,
+            "sources": [
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  34.328125,
+                  122.5,
+                  43.328125,
+                  17
+                ],
+                "current": [
+                  28.125,
+                  122.5,
+                  55.734375,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  34.015625,
+                  194.5,
+                  43.953125,
+                  17
+                ],
+                "current": [
+                  30.90625,
+                  194.5,
+                  50.1875,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  36.671875,
+                  266.5,
+                  38.65625,
+                  17
+                ],
+                "current": [
+                  31.421875,
+                  266.5,
+                  49.140625,
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "at": 1015.1000000014901,
+            "value": 0.00014182737101758197,
+            "sources": [
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; gap: 8px;\"><div class=\"css-g5y9jx r-1awozwy r-1skz2e0 r-16uyjmq r-18u37iz\"><button aria-label=\"Wallet\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx ",
+                "previous": [
+                  945.5,
+                  12,
+                  149.5,
+                  48
+                ],
+                "current": [
+                  925.9375,
+                  12,
+                  169.0625,
+                  48
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "resources": 69
+    },
+    {
+      "width": 1115,
+      "spotlight": true
+    },
+    {
+      "width": 1115,
+      "hidden": true,
+      "instances": 1
+    },
+    {
+      "width": 1440,
+      "performance": {
+        "lcp": 760,
+        "cls": 0.005638943644708076,
+        "inp": null,
+        "shifts": [
+          {
+            "at": 320.4000000022352,
+            "value": 0.005555555555555556,
+            "sources": [
+              {
+                "html": "<body>\n    <!-- Use static rendering with Expo Router to support running without JavaScript. -->\n    <noscript>\n      You need to enable JavaScript to run this app.\n    </noscript>\n    <!-- The root e",
+                "previous": [
+                  8,
+                  8,
+                  1424,
+                  892
+                ],
+                "current": [
+                  0,
+                  0,
+                  1440,
+                  900
+                ]
+              }
+            ]
+          },
+          {
+            "at": 660,
+            "value": 0.000008814883134002058,
+            "sources": [
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  165.328125,
+                  122.5,
+                  43.328125,
+                  17
+                ],
+                "current": [
+                  159.125,
+                  122.5,
+                  55.734375,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  165.015625,
+                  194.5,
+                  43.953125,
+                  17
+                ],
+                "current": [
+                  161.90625,
+                  194.5,
+                  50.1875,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-8akbws r-krxsd3 r-dnmrzs r-1qsk4np r-1udbk01 r-q4m81j\" style=\"-webkit-line-clamp: 2; font-family: PlusJakartaSans_700Bold; font-size: 12px;",
+                "previous": [
+                  167.671875,
+                  266.5,
+                  38.65625,
+                  17
+                ],
+                "current": [
+                  162.421875,
+                  266.5,
+                  49.140625,
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "at": 720,
+            "value": 0.00007457320601851852,
+            "sources": [
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; gap: 8px;\"><div class=\"css-g5y9jx r-1awozwy r-1skz2e0 r-16uyjmq r-18u37iz\"><button aria-label=\"Wallet\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx ",
+                "previous": [
+                  1137.09375,
+                  12,
+                  151.90625,
+                  48
+                ],
+                "current": [
+                  1119.9375,
+                  12,
+                  169.0625,
+                  48
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "resources": 68
+    },
+    {
+      "width": 1440,
+      "spotlight": true
+    },
+    {
+      "width": 1440,
+      "hidden": true,
+      "instances": 1
+    },
+    {
+      "protectedRoute": true,
+      "overlayCount": 0
+    }
+  ],
+  "errors": [],
+  "console": [
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    },
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    },
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    },
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    },
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    },
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:38353/_expo/static/js/web/entry-e4757914c492ac2e5c1bc82c51cda3db.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    }
+  ]
+}

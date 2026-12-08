@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/gate/cse/digital-logic/general-core-topics/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:06:04.739029+00:00",
+  "results": [
+    {
+      "id": "gate-cse_digital-logic_299",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "181f640de51286ef1b17396bf6a4674dc8d8525fbb13de1c5195a0fbeee332eb",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/digital-logic/general-core-topics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/digital-logic/general-core-topics/the-maximum-gate-delay-for-any-output-to-appear-in-an-gate-cse/"
+    },
+    {
+      "id": "gate-cse_digital-logic_307",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "ffa4ee7ccf872ddc8f53b6a75af912add4afe12bf504d89f87e8384768cc9dbc",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/digital-logic/general-core-topics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/digital-logic/general-core-topics/the-threshold-level-for-logic-1-in-the-ttl-family-is-gate-cse/"
+    }
+  ]
+}

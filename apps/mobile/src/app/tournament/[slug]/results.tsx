@@ -7,9 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { DetailState, Header } from '../../../components/Header';
 import { AppText, Avatar, Button, Pill, Screen, StateView, arena } from '../../../components/ui';
-import { api } from '../../../lib/api';
+import { api, resolveMediaUrl } from '../../../lib/api';
 import { formatDateTime, formatDuration, useLocalized } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
+import { PetAnchor } from '../../../pet/anchors';
+import { PetHelpButton, usePetPage } from '../../../pet/PetProvider';
+import { usePetScrollContainer } from '../../../pet/scroll';
 import { palette, radius } from '../../../theme/tokens';
 
 const REWARD_STEPS = ['ELIGIBLE', 'APPROVED', 'PAID'] as const;
@@ -36,13 +39,15 @@ export default function TournamentResults() {
   const { t } = useTranslation();
   const L = useLocalized();
   const { language } = useSession();
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('contest-results', 0);
+  usePetPage({ route: `/tournament/${slug ?? ''}/results`, pageKey: 'contest_results', scrollKey: 'contest-results', dark: true });
   const { data: r, error, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['tournament-results', slug],
     queryFn: () => api<TournamentResultDto>(`/v1/tournaments/${slug}/results`),
     refetchInterval: (q) => (q.state.data?.resultStatus === 'LIVE' ? 20_000 : false),
   });
 
-  if (isLoading || error || !r) return <DetailState title={t('results.title')} fallback="/arena" theme={arena} loading={isLoading} error={error} onRetry={refetch} />;
+  if (isLoading || error || !r) return <DetailState title={t('results.title')} fallback="/arena" theme={arena} loading={isLoading} error={error} onRetry={refetch} petAnchorId="ranking.overview" right={<PetHelpButton dark />} />;
 
   const me = r.me;
   const statusPill = r.resultStatus === 'FINAL' ? { label: t('results.final'), color: palette.green } : r.resultStatus === 'PROVISIONAL' ? { label: t('results.provisional'), color: palette.amber } : r.resultStatus === 'LIVE' ? { label: t('results.live'), color: palette.red } : null;
@@ -54,8 +59,11 @@ export default function TournamentResults() {
 
   return (
     <Screen theme={arena}>
-      <Header title={L(r.titleEn, r.titleHi) ?? ''} theme={arena} fallback="/tests" petAnchorId="ranking.overview" />
+      <Header title={L(r.titleEn, r.titleHi) ?? ''} theme={arena} fallback="/tests" petAnchorId="ranking.overview" right={<PetHelpButton dark />} />
       <FlatList
+        ref={bindScrollRef}
+        onScroll={onPetScroll}
+        scrollEventThrottle={32}
         data={r.leaderboard}
         keyExtractor={(x) => x.userId}
         refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#FFFFFF" />}
@@ -69,7 +77,8 @@ export default function TournamentResults() {
             {note && <AppText size={12} theme={arena} muted>{note}</AppText>}
 
             {me && (
-              <View style={styles.meCard}>
+              <PetAnchor id="ranking.summary">
+                <View style={styles.meCard}>
                 <View style={{ flexDirection: 'row', gap: 12 }}>
                   <View style={styles.meStat}>
                     <AppText size={11} color="rgba(255,255,255,0.6)">{t('results.yourRank')}</AppText>
@@ -119,13 +128,25 @@ export default function TournamentResults() {
                   )}
                 </View>
               </View>
+              </PetAnchor>
             )}
-            {r.verifyUrl && <Button title={t('results.verify')} variant="light" icon="shield-checkmark-outline" size="md" onPress={() => Linking.openURL(r.verifyUrl!)} />}
+            {r.verifyUrl && (
+              <PetAnchor id="ranking.verify">
+                <Button title={t('results.verify')} variant="light" icon="shield-checkmark-outline" size="md" onPress={() => Linking.openURL(resolveMediaUrl(r.verifyUrl) ?? r.verifyUrl!)} />
+              </PetAnchor>
+            )}
             <AppText variant="section" theme={arena} style={{ marginTop: 6 }}>{t('results.leaderboard')}</AppText>
           </View>
         }
-        renderItem={({ item, index }) => <Row r={item} i={index} />}
-        ListEmptyComponent={<StateView theme={arena} icon="podium-outline" title={t('results.noResults')} />}
+        renderItem={({ item, index }) => {
+          const row = <Row r={item} i={index} />;
+          return index === 0 ? <PetAnchor id="ranking.leaderboard">{row}</PetAnchor> : row;
+        }}
+        ListEmptyComponent={
+          <PetAnchor id="ranking.leaderboard">
+            <StateView theme={arena} icon="podium-outline" title={t('results.noResults')} />
+          </PetAnchor>
+        }
       />
     </Screen>
   );

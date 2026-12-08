@@ -1,6 +1,8 @@
+import { ForbiddenException } from '@nestjs/common';
 import { WalletService } from './wallet.service';
 import { readTopUpSnapshot } from './topup-snapshot';
 import { CONFIG_REGISTRY } from '@testwise/shared';
+import { AuthService } from '../auth/auth.service';
 import { Account } from '../payments/ledger.service';
 
 const terms = { version: 1, coins: 100, bonusCoins: 20, coinValuePaise: 10, title: 'Original offer' };
@@ -106,4 +108,125 @@ it('does not issue withdrawal commissions for voucher fulfillment', async () => 
   const commissions = jest.spyOn(service, 'distributeReferralCommissions').mockResolvedValue();
   await service.act('r', { action: 'FULFILL' }, { type: 'ADMIN', id: 'admin' });
   expect(commissions).not.toHaveBeenCalled();
+});
+
+it('WalletService.assertCanTopUp() excludes expired CREATED orders from the 24h cap', async () => {
+  const aggregate = jest.fn(async (args: { where: Record<string, unknown> }) => {
+    // Simulate DB behavior: expired CREATED orders are filtered out by OR: [{ status: 'PAID' }, { status: 'CREATED', expiresAt: { gt: now } }]
+    const orClauses = args.where.OR as Array<{ status: string; expiresAt?: { gt: Date } }>;
+    const hasPaid = orClauses?.some((c) => c.status === 'PAID');
+    const hasNonExpiredCreated = orClauses?.some((c) => c.status === 'CREATED' && c.expiresAt?.gt instanceof Date);
+    if (!hasPaid || !hasNonExpiredCreated) {
+      return { _sum: { amountPaise: 200_000 } };
+    }
+    return { _sum: { amountPaise: 100_000 } };
+  });
+  const tx: any = {
+    coinPack: { findUnique: jest.fn().mockResolvedValue({ id: 'pack_1', active: true, pricePaise: 50_000, coins: 500, bonusCoins: 0 }) },
+    user: { findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'u1', audience: 'EXAM', dateOfBirth: new Date('2000-01-01') }) },
+    wallet: { upsert: jest.fn().mockResolvedValue({ userId: 'u1', frozen: false }) },
+    order: { aggregate },
+  };
+  const config = {
+    get: jest.fn(async (key: string) => {
+      if (key === 'wallet.settings') {
+        return { enabled: true, topUpEnabled: true, minorTopUpAllowed: false, maxTopUpPaisePerDay: 200_000, automaticCoinGrantsEnabled: true };
+      }
+      if (key === 'policy.age') return { adultAge: 18 };
+      return {};
+    }),
+  };
+  const service = new WalletService({} as never, config as never, {} as never, {} as never, {} as never);
+
+  const pack = await service.assertCanTopUp('u1', 'pack_1', tx);
+  expect(pack.id).toBe('pack_1');
+  expect(aggregate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: expect.objectContaining({
+        OR: [{ status: 'PAID' }, { status: 'CREATED', expiresAt: { gt: expect.any(Date) } }],
+      }),
+    }),
+  );
+
+  aggregate.mockResolvedValueOnce({ _sum: { amountPaise: 180_000 } });
+  await expect(service.assertCanTopUp('u1', 'pack_1', tx)).rejects.toBeInstanceOf(ForbiddenException);
+});
+
+it('AuthService.updatePreferences() sets dateOfBirth once when missing and rejects overwriting an existing DOB', async () => {
+  const userRow: {
+    id: string;
+    email: string;
+    displayName: string;
+    avatarUrl: string | null;
+    language: 'EN' | 'HI';
+    audience: 'EXAM' | 'SCHOOL';
+    classLevel: number | null;
+    board: string | null;
+    targetYear: number | null;
+    dailyGoalQuestions: number;
+    dateOfBirth: Date | null;
+    guardianConsent: boolean;
+    onboardedAt: Date;
+    exams: { examId: string }[];
+    streakDays: number;
+    xp: number;
+    createdAt: Date;
+  } = {
+    id: 'u1',
+    email: 'u1@example.com',
+    displayName: 'Student',
+    avatarUrl: null,
+    language: 'EN',
+    audience: 'EXAM',
+    classLevel: null,
+    board: null,
+    targetYear: null,
+    dailyGoalQuestions: 25,
+    dateOfBirth: null,
+    guardianConsent: false,
+    onboardedAt: new Date('2026-01-01'),
+    exams: [],
+    streakDays: 1,
+    xp: 0,
+    createdAt: new Date('2026-01-01'),
+  };
+
+  const tx: any = {
+    $queryRaw: jest.fn().mockResolvedValue([{}]),
+    user: {
+      findUniqueOrThrow: jest.fn(async () => ({ dateOfBirth: userRow.dateOfBirth, guardianConsent: userRow.guardianConsent })),
+      update: jest.fn(async ({ data }: { data: Record<string, unknown> }) => {
+        Object.assign(userRow, data);
+        return { ...userRow };
+      }),
+    },
+  };
+  const prisma: any = {
+    user: { update: tx.user.update },
+    $transaction: jest.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)),
+  };
+  const config = {
+    get: jest.fn(async () => ({ adultAge: 18, minorRequiresGuardianConsent: true, ageVerificationEnabled: true })),
+  };
+  const auth = new AuthService(prisma, null as never, config as never, null as never, null as never, null as never, null as never, null as never);
+
+  const first = await auth.updatePreferences('u1', { dateOfBirth: '2000-05-10' });
+  expect(first.dateOfBirth).toBe('2000-05-10');
+  expect(first.isMinor).toBe(false);
+
+  // Idempotent retry with the same DOB succeeds
+  const same = await auth.updatePreferences('u1', { dateOfBirth: '2000-05-10', language: 'HI' });
+  expect(same.language).toBe('HI');
+
+  // Changing or clearing an already-set DOB is forbidden
+  await expect(auth.updatePreferences('u1', { dateOfBirth: '1999-01-01' })).rejects.toThrow('Date of birth is already set; contact support to update');
+  await expect(auth.updatePreferences('u1', { dateOfBirth: null })).rejects.toThrow('Date of birth is already set; contact support to update');
+
+  // Minor DOB requires guardianConsent when missing
+  userRow.dateOfBirth = null;
+  await expect(auth.updatePreferences('u1', { dateOfBirth: '2015-05-10' })).rejects.toThrow('parent or guardian must consent');
+  const minor = await auth.updatePreferences('u1', { dateOfBirth: '2015-05-10', guardianConsent: true });
+  expect(minor.dateOfBirth).toBe('2015-05-10');
+  expect(minor.isMinor).toBe(true);
+  expect(minor.guardianConsent).toBe(true);
 });

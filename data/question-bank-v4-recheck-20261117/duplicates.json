@@ -1,0 +1,291 @@
+[
+  {
+    "fingerprint": "b27de9d4d4493fac08a8bd79047fc720d8c47d65243a05fd56099ac21a2bd796",
+    "refIds": [
+      "PYQBOX-adv2-2006-P1-M-Q16",
+      "PYQBOX-adv2-2006-P1-M-Q37"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "d47daec1607190eee6ba2668d94dce2c4e5e320b431a33f0b8065ea69a3e5aa0",
+    "refIds": [
+      "PYQBOX-gate-cse_algorithms_155",
+      "PYQBOX-gate-cse_algorithms_253"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "90bc2302749c334c47ea8788500359669b5953a64a4f92c547356dd2196e147a",
+    "refIds": [
+      "PYQBOX-gate-cse_algorithms_77",
+      "PYQBOX-gate-cse_algorithms_261"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "fbab5bd608c2e6b2d98e7161a57fb26e64408d0762f0366d5d22fe233194704a",
+    "refIds": [
+      "PYQBOX-gate-cse_algorithms_91",
+      "PYQBOX-gate-cse_algorithms_250"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "e69c2d3e78ab4e77f03c5773d20dafac0e25eb39c6e9b7d442e9ec9cbaa19543",
+    "refIds": [
+      "PYQBOX-gate-cse_c-programming_91",
+      "PYQBOX-gate-cse_c-programming_208"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "e999296ce3fbe89b40c9bbc97375208e41dd1c739fc6b9de1d4b10fc4543579b",
+    "refIds": [
+      "PYQBOX-gate-cse_compiler-design_78",
+      "PYQBOX-gate-cse_compiler-design_171"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "729584d4bcc0b7593b8d87987b72480395477653ef7c50d9d04ab5386202f2e9",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-network_113",
+      "PYQBOX-gate-cse_computer-network_276"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "ac1f4a023c004657ff05364b3fa1f5bdcee960ea77863ae029e0ad0364dda78b",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-organization_106",
+      "PYQBOX-gate-cse_computer-organization_254"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "482dafa4881e468f11f615b39000a728db5876b27a0892cb1780399ca50960fd",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-organization_207",
+      "PYQBOX-gate-cse_computer-organization_325"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "14ac65e9da9d2012ab5f55d42d3220e3ef5ca8390deba97e02e0d32332251221",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-organization_192",
+      "PYQBOX-gate-cse_computer-organization_273"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "2b857697b6f7b11dae20122999627c4890cf021f8da13635fdcf5c2c517492f1",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-organization_103",
+      "PYQBOX-gate-cse_computer-organization_341"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "be32adf68c24d625dd53585547f0af2942bbdbbcefad7e1c9f5da22d3e316cbe",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-organization_187",
+      "PYQBOX-gate-cse_computer-organization_262"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "7d57ee624902b17c71d22b9c1da7c7bfffe777c6242bc4b3de239a27aaccd873",
+    "refIds": [
+      "PYQBOX-gate-cse_computer-organization_216",
+      "PYQBOX-gate-cse_computer-organization_327"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "70a8c1832ef4e696650879517e1cd7eea1189805989e0a0054c8bee4084e1efc",
+    "refIds": [
+      "PYQBOX-gate-cse_data-structure_122",
+      "PYQBOX-gate-cse_data-structure_189"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "34a66ea2b70df711fa8f018a8e83de29d12f488fc7b3b658e946ac2c28f2b230",
+    "refIds": [
+      "PYQBOX-gate-cse_data-structure_156",
+      "PYQBOX-gate-cse_data-structure_159"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "767a57133cdbd08217543617d4c4d573b05f9d4f8465941e8aeee08305807a15",
+    "refIds": [
+      "PYQBOX-gate-cse_data-structure_163",
+      "PYQBOX-gate-cse_data-structure_247"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "68a0601a0aee29ce4cf88b76faf7519a65553d8e2e2cbdfaa0b0fbe03c50a549",
+    "refIds": [
+      "PYQBOX-gate-cse_data-structure_88",
+      "PYQBOX-gate-cse_data-structure_276"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "5af7ccf81ec8aa5dcec15d5661bb02184e813ca536af8c475f7edf6dc567b718",
+    "refIds": [
+      "PYQBOX-gate-cse_database-management-system_74",
+      "PYQBOX-gate-cse_database-management-system_234"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "68e2505cbf0bd3460a6f0bfc9f02b8e8385d7d957eb93a36bade321cccfee68e",
+    "refIds": [
+      "PYQBOX-gate-cse_database-management-system_91",
+      "PYQBOX-gate-cse_database-management-system_195"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "36bd3dcf3c82d2ed0942794bca1f7877db32be9ff7dd261108773baa160e7439",
+    "refIds": [
+      "PYQBOX-gate-cse_database-management-system_146",
+      "PYQBOX-gate-cse_database-management-system_183"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "55d6c12d3743908c4f3e3a48ad05c49c134e2e5602ea8d38449e62797c179043",
+    "refIds": [
+      "PYQBOX-gate-cse_database-management-system_94",
+      "PYQBOX-gate-cse_database-management-system_272"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "f184cf350b8ef09e6979f23abff2f7342a6299abd5a7700f901eabddf67d8af8",
+    "refIds": [
+      "PYQBOX-gate-cse_database-management-system_98",
+      "PYQBOX-gate-cse_database-management-system_279"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "17b5a2ceafa3d2ed5234e777b8fb917dbacde2db940c8076524d1226f19c0776",
+    "refIds": [
+      "PYQBOX-gate-cse_digital-logic_70",
+      "PYQBOX-gate-cse_digital-logic_178"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "b621ab55082a04a2910b28ca07e7b3122c86421f27cc7ebe365070d6f2059401",
+    "refIds": [
+      "PYQBOX-gate-cse_digital-logic_171",
+      "PYQBOX-gate-cse_digital-logic_235"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "9d8ca8d98e174b24937247605cefbedc2b3f3e2ba2e6617749ca04bce6dde11b",
+    "refIds": [
+      "PYQBOX-gate-cse_digital-logic_208",
+      "PYQBOX-gate-cse_digital-logic_272"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "355419a65f446b9e4733afeeb4b252aa6e29066a35c7ed840f3b6dc69c748f22",
+    "refIds": [
+      "PYQBOX-gate-cse_discrete-mathematics_118",
+      "PYQBOX-gate-cse_discrete-mathematics_245"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "c22c2e3b5c9050043c5e4ee915748868d9daf93ff998be74df052c673a5359e9",
+    "refIds": [
+      "PYQBOX-gate-cse_discrete-mathematics_246",
+      "PYQBOX-gate-cse_discrete-mathematics_439"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "c6721313894ad978aade133fb40ade9b2854501d74d38d783479ca5cefc68763",
+    "refIds": [
+      "PYQBOX-gate-cse_operating-system_120",
+      "PYQBOX-gate-cse_operating-system_234",
+      "PYQBOX-gate-cse_operating-system_352"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "5ebb0184b8bf54e9099386f30e4467d32d6c03a636ec7bef980cafde1ed04637",
+    "refIds": [
+      "PYQBOX-gate-cse_operating-system_231",
+      "PYQBOX-gate-cse_operating-system_362"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "d04d4a01c10bedbeea944229142161171d6bec9342212afa861c8b058f61a32b",
+    "refIds": [
+      "PYQBOX-gate-cse_operating-system_101",
+      "PYQBOX-gate-cse_operating-system_224"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "71eb4b64d26b6b3473650514025d2f3533aa3c87bde5e3bf89df5c8352e9209e",
+    "refIds": [
+      "PYQBOX-gate-cse_operating-system_211",
+      "PYQBOX-gate-cse_operating-system_226"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "b707eb319e61603ddb715ceb987250df7a81ed5b9b95eb194b7fd443ad21e47d",
+    "refIds": [
+      "PYQBOX-gate-cse_operating-system_239",
+      "PYQBOX-gate-cse_operating-system_256"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "03414670af416ef810c1b477d3099beea2a29cd2cad4e887fecdcbae95d9a1fe",
+    "refIds": [
+      "PYQBOX-gate-cse_operating-system_240",
+      "PYQBOX-gate-cse_operating-system_338"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "cd5f28fc1403cac9f00614738f7cdd8787e91965ef0676f9ea84c0ac3e2ba397",
+    "refIds": [
+      "PYQBOX-gate-cse_software-engg_10",
+      "PYQBOX-gate-cse_software-engg_38"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "91ecbb1e35fdc05f14b7d2930807ab41d33458fde66fcff744184b16ec97acbf",
+    "refIds": [
+      "PYQBOX-gate-cse_software-engg_18",
+      "PYQBOX-gate-cse_software-engg_82"
+    ],
+    "answerConflict": false
+  },
+  {
+    "fingerprint": "c213a3a723ff316e719cad9131062c8fe16802f74d1ce9fd62ef429c0bb2a86f",
+    "refIds": [
+      "PYQBOX-gate-cse_web-technology_3",
+      "PYQBOX-gate-cse_web-technology_15"
+    ],
+    "answerConflict": false
+  }
+]

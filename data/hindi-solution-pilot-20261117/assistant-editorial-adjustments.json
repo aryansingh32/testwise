@@ -1,0 +1,79 @@
+[
+  {
+    "ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+    "field": "question_hi",
+    "reason": "Round to one decimal place; do not imply rounding to an integer.",
+    "before_sha256": "2944388451f11fca411237e3d24a6e6849086647d4362204919c92b531ffd3b7",
+    "after_sha256": "64e0a3a96131d7175ae279e62c64b46cbf5bb86001722977e90ed545cab4dc1f"
+  },
+  {
+    "ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+    "field": "solution_hi",
+    "reason": "Consistent Hindi rounding terminology.",
+    "before_sha256": "5e2b457985bf88f58cf385ed3d442170cabf45c182ce89860bd945df1dffebb6",
+    "after_sha256": "ebbc67e8b9357f17ed33c01a2dc1618028e417f7504a544c61a292a8a55ec0af"
+  },
+  {
+    "ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+    "field": "solution_hi",
+    "reason": "Base-8 place values are not decimal tens/hundreds.",
+    "before_sha256": "265dd7fe38809b3b6a8fe9cf5cc82ad29d5983cc6e39529ccc65a102185e02ca",
+    "after_sha256": "c3b71ada075b0abfa0f0daf2e12346c1772e5c37a465152ba06b49a35378ec6a"
+  },
+  {
+    "ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+    "field": "solution_en",
+    "reason": "Remove unnecessary blanket claims about all globular proteins.",
+    "before_sha256": "89032fdc09d5b17728ecbfb5a01a00a987594989c8ce300e1b7ff5ab1771c7f8",
+    "after_sha256": "546797f150e3516a416332924686a1041c34386d7041fd294618e732090dfaa6"
+  },
+  {
+    "ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+    "field": "solution_hi",
+    "reason": "Match the concise English explanation without overgeneralization.",
+    "before_sha256": "c10585f951cd412a832245a3191669d10b3849b51a255e6f57a58ebea3a7c88c",
+    "after_sha256": "3a8c63ecfb204d58b79832fe0f340caa53bf0195d4e69305e51d3cb7313a9a00"
+  },
+  {
+    "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+    "field": "question_hi",
+    "reason": "Use unambiguous monoecious terminology for a whole plant.",
+    "before_sha256": "5667d3941628ecf730d0be885cc98a6f524e0a9c92e1755aaef02334e350da92",
+    "after_sha256": "f7b29dc1c4854906128e396d18cc7dca585162040728d7e14ed004b3b482a70a"
+  },
+  {
+    "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+    "field": "solution_en",
+    "reason": "Keep the required concept and avoid unnecessary distractor-specific botanical generalizations.",
+    "before_sha256": "4896d138935f7719befa5a8c10d6d4090e867e0b1b025df80eb41d6e5c706719",
+    "after_sha256": "d5c8c04238dab0f2452ce71ffc7a71c673c67772a89b1a2b203f760de5dc510c"
+  },
+  {
+    "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+    "field": "solution_hi",
+    "reason": "Align botanical terminology and English/Hindi scope.",
+    "before_sha256": "758609670328e0ac6594ea6e3ddf6e0a4ee8c906b4c13334366b48cf93a4fbb8",
+    "after_sha256": "92ab3dd0f8ece5aa83c8c06e005b9a783f08c95a0be69331c37c0daffe4ba37b"
+  },
+  {
+    "ref_id": "PYQBOX-sscebac4a2747e1c04",
+    "field": "solution_en",
+    "reason": "Use the NCERT school approximation and avoid confusing mildness with weak-base dissociation.",
+    "before_sha256": "a2aaf7133f67489b30f2e9868d9ab2f104c918e1af440b68840f465fff456d38",
+    "after_sha256": "90857f49b7938c7f79960493636869e8d6710b5c14952558a209238f87c4d81b"
+  },
+  {
+    "ref_id": "PYQBOX-sscebac4a2747e1c04",
+    "field": "solution_hi",
+    "reason": "Match the documented approximate pH value; remove the ambiguous weak-base wording.",
+    "before_sha256": "04a3a77be2479dab9425304b8297d41a84accc362d9fbaf34099cdaff4368f21",
+    "after_sha256": "46ad0e2fb7edd5aafe233032db05bda53c9ca9e8d367eaa70bb6ebc1de160525"
+  },
+  {
+    "ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+    "field": "question_hi",
+    "reason": "Add a natural Hindi instruction while preserving the tested Latin-letter sequence and source formula.",
+    "before_sha256": "4d74ef883649271a159ef30dd4197324bcb5938c1d25853a315557cf91301d49",
+    "after_sha256": "682930b2629be1d8fa1b327d68a20b697132e09d8ac9495bf363875291851a87"
+  }
+]

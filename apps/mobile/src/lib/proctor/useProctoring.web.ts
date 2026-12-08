@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { io, type Socket } from 'socket.io-client';
 import { API_URL, freshAccessToken } from '../api';
 import { installId } from './identity';
+import { disconnectLive, isLive, isScreenSharing, onLiveEvent, rejoinLive, resumeSource, type LiveSource } from './live.web';
 import { loadFaceDetector } from './webMedia';
 
 // Kept as a tiny indirection so the hook body reads the same as the native one.
@@ -44,9 +45,13 @@ export function useProctoring(o: Options) {
   const active = !!o.proctor && o.proctor.status === 'ACTIVE' && o.running && !!policy;
   const mode = o.proctor?.mode ?? 'OFF';
   const features: ProctorFeatures = o.proctor?.features ?? resolveFeatures(mode, {}, { speechDetection: true, objectDetection: true, requireScreenShare: false, liveEnabled: false, instantDisqualifyFlags: [], autoSubmitRules: [] });
+  const streaming = features.liveStream;
   const wantsCamera = features.faceCheck || features.objectDetection || features.liveStream;
   const wantsMic = features.speech || features.liveStream;
 
+  const [live, setLive] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [streamIssue, setStreamIssue] = useState<LiveSource | 'disconnected' | null>(null);
   const [faces, setFaces] = useState<number | null>(null);
   const opts = useRef(o);
   useEffect(() => { opts.current = o; });
@@ -148,9 +153,9 @@ export function useProctoring(o: Options) {
     };
   }, [active, flag]);
 
-  // ---- Camera + microphone (local analysis only) ----
+  // ---- Camera + microphone (local analysis only; skipped when LiveKit owns the stream) ----
   useEffect(() => {
-    if (!active || !policy || (!wantsCamera && !wantsMic)) return;
+    if (!active || !policy || (!wantsCamera && !wantsMic) || streaming) return;
     let stopped = false;
     let stream: MediaStream | null = null;
     let audioCtx: AudioContext | null = null;
@@ -265,7 +270,7 @@ export function useProctoring(o: Options) {
       videoRef.current = null;
       box.remove();
     };
-  }, [active, policy, wantsCamera, wantsMic, features.faceCheck, flag, frame, post]);
+  }, [active, policy, wantsCamera, wantsMic, features.faceCheck, flag, frame, post, streaming]);
 
   // ---- Socket: heartbeat, warnings, termination ----
   useEffect(() => {
@@ -296,8 +301,63 @@ export function useProctoring(o: Options) {
     return () => { stopped = true; clearInterval(timer); socket.disconnect(); };
   }, [active, policy]);
 
+  // ---- Streaming to proctors (LIVE on web): track health and rejoin if disconnected ----
+  useEffect(() => {
+    if (!active || !streaming) return;
+    let stopped = false;
+    const sources = { camera: true, microphone: true, screen: features.screenShare };
+    const sync = () => {
+      setLive(isLive());
+      setSharing(isScreenSharing());
+    };
+    if (!isLive()) {
+      void rejoinLive(opts.current.attemptId, sources)
+        .then((r) => {
+          if (!stopped) {
+            if (!r.ok) setStreamIssue(r.failed === 'connect' ? 'disconnected' : r.failed);
+            sync();
+          }
+        })
+        .catch(() => {
+          if (!stopped) setStreamIssue('disconnected');
+        });
+    }
+    sync();
+    const off = onLiveEvent((e) => {
+      if (e.type === 'stopped') {
+        setStreamIssue(e.source);
+        flag(e.source === 'screen' ? 'SCREEN_SHARE_STOPPED' : 'CAMERA_STOPPED', 1, { reasons: [e.source] });
+      } else if (e.type === 'disconnected') setStreamIssue('disconnected');
+      else setStreamIssue(null);
+      sync();
+    });
+    return () => {
+      stopped = true;
+      off();
+      void disconnectLive();
+    };
+  }, [active, streaming, features.screenShare, flag]);
+
+  const resumeStream = useCallback(async () => {
+    const issue = streamIssue;
+    if (!issue) return;
+    if (issue === 'disconnected') {
+      const r = await rejoinLive(opts.current.attemptId, { camera: true, microphone: true, screen: features.screenShare });
+      if (r.ok) {
+        setStreamIssue(null);
+        setLive(isLive());
+        setSharing(isScreenSharing());
+      }
+      return;
+    }
+    if (await resumeSource(issue)) {
+      setStreamIssue(null);
+      setSharing(isScreenSharing());
+    }
+  }, [streamIssue, features.screenShare]);
+
   void user;
-  return { live: false, sharing: false, faces, active, streamIssue: null as null, resumeStream: async () => undefined, features };
+  return { live, sharing, faces, active, streamIssue, resumeStream, features };
 }
 function useSessionSafe() {
   return useSession();

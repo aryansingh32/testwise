@@ -14,11 +14,12 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, AppState, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, Screen, useFont } from '../../components/ui';
-import { api, ApiError } from '../../lib/api';
+import { api, ApiError, resolveMediaUrl } from '../../lib/api';
 import { formatMath } from '../../lib/math';
 import { useSession } from '../../lib/session';
 import { storage } from '../../lib/storage';
 import { cancelLocal, scheduleLocal } from '../../lib/push';
+import { disconnectLive } from '../../lib/proctor/live';
 import { useProctoring } from '../../lib/proctor/useProctoring';
 import { palette, radius } from '../../theme/tokens';
 
@@ -227,7 +228,7 @@ function Instructions({ paper, onBegun }: { paper: AttemptPaperDto; onBegun: (p:
           </View>
         )}
         <Button title={t('exam.startNow')} onPress={() => { void start(); }} loading={busy} />
-        <AppText size={13} muted style={{ textAlign: 'center', paddingVertical: 6 }} onPress={() => router.back()}>{tx('Not now', 'अभी नहीं')}</AppText>
+        <AppText size={13} muted style={{ textAlign: 'center', paddingVertical: 6 }} onPress={() => { void disconnectLive(); router.back(); }}>{tx('Not now', 'अभी नहीं')}</AppText>
       </View>
     </Screen>
   );
@@ -656,7 +657,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
           <AppText weight="bold" size={11} muted>{t('exam.marks', { plus: q.marks, minus: q.negativeMarks })}</AppText>
         </View>
         <AppText weight="bold" size={16} style={{ lineHeight: 26, marginTop: 8 }}>{text(q.textEn, q.textHi)}</AppText>
-        {q.imageUrl && <Image source={{ uri: q.imageUrl }} style={styles.qImage} resizeMode="contain" />}
+        {resolveMediaUrl(q.imageUrl) && <Image source={{ uri: resolveMediaUrl(q.imageUrl)! }} style={styles.qImage} resizeMode="contain" />}
 
         </MotionCue>
 

@@ -31,12 +31,12 @@ export function Button({
       type={type}
       {...props}
       className={cx(
-        'tw-action inline-flex items-center justify-center gap-2 rounded-xl font-semibold disabled:cursor-not-allowed disabled:opacity-50',
+        'tw-action inline-flex items-center justify-center gap-2 rounded-xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'min-h-11 px-3 py-2 text-xs' : 'min-h-12 px-4 py-2 text-sm',
-        variant === 'primary' && 'bg-brand-500 text-ink hover:bg-brand-600',
-        variant === 'secondary' && 'border border-gray-200 bg-white text-ink hover:bg-gray-50',
-        variant === 'ghost' && 'text-gray-700 hover:bg-gray-100',
-        variant === 'danger' && 'bg-red-600 text-white hover:bg-red-700',
+        variant === 'primary' && 'bg-brand-500 text-slate-950 hover:bg-brand-600 dark:text-slate-950',
+        variant === 'secondary' && 'border border-slate-200 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+        variant === 'ghost' && 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
+        variant === 'danger' && 'bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500',
         className,
       )}
     />
@@ -64,12 +64,12 @@ export function Field({ label, hint, error, children, className }: { label: stri
   if (isSingleControl) {
     return (
       <div className={cx('block min-w-0', className)}>
-        <label htmlFor={controlId} id={`${id}-label`} className="mb-1 block text-xs font-semibold text-gray-600">
+        <label htmlFor={controlId} id={`${id}-label`} className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
           {label}
         </label>
         {control}
         {message && (
-          <span id={`${id}-message`} aria-live={error ? 'polite' : undefined} className={cx('mt-1 block text-xs', error ? 'text-red-700' : 'text-gray-600')}>
+          <span id={`${id}-message`} aria-live={error ? 'polite' : undefined} className={cx('mt-1 block text-xs', error ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300')}>
             {message}
           </span>
         )}
@@ -79,12 +79,12 @@ export function Field({ label, hint, error, children, className }: { label: stri
 
   return (
     <div role="group" aria-labelledby={`${id}-label`} className={cx('block min-w-0', className)}>
-      <span id={`${id}-label`} className="mb-1 block text-xs font-semibold text-gray-600">
+      <span id={`${id}-label`} className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
         {label}
       </span>
       {control}
       {message && (
-        <span id={`${id}-message`} aria-live={error ? 'polite' : undefined} className={cx('mt-1 block text-xs', error ? 'text-red-700' : 'text-gray-600')}>
+        <span id={`${id}-message`} aria-live={error ? 'polite' : undefined} className={cx('mt-1 block text-xs', error ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-300')}>
           {message}
         </span>
       )}
@@ -93,7 +93,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
 }
 
 const inputCls =
-  'min-h-12 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60';
+  'min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-[#142039] dark:text-slate-100 dark:focus:ring-amber-500/30 dark:disabled:bg-slate-800/60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} {...p} className={cx(inputCls, className)} />;
@@ -103,9 +103,17 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
   return <textarea {...p} className={cx(inputCls, 'min-h-[80px]', className)} />;
 }
 
-export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ className, children, style, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...p} className={cx(inputCls, 'pr-8', className)}>
+    <select
+      {...p}
+      style={{ backgroundPosition: 'right 0.75rem center', ...style }}
+      className={cx(
+        inputCls,
+        'appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 12 12%27%3E%3Cpath fill=%27%2364748b%27 d=%27M6 8.5L1.5 4h9z%27/%3E%3C/svg%3E")] bg-no-repeat pr-9',
+        className,
+      )}
+    >
       {children}
     </select>
   );
@@ -144,9 +152,9 @@ export function Toggle({
   );
 }
 
-export function Card({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
+export function Card({ children, className, title, actions, hover }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode; hover?: boolean }) {
   return (
-    <section className={cx('min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm', className)}>
+    <section className={cx('min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow duration-200', hover && 'hover:shadow-md hover:border-gray-200', className)}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           {title && <h2 className="min-w-0 break-words text-base font-bold">{title}</h2>}
@@ -159,16 +167,19 @@ export function Card({ children, className, title, actions }: { children: ReactN
 }
 
 const badgeTones: Record<string, string> = {
-  gray: 'bg-gray-100 text-gray-800 dark:bg-slate-700 dark:text-slate-100',
-  amber: 'bg-amber-100 text-amber-800',
-  green: 'bg-emerald-100 text-emerald-800',
-  blue: 'bg-blue-100 text-blue-800',
-  red: 'bg-red-100 text-red-700',
-  violet: 'bg-violet-100 text-violet-800',
+  gray: 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-100',
+  amber: 'bg-amber-100 text-amber-800 dark:bg-[#3b301e] dark:text-[#fbd38d]',
+  green: 'bg-emerald-100 text-emerald-800 dark:bg-[#143b35] dark:text-[#8ee5c0]',
+  emerald: 'bg-emerald-100 text-emerald-800 dark:bg-[#143b35] dark:text-[#8ee5c0]',
+  blue: 'bg-indigo-100 text-indigo-800 dark:bg-[#19355e] dark:text-[#9ec5ff]',
+  indigo: 'bg-indigo-100 text-indigo-800 dark:bg-[#19355e] dark:text-[#9ec5ff]',
+  red: 'bg-rose-100 text-rose-800 dark:bg-[#44242c] dark:text-[#ffb4bd]',
+  rose: 'bg-rose-100 text-rose-800 dark:bg-[#44242c] dark:text-[#ffb4bd]',
+  violet: 'bg-violet-100 text-violet-800 dark:bg-[#2f2057] dark:text-[#d3bfff]',
 };
 
-export function Badge({ tone = 'gray', children }: { tone?: keyof typeof badgeTones; children: ReactNode }) {
-  return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide', badgeTones[tone])}>{children}</span>;
+export function Badge({ tone = 'gray', children, className }: { tone?: keyof typeof badgeTones; children: ReactNode; className?: string }) {
+  return <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide transition-colors duration-150', badgeTones[tone], className)}>{children}</span>;
 }
 
 export const statusTone = (s: string): keyof typeof badgeTones =>
@@ -181,7 +192,7 @@ export const statusTone = (s: string): keyof typeof badgeTones =>
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 tw-motion-feedback">
       <div className="w-full min-w-0 lg:w-auto lg:flex-1">
         <h1 className="break-words text-2xl font-extrabold tracking-tight">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
@@ -302,11 +313,11 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-2xl border border-dashed border-gray-200 p-10 text-center text-sm text-gray-600">{children}</div>;
 }
 
-export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
+export function Table({ head, children, striped = true }: { head: ReactNode[]; children: ReactNode; striped?: boolean }) {
   return (
-    <div className="data-table-scroll w-full min-w-0 overflow-x-auto overscroll-x-contain rounded-2xl border border-gray-100 bg-white shadow-sm" role="region" tabIndex={0} aria-label="Scrollable data table">
-      <table className="min-w-max w-full text-left text-sm">
-        <thead className="border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-600">
+    <div className="data-table-scroll w-full min-w-0 overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-slate-700 dark:bg-[#142039]" role="region" tabIndex={0} aria-label="Scrollable data table">
+      <table className="min-w-max w-full text-left text-sm tabular-nums">
+        <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
           <tr>
             {head.map((h, i) => (
               <th key={i} scope="col" className="px-4 py-3 whitespace-nowrap">
@@ -315,7 +326,7 @@ export function Table({ head, children }: { head: ReactNode[]; children: ReactNo
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">{children}</tbody>
+        <tbody className={cx('divide-y divide-slate-100 dark:divide-slate-700/70', striped && '[&>tr:nth-child(even)]:bg-slate-50/50 dark:[&>tr:nth-child(even)]:bg-slate-800/35')}>{children}</tbody>
       </table>
     </div>
   );
@@ -364,10 +375,10 @@ export function TabBar<T extends string>({
             aria-selected={active}
             onClick={() => onChange(t.id)}
             className={cx(
-              'min-h-11 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors',
+              'min-h-11 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all duration-200',
               active
                 ? 'bg-white text-ink shadow-sm dark:bg-brand-500 dark:text-ink'
-                : 'text-gray-600 hover:text-ink dark:text-slate-300 dark:hover:text-white',
+                : 'text-gray-600 hover:text-ink hover:bg-white/50 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-700/50',
             )}
           >
             {t.label}
@@ -406,7 +417,7 @@ export function SearchBar({
         defaultValue={value}
         placeholder={placeholder}
         aria-label={ariaLabel ?? placeholder}
-        className="min-w-[200px] flex-1"
+        className="min-w-0 flex-1"
       />
       <Button type="submit" variant="secondary" size="sm">
         Search

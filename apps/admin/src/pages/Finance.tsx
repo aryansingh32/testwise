@@ -90,7 +90,7 @@ function Overview() {
             <li key={p.name} className="flex items-center justify-between"><span className="font-semibold">{p.name}</span><Badge tone={p.configured ? 'green' : 'gray'}>{p.configured ? 'configured' : 'not configured'}</Badge></li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-gray-500">Choose the active gateway in Settings → Payment gateway. Razorpay needs RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET on the server. Paytm is not integrated yet.</p>
+        <p className="mt-3 text-xs text-gray-500">Choose the active gateway and configure Razorpay Key ID, Key Secret, and Webhook Secret in Settings → Payment gateway (or via RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAY_WEBHOOK_SECRET in server environment variables). Paytm is not integrated yet.</p>
       </Card>
     </div>
   );

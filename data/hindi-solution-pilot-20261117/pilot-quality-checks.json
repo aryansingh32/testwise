@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "sample_questions": 18,
+  "draft_import_candidates": 16,
+  "source_problem_holds": 2,
+  "manual_editorial_adjustments": 11,
+  "deterministic_checks": {
+    "modular_power": true,
+    "octal_initial_relation": true,
+    "octal_result": true,
+    "gcd": true,
+    "order_of_operations": true,
+    "provided_ion_gap_formula": true,
+    "derivative_inconsistent_with_source": true,
+    "limit_rationalized_at_large_t": true,
+    "signal_energy_numerical_crosscheck": true,
+    "inspected_three_xor_circuit": true,
+    "letter_sequence": true
+  },
+  "signal_energy_numerical_value": 0.2499366742802742,
+  "protected_source_formulas_preserved": true,
+  "source_options_and_keys_unchanged": true,
+  "expert_review_completed": false,
+  "full_corpus_started": false
+}

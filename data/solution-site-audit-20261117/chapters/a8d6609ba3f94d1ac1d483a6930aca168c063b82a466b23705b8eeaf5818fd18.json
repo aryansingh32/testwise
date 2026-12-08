@@ -1,0 +1,103 @@
+{
+  "chapter_url": "/jee/advanced/chemistry/haloalkanes-and-haloarenes/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:10:40.310439+00:00",
+  "results": [
+    {
+      "id": "adv2-2018-P1-C-Q4",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "2e9f6af821b4846a535034edcdf5c8b051d1b8e6d1f06b81de2ae6fa151bde45",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/in-the-following-reaction-sequence-the-correct-adv2-201/"
+    },
+    {
+      "id": "adv2-2013-P1-C-Q2",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "ca54ab8be14c0874734ea85de490073217ac2803cc6e5612e4a80c104371e66e",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/ki-in-acetone-undergoes-s-n-2-reaction-with-each-of-p-adv2-201/"
+    },
+    {
+      "id": "adv2-2008-P1-C-Q14",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "626e2cc72dae54d7483dfc9db0af426cb429f3cc34e8d439b924515f22655956",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/statement-1-bromobenzene-upon-reaction-with-br-2-fe-adv2-200/"
+    },
+    {
+      "id": "adv2-2008-P1-C-Q6",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "11a40b303e76508364195cf46a88a834c5f4a4cb70758b84de85e224ef30049d",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/haloalkanes-and-haloarenes/the-major-product-of-the-following-reaction-is-adv2-200/"
+    }
+  ]
+}

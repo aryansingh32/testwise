@@ -2,6 +2,7 @@
   "expo": {
     "name": "Testwise",
     "slug": "testwise",
+    "scheme": "testwise",
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",

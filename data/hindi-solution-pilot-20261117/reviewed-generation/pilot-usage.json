@@ -1,0 +1,64 @@
+{
+  "model": "gemini-3-8-flash",
+  "pricing": {
+    "prompt": "0",
+    "completion": "0"
+  },
+  "questions": 18,
+  "elapsed_seconds": 92.78,
+  "generation_requests": 3,
+  "full_run_started": false,
+  "batches": [
+    {
+      "batch": 1,
+      "cached_response": false,
+      "usage": {
+        "prompt_tokens": 1407,
+        "completion_tokens": 8305,
+        "total_tokens": 9712,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4526
+        }
+      },
+      "model": "gemini-3-8-flash",
+      "response_id": "chatcmpl-pYvpmPVFajCSI3ARF8mRrcu0"
+    },
+    {
+      "batch": 2,
+      "cached_response": false,
+      "usage": {
+        "prompt_tokens": 1662,
+        "completion_tokens": 4153,
+        "total_tokens": 5815,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 910
+        }
+      },
+      "model": "gemini-3-8-flash",
+      "response_id": "chatcmpl-OFVZuIM6uW3p85fcdtdFYiMa"
+    },
+    {
+      "batch": 3,
+      "cached_response": false,
+      "usage": {
+        "prompt_tokens": 2484,
+        "completion_tokens": 4650,
+        "total_tokens": 7134,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1907
+        }
+      },
+      "model": "gemini-3-8-flash",
+      "response_id": "chatcmpl-pcJzrTaxng42fo3HM4bQvMFM"
+    }
+  ]
+}

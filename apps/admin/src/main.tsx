@@ -58,6 +58,15 @@ const UsersPage = lazy(() => import('./pages/Users').then((module) => ({ default
 const ProctoringPage = lazy(() => import('./pages/Proctoring').then((module) => ({ default: module.ProctoringPage })));
 const WalletPage = lazy(() => import('./pages/Wallet').then((module) => ({ default: module.WalletPage })));
 
+// Enterprise pages
+const SecurityDashboardPage = lazy(() => import('./pages/SecurityDashboard').then((module) => ({ default: module.SecurityDashboard })));
+const UserIntelligencePage = lazy(() => import('./pages/UserIntelligence').then((module) => ({ default: module.UserIntelligence })));
+const IncidentResponsePage = lazy(() => import('./pages/IncidentResponse').then((module) => ({ default: module.IncidentResponse })));
+const ApiMonitoringPage = lazy(() => import('./pages/ApiMonitoring').then((module) => ({ default: module.ApiMonitoring })));
+const BusinessIntelligencePage = lazy(() => import('./pages/BusinessIntelligence').then((module) => ({ default: module.BusinessIntelligence })));
+const DataExportPage = lazy(() => import('./pages/DataExport').then((module) => ({ default: module.DataExport })));
+const PaymentOperationsPage = lazy(() => import('./pages/PaymentOperations').then((module) => ({ default: module.PaymentOperations })));
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -117,6 +126,18 @@ function App() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="admins" element={<AdminsPage />} />
         <Route path="audit" element={<AuditPage />} />
+        {/* Enterprise routes */}
+        <Route path="security" element={<SecurityDashboardPage />} />
+        <Route path="users/intelligence" element={<UserIntelligencePage />} />
+        <Route path="monitoring" element={<ApiMonitoringPage />} />
+        <Route path="business" element={<BusinessIntelligencePage />} />
+        <Route path="incidents" element={<IncidentResponsePage />} />
+        <Route path="runbooks" element={<IncidentResponsePage />} />
+        <Route path="maintenance" element={<IncidentResponsePage />} />
+        <Route path="alerts" element={<IncidentResponsePage />} />
+        <Route path="exports" element={<DataExportPage />} />
+        <Route path="gdpr" element={<DataExportPage />} />
+        <Route path="payments" element={<PaymentOperationsPage />} />
         <Route path="login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<div role="status"><h1 className="text-xl font-bold">Page not found</h1><p className="mt-2 text-gray-600">Check the address or choose a page from the menu.</p></div>} />
       </Route>

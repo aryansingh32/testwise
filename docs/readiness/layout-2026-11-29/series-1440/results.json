@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-11-29T07:36:19.038Z",
+  "fixtureOnly": true,
+  "scope": "mobile:/series/fixture",
+  "complete": true,
+  "results": [
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "DIV",
+          "cls": "css-g5y9jx r-1udh08x r-qn3fzs r-u9wvl5",
+          "text": "\nMathematics: foundations and problem solving\n1 test · 90 days access · 128 stu",
+          "left": 241,
+          "right": 1199,
+          "width": 958,
+          "clientWidth": 958,
+          "scrollWidth": 1018
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMathematics: foundations and problem solving\n1 test · 90 days access · 128 students enrolled\nReview core concepts and practise at your own pace.\nTests in this series\n\nAlgebra: e",
+      "pageText": "\nMathematics: foundations and problem solving\n1 test · 90 days access · 128 students enrolled\nReview core concepts and practise at your own pace.\nTests in this series\n\nAlgebra: equations and expressions\n25 questions · 100 marks · 30 minutes\nFree preview\n0/3 attempts\nStart\nApply\n990 Coins\n1,990 Coins\nBuy for 990 Coins",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    }
+  ]
+}

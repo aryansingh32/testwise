@@ -1,0 +1,80 @@
+[
+  {
+    "file": "with-images-gate-cse-001.csv",
+    "zip": "with-images-gate-cse-001.zip",
+    "rows": 466,
+    "exam": "gate-cse"
+  },
+  {
+    "file": "with-images-gate-da-002.csv",
+    "zip": "with-images-gate-da-002.zip",
+    "rows": 34,
+    "exam": "gate-da"
+  },
+  {
+    "file": "with-images-gate-ec-003.csv",
+    "zip": "with-images-gate-ec-003.zip",
+    "rows": 500,
+    "exam": "gate-ec"
+  },
+  {
+    "file": "with-images-gate-ec-004.csv",
+    "zip": "with-images-gate-ec-004.zip",
+    "rows": 500,
+    "exam": "gate-ec"
+  },
+  {
+    "file": "with-images-gate-ec-005.csv",
+    "zip": "with-images-gate-ec-005.zip",
+    "rows": 500,
+    "exam": "gate-ec"
+  },
+  {
+    "file": "with-images-gate-ec-006.csv",
+    "zip": "with-images-gate-ec-006.zip",
+    "rows": 205,
+    "exam": "gate-ec"
+  },
+  {
+    "file": "with-images-iat-007.csv",
+    "zip": "with-images-iat-007.zip",
+    "rows": 85,
+    "exam": "iat"
+  },
+  {
+    "file": "with-images-jee-advanced-008.csv",
+    "zip": "with-images-jee-advanced-008.zip",
+    "rows": 492,
+    "exam": "jee-advanced"
+  },
+  {
+    "file": "with-images-jee-main-009.csv",
+    "zip": "with-images-jee-main-009.zip",
+    "rows": 500,
+    "exam": "jee-main"
+  },
+  {
+    "file": "with-images-jee-main-010.csv",
+    "zip": "with-images-jee-main-010.zip",
+    "rows": 500,
+    "exam": "jee-main"
+  },
+  {
+    "file": "with-images-jee-main-011.csv",
+    "zip": "with-images-jee-main-011.zip",
+    "rows": 500,
+    "exam": "jee-main"
+  },
+  {
+    "file": "with-images-jee-main-012.csv",
+    "zip": "with-images-jee-main-012.zip",
+    "rows": 69,
+    "exam": "jee-main"
+  },
+  {
+    "file": "with-images-neet-013.csv",
+    "zip": "with-images-neet-013.zip",
+    "rows": 426,
+    "exam": "neet"
+  }
+]

@@ -17,6 +17,8 @@ describe('AiController', () => {
     topic: { findUnique: jest.Mock };
     exam: { findUnique: jest.Mock };
     question: { findUnique: jest.Mock };
+    attempt: { findMany: jest.Mock };
+    testQuestion: { findFirst: jest.Mock };
   };
   let mockAudit: {
     log: jest.Mock;
@@ -36,6 +38,8 @@ describe('AiController', () => {
       topic: jest.fn() as never,
       exam: jest.fn() as never,
       question: jest.fn() as never,
+      attempt: { findMany: jest.fn().mockResolvedValue([]) } as never,
+      testQuestion: { findFirst: jest.fn().mockResolvedValue({ id: 'tq1' }) } as never,
     } as never;
     mockPrisma.subject = { findUnique: jest.fn() };
     mockPrisma.topic = { findUnique: jest.fn() };
@@ -139,6 +143,7 @@ describe('AiController', () => {
     it('explains a question', async () => {
       mockPrisma.question.findUnique.mockResolvedValue({
         id: 'q1',
+        status: 'APPROVED',
         textEn: 'What is 2+2?',
         options: [{ label: 'A', textEn: '4', textHi: '4' }],
         correctLabels: ['A'],
@@ -149,7 +154,7 @@ describe('AiController', () => {
         conceptKey: 'Basic Arithmetic',
       });
 
-      const res = await studentController.explain('q1', { language: 'EN', selectedLabel: 'A' });
+      const res = await studentController.explain({ id: 'u1' } as never, 'q1', { language: 'EN', selectedLabel: 'A' });
       expect(res.explanation).toBe('Addition of two 2s gives 4');
       expect(mockAi.explainQuestion).toHaveBeenCalledWith(
         expect.objectContaining({ questionText: 'What is 2+2?', correctLabels: ['A'] }),
@@ -158,7 +163,7 @@ describe('AiController', () => {
 
     it('throws not found if question does not exist for explanation', async () => {
       mockPrisma.question.findUnique.mockResolvedValue(null);
-      await expect(studentController.explain('missing', { language: 'EN' })).rejects.toThrow(
+      await expect(studentController.explain({ id: 'u1' } as never, 'missing', { language: 'EN' })).rejects.toThrow(
         NotFoundException,
       );
     });
@@ -166,6 +171,7 @@ describe('AiController', () => {
     it('generates a hint for a question', async () => {
       mockPrisma.question.findUnique.mockResolvedValue({
         id: 'q1',
+        status: 'APPROVED',
         textEn: 'What is the capital of France?',
         options: [],
       });
@@ -173,7 +179,7 @@ describe('AiController', () => {
         hint: 'It is known as the City of Light.',
       });
 
-      const res = await studentController.hint('q1', { language: 'EN' });
+      const res = await studentController.hint({ id: 'u1' } as never, 'q1', { language: 'EN' });
       expect(res.hint).toContain('City of Light');
       expect(mockAi.generateHint).toHaveBeenCalled();
     });

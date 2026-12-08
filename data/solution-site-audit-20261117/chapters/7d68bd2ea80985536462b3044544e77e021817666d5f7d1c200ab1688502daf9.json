@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/gate/cse/web-technology-only-for-isro-cse/syntax-directed-translation/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:07:16.523618+00:00",
+  "results": [
+    {
+      "id": "gate-cse_web-technology_26",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "a8007e12dfeafcf1bf5e0aeeabf37a4c52b3b07573484b022b30a9451640c2b3",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/web-technology-only-for-isro-cse/syntax-directed-translation/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/web-technology-only-for-isro-cse/syntax-directed-translation/which-one-of-the-following-statements-is-false-gate-cse/"
+    }
+  ]
+}

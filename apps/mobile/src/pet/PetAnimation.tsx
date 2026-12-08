@@ -18,6 +18,8 @@
  */
 import { createElement, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, PixelRatio, Platform } from 'react-native';
+import { useAnimatedValue } from '../lib/animated';
+import { useReducedMotion } from '../components/Motion';
 import { frames, manifest, type AnimationName } from './assets';
 import { SEQUENCE_BOUNDS } from './bounds';
 import { createPetRng, type PetRng } from './rng';
@@ -30,6 +32,7 @@ type AnimationMeta = {
 
 type SlotFrame = {
   uriKey: string;
+  webSrc: string | null;
   source: number | { uri: string };
   scale: number;
   translateY: number;
@@ -43,16 +46,32 @@ const warmedResolutions = new Set<128 | 256 | 512>();
 
 function resolveUri(src: unknown): string | null {
   if (typeof src === 'string') return src;
-  if (typeof src === 'object' && src !== null && 'uri' in src && typeof (src as { uri?: unknown }).uri === 'string') {
-    return (src as { uri: string }).uri;
+  if (typeof src === 'object' && src !== null) {
+    if ('uri' in src && typeof (src as { uri?: unknown }).uri === 'string') {
+      return (src as { uri: string }).uri;
+    }
+    if ('default' in src && typeof (src as { default?: unknown }).default === 'string') {
+      return (src as { default: string }).default;
+    }
   }
   const resolveAsset = (Image as unknown as { resolveAssetSource?: (s: unknown) => { uri?: string } }).resolveAssetSource;
   return resolveAsset?.(src)?.uri ?? null;
 }
 
-function slotKey(name: AnimationName, resolution: 128 | 256 | 512, idx: number, src: unknown): string {
-  const uri = resolveUri(src);
-  return uri ?? `${name}:${resolution}:${idx}`;
+function makeSlotFrame(name: AnimationName, resolution: 128 | 256 | 512, index: number, size: number): SlotFrame {
+  const list = frames[name][resolution];
+  const clamped = Math.max(0, Math.min(index, list.length - 1));
+  const source = list[clamped];
+  const uri = resolveUri(source);
+  const bounds = SEQUENCE_BOUNDS[name];
+  return {
+    uriKey: uri ?? `${name}:${resolution}:${clamped}`,
+    webSrc: uri,
+    source: source as number | { uri: string },
+    scale: bounds.scale,
+    translateY: bounds.translateY * size,
+    alignX: bounds.alignX * size,
+  };
 }
 
 async function decodeUri(uri: string): Promise<void> {
@@ -134,25 +153,13 @@ export async function warmPetSequences(names: readonly AnimationName[], size = 9
   await decodeUriBatch(uris, 3);
 }
 
-function makeSlotFrame(name: AnimationName, resolution: 128 | 256 | 512, index: number, size: number): SlotFrame {
-  const list = frames[name][resolution];
-  const clamped = Math.max(0, Math.min(index, list.length - 1));
-  const source = list[clamped];
-  const bounds = SEQUENCE_BOUNDS[name];
-  return {
-    uriKey: slotKey(name, resolution, clamped, source),
-    source: source as number | { uri: string },
-    scale: bounds.scale,
-    translateY: bounds.translateY * size,
-    alignX: bounds.alignX * size,
-  };
-}
-
 export const PetAnimation = memo(function PetAnimation({
   name,
   token = 0,
   size = 96,
   paused = false,
+  reducedMotion = false,
+  preferredReducedMotionPose = 'Idle_and_Blinking',
   speed = 1,
   greetingDelayMs = 1400,
   thinking = false,
@@ -162,11 +169,14 @@ export const PetAnimation = memo(function PetAnimation({
   seed,
   onComplete,
   onFailure,
+  onFrameChange,
 }: {
   name: AnimationName;
   token?: number;
   size?: number;
   paused?: boolean;
+  reducedMotion?: boolean;
+  preferredReducedMotionPose?: AnimationName;
   speed?: number;
   greetingDelayMs?: number;
   thinking?: boolean;
@@ -176,21 +186,32 @@ export const PetAnimation = memo(function PetAnimation({
   seed?: number;
   onComplete?: () => void;
   onFailure?: () => void;
+  onFrameChange?: (frameIndex: number) => void;
 }) {
   const isWeb = Platform.OS === 'web';
+  const systemReducedMotion = useReducedMotion();
+  const isReducedMotion = Boolean(reducedMotion || systemReducedMotion);
   const dpr = PixelRatio.get();
   const resolution: 128 | 256 | 512 = size * dpr <= 128 ? 128 : size * dpr <= 256 ? 256 : 512;
-  const sources = frames[name][resolution];
-  const definition = manifest.animations[name] as AnimationMeta;
+
+  const [failed, setFailed] = useState(false);
+  const effectiveName: AnimationName = failed
+    ? 'Idle_and_Blinking'
+    : isReducedMotion && name === 'Idle_and_Blinking' && preferredReducedMotionPose && frames[preferredReducedMotionPose]
+      ? preferredReducedMotionPose
+      : name;
+
+  const sources = frames[effectiveName][resolution];
+  const originalDefinition = manifest.animations[name] as AnimationMeta;
+  const definition = manifest.animations[effectiveName] as AnimationMeta;
   const lastIdx = Math.max(0, sources.length - 1);
 
-  const initialIdx = holdLastFrame ? lastIdx : 0;
+  const initialIdx = holdLastFrame || (isReducedMotion && (!originalDefinition.loop || effectiveName !== 'Idle_and_Blinking')) ? lastIdx : 0;
   const [index, setIndex] = useState(initialIdx);
-  const [failed, setFailed] = useState(false);
 
   // Native dual-buffer state (`activeSlot`: 0 or 1 renders on top cleanly).
   const [slotFrames, setSlotFrames] = useState<[SlotFrame, SlotFrame]>(() => {
-    const f = makeSlotFrame(name, resolution, initialIdx, size);
+    const f = makeSlotFrame(effectiveName, resolution, initialIdx, size);
     return [f, f];
   });
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
@@ -198,15 +219,20 @@ export const PetAnimation = memo(function PetAnimation({
   const standbyLoadedRef = useRef<Record<string, boolean>>({});
 
   // Web DOM-verified frame readiness & dual-buffered cross-sequence frozen backdrop (never blanks during sequence handoff).
-  const webSeqKey = `${name}:${resolution}`;
+  const webSeqKey = `${effectiveName}:${resolution}`;
   const [webFrameState, setWebFrameState] = useState<{
     seq: string;
     keys: Record<number, boolean>;
   }>({ seq: '', keys: {} });
   const [bdSlots, setBdSlots] = useState<[SlotFrame | null, SlotFrame | null]>([null, null]);
   const [activeBdSlot, setActiveBdSlot] = useState<0 | 1>(0);
+  const bdSlotsRef = useRef<[SlotFrame | null, SlotFrame | null]>([null, null]);
+  bdSlotsRef.current = bdSlots;
   const bdReadyRef = useRef<Record<string, boolean>>({});
   const webRootRef = useRef<{ querySelectorAll?: (q: string) => Iterable<unknown> } | null>(null);
+
+  // Frame change callback for debugging/analytics
+  const onFrameChangeRef = useRef(onFrameChange);
 
   const rngRef = useRef<PetRng>(createPetRng(seed));
   const doubleBlinkStepRef = useRef(0);
@@ -221,12 +247,13 @@ export const PetAnimation = memo(function PetAnimation({
   useEffect(() => {
     onCompleteRef.current = onComplete;
     onFailureRef.current = onFailure;
-  }, [onComplete, onFailure]);
+    onFrameChangeRef.current = onFrameChange;
+  }, [onComplete, onFailure, onFrameChange]);
 
   // Subtle vertical breathing on Idle only (GPU transform on outer wrapper inside bounds).
-  const [breathe] = useState(() => new Animated.Value(0));
+  const breathe = useAnimatedValue(0);
   useEffect(() => {
-    if (name !== 'Idle_and_Blinking' || paused || holdLastFrame || failed) {
+    if (effectiveName !== 'Idle_and_Blinking' || paused || isReducedMotion || holdLastFrame || failed) {
       breathe.stopAnimation();
       breathe.setValue(0);
       return;
@@ -251,7 +278,7 @@ export const PetAnimation = memo(function PetAnimation({
     );
     loop.start();
     return () => loop.stop();
-  }, [name, paused, holdLastFrame, failed, breathe, isWeb]);
+  }, [effectiveName, paused, isReducedMotion, holdLastFrame, failed, breathe, isWeb]);
 
   // Reset sequence playback cleanly whenever `name` or `token` changes WITHOUT remounting!
   const playbackKey = `${name}:${token}`;
@@ -266,9 +293,9 @@ export const PetAnimation = memo(function PetAnimation({
       remainingRef.current = null;
       doubleBlinkStepRef.current = 0;
       setFailed(false);
-      setIndex(holdLastFrame ? lastIdx : 0);
+      setIndex(holdLastFrame || (isReducedMotion && (!originalDefinition.loop || effectiveName !== 'Idle_and_Blinking')) ? lastIdx : 0);
     }
-  }, [playbackKey, holdLastFrame, lastIdx]);
+  }, [playbackKey, holdLastFrame, isReducedMotion, originalDefinition.loop, effectiveName, lastIdx]);
 
   useEffect(() => {
     if (holdLastFrame) {
@@ -276,14 +303,19 @@ export const PetAnimation = memo(function PetAnimation({
     }
   }, [holdLastFrame, lastIdx]);
 
-  // Target frame to display now; guarantees frame 0 immediately on transition renders before state flush.
-  const displayIdx = holdLastFrame ? lastIdx : isSequenceResetting ? 0 : Math.min(index, lastIdx);
+  // Target frame to display now; under reducedMotion settle cleanly on an expressive gesture frame (not blank/neutral frame 0).
+  const displayIdx = holdLastFrame
+    ? lastIdx
+    : isReducedMotion
+      ? !originalDefinition.loop || effectiveName !== 'Idle_and_Blinking'
+        ? lastIdx
+        : 0
+      : isSequenceResetting
+        ? 0
+        : Math.min(index, lastIdx);
   const desired = useMemo(
-    () =>
-      failed
-        ? makeSlotFrame('Idle_and_Blinking', 128, 0, size)
-        : makeSlotFrame(name, resolution, displayIdx, size),
-    [failed, name, resolution, displayIdx, size],
+    () => makeSlotFrame(effectiveName, resolution, displayIdx, size),
+    [effectiveName, resolution, displayIdx, size],
   );
 
   // Web active-frame decode check: strictly require DOM <img> decode verification in current sequence.
@@ -291,8 +323,8 @@ export const PetAnimation = memo(function PetAnimation({
 
   // Pre-build Web sprite frames cleanly for active sequence without mutating DOM node `src` during playback.
   const webSequenceFrames = useMemo(
-    () => (isWeb ? sources.map((_, i) => makeSlotFrame(name, resolution, i, size)) : []),
-    [isWeb, sources, name, resolution, size],
+    () => (isWeb ? sources.map((_, i) => makeSlotFrame(effectiveName, resolution, i, size)) : []),
+    [isWeb, sources, effectiveName, resolution, size],
   );
 
   const currentWebSequence = useRef(webSeqKey);
@@ -348,11 +380,13 @@ export const PetAnimation = memo(function PetAnimation({
     [],
   );
 
-  // Keep standby Web backdrop synced to the currently visible painted frame BEFORE any sequence switch occurs.
+  // Keep standby Web backdrop synced to the currently visible painted frame BEFORE sequence switch, without loop deps.
   const activePaintedSf = isWeb && !isSequenceResetting && webDesiredReady ? webSequenceFrames[displayIdx] ?? desired : null;
+  const activePaintedKey = activePaintedSf ? `${activePaintedSf.uriKey}:${activePaintedSf.scale}:${activePaintedSf.translateY}:${activePaintedSf.alignX}` : '';
   useEffect(() => {
-    if (!isWeb || !activePaintedSf) return;
-    const curActive = bdSlots[activeBdSlot];
+    if (!isWeb || !activePaintedSf || !activePaintedSf.webSrc) return;
+    const curSlots = bdSlotsRef.current;
+    const curActive = curSlots[activeBdSlot];
     if (
       curActive?.uriKey === activePaintedSf.uriKey &&
       curActive.scale === activePaintedSf.scale &&
@@ -362,7 +396,7 @@ export const PetAnimation = memo(function PetAnimation({
       return;
     }
     const standby: 0 | 1 = activeBdSlot === 0 ? 1 : 0;
-    const sb = bdSlots[standby];
+    const sb = curSlots[standby];
     if (sb?.uriKey === activePaintedSf.uriKey && bdReadyRef.current[activePaintedSf.uriKey]) {
       setActiveBdSlot(standby);
       return;
@@ -381,7 +415,7 @@ export const PetAnimation = memo(function PetAnimation({
       next[standby] = activePaintedSf;
       return next;
     });
-  }, [isWeb, activePaintedSf, activeBdSlot, bdSlots]);
+  }, [isWeb, activePaintedKey, activePaintedSf, activeBdSlot]);
 
   // Sync any browser-cached <img> DOM nodes whose load completed prior to React attaching `onLoad`.
   useEffect(() => {
@@ -398,19 +432,7 @@ export const PetAnimation = memo(function PetAnimation({
         confirmWebImg(webSeqKey, idx, sf, el);
       }
     }
-    const bdNodes = webRootRef.current?.querySelectorAll?.('img[data-bd-slot]');
-    if (bdNodes) {
-      for (const raw of bdNodes) {
-        const el = raw as { getAttribute?: (k: string) => string | null; complete?: boolean; naturalWidth?: number; decode?: () => Promise<void> };
-        const sAttr = el.getAttribute?.('data-bd-slot');
-        const slot = sAttr === '1' ? 1 : 0;
-        const sf = bdSlots[slot];
-        if (sf && el.complete && (el.naturalWidth ?? 0) > 0) {
-          confirmBackdropImg(slot, sf.uriKey, el);
-        }
-      }
-    }
-  }, [isWeb, webSeqKey, webSequenceFrames, confirmWebImg, bdSlots, confirmBackdropImg]);
+  }, [isWeb, webSeqKey, webSequenceFrames, confirmWebImg]);
 
   // Native dual-buffer handoff (Web mounts the persistent `<img>` strip directly and avoids RNW `ImageLoader` swaps).
   useEffect(() => {
@@ -437,9 +459,9 @@ export const PetAnimation = memo(function PetAnimation({
       return next;
     });
 
-    // Only the mounted Image onLoad may reveal a new native slot. A timer
-    // or successful prefetch does not prove that this view has decoded it.
-    void decodeUri(desired.uriKey);
+    if (desired.webSrc) {
+      void decodeUri(desired.webSrc);
+    }
   }, [isWeb, desired, activeSlot, slotFrames]);
 
   // Prioritize active sequence decode, then warm remaining sequences once globally per resolution.
@@ -448,9 +470,7 @@ export const PetAnimation = memo(function PetAnimation({
     const warm = async () => {
       const activeUris = sources.map((src) => resolveUri(src)).filter((u): u is string => Boolean(u));
       await decodeUriBatch(activeUris, 4, () => cancelled);
-
-      if (warmedResolutions.has(resolution)) return;
-      warmedResolutions.add(resolution);
+      if (cancelled || warmedResolutions.has(resolution)) return;
 
       const order: AnimationName[] = [
         'Idle_and_Blinking',
@@ -464,7 +484,7 @@ export const PetAnimation = memo(function PetAnimation({
         'Celebration',
         ...ALL_SEQUENCES,
       ];
-      const seen = new Set<AnimationName>([name]);
+      const seen = new Set<AnimationName>([effectiveName]);
       const restUris: string[] = [];
       for (const seq of order) {
         if (seen.has(seq)) continue;
@@ -475,12 +495,15 @@ export const PetAnimation = memo(function PetAnimation({
         }
       }
       await decodeUriBatch(restUris, 3, () => cancelled);
+      if (!cancelled) {
+        warmedResolutions.add(resolution);
+      }
     };
     void warm();
     return () => {
       cancelled = true;
     };
-  }, [name, resolution, sources]);
+  }, [effectiveName, resolution, sources]);
 
   const computeDuration = useCallback(
     (frameIdx: number): number => {
@@ -537,6 +560,13 @@ export const PetAnimation = memo(function PetAnimation({
     [name, thinking, definition.thinkingHoldFrames, definition.loop, sources.length],
   );
 
+  // Notify frame change for debugging/analytics
+  useEffect(() => {
+    if (!holdLastFrame && !failed && onFrameChangeRef.current) {
+      onFrameChangeRef.current(displayIdx);
+    }
+  }, [displayIdx, holdLastFrame, failed]);
+
   const emitCompleteOnce = useCallback(() => {
     if (!completedRef.current) {
       completedRef.current = true;
@@ -545,22 +575,41 @@ export const PetAnimation = memo(function PetAnimation({
   }, []);
 
   useEffect(() => {
-    if (!holdAtEnd && holdingEndRef.current && !paused && !holdLastFrame && !failed) {
+    if (!holdAtEnd && holdingEndRef.current && !holdLastFrame && !failed) {
       holdingEndRef.current = false;
       emitCompleteOnce();
     }
-  }, [holdAtEnd, paused, holdLastFrame, failed, emitCompleteOnce]);
+  }, [holdAtEnd, holdLastFrame, failed, emitCompleteOnce]);
 
   const displayedFrameReady = isWeb
-    ? webDesiredReady
+    ? webDesiredReady || !desired.webSrc
     : slotFrames[activeSlot].uriKey === desired.uriKey && Boolean(standbyLoadedRef.current[desired.uriKey]);
 
   // Frame time begins after decoding, so a slow load cannot skip the sequence.
-  // Elapsed-time scheduler with pause/resume preservation & stale callback guard.
+  // Also guarantees non-looping state transitions never deadlock when `paused` or `reducedMotion` is true.
   useEffect(() => {
-    if (!displayedFrameReady || paused || holdLastFrame || failed || completedRef.current || holdingEndRef.current) {
+    if (holdLastFrame || failed || completedRef.current || holdingEndRef.current) {
       return;
     }
+
+    if (isReducedMotion || paused) {
+      if (originalDefinition.loop) return;
+      if (name === 'Thinking' && thinking) return;
+      if (holdAtEnd) {
+        holdingEndRef.current = true;
+        return;
+      }
+      const safeSpeed = Number.isFinite(speed) && speed > 0 ? Math.max(0.25, Math.min(3, speed)) : 1;
+      const settleMs = isReducedMotion
+        ? Math.max(120, Math.min(300, Math.round(200 / safeSpeed)))
+        : Math.max(160, Math.min(480, Math.round(320 / safeSpeed)));
+      const timer = setTimeout(() => {
+        emitCompleteOnce();
+      }, settleMs);
+      return () => clearTimeout(timer);
+    }
+
+    if (!displayedFrameReady) return;
 
     ++genRef.current;
     const saved = remainingRef.current;
@@ -592,11 +641,27 @@ export const PetAnimation = memo(function PetAnimation({
         if (leftover > 16) remainingRef.current = { index, ms: leftover };
       }
     };
-  }, [displayedFrameReady, index, name, token, paused, holdLastFrame, holdAtEnd, failed, computeDuration, nextIndex, emitCompleteOnce]);
+  }, [
+    displayedFrameReady,
+    index,
+    name,
+    token,
+    paused,
+    isReducedMotion,
+    originalDefinition.loop,
+    thinking,
+    speed,
+    holdLastFrame,
+    holdAtEnd,
+    failed,
+    computeDuration,
+    nextIndex,
+    emitCompleteOnce,
+  ]);
 
   if (isWeb) {
     const activeBackdrop = bdSlots[activeBdSlot];
-    const backdropReady = Boolean(activeBackdrop && bdReadyRef.current[activeBackdrop.uriKey]);
+    const backdropReady = Boolean(activeBackdrop && activeBackdrop.webSrc && bdReadyRef.current[activeBackdrop.uriKey]);
     const showBackdrop = Boolean(backdropReady && !webDesiredReady);
     const activeVisibleIdx = webDesiredReady ? displayIdx : -1;
     const mirrorCss = flipX ? 'scaleX(-1) ' : '';
@@ -612,12 +677,12 @@ export const PetAnimation = memo(function PetAnimation({
           },
           [0, 1].map((slotIdx) => {
             const bd = bdSlots[slotIdx as 0 | 1];
-            if (!bd) return null;
+            if (!bd || !bd.webSrc) return null;
             const isBdVisible = showBackdrop && activeBdSlot === slotIdx;
             return createElement('img' as never, {
               key: `backdrop-${slotIdx}`,
               'data-bd-slot': String(slotIdx),
-              src: bd.uriKey,
+              src: bd.webSrc,
               alt: '',
               draggable: false,
               decoding: 'async',
@@ -639,10 +704,10 @@ export const PetAnimation = memo(function PetAnimation({
               },
             });
           }),
-          failed
+          failed && desired.webSrc
             ? createElement('img' as never, {
                 key: 'fallback',
-                src: desired.uriKey,
+                src: desired.webSrc,
                 alt: '',
                 draggable: false,
                 style: {
@@ -659,12 +724,13 @@ export const PetAnimation = memo(function PetAnimation({
                 },
               })
             : webSequenceFrames.map((sf, i) => {
+                if (!sf.webSrc) return null;
                 // Strictly hold opacity 0 until this frame has decoded with naturalWidth > 0; activeBackdrop fills the gap synchronously.
                 const isVisible = activeVisibleIdx >= 0 && i === activeVisibleIdx;
                 return createElement('img' as never, {
-                  key: `${name}:${resolution}:${i}`,
+                  key: `${effectiveName}:${resolution}:${i}`,
                   'data-frame-idx': String(i),
-                  src: sf.uriKey,
+                  src: sf.webSrc,
                   alt: '',
                   draggable: false,
                   decoding: 'async',

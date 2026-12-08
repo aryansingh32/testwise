@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/ssc/cgl/general-awareness/art-culture/",
+  "exam": "ssc/cgl",
+  "checked_at": "2026-11-17T14:13:09.499533+00:00",
+  "results": [
+    {
+      "id": "ssc617762771bea85f",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "5378c25a90050472b4e471c10fc58b167f26fd2533d4147ab27647609bcbc876",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/cgl/general-awareness/art-culture/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

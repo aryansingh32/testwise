@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/gate/cse/discrete-mathematics/syntax-directed-translation/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:06:29.266606+00:00",
+  "results": [
+    {
+      "id": "gate-cse_discrete-mathematics_426",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "2223ff8769e855d20debf9fd211dab718af1a2a599bb855bcec7f9771ffc165b",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/discrete-mathematics/syntax-directed-translation/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/discrete-mathematics/syntax-directed-translation/which-of-the-following-statements-is-false-gate-cse/"
+    }
+  ]
+}

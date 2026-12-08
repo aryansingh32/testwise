@@ -186,12 +186,20 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     return links.some((l) => l.freePreview || l.series.enrollments.length > 0 || l.series.pricePaise === 0);
   }
 
-  private async create(userId: string, testId: string, tournamentId: string | null, deadline: Date, attemptNo: number, language: 'EN' | 'HI') {
+  private async create(
+    userId: string,
+    testId: string,
+    tournamentId: string | null,
+    deadline: Date,
+    attemptNo: number,
+    language: 'EN' | 'HI',
+    tx: Prisma.TransactionClient | PrismaService = this.prisma,
+  ) {
     const seed = randomUUID();
     const { test: _t, ...paper } = await this.freezePaper(testId, seed);
     try {
       // `omit`: Prisma would otherwise return (and re-parse) the whole paper JSON we just wrote; we already hold it.
-      const row = await this.prisma.attempt.create({
+      const row = await tx.attempt.create({
         data: { userId, testId, tournamentId, attemptNo, deadlineAt: deadline, language, paper: paper as unknown as Prisma.InputJsonValue },
         omit: { paper: true },
       });
@@ -250,18 +258,25 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     if (!test || test.status !== 'PUBLISHED') throw new NotFoundException('Test not available');
     if (!(await this.practiceAccess(userId, testId))) throw new ForbiddenException('Enroll in a test series that includes this test');
     const clearance = await this.clearance(userId, testId, await this.effectiveMode(test.proctorMode), test.proctorOptions, proctorToken);
-    const open = await this.prisma.attempt.findFirst({ where: { userId, testId, tournamentId: null, status: 'IN_PROGRESS' } });
-    if (open) {
-      if (open.deadlineAt > new Date()) {
-        if (clearance) await this.openSession(open, clearance);
-        return this.paperDto(open.id, userId);
+    const expiredOpen = await this.prisma.attempt.findFirst({ where: { userId, testId, tournamentId: null, status: 'IN_PROGRESS', deadlineAt: { lte: new Date() } } });
+    if (expiredOpen) await this.submit(expiredOpen.id, userId, true);
+
+    const { a, isExisting } = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const open = await tx.attempt.findFirst({ where: { userId, testId, tournamentId: null, status: 'IN_PROGRESS', deadlineAt: { gt: new Date() } } });
+      if (open) {
+        return { a: open, isExisting: true };
       }
-      await this.submit(open.id, userId, true);
+      const used = await tx.attempt.count({ where: { userId, testId, tournamentId: null } });
+      if (used >= test.maxAttempts) throw new ConflictException(`You have used all ${test.maxAttempts} attempt(s) for this test`);
+      const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      const created = await this.create(userId, testId, null, new Date(Date.now() + test.durationMinutes * 60_000), used + 1, user.language, tx);
+      return { a: created, isExisting: false };
+    });
+    if (isExisting) {
+      if (clearance) await this.openSession(a, clearance);
+      return this.paperDto(a.id, userId);
     }
-    const used = await this.prisma.attempt.count({ where: { userId, testId, tournamentId: null } });
-    if (used >= test.maxAttempts) throw new ConflictException(`You have used all ${test.maxAttempts} attempt(s) for this test`);
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    const a = await this.create(userId, testId, null, new Date(Date.now() + test.durationMinutes * 60_000), used + 1, user.language);
     if (clearance) await this.openSession(a, clearance);
     const proctor = clearance ? await this.prisma.proctorSession.findUnique({ where: { attemptId: a.id } }) : null;
     return this.buildPaperDto(a, test, [], proctor);

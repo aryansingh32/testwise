@@ -1,0 +1,768 @@
+﻿ref_id,exam,class,subject,topic,difficulty,type,question_en,question_hi,option_a_en,option_a_hi,option_b_en,option_b_hi,option_c_en,option_c_hi,option_d_en,option_d_hi,option_e_en,option_e_hi,option_f_en,option_f_hi,correct,numeric_tolerance,marks,negative_marks,solution_en,solution_hi,question_image,solution_image,tags,source,licence
+PYQBOX-daed8ca4-e707-4275-98a0-c9173e7f61ef,jee-main,,physics,thermodynamics,MEDIUM,MCQ_SINGLE,"n mole of a perfect gas undergoes a cyclic process $ABCA$ (see figure) consisting of the following processes.
+
+$A \rightarrow B :$ Isothermal expansion at temperature T so that the volume is doubled from $V_{1}$ to $V_{2} = 2V_{1}$ and pressure changes from $P_{1}$ to $P_{2}$ $B \rightarrow C :$ Isobaric compression at pressure $P_{2}$ to initial volume $V_{1} .$ $C \rightarrow A :$ Isochoric change leading to change of pressure from $P_{2}$ to $P_{1}$ Total work done in the complete cycle $ABCA$ is:",,$nRT\left(ln2 - \frac{1}{2}\right)$,,$nRTln2$,,$nRT\left(ln2 + \frac{1}{2}\right)$,,0,,,,,,A,,1,0,"The work done during the isothermal expansion from A to B, where the volume doubles, is given by $W_{AB} = nRT \ln\left(\frac{V_2}{V_1}\right)$ . Since $V_2 = 2V_1$ , this becomes $W_{AB} = nRT \ln(2)$ . 
+ Next, consider the isobaric compression from B to C. The pressure remains constant at $P_2$ , and the volume changes from $V_2 = 2V_1$ to $V_1$ . The work done in this process is $W_{BC} = {P_2(V}_1 - V_2)$ . Using the ideal gas law at point B, $P_2 V_2 = nRT$ , so $P_2 = \frac{nRT}{V_2} = \frac{nRT}{2V_1}$ . Substituting this into the expression for $W_{BC}$ : 
+ $W_{BC} = \frac{nRT}{2V_1}(V_1 - 2V_1) = \frac{nRT}{2V_1}(-V_1) = -\frac{nRT}{2}$ . 
+ Finally, the process from C to A is isochoric, meaning the volume is constant ( $V_1$ ). Therefore, no work is done during this process, $W_{CA} = 0$ . 
+ The total work done in the complete cycle ABCA is the sum of the work done in each process: 
+ $W_{net} = W_{AB} + W_{BC} + W_{CA}$ $W_{net} = nRT \ln(2) + \left(-\frac{nRT}{2}\right) + 0$ $W_{net} = nRT\left(\ln(2) - \frac{1}{2}\right)$ .",,e47edf3f490bf6d2f1321e6f5648a049.webp,,"pyq,year:2021,chapter:a2351e2337,topic:fed1c1741e,subtopic:4ee1267790,hindi-pending,practice-scoring,licence-unverified",JEE Main 2021 (24 Feb Shift 1) | https://pyqbox.com/jee/main/physics/thermodynamics/n-mole-of-a-perfect-gas-undergoes-a-cyclic-process-daed8ca4/,
+PYQBOX-dffeb792-1c9d-4b33-9706-21b0eb93c08a,jee-main,,physics,thermodynamics,MEDIUM,MCQ_SINGLE,A real gas within a closed chamber at $27^{\circ} \mathrm{C}$ undergoes the cyclic process as shown in figure. The gas obeys $P V^3=R T$ equation for the path A to B . The net work done in the complete cycle is (assuming $R=8 \mathrm{~J} / \mathrm{mol} \mathrm{K}$ ):,,$20 \mathrm{~J}$,,$205 \mathrm{~J}$,,$-20 \mathrm{~J}$,,$225 \mathrm{~J}$,,,,,,B,,1,0,"1. Process $A \to B$ ( $P V^3 = R T$ with $T = 300\text{ K}$ , V from 2 to 4 ): 
+ $$P = \frac{R T}{V^3}$$ $$W_{AB} = \int_2^4 P \, dV = R T \int_2^4 V^{-3} \, dV = R T \left[-\frac{1}{2V^2}\right]_2^4 = -\frac{R T}{2}\left(\frac{1}{16} - \frac{1}{4}\right)$$ $$W_{AB} = -\frac{(8)(300)}{2}\left(-\frac{3}{16}\right) = 1200 \times \frac{3}{16} = 225\text{ J}$$ 
+ 2. Process $B \to C$ (Isobaric compression from $V = 4$ to $V = 2$ at constant P ): 
+ $$W_{BC} = P \Delta V = 10(2 - 4) = -20\text{ J}$$ 
+ 3. Process $C \to A$ (Isochoric heating at constant $V = 2$ ): 
+ $$W_{CA} = 0$$ 
+ 4. Net work done in the complete cycle: 
+ $$W_{\text{net}} = W_{AB} + W_{BC} + W_{CA} = 225 - 20 + 0 = 205\text{ J}$$",,c16f73fb7ab2a6f50bf52f6736a192da.webp,,"pyq,year:2024,chapter:a2351e2337,topic:fed1c1741e,subtopic:4ee1267790,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (09 Apr Shift 2) | https://pyqbox.com/jee/main/physics/thermodynamics/a-real-gas-within-a-closed-chamber-at-27-c-undergoes-dffeb792/,
+PYQBOX-ec0d8162-51e8-431f-835e-7d04ec7dfa12,jee-main,,physics,thermodynamics,EASY,MCQ_SINGLE,"The above $P - V$ diagram represents the thermodynamic cycle of an engine, operating with an ideal mono-atomic gas. The amount of heat, extracted from the source in a single cycle, is:",,$\left(\frac{11}{2}\right)P_{0}V_{0}$,,$4P_{0}V_{0}$,,$P_{0}V_{0}$,,$\left(\frac{13}{2}\right)P_{0}V_{0}$,,,,,,D,,1,0,"For a monoatomic ideal gas, $C_V = \frac{3}{2}R$ and $C_P = \frac{5}{2}R$ . Heat is extracted from the source (absorbed by the gas) during the processes where temperature increases ( $Q > 0$ ). In the isochoric process $A \rightarrow B$ ( $V = V_0$ ), heat added is $Q_{AB} = n C_V \Delta T = \frac{3}{2} V_0 (2P_0 - P_0) = \frac{3}{2} P_0 V_0$ . In the isobaric process $B \rightarrow C$ ( $P = 2P_0$ ), heat added is $Q_{BC} = n C_P \Delta T = \frac{5}{2} (2P_0)(2V_0 - V_0) = 5 P_0 V_0$ . The total heat extracted from the source in a single cycle is $Q_{\text{in}} = Q_{AB} + Q_{BC} = \frac{3}{2} P_0 V_0 + 5 P_0 V_0 = \frac{13}{2} P_0 V_0$ . Thus, option (D) is correct.",,cfb57a6a34f41a42633f7ba9740ee005.webp,,"pyq,year:2013,chapter:a2351e2337,topic:fed1c1741e,subtopic:839ee85853,hindi-pending,practice-scoring,licence-unverified",JEE Main 2013 (07 Apr) | https://pyqbox.com/jee/main/physics/thermodynamics/the-above-p-v-diagram-represents-the-thermodynamic-ec0d8162/,
+PYQBOX-ef15357d-3709-42de-9bcf-49c60897fc9e,jee-main,,physics,thermodynamics,EASY,MCQ_SINGLE,"A sample of gas expands from $V_1$ to $V_2$ . In which of the following, the work done will be greatest?",,Same in all processes,,Isobaric process,,Isothermal process,,Adiabatic process,,,,,,B,,1,0,"The work performed by a gas during expansion is represented by the area enclosed between its pressure-volume (PV) graph and the volume axis. Comparing the areas under the PV curves for the isobaric, isothermal, and adiabatic processes from an initial volume $V_1$ to a final volume $V_2$ , the isobaric process exhibits the largest enclosed area. Therefore, the work done by the gas is maximum during an isobaric expansion.",,417640272cff0b3fd47b25af115d26f9.webp,,"pyq,year:2013,chapter:a2351e2337,topic:33701b2e95,subtopic:79e4447ec2,hindi-pending,practice-scoring,licence-unverified",JEE Main 2013 (25 Apr Online) | https://pyqbox.com/jee/main/physics/thermodynamics/a-sample-of-gas-expands-from-v-1-to-v-2-in-which-of-ef15357d/,
+PYQBOX-f421483d-3978-4fd6-979b-c122ec241802,jee-main,,physics,thermodynamics,MEDIUM,MCQ_SINGLE,"Thermodynamic process is shown below on a $P - V$ diagram for one mole of an ideal gas. If $V_{2} = 2V_{1}$ , then the ratio of temperature $\frac{T_{2}}{T_{1}}$ is :",,$\sqrt{2}$,,$\frac{1}{\sqrt{2}}$,,$\frac{1}{2}$,,2,,,,,,A,,1,0,"The provided diagram illustrates a thermodynamic process for one mole of an ideal gas on a $P-V$ graph. The relationship between pressure ( P ) and volume ( V ) in this process is given by $PV^{1/2} = c$ , where c is a constant. 
+ For an ideal gas, the relationship between pressure, volume, temperature ( T ), and the number of moles ( n ) is described by the ideal gas law: PV = nRT, where R is the ideal gas constant. 
+ Since we are considering one mole of the gas ( $n=1$ ), the ideal gas law simplifies to $PV = RT$ . This can be rearranged to express temperature as $T = \frac{PV}{R}$ . 
+ From the given process equation, $PV^{1/2} = c$ , we can express pressure as $P = \frac{c}{V^{1/2}}$ . 
+ Substituting this expression for P into the simplified ideal gas law for temperature, we get: 
+ $T = \frac{1}{R} \left(\frac{c}{V^{1/2}}\right) V = \frac{c}{R} V^{1 - 1/2} = \frac{c}{R} V^{1/2}$ . 
+ Let $c'= \frac{c}{R}$ . Then, $T = c'V^{1/2}$ . This shows that the temperature is directly proportional to the square root of the volume, i.e., $T \propto V^{1/2}$ . 
+ We are given that $V_2 = 2V_1$ . We need to find the ratio $\frac{T_2}{T_1}$ . 
+ Using the relationship $T = c'V^{1/2}$ , we can write: 
+ $$T_1 = c'V_1^{1/2}$$ $$T_2 = c'V_2^{1/2}$$ 
+ Now, let's find the ratio of the temperatures: 
+ $\frac{T_2}{T_1} = \frac{c'V_2^{1/2}}{c'V_1^{1/2}} = \left(\frac{V_2}{V_1}\right)^{1/2}$ . 
+ Substitute the given condition $V_2 = 2V_1$ : 
+ $\frac{T_2}{T_1} = \left(\frac{2V_1}{V_1}\right)^{1/2} = (2)^{1/2} = \sqrt{2}$ . 
+ Therefore, the ratio of the temperatures $\frac{T_2}{T_1}$ is $\sqrt{2}$ . 
+ Final Answer: The final answer is $\boxed{\sqrt{2}}$",,eac84e7dab498fe0c9971d5787530d19.webp,,"pyq,year:2021,chapter:a2351e2337,topic:d4ceb99bde,subtopic:c495b6562c,hindi-pending,practice-scoring,licence-unverified",JEE Main 2021 (25 Feb Shift 2) | https://pyqbox.com/jee/main/physics/thermodynamics/thermodynamic-process-is-shown-below-on-a-p-v-diagram-f421483d/,
+PYQBOX-fb96365f-e409-477b-97a7-29cba0e5af52,jee-main,,physics,thermodynamics,EASY,MCQ_SINGLE,The pressure of a gas changes linearly with volume from A to B as shown in figure. If no heat is supplied to or extracted from the gas then change in the internal energy of the gas will be,,$6 J$,,Zero,,$- 4 . 5 J$,,$4 . 5 J$,,,,,,D,,1,0,"The process goes from state $A(200\text{ cc}, 10\text{ kPa})$ to state $B(50\text{ cc}, 50\text{ kPa})$ . Work done by the gas is negative of the area under line $AB$ on the P - V diagram: 
+ $W = -\frac{1}{2}(10 + 50) \times 10^3 \text{ Pa} \times (200 - 50) \times 10^{-6} \text{ m}^3 = -4.5\text{ J}$ . 
+ Since no heat is supplied or extracted, $\Delta Q = 0$ . By the first law of thermodynamics, $\Delta Q = \Delta U + W \implies \Delta U = -W = 4.5\text{ J}$ . Thus, the change in internal energy is $4.5\text{ J}$ . The correct option is (d).",,266c04a64fc1abde2fbc022012cbc2c6.webp,,"pyq,year:2023,chapter:a2351e2337,topic:e19a4659e1,subtopic:cd0ac48430,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (31 Jan Shift 1) | https://pyqbox.com/jee/main/physics/thermodynamics/the-pressure-of-a-gas-changes-linearly-with-volume-fb96365f/,
+PYQBOX-08266881-3ede-404a-8e65-88c4ea6eb303,jee-main,,physics,units-and-dimensions,EASY,MCQ_SINGLE,Match List - I with List - II.,,"(A)-(II), (B)-(I), (C)-(IV), (D)-(III)",,"(A)-(I), (B)-(III), (C)-(IV), (D)-(II)",,"(A)-(III), (B)-(I), (C)-(II), (D)-(IV)",,"(A)-(III), (B)-(I), (C)-(IV), (D)-(II)",,,,,,D,,1,0,"Evaluating the dimensions of each quantity in List-I: 
+ (A) Angular impulse $\tau \Delta t = \text{ML}^2\text{T}^{-1}$ , matching (III). 
+ (B) Latent heat $Q/m = \text{M}^0\text{L}^2\text{T}^{-2}$ , matching (I). 
+ (C) Electrical resistivity $\rho = RA/L = \text{ML}^3\text{T}^{-3}\text{A}^{-2}$ , matching (IV). 
+ (D) Electromotive force $W/q = \text{ML}^2\text{T}^{-3}\text{A}^{-1}$ , matching (II). 
+ The correct match is (A)-(III), (B)-(I), (C)-(IV), (D)-(II). Hence, the correct option is (d).",,60f2bf889fa45dbf0cd7c4ce19ad08a0.webp,,"pyq,year:2025,chapter:182cc777a3,topic:063c9feb8f,subtopic:453d9514b7,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (28 Jan Shift 2) | https://pyqbox.com/jee/main/physics/units-and-dimensions/match-list-i-with-list-ii-08266881/,
+PYQBOX-39715c16-4f49-432c-93df-2459c4bc0faa,jee-main,,physics,units-and-dimensions,EASY,MCQ_SINGLE,Match the LIST-I withLIST-II  Choose the correct answer from the options given below :,,"A-III, B-IV, C-I, D-II",,"A-II, B-III, C-IV, D-I",,"A-III, B-II, C-I, D-IV",,"A-III, B-IV, C-II, D-I",,,,,,A,,1,0,"1. Universal Gas Constant ( k or R ): 
+ From $PV = nRT$ : 
+ $$[R] = \frac{[P][V]}{[n][T]} = \frac{(M L^{-1} T^{-2})(L^3)}{(\text{mol})(K)} = M L^2 T^{-2} K^{-1} \quad \text{(Matches III)}$$ 
+ 2. Coefficient of Viscosity ( $\eta$ ): 
+ From $F = 6\pi \eta r v$ : 
+ $$[\eta] = \frac{[F]}{[r][v]} = \frac{M L T^{-2}}{L \cdot L T^{-1}} = M L^{-1} T^{-1} \quad \text{(Matches IV)}$$ 
+ 3. Planck's Constant ( h ): 
+ From $E = h\nu$ : 
+ $$[h] = \frac{[E]}{[\nu]} = \frac{M L^2 T^{-2}}{T^{-1}} = M L^2 T^{-1} \quad \text{(Matches I)}$$ 
+ 4. Thermal Conductivity ( k ): 
+ From $\frac{dQ}{dt} = k A \frac{dT}{dx}$ : 
+ $$[k] = \frac{[dQ/dt][dx]}{[A][dT]} = \frac{(M L^2 T^{-3})(L)}{(L^2)(K)} = M L T^{-3} K^{-1} \quad \text{(Matches II)}$$ 
+ Therefore, the correct match is: 
+ $$\text{A-III, B-IV, C-I, D-II}$$",,6531f743ce261cb9a4e4c5afecfccf64.webp,,"pyq,year:2025,chapter:182cc777a3,topic:063c9feb8f,subtopic:453d9514b7,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (3 Apr Shift 2) | https://pyqbox.com/jee/main/physics/units-and-dimensions/match-the-list-i-withlist-ii-choose-the-correct-answer-39715c16/,
+PYQBOX-3ca1a9d6-68e3-450e-b864-c8eec38c5ef8,jee-main,,physics,units-and-dimensions,MEDIUM,MCQ_SINGLE,"Match List - I with List - II. 
+
+Choose the correct answer from the options given below :",,"(A)-(II), (B)-(III), (C)-(IV), (D)-(I)",,"(A)-(II), (B)-(III), (C)-(I), (D)-(IV)",,"(A)-(III), (B)-(II), (C)-(I), (D)-(IV)",,"(A)-(III), (B)-(II), (C)-(IV), (D)-(I)",,,,,,A,,1,0,"The question asks to match physical quantities in List - I with their corresponding units in List - II. Let's analyze each item. 
+ (A) The unit of torque is Newton-meter (Nm). Torque is calculated as the product of force and the perpendicular distance from the pivot to the line of action of the force. Force has units of Newtons (N), and distance has units of meters (m). Therefore, the unit of torque is Nm. This matches with option (II) in List - II. 
+ (B) The unit of surface tension is Newton per meter (N/m). Surface tension is defined as the force acting per unit length on the surface of a liquid, perpendicular to an imaginary line drawn on the surface. Force has units of Newtons (N), and length has units of meters (m). Hence, the unit of surface tension is N/m. This corresponds to option (III) in List - II. 
+ (C) The unit of coefficient of viscosity is Pascal-second (Pa·s). Viscosity is a measure of a fluid's resistance to flow. According to Stokes' law, the viscous drag force is proportional to the coefficient of viscosity, the fluid velocity, and the radius of the object. The unit of force is Newton (N), the unit of velocity is meter per second (m/s), and the unit of radius is meter (m). In the context of dynamic viscosity, $\eta = \frac{F}{6\pi r v}$ . Thus, the unit of $\eta$ is $\frac{N}{(m)(m/s)} = \frac{N \cdot s}{m^2}$ . Since 1 Pascal (Pa) is $1 \, N/m^2$ , the unit becomes Pa·s. This matches with option (IV) in List - II. 
+ (D) The unit of strain is dimensionless. Strain is defined as the ratio of the change in a dimension (like length) to the original dimension. For example, longitudinal strain is $\frac{\Delta L}{L}$ , where $\Delta L$ is the change in length and L is the original length. Since both numerator and denominator have units of length, their ratio is dimensionless. This corresponds to option (I) in List - II. 
+ Therefore, the correct matching is (A)-(II), (B)-(III), (C)-(IV), and (D)-(I). 
+ The final answer is $\boxed{(A)-(II), (B)-(III), (C)-(IV), (D)-(I)}$ .",,eb3191d0d935229cb35943f6da204bb5.webp,,"pyq,year:2025,chapter:182cc777a3,topic:8d897e0c13,subtopic:3f8f1eaf3a,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (29 Jan Shift 1) | https://pyqbox.com/jee/main/physics/units-and-dimensions/match-list-i-with-list-ii-choose-the-correct-answer-3ca1a9d6/,
+PYQBOX-73c87e96-56f5-41b0-9d18-1cc8ea301cbb,jee-main,,physics,units-and-dimensions,HARD,MCQ_SINGLE,"Match List - I with List - II. 
+
+Choose the correct answer from the options given below :",,"(A)-(I), (B)-(III), (C)-(II), (D)-(IV)",,"(A)-(IV), (B)-(II), (C)-(III), (D)-(I)",,"(A)-(II), (B)-(IV), (C)-(I), (D)-(III)",,"(A)-(II), (B)-(I), (C)-(IV), (D)-(III)",,,,,,C,,1,0,"(A) The Young's modulus, denoted as $[\mathrm{Y}]$ , is determined by the formula $[\mathrm{Y}]=\frac{\mathrm{F}}{\mathrm{A}\left(\frac{\Delta \ell}{\ell}\right)}$ . Substituting the dimensions, we get $\frac{\mathrm{MLT}^{-2}}{\mathrm{~L}^2}$ , which simplifies to $\mathrm{ML}^{-1} \mathrm{~T}^{-2}$ . This corresponds to dimensions of stress divided by strain. 
+ (B) Torque, represented as $(\vec{\tau})$ , is the cross product of the position vector $\overrightarrow{\mathrm{r}}$ and the force vector $\overrightarrow{\mathrm{F}}$ , i.e., $(\vec{\tau})=\overrightarrow{\mathrm{r}} \times \overrightarrow{\mathrm{F}}$ . The dimensional analysis yields $(\vec{\tau})=\mathrm{L} \times \mathrm{MLT}^{-2}$ , resulting in dimensions of $\mathrm{ML}^2 \mathrm{~T}^{-2}$ . This is the characteristic dimension for torque. 
+ (C) For the coefficient of viscosity, $\eta$ , the relation is given by $F=\eta A \frac{d V}{d t}$ . Rearranging for $\eta$ , we find its units are $\mathrm{Pa} \cdot \mathrm{sec}$ . Calculating the dimensions, $[\eta]=\frac{\mathrm{MLT}^{-2}}{\mathrm{~L}^2} \times \mathrm{T}$ , which simplifies to $\mathrm{ML}^{-1} \mathrm{~T}^{-1}$ . 
+ (D) The gravitational constant, G, is derived from the formula $F=\frac{\mathrm{GM}_1 \mathrm{M}_2}{\mathrm{r}^2}$ . Solving for $[\mathrm{G}]$ , we get $[\mathrm{G}]=\frac{\mathrm{F} \cdot \mathrm{r}^2}{\mathrm{~m}_1 \mathrm{~m}_2}$ . Substituting the dimensions yields $\frac{\mathrm{MLT}^{-2} \times \mathrm{L}^2}{\mathrm{M}^2}$ , which results in $\mathrm{M}^{-1} \mathrm{~L}^3 \mathrm{~T}^{-2}$ . 
+ Matching these results to the provided lists: 
+ (A) corresponds to dimensions $\mathrm{ML}^{-1} \mathrm{~T}^{-2}$ . 
+ (B) corresponds to dimensions $\mathrm{ML}^2 \mathrm{~T}^{-2}$ . 
+ (C) corresponds to dimensions $\mathrm{ML}^{-1} \mathrm{~T}^{-1}$ . 
+ (D) corresponds to dimensions $\mathrm{M}^{-1} \mathrm{~L}^3 \mathrm{~T}^{-2}$ . 
+ Therefore, the correct matching is (A)-(II), (B)-(IV), (C)-(I), (D)-(III).",,c242d5818a47c8b08d8cbd32762030cc.webp,,"pyq,year:2025,chapter:182cc777a3,topic:063c9feb8f,subtopic:63dd72f28e,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (29 Jan Shift 2) | https://pyqbox.com/jee/main/physics/units-and-dimensions/match-list-i-with-list-ii-choose-the-correct-answer-73c87e96/,
+PYQBOX-d7a4badf-a556-449a-a26f-8aa324454287,jee-main,,physics,units-and-dimensions,EASY,MCQ_SINGLE,"Match List - I with List - II. 
+
+Choose the correct answer from the options given below :",,"(A)-(I), (B)-(II), (C)-(III), (D)-(IV)",,"(A)-(III), (B)-(IV), (C)-(I), (D)-(II)",,"(A)-(III), (B)-(II), (C)-(I), (D)-(IV)",,"(A)-(III), (B)-(IV), (C)-(II), (D)-(I)",,,,,,D,,1,0,"The magnetic induction, which represents the strength of a magnetic field, is measured in Gauss. 
+ The magnetic intensity, denoted by $H = \frac{B}{\mu}$ , is quantified in Amperes per meter. 
+ Magnetic flux, representing the total magnetic field passing through a given area, has units of Weber (Wb). 
+ The magnetic moment, mathematically expressed as $\overrightarrow{\mathrm{M}} = \mathrm{i} \overrightarrow{\mathrm{~A}}$ , is measured in Ampere-meter $^2$ . 
+ Therefore, the correct matching is: 
+ (A) $\rightarrow$ (III) Gauss 
+ (B) $\rightarrow$ (IV) Ampere/meter 
+ (C) $\rightarrow$ (II) Weber 
+ (D) $\rightarrow$ (I) Ampere-meter $^2$",,85f4fed84649f90b45f79045b45b186e.webp,,"pyq,year:2025,chapter:182cc777a3,topic:063c9feb8f,subtopic:453d9514b7,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (29 Jan Shift 2) | https://pyqbox.com/jee/main/physics/units-and-dimensions/match-list-i-with-list-ii-choose-the-correct-answer-d7a4badf/,
+PYQBOX-05e1efe5-d824-4e35-973c-2d50aec86f94,jee-main,,physics,wave-optics,EASY,MCQ_SINGLE,Two coherent point sources $S_{1}$ and $S_{2}$ are separated by a small distance d as shown in the figure. The fringes obtained on the screen will be,,semi-circles,,concentric circles,,points,,straight lines,,,,,,B,,1,0,"In the given arrangement, the line joining the two coherent point sources $S_1$ and $S_2$ is perpendicular to the plane of the screen. The path difference at any point on the screen located at an angular position $\theta$ relative to the source axis is $\Delta x = d \cos\theta$ . Since points with the same path difference have the same value of $\theta$ , they lie on a circle centered at the point where the line $S_1 S_2$ intersects the screen. Consequently, the interference pattern consists of concentric circles.",,f3e43c280292993d946b7ebe66c361fc.webp,,"pyq,year:2013,chapter:d7d211f1ce,topic:5eed26c345,subtopic:fc8adb33c6,hindi-pending,practice-scoring,licence-unverified",JEE Main 2013 (07 Apr) | https://pyqbox.com/jee/main/physics/wave-optics/two-coherent-point-sources-s-1-and-s-2-are-separated-05e1efe5/,
+PYQBOX-165847d2-0df2-4392-97b6-3fc511303a10,jee-main,,physics,wave-optics,MEDIUM,MCQ_SINGLE,"In a Young’s double slit experiment, two slits are illuminated with a light of wavelength $800 nm$ . The line joining $A_{1}P$ is perpendicular to $A_{1}A_{2}$ as shown in the figure. If the first minimum is detected at P , the value of slits separation a will be :
+
+ The distance of screen from slits $D = 5 cm$ .",,$0 . 4 mm$,,$0 . 5 mm$,,$0 . 2 mm$,,$0 . 1 mm$,,,,,,C,,1,0,"For a Young's double-slit experiment, the position of the n -th minimum from the central bright fringe is given by the formula: 
+ $y_n = \frac{(2n-1)\lambda D}{2a}$ 
+ where $\lambda$ is the wavelength of the light, D is the distance between the slits and the screen, and a is the separation between the two slits. 
+ In this scenario, the first minimum ( $n=1$ ) is observed. The problem statement indicates that the line joining $A_1P$ is perpendicular to ${A_1A}_2$ , and the point P is located at a distance of $a/2$ from the central axis. Therefore, the position of the first minimum, $y_1$ , is given as $a/2$ . 
+ Substituting $n=1$ and $y_1 = a/2$ into the formula for the minimum: 
+ $\frac{a}{2} = \frac{(2(1)-1)\lambda D}{2a}$ $\frac{a}{2} = \frac{1 \cdot \lambda D}{2a}$ 
+ To find the slit separation a , we can rearrange the equation: 
+ $$a \cdot a = \lambda D$$ $$a^2 = \lambda D$$ $$a = \sqrt{\lambda D}$$ 
+ Given values are: 
+ Wavelength of light, $\lambda = 800 \, nm = 800 \times 10^{-9} \, m$ 
+ Distance of screen from slits, $D = 5 \, cm = 5 \times 10^{-2} \, m$ 
+ Now, we calculate the slit separation a : 
+ $$a = \sqrt{(800 \times 10^{-9} \, m) \times (5 \times 10^{-2} \, m)}$$ $$a = \sqrt{4000 \times 10^{-11} \, m^2}$$ $$a = \sqrt{4 \times 10^{-8} \, m^2}$$ $$a = 2 \times 10^{-4} \, m$$ 
+ Converting the slit separation to millimeters: 
+ $a = 2 \times 10^{-4} \, m = 0.2 \times 10^{-3} \, m = 0.2 \, mm$ 
+ The value of the slit separation a is $0.2 \, mm$ .",,b25538bee0da3d1546c209678b15c1a7.webp,,"pyq,year:2023,chapter:d7d211f1ce,topic:5eed26c345,subtopic:bbab240518,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (29 Jan Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/in-a-young-s-double-slit-experiment-two-slits-are-165847d2/,
+PYQBOX-1c3fc125-f7cb-45f6-91df-a39a00c9f9ae,jee-main,,physics,wave-optics,MEDIUM,MCQ_SINGLE,"A person lives in a high-rise building on the bank of a river $50 \mathrm{~m}$ wide. Across the river is a well lit tower of height $40 \mathrm{~m}$ . When the person, who is at a height of $10 \mathrm{~m}$ , looks through a polarizer at an appropriate angle at light of the tower reflecting from the river surface, he notes that intensity of light coming from distance $\mathrm{X}$ from his building is the least and this corresponds to the light coming from light bulbs at height ' $\mathrm{Y}$ ' on the tower. The values of $\mathrm{X}$ and $\mathrm{Y}$ are respectively close to (refractive index of water $\simeq \frac{4}{3} )$",,"$25 \mathrm{~m}, 10 \mathrm{~m}$",,"$13 \mathrm{~m}, 27 \mathrm{~m}$",,"$22 \mathrm{~m}, 13 \mathrm{~m}$",,"$17 \mathrm{~m}, 20 \mathrm{~m}$",,,,,,B,,1,0,"Minimum intensity of reflected light occurs when the angle of incidence on the water surface equals Brewster's angle $\theta_p$ , where $\tan\theta_p = \mu = 4/3$ . 
+ The angle of the ray with the horizontal water surface is $\theta = 90^\circ - \theta_p$ , so $\tan\theta = \cot\theta_p = 3/4$ . 
+ For the observer at height $h = 10\text{ m}$ looking at distance X : 
+ $\tan\theta = \frac{10}{X} \implies \frac{3}{4} = \frac{10}{X} \implies X = \frac{40}{3} \approx 13\text{ m}$ . 
+ For light originating from height Y on the tower across the $50\text{ m}$ river: 
+ $\tan\theta = \frac{Y}{50 - X} \implies \frac{3}{4} = \frac{Y}{50 - 13.33} \implies Y = \frac{3}{4} \times 36.67 = 27.5\text{ m} \approx 27\text{ m}$ . 
+ Thus, option (b) is correct.",,0feaf161c31874382372c66ac749899e.webp,,"pyq,year:2013,chapter:d7d211f1ce,topic:1f5ac38b5d,subtopic:9bc38b1483,hindi-pending,practice-scoring,licence-unverified",JEE Main 2013 (09 Apr Online) | https://pyqbox.com/jee/main/physics/wave-optics/a-person-lives-in-a-high-rise-building-on-the-bank-of-1c3fc125/,
+PYQBOX-29a00604-0211-43e3-940a-ae12b5aeb379,jee-main,,physics,wave-optics,MEDIUM,NUMERIC,"In Young’s double slit experiment, two slits $S_{1}$ and $S_{2}$ are d distance apart and the separation from slits to screen is D (as shown in figure). Now if two transparent slabs of equal thickness $0 . 1 mm$ but refractive index $1 . 51$ and $1 . 55$ are introduced in the path of beam $\left(\lambda = 4000 Å\right)$ from $S_{1}$ and $S_{2}$ respectively. The central bright fringe spot will shift by ________ number of fringes.",,,,,,,,,,,,,,10,0,1,0,"The introduction of transparent slabs of thickness t and refractive indices $\mu_1$ and $\mu_2$ introduces an optical path difference: 
+ $$\Delta x = (\mu_2 - \mu_1)t$$ 
+ Given: 
+ $t = 0.1\text{ mm} = 10^{-4}\text{ m}$ , $\mu_1 = 1.51$ , $\mu_2 = 1.55$ , $\lambda = 4000\text{ \AA} = 4 \times 10^{-7}\text{ m}$ . 
+ Calculating the path difference: 
+ $$\Delta x = (1.55 - 1.51) \times 10^{-4}\text{ m} = 0.04 \times 10^{-4}\text{ m} = 4 \times 10^{-6}\text{ m}$$ 
+ The shift in the interference pattern corresponds to a number of fringes n : 
+ $$n = \frac{\Delta x}{\lambda} = \frac{4 \times 10^{-6}\text{ m}}{4 \times 10^{-7}\text{ m}} = 10$$ 
+ Thus, the central bright fringe shifts by 10 fringes.",,36d738fd8dabfcbcae1b47b80efa377e.webp,,"pyq,year:2023,chapter:d7d211f1ce,topic:5eed26c345,subtopic:bbab240518,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (30 Jan Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/in-young-s-double-slit-experiment-two-slits-s-1-and-s-29a00604/,
+PYQBOX-39e06a89-1cf1-4d05-9d12-b07f16241963,jee-main,,physics,wave-optics,HARD,NUMERIC,"As shown in the figure, in Young's double slit experiment, a thin plate of thickness $t = 10 μm$ and refractive index $\mu = 1 . 2$ is inserted infront of slit $S_{1}$ . The experiment is conducted in air ( $\mu = 1$ ) and uses a monochromatic light of wavelength $\lambda = 500 nm$ . Due to the insertion of the plate, central maxima is shifted by a distance of $x\beta_{0}$ . $\beta_{0}$ is the fringe-width before the insertion of the plate. The value of the x is ______.",,,,,,,,,,,,,,4,0,1,0,"When a thin plate of thickness t and refractive index $\mu$ is placed in front of one slit in Young's double-slit experiment, the optical path difference is altered. This alteration causes a shift in the position of the interference fringes. The displacement of the central maximum, $\Delta x$ , due to the introduction of the plate is given by the formula: 
+ $\Delta x = \frac{D}{d}(\mu - 1)t$ where D is the distance between the slits and the screen, and d is the separation between the two slits. 
+ The fringe width, $\beta_0$ , in the absence of the plate is given by: 
+ $\beta_0 = \frac{D}{d}\lambda$ where $\lambda$ is the wavelength of the monochromatic light used. 
+ We can express the fringe shift $\Delta x$ in terms of the original fringe width $\beta_0$ : 
+ $\Delta x = \left(\frac{D}{d}\lambda\right) \frac{(\mu - 1)t}{\lambda}$ $\Delta x = \beta_0 \frac{(\mu - 1)t}{\lambda}$ 
+ The problem states that the central maxima is shifted by a distance $x\beta_0$ . Therefore, we have: 
+ $x\beta_0 = \Delta x$ 
+ Substituting the expression for $\Delta x$ : 
+ $x\beta_0 = \beta_0 \frac{(\mu - 1)t}{\lambda}$ 
+ Dividing both sides by $\beta_0$ , we get: 
+ $x = \frac{(\mu - 1)t}{\lambda}$ 
+ The given values are: 
+ Thickness of the plate, $t = 10 \, \mu m = 10 \times 10^{-6} \, m$ 
+ Refractive index of the plate, $\mu = 1.2$ 
+ Wavelength of light, $\lambda = 500 \, nm = 500 \times 10^{-9} \, m = 5 \times 10^{-7} \, m$ 
+ Plugging these values into the equation for x : 
+ $x = \frac{(1.2 - 1)(10 \times 10^{-6} \, m)}{5 \times 10^{-7} \, m}$ $x = \frac{(0.2)(10 \times 10^{-6})}{5 \times 10^{-7}}$ $x = \frac{2 \times 10^{-6}}{5 \times 10^{-7}}$ $x = \frac{2}{5} \times 10^{-6 - (-7)}$ $x = 0.4 \times 10^{1}$ $x = 4$ 
+ The value of x is 4.",,3291441d94f417dee3b6a03f0ff4ba58.webp,,"pyq,year:2023,chapter:d7d211f1ce,topic:5eed26c345,subtopic:87da548122,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (01 Feb Shift 2) | https://pyqbox.com/jee/main/physics/wave-optics/as-shown-in-the-figure-in-young-s-double-slit-39e06a89/,
+PYQBOX-42b6f11a-5903-4a1a-94f0-d359325b0c0f,jee-main,,physics,wave-optics,MEDIUM,MCQ_SINGLE,"In a Young's double slit experiment, three polarizers are kept as shown in the figure. The transmission axes of $P_1$ and $P_2$ are orthogonal to each other. The polarizer $P_3$ covers both the slits with its transmission axis at $45^{\circ}$ to those of $P_1$ and $P_2$ . An unpolarized light of wavelength $\lambda$ and intensity $I_0$ is incident on $P_1$ and $P_2$ . The intensity at a point after $P_3$ where the path difference between the light waves from $s_1$ and $s_2$ is $\frac{\lambda}{3}$ , is",,$\frac{I_0}{2}$,,$\frac{I_0}{4}$,,$\frac{\mathrm{I}_0}{3}$,,$I_0$,,,,,,B,,1,0,"Light entering polarizer $P_1$ becomes polarized. Since the incident light is unpolarized with initial intensity $I_0$ , the intensity after passing through $P_1$ is $\frac{I_0}{2}$ . 
+ The transmission axes of $P_1$ and $P_2$ are orthogonal. This means if the transmission axis of $P_1$ is along the x-axis, the transmission axis of $P_2$ is along the y-axis. 
+ The light from $P_1$ and $P_2$ passes through $P_3$ . The transmission axis of $P_3$ is at $45^{\circ}$ to both $P_1$ and $P_2$ . 
+ Let the electric field vector from $P_1$ be $E_1$ and from $P_2$ be $E_2$ . After $P_1$ , the intensity is $I_1 = \frac{I_0}{2}$ . After $P_2$ , the intensity is $I_2 = \frac{I_0}{2}$ . 
+ When the light from $P_1$ passes through $P_3$ , its intensity is reduced. The component of the electric field parallel to the transmission axis of $P_3$ is transmitted. Since the angle between the transmission axis of $P_1$ and $P_3$ is $45^{\circ}$ , the transmitted intensity from $P_1$ through $P_3$ is $I_{13} = I_1 \{cos^2(45^{\circ}) = \frac{I_0}{2} \left(\frac{1}{\sqrt{2}}\right)^2 = \frac{I_0}{4}$ . 
+ Similarly, when the light from $P_2$ passes through $P_3$ , the angle between the transmission axis of $P_2$ and $P_3$ is also $45^{\circ}$ . The transmitted intensity from $P_2$ through $P_3$ is $I_{23} = I_2 \{cos^2(45^{\circ}) = \frac{I_0}{2} \left(\frac{1}{\sqrt{2}}\right)^2 = \frac{I_0}{4}$ . 
+ Therefore, after passing through $P_3$ , the intensity of the light waves from slit $s_1$ and slit $s_2$ is $\frac{I_0}{4}$ each. 
+ At a point where the path difference is $\Delta x = \frac{\lambda}{3}$ , the phase difference between the two waves is given by $\Delta \phi = \frac{2\pi}{\lambda} \Delta x$ . 
+ Substituting the given path difference, $\Delta \phi = \frac{2\pi}{\lambda} \left(\frac{\lambda}{3}\right) = \frac{2\pi}{3}$ . 
+ The resultant intensity $I_{\text{res}}$ from two waves with intensities $I_{13}$ and $I_{23}$ and a phase difference $\Delta \phi$ is given by the interference formula: 
+ $I_{\text{res}} = I_{13} + I_{23} + 2\sqrt{I_{13}I_{23}} \cos(\Delta \phi)$ . 
+ In this case, $I_{13} = I_{23} = \frac{I_0}{4}$ and $\Delta \phi = \frac{2\pi}{3}$ . 
+ So, $I_{\text{res}} = \frac{I_0}{4} + \frac{I_0}{4} + 2\sqrt{\frac{I_0}{4} \cdot \frac{I_0}{4}} \cos\left(\frac{2\pi}{3}\right)$ . 
+ $I_{\text{res}} = \frac{I_0}{2} + 2\left(\frac{I_0}{4}\right) \cos\left(\frac{2\pi}{3}\right)$ . 
+ Since $\cos\left(\frac{2\pi}{3}\right) = -\frac{1}{2}$ , 
+ $I_{\text{res}} = \frac{I_0}{2} + 2\left(\frac{I_0}{4}\right) \left(-\frac{1}{2}\right)$ . 
+ $I_{\text{res}} = \frac{I_0}{2} - \frac{I_0}{4}$ . 
+ $I_{\text{res}} = \frac{I_0}{4}$ .",,b492379bf5503bcade056ee70abaa632.webp,,"pyq,year:2025,chapter:d7d211f1ce,topic:1f5ac38b5d,subtopic:9bc38b1483,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (24 Jan Shift 2) | https://pyqbox.com/jee/main/physics/wave-optics/in-a-young-s-double-slit-experiment-three-polarizers-42b6f11a/,
+PYQBOX-561c0185-8a9e-4261-a017-387440c28e1b,jee-main,,physics,wave-optics,EASY,MCQ_SINGLE,"A plane polarized light is incident on a polariser with its pass axis making angle $\theta$ with $\mathrm{x}$ -axis, as shown in the figure. At four different values of $\theta, \theta=8^{\circ}, 38^{\circ}, 188^{\circ}$ and $218^{\circ}$ , the observed intensities are same. What is the angle between the direction of polarization and $\mathrm{x}$ -axis",,$203^{\circ}$,,$45^{\circ}$,,$98^{\circ}$,,$128^{\circ}$,,,,,,A,,1,0,"Key idea. By Malus's law, transmitted intensity $I = I_0 \cos^2(\theta - \phi)$ , where $\phi$ is the angle of polarization with the x-axis. The function $\cos^2(\theta - \phi)$ is symmetric about $\theta = \phi + k \cdot 90^\circ$ . Given $I(8^\circ) = I(38^\circ)$ , the midpoint satisfies $(8^\circ - \phi) + (38^\circ - \phi) = 180^\circ \cdot k$ , giving $2\phi = 46^\circ + 180^\circ \cdot k \implies \phi = 23^\circ + 90^\circ \cdot k$ . For $k = 2$ , $\phi = 203^\circ$ . Hence the angle is $203^\circ$ .",,620963e4fa66a9b5990d61e244929756.webp,,"pyq,year:2018,chapter:d7d211f1ce,topic:1f5ac38b5d,subtopic:5116d6d136,hindi-pending,practice-scoring,licence-unverified",JEE Main 2018 (15 Apr Shift 2 Online) | https://pyqbox.com/jee/main/physics/wave-optics/a-plane-polarized-light-is-incident-on-a-polariser-561c0185/,
+PYQBOX-6a12858d-6f3f-4e2e-aac3-74c982ecc2e0,jee-main,,physics,wave-optics,MEDIUM,NUMERIC,"In a double slit experiment shown in figure, when light of wavelength $400 nm$ is used, dark fringe is observed at P . If $D = 0 . 2 m$ , the minimum distance between the slits $S_{1}$ and $S_{2}$ is $\alpha mm$ . Write the value of $10\alpha$ to the nearest integer.",,,,,,,,,,,,,,2,0,1,0,"From the geometry of the double slit setup, Path 1 is $S \to S_1 \to P$ of length $2\sqrt{D^2 + d^2}$ , and Path 2 is $S \to S_2 \to P$ of length $2D$ . 
+ The path difference at point P is: 
+ $\Delta x = 2\sqrt{D^2 + d^2} - 2D = 2D \left(\sqrt{1 + \frac{d^2}{D^2}} - 1\right) \approx \frac{d^2}{D}$ 
+ For a dark fringe (minima) at P, the minimum path difference is $\Delta x = \frac{\lambda}{2}$ : 
+ $\frac{d^2}{D} = \frac{\lambda}{2} \implies d = \sqrt{\frac{\lambda D}{2}}$ 
+ Given $\lambda = 400\text{ nm} = 400 \times 10^{-9}\text{ m}$ and $D = 0.2\text{ m}$ : 
+ $d = \sqrt{\frac{400 \times 10^{-9} \times 0.2}{2}} = \sqrt{4 \times 10^{-8}} = 2 \times 10^{-4}\text{ m} = 0.2\text{ mm}$ 
+ Thus $\alpha = 0.2$ , so $10\alpha = 2$ . 
+ Hence, the required value is 2.",,9e4f991dad78740a967266e8662b39f8.webp,,"pyq,year:2024,chapter:d7d211f1ce,topic:5eed26c345,subtopic:bbab240518,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (29 Jan Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/in-a-double-slit-experiment-shown-in-figure-when-light-6a12858d/,
+PYQBOX-7fc039a6-ab3c-47ea-8b00-dcea33ce0e00,jee-main,,physics,wave-optics,EASY,MCQ_SINGLE,"The figure shows a Young's double slit experimental setup. It is observed that when a thin transparent sheet of thickness t and refractive index $\mu$ is put in front of one of the slits, the central maximum gets shifted by a distance equal to n fringe width. If the wavelength of light used is $\lambda$ then t will be:",,$\frac{D\lambda}{a ( \mu - 1 )}$,,$\frac{n\lambda}{( \mu - 1 )}$,,$\frac{2n\lambda}{( \mu - 1 )}$,,$\frac{2D\lambda}{a ( \mu - 1 )}$,,,,,,B,,1,0,"When a transparent sheet of thickness t and refractive index $\mu$ is placed before one of the slits, the optical path difference for light traversing that slit changes. The path difference introduced by the sheet is $(\mu - 1)t$ . 
+ The position of the central maximum is determined by the condition of zero path difference between the waves from the two slits. Introducing the sheet shifts this position. The shift in the position of the central maximum is given by the formula: 
+ Shift = $\frac{(\mu - 1)t}{d}$ , where d is the distance between the slits. 
+ In the context of a Young's double-slit experiment, the distance between the slits is denoted by a , and the distance from the slits to the screen is D . Therefore, the shift in the central maximum is: 
+ Shift = $\frac{(\mu - 1)t}{a}$ 
+ The fringe width ( $\beta$ ) in a Young's double-slit experiment is defined as: 
+ $\beta = \frac{\lambda D}{a}$ , where $\lambda$ is the wavelength of the light. 
+ The problem states that the central maximum is shifted by a distance equal to n fringe widths. Thus, we can equate the shift distance to n times the fringe width: 
+ Shift = $n \beta$ 
+ Substituting the expressions for the shift and the fringe width: 
+ $\frac{(\mu - 1)t}{a} = n \left( \frac{\lambda D}{a} \right)$ 
+ To solve for the thickness t , we can rearrange the equation: 
+ $$(\mu - 1)t = n \lambda$$ $$t = \frac{n \lambda}{(\mu - 1)}$$",,0f0c4a409ef6cab659120e73d883f107.webp,,"pyq,year:2019,chapter:d7d211f1ce,topic:5eed26c345,subtopic:fc8adb33c6,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (09 Apr Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/the-figure-shows-a-young-s-double-slit-experimental-7fc039a6/,
+PYQBOX-8aec8b00-d2bc-4b5f-8fe6-ef788a6c522b,jee-main,,physics,wave-optics,HARD,NUMERIC,"As shown in figures, three identical polaroids $P_{1}$ , $P_{2}$ and $P_{3}$ are placed one after another. The pass axis of $P_{2}$ and $P_{3}$ are inclined at angle of $60 º$ and $90 º$ with respect to axis of $P_{1}$ . The source S has an intensity of $256 W m^{- 2}$ . The intensity of light at point O is _____ $W m^{- 2}$ .",,,,,,,,,,,,,,24,0,1,0,"The initial intensity of light from source S is $I_0 = 256 \, W m^{-2}$ . When this unpolarized light passes through the first polaroid $P_1$ , its intensity is halved. Thus, the intensity after $P_1$ is: 
+ $I_1 = \frac{I_0}{2}$ 
+ The pass axis of the second polaroid $P_2$ is at an angle of $60^\circ$ with respect to the pass axis of $P_1$ . According to Malus's Law, the intensity of light transmitted through $P_2$ is given by: 
+ $I_2 = I_1 \cos^2(60^\circ)$ 
+ Substituting the value of $I_1$ : 
+ $I_2 = \frac{I_0}{2} \left(\frac{1}{2}\right)^2 = \frac{I_0}{2} \times \frac{1}{4} = \frac{I_0}{8}$ 
+ The pass axis of the third polaroid $P_3$ is at an angle of $90^\circ$ with respect to the pass axis of $P_1$ . The angle between the pass axis of $P_2$ and $P_3$ is $|90^\circ - 60^\circ| = 30^\circ$ . Therefore, the intensity of light transmitted through $P_3$ is: 
+ $I_3 = I_2 \cos^2(30^\circ)$ 
+ Substituting the value of $I_2$ : 
+ $I_3 = \frac{I_0}{8} \left(\frac{\sqrt{3}}{2}\right)^2 = \frac{I_0}{8} \times \frac{3}{4} = \frac{3I_0}{32}$ 
+ This intensity $I_3$ is the intensity of light at point O . 
+ Substituting the given initial intensity $I_0 = 256 \, W m^{-2}$ : 
+ Intensity at $O = \frac{3 \times 256}{32}$ 
+ Intensity at $O = 3 \times 8 = 24 \, W m^{-2}$",,aaefc2a6067b301ee136c29e539ac4f2.webp,,"pyq,year:2023,chapter:d7d211f1ce,topic:1f5ac38b5d,subtopic:da7dd7b312,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (29 Jan Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/as-shown-in-figures-three-identical-polaroids-p-1-p-2-8aec8b00/,
+PYQBOX-942162b1-5961-4796-b2e2-6d9d57dfbd4a,jee-main,,physics,wave-optics,EASY,MCQ_SINGLE,Interference pattern is observed at ' $\mathrm{P}$ ' due to superimposition of two rays coming out from a source ' S ' as shown in the figure. The value of ' $\mathrm{l}$ ' for which maxima is obtained at ' $\mathrm{P}$ ' is: ( $\mathrm{R}$ is perfect reflecting surface),,$1=\frac{2 n \lambda}{\sqrt{3}-1}$,,$\left.1=\frac{(2 \mathrm{n}-1) \lambda}{2(\sqrt{3}-1}\right)$,,$\left.1=\frac{(2 n-1 \lambda) \sqrt{3}}{4(2-\sqrt{3}}\right)$,,$1=\frac{(2 \mathrm{n}-1) \lambda}{\sqrt{3}-1}$,,,,,,C,,1,0,"Key idea. Path difference between direct ray $SP = 2l$ and reflected ray $SOP$ includes a $\pi$ phase shift ( $\lambda/2$ path difference) at reflection. The geometric path length of the reflected ray is $SOP = \frac{2l}{\cos 30^\circ} = \frac{4l}{\sqrt{3}}$ . Total path difference is $\Delta x_{\text{eff}} = 2l\left(\frac{2}{\sqrt{3}} - 1\right) + \frac{\lambda}{2}$ . For constructive interference (maxima), $\Delta x_{\text{eff}} = n\lambda$ , which yields $2l\left(\frac{2-\sqrt{3}}{\sqrt{3}}\right) = \left(n - \frac{1}{2}\right)\lambda$ . Solving for l gives $l = \frac{(2n-1)\lambda \sqrt{3}}{4(2-\sqrt{3})}$ . Hence $l = \frac{(2n-1)\lambda \sqrt{3}}{4(2-\sqrt{3})}$ .",,b1c192fd340d11f744ab54bf9d2ba279.webp,,"pyq,year:2014,chapter:d7d211f1ce,topic:1e970a302e,subtopic:9247729f57,hindi-pending,practice-scoring,licence-unverified",JEE Main 2014 (12 Apr Online) | https://pyqbox.com/jee/main/physics/wave-optics/interference-pattern-is-observed-at-p-due-to-942162b1/,
+PYQBOX-98c0258d-4183-4908-851a-f8f95eab1180,jee-main,,physics,wave-optics,EASY,MCQ_SINGLE,"In the figure below, P and Q are two equally intense coherent sources emitting radiation of wavelength $20m .$ The separation between P and Q is $5m$ and the phase of P is ahead of that of Q by $90 ^{\circ} . A , B$ and C are three distinct point of observation, each equidistant from the midpoint of PQ. The intensities of radiation at $A , B , C$ will be in the ratio :",,$0 : 1 : 4$,,$2 : 1 : 0$,,$0 : 1 : 2$,,$4 : 1 : 0$,,,,,,B,,1,0,"The path difference between sources P and Q at observation points $A, B, C$ equidistant from the midpoint of $PQ$ determines their total phase difference. 
+ Given separation $d = 5\text{ m}$ , wavelength $\lambda = 20\text{ m}$ , and initial phase of P leading Q by $\phi_0 = \pi/2$ . 
+ At point A (along $PQ$ behind Q ): path difference $r_P - r_Q = d = 5\text{ m}$ . 
+ Total phase difference $\Delta \phi_A = \phi_0 - \frac{2\pi}{\lambda}(r_P - r_Q) = \frac{\pi}{2} - \frac{2\pi}{20}(5) = 0 \implies I_A = I_{\text{max}} \propto \cos^2(0) = 1$ . 
+ At point C (along $PQ$ behind P ): $r_Q - r_P = 5\text{ m} \implies \Delta \phi_C = \frac{\pi}{2} + \frac{\pi}{2} = \pi \implies I_C \propto \cos^2(\pi/2) = 0$ . 
+ The ratio of intensities is $I_A : I_B : I_C = 2 : 1 : 0$ . 
+ Thus, option (b) is correct.",,f8254443c614fc9ccece36ff5570604a.webp,,"pyq,year:2020,chapter:d7d211f1ce,topic:1e970a302e,subtopic:9247729f57,hindi-pending,practice-scoring,licence-unverified",JEE Main 2020 (06 Sep Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/in-the-figure-below-p-and-q-are-two-equally-intense-98c0258d/,
+PYQBOX-a42b7683-bb04-462d-baea-72f091fa4b24,jee-main,,physics,wave-optics,MEDIUM,MCQ_SINGLE,"Consider a tank made of glass (refractive index 1.5 ) with a thick bottom. It is filled with a liquid of refractive index $\mu .$ A student finds that, irrespective of what the incident angle i (see figure) is for a beam of light entering the liquid, the light reflected from the liquid glass interface is never completely polarized. For this to happen, the minimum value of $\mu$ is:",,$\frac{3}{\sqrt{5}}$,,$\frac{4}{3}$,,$\frac{5}{\sqrt{3}}$,,$\sqrt{\frac{5}{3}}$,,,,,,A,,1,0,"Complete polarization of the reflected light occurs when the angle of incidence equals Brewster's angle, $i_B$ . At this angle, the tangent of the angle of refraction, r , is given by $\tan r = \frac{\mu_{glass}}{\mu_{liquid}} = \frac{1.5}{\mu}$ . 
+ The problem states that the reflected light is never completely polarized, regardless of the angle of incidence. This implies that Brewster's angle, $i_B$ , is never achieved for the light entering the liquid from air. For this to be true, the maximum possible angle of refraction, $r_{max}$ , must be such that $\tan r_{max} \neq \frac{1.5}{\mu}$ . 
+ The angle of refraction, r , is related to the angle of incidence, i , by Snell's Law: $\sin i = \mu \sin r$ . 
+ The maximum value for the angle of incidence is $i = 90^\circ$ . When $i = 90^\circ$ , $\sin i = 1$ . 
+ Therefore, $1 = \mu \sin r_{max}$ , which leads to $\sin r_{max} = \frac{1}{\mu}$ . 
+ From $\sin r_{max} = \frac{1}{\mu}$ , we can find $\tan r_{max}$ : 
+ $\tan r_{max} = \frac{\sin r_{max}}{\cos r_{max}} = \frac{\sin r_{max}}{\sqrt{1 - \sin^2 r_{max}}} = \frac{1/\mu}{\sqrt{1 - (1/\mu)^2}} = \frac{1/\mu}{\sqrt{(\mu^2 - 1)/\mu^2}} = \frac{1}{\sqrt{\mu^2 - 1}}$ . 
+ For the reflected light to never be completely polarized, the condition $\tan r = \frac{1.5}{\mu}$ should not be met for any angle of incidence. The critical condition arises when the angle of incidence is at its maximum, $i = 90^\circ$ , which corresponds to the maximum possible angle of refraction. If even at this maximum angle of refraction, complete polarization does not occur, it will not occur for any smaller angle of incidence. 
+ Thus, we must have $\tan r_{max} \neq \frac{1.5}{\mu}$ . 
+ For the minimum value of $\mu$ , the condition for complete polarization is approached as closely as possible without being met. This means we consider the boundary case where $\tan r_{max} = \frac{1.5}{\mu}$ . 
+ Substituting the expression for $\tan r_{max}$ : 
+ $\frac{1}{\sqrt{\mu^2 - 1}} = \frac{1.5}{\mu}$ 
+ Squaring both sides: 
+ $\frac{1}{\mu^2 - 1} = \frac{(1.5)^2}{\mu^2}$ $\frac{1}{\mu^2 - 1} = \frac{2.25}{\mu^2}$ 
+ Cross-multiplying: 
+ $$\mu^2 = 2.25 (\mu^2 - 1)$$ $$\mu^2 = 2.25 \mu^2 - 2.25$$ $$2.25 = 2.25 \mu^2 - \mu^2$$ $$2.25 = 1.25 \mu^2$$ $$\mu^2 = \frac{2.25}{1.25}$$ $\mu^2 = \frac{225}{125}$ $\mu^2 = \frac{9 \times 25}{5 \times 25}$ $\mu^2 = \frac{9}{5}$ 
+ Taking the square root to find $\mu$ : 
+ $\mu = \sqrt{\frac{9}{5}} = \frac{3}{\sqrt{5}}$ 
+ Therefore, the minimum value of $\mu$ for which the reflected light is never completely polarized is $\frac{3}{\sqrt{5}}$ .",,ede5cc78ff8f1c04b5956991db8d2a25.webp,,"pyq,year:2019,chapter:d7d211f1ce,topic:1f5ac38b5d,subtopic:9bc38b1483,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (09 Jan Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/consider-a-tank-made-of-glass-refractive-index-1-5-a42b7683/,
+PYQBOX-a8492d42-61df-496a-af07-c5c80850a0d4,jee-main,,physics,wave-optics,HARD,MCQ_SINGLE,"An unpolarized light is incident on the plane interface of air-dielectric medium shown in figure. If the incident angle is equal to Brewster angle, identify the expression representing reflected wave.",,$(E_x\hat{i} + E_y\hat{j})\sin(kx - kz - \omega t)$,,$(E_x\hat{i} + E_z\hat{k})\sin(kx + ky - \omega t)$,,$(E_x\hat{j} + E_y\hat{k})\sin(ky + kz - \omega t)$,,$(E_x\hat{i} + E_y\hat{j} + E_z\hat{k})\sin(kx + ky - kz - \omega t)$,,,,,,A,,1,0,"The incident light lies within the $xz$ -plane, establishing this as the plane of incidence. The wave originates in air ( $z>0$ ) and propagates in the positive x and positive z directions. Consequently, the reflected wave must return into the air, meaning its propagation will be in the positive x and negative z directions. This direction of propagation is characterized by the wave vector $\vec{k}_r = k_x \hat{i} - k_z \hat{k}$ . The phase of this reflected wave, as a function of position $\vec{r}$ and time t , is given by $\vec{k}_r \cdot \vec{r} - \omega t$ , which expands to $k_x x - k_z z - \omega t$ . 
+ Brewster's law states that at the Brewster angle, unpolarized incident light results in reflected light that is fully polarized perpendicular to the plane of incidence. Given that the plane of incidence is the $xz$ -plane, the reflected electric field must be oriented solely along the y -axis (the $\hat{j}$ direction). 
+ Let's examine the first option. It proposes an electric field $\vec{E} = E_x \hat{i} + E_y \hat{j}$ and a phase $k_x x - k_z z - \omega t$ . For any electromagnetic wave, the electric field vector must be orthogonal to the direction of propagation, meaning $\vec{k}_r \cdot \vec{E} = 0$ . Substituting the components, we get: 
+ $(k_x \hat{i} - k_z \hat{k}) \cdot (E_x \hat{i} + E_y \hat{j}) = 0$ 
+ This simplifies to $k_x E_x = 0$ . 
+ Since the wave is propagating in the x direction (non-zero $k_x$ ), this equation necessitates that $E_x = 0$ . 
+ Therefore, the electric field must be $\vec{E} = E_y \hat{j}$ . This confirms that the electric field is purely polarized along the y -axis, aligning with the conditions for reflection at the Brewster angle. 
+ The expression that encapsulates both the correct phase and the required polarization for the reflected wave is $(E_x\hat{i} + E_y\hat{j})\sin(kx - kz - \omega t)$ , with the understanding that $E_x$ must be zero. 
+ The final answer is $\boxed{(E_x\hat{i} + E_y\hat{j})\sin(kx - kz - \omega t)}$ .",,bcf2ce176ba2d92b5e08d2b0d588d1ed.webp,,"pyq,year:2026,chapter:d7d211f1ce,topic:1f5ac38b5d,subtopic:da7dd7b312,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (04 April Shift 1) | https://pyqbox.com/jee/main/physics/wave-optics/an-unpolarized-light-is-incident-on-the-plane-a8492d42/,
+PYQBOX-b5cc4c0e-2878-443d-a79e-f4fef1c54aad,jee-main,,physics,wave-optics,MEDIUM,MCQ_SINGLE,"A parallel beam of electrons travelling in x - direction falls on a slit of width d (see figure). If after passing the slit, an electron acquires momentum $p_{y}$ in the y - direction then for a majority of electrons passing through the slit (h is Planck's constant):",,$| p_{y} | d < h$,,$| p_{y} | d > h$,,$| p_{y} | d ≃ h$,,$| p_{y} | d > > h$,,,,,,A,,1,0,"The incident electron beam, moving along the x-axis, will exhibit diffraction upon passing through the slit of width d . The angular spread of the diffracted beam is characterized by an angle $\theta$ . For the first diffraction minimum, the condition is given by $d \sin \theta = \lambda$ , where $\lambda$ is the de Broglie wavelength of the electrons. 
+ The de Broglie wavelength is related to the momentum p of the electron by the equation $\lambda = \frac{h}{p}$ . Substituting this into the diffraction condition, we get $d \sin \theta = \frac{h}{p}$ . 
+ The momentum acquired by the electrons in the y-direction is denoted by $p_y$ . This transverse momentum is related to the diffraction angle by $p_y = p \sin \theta$ . 
+ Substituting this expression for $p \sin \theta$ into the diffraction equation $d (p \sin \theta) = h$ , we obtain $d p_y = h$ . 
+ However, the question concerns the majority of electrons passing through the slit, which are found within the central maximum of the diffraction pattern. The central maximum extends from the first minimum on one side to the first minimum on the other. Therefore, the transverse momentum $p_y$ for these electrons will be less than the value corresponding to the first minimum. This implies that $|p_y| d < h$ for the majority of electrons.",,436163170b8d34dcb6313b7835169624.webp,,"pyq,year:2015,chapter:d7d211f1ce,topic:34a592e430,subtopic:8a07d97c51,hindi-pending,practice-scoring,licence-unverified",JEE Main 2015 (10 Apr Online) | https://pyqbox.com/jee/main/physics/wave-optics/a-parallel-beam-of-electrons-travelling-in-x-direction-b5cc4c0e/,
+PYQBOX-d4684c11-c2cb-4a4f-8eb3-a9a21a77f40e,jee-main,,physics,wave-optics,EASY,MCQ_SINGLE,"Two coherent sources of sound, $S_{1}$ and $S_{2} ,$ produce sound waves of the same wavelength $\lambda = 1 m$ are in phase. $S_{1}$ and $S_{2}$ are placed $1 . 5 m$ apart (see fig). A listener, located at L , directly in front of $S_{2}$ , finds that the intensity is at a minimum when he is $2 m$ away from $S_{2}$ . The listener moves away from $S_{1}$ , keeping the distance from $S_{2}$ fixed. The adjacent maximum of intensity is observed when the listener is at a distance d from $S_{1}$ . Then d is :",,$12m$,,$5m$,,$2m$,,$3m$,,,,,,B,,1,0,"The distance between the two coherent sources is $d = 2\lambda$ . They lie on the y -axis symmetric about the origin, so $S_1 = (0, \lambda)$ and $S_2 = (0, -\lambda)$ . 
+ A detector moves along the line $x = 4\text{ m}$ . A point $P(4, y)$ on this line has path difference $\Delta x = S_2 P - S_1 P$ . 
+ At $y = 0$ , $\Delta x = 0$ (constructive interference). 
+ The adjacent maximum occurs when path difference increases to $\Delta x = \lambda$ . 
+ Using $d \sin\theta = \lambda \implies 2\lambda \frac{y}{D} = \lambda \implies \frac{y}{D} = \frac{1}{2}$ . 
+ With $D = \sqrt{4^2 + y^2}$ , yields $y = \frac{4}{\sqrt{3}}\text{ m}$ , giving distance from $S_1$ as $d = 5\text{ m}$ . 
+ The final answer is (b).",,6477d9afb61fe8fd08c0828edf1a7f0a.webp,,"pyq,year:2020,chapter:d7d211f1ce,topic:1e970a302e,subtopic:9247729f57,hindi-pending,practice-scoring,licence-unverified",JEE Main 2020 (05 Sep Shift 2) | https://pyqbox.com/jee/main/physics/wave-optics/two-coherent-sources-of-sound-s-1-and-s-2-produce-d4684c11/,
+PYQBOX-fbe75324-05a1-4121-b074-932b18984a7b,jee-main,,physics,wave-optics,MEDIUM,MCQ_SINGLE,"In a Young double slit experiment, the wavelength of incident light is 6000 Å, the separation between slits $S_1$ and $S_2$ is 5 cm and the distance between slits plane and screen is 50 cm, as shown in the figure below. If the resultant intensity at P is equal to the intensity due to individual slits, the path difference between interfering waves is __________ Å.",,4000,,3000,,2000,,1000,,,,,,C,,1,0,"Let $I_0$ represent the intensity originating from each slit. The combined intensity $I_R$ at a point experiencing a phase difference $\phi$ is determined by the formula: 
+ $I_R = I_1 + I_2 + 2\sqrt{I_1 I_2} \cos \phi$ 
+ The problem states that the intensity from each slit is $I_0$ , so $I_1 = I_2 = I_0$ . It also specifies that the resultant intensity $I_R$ is equal to the intensity of a single slit, meaning $I_R = I_0$ . Substituting these conditions into the formula: 
+ $I_0 = I_0 + I_0 + 2\sqrt{I_0 \cdot I_0} \cos \phi$ $I_0 = 2I_0 + 2\sqrt{I_0^2} \cos \phi$ $I_0 = 2I_0 + 2I_0 \cos \phi$ 
+ Factor out $2I_0$ from the right side: 
+ $I_0 = 2I_0 (1 + \cos \phi)$ 
+ Divide both sides by $2I_0$ : 
+ $\dfrac{I_0}{2I_0} = 1 + \cos \phi$ $\dfrac{1}{2} = 1 + \cos \phi$ 
+ Rearrange to solve for $\cos \phi$ : 
+ $\cos \phi = \dfrac{1}{2} - 1$ $\cos \phi = -\dfrac{1}{2}$ 
+ The smallest positive phase difference that satisfies this equation is $\phi = \dfrac{2\pi}{3}$ . 
+ The relationship connecting phase difference ( $\phi$ ) and path difference ( $\Delta x$ ) is given by: 
+ $\phi = \dfrac{2\pi}{\lambda} \Delta x$ 
+ Substitute the obtained value of $\phi$ into this equation: 
+ $\dfrac{2\pi}{3} = \dfrac{2\pi}{\lambda} \Delta x$ 
+ Solving for $\Delta x$ : 
+ $\Delta x = \dfrac{\lambda}{3}$ 
+ Given that the wavelength of the incident light is $\lambda = 6000$ Å: 
+ $\Delta x = \dfrac{6000 \text{ \AA}}{3}$ $\Delta x = 2000 \text{ \AA}$ 
+ The path difference between the interfering waves is 2000 Å.",,01d5ac8ce5d0c3c3ab7f749ab31b0f73.webp,,"pyq,year:2026,chapter:d7d211f1ce,topic:1e970a302e,subtopic:54dee06948,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (06 April Shift 2) | https://pyqbox.com/jee/main/physics/wave-optics/in-a-young-double-slit-experiment-the-wavelength-of-fbe75324/,
+PYQBOX-56584181-d7b6-471f-99de-e710408e7e31,jee-main,,physics,waves-and-sound,MEDIUM,MCQ_SINGLE,"A wire of length $2L ,$ is made by joining two wires A and B of same length but different radii r and $2r$ and made of the same material. It is vibrating at a frequency such that the joint of the two wires forms a node. If the number of antinodes in wire A is p and that in B is q then ratio $p : q$ is:",,$3 : 5$,,$4 : 9$,,$1 : 4$,,$1 : 2$,,,,,,D,,1,0,"The frequency of vibration for a wire is determined by the formula $f = \frac{n}{2l} \sqrt{\frac{T}{\rho A}}$ , where n is the number of segments (or antinodes), l is the length of the wire, T is the tension, $\rho$ is the density, and A is the cross-sectional area. 
+ Let the length of wire A be $l_A$ and its radius be $r_A$ . 
+ Let the length of wire B be $l_B$ and its radius be $r_B$ . 
+ We are given that $l_A = l_B = l$ and $r_B = 2r_A$ . 
+ The material of both wires is the same, implying the density $\rho$ is constant for both. 
+ The wires are joined, and this joint vibrates at a frequency such that it forms a node. The total length of the combined wire is $2l$ . 
+ For wire A, the frequency $f_A$ is given by $f_A = \frac{p}{2l_A} \sqrt{\frac{T}{\rho A_A}}$ , where p is the number of antinodes in wire A and $A_A$ is its cross-sectional area. 
+ For wire B, the frequency $f_B$ is given by $f_B = \frac{q}{2l_B} \sqrt{\frac{T}{\rho A_B}}$ , where q is the number of antinodes in wire B and $A_B$ is its cross-sectional area. 
+ Since the wires are vibrating together, their frequencies must be equal, i.e., $f_A = f_B$ . 
+ The cross-sectional area of a wire is proportional to the square of its radius: $A = \pi r^2$ . 
+ Therefore, $A_A = \pi r_A^2$ and $A_B = \pi r_B^2 = \pi (2r_A)^2 = 4 \pi r_A^2 = 4 A_A$ . 
+ Equating the frequencies: 
+ $\frac{p}{2l_A} \sqrt{\frac{T}{\rho A_A}} = \frac{q}{2l_B} \sqrt{\frac{T}{\rho A_B}}$ 
+ Since $l_A = l_B = l$ , we can simplify: 
+ $\frac{p}{2l} \sqrt{\frac{T}{\rho A_A}} = \frac{q}{2l} \sqrt{\frac{T}{\rho A_B}}$ 
+ Multiplying both sides by $2l \sqrt{\frac{\rho}{T}}$ : 
+ $p \frac{1}{\sqrt{A_A}} = q \frac{1}{\sqrt{A_B}}$ 
+ Substitute $A_B = 4A_A$ : 
+ $$p \frac{1}{\sqrt{A_A}} = q \frac{1}{\sqrt{4A_A}}$$ $$p \frac{1}{\sqrt{A_A}} = q \frac{1}{2\sqrt{A_A}}$$ 
+ Multiplying both sides by $\sqrt{A_A}$ : 
+ $p = \frac{q}{2}$ 
+ Rearranging to find the ratio $p:q$ : 
+ $\frac{p}{q} = \frac{1}{2}$ 
+ Thus, the ratio $p:q$ is $1:2$ . 
+ Final Answer: The final answer is $\boxed{1:2}$",,8139301a6230b767683684536470c208.webp,,"pyq,year:2019,chapter:512f46f12f,topic:631939e205,subtopic:9ae884b903,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (08 Apr Shift 1) | https://pyqbox.com/jee/main/physics/waves-and-sound/a-wire-of-length-2l-is-made-by-joining-two-wires-a-and-56584181/,
+PYQBOX-ccdf30bb-3056-4891-a9fd-296844a3f8b5,jee-main,,physics,waves-and-sound,HARD,NUMERIC,"Two loudspeakers ( $L_{1}$ and $L_{2}$ ) are placed with a separation of 10 m, as shown in figure. Both speakers are fed with an audio input signal of same frequency with constant volume. A voice recorder, initially at point A , at equidistance to both loud speakers, is moved by 25 m along the line $A B$ while monitoring the audio signal. The measured signal was found to undergo 10 cycles of minima and maxima during the movement. The frequency of the input signal is $\_\_\_$ Hz (Speed of sound in air is $324 \mathrm{~m} / \mathrm{s}$ and $\sqrt{5}=2.23$ )",,,,,,,,,,,,,,600,0,1,0,"At point A on the perpendicular bisector of $L_1 L_2$ , path difference $\Delta x_A = 0$ . 
+ At point B (at distance $25\text{ m}$ along $AB$ ): 
+ Distance $L_1 B = \sqrt{40^2 + (25 - 5)^2} = \sqrt{1600 + 400} = 20\sqrt{5} = 20(2.23) = 44.6\text{ m}$ . 
+ Distance $L_2 B = \sqrt{40^2 + (25 + 5)^2} = \sqrt{1600 + 900} = 50\text{ m}$ . 
+ Path difference at B : $\Delta x_B = 50 - 44.6 = 5.4\text{ m}$ . 
+ Since 10 cycles of minima and maxima are observed, the total change in path difference is: 
+ $\Delta x = 10 \lambda = 5.4\text{ m} \implies \lambda = 0.54\text{ m}$ . 
+ The frequency of the input signal is: 
+ $f = \frac{v}{\lambda} = \frac{324}{0.54} = 600\text{ Hz}$ . 
+ Hence, the value of the frequency is 600.",,6165b9aaac732a208c4bfad63edcb35f.webp,,"pyq,year:2026,chapter:512f46f12f,topic:743846a743,subtopic:b951f86f93,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (22 January Shift 1) | https://pyqbox.com/jee/main/physics/waves-and-sound/two-loudspeakers-l-1-and-l-2-are-placed-with-a-ccdf30bb/,
+PYQBOX-eb0efc01-c94c-4dab-8103-4d292b209ebc,jee-main,,physics,waves-and-sound,MEDIUM,MCQ_SINGLE,"A progressive wave travelling along the positive $x -$ direction is represented by $y\left(x , t\right) = Asin ( kx - \omega t + ϕ )$ . Its snapshot at $t = 0$ is given in the figure.  For this wave, the phase $ϕ$ is:",,$\frac{\pi}{2}$,,0,,$\pi$,,$- \frac{\pi}{2}$,,,,,,C,,1,0,"The wave equation is given by $y\left(x , t\right) = A\sin ( kx - \omega t + \phi )$ . 
+ The provided figure shows a snapshot of the wave at time $t=0$ . 
+ From the figure, at $x=0$ and $t=0$ , the displacement y is 0 . 
+ Substituting these values into the wave equation: 
+ $$0 = A\sin ( k(0) - \omega(0) + \phi )$$ $$0 = A\sin (\phi)$$ 
+ This implies that $\sin(\phi) = 0$ , as A is the amplitude and is non-zero. 
+ Therefore, $\phi$ can be $0, \pi, 2\pi,$ ... or $-\pi, -2\pi,$ .... 
+ Now, let's consider the slope of the wave at $x=0$ and $t=0$ . The slope is given by $\frac{\partial y}{\partial x}$ . 
+ $$\frac{\partial y}{\partial x} = \frac{\partial}{\partial x} \left( A\sin ( kx - \omega t + \phi ) \right)$$ $$\frac{\partial y}{\partial x} = A \cos ( kx - \omega t + \phi ) \cdot k$$ 
+ At $x=0$ and $t=0$ : 
+ $$\frac{\partial y}{\partial x}\Big|_{x=0, t=0} = Ak \cos ( k(0) - \omega(0) + \phi )$$ $$\frac{\partial y}{\partial x}\Big|_{x=0, t=0} = Ak \cos (\phi)$$ 
+ From the figure, at $x=0$ and $t=0$ , the slope of the wave is negative. 
+ So, $Ak \cos (\phi) < 0$ . 
+ Since A and k are positive quantities (amplitude and wave number respectively), we must have $\cos(\phi) < 0$ . 
+ We previously found that $\sin(\phi) = 0$ , which means $\phi = n\pi$ for some integer n . 
+ For $\phi = 0$ , $\cos(0) = 1$ , which is positive. This contradicts $\cos(\phi) < 0$ . 
+ For $\phi = \pi$ , $\cos(\pi) = -1$ , which is negative. This satisfies $\cos(\phi) < 0$ . 
+ For $\phi = 2\pi$ , $\cos(2\pi) = 1$ , which is positive. This contradicts $\cos(\phi) < 0$ . 
+ For $\phi = -\pi$ , $\cos(-\pi) = -1$ , which is negative. This satisfies $\cos(\phi) < 0$ . 
+ However, the phase $\phi$ is typically taken in the range $[0, 2\pi)$ or $(-\pi, \pi]$ . If we consider the principal values or the common representation, $\phi = \pi$ is the appropriate choice. 
+ Thus, the phase $\phi$ is $\pi$ . 
+ The final answer is $\boxed{\pi}$ .",,ec9f5fb285b51004f4e224ba6dfef7c1.webp,,"pyq,year:2019,chapter:512f46f12f,topic:2bebf443ac,subtopic:85c29691fd,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (12 Apr Shift 1) | https://pyqbox.com/jee/main/physics/waves-and-sound/a-progressive-wave-travelling-along-the-positive-x-eb0efc01/,
+PYQBOX-fba0f03c-7e0f-4f64-9b84-cfe58fc41235,jee-main,,physics,waves-and-sound,MEDIUM,MCQ_SINGLE,"Two wires $W_{1}$ and $W_{2}$ have the same radius r and respective, densities $\rho_{1}$ and $\rho_{2}$ , such that $\rho_{2} = 4\rho_{1}$ . They are joined together at the point O , as shown in the figure. The combination is used as a sonometer wire and kept under tension T . The point O is midway between the two bridges. When a stationary wave is set up in the composite wire, the joint is found to be a node. The ratio of the number of antinodes formed in $W_{1}$ to $W_{2}$ is",,$4 : 1$,,$1 : 2$,,$1 : 1$,,$1 : 3$,,,,,,B,,1,0,"Let $n_1$ and $n_2$ denote the number of antinodes in wires $W_1$ and $W_2$ , respectively. Since the wires are joined and subjected to the same tension T , and they have the same radius r , the fundamental frequency of vibration will be the same for both wires. The relationship between the frequency f , tension T , length L , radius r , and density $\rho$ of a wire is given by: 
+ $f = \frac{p}{2L} \sqrt{\frac{T}{\pi r^2 \rho}}$ 
+ where p is the number of segments (or twice the number of antinodes). 
+ In this problem, the number of antinodes in wire $W_1$ is $n_1$ , and in wire $W_2$ is $n_2$ . Let the lengths of the wires between the bridges and the joint be $L_1$ and $L_2$ . 
+ The frequency of vibration in $W_1$ is $f_1 = \frac{n_1}{2L_1} \sqrt{\frac{T}{\pi r^2 \rho_1}}$ . 
+ The frequency of vibration in $W_2$ is $f_2 = \frac{n_2}{2L_2} \sqrt{\frac{T}{\pi r^2 \rho_2}}$ . 
+ Since the joint O is midway between the two bridges, the lengths of the two sections of the sonometer wire are equal, i.e., $L_1 = L_2 = L$ . 
+ Also, since a stationary wave is set up in the composite wire and the joint is a node, the frequency of vibration must be the same for both parts. Therefore, $f_1 = f_2$ . 
+ $\frac{n_1}{2L} \sqrt{\frac{T}{\pi r^2 \rho_1}} = \frac{n_2}{2L} \sqrt{\frac{T}{\pi r^2 \rho_2}}$ 
+ Canceling common terms ( $2L$ , T , $\pi$ , $r^2$ ), we get: 
+ $\frac{n_1}{\sqrt{\rho_1}} = \frac{n_2}{\sqrt{\rho_2}}$ 
+ This implies the ratio of the number of antinodes is: 
+ $\frac{n_1}{n_2} = \frac{\sqrt{\rho_1}}{\sqrt{\rho_2}} = \sqrt{\frac{\rho_1}{\rho_2}}$ 
+ We are given that $\rho_2 = 4\rho_1$ . Substituting this into the ratio: 
+ $\frac{n_1}{n_2} = \sqrt{\frac{\rho_1}{4\rho_1}} = \sqrt{\frac{1}{4}} = \frac{1}{2}$ 
+ Thus, the ratio of the number of antinodes formed in $W_1$ to $W_2$ is $1:2$ . 
+ The final answer is $\boxed{1 : 2}$ .",,d28a8707aa701c7ae931d7dc14cebc88.webp,,"pyq,year:2017,chapter:512f46f12f,topic:631939e205,subtopic:9ae884b903,hindi-pending,practice-scoring,licence-unverified",JEE Main 2017 (08 Apr Online) | https://pyqbox.com/jee/main/physics/waves-and-sound/two-wires-w-1-and-w-2-have-the-same-radius-r-and-fba0f03c/,
+PYQBOX-d0d5c538-285d-4e1d-bd2f-f8d80db3172c,jee-main,,physics,work-energy-and-power,MEDIUM,MCQ_SINGLE,Match List I with List II :  Choose the correct answer from the options given below :,,"(A) - (IV), (B) - (III), (C) - (I), (D) - (II)",,"(A) - (I), (B) - (II), (C) - (IV), (D) - (III)",,"(A) - (III), (B) - (I), (C) - (II), (D) - (IV)",,"(A) - (II), (B) - (IV), (C) - (III), (D) - (I)",,,,,,A,,1,0,"The potential energy of a system can be determined by integrating the force acting on it. For a force $F(x) = -kx$ , the potential energy $U(x)$ is obtained by $U(x) = \int F(x) dx = \int (-kx) dx = -\frac{1}{2} kx^2 + C$ . Assuming the potential energy is zero when $x=0$ , the constant of integration $C=0$ . Thus, for a spring force, the potential energy is $U(x) = -\frac{1}{2} kx^2$ . This corresponds to List II. Therefore, option (A) matches with (II). 
+ For a uniform gravitational field, the force is $F(x) = -mg$ , where m is the mass and g is the acceleration due to gravity. The potential energy is $U(x) = \int F(x) dx = \int (-mg) dx = -$ mgx + C. Setting $U(0) = 0$ , we get $C=0$ . Therefore, U(x) = -mgx. This corresponds to List I. Thus, option (B) matches with (I). 
+ The electrostatic potential energy between two point charges $q_1$ and $q_2$ separated by a distance r is given by $U(r) = k \frac{q_1 q_2}{r}$ , where k is Coulomb's constant. This corresponds to List III. Thus, option (C) matches with (III). 
+ When an electric field is uniform, the force on a charge q is $F = qE$ . The potential energy is $U = \int F dr = \int qE dr =$ qEr + C. If we set the potential energy to be zero at $r=0$ , then U = qEr. This corresponds to List IV. Thus, option (D) matches with (IV). 
+ Combining these matches, we have: 
+ (A) - (II) 
+ (B) - (I) 
+ (C) - (III) 
+ (D) - (IV) 
+ The correct option is (A) - (II), (B) - (I), (C) - (III), (D) - (IV). 
+ The final answer is $\boxed{A}$ .",,fb0a0dd5fadf580eb3f1ef574ef92cde.webp,,"pyq,year:2024,chapter:fba7cc4162,topic:9d2258465a,subtopic:1e4c80ac59,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (04 Apr Shift 1) | https://pyqbox.com/jee/main/physics/work-energy-and-power/match-list-i-with-list-ii-choose-the-correct-answer-d0d5c538/,
+PYQBOX-014debf6-8fec-4abc-8085-24e4020ff74a,jee-main,,physics,work-power-energy,HARD,NUMERIC,"A circular table is rotating with an angular velocity of $\omega \mathrm{rad} / \mathrm{s}$ about its axis (see figure). There is a smooth groove along a radial direction on the table. A steel ball is gently placed at a distance of $1 \mathrm{~m}$ on the groove. All the surfaces are smooth. If the radius of the table is $3 \mathrm{~m}$ , the radial velocity of the ball w.r.t. the table at the time ball leaves the table is $x \sqrt{2} \omega \mathrm{m} / \mathrm{s}$ , where the value of x is _____.",,,,,,,,,,,,,,2,0,1,0,"The centripetal acceleration of the ball is given by $a_c = \omega^2 r$ , where r is the radial distance from the center of rotation. In this case, let x represent the radial position of the ball on the table. Thus, the centripetal acceleration experienced by the ball is $a_c = \omega^2 x$ . 
+ Since the groove is radial and the surfaces are smooth, the force in the radial direction causing acceleration is the centripetal force, which can be related to the radial velocity v by $a_r = \frac{v dv}{dx}$ . The acceleration in the radial direction is equal to the centripetal acceleration, so we have the differential equation: 
+ $\frac{v dv}{dx} = \omega^2 x$ 
+ To find the velocity v when the ball leaves the table, we integrate this equation. The ball is placed at $x=1 \mathrm{~m}$ and leaves the table at a radius of $3 \mathrm{~m}$ . Let the velocity at $x=1 \mathrm{~m}$ be 0 (since it is gently placed) and the velocity when it leaves the table be v . 
+ $\int_0^v v dv = \int_1^3 \omega^2 x dx$ 
+ Evaluating the integrals: 
+ $\left[\frac{v^2}{2}\right]_0^v = \omega^2 \left[\frac{x^2}{2}\right]_1^3$ $\frac{v^2}{2} - 0 = \omega^2 \left(\frac{3^2}{2} - \frac{1^2}{2}\right)$ $\frac{v^2}{2} = \frac{\omega^2}{2} (9 - 1)$ $\frac{v^2}{2} = \frac{\omega^2}{2} (8)$ $v^2 = 8 \omega^2$ $v = \sqrt{8} \omega = 2\sqrt{2} \omega \mathrm{~m} / \mathrm{s}$ 
+ The problem states that the radial velocity of the ball w.r.t. the table at the time the ball leaves the table is $x \sqrt{2} \omega \mathrm{~m} / \mathrm{s}$ . Comparing this with our result $v = 2\sqrt{2} \omega \mathrm{~m} / \mathrm{s}$ , we can equate the coefficients of $\sqrt{2} \omega$ : 
+ $x \sqrt{2} \omega = 2 \sqrt{2} \omega$ 
+ Therefore, the value of x is 2 .",,a62559b95422fee29dbb699d62146807.webp,,"pyq,year:2024,chapter:490cf9b466,topic:798f03e064,subtopic:c722a41bd4,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (08 Apr Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-circular-table-is-rotating-with-an-angular-velocity-014debf6/,
+PYQBOX-053105da-f7c3-4730-a759-ccdffee983f0,jee-main,,physics,work-power-energy,HARD,NUMERIC,Two inclined planes are placed as shown in figure. A block is projected from the Point A of inclined plane $AB$ along its surface with a velocity just sufficient to carry it to the top Point B at a height $10 m$ . After reaching the Point B the block slides down on inclined plane $BC$ . Time it takes to reach to the point C from point A is $t\left(\sqrt{2} + 1\right)s$ . The value of t is _____ (use $g = 10 m s^{- 2}$ ),,,,,,,,,,,,,,2,0,1,0,"The initial kinetic energy of the block at point A is converted into potential energy at point B. Applying the principle of conservation of energy between points A and B: 
+ $\frac{1}{2}mv_0^2 =$ mgh 
+ This yields the initial velocity $v_0$ : 
+ $v_0 = \sqrt{2gh}$ 
+ Given $g = 10 \, \text{m/s}^2$ and $h = 10 \, \text{m}$ : 
+ $v_0 = \sqrt{2 \times 10 \times 10} = \sqrt{200} = 10\sqrt{2} \, \text{m/s}$ 
+ For the upward journey from A to B, the acceleration due to gravity along the incline is $a_1 = -g\sin(45^\circ)$ . 
+ $a_1 = -10 \times \frac{1}{\sqrt{2}} = -\frac{10}{\sqrt{2}} \, \text{m/s}^2$ 
+ Using the kinematic equation v = u + at, where v is the final velocity, u is the initial velocity, a is the acceleration, and t is the time: 
+ At point B, the velocity is $v = 0$ . Let $t_1$ be the time taken to reach B from A. 
+ $0 = 10\sqrt{2} + \left(-\frac{10}{\sqrt{2}}\right)t_1$ 
+ Solving for $t_1$ : 
+ $$\frac{10}{\sqrt{2}}t_1 = 10\sqrt{2}$$ $$t_1 = \frac{10\sqrt{2} \times \sqrt{2}}{10} = 2 \, \text{s}$$ 
+ For the downward journey from B to C, the block slides down the incline BC. The acceleration along BC is $a_2 = g\sin(30^\circ)$ . 
+ $a_2 = 10 \times \frac{1}{2} = 5 \, \text{m/s}^2$ 
+ The distance BC can be found from the height difference and the angle. The vertical height of B above C is $10 \, \text{m}$ . The length of BC is $L_{BC} = \frac{h}{\sin(30^\circ)} = \frac{10}{1/2} = 20 \, \text{m}$ . 
+ Using the kinematic equation $s = ut + \frac{1}{2}$ at^2, where s is the displacement, u is the initial velocity, a is the acceleration, and t is the time. The initial velocity at B for the downward journey is 0 . Let $t_2$ be the time taken to reach C from B. 
+ $$20 = (0)t_2 + \frac{1}{2}(5)t_2^2$$ $$20 = \frac{5}{2}t_2^2$$ $$t_2^2 = \frac{20 \times 2}{5} = 8$$ $$t_2 = \sqrt{8} = 2\sqrt{2} \, \text{s}$$ 
+ The total time taken to reach C from A is $T = t_1 + t_2$ . 
+ $T = 2 \, \text{s} + 2\sqrt{2} \, \text{s} = 2(\sqrt{2} + 1) \, \text{s}$ 
+ The problem states that the total time is $t(\sqrt{2} + 1) \, \text{s}$ . 
+ Comparing this with our calculated total time: 
+ $t(\sqrt{2} + 1) = 2(\sqrt{2} + 1)$ 
+ Therefore, $t = 2$ .",,f340693a3b44230431e6e0a953431f15.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (27 Jul Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/two-inclined-planes-are-placed-as-shown-in-figure-a-053105da/,
+PYQBOX-0e89bb73-d813-4397-8434-1c57e6f7abbc,jee-main,,physics,work-power-energy,HARD,MCQ_SINGLE,"A small bob A of mass m is attached to a massless rigid rod of length 1 m pivoted at point P and kept at an angle of $60^{\circ}$ with vertical as shown in figure. At distance of 1 m below point P , an identical bob B is kept at rest on a smooth horizontal surface that extends to a circular track of radius R as shown in figure. If bob B just manages to complete the circular path of radius R upto a point Q after being hit elastically by $\operatorname{bob} A$ , then radius R is $\_\_\_$ m.",,$\frac{1}{5}$,,$\frac{2-\sqrt{3}}{5}$,,$\frac{3}{5}$,,$\frac{2+\sqrt{3}}{5}$,,,,,,A,,1,0,"The bob A is released from an angle of $60^{\circ}$ with the vertical. It swings down to the lowest point. The vertical distance through which bob A falls is given by $h = l(1-\cos 60^{\circ})$ , where l is the length of the rod. 
+ Given $l = 1$ m, the height drop is $h = 1 \times (1 - 0.5) = 0.5$ m. 
+ Using conservation of energy, the speed of bob A at the lowest point ( $v_A$ ) can be found: 
+ $\frac{1}{2}mv_A^2 = mgh$ $v_A = \sqrt{2gh}$ 
+ Substituting the values $g = 10$ m/s $^2$ and $h = 0.5$ m: 
+ $v_A = \sqrt{2 \times 10 \times 0.5} = \sqrt{10}$ m/s. 
+ Bob A undergoes an elastic collision with bob B , which has an identical mass and is initially at rest. In an elastic collision between two objects of equal mass, where one is initially stationary, the moving object comes to rest and the stationary object acquires the velocity of the moving object. Therefore, the velocity of bob B after the collision ( $v_B$ ) is equal to the velocity of bob A just before the collision: 
+ $v_B = v_A = \sqrt{10}$ m/s. 
+ Bob B then moves onto a circular track of radius R . For bob B to just complete the circular path, the centripetal force required at the highest point of the track must be provided by gravity, or at least the normal force must be zero. The condition for completing the loop is that the velocity at the highest point ( $v_{\text{top}}$ ) must satisfy $v_{\text{top}}^2 = gR$ . 
+ Applying conservation of energy for bob B from the start of the circular track (assumed to be at the same level as the initial position of B ) to the highest point of the circular track: 
+ $\frac{1}{2}mv_B^2 = \frac{1}{2}mv_{\text{top}}^2 + mg(2R)$ $v_B^2 = v_{\text{top}}^2 + 2g(2R)$ 
+ For the loop to be just completed, $v_{\text{top}}^2 = gR$ . Substituting this into the energy equation: 
+ $v_B^2 = gR + 4gR = 5gR$ 
+ We have $v_B^2 = (\sqrt{10})^2 = 10$ m $^2$ /s $^2$ . 
+ So, $10 = 5gR$ . 
+ Given $g = 10$ m/s $^2$ : 
+ $10 = 5 \times 10 \times R$ $10 = 50R$ $R = \frac{10}{50} = \frac{1}{5}$ m.",,ebddc3a773f89406c8c007c3a09be2e6.webp,,"pyq,year:2026,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (23 January Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-small-bob-a-of-mass-m-is-attached-to-a-massless-0e89bb73/,
+PYQBOX-14f90742-f57f-4a86-9084-f90b3ed89919,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,A particle is placed at the point A of a frictionless track $ABC$ as shown in figure. It is gently pushed towards right. The speed of the particle when it reaches the point B is: $($ Take $g = 10 m s^{- 2})$ .,,$20 m s^{- 1}$,,$\sqrt{10} m s^{- 1}$,,$2\sqrt{10} m s^{- 1}$,,$10 m s^{- 1}$,,,,,,B,,1,0,"The principle of conservation of mechanical energy can be applied to the particle's motion from point A to point B. The initial kinetic energy at point A is zero because the particle is gently pushed. The initial potential energy at A is given by $mgh_A$ , where $h_A$ is the height of point A. At point B, the kinetic energy is $\frac{1}{2}mv_B^2$ , and the potential energy is $mgh_B$ , where $v_B$ is the speed at B and $h_B$ is the height of point B. 
+ Thus, we have the energy balance equation: 
+ $KE_A + U_A = KE_B + U_B$ $0 + mgh_A = \frac{1}{2}mv_B^2 + mgh_B$ 
+ From the figure, the height of point A is $h_A = 1$ m and the height of point B is $h_B = 0.5$ m. Substituting these values and $g = 10 \ m s^{-2}$ : 
+ $mg(1) = \frac{1}{2}mv_B^2 + mg(0.5)$ 
+ The mass m can be canceled from all terms: 
+ $g(1) = \frac{1}{2}v_B^2 + g(0.5)$ $10(1) = \frac{1}{2}v_B^2 + 10(0.5)$ $10 = \frac{1}{2}v_B^2 + 5$ 
+ Rearranging the equation to solve for $v_B^2$ : 
+ $\frac{1}{2}v_B^2 = 10 - 5$ $\frac{1}{2}v_B^2 = 5$ $v_B^2 = 10$ 
+ Taking the square root to find the speed $v_B$ : 
+ $v_B = \sqrt{10} \ m s^{-1}$",,f37a3af00208859c3eaf34b936854643.webp,,"pyq,year:2024,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (30 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-particle-is-placed-at-the-point-a-of-a-frictionless-14f90742/,
+PYQBOX-151b96d3-179d-4581-9a71-915bd573885f,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,"In the given figure, the block of mass m is dropped from the point $'A'$ . The expression for kinetic energy of block when it reaches point $'B'$ is",,$mgy_{0}$,,$\frac{1}{2}mgy_{0}^{2}$,,$\frac{1}{2}mgy^{2}$,,$mg\left(y - y_{0}\right)$,,,,,,A,,1,0,"A block of mass m is released from rest at point A , so its initial kinetic energy is 0 . The vertical displacement of the block as it descends from point A to point B is $y_{0}$ . The work done by gravity on the block during this fall is $W_{g} = mg y_{0}$ . By the work-energy theorem, the change in kinetic energy equals the net work done on the block, giving $KE_{B} - 0 = mg y_{0} \implies KE_{B} = mg y_{0}$ . This corresponds to option (a).",,8e54d3214687b7c223822de394a4b207.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:713d799f6a,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (29 Jun Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/in-the-given-figure-the-block-of-mass-m-is-dropped-151b96d3/,
+PYQBOX-22d9b40a-f839-4764-992f-7f455ae9fa6b,jee-main,,physics,work-power-energy,HARD,NUMERIC,A rolling wheel of $12 kg$ is on an inclined plane at position P and connected to a mass of $3 kg$ through a string of fixed length and pulley as shown in figure. Consider $PR$ as friction free surface. The velocity of centre of mass of the wheel when it reaches at the bottom Q of the inclined plane $PQ$ will be $\frac{1}{2}\sqrt{xgh} m s^{- 1}$ . The value of x (rounded off to the nearest integer) is _____.,,,,,,,,,,,,,,3,0,1,0,"Let the mass of the rolling wheel be $M = 12 \, kg$ and the hanging mass be $m = 3 \, kg$ . The vertical height of the inclined plane is h . The wheel is treated as a hollow ring. The moment of inertia of a ring about its center is given by $I = M r^2$ , where r is the radius of the wheel. 
+ We can apply the principle of conservation of mechanical energy. The potential energy lost by the system is converted into kinetic energy. 
+ The wheel loses potential energy corresponding to a vertical drop of h . Its potential energy change is $-Mgh$ . 
+ The hanging mass gains potential energy corresponding to a vertical rise of h . Its potential energy change is $+mgh$ . 
+ The wheel gains translational kinetic energy, $\frac{1}{2}Mv^2$ , and rotational kinetic energy, $\frac{1}{2}I\omega^2$ . Here, v is the velocity of the center of mass of the wheel and $\omega$ is its angular velocity. For a rolling wheel, $v = r\omega$ . 
+ The hanging mass gains translational kinetic energy, $\frac{1}{2}mv^2$ . 
+ The change in mechanical energy is zero: 
+ Change in potential energy + Change in kinetic energy = 0 
+ $(mgh - Mgh) + (\frac{1}{2}mv^2 + \frac{1}{2}Mv^2 + \frac{1}{2}I\omega^2) = 0$ 
+ Substituting the given values and $I = Mr^2$ , $\omega = v/r$ : 
+ $3gh - 12gh = \frac{1}{2}(3)v^2 + \frac{1}{2}(12)v^2 + \frac{1}{2}(12r^2)(\frac{v^2}{r^2})$ $-9gh = \frac{3}{2}v^2 + 6v^2 + \frac{12}{2}v^2$ $-9gh = \frac{3}{2}v^2 + 6v^2 + 6v^2$ $-9gh = (\frac{3}{2} + 12)v^2$ $-9gh = (\frac{3 + 24}{2})v^2$ $-9gh = \frac{27}{2}v^2$ 
+ This approach seems incorrect as it leads to a negative kinetic energy. Let's rephrase the energy conservation as: 
+ Initial Potential Energy = Final Potential Energy + Total Kinetic Energy 
+ Let's consider the change in potential energy of the system to be equal to the total kinetic energy gained by the system. 
+ The wheel descends by a height h , so its potential energy decreases by $Mgh$ . 
+ The hanging mass ascends by a height h , so its potential energy increases by $mgh$ . 
+ The net change in potential energy of the system is $mgh - Mgh$ . This decrease in potential energy is converted into kinetic energy. 
+ Total kinetic energy gained = Translational kinetic energy of the wheel + Rotational kinetic energy of the wheel + Translational kinetic energy of the hanging mass. 
+ Total kinetic energy gained = $\frac{1}{2}Mv^2 + \frac{1}{2}I\omega^2 + \frac{1}{2}mv^2$ 
+ So, by conservation of energy: 
+ $Mgh - mgh = \frac{1}{2}Mv^2 + \frac{1}{2}I\omega^2 + \frac{1}{2}mv^2$ 
+ Substituting $M=12$ , $m=3$ , $I=Mr^2=12r^2$ , and $\omega = v/r$ : 
+ $12gh - 3gh = \frac{1}{2}(12)v^2 + \frac{1}{2}(12r^2)(\frac{v^2}{r^2}) + \frac{1}{2}(3)v^2$ $9gh = 6v^2 + 6v^2 + \frac{3}{2}v^2$ $9gh = (12 + \frac{3}{2})v^2$ $9gh = (\frac{24 + 3}{2})v^2$ $9gh = \frac{27}{2}v^2$ $v^2 = \frac{2 \times 9gh}{27} = \frac{18gh}{27} = \frac{2}{3}gh$ $v = \sqrt{\frac{2}{3}gh} = \sqrt{\frac{2}{3}} \sqrt{gh}$ 
+ The problem states the velocity is $\frac{1}{2}\sqrt{xgh} m s^{-1}$ . 
+ So, $\frac{1}{2}\sqrt{xgh} = \sqrt{\frac{2}{3}gh}$ 
+ Squaring both sides: 
+ $\frac{1}{4}xgh = \frac{2}{3}gh$ $\frac{1}{4}x = \frac{2}{3}$ $x = \frac{2}{3} \times 4 = \frac{8}{3}$ 
+ Calculating the value of x : 
+ $x = \frac{8}{3} \approx 2.666...$ 
+ Rounding off to the nearest integer, $x = 3$ . 
+ The final answer is $\boxed{3}$ .",,a62a0a2a23b08502adfbf58ec4fefbd9.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (27 Jun Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-rolling-wheel-of-12-kg-is-on-an-inclined-plane-at-22d9b40a/,
+PYQBOX-27c7ed5f-ea69-4abf-9cf0-7364a5b8dedb,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A block of mass $m ,$ lying on a smooth horizontal surface, is attached to a spring (of negligible mass) of spring constant $k .$ The other end of the spring is fixed, as shown in the figure. The block is initially at rest in its equilibrium position. If now the block is pulled with a constant force $F ,$ the maximum speed of the block is:",,$\frac{F}{\sqrt{mk}}$,,$\frac{2F}{\sqrt{mk}}$,,$\frac{\pi F}{\sqrt{mk}}$,,$\frac{F}{\pi\sqrt{mk}}$,,,,,,A,,1,0,"The block achieves its maximum velocity when the net force acting on it becomes zero. At this point, the external force F is balanced by the spring force. 
+ The spring force is given by $F_{spring} = kx$ , where k is the spring constant and x is the extension of the spring from its equilibrium position. 
+ Thus, for maximum speed, we have: 
+ $F = kx$ 
+ This implies the extension of the spring is: 
+ $x = \frac{F}{k}$ 
+ Now, we apply the work-energy theorem to find the maximum speed. The work done by the net force equals the change in kinetic energy. The net force is the difference between the applied force F and the spring force $kx$ . 
+ Work done by the constant force F over a displacement x is $W_F = Fx$ . 
+ Work done by the spring force over a displacement from equilibrium ( $x=0$ ) to x is $W_{spring} = -\frac{1}{2}kx^2$ . 
+ The net work done is $W_{net} = W_F + W_{spring} = Fx - \frac{1}{2}kx^2$ . 
+ The change in kinetic energy is $\Delta KE = \frac{1}{2}mV_{max}^2 - \frac{1}{2}mV_{initial}^2$ . 
+ Since the block starts from rest, $V_{initial} = 0$ . So, $\Delta KE = \frac{1}{2}mV_{max}^2$ . 
+ Equating net work and change in kinetic energy: 
+ $Fx - \frac{1}{2}kx^2 = \frac{1}{2}mV_{max}^2$ 
+ Substitute the value of $x = \frac{F}{k}$ where the speed is maximum: 
+ $F\left(\frac{F}{k}\right) - \frac{1}{2}k\left(\frac{F}{k}\right)^2 = \frac{1}{2}mV_{max}^2$ $\frac{F^2}{k} - \frac{1}{2}k\left(\frac{F^2}{k^2}\right) = \frac{1}{2}mV_{max}^2$ $\frac{F^2}{k} - \frac{1}{2}\frac{F^2}{k} = \frac{1}{2}mV_{max}^2$ $\frac{1}{2}\frac{F^2}{k} = \frac{1}{2}mV_{max}^2$ 
+ Now, solve for $V_{max}$ : 
+ $mV_{max}^2 = \frac{F^2}{k}$ $$V_{max}^2 = \frac{F^2}{mk}$$ $V_{max} = \sqrt{\frac{F^2}{mk}}$ $V_{max} = \frac{F}{\sqrt{mk}}$",,256e82860e77231b1159be2e727430d8.webp,,"pyq,year:2019,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (09 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-block-of-mass-m-lying-on-a-smooth-horizontal-surface-27c7ed5f/,
+PYQBOX-2b1a089f-154f-4c04-9c6a-ee1663913d9d,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,A bob of mass m is suspended by a light string of length L . It is imparted a minimum horizontal velocity at the lowest point A such that it just completes half circle reaching the top most position B . The ratio of kinetic energies $\frac{( K . E . ) _{A}}{( K . E . ) _{B}}$ is :,,$3 : 2$,,$5 : 1$,,$2 : 5$,,$1 : 5$,,,,,,B,,1,0,"For the bob to just complete a half circle and reach the highest point B , the tension in the string at B must be zero. At this point, the gravitational force provides the necessary centripetal force. This condition can be expressed as: 
+ $m g = m \frac{V_B^2}{L}$ 
+ From this, we find the kinetic energy at point B : 
+ $\frac{1}{2} m V_B^2 = \frac{1}{2} g L$ 
+ Now, applying the principle of conservation of mechanical energy between the lowest point A and the highest point B : 
+ Initial kinetic energy at A + Initial potential energy at A = Final kinetic energy at B + Final potential energy at B 
+ Let the potential energy at point A be zero. Then, the potential energy at point B (which is at a height of $2L$ above A ) is $mg(2L)$ . 
+ So, the energy conservation equation is: 
+ $\frac{1}{2} m V_A^2 + 0 = \frac{1}{2} m V_B^2 + m g (2L)$ 
+ We know that $\frac{1}{2} m V_B^2 = \frac{1}{2} g L$ . Substituting this into the energy conservation equation: 
+ $$\frac{1}{2} m V_A^2 = \frac{1}{2} g L + 2 m g L$$ $$\frac{1}{2} m V_A^2 = \frac{5}{2} g L$$ 
+ The ratio of the kinetic energies at point A to point B is: 
+ $\frac{(K.E.)_A}{(K.E.)_B} = \frac{\frac{1}{2} m V_A^2}{\frac{1}{2} m V_B^2}$ 
+ Substituting the expressions for $\frac{1}{2} m V_A^2$ and $\frac{1}{2} m V_B^2$ : 
+ $\frac{(K.E.)_A}{(K.E.)_B} = \frac{\frac{5}{2} g L}{\frac{1}{2} g L} = \frac{5}{1}$ 
+ Thus, the ratio of kinetic energies $\frac{(K.E.)_A}{(K.E.)_B}$ is $5:1$ .",,afba38933a89274baa063c99e0264a90.webp,,"pyq,year:2024,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (29 Jan Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-bob-of-mass-m-is-suspended-by-a-light-string-of-2b1a089f/,
+PYQBOX-355fc89e-5bc3-4792-8949-eccc02aff1ba,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,"A bead of mass ' m ' slides without friction on the wall of a vertical circular hoop of radius ' R ' as shown in figure. The bead moves under the combined action of gravity and a massless spring ( k ) attached to the bottom of the hoop. The equilibrium length of the spring is ' R '. If the bead is released from top of the hoop with (negligible) zero initial speed, velocity of bead, when the length of spring becomes ' R ', would be (spring constant is ' k ', g is accleration due to gravity)",,$\sqrt{3 \mathrm{Rg}+\frac{\mathrm{kR}^2}{\mathrm{~m}}}$,,$2 \sqrt{\mathrm{gR}+\frac{\mathrm{kR}^2}{\mathrm{~m}}}$,,$\sqrt{2 \mathrm{Rg}+\frac{\mathrm{kR}^2}{\mathrm{~m}}}$,,$\sqrt{2 \mathrm{Rg}+\frac{4 \mathrm{kR}^2}{\mathrm{~m}}}$,,,,,,A,,1,0,"The spring (natural length R ) is attached at the hoop bottom; at the top its length is $2R$ , so initial spring PE $=\frac12k(2R-R)^2=\frac12kR^2$ . When the spring length becomes R (natural length), spring PE $=0$ . The bead’s position on the circle when spring length $=R$ : by the law of cosines with chord R , the bead is at an angle $60^\circ$ from the bottom, giving a height $R+R\cos60^\circ=\frac32R$ from the bottom, or a drop of $2R-\frac32R=\frac32R$ from the top. Energy conservation (from rest at top): 
+ $\tfrac12kR^2+mg\cdot\tfrac32R=\tfrac12mv^2$ $v=\sqrt{3gR+\dfrac{kR^2}{m}}.$",,87b5bc82250724d2df902004c0f7a6b5.webp,,"pyq,year:2025,chapter:490cf9b466,topic:8e82c45c6f,subtopic:713d799f6a,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (28 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-bead-of-mass-m-slides-without-friction-on-the-wall-355fc89e/,
+PYQBOX-380d2640-c8b5-4320-acfb-644ca9f59376,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A body of mass 100 g is moving in circular path of radius 2 m on vertical plane as shown in figure. The velocity of the body at point A is $10 \mathrm{~m} / \mathrm{s}$ . The ratio of its kinetic energies at point B and C is :
+
+ (Take acceleration due to gravity as $10 \mathrm{~m} / \mathrm{s}^2$ )",,$\frac{2+\sqrt{2}}{3}$,,$\frac{2+\sqrt{3}}{3}$,,$\frac{3+\sqrt{3}}{2}$,,$\frac{3-\sqrt{2}}{2}$,,,,,,C,,1,0,"Key idea. Apply conservation of mechanical energy $KE + PE = \text{constant}$ relative to the lowest point A . 
+ 1. Kinetic energy at A : 
+ $KE_A = \frac{1}{2} m v_A^2 = \frac{1}{2}(0.1)(10)^2 = 5\text{ J}$ 
+ 2. Kinetic energy at B : 
+ Point B is at angle $30^\circ$ from vertical $OA$ . Height above A : 
+ $h_B = R(1 - \cos 30^\circ) = 2\left(1 - \frac{\sqrt{3}}{2}\right) = 2 - \sqrt{3}\text{ m}$ $KE_B = KE_A - mgh_B = 5 - (0.1)(10)(2 - \sqrt{3}) = 3 + \sqrt{3}\text{ J}$ 
+ 3. Kinetic energy at C : 
+ Point C is at angle $30^\circ + 90^\circ = 120^\circ$ from $OA$ . Height above A : 
+ $h_C = R(1 - \cos 120^\circ) = 2\left(1 + \frac{1}{2}\right) = 3\text{ m}$ $KE_C = KE_A - mgh_C = 5 - (0.1)(10)(3) = 2\text{ J}$ 
+ 4. Ratio: 
+ $\frac{KE_B}{KE_C} = \frac{3+\sqrt{3}}{2}$ 
+ The correct option is (c) $\frac{3+\sqrt{3}}{2}$ .",,181675602b0440e1b2edba3da3805ac2.webp,,"pyq,year:2025,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (22 Jan Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-body-of-mass-100-g-is-moving-in-circular-path-of-380d2640/,
+PYQBOX-396f096c-fefa-43fb-973a-e231e3d5fe6d,jee-main,,physics,work-power-energy,HARD,NUMERIC,"An object of mass m initially at rest on a smooth horizontal plane starts moving under the action of force $F = 2 N$ . In the process of its linear motion, the angle $\theta$ (as shown in figure) between the direction of force and horizontal varies as $\theta = kx$ , where k is a constant and x is the distance covered by the object from its initial position. The expression of kinetic energy of the object will be $E = \frac{n}{k}sin \theta$ . The value of n is ______.",,,,,,,,,,,,,,2,0,1,0,"The forces acting on the mass m are its weight $mg$ downwards, the normal force N upwards, and the applied force $F = 2 \, N$ . The applied force F has a horizontal component $F \cos \theta$ and a vertical component $F \sin \theta$ . The angle $\theta$ is given by $\theta = kx$ , where x is the displacement from the initial position. 
+ Applying Newton's second law along the horizontal direction: 
+ $F \cos \theta = ma$ 
+ Substituting $F = 2 \, N$ and $\theta = kx$ : 
+ $2 \cos(kx) = ma$ 
+ Since acceleration $a = \frac{dv}{dt} = \frac{dv}{dx} \frac{dx}{dt} = v \frac{dv}{dx}$ , we can write: 
+ $2 \cos(kx) = m \left( v \frac{dv}{dx} \right)$ 
+ Rearranging the terms to separate variables: 
+ $2 \cos(kx) dx = mv \, dv$ 
+ Now, we integrate both sides. The object starts from rest ( $v=0$ ) at $x=0$ . 
+ $\int_{0}^{x} 2 \cos(kx') dx'= \int_{0}^{v} mv'dv'$ 
+ Evaluating the integrals: 
+ $2 \left[ \frac{\sin(kx')}{k} \right]_{0}^{x} = m \left[ \frac{v'^2}{2} \right]_{0}^{v}$ $\frac{2}{k} (\sin(kx) - \sin(0)) = \frac{1}{2} m (v^2 - 0)$ $\frac{2}{k} \sin(kx) = \frac{1}{2} mv^2$ 
+ The kinetic energy of the object is given by $E = \frac{1}{2} mv^2$ . Therefore, 
+ $E = \frac{2}{k} \sin(kx)$ 
+ We are given that the kinetic energy is expressed as $E = \frac{n}{k} \sin \theta$ . Since $\theta = kx$ , we have: 
+ $E = \frac{n}{k} \sin \theta$ 
+ Comparing this with our derived expression $E = \frac{2}{k} \sin(kx)$ , and noting that $\theta = kx$ : 
+ $E = \frac{2}{k} \sin \theta$ 
+ By comparing the two expressions for kinetic energy, we find that $n = 2$ . 
+ The value of n is 2 .",,e52ae220325f2e246af69ad9cf827cb8.webp,,"pyq,year:2023,chapter:490cf9b466,topic:e48866c24f,subtopic:ec19f7d5a7,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (25 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/an-object-of-mass-m-initially-at-rest-on-a-smooth-396f096c/,
+PYQBOX-4226f3fc-bb4f-44cf-af48-4fcc9fe84eaa,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A bead P sliding on a frictionless semi-circular string $(A C B)$ and it is at point S at $t =0$ and at this instant the horizontal component of its velocity is v . Another bead Q of the same mass as P is ejected from point A at $t=0$ along the horizontal string $A B$ , with the speed v , friction between the beads and the respective strings may be neglected in both cases. Let $t_{P}$ and $t_{Q}$ be the respective times taken by beads P and Q to reach the point B , then the relation between $t_{P}$ and $t_{Q}$ is",,${ }^{t_{P} < t_{Q}}$,,${ }^{t_{P}>t_{Q}}$,,${ }^{t_{P}=t_{Q}}$,,$t_{P}>1.25 t_{Q}$,,,,,,A,,1,0,"Key idea. Convert gravitational potential energy into kinetic energy to compare speeds along curved vs horizontal paths. 
+ 1. Bead Q: 
+ Moves along the horizontal string $AB$ at constant speed v . 
+ $t_Q = \frac{2R}{v}
+
+2. **Bead P:**
+As bead$ P descends into the semi-circular track $ACB$ , it gains kinetic energy from gravity, increasing its speed to $v_P = \sqrt{v^2 + 2gy} > v$ at all points below $AB$ . 
+ • The increase in speed due to acceleration under gravity reduces the travel time despite the longer path length. 
+ • Thus, bead P reaches B faster than bead Q : $t_P < t_Q$ . 
+ The correct option is (a) { }^{t_{P} < t_{Q}}.",,8b645ef94236086e5bcb25d243c2f605.webp,,"pyq,year:2026,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (23 January Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-bead-p-sliding-on-a-frictionless-semi-circular-4226f3fc/,
+PYQBOX-5522139e-7340-4e45-bb8c-4f1d08cf1d68,jee-main,,physics,work-power-energy,MEDIUM,NUMERIC,"A block of mass ' m ' (as shown in figure) moving with kinetic energy E compresses a spring through a distance $25 cm$ when, its speed is halved. The value of spring constant of used spring will be $nE N m^{- 1}$ for n =_____.",,,,,,,,,,,,,,24,0,1,0,"Let the initial kinetic energy of the block be $E = \frac{1}{2}mv^2$ . When the speed is halved to $\frac{v}{2}$ , the remaining kinetic energy is $E' = \frac{1}{2}m\left(\frac{v}{2}\right)^2 = \frac{E}{4}$ . On a smooth surface, the decrease in kinetic energy equals the potential energy stored in the spring: $E - E' = \frac{1}{2}kx^2$ , where $x = 25\text{ cm} = 0.25\text{ m} = \frac{1}{4}\text{ m}$ . Substituting the values yields $\frac{3}{4}E = \frac{1}{2}k\left(\frac{1}{4}\right)^2 = \frac{k}{32}$ , which gives $k = 24E$ . Thus, $n = 24$ .",,4ba052539c95aa67748b032c27bd7b09.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (28 Jul Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-block-of-mass-m-as-shown-in-figure-moving-with-5522139e/,
+PYQBOX-61c97356-7323-492d-84d1-bb5fa5bfacca,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"Consider a force $\overset{ \rightarrow }{F} = - x\hat{i} + y\hat{j}$ . The work done by this force in moving a particle from point $A\left(1,0\right)$ to $B\left(0,1\right)$ along the line segment is : (all quantities are in SI units)",,2,,$\frac{1}{2}$,,1,,$\frac{3}{2}$,,,,,,C,,1,0,"The work done by a force $\overset{ \rightarrow }{F}$ when moving a particle along a path is given by the line integral $W = \int \overset{ \rightarrow }{F} \cdot d\overset{ \rightarrow }{r}$ . 
+ In this scenario, the force is $\overset{ \rightarrow }{F} = - x\hat{i} + y\hat{j}$ . 
+ The infinitesimal displacement vector in two dimensions is $d\overset{ \rightarrow }{r} = dx\hat{i} + dy\hat{j}$ . 
+ The dot product of the force and displacement is $\overset{ \rightarrow }{F} \cdot d\overset{ \rightarrow }{r} = (- x\hat{i} + y\hat{j}) \cdot (dx\hat{i} + dy\hat{j}) = -x \, dx + y \, dy$ . 
+ Therefore, the work done is $W = \int (-x \, dx + y \, dy)$ . This integral can be split into two separate integrals: $W = \int -x \, dx + \int y \, dy$ . 
+ The particle moves from point $A(1,0)$ to point $B(0,1)$ . This means the x-coordinate changes from 1 to 0 , and the y-coordinate changes from 0 to 1 . 
+ Thus, the limits of integration for x are from 1 to 0 , and the limits for y are from 0 to 1 . 
+ The work done is calculated as: 
+ $W = - \int_{1}^{0} x \, dx + \int_{0}^{1} y \, dy$ 
+ Evaluating the integrals: 
+ $- \int_{1}^{0} x \, dx = - \left[ \frac{x^2}{2} \right]_{1}^{0} = - \left( \frac{0^2}{2} - \frac{1^2}{2} \right) = - \left( 0 - \frac{1}{2} \right) = \frac{1}{2}$ $\int_{0}^{1} y \, dy = \left[ \frac{y^2}{2} \right]_{0}^{1} = \left( \frac{1^2}{2} - \frac{0^2}{2} \right) = \frac{1}{2} - 0 = \frac{1}{2}$ 
+ Summing these two parts gives the total work done: 
+ $W = \frac{1}{2} + \frac{1}{2} = 1$ J.",,a1a47a95126c95567885a5bfbcc52877.webp,,"pyq,year:2020,chapter:490cf9b466,topic:e48866c24f,subtopic:c5793dccbd,hindi-pending,practice-scoring,licence-unverified",JEE Main 2020 (09 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/consider-a-force-f-x-i-y-j-the-work-done-by-this-force-61c97356/,
+PYQBOX-638f3b84-ff05-43b0-baeb-e6a50e6da39d,jee-main,,physics,work-power-energy,HARD,NUMERIC,"A pendulum is suspended by a string of length $250 cm$ . The mass of the bob of the pendulum is $200 g$ . The bob is pulled aside until the string is at $60 ^{\circ}$ with vertical as shown in the figure. After releasing the bob, the maximum velocity attained by the bob will be _____ $m s^{- 1}$ . (if $g = 10 m s^{- 2}$ )",,,,,,,,,,,,,,5,0,1,0,"The maximum speed of the pendulum bob occurs at its lowest point. We can determine this speed by applying the principle of conservation of mechanical energy. Let's set the reference level for zero gravitational potential energy at the lowest point of the pendulum's swing. 
+ When the bob is pulled aside to an angle of $60^\circ$ with the vertical, it is at its highest point in the swing. The vertical height of the bob above the lowest point is given by $h = l - l \cos \theta$ , where l is the length of the string and $\theta$ is the angle with the vertical. In this case, $l = 250 \text{ cm} = 2.5 \text{ m}$ and $\theta = 60^\circ$ . 
+ The initial potential energy at this position is $PE_{initial} = mgh = mg(l - l \cos 60^\circ)$ . 
+ When the bob is released, it swings down. At the lowest point, the height h is zero, so the potential energy is $PE_{final} = 0$ . All the initial potential energy is converted into kinetic energy at the lowest point. 
+ Let v be the maximum velocity attained by the bob at the lowest point. The kinetic energy at this point is $KE_{final} = \frac{1}{2}mv^2$ . 
+ According to the conservation of energy: 
+ $PE_{initial} + KE_{initial} = PE_{final} + KE_{final}$ 
+ Assuming the bob is released from rest, $KE_{initial} = 0$ . 
+ So, $mgl(1 - \cos 60^\circ) = \frac{1}{2}mv^2$ . 
+ We can cancel the mass m from both sides: 
+ $gl(1 - \cos 60^\circ) = \frac{1}{2}v^2$ . 
+ Rearranging the equation to solve for $v^2$ : 
+ $v^2 = 2gl(1 - \cos 60^\circ)$ . 
+ We are given $g = 10 \text{ m s}^{-2}$ and $l = 2.5 \text{ m}$ . The value of $\cos 60^\circ$ is 0.5 . 
+ Substituting these values: 
+ $v^2 = 2 \times 10 \text{ m s}^{-2} \times 2.5 \text{ m} \times (1 - 0.5)$ $v^2 = 2 \times 10 \times 2.5 \times 0.5$ $v^2 = 20 \times 1.25$ $v^2 = 25 \text{ m}^2 \text{ s}^{-2}$ . 
+ Taking the square root to find v : 
+ $v = \sqrt{25 \text{ m}^2 \text{ s}^{-2}}$ $v = 5 \text{ m s}^{-1}$ . 
+ The maximum velocity attained by the bob is $5 \text{ m s}^{-1}$ .",,12116813b6fd3a494895e136be6f3164.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (28 Jun Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-pendulum-is-suspended-by-a-string-of-length-250-cm-638f3b84/,
+PYQBOX-66f8a937-0160-46df-b52d-8b81c5264ad7,jee-main,,physics,work-power-energy,MEDIUM,NUMERIC,A ball of mass $100 g$ is dropped from a height $h = 10 cm$ on a platform fixed at the top of a vertical spring (as shown in figure). The ball stays on the platform and the platform is depressed by a distance $\frac{h}{2}$ . The spring constant is _____ $N m^{- 1}$ (Use $g = 10m s^{- 2}$ ),,,,,,,,,,,,,,120,0,1,0,Ball ( $m=0.1$ kg) falls $h=0.1$ m onto platform; spring compresses $\Delta=h/2=0.05$ m. Total fall $=3h/2$ . Energy: $mg(3h/2)=\frac{1}{2}k(h/2)^2$ . Solving: $k=12mg/h=12\times0.1\times10/0.1=120$ N $\cdot$ m $^{-1}$ . Answer: 120.,,3b21adf07d69972eb7d3344862580f88.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (24 Jun Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-ball-of-mass-100-g-is-dropped-from-a-height-h-10-cm-66f8a937/,
+PYQBOX-6836435c-146a-4146-8999-46da7f7382ff,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,"A body of mass $50 \mathrm{~kg}$ is lifted to a height of $20 \mathrm{~m}$ from the ground in the two different ways as shown in the figures. The ratio of work done against the gravity in both the respective cases, will be :",,$1: 2$,,$\sqrt{3}: 2$,,$2: 1$,,$1: 1$,,,,,,D,,1,0,"The work performed against the force of gravity is determined solely by the change in vertical position, not the route taken. This means that regardless of the method used to elevate the object, the work done will be identical. Therefore, the ratio of work done against gravity in the two illustrated scenarios is $1:1$ .",,d2dcba5d2d4d422ed43a5eb2e22a24d9.webp,,"pyq,year:2024,chapter:490cf9b466,topic:9d2258465a,subtopic:c86a068cd0,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (05 Apr Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-body-of-mass-50-kg-is-lifted-to-a-height-of-20-m-6836435c/,
+PYQBOX-6a97c5d4-6b5c-4d71-a403-413f6d945e15,jee-main,,physics,work-power-energy,HARD,NUMERIC,"A hollow spherical ball of uniform density rolls up a curved surface with an initial velocity $3 m s^{- 1}$ (as shown in figure). Maximum height with respect to the initial position covered by it will be _____ $cm$ (take, $g = 10 m s^{- 2}$ )",,,,,,,,,,,,,,75,0,1,0,"The total initial kinetic energy of the hollow spherical ball is the sum of its translational and rotational kinetic energies. This is expressed as: 
+ $K = \frac{1}{2} M v^2 + \frac{1}{2} I \omega^2$ 
+ For a hollow sphere, the moment of inertia I is given by $I = \frac{2}{3} M R^2$ . Substituting this into the kinetic energy equation: 
+ $K = \frac{1}{2} M v^2 + \frac{1}{2} \left(\frac{2}{3} M R^2\right) \omega^2$ $K = \frac{1}{2} M v^2 + \frac{1}{3} M R^2 \omega^2$ 
+ Since the ball is rolling without slipping, the relationship between linear velocity v and angular velocity $\omega$ is $v = \omega R$ . Substituting $R\omega$ for v : 
+ $K = \frac{1}{2} M v^2 + \frac{1}{3} M (R\omega)^2$ $K = \frac{1}{2} M v^2 + \frac{1}{3} M v^2$ $K = \frac{5}{6} M v^2$ 
+ As the ball moves up the curved surface, its kinetic energy is converted into potential energy. The potential energy U gained at a maximum height h is: 
+ $U = M g h$ 
+ By the principle of conservation of energy, the initial kinetic energy equals the maximum potential energy gained: 
+ $M g h = \frac{5}{6} M v^2$ 
+ Solving for the height h : 
+ $h = \frac{5 v^2}{6 g}$ 
+ Plugging in the given values, $v = 3 \, m s^{-1}$ and $g = 10 \, m s^{-2}$ : 
+ $h = \frac{5 \times (3 \, m s^{-1})^2}{6 \times 10 \, m s^{-2}}$ $h = \frac{5 \times 9 \, m^2 s^{-2}}{60 \, m s^{-2}}$ $h = \frac{45}{60} \, m$ $h = 0.75 \, m$ 
+ To express the height in centimeters, multiply by 100: 
+ $h = 0.75 \, m \times \frac{100 \, cm}{1 \, m} = 75 \, cm$",,8d95e352ce90044a5c483c33ef155e34.webp,,"pyq,year:2023,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (08 Apr Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-hollow-spherical-ball-of-uniform-density-rolls-up-a-6a97c5d4/,
+PYQBOX-6c781f0c-d40b-49f9-a671-0e4e49c3532a,jee-main,,physics,work-power-energy,HARD,NUMERIC,"As shown in the figure, a particle of mass $10 kg$ is placed at a point $A .$ When the particle is slightly displaced to its right, it starts moving and reaches the point $B .$ The speed of the particle at B is $x m s^{- 1}$ . (Take $g = 10 m s^{- 2})$ The value of x to the nearest integer is",,,,,,,,,,,,,,10,0,1,0,"The change in kinetic energy from point A to point B is equal to the work done by gravity. The initial kinetic energy at point A is zero since the particle starts from rest. At point B, the kinetic energy is $\frac{1}{2}mv^2$ , where m is the mass and v is the speed. 
+ The work done by gravity is equal to the product of the force of gravity ( $mg$ ) and the vertical displacement, which is 5 meters. Therefore, the work done by gravity is $(10 \text{ kg}) \times (10 \text{ m s}^{-2}) \times (5 \text{ m}) = 500 \text{ J}$ . 
+ According to the work-energy theorem, the work done by gravity is equal to the change in kinetic energy: 
+ $W_g = \Delta K.E.$ $500 \text{ J} = \frac{1}{2}mv_B^2 - 0$ $500 = \frac{1}{2}(10)v^2$ $500 = 5v^2$ $v^2 = \frac{500}{5} = 100$ $v = \sqrt{100} = 10 \text{ m s}^{-1}$ 
+ The speed of the particle at point B is $10 \text{ m s}^{-1}$ . The value of x is 10 .",,24f71e7bb7575f8354865a4d1a54796e.webp,,"pyq,year:2021,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2021 (18 Mar Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/as-shown-in-the-figure-a-particle-of-mass-10-kg-is-6c781f0c/,
+PYQBOX-75bb187e-9997-4780-bfd0-321f80baffea,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A piston of mass M is hung from a massless spring whose restoring force law goes as $\mathrm{F}=-\mathrm{kx}^3$ , where k is the spring constant of appropriate dimension. The piston separates the vertical chamber into two parts, where the bottom part is filled with ' n ' moles of an ideal gas. An external work is done on the gas isothermally (at a constant temperature T) with the help of a heating filament (with negligible volume) mounted in lower part of the chamber, so that the piston goes up from a height $\mathrm{L}_0$ to $\mathrm{L}_1$ , the total energy delivered by the filament is (Assume spring to be in its natural length before heating)",,$3 n R T \ln \left(\frac{L_1}{L_0}\right)+2 \mathrm{Mg}\left(L_1-L_0\right)+\frac{k}{3}\left(L_1^3-L_0^3\right)$,,$n R T \ln \left(\frac{L_1^2}{L_0^2}\right)+\frac{M g}{2}\left(L_1-L_0\right)+\frac{k}{4}\left(L_1^4-L_0^4\right)$,,$n R T \ln \left(\frac{L_1}{L_0}\right)+M g\left(L_1-L_0\right)+\frac{k}{4}\left(L_1^4-L_0^4\right)$,,$n R T \ln \left(\frac{L_1}{L_0}\right)+M g\left(L_1-L_0\right)+\frac{3 k}{4}\left(L_1^4-L_0^4\right)$,,,,,,C,,1,0,"By the First Law of Thermodynamics, total heat Q supplied by the filament during isothermal expansion equals work done by the expanding gas, as $\Delta U_{\text{gas}} = 0$ for an isothermal ideal gas process. 
+ Work done by the gas accounts for isothermal gas work, gravitational potential energy change of the piston, and spring potential energy change: 
+ $Q = W_{\text{isothermal}} + \Delta U_{\text{gravity}} + \Delta U_{\text{spring}}$ 
+ where $W_{\text{isothermal}} = n R T \ln\left(\frac{L_1}{L_0}\right)$ , $\Delta U_{\text{gravity}} = M g (L_1 - L_0)$ , and $\Delta U_{\text{spring}} = \int_{L_0}^{L_1} k x^3 dx = \frac{k}{4}(L_1^4 - L_0^4)$ . 
+ Hence the total energy delivered is $n R T \ln \left(\frac{L_1}{L_0}\right)+M g\left(L_1-L_0\right)+\frac{k}{4}\left(L_1^4-L_0^4\right)$ .",,eaa9159749408d040aa700c21aa095ac.webp,,"pyq,year:2025,chapter:490cf9b466,topic:9d2258465a,subtopic:597a0d5af9,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (3 Apr Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-piston-of-mass-m-is-hung-from-a-massless-spring-75bb187e/,
+PYQBOX-7c3c598a-77d9-46e7-bab4-97f4421f5f53,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A body of $m \mathrm{~kg}$ slides from rest along the curve of vertical circle from point A to B in friction less path. The velocity of the body at B is:  $\text { (given, } R=14 \mathrm{~m}, g=10 \mathrm{~m} / \mathrm{s}^2 \text { and } \sqrt{2}=1.4 \text { ) }$",,$16.7 \mathrm{~m} / \mathrm{s}$,,$19.8 \mathrm{~m} / \mathrm{s}$,,$10.6 \mathrm{~m} / \mathrm{s}$,,$21.9 \mathrm{~m} / \mathrm{s}$,,,,,,D,,1,0,"The initial position A is at angle $45^\circ$ above the horizontal, so its height above the center of the vertical circle is $R \sin 45^\circ = \frac{R}{\sqrt{2}}$ . Point B is at the lowest point, so its position is at distance R below the center. The total vertical height dropped is $h = R + \frac{R}{\sqrt{2}} = R\left(1 + \frac{1}{\sqrt{2}}\right)$ . Substituting $R = 14\text{ m}$ and $\sqrt{2} = 1.4$ gives $h = 14\left(1 + \frac{1}{1.4}\right) = 14\left(\frac{2.4}{1.4}\right) = 24\text{ m}$ . By conservation of mechanical energy, $m g h = \frac{1}{2} m v_B^2 \implies v_B = \sqrt{2 g h} = \sqrt{2 \times 10 \times 24} = \sqrt{480} \approx 21.9\text{ m/s}$ . Thus, the correct option is (d).",,7c3b8ed4c34aa8e75520179bbfb5dd7f.webp,,"pyq,year:2024,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (04 Apr Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-body-of-m-kg-slides-from-rest-along-the-curve-of-7c3c598a/,
+PYQBOX-8e293b02-6d86-4df2-8afe-4bf1e7af2ec2,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,Potential energy ( V ) versus distance ( x ) is given by the graph. Rank various regions as per the magnitudes of the force (F) acting on a particle from high to low.,,$F_{C D}>F_{A B}>F_{B C}>F_{D E}$,,$F_{C D}>F_{D E}>F_{A B}>F_{B C}$,,$F_{B C}>F_{C D}>F_{D E}>F_{A B}$,,$F_{B C}>F_{A B}>F_{D E}>F_{C D}$,,,,,,D,,1,0,"The force acting on a particle is the negative derivative of its potential energy with respect to distance, $F = -\frac{dV}{dx}$ . Consequently, the magnitude of the force is equal to the absolute value of the slope of the potential energy versus distance graph, $|F| = \left|\frac{dV}{dx}\right|$ = |slope of V-x graph|. 
+ The coordinates of the points on the graph are given as: 
+ A: (1, 0) 
+ B: (1.5, 1) 
+ C: (2, 4) 
+ D: (4, 4) 
+ E: (5, 3) 
+ Now, we calculate the magnitude of the force in each region: 
+ For region AB: 
+ The slope is $\frac{1 - 0}{1.5 - 1} = \frac{1}{0.5} = 2$ . 
+ So, $|F_{AB}| = 2$ . 
+ For region BC: 
+ The slope is $\frac{4 - 1}{2 - 1.5} = \frac{3}{0.5} = 6$ . 
+ So, $|F_{BC}| = 6$ . 
+ For region CD: 
+ The slope is $\frac{4 - 4}{4 - 2} = \frac{0}{2} = 0$ . 
+ So, $|F_{CD}| = 0$ . 
+ For region DE: 
+ The slope is $\frac{3 - 4}{5 - 4} = \frac{-1}{1} = -1$ . 
+ The magnitude of the slope is $|-1| = 1$ . 
+ So, $|F_{DE}| = 1$ . 
+ Comparing the magnitudes of the forces: 
+ $|F_{BC}| = 6$ $|F_{AB}| = 2$ $|F_{DE}| = 1$ $|F_{CD}| = 0$ 
+ Therefore, the ranking of the magnitudes of the forces from high to low is: 
+ $F_{BC} > F_{AB} > F_{DE} > F_{CD}$ .",,81d9eca4a7b92b64c709f4304bd48d82.webp,,"pyq,year:2026,chapter:490cf9b466,topic:9d2258465a,subtopic:597a0d5af9,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (21 January Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/potential-energy-v-versus-distance-x-is-given-by-the-8e293b02/,
+PYQBOX-93a2305f-67e3-4342-b6bb-918a6178be30,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A bob of mass m is suspended at a point O by a light string of length l and left to perform vertical motion (circular) as shown in figure. Initially, by applying horizontal velocity $v_0$ at the point ' A ', the string becomes slack when, the bob reaches at the point ' D '. The ratio of the kinetic energy of the bob at the points B and C is ______ -.",,1,,2,,4,,3,,,,,,B,,1,0,"Key idea. For string to become slack at D ( $60^\circ$ with top vertical), tension $T_D = 0$ . 
+ Radial equation at D : $\frac{m v_D^2}{l} = m g \cos 60^\circ \implies v_D^2 = \frac{g l}{2}$ . 
+ Height of D above A is $h_D = l + l \cos 60^\circ = \frac{3}{2} l$ . 
+ Energy conservation: $v_0^2 = v_D^2 + 2 g h_D = \frac{gl}{2} + 3gl = \frac{7gl}{2}$ . 
+ Point B ( $60^\circ$ from bottom vertical, $h_B = l/2$ ): 
+ $v_B^2 = v_0^2 - 2 g (l/2) = \frac{5gl}{2} \implies K_B = \frac{1}{2}m \left(\frac{5gl}{2}\right)$ . 
+ Point C ( $60^\circ$ from top vertical, $h_C = 3l/2$ ): 
+ $v_C^2 = v_0^2 - 2 g (3l/2) = \frac{gl}{2} \implies K_C = \frac{1}{2}m \left(\frac{gl}{2}\right)$ . 
+ Ratio $\frac{K_B}{K_C} = \frac{5gl/2}{gl/2} = 5$ . 
+ Derivation gives ratio $= 5$ , option key says 2 .",,ed8e61cde6940d8524f056ee590711dd.webp,,"pyq,year:2025,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2025 (22 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-bob-of-mass-m-is-suspended-at-a-point-o-by-a-light-93a2305f/,
+PYQBOX-9a1f7aea-d0fe-4f93-9a2d-4f85b0320d35,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A block of mass $1 kg$ is pushed up a surface inclined to horizontal at an angle of $60 ^{\circ}$ by a force of $10 N$ parallel to the inclined surface as shown in figure. When the block is pushed up by $10 m$ along inclined surface, the work done against frictional force is : $\left[g = 10 m s^{- 2}\right]$",,$5\sqrt{3} J$,,$5 J$,,$5 \times 10^{3} J$,,$10 J$,,,,,,B,,1,0,"The force applied to move the block up the incline is $10 \, N$ . The block is displaced a distance of $10 \, m$ along the incline. 
+ The normal force ( N ) acting on the block is perpendicular to the inclined surface. The components of the gravitational force acting on the block are $m g \sin \theta$ parallel to the incline and $m g \cos \theta$ perpendicular to the incline. The normal force balances the component of gravity perpendicular to the incline, so $N = m g \cos \theta$ . 
+ Given: 
+ Mass of the block, $m = 1 \, kg$ 
+ Angle of inclination, $\theta = 60^\circ$ 
+ Force applied, $F = 10 \, N$ 
+ Distance moved, $d = 10 \, m$ 
+ Acceleration due to gravity, $g = 10 \, m s^{-2}$ 
+ The normal force is $N = (1 \, kg)(10 \, m s^{-2}) \cos 60^\circ$ . 
+ Since $\cos 60^\circ = \frac{1}{2}$ , the normal force is $N = 1 \times 10 \times \frac{1}{2} = 5 \, N$ . 
+ The coefficient of kinetic friction, $\mu$ , is given as 0.1 . 
+ The frictional force ( $f_k$ ) is given by $f_k = \mu N$ . 
+ Substituting the values, $f_k = 0.1 \times 5 \, N = 0.5 \, N$ . 
+ The work done against the frictional force is the work done to overcome friction. This is calculated as the magnitude of the frictional force multiplied by the distance over which it acts. 
+ Work done against friction = $f_k \times d$ . 
+ Work done against friction = $0.5 \, N \times 10 \, m = 5 \, J$ .",,30f54c0657ed55789c42b3e0e931b742.webp,,"pyq,year:2024,chapter:490cf9b466,topic:e48866c24f,subtopic:c5793dccbd,hindi-pending,practice-scoring,licence-unverified",JEE Main 2024 (30 Jan Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-block-of-mass-1-kg-is-pushed-up-a-surface-inclined-9a1f7aea/,
+PYQBOX-9cb9622a-dc6c-4b6c-aa98-5c9c8210cf1d,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,"Given below is the plot of a potential energy function $U ( x )$ for a system, in which a particle is in one dimensional motion, while a conservative force $F ( x )$ acts on it. Suppose that $E_{mech} = 8 J$ , the incorrect statement for this system is :",,"at $x > x_{4} , K . E$ . is constant throughout the region.",,"at $x < x_{1} , K . E$ . is smallest and the particle is moving at the slowest speed.",,"at $x = x_{2} , K . E$ . is greatest and the particle is moving at the fastest speed.",,"at $x = x_{3} , K . E . = 4 J$",,,,,,B,,1,0,"Total mechanical energy is $E_{\text{mech}} = K.E. + U(x) = 8\text{ J}$ . For $x < x_1$ , potential energy $U(x) = 8\text{ J}$ , which gives $K.E. = 8 - 8 = 0\text{ J}$ . At zero kinetic energy, the particle is instantaneously at rest ( $v = 0$ ), so it is not moving at any speed. Therefore, asserting that the particle is moving at its slowest speed in $x < x_1$ is incorrect.",,74f7706b71b247746dbfd08d9d14fc11.webp,,"pyq,year:2021,chapter:490cf9b466,topic:9d2258465a,subtopic:c86a068cd0,hindi-pending,practice-scoring,licence-unverified",JEE Main 2021 (27 Jul Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/given-below-is-the-plot-of-a-potential-energy-function-9cb9622a/,
+PYQBOX-9e49d4e5-63fb-41bb-9e43-8c57bc5b47df,jee-main,,physics,work-power-energy,HARD,NUMERIC,"A particle $\left(m = 1kg\right)$ slides down a frictionless track $\left(AOC\right)$ starting from rest at a point A (height $2m$ ). After reaching $C ,$ the particle continues to move freely in air as a projectile. When it reaching its highest point P (height $1m$ ), the kinetic energy of the particle (in J ) is: (Figure drawn is schematic and not to scale; take $g = 10ms^{- 2}$ ) ______________.",,,,,,,,,,,,,,10,0,1,0,"Since the track is frictionless and the particle moves freely under gravity after leaving point C , total mechanical energy is conserved throughout the motion. At point A , the particle starts from rest at height $h_A = 2\text{ m}$ , so the initial total energy is $E = m g h_A = 1 \times 10 \times 2 = 20\text{ J}$ . At the highest point P of its projectile path, the height is $h_P = 1\text{ m}$ , so the potential energy is $U_P = m g h_P = 1 \times 10 \times 1 = 10\text{ J}$ . By energy conservation, $K_P + U_P = E$ , which gives $K_P = 20 - 10 = 10\text{ J}$ . Hence the kinetic energy at point P is $10\text{ J}$ .",,35175ddf82f113a4a5d201dc3a21c75d.webp,,"pyq,year:2020,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2020 (07 Jan Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-particle-m-1kg-slides-down-a-frictionless-track-aoc-9e49d4e5/,
+PYQBOX-a92a10cf-51cf-4396-9774-29d62039813e,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,A small ball of mass $\mathrm{m}$ starts at a point $\mathrm{A}$ with speed $\mathrm{v}_{\mathrm{o}}$ and moves along a frictionless track $\mathrm{AB}$ as shown. The track $\mathrm{BC}$ has coefficient of friction $\mu$ . The ball comes to stop at $\mathrm{C}$ after travelling a distance L which is:,,$\frac{2 \mathrm{~h}}{\mu}+\frac{\mathrm{v}_{\mathrm{o}}^2}{2 \mu \mathrm{g}}$,,$\frac{\mathrm{h}}{\mu}+\frac{\mathrm{v}_0^2}{2 \mu \mathrm{g}}$,,$\frac{\mathrm{h}}{2 \mu}+\frac{\mathrm{v}_{\mathrm{o}}^2}{\mu \mathrm{g}}$,,$\frac{\mathrm{h}}{2 \mu}+\frac{\mathrm{v}_{\mathrm{o}}^2}{2 \mu \mathrm{g}}$,,,,,,B,,1,0,"The ball possesses an initial velocity $v_0$ at point A. We can determine its velocity at point B by applying the principle of conservation of energy, considering the change in height. Let the velocity at B be v . From the kinematic equation v^2 - u^2 = 2as, where $a = -g$ (since gravity acts downwards) and $s = -h$ (displacement is downwards), we get: 
+ $$v^2 - v_0^2 = 2(-g)(-h)$$ $$v^2 = v_0^2 + 2gh$$ 
+ Now, consider the motion from point B to point C. The ball travels a distance L on a rough track with a coefficient of friction $\mu$ and comes to rest. The retarding force due to friction is $f = \mu N$ , where N is the normal force. On a horizontal track, $N = mg$ . Thus, the frictional force is $f = \mu mg$ . 
+ The deceleration caused by friction is $a = -\frac{f}{m} = -\frac{\mu mg}{m} = -\mu g$ . 
+ Using the kinematic equation v_f^2 - v_i^2 = 2as, where $v_f = 0$ (final velocity at C), $v_i = v$ (velocity at B), $a = -\mu g$ , and $s = L$ : 
+ $$0^2 - v^2 = 2(-\mu g)L$$ $$v^2 = 2\mu g L$$ 
+ Substituting the expression for $v^2$ from the energy conservation at point B: 
+ $v_0^2 + 2gh = 2\mu g L$ 
+ Solving for L : 
+ $L = \frac{v_0^2 + 2gh}{2\mu g}$ $L = \frac{v_0^2}{2\mu g} + \frac{2gh}{2\mu g}$ $L = \frac{v_0^2}{2\mu g} + \frac{h}{\mu}$",,7f6c9376ab78cb1cdaa6809932ae85dc.webp,,"pyq,year:2014,chapter:490cf9b466,topic:798f03e064,subtopic:345b8e5190,hindi-pending,practice-scoring,licence-unverified",JEE Main 2014 (11 Apr Online) | https://pyqbox.com/jee/main/physics/work-power-energy/a-small-ball-of-mass-m-starts-at-a-point-a-with-speed-a92a10cf/,
+PYQBOX-aa0ea434-ac90-48f5-ad8c-e4729299aa04,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,"A bullet of mass $200 g$ having initial kinetic energy $90 J$ is shot inside a long swimming pool as shown in the figure. If it's kinetic energy reduces to $40 J$ within $1 s$ , the minimum length of the pool, the bullet has to travel so that it completely comes to rest is",,$45m$,,$90m$,,$125m$,,$25m$,,,,,,A,,1,0,"The bullet's motion within the pool is characterized by a constant deceleration. 
+ The initial kinetic energy is given as $90 J$ . The formula for kinetic energy is $KE = \frac{1}{2}mv^2$ . 
+ So, $\frac{1}{2}mv_0^2 = 90 J$ , where $m = 200 g = 0.2 kg$ and $v_0$ is the initial velocity. 
+ From this, we find the initial velocity: 
+ $$v_0^2 = \frac{2 \times 90 J}{0.2 kg} = 900 m^2/s^2$$ $$v_0 = \sqrt{900} = 30 m/s$$ . 
+ After $1 s$ , the kinetic energy has decreased to $40 J$ . Let the velocity at this time be $v_1$ . 
+ $$\frac{1}{2}mv_1^2 = 40 J$$ $$v_1^2 = \frac{2 \times 40 J}{0.2 kg} = 400 m^2/s^2$$ $$v_1 = \sqrt{400} = 20 m/s$$ . 
+ Since the motion has constant retardation, let's denote the acceleration (deceleration) as a . We can use the kinematic equation v = u + at. 
+ Here, $v_1 = v_0 + a \times (1 s)$ . 
+ $$20 m/s = 30 m/s + a \times 1 s$$ $$a = (20 - 30) m/s = -10 m/s^2$$ . 
+ The magnitude of the retardation is $10 m/s^2$ . 
+ To find the distance the bullet travels before coming to rest, we use the kinematic equation v^2 = u^2 + 2as, where v is the final velocity (0 m/s), u is the initial velocity ( $30 m/s$ ), a is the acceleration ( $-10 m/s^2$ ), and s is the distance to rest. 
+ $$0^2 = (30 m/s)^2 + 2 \times (-10 m/s^2) \times s$$ $$0 = 900 m^2/s^2 - 20 m/s^2 \times s$$ $$20 m/s^2 \times s = 900 m^2/s^2$$ $$s = \frac{900 m^2/s^2}{20 m/s^2} = 45 m$$ . 
+ Thus, the minimum length of the pool required for the bullet to stop is $45 m$ .",,f3abd42c8f205137090609e4f4f2baf4.webp,,"pyq,year:2022,chapter:490cf9b466,topic:798f03e064,subtopic:345b8e5190,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (28 Jul Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-bullet-of-mass-200-g-having-initial-kinetic-energy-aa0ea434/,
+PYQBOX-ceb607eb-1862-4fab-8235-e795f58841ae,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,The velocity-time graph of a particle of mass $10 kg$ is shown in the figure. The net work done on the particle in the first two seconds of the motion is,,$- 9300J$,,$12000J$,,$- 4500J$,,$- 12000J$,,,,,,C,,1,0,"The provided velocity-time graph depicts the motion of a particle with a mass of $10 kg$ . The net work performed on the particle during the initial 2 seconds of its movement is sought. 
+ From the graph, the velocity at time $t=0$ seconds is $v_0 = 50 m/s$ . 
+ At $t=2$ seconds, the velocity is observed to be $v_2 = 40 m/s$ . 
+ The work-energy theorem states that the net work done on an object is equal to the change in its kinetic energy. 
+ Net Work $= \Delta K.E. = \frac{1}{2}mv_f^2 - \frac{1}{2}mv_i^2$ 
+ Here, $m = 10 kg$ , $v_i = v_0 = 50 m/s$ (initial velocity), and $v_f = v_2 = 40 m/s$ (final velocity). 
+ Substituting these values into the work-energy theorem: 
+ Net Work $= \frac{1}{2}(10 kg)(40 m/s)^2 - \frac{1}{2}(10 kg)(50 m/s)^2$ 
+ Net Work $= 5 \times (1600) - 5 \times (2500)$ 
+ Net Work $= 8000 - 12500$ 
+ Net Work $= - 4500 J$ 
+ Thus, the net work done on the particle in the first two seconds is $- 4500 J$ .",,da267749f4da827522461ad82c50cc4d.webp,,"pyq,year:2016,chapter:490cf9b466,topic:798f03e064,subtopic:345b8e5190,hindi-pending,practice-scoring,licence-unverified",JEE Main 2016 (10 Apr Online) | https://pyqbox.com/jee/main/physics/work-power-energy/the-velocity-time-graph-of-a-particle-of-mass-10-kg-is-ceb607eb/,
+PYQBOX-d3ec8c93-0fad-49b6-a567-0b5620f27660,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"In case of vertical circular motion of a particle by a thread of length r if the tension in the thread is zero at an angle $30^{\circ}$ shown in figure, the velocity at the bottom point $(A)$ of the circular path is ( $g=$ gravitational acceleration)",,$\sqrt{\frac{7}{2} g r}$,,$\sqrt{5 g r}$,,$\sqrt{4 g r}$,,$\sqrt{\frac{5}{2} g r}$,,,,,,A,,1,0,"The thread is at $30^{\circ}$ above the horizontal, so it makes an angle of $60^{\circ}$ with the upward vertical. At this position, tension $T = 0$ . The radial component of gravity provides the centripetal force: $mg \cos 60^{\circ} = \frac{m v^{2}}{r} \implies v^{2} = \frac{gr}{2}$ . The vertical height of this point above the bottom point A is $h = r + r \sin 30^{\circ} = \frac{3}{2} r$ . Applying conservation of mechanical energy between point A (speed u ) and this point: $\frac{1}{2} m u^{2} = \frac{1}{2} m v^{2} + mgh = \frac{1}{2} m \left(\frac{gr}{2}\right) + mg\left(\frac{3}{2} r\right) = \frac{7}{4} mgr$ . Solving yields $u = \sqrt{\frac{7}{2} gr}$ . This corresponds to option (a).",,206ec2e6f4565d12d542442666286a70.webp,,"pyq,year:2026,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (24 January Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/in-case-of-vertical-circular-motion-of-a-particle-by-a-d3ec8c93/,
+PYQBOX-d4520dfb-add9-4110-a970-fa79ea7e64fc,jee-main,,physics,work-power-energy,HARD,MCQ_SINGLE,"A smooth inclined plane ends in a vertical circular loop, as shown in the figure. A small body is released from height h as shown. If the body exerts a force of three times its weight on the plane at the highest point of circle then the height $h = \alpha R$ . The value of $\alpha$ is _______.",,2,,4,,3,,6,,,,,,B,,1,0,"Let v denote the speed of the object at the apex of the vertical circular path. At this highest point, the forces acting on the object are its weight, $mg$ , acting downwards, and the normal force from the track, N , also acting downwards. This net downward force is responsible for providing the centripetal acceleration required for circular motion. Therefore, the equation of motion at the highest point is: 
+ $N + mg = \dfrac{mv^2}{R}$ 
+ The problem states that the object exerts a force equal to three times its weight on the track at the highest point. This force exerted on the track is the normal force N . Thus, $N = 3mg$ . 
+ Substituting this value of N into the equation of motion: 
+ $3mg + mg = \dfrac{mv^2}{R}$ $4mg = \dfrac{mv^2}{R}$ 
+ From this, we can determine the square of the velocity at the highest point: 
+ $v^2 = 4gR$ 
+ Now, we apply the principle of conservation of mechanical energy. The object is released from rest at a height h above the reference level. The highest point of the loop is at a height of $2R$ from the bottom of the loop. The initial mechanical energy at height h is purely potential, $mgh$ . The mechanical energy at the highest point of the loop is the sum of its potential energy ( $mg(2R)$ ) and kinetic energy ( $\dfrac{1}{2}mv^2$ ). 
+ $mgh = mg(2R) + \dfrac{1}{2}mv^2$ 
+ Substitute the expression for $v^2$ that we found ( $v^2 = 4gR$ ) into the energy conservation equation: 
+ $mgh = 2mgR + \dfrac{1}{2}m(4gR)$ $mgh = 2mgR + 2mgR$ $mgh = 4mgR$ 
+ Dividing both sides by $mg$ gives the relationship between h and R : 
+ $h = 4R$ 
+ The problem specifies that the height h is related to the radius R by $h = \alpha R$ . By comparing our result $h = 4R$ with this given form, we find: 
+ $\alpha = 4$",,5560d09b791736485fc383513423f65e.webp,,"pyq,year:2026,chapter:490cf9b466,topic:8e82c45c6f,subtopic:eea7b4728d,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (06 April Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-smooth-inclined-plane-ends-in-a-vertical-circular-d4520dfb/,
+PYQBOX-d60edd77-385a-4de8-9861-2a2e317f0017,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A particle is released on a vertical smooth semicircular track from point X so that, $OX$ makes angle $\theta$ from the vertical (see figure). The normal reaction of the track on the particle vanishes at the point Y where $OY$ makes an angle $ϕ$ with the horizontal. Then",,$sinϕ = \frac{2}{3}cosθ$,,$sinϕ = \frac{3}{4}cosθ$,,$sinϕ = \frac{1}{2}cosθ$,,$sinϕ = cosθ$,,,,,,A,,1,0,"The particle starts from rest at an initial height $R\cos\theta$ above the center of the semicircle. When it reaches a point Y , where the radius $OY$ makes an angle $\phi$ with the horizontal, let its velocity be v . Applying the work-energy theorem, the work done by gravity is equal to the change in kinetic energy. The initial vertical position relative to the center is $R\cos\theta$ , and at point Y , the vertical position relative to the center is $R\sin\phi$ . Thus, the change in vertical height is $R\cos\theta - R\sin\phi$ . The work done by gravity is $mg(R\cos\theta - R\sin\phi)$ . 
+ So, $mg(R\cos\theta - R\sin\phi) = \frac{1}{2}mv^2$ . 
+ $gR(\cos\theta - \sin\phi) = \frac{1}{2}v^2$ (Equation 1) 
+ At point Y , the normal reaction vanishes ( $N=0$ ). The forces acting on the particle are gravity and the normal reaction. The component of gravity perpendicular to the track is $mg\sin\phi$ . This force provides the centripetal acceleration. The equation of motion in the radial direction is: 
+ $mg\sin\phi = \frac{mv^2}{R} ($ Equation 2) 
+ From Equation 2, we get $v^2 = gR\sin\phi$ . 
+ Substitute this expression for $v^2$ into Equation 1: 
+ $gR(\cos\theta - \sin\phi) = \frac{1}{2}(gR\sin\phi)$ 
+ Divide both sides by $gR$ : 
+ $\cos\theta - \sin\phi = \frac{1}{2}\sin\phi$ 
+ Rearrange the terms to solve for $\sin\phi$ : 
+ $$\cos\theta = \sin\phi + \frac{1}{2}\sin\phi$$ $$\cos\theta = \frac{3}{2}\sin\phi$$ 
+ Finally, express $\sin\phi$ in terms of $\cos\theta$ : 
+ $\sin\phi = \frac{2}{3}\cos\theta$",,a34bc84a86b10afc9dc3427a7a591f74.webp,,"pyq,year:2014,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2014 (19 Apr Online) | https://pyqbox.com/jee/main/physics/work-power-energy/a-particle-is-released-on-a-vertical-smooth-d60edd77/,
+PYQBOX-dd7916ed-be9a-4af2-a297-92f4875850be,jee-main,,physics,work-power-energy,HARD,NUMERIC,"A closed circular tube of average radius $15 cm$ , whose inner walls are rough, is kept in vertical plane. A block of mass $1 kg$ just fit inside the tube. The speed of block is $22 m s^{- 1}$ , when it is introduced at the top of tube. After completing five oscillations, the block stops at the bottom region of tube. The work done by the tube on the block is ________ J . (Given $g = 10 m s^{- 2}$ ).",,,,,,,,,,,,,,245,0,1,0,"The radius of the circular tube is given as $15 cm$ , which is equal to $0.15 m$ . The mass of the block is $1 kg$ . The initial velocity of the block at the top of the tube is $22 m s^{-1}$ . The block comes to rest after five oscillations. 
+ The work done by the tube on the block is equivalent to the total decrease in the mechanical energy of the block. This decrease in mechanical energy is composed of two parts: the loss in kinetic energy and the change in potential energy. 
+ When the block comes to rest at the bottom of the tube, its final kinetic energy is zero. The change in potential energy is due to the vertical displacement of the block. Since the block starts at the top and ends at the bottom of the tube, its vertical displacement is equal to the diameter of the tube. The diameter is $2 \times \text{radius} = 2 \times 0.15 m = 0.3 m$ . Therefore, the change in potential energy is $mgh$ , where $h = 0.3 m$ . 
+ The initial kinetic energy of the block is $\frac{1}{2}mv^2$ , where $v = 22 m s^{-1}$ . 
+ The initial potential energy can be set to zero if we consider the bottom of the tube as the reference level. 
+ The total work done by the tube on the block is equal to the initial mechanical energy of the block, as it loses all its mechanical energy to the tube through friction and other dissipative forces. 
+ Work done by the tube = Initial kinetic energy + Initial potential energy (relative to the final position) 
+ Work done = $\frac{1}{2}mv^2 + mgh$ 
+ Substituting the given values: 
+ Work done = $\frac{1}{2} \times 1 \times (22)^2 + 1 \times 10 \times 0.3$ 
+ Work done = $\frac{1}{2} \times 1 \times 484 + 3$ 
+ Work done = $242 + 3$ 
+ Work done = $245 J$ 
+ Alternatively, consider the initial state at the top and the final state at the bottom where the block is at rest. 
+ Initial mechanical energy = Initial kinetic energy + Initial potential energy = $\frac{1}{2}mv^2 + mgh_{initial}$ 
+ Final mechanical energy = Final kinetic energy + Final potential energy = $0 + 0$ (if bottom is the reference) 
+ The work done by non-conservative forces (friction from the tube) is equal to the change in mechanical energy. 
+ $W_{friction} = E_{final} - E_{initial} = 0 - (\frac{1}{2}mv^2 + mgh_{initial})$ 
+ The work done by the tube on the block is the work done by friction, which is negative. However, the question asks for the magnitude of the work done by the tube, which is equal to the total energy dissipated. 
+ Total energy dissipated = Initial kinetic energy + Change in potential energy 
+ Change in potential energy = $mg \times (\text{vertical displacement}) = mg \times (2r)$ 
+ Work done by tube = $\frac{1}{2}mv^2 + mg(2r)$ 
+ Work done = $\frac{1}{2} \times 1 \times (22)^2 + 1 \times 10 \times (2 \times 0.15)$ 
+ Work done = $\frac{1}{2} \times 484 + 10 \times 0.3$ 
+ Work done = $242 + 3$ 
+ Work done = $245 J$",,a1dad755f851967575b83a2dc79a72f8.webp,,"pyq,year:2023,chapter:490cf9b466,topic:798f03e064,subtopic:c722a41bd4,hindi-pending,practice-scoring,licence-unverified",JEE Main 2023 (10 Apr Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-closed-circular-tube-of-average-radius-15-cm-whose-dd7916ed/,
+PYQBOX-e319cf84-f52f-4eb2-9d8d-5f50af3f9100,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,A particle moves in one dimension from rest under the influence of a force that varies with the distance traveled by the particle as shown in the figure. The kinetic energy of the particle after it has traveled $3m$ is:,,$4J$,,$2.5J$,,$6.5J$,,$5J$,,,,,,C,,1,0,"By the work-energy theorem, the kinetic energy gained starting from rest equals the total work done by the force, given by the area under the $F-x$ graph. From $x = 0$ to $x = 2\text{ m}$ , the force is constant at $F = 2\text{ N}$ , yielding work $W_1 = 2 \times 2 = 4\text{ J}$ . From $x = 2\text{ m}$ to $x = 3\text{ m}$ , the force increases linearly from $2\text{ N}$ to $3\text{ N}$ , giving trapezoidal area $W_2 = \frac{2 + 3}{2} \times (3 - 2) = 2.5\text{ J}$ . The total work done is $W = W_1 + W_2 = 4 + 2.5 = 6.5\text{ J}$ . Hence $K = 6.5\text{ J}$ .",,e37f26d5d480e5872a33709ebcaae720.webp,,"pyq,year:2019,chapter:490cf9b466,topic:e48866c24f,subtopic:2aa6a5e904,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (08 Apr Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/a-particle-moves-in-one-dimension-from-rest-under-the-e319cf84/,
+PYQBOX-ed1f73a7-a39a-48a5-974a-702337306e75,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,The velocity at which 6 kg mass (shown in figure) strikes the ground when it is released from a height of 6 m above the ground is __________ m/s. Assume pulley is massless and string is light and inextensible. (Take g $= 10$ m/s $^2$ ),,7.74,,7.20,,6.55,,4.50,,,,,,A,,1,0,"Let a denote the acceleration of the system and T represent the tension in the string. For the 6 kg mass, the equation of motion is $6g - T = 6a$ . For the 2 kg mass, the equation of motion is $T - 2g = 2a$ . 
+ Summing these two equations yields $6g - 2g = 6a + 2a$ , which simplifies to $4g = 8a$ . 
+ From this, the acceleration a can be determined as $a = \dfrac{4g}{8} = \dfrac{g}{2}$ . 
+ Given that $g = 10$ m/s $^2$ , the acceleration is $a = \dfrac{10}{2} = 5$ m/s $^2$ . 
+ The 6 kg mass starts from rest ( $u = 0$ ) and descends a distance of $s = 6$ m. 
+ Applying the kinematic formula $v^2 = u^2 + 2as$ , where v is the final velocity: 
+ $v^2 = 0^2 + 2 \times (5 \text{ m/s}^2) \times (6 \text{ m})$ $v^2 = 60 \text{ m}^2/\text{s}^2$ 
+ Taking the square root, the velocity is $v = \sqrt{60}$ m/s. 
+ Calculating the numerical value, $v \approx 7.74$ m/s.",,650305f455349e96cdbcaa6a3c62fa3e.webp,,"pyq,year:2026,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2026 (06 April Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/the-velocity-at-which-6-kg-mass-shown-in-figure-ed1f73a7/,
+PYQBOX-eeb65b7b-5d79-4ebc-bac8-051503a92c8f,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"As per the given figure, two blocks each of mass $250 g$ are connected to a spring of spring constant $2 N m^{- 1}$ . If both are given velocity v in opposite directions, then maximum elongation of the spring is",,$\frac{v}{2\sqrt{2}}$,,$\frac{v}{2}$,,$\frac{v}{4}$,,$\frac{v}{\sqrt{2}}$,,,,,,B,,1,0,"Let x denote the maximum extension of the spring. By the principle of conservation of energy, the reduction in the total kinetic energy of the two blocks equals the potential energy stored in the spring. 
+ The initial kinetic energy of each block is $\frac{1}{2}mv^2$ . Since there are two blocks, the total initial kinetic energy is $2 \times \frac{1}{2}mv^2 = mv^2$ . 
+ At maximum elongation, the velocity of both blocks becomes zero (momentarily, before they start moving back). Therefore, the final kinetic energy is 0 . 
+ The potential energy stored in the spring when it is elongated by x is $\frac{1}{2}kx^2$ . 
+ Applying energy conservation: 
+ Initial Kinetic Energy - Final Kinetic Energy = Gain in Spring Potential Energy 
+ $mv^2 - 0 = \frac{1}{2}kx^2$ $mv^2 = \frac{1}{2}kx^2$ 
+ Given $m = 250 \, g = 0.25 \, kg$ and $k = 2 \, N m^{-1}$ . 
+ Substituting these values into the equation: 
+ $(0.25)v^2 = \frac{1}{2}(2)x^2$ $0.25v^2 = x^2$ 
+ To find the maximum elongation x , we take the square root of both sides: 
+ $x = \sqrt{0.25v^2}$ $x = 0.5v$ $x = \frac{v}{2}$",,82eaefeb477c1308c1960387d529ebd7.webp,,"pyq,year:2022,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2022 (26 Jul Shift 1) | https://pyqbox.com/jee/main/physics/work-power-energy/as-per-the-given-figure-two-blocks-each-of-mass-250-g-eeb65b7b/,
+PYQBOX-fa69bb0f-4bb8-416c-ad0d-b2915bf08cc8,jee-main,,physics,work-power-energy,EASY,MCQ_SINGLE,"The force $\vec{F}=F \hat{i}$ on a particle of mass $2 \mathrm{~kg}$ , moving along the x -axis is given in the figure as a function of its position x . The particle is moving with a velocity of $5 \mathrm{~m} / \mathrm{s}$ along the x -axis at $x=0$ . What is the kinetic energy of the particle at $x=8 \mathrm{~m} ?$",,$34 \mathrm{~J}$,,$34.5 \mathrm{~J}$,,$4.5 \mathrm{~J}$,,$29.4 \mathrm{~J}$,,,,,,D,,1,0,,,6af63dd6ddd4b28dbca5d210d9598e2c.webp,,"pyq,year:2012,chapter:490cf9b466,topic:e48866c24f,subtopic:2aa6a5e904,hindi-pending,practice-scoring,licence-unverified,solution-missing",JEE Main 2012 (26 May Online) | https://pyqbox.com/jee/main/physics/work-power-energy/the-force-f-f-i-on-a-particle-of-mass-2-kg-moving-fa69bb0f/,
+PYQBOX-fea0d43b-fcc7-4e45-9b90-9a30a2530d6a,jee-main,,physics,work-power-energy,MEDIUM,MCQ_SINGLE,"A particle of mass $20g$ is released with an initial velocity $5m s^{- 1}$ along the curve from the point $A ,$ as shown in the figure. The point A is at height h from point $B .$ The particle slides along the frictionless surface. When the particle reaches point $B ,$ its angular momentum about O will be: (Take $g = 10m s^{- 2}$ )",,$3kg m^{2} s^{- 1}$,,$2kg m^{2} s^{- 1}$,,$6kg m^{2} s^{- 1}$,,$8kg m^{2} s^{- 1}$,,,,,,C,,1,0,"The principle of conservation of mechanical energy can be used to determine the particle's velocity at point B . The change in kinetic energy from point A to point B is equal to the negative of the change in potential energy. This can be expressed as: 
+ $mgh = \frac{1}{2}mv_B^2 - \frac{1}{2}mv_A^2$ 
+ Rearranging the equation to solve for $v_B$ : 
+ $v_B = \sqrt{2gh + v_A^2}$ 
+ Substituting the given values: $g = 10 \, m/s^2$ , $h = 10 \, m$ , and $v_A = 5 \, m/s$ . 
+ $v_B = \sqrt{2(10)(10) + (5)^2}$ $v_B = \sqrt{200 + 25}$ $v_B = \sqrt{225}$ $v_B = 15 \, m/s$ 
+ The angular momentum of a particle about a point is given by the product of its mass, velocity, and the perpendicular distance from the point to the line of motion. In this case, the angular momentum ( $L_O$ ) about point O when the particle is at point B is: 
+ $L_O = m v_B r_{\perp}$ 
+ where $r_{\perp}$ is the perpendicular distance from O to the path of the particle at B . From the diagram, this distance is equal to $h+a$ , which is given as $20 \, m$ . 
+ The mass of the particle is $m = 20 \, g = 20 \times 10^{-3} \, kg$ . 
+ $L_O = (20 \times 10^{-3} \, kg) \times (15 \, m/s) \times (20 \, m)$ $L_O = 6 \, kg \, m^2/s$",,5565fc25b33f9845ee04e9ffc803739a.webp,,"pyq,year:2019,chapter:490cf9b466,topic:8e82c45c6f,subtopic:4adb04b1aa,hindi-pending,practice-scoring,licence-unverified",JEE Main 2019 (12 Jan Shift 2) | https://pyqbox.com/jee/main/physics/work-power-energy/a-particle-of-mass-20g-is-released-with-an-initial-fea0d43b/,

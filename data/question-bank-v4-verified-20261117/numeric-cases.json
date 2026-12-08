@@ -1,0 +1,5889 @@
+[
+  {
+    "refId": "PYQBOX-adv2-2025-P2-M-Q11",
+    "answer": 0.3,
+    "tolerance": 0.03,
+    "lo": 0.27,
+    "hi": 0.33
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P1-M-Q9",
+    "answer": 1.2,
+    "tolerance": 0.05,
+    "lo": 1.15,
+    "hi": 1.25
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-M-Q9",
+    "answer": 0.75,
+    "tolerance": 0.05,
+    "lo": 0.7,
+    "hi": 0.8
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P1-M-Q11",
+    "answer": 2.4,
+    "tolerance": 0.05,
+    "lo": 2.35,
+    "hi": 2.45
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-M-Q14",
+    "answer": 0.25,
+    "tolerance": 0.05,
+    "lo": 0.2,
+    "hi": 0.3
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q9",
+    "answer": 10.975,
+    "tolerance": 0.125,
+    "lo": 10.85,
+    "hi": 11.1
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q15",
+    "answer": 7.65,
+    "tolerance": 0.15,
+    "lo": 7.5,
+    "hi": 7.8
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q13",
+    "answer": 2.475,
+    "tolerance": 0.075,
+    "lo": 2.4,
+    "hi": 2.55
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q11",
+    "answer": 16.0,
+    "tolerance": 0.5,
+    "lo": 15.5,
+    "hi": 16.5
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q14",
+    "answer": 105.5,
+    "tolerance": 0.1,
+    "lo": 105.4,
+    "hi": 105.6
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P1-C-Q9",
+    "answer": 2.25,
+    "tolerance": 0.05,
+    "lo": 2.2,
+    "hi": 2.3
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q10",
+    "answer": 4.0,
+    "tolerance": 0.15,
+    "lo": 3.85,
+    "hi": 4.15
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-C-Q12",
+    "answer": 4.125,
+    "tolerance": 0.125,
+    "lo": 4.0,
+    "hi": 4.25
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P1-C-Q10",
+    "answer": -7.1,
+    "tolerance": 0.1,
+    "lo": -7.2,
+    "hi": -7.0
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-P-Q10",
+    "answer": 11.8,
+    "tolerance": 0.1,
+    "lo": 11.7,
+    "hi": 11.9
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-P-Q9",
+    "answer": 1.66,
+    "tolerance": 0.01,
+    "lo": 1.65,
+    "hi": 1.67
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-P-Q12",
+    "answer": 2.35,
+    "tolerance": 0.05,
+    "lo": 2.3,
+    "hi": 2.4
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-P-Q15",
+    "answer": 169.0,
+    "tolerance": 2.0,
+    "lo": 167.0,
+    "hi": 171.0
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P1-P-Q9",
+    "answer": 23.0,
+    "tolerance": 2.0,
+    "lo": 21.0,
+    "hi": 25.0
+  },
+  {
+    "refId": "PYQBOX-adv2-2025-P2-P-Q16",
+    "answer": 29.5,
+    "tolerance": 3.5,
+    "lo": 26.0,
+    "hi": 33.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_algorithms_79",
+    "answer": 2.3,
+    "tolerance": 0.1,
+    "lo": 2.2,
+    "hi": 2.4
+  },
+  {
+    "refId": "PYQBOX-gate-cse_algorithms_119",
+    "answer": 147.6,
+    "tolerance": 0.5,
+    "lo": 147.1,
+    "hi": 148.1
+  },
+  {
+    "refId": "PYQBOX-gate-cse_c-programming_121",
+    "answer": 1.73,
+    "tolerance": 0.01,
+    "lo": 1.72,
+    "hi": 1.74
+  },
+  {
+    "refId": "PYQBOX-gate-cse_compiler-design_24",
+    "answer": 2.375,
+    "tolerance": 0.001,
+    "lo": 2.374,
+    "hi": 2.376
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_39",
+    "answer": 7.08,
+    "tolerance": 0.01,
+    "lo": 7.07,
+    "hi": 7.09
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_44",
+    "answer": 135.0,
+    "tolerance": 5.0,
+    "lo": 130.0,
+    "hi": 140.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_48",
+    "answer": 51.0,
+    "tolerance": 1.0,
+    "lo": 50.0,
+    "hi": 52.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_98",
+    "answer": 88.0,
+    "tolerance": 1.5,
+    "lo": 86.5,
+    "hi": 89.5
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_148",
+    "answer": 0.43,
+    "tolerance": 0.03,
+    "lo": 0.4,
+    "hi": 0.46
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_180",
+    "answer": 29.0,
+    "tolerance": 1.0,
+    "lo": 28.0,
+    "hi": 30.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_78",
+    "answer": 34.5,
+    "tolerance": 0.5,
+    "lo": 34.0,
+    "hi": 35.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-network_179",
+    "answer": 1200.0,
+    "tolerance": 100.0,
+    "lo": 1100.0,
+    "hi": 1300.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_1",
+    "answer": 2.35,
+    "tolerance": 0.05,
+    "lo": 2.3,
+    "hi": 2.4
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_14",
+    "answer": 260.7,
+    "tolerance": 0.5,
+    "lo": 260.2,
+    "hi": 261.2
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_24",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_40",
+    "answer": 1.435,
+    "tolerance": 0.015,
+    "lo": 1.42,
+    "hi": 1.45
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_46",
+    "answer": 1.875,
+    "tolerance": 0.005,
+    "lo": 1.87,
+    "hi": 1.88
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_67",
+    "answer": 2.165,
+    "tolerance": 0.015,
+    "lo": 2.15,
+    "hi": 2.18
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_98",
+    "answer": 1.505,
+    "tolerance": 0.015,
+    "lo": 1.49,
+    "hi": 1.52
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_110",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_115",
+    "answer": 33.5,
+    "tolerance": 0.5,
+    "lo": 33.0,
+    "hi": 34.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_137",
+    "answer": 1.55,
+    "tolerance": 0.05,
+    "lo": 1.5,
+    "hi": 1.6
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_18",
+    "answer": 11.85,
+    "tolerance": 0.02,
+    "lo": 11.83,
+    "hi": 11.87
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_26",
+    "answer": 30.0,
+    "tolerance": 0.5,
+    "lo": 29.5,
+    "hi": 30.5
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_128",
+    "answer": 6.15,
+    "tolerance": 0.05,
+    "lo": 6.1,
+    "hi": 6.2
+  },
+  {
+    "refId": "PYQBOX-gate-cse_computer-organization_85",
+    "answer": 59.5,
+    "tolerance": 0.5,
+    "lo": 59.0,
+    "hi": 60.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_digital-logic_17",
+    "answer": 7.5,
+    "tolerance": 0.5,
+    "lo": 7.0,
+    "hi": 8.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_digital-logic_99",
+    "answer": 3.5,
+    "tolerance": 0.5,
+    "lo": 3.0,
+    "hi": 4.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_6",
+    "answer": 4.25,
+    "tolerance": 0.01,
+    "lo": 4.24,
+    "hi": 4.26
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_13",
+    "answer": 0.75,
+    "tolerance": 0.05,
+    "lo": 0.7,
+    "hi": 0.8
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_17",
+    "answer": 0.301,
+    "tolerance": 0.001,
+    "lo": 0.3,
+    "hi": 0.302
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_18",
+    "answer": 0.9505,
+    "tolerance": 0.0015,
+    "lo": 0.949,
+    "hi": 0.952
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_21",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_30",
+    "answer": 0.375,
+    "tolerance": 0.005,
+    "lo": 0.37,
+    "hi": 0.38
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_59",
+    "answer": 15.5,
+    "tolerance": 0.5,
+    "lo": 15.0,
+    "hi": 16.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_68",
+    "answer": 0.37,
+    "tolerance": 0.02,
+    "lo": 0.35,
+    "hi": 0.39
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_83",
+    "answer": 0.503,
+    "tolerance": 0.001,
+    "lo": 0.502,
+    "hi": 0.504
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_100",
+    "answer": 0.0225,
+    "tolerance": 0.0015,
+    "lo": 0.021,
+    "hi": 0.024
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_93",
+    "answer": 0.61,
+    "tolerance": 0.01,
+    "lo": 0.6,
+    "hi": 0.62
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_127",
+    "answer": 0.335,
+    "tolerance": 0.005,
+    "lo": 0.33,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_175",
+    "answer": 0.26,
+    "tolerance": 0.001,
+    "lo": 0.259,
+    "hi": 0.261
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_177",
+    "answer": 3.85,
+    "tolerance": 0.05,
+    "lo": 3.8,
+    "hi": 3.9
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_178",
+    "answer": 11.9,
+    "tolerance": 0.05,
+    "lo": 11.85,
+    "hi": 11.95
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_189",
+    "answer": 0.255,
+    "tolerance": 0.015,
+    "lo": 0.24,
+    "hi": 0.27
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_183",
+    "answer": 89.0,
+    "tolerance": 0.1,
+    "lo": 88.9,
+    "hi": 89.1
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_129",
+    "answer": 198.0,
+    "tolerance": 0.1,
+    "lo": 197.9,
+    "hi": 198.1
+  },
+  {
+    "refId": "PYQBOX-gate-cse_discrete-mathematics_109",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-cse_engineering-mathematics_59",
+    "answer": 0.125,
+    "tolerance": 0.001,
+    "lo": 0.124,
+    "hi": 0.126
+  },
+  {
+    "refId": "PYQBOX-gate-cse_engineering-mathematics_12",
+    "answer": -2.0,
+    "tolerance": 0.1,
+    "lo": -2.1,
+    "hi": -1.9
+  },
+  {
+    "refId": "PYQBOX-gate-cse_engineering-mathematics_42",
+    "answer": 0.285,
+    "tolerance": 0.015,
+    "lo": 0.27,
+    "hi": 0.3
+  },
+  {
+    "refId": "PYQBOX-gate-cse_engineering-mathematics_67",
+    "answer": 309.0,
+    "tolerance": 1.0,
+    "lo": 308.0,
+    "hi": 310.0
+  },
+  {
+    "refId": "PYQBOX-gate-cse_operating-system_58",
+    "answer": 155.0,
+    "tolerance": 0.5,
+    "lo": 154.5,
+    "hi": 155.5
+  },
+  {
+    "refId": "PYQBOX-gate-cse_operating-system_112",
+    "answer": 8.25,
+    "tolerance": 0.05,
+    "lo": 8.2,
+    "hi": 8.3
+  },
+  {
+    "refId": "PYQBOX-gate-cse_operating-system_64",
+    "answer": 4.05,
+    "tolerance": 0.05,
+    "lo": 4.0,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-cse_operating-system_158",
+    "answer": 99.6,
+    "tolerance": 0.05,
+    "lo": 99.55,
+    "hi": 99.65
+  },
+  {
+    "refId": "PYQBOX-gate-cse_software-engg_28",
+    "answer": 612.5,
+    "tolerance": 0.5,
+    "lo": 612.0,
+    "hi": 613.0
+  },
+  {
+    "refId": "PYQBOX-gate-da_database-management--warehousing_3",
+    "answer": 2.5,
+    "tolerance": 0.5,
+    "lo": 2.0,
+    "hi": 3.0
+  },
+  {
+    "refId": "PYQBOX-gate-da_gate-da-2025-questions-paper-with-solution_24",
+    "answer": 0.286,
+    "tolerance": 0.001,
+    "lo": 0.285,
+    "hi": 0.287
+  },
+  {
+    "refId": "PYQBOX-gate-da_gate-da-2025-questions-paper-with-solution_25",
+    "answer": 0.4,
+    "tolerance": 0.01,
+    "lo": 0.39,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-da_gate-da-2025-questions-paper-with-solution_51",
+    "answer": 66.65,
+    "tolerance": 0.05,
+    "lo": 66.6,
+    "hi": 66.7
+  },
+  {
+    "refId": "PYQBOX-gate-da_gate-da-2024-questions-paper-with-solution_52",
+    "answer": 0.125,
+    "tolerance": 0.005,
+    "lo": 0.12,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-da_gate-da-2024-questions-paper-with-solution_55",
+    "answer": 0.0625,
+    "tolerance": 0.0005,
+    "lo": 0.062,
+    "hi": 0.063
+  },
+  {
+    "refId": "PYQBOX-gate-da_machine-learning_2",
+    "answer": 7.0,
+    "tolerance": 0.1,
+    "lo": 6.9,
+    "hi": 7.1
+  },
+  {
+    "refId": "PYQBOX-gate-da_machine-learning_6",
+    "answer": 9.0,
+    "tolerance": 0.1,
+    "lo": 8.9,
+    "hi": 9.1
+  },
+  {
+    "refId": "PYQBOX-gate-da_machine-learning_15",
+    "answer": 0.4,
+    "tolerance": 0.01,
+    "lo": 0.39,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-da_machine-learning_16",
+    "answer": 0.286,
+    "tolerance": 0.001,
+    "lo": 0.285,
+    "hi": 0.287
+  },
+  {
+    "refId": "PYQBOX-gate-da_machine-learning_20",
+    "answer": 0.125,
+    "tolerance": 0.005,
+    "lo": 0.12,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-da_probability--statistics_1",
+    "answer": 0.1,
+    "tolerance": 0.02,
+    "lo": 0.08,
+    "hi": 0.12
+  },
+  {
+    "refId": "PYQBOX-gate-da_probability--statistics_4",
+    "answer": 0.77,
+    "tolerance": 0.01,
+    "lo": 0.76,
+    "hi": 0.78
+  },
+  {
+    "refId": "PYQBOX-gate-da_probability--statistics_9",
+    "answer": 0.35,
+    "tolerance": 0.01,
+    "lo": 0.34,
+    "hi": 0.36
+  },
+  {
+    "refId": "PYQBOX-gate-da_probability--statistics_13",
+    "answer": 66.65,
+    "tolerance": 0.05,
+    "lo": 66.6,
+    "hi": 66.7
+  },
+  {
+    "refId": "PYQBOX-gate-da_probability--statistics_25",
+    "answer": 0.0625,
+    "tolerance": 0.0005,
+    "lo": 0.062,
+    "hi": 0.063
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_1",
+    "answer": 4.0,
+    "tolerance": 0.3,
+    "lo": 3.7,
+    "hi": 4.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_2",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_7",
+    "answer": 13.33,
+    "tolerance": 0.01,
+    "lo": 13.32,
+    "hi": 13.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_27",
+    "answer": -2.0,
+    "tolerance": 0.1,
+    "lo": -2.1,
+    "hi": -1.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_28",
+    "answer": 0.75,
+    "tolerance": 0.05,
+    "lo": 0.7,
+    "hi": 0.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_45",
+    "answer": 650.5,
+    "tolerance": 6.5,
+    "lo": 644.0,
+    "hi": 657.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_47",
+    "answer": 6.0,
+    "tolerance": 0.1,
+    "lo": 5.9,
+    "hi": 6.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_48",
+    "answer": -900.0,
+    "tolerance": 5.0,
+    "lo": -905.0,
+    "hi": -895.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_49",
+    "answer": 0.22,
+    "tolerance": 0.01,
+    "lo": 0.21,
+    "hi": 0.23
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_50",
+    "answer": 3.3,
+    "tolerance": 0.1,
+    "lo": 3.2,
+    "hi": 3.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_52",
+    "answer": -3.0,
+    "tolerance": 0.1,
+    "lo": -3.1,
+    "hi": -2.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_53",
+    "answer": 0.4225,
+    "tolerance": 0.0125,
+    "lo": 0.41,
+    "hi": 0.435
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_54",
+    "answer": 0.5,
+    "tolerance": 0.1,
+    "lo": 0.4,
+    "hi": 0.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_55",
+    "answer": 6.4,
+    "tolerance": 0.2,
+    "lo": 6.2,
+    "hi": 6.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_60",
+    "answer": 50.0,
+    "tolerance": 1.0,
+    "lo": 49.0,
+    "hi": 51.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_61",
+    "answer": 1.15,
+    "tolerance": 0.05,
+    "lo": 1.1,
+    "hi": 1.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_64",
+    "answer": 6.0,
+    "tolerance": 0.5,
+    "lo": 5.5,
+    "hi": 6.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_65",
+    "answer": 3.18,
+    "tolerance": 0.03,
+    "lo": 3.15,
+    "hi": 3.21
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_67",
+    "answer": 44.3,
+    "tolerance": 1.0,
+    "lo": 43.3,
+    "hi": 45.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_68",
+    "answer": 0.9,
+    "tolerance": 0.01,
+    "lo": 0.89,
+    "hi": 0.91
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_69",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_70",
+    "answer": 128.0,
+    "tolerance": 1.0,
+    "lo": 127.0,
+    "hi": 129.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_74",
+    "answer": 59.5,
+    "tolerance": 3.5,
+    "lo": 56.0,
+    "hi": 63.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_78",
+    "answer": 5.65,
+    "tolerance": 0.1,
+    "lo": 5.55,
+    "hi": 5.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_79",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_81",
+    "answer": 412.5,
+    "tolerance": 12.5,
+    "lo": 400.0,
+    "hi": 425.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_82",
+    "answer": 0.8,
+    "tolerance": 0.1,
+    "lo": 0.7,
+    "hi": 0.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_83",
+    "answer": 2.05,
+    "tolerance": 0.15,
+    "lo": 1.9,
+    "hi": 2.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_85",
+    "answer": 590.0,
+    "tolerance": 20.0,
+    "lo": 570.0,
+    "hi": 610.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_88",
+    "answer": 800.0,
+    "tolerance": 10.0,
+    "lo": 790.0,
+    "hi": 810.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_89",
+    "answer": 15.2,
+    "tolerance": 0.3,
+    "lo": 14.9,
+    "hi": 15.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_92",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_100",
+    "answer": -1.0,
+    "tolerance": 0.1,
+    "lo": -1.1,
+    "hi": -0.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_101",
+    "answer": 2.8,
+    "tolerance": 0.1,
+    "lo": 2.7,
+    "hi": 2.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_102",
+    "answer": 11.5,
+    "tolerance": 0.5,
+    "lo": 11.0,
+    "hi": 12.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_103",
+    "answer": 0.6,
+    "tolerance": 0.01,
+    "lo": 0.59,
+    "hi": 0.61
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_107",
+    "answer": 83.75,
+    "tolerance": 0.25,
+    "lo": 83.5,
+    "hi": 84.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_109",
+    "answer": 250.0,
+    "tolerance": 1.0,
+    "lo": 249.0,
+    "hi": 251.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_94",
+    "answer": 5.0,
+    "tolerance": 0.15,
+    "lo": 4.85,
+    "hi": 5.15
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_95",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_98",
+    "answer": 159.5,
+    "tolerance": 0.5,
+    "lo": 159.0,
+    "hi": 160.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_112",
+    "answer": 9.4,
+    "tolerance": 0.01,
+    "lo": 9.39,
+    "hi": 9.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_113",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_118",
+    "answer": 1.5,
+    "tolerance": 0.1,
+    "lo": 1.4,
+    "hi": 1.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_121",
+    "answer": 0.1,
+    "tolerance": 0.02,
+    "lo": 0.08,
+    "hi": 0.12
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_122",
+    "answer": 1.08,
+    "tolerance": 0.04,
+    "lo": 1.04,
+    "hi": 1.12
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_124",
+    "answer": 0.9,
+    "tolerance": 0.02,
+    "lo": 0.88,
+    "hi": 0.92
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_127",
+    "answer": 34.65,
+    "tolerance": 0.65,
+    "lo": 34.0,
+    "hi": 35.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_131",
+    "answer": -235.0,
+    "tolerance": 5.0,
+    "lo": -240.0,
+    "hi": -230.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_133",
+    "answer": 1093.0,
+    "tolerance": 1.0,
+    "lo": 1092.0,
+    "hi": 1094.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_analog-circuits_134",
+    "answer": 3.18,
+    "tolerance": 0.08,
+    "lo": 3.1,
+    "hi": 3.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_1",
+    "answer": 0.15,
+    "tolerance": 0.05,
+    "lo": 0.1,
+    "hi": 0.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_5",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_15",
+    "answer": 45.15,
+    "tolerance": 0.15,
+    "lo": 45.0,
+    "hi": 45.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_20",
+    "answer": 2.5,
+    "tolerance": 0.01,
+    "lo": 2.49,
+    "hi": 2.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_23",
+    "answer": 1.98,
+    "tolerance": 0.01,
+    "lo": 1.97,
+    "hi": 1.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_27",
+    "answer": 1.165,
+    "tolerance": 0.015,
+    "lo": 1.15,
+    "hi": 1.18
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_28",
+    "answer": 0.235,
+    "tolerance": 0.015,
+    "lo": 0.22,
+    "hi": 0.25
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_29",
+    "answer": 0.85,
+    "tolerance": 0.01,
+    "lo": 0.84,
+    "hi": 0.86
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_32",
+    "answer": 3.0,
+    "tolerance": 0.01,
+    "lo": 2.99,
+    "hi": 3.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_35",
+    "answer": 0.04,
+    "tolerance": 0.01,
+    "lo": 0.03,
+    "hi": 0.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_36",
+    "answer": 32.0,
+    "tolerance": 2.0,
+    "lo": 30.0,
+    "hi": 34.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_38",
+    "answer": 1011315.0,
+    "tolerance": 5.0,
+    "lo": 1011310.0,
+    "hi": 1011320.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_40",
+    "answer": 3.0,
+    "tolerance": 0.2,
+    "lo": 2.8,
+    "hi": 3.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_41",
+    "answer": 9.26,
+    "tolerance": 0.02,
+    "lo": 9.24,
+    "hi": 9.28
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_42",
+    "answer": 94.4,
+    "tolerance": 0.2,
+    "lo": 94.2,
+    "hi": 94.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_45",
+    "answer": 0.3,
+    "tolerance": 0.001,
+    "lo": 0.299,
+    "hi": 0.301
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_53",
+    "answer": 11.81,
+    "tolerance": 0.01,
+    "lo": 11.8,
+    "hi": 11.82
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_54",
+    "answer": 17.5,
+    "tolerance": 0.1,
+    "lo": 17.4,
+    "hi": 17.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_56",
+    "answer": 0.75,
+    "tolerance": 0.01,
+    "lo": 0.74,
+    "hi": 0.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_61",
+    "answer": 0.13,
+    "tolerance": 0.01,
+    "lo": 0.12,
+    "hi": 0.14
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_63",
+    "answer": 0.125,
+    "tolerance": 0.005,
+    "lo": 0.12,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_64",
+    "answer": 70.0,
+    "tolerance": 0.1,
+    "lo": 69.9,
+    "hi": 70.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_66",
+    "answer": 5.21,
+    "tolerance": 0.02,
+    "lo": 5.19,
+    "hi": 5.23
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_75",
+    "answer": 0.725,
+    "tolerance": 0.025,
+    "lo": 0.7,
+    "hi": 0.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_76",
+    "answer": 31.5,
+    "tolerance": 1.5,
+    "lo": 30.0,
+    "hi": 33.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_79",
+    "answer": 361.5,
+    "tolerance": 1.5,
+    "lo": 360.0,
+    "hi": 363.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_81",
+    "answer": 0.81,
+    "tolerance": 0.01,
+    "lo": 0.8,
+    "hi": 0.82
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_82",
+    "answer": 100.0,
+    "tolerance": 1.0,
+    "lo": 99.0,
+    "hi": 101.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_83",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_84",
+    "answer": -1.0,
+    "tolerance": 0.01,
+    "lo": -1.01,
+    "hi": -0.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_85",
+    "answer": 16.0,
+    "tolerance": 0.1,
+    "lo": 15.9,
+    "hi": 16.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_86",
+    "answer": 1.75,
+    "tolerance": 0.01,
+    "lo": 1.74,
+    "hi": 1.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_89",
+    "answer": 0.0275,
+    "tolerance": 0.0025,
+    "lo": 0.025,
+    "hi": 0.03
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_90",
+    "answer": 2.0,
+    "tolerance": 0.2,
+    "lo": 1.8,
+    "hi": 2.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_91",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_92",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_93",
+    "answer": 35.0,
+    "tolerance": 0.5,
+    "lo": 34.5,
+    "hi": 35.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_105",
+    "answer": 349.5,
+    "tolerance": 0.5,
+    "lo": 349.0,
+    "hi": 350.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_107",
+    "answer": 0.4,
+    "tolerance": 0.01,
+    "lo": 0.39,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_95",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_111",
+    "answer": 16.0,
+    "tolerance": 0.1,
+    "lo": 15.9,
+    "hi": 16.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_112",
+    "answer": 0.8,
+    "tolerance": 0.01,
+    "lo": 0.79,
+    "hi": 0.81
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_114",
+    "answer": 4.0,
+    "tolerance": 0.05,
+    "lo": 3.95,
+    "hi": 4.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_115",
+    "answer": 0.8,
+    "tolerance": 0.01,
+    "lo": 0.79,
+    "hi": 0.81
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_116",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_117",
+    "answer": 200.0,
+    "tolerance": 1.0,
+    "lo": 199.0,
+    "hi": 201.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_118",
+    "answer": 2.5,
+    "tolerance": 0.1,
+    "lo": 2.4,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_120",
+    "answer": 0.165,
+    "tolerance": 0.015,
+    "lo": 0.15,
+    "hi": 0.18
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_122",
+    "answer": 10.0,
+    "tolerance": 0.5,
+    "lo": 9.5,
+    "hi": 10.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_123",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_124",
+    "answer": 60.0,
+    "tolerance": 0.1,
+    "lo": 59.9,
+    "hi": 60.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_125",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_127",
+    "answer": 0.35,
+    "tolerance": 0.01,
+    "lo": 0.34,
+    "hi": 0.36
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_128",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_130",
+    "answer": 2.0,
+    "tolerance": 0.01,
+    "lo": 1.99,
+    "hi": 2.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_131",
+    "answer": 1.41,
+    "tolerance": 0.01,
+    "lo": 1.4,
+    "hi": 1.42
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_134",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_communication-systems_136",
+    "answer": 0.33,
+    "tolerance": 0.01,
+    "lo": 0.32,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_20",
+    "answer": -0.1,
+    "tolerance": 0.01,
+    "lo": -0.11,
+    "hi": -0.09
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_30",
+    "answer": 4.0,
+    "tolerance": 0.05,
+    "lo": 3.95,
+    "hi": 4.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_35",
+    "answer": 6.0,
+    "tolerance": 0.01,
+    "lo": 5.99,
+    "hi": 6.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_41",
+    "answer": 15.5,
+    "tolerance": 1.5,
+    "lo": 14.0,
+    "hi": 17.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_45",
+    "answer": 0.75,
+    "tolerance": 0.01,
+    "lo": 0.74,
+    "hi": 0.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_47",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_49",
+    "answer": 5.0,
+    "tolerance": 0.01,
+    "lo": 4.99,
+    "hi": 5.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_54",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_56",
+    "answer": -3.4,
+    "tolerance": 0.05,
+    "lo": -3.45,
+    "hi": -3.35
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_61",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_62",
+    "answer": 60.0,
+    "tolerance": 0.5,
+    "lo": 59.5,
+    "hi": 60.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_63",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_65",
+    "answer": 1.0,
+    "tolerance": 0.04,
+    "lo": 0.96,
+    "hi": 1.04
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_67",
+    "answer": 2.85,
+    "tolerance": 0.15,
+    "lo": 2.7,
+    "hi": 3.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_68",
+    "answer": 1.25,
+    "tolerance": 0.05,
+    "lo": 1.2,
+    "hi": 1.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_72",
+    "answer": 0.3,
+    "tolerance": 0.01,
+    "lo": 0.29,
+    "hi": 0.31
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_73",
+    "answer": -0.5,
+    "tolerance": 0.01,
+    "lo": -0.51,
+    "hi": -0.49
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_76",
+    "answer": 84.25,
+    "tolerance": 0.25,
+    "lo": 84.0,
+    "hi": 84.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_78",
+    "answer": 0.115,
+    "tolerance": 0.015,
+    "lo": 0.1,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_86",
+    "answer": 25.5,
+    "tolerance": 0.5,
+    "lo": 25.0,
+    "hi": 26.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_100",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_103",
+    "answer": 38.16,
+    "tolerance": 0.03,
+    "lo": 38.13,
+    "hi": 38.19
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_105",
+    "answer": 45.0,
+    "tolerance": 3.0,
+    "lo": 42.0,
+    "hi": 48.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_108",
+    "answer": 2.25,
+    "tolerance": 0.01,
+    "lo": 2.24,
+    "hi": 2.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_90",
+    "answer": 0.365,
+    "tolerance": 0.045,
+    "lo": 0.32,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_91",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_control-systems_97",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_6",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_25",
+    "answer": -0.5,
+    "tolerance": 0.05,
+    "lo": -0.55,
+    "hi": -0.45
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_37",
+    "answer": 76.5,
+    "tolerance": 0.5,
+    "lo": 76.0,
+    "hi": 77.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_40",
+    "answer": 3.065,
+    "tolerance": 0.015,
+    "lo": 3.05,
+    "hi": 3.08
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_49",
+    "answer": 0.84,
+    "tolerance": 0.02,
+    "lo": 0.82,
+    "hi": 0.86
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_65",
+    "answer": 30.0,
+    "tolerance": 0.1,
+    "lo": 29.9,
+    "hi": 30.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_74",
+    "answer": 1.5,
+    "tolerance": 0.05,
+    "lo": 1.45,
+    "hi": 1.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_92",
+    "answer": 0.935,
+    "tolerance": 0.005,
+    "lo": 0.93,
+    "hi": 0.94
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_105",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_110",
+    "answer": 62.5,
+    "tolerance": 0.1,
+    "lo": 62.4,
+    "hi": 62.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_digital-circuits_93",
+    "answer": 195.0,
+    "tolerance": 0.1,
+    "lo": 194.9,
+    "hi": 195.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_2",
+    "answer": 21.0,
+    "tolerance": 0.5,
+    "lo": 20.5,
+    "hi": 21.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_6",
+    "answer": 0.625,
+    "tolerance": 0.005,
+    "lo": 0.62,
+    "hi": 0.63
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_7",
+    "answer": 6.4,
+    "tolerance": 0.1,
+    "lo": 6.3,
+    "hi": 6.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_14",
+    "answer": 0.13,
+    "tolerance": 0.01,
+    "lo": 0.12,
+    "hi": 0.14
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_20",
+    "answer": 0.5,
+    "tolerance": 0.02,
+    "lo": 0.48,
+    "hi": 0.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_24",
+    "answer": 0.244,
+    "tolerance": 0.02,
+    "lo": 0.224,
+    "hi": 0.264
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_25",
+    "answer": 1.2,
+    "tolerance": 0.05,
+    "lo": 1.15,
+    "hi": 1.25
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_26",
+    "answer": 56.55,
+    "tolerance": 0.05,
+    "lo": 56.5,
+    "hi": 56.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_28",
+    "answer": 9.37,
+    "tolerance": 0.07,
+    "lo": 9.3,
+    "hi": 9.44
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_35",
+    "answer": 1.73,
+    "tolerance": 0.02,
+    "lo": 1.71,
+    "hi": 1.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_38",
+    "answer": 2.0,
+    "tolerance": 0.02,
+    "lo": 1.98,
+    "hi": 2.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_41",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_42",
+    "answer": 0.75,
+    "tolerance": 0.05,
+    "lo": 0.7,
+    "hi": 0.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_47",
+    "answer": 4.3,
+    "tolerance": 0.1,
+    "lo": 4.2,
+    "hi": 4.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_48",
+    "answer": 5.05,
+    "tolerance": 0.5,
+    "lo": 4.55,
+    "hi": 5.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_49",
+    "answer": 49.5,
+    "tolerance": 1.5,
+    "lo": 48.0,
+    "hi": 51.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_53",
+    "answer": 0.37,
+    "tolerance": 0.01,
+    "lo": 0.36,
+    "hi": 0.38
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_55",
+    "answer": 0.865,
+    "tolerance": 0.015,
+    "lo": 0.85,
+    "hi": 0.88
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_57",
+    "answer": 0.015,
+    "tolerance": 0.005,
+    "lo": 0.01,
+    "hi": 0.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_59",
+    "answer": 158.5,
+    "tolerance": 3.5,
+    "lo": 155.0,
+    "hi": 162.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_63",
+    "answer": 0.1,
+    "tolerance": 0.01,
+    "lo": 0.09,
+    "hi": 0.11
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_66",
+    "answer": 32.5,
+    "tolerance": 0.5,
+    "lo": 32.0,
+    "hi": 33.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_71",
+    "answer": 3.0,
+    "tolerance": 0.3,
+    "lo": 2.7,
+    "hi": 3.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_74",
+    "answer": -0.25,
+    "tolerance": 0.03,
+    "lo": -0.28,
+    "hi": -0.22
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_75",
+    "answer": 120.2,
+    "tolerance": 0.2,
+    "lo": 120.0,
+    "hi": 120.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_76",
+    "answer": 30.0,
+    "tolerance": 1.0,
+    "lo": 29.0,
+    "hi": 31.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_78",
+    "answer": 78.5,
+    "tolerance": 0.5,
+    "lo": 78.0,
+    "hi": 79.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_82",
+    "answer": 50.0,
+    "tolerance": 1.0,
+    "lo": 49.0,
+    "hi": 51.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_83",
+    "answer": 13.65,
+    "tolerance": 0.15,
+    "lo": 13.5,
+    "hi": 13.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_85",
+    "answer": -3.0,
+    "tolerance": 0.1,
+    "lo": -3.1,
+    "hi": -2.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_86",
+    "answer": 0.1,
+    "tolerance": 0.02,
+    "lo": 0.08,
+    "hi": 0.12
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_87",
+    "answer": 53.5,
+    "tolerance": 0.5,
+    "lo": 53.0,
+    "hi": 54.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_89",
+    "answer": 8.885,
+    "tolerance": 0.035,
+    "lo": 8.85,
+    "hi": 8.92
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_100",
+    "answer": 33.5,
+    "tolerance": 0.51,
+    "lo": 32.99,
+    "hi": 34.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_103",
+    "answer": 71.0,
+    "tolerance": 1.0,
+    "lo": 70.0,
+    "hi": 72.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_104",
+    "answer": 40.0,
+    "tolerance": 1.0,
+    "lo": 39.0,
+    "hi": 41.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_106",
+    "answer": 55.5,
+    "tolerance": 0.1,
+    "lo": 55.4,
+    "hi": 55.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_92",
+    "answer": -15.0,
+    "tolerance": 0.1,
+    "lo": -15.1,
+    "hi": -14.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_94",
+    "answer": 47.7,
+    "tolerance": 0.1,
+    "lo": 47.6,
+    "hi": 47.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_95",
+    "answer": 30.0,
+    "tolerance": 1.0,
+    "lo": 29.0,
+    "hi": 31.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_98",
+    "answer": 7800.0,
+    "tolerance": 50.0,
+    "lo": 7750.0,
+    "hi": 7850.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electromagnetics_99",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_1",
+    "answer": -35.5,
+    "tolerance": 1.0,
+    "lo": -36.5,
+    "hi": -34.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_2",
+    "answer": 2.55,
+    "tolerance": 0.05,
+    "lo": 2.5,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_7",
+    "answer": 0.235,
+    "tolerance": 0.005,
+    "lo": 0.23,
+    "hi": 0.24
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_12",
+    "answer": 4.13,
+    "tolerance": 0.13,
+    "lo": 4.0,
+    "hi": 4.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_13",
+    "answer": 52.5,
+    "tolerance": 0.1,
+    "lo": 52.4,
+    "hi": 52.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_14",
+    "answer": 0.18,
+    "tolerance": 0.01,
+    "lo": 0.17,
+    "hi": 0.19
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_15",
+    "answer": 4.3,
+    "tolerance": 0.2,
+    "lo": 4.1,
+    "hi": 4.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_19",
+    "answer": 65.0,
+    "tolerance": 5.0,
+    "lo": 60.0,
+    "hi": 70.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_20",
+    "answer": 2.25,
+    "tolerance": 0.05,
+    "lo": 2.2,
+    "hi": 2.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_23",
+    "answer": 0.59,
+    "tolerance": 0.02,
+    "lo": 0.57,
+    "hi": 0.61
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_25",
+    "answer": 5.6,
+    "tolerance": 0.1,
+    "lo": 5.5,
+    "hi": 5.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_29",
+    "answer": 8.25,
+    "tolerance": 0.15,
+    "lo": 8.1,
+    "hi": 8.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_40",
+    "answer": 25.5,
+    "tolerance": 0.1,
+    "lo": 25.4,
+    "hi": 25.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_41",
+    "answer": 36.0,
+    "tolerance": 2.0,
+    "lo": 34.0,
+    "hi": 38.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_42",
+    "answer": 0.231,
+    "tolerance": 0.001,
+    "lo": 0.23,
+    "hi": 0.232
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_47",
+    "answer": 0.12,
+    "tolerance": 0.01,
+    "lo": 0.11,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_48",
+    "answer": 0.61,
+    "tolerance": 0.02,
+    "lo": 0.59,
+    "hi": 0.63
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_50",
+    "answer": 0.49,
+    "tolerance": 0.02,
+    "lo": 0.47,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_51",
+    "answer": 0.415,
+    "tolerance": 0.015,
+    "lo": 0.4,
+    "hi": 0.43
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_54",
+    "answer": 0.565,
+    "tolerance": 0.055,
+    "lo": 0.51,
+    "hi": 0.62
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_56",
+    "answer": 6.9,
+    "tolerance": 0.05,
+    "lo": 6.85,
+    "hi": 6.95
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_58",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_59",
+    "answer": 16.0,
+    "tolerance": 0.1,
+    "lo": 15.9,
+    "hi": 16.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_60",
+    "answer": 1.6,
+    "tolerance": 0.1,
+    "lo": 1.5,
+    "hi": 1.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_65",
+    "answer": 1.6,
+    "tolerance": 0.05,
+    "lo": 1.55,
+    "hi": 1.65
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_66",
+    "answer": 6.65,
+    "tolerance": 0.1,
+    "lo": 6.55,
+    "hi": 6.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_67",
+    "answer": 21.0,
+    "tolerance": 0.5,
+    "lo": 20.5,
+    "hi": 21.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_70",
+    "answer": 1.2,
+    "tolerance": 0.02,
+    "lo": 1.18,
+    "hi": 1.22
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_71",
+    "answer": 32.0,
+    "tolerance": 2.0,
+    "lo": 30.0,
+    "hi": 34.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_76",
+    "answer": 1.175,
+    "tolerance": 0.075,
+    "lo": 1.1,
+    "hi": 1.25
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_77",
+    "answer": 28.5,
+    "tolerance": 0.5,
+    "lo": 28.0,
+    "hi": 29.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_78",
+    "answer": -4.8,
+    "tolerance": 0.2,
+    "lo": -5.0,
+    "hi": -4.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_81",
+    "answer": 1475.0,
+    "tolerance": 10.0,
+    "lo": 1465.0,
+    "hi": 1485.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_82",
+    "answer": 0.022,
+    "tolerance": 0.004,
+    "lo": 0.018,
+    "hi": 0.026
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_87",
+    "answer": 4.35,
+    "tolerance": 0.05,
+    "lo": 4.3,
+    "hi": 4.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_88",
+    "answer": 100.0,
+    "tolerance": 5.0,
+    "lo": 95.0,
+    "hi": 105.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_89",
+    "answer": 1.9,
+    "tolerance": 0.1,
+    "lo": 1.8,
+    "hi": 2.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_92",
+    "answer": 29.0,
+    "tolerance": 1.0,
+    "lo": 28.0,
+    "hi": 30.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_93",
+    "answer": 20.0,
+    "tolerance": 1.0,
+    "lo": 19.0,
+    "hi": 21.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_94",
+    "answer": 2.5,
+    "tolerance": 0.1,
+    "lo": 2.4,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_95",
+    "answer": 0.52,
+    "tolerance": 0.02,
+    "lo": 0.5,
+    "hi": 0.54
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_100",
+    "answer": 1.13,
+    "tolerance": 0.01,
+    "lo": 1.12,
+    "hi": 1.14
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_103",
+    "answer": 2.4,
+    "tolerance": 0.1,
+    "lo": 2.3,
+    "hi": 2.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_104",
+    "answer": 0.07,
+    "tolerance": 0.01,
+    "lo": 0.06,
+    "hi": 0.08
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_106",
+    "answer": 13.0,
+    "tolerance": 0.1,
+    "lo": 12.9,
+    "hi": 13.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_110",
+    "answer": 31.0,
+    "tolerance": 1.0,
+    "lo": 30.0,
+    "hi": 32.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_111",
+    "answer": 4000.0,
+    "tolerance": 10.0,
+    "lo": 3990.0,
+    "hi": 4010.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_114",
+    "answer": 500.0,
+    "tolerance": 1.0,
+    "lo": 499.0,
+    "hi": 501.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_116",
+    "answer": 5.8,
+    "tolerance": 0.1,
+    "lo": 5.7,
+    "hi": 5.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_98",
+    "answer": 379.5,
+    "tolerance": 1.5,
+    "lo": 378.0,
+    "hi": 381.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_electronic-devices_99",
+    "answer": 225.0,
+    "tolerance": 0.1,
+    "lo": 224.9,
+    "hi": 225.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_1",
+    "answer": 0.65,
+    "tolerance": 0.05,
+    "lo": 0.6,
+    "hi": 0.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_7",
+    "answer": 3.0,
+    "tolerance": 0.05,
+    "lo": 2.95,
+    "hi": 3.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_8",
+    "answer": 7.0,
+    "tolerance": 0.05,
+    "lo": 6.95,
+    "hi": 7.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_42",
+    "answer": 3.3225,
+    "tolerance": 0.0025,
+    "lo": 3.32,
+    "hi": 3.325
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_57",
+    "answer": 5.25,
+    "tolerance": 0.01,
+    "lo": 5.24,
+    "hi": 5.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_60",
+    "answer": 0.37,
+    "tolerance": 0.01,
+    "lo": 0.36,
+    "hi": 0.38
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_61",
+    "answer": 2.0,
+    "tolerance": 0.01,
+    "lo": 1.99,
+    "hi": 2.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_64",
+    "answer": 0.0,
+    "tolerance": 0.0001,
+    "lo": -0.0001,
+    "hi": 0.0001
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_67",
+    "answer": 4.5,
+    "tolerance": 0.1,
+    "lo": 4.4,
+    "hi": 4.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_69",
+    "answer": -0.21,
+    "tolerance": 0.02,
+    "lo": -0.23,
+    "hi": -0.19
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_71",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_77",
+    "answer": -100.0,
+    "tolerance": 0.01,
+    "lo": -100.01,
+    "hi": -99.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_79",
+    "answer": 2.5,
+    "tolerance": 0.1,
+    "lo": 2.4,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_82",
+    "answer": 54.5,
+    "tolerance": 0.5,
+    "lo": 54.0,
+    "hi": 55.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_87",
+    "answer": 0.775,
+    "tolerance": 0.075,
+    "lo": 0.7,
+    "hi": 0.85
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_88",
+    "answer": -11.0,
+    "tolerance": 0.1,
+    "lo": -11.1,
+    "hi": -10.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_90",
+    "answer": 0.685,
+    "tolerance": 0.035,
+    "lo": 0.65,
+    "hi": 0.72
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_91",
+    "answer": 0.0275,
+    "tolerance": 0.0005,
+    "lo": 0.027,
+    "hi": 0.028
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_101",
+    "answer": 0.075,
+    "tolerance": 0.005,
+    "lo": 0.07,
+    "hi": 0.08
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_104",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_105",
+    "answer": 0.33,
+    "tolerance": 0.01,
+    "lo": 0.32,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_106",
+    "answer": 0.0,
+    "tolerance": 0.03,
+    "lo": -0.03,
+    "hi": 0.03
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_107",
+    "answer": 0.65,
+    "tolerance": 0.05,
+    "lo": 0.6,
+    "hi": 0.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_112",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_113",
+    "answer": 4.71,
+    "tolerance": 0.05,
+    "lo": 4.66,
+    "hi": 4.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_114",
+    "answer": -134.0,
+    "tolerance": 2.0,
+    "lo": -136.0,
+    "hi": -132.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_115",
+    "answer": 235.0,
+    "tolerance": 5.0,
+    "lo": 230.0,
+    "hi": 240.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_116",
+    "answer": 20.0,
+    "tolerance": 2.0,
+    "lo": 18.0,
+    "hi": 22.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_119",
+    "answer": 1.0,
+    "tolerance": 0.1,
+    "lo": 0.9,
+    "hi": 1.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_99",
+    "answer": 0.345,
+    "tolerance": 0.285,
+    "lo": 0.06,
+    "hi": 0.63
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_121",
+    "answer": 0.855,
+    "tolerance": 0.025,
+    "lo": 0.83,
+    "hi": 0.88
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_123",
+    "answer": 4.3,
+    "tolerance": 0.05,
+    "lo": 4.25,
+    "hi": 4.35
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_132",
+    "answer": 10.0,
+    "tolerance": 0.1,
+    "lo": 9.9,
+    "hi": 10.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_134",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_138",
+    "answer": 17.0,
+    "tolerance": 0.5,
+    "lo": 16.5,
+    "hi": 17.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_143",
+    "answer": 3.14,
+    "tolerance": 0.01,
+    "lo": 3.13,
+    "hi": 3.15
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_145",
+    "answer": 0.44,
+    "tolerance": 0.01,
+    "lo": 0.43,
+    "hi": 0.45
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_146",
+    "answer": 0.54,
+    "tolerance": 0.01,
+    "lo": 0.53,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_148",
+    "answer": 3.0,
+    "tolerance": 0.01,
+    "lo": 2.99,
+    "hi": 3.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_150",
+    "answer": 7.0,
+    "tolerance": 0.2,
+    "lo": 6.8,
+    "hi": 7.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_152",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_153",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_155",
+    "answer": 6.0,
+    "tolerance": 0.1,
+    "lo": 5.9,
+    "hi": 6.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_161",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_162",
+    "answer": 49.0,
+    "tolerance": 0.1,
+    "lo": 48.9,
+    "hi": 49.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_168",
+    "answer": 50.0,
+    "tolerance": 0.1,
+    "lo": 49.9,
+    "hi": 50.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_169",
+    "answer": 200.0,
+    "tolerance": 1.0,
+    "lo": 199.0,
+    "hi": 201.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_170",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_171",
+    "answer": 864.0,
+    "tolerance": 2.0,
+    "lo": 862.0,
+    "hi": 866.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_173",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_engineering-mathematics_175",
+    "answer": 0.665,
+    "tolerance": 0.015,
+    "lo": 0.65,
+    "hi": 0.68
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_20",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_21",
+    "answer": 72.0,
+    "tolerance": 0.5,
+    "lo": 71.5,
+    "hi": 72.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_22",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_23",
+    "answer": 21.0,
+    "tolerance": 0.5,
+    "lo": 20.5,
+    "hi": 21.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_24",
+    "answer": 20.5,
+    "tolerance": 0.5,
+    "lo": 20.0,
+    "hi": 21.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_25",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_50",
+    "answer": 2.55,
+    "tolerance": 0.05,
+    "lo": 2.5,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_51",
+    "answer": 0.65,
+    "tolerance": 0.05,
+    "lo": 0.6,
+    "hi": 0.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_52",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_53",
+    "answer": 0.15,
+    "tolerance": 0.05,
+    "lo": 0.1,
+    "hi": 0.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_54",
+    "answer": -35.5,
+    "tolerance": 1.0,
+    "lo": -36.5,
+    "hi": -34.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2026_55",
+    "answer": 4.0,
+    "tolerance": 0.3,
+    "lo": 3.7,
+    "hi": 4.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2025_48",
+    "answer": 7.0,
+    "tolerance": 0.05,
+    "lo": 6.95,
+    "hi": 7.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2025_49",
+    "answer": 3.0,
+    "tolerance": 0.05,
+    "lo": 2.95,
+    "hi": 3.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2025_51",
+    "answer": 13.33,
+    "tolerance": 0.01,
+    "lo": 13.32,
+    "hi": 13.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2025_53",
+    "answer": 0.235,
+    "tolerance": 0.005,
+    "lo": 0.23,
+    "hi": 0.24
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2025_54",
+    "answer": 6.4,
+    "tolerance": 0.1,
+    "lo": 6.3,
+    "hi": 6.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2025_55",
+    "answer": 0.625,
+    "tolerance": 0.005,
+    "lo": 0.62,
+    "hi": 0.63
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2024_18",
+    "answer": 2.5,
+    "tolerance": 0.01,
+    "lo": 2.49,
+    "hi": 2.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2024_47",
+    "answer": 45.15,
+    "tolerance": 0.15,
+    "lo": 45.0,
+    "hi": 45.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2024_51",
+    "answer": 4.3,
+    "tolerance": 0.2,
+    "lo": 4.1,
+    "hi": 4.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2024_53",
+    "answer": 0.18,
+    "tolerance": 0.01,
+    "lo": 0.17,
+    "hi": 0.19
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2024_54",
+    "answer": 52.5,
+    "tolerance": 0.1,
+    "lo": 52.4,
+    "hi": 52.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2024_55",
+    "answer": 4.13,
+    "tolerance": 0.13,
+    "lo": 4.0,
+    "hi": 4.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_22",
+    "answer": 1.35,
+    "tolerance": 0.05,
+    "lo": 1.3,
+    "hi": 1.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_46",
+    "answer": 2.25,
+    "tolerance": 0.05,
+    "lo": 2.2,
+    "hi": 2.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_49",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_50",
+    "answer": 0.13,
+    "tolerance": 0.01,
+    "lo": 0.12,
+    "hi": 0.14
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_51",
+    "answer": 65.0,
+    "tolerance": 5.0,
+    "lo": 60.0,
+    "hi": 70.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_52",
+    "answer": 8.32,
+    "tolerance": 0.02,
+    "lo": 8.3,
+    "hi": 8.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2023_55",
+    "answer": 1.98,
+    "tolerance": 0.01,
+    "lo": 1.97,
+    "hi": 1.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_24",
+    "answer": 5.6,
+    "tolerance": 0.1,
+    "lo": 5.5,
+    "hi": 5.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_25",
+    "answer": 3.0,
+    "tolerance": 0.01,
+    "lo": 2.99,
+    "hi": 3.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_44",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_45",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_46",
+    "answer": 0.59,
+    "tolerance": 0.02,
+    "lo": 0.57,
+    "hi": 0.61
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_47",
+    "answer": 0.75,
+    "tolerance": 0.05,
+    "lo": 0.7,
+    "hi": 0.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_48",
+    "answer": -0.5,
+    "tolerance": 0.05,
+    "lo": -0.55,
+    "hi": -0.45
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_49",
+    "answer": -2.0,
+    "tolerance": 0.1,
+    "lo": -2.1,
+    "hi": -1.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_50",
+    "answer": -0.1,
+    "tolerance": 0.01,
+    "lo": -0.11,
+    "hi": -0.09
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_52",
+    "answer": 0.85,
+    "tolerance": 0.01,
+    "lo": 0.84,
+    "hi": 0.86
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_53",
+    "answer": 0.235,
+    "tolerance": 0.015,
+    "lo": 0.22,
+    "hi": 0.25
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_54",
+    "answer": 1.165,
+    "tolerance": 0.015,
+    "lo": 1.15,
+    "hi": 1.18
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2022_55",
+    "answer": 0.5,
+    "tolerance": 0.02,
+    "lo": 0.48,
+    "hi": 0.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_22",
+    "answer": 94.4,
+    "tolerance": 0.2,
+    "lo": 94.2,
+    "hi": 94.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_23",
+    "answer": 9.26,
+    "tolerance": 0.02,
+    "lo": 9.24,
+    "hi": 9.28
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_24",
+    "answer": 3.0,
+    "tolerance": 0.2,
+    "lo": 2.8,
+    "hi": 3.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_25",
+    "answer": 9.37,
+    "tolerance": 0.07,
+    "lo": 9.3,
+    "hi": 9.44
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_37",
+    "answer": 56.55,
+    "tolerance": 0.05,
+    "lo": 56.5,
+    "hi": 56.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_38",
+    "answer": 0.139,
+    "tolerance": 0.007,
+    "lo": 0.132,
+    "hi": 0.146
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_39",
+    "answer": 32.0,
+    "tolerance": 0.1,
+    "lo": 31.9,
+    "hi": 32.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_41",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_42",
+    "answer": 8.25,
+    "tolerance": 0.15,
+    "lo": 8.1,
+    "hi": 8.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_47",
+    "answer": 1.45,
+    "tolerance": 0.05,
+    "lo": 1.4,
+    "hi": 1.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_49",
+    "answer": 1011315.0,
+    "tolerance": 5.0,
+    "lo": 1011310.0,
+    "hi": 1011320.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_51",
+    "answer": 3.3225,
+    "tolerance": 0.0025,
+    "lo": 3.32,
+    "hi": 3.325
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_52",
+    "answer": 32.0,
+    "tolerance": 2.0,
+    "lo": 30.0,
+    "hi": 34.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_53",
+    "answer": 0.04,
+    "tolerance": 0.01,
+    "lo": 0.03,
+    "hi": 0.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_54",
+    "answer": 1.2,
+    "tolerance": 0.05,
+    "lo": 1.15,
+    "hi": 1.25
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2021_55",
+    "answer": 0.244,
+    "tolerance": 0.02,
+    "lo": 0.224,
+    "hi": 0.264
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_16",
+    "answer": 2.825,
+    "tolerance": 0.025,
+    "lo": 2.8,
+    "hi": 2.85
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_17",
+    "answer": 650.5,
+    "tolerance": 6.5,
+    "lo": 644.0,
+    "hi": 657.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_20",
+    "answer": 3.065,
+    "tolerance": 0.015,
+    "lo": 3.05,
+    "hi": 3.08
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_49",
+    "answer": 4.0,
+    "tolerance": 0.05,
+    "lo": 3.95,
+    "hi": 4.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_50",
+    "answer": 76.5,
+    "tolerance": 0.5,
+    "lo": 76.0,
+    "hi": 77.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_52",
+    "answer": 58.65,
+    "tolerance": 0.15,
+    "lo": 58.5,
+    "hi": 58.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2020_54",
+    "answer": 0.3,
+    "tolerance": 0.001,
+    "lo": 0.299,
+    "hi": 0.301
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_16",
+    "answer": 0.0,
+    "tolerance": 0.0001,
+    "lo": -0.0001,
+    "hi": 0.0001
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_19",
+    "answer": 2.0,
+    "tolerance": 0.01,
+    "lo": 1.99,
+    "hi": 2.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_20",
+    "answer": 0.37,
+    "tolerance": 0.01,
+    "lo": 0.36,
+    "hi": 0.38
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_21",
+    "answer": 12.0,
+    "tolerance": 0.01,
+    "lo": 11.99,
+    "hi": 12.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_22",
+    "answer": 0.75,
+    "tolerance": 0.01,
+    "lo": 0.74,
+    "hi": 0.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_23",
+    "answer": 2.0,
+    "tolerance": 0.02,
+    "lo": 1.98,
+    "hi": 2.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_24",
+    "answer": -3.0,
+    "tolerance": 0.1,
+    "lo": -3.1,
+    "hi": -2.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_41",
+    "answer": 0.25,
+    "tolerance": 0.02,
+    "lo": 0.23,
+    "hi": 0.27
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_42",
+    "answer": 6.0,
+    "tolerance": 0.01,
+    "lo": 5.99,
+    "hi": 6.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_43",
+    "answer": 5.25,
+    "tolerance": 0.01,
+    "lo": 5.24,
+    "hi": 5.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_44",
+    "answer": -27.0,
+    "tolerance": 0.01,
+    "lo": -27.01,
+    "hi": -26.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_45",
+    "answer": 17.5,
+    "tolerance": 0.1,
+    "lo": 17.4,
+    "hi": 17.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_46",
+    "answer": 11.81,
+    "tolerance": 0.01,
+    "lo": 11.8,
+    "hi": 11.82
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_48",
+    "answer": 0.231,
+    "tolerance": 0.001,
+    "lo": 0.23,
+    "hi": 0.232
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_49",
+    "answer": 36.0,
+    "tolerance": 2.0,
+    "lo": 34.0,
+    "hi": 38.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_50",
+    "answer": 25.5,
+    "tolerance": 0.1,
+    "lo": 25.4,
+    "hi": 25.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_51",
+    "answer": 1.73,
+    "tolerance": 0.02,
+    "lo": 1.71,
+    "hi": 1.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_52",
+    "answer": 3.3,
+    "tolerance": 0.1,
+    "lo": 3.2,
+    "hi": 3.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_53",
+    "answer": 0.22,
+    "tolerance": 0.01,
+    "lo": 0.21,
+    "hi": 0.23
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_54",
+    "answer": -900.0,
+    "tolerance": 5.0,
+    "lo": -905.0,
+    "hi": -895.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2019_55",
+    "answer": 6.0,
+    "tolerance": 0.1,
+    "lo": 5.9,
+    "hi": 6.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_15",
+    "answer": 0.125,
+    "tolerance": 0.005,
+    "lo": 0.12,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_17",
+    "answer": 0.13,
+    "tolerance": 0.01,
+    "lo": 0.12,
+    "hi": 0.14
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_18",
+    "answer": 0.415,
+    "tolerance": 0.015,
+    "lo": 0.4,
+    "hi": 0.43
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_20",
+    "answer": 0.49,
+    "tolerance": 0.02,
+    "lo": 0.47,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_24",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_25",
+    "answer": 4.8,
+    "tolerance": 0.5,
+    "lo": 4.3,
+    "hi": 5.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_36",
+    "answer": 0.316,
+    "tolerance": 0.032,
+    "lo": 0.284,
+    "hi": 0.348
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_37",
+    "answer": 6.4,
+    "tolerance": 0.2,
+    "lo": 6.2,
+    "hi": 6.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_38",
+    "answer": 0.5,
+    "tolerance": 0.1,
+    "lo": 0.4,
+    "hi": 0.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_41",
+    "answer": 15.5,
+    "tolerance": 1.5,
+    "lo": 14.0,
+    "hi": 17.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_43",
+    "answer": 0.4225,
+    "tolerance": 0.0125,
+    "lo": 0.41,
+    "hi": 0.435
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_44",
+    "answer": 0.61,
+    "tolerance": 0.02,
+    "lo": 0.59,
+    "hi": 0.63
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_45",
+    "answer": 0.12,
+    "tolerance": 0.01,
+    "lo": 0.11,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_46",
+    "answer": 0.84,
+    "tolerance": 0.02,
+    "lo": 0.82,
+    "hi": 0.86
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_48",
+    "answer": 0.75,
+    "tolerance": 0.05,
+    "lo": 0.7,
+    "hi": 0.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_49",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_50",
+    "answer": -0.21,
+    "tolerance": 0.02,
+    "lo": -0.23,
+    "hi": -0.19
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_52",
+    "answer": 4.5,
+    "tolerance": 0.1,
+    "lo": 4.4,
+    "hi": 4.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_53",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2018_55",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_10",
+    "answer": 30.0,
+    "tolerance": 0.1,
+    "lo": 29.9,
+    "hi": 30.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_13",
+    "answer": 0.0275,
+    "tolerance": 0.0005,
+    "lo": 0.027,
+    "hi": 0.028
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_15",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_18",
+    "answer": 1.0,
+    "tolerance": 0.1,
+    "lo": 0.9,
+    "hi": 1.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_26",
+    "answer": 0.685,
+    "tolerance": 0.035,
+    "lo": 0.65,
+    "hi": 0.72
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_28",
+    "answer": 128.0,
+    "tolerance": 1.0,
+    "lo": 127.0,
+    "hi": 129.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_29",
+    "answer": 2.6,
+    "tolerance": 0.05,
+    "lo": 2.55,
+    "hi": 2.65
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_32",
+    "answer": -11.0,
+    "tolerance": 0.1,
+    "lo": -11.1,
+    "hi": -10.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_34",
+    "answer": 0.37,
+    "tolerance": 0.01,
+    "lo": 0.36,
+    "hi": 0.38
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_37",
+    "answer": 1.6,
+    "tolerance": 0.1,
+    "lo": 1.5,
+    "hi": 1.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_38",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_40",
+    "answer": 16.0,
+    "tolerance": 0.1,
+    "lo": 15.9,
+    "hi": 16.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_42",
+    "answer": 0.9,
+    "tolerance": 0.01,
+    "lo": 0.89,
+    "hi": 0.91
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_43",
+    "answer": 0.775,
+    "tolerance": 0.075,
+    "lo": 0.7,
+    "hi": 0.85
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_5",
+    "answer": 0.865,
+    "tolerance": 0.015,
+    "lo": 0.85,
+    "hi": 0.88
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_50",
+    "answer": 0.35,
+    "tolerance": 0.05,
+    "lo": 0.3,
+    "hi": 0.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_52",
+    "answer": 44.3,
+    "tolerance": 1.0,
+    "lo": 43.3,
+    "hi": 45.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_53",
+    "answer": 2.1,
+    "tolerance": 0.05,
+    "lo": 2.05,
+    "hi": 2.15
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-1_55",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_11",
+    "answer": 5.0,
+    "tolerance": 0.01,
+    "lo": 4.99,
+    "hi": 5.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_13",
+    "answer": 49.5,
+    "tolerance": 1.5,
+    "lo": 48.0,
+    "hi": 51.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_20",
+    "answer": 3.18,
+    "tolerance": 0.03,
+    "lo": 3.15,
+    "hi": 3.21
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_22",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_23",
+    "answer": 54.5,
+    "tolerance": 0.5,
+    "lo": 54.0,
+    "hi": 55.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_24",
+    "answer": 6.0,
+    "tolerance": 0.5,
+    "lo": 5.5,
+    "hi": 6.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_27",
+    "answer": 5.21,
+    "tolerance": 0.02,
+    "lo": 5.19,
+    "hi": 5.23
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_28",
+    "answer": 8.0,
+    "tolerance": 0.05,
+    "lo": 7.95,
+    "hi": 8.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_29",
+    "answer": 6.9,
+    "tolerance": 0.05,
+    "lo": 6.85,
+    "hi": 6.95
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_3",
+    "answer": 0.2,
+    "tolerance": 0.01,
+    "lo": 0.19,
+    "hi": 0.21
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_30",
+    "answer": 5.05,
+    "tolerance": 0.5,
+    "lo": 4.55,
+    "hi": 5.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_32",
+    "answer": 2.5,
+    "tolerance": 0.1,
+    "lo": 2.4,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_34",
+    "answer": 4.3,
+    "tolerance": 0.1,
+    "lo": 4.2,
+    "hi": 4.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_37",
+    "answer": 0.75,
+    "tolerance": 0.01,
+    "lo": 0.74,
+    "hi": 0.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_38",
+    "answer": -1.0,
+    "tolerance": 0.01,
+    "lo": -1.01,
+    "hi": -0.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_39",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_47",
+    "answer": 70.0,
+    "tolerance": 0.1,
+    "lo": 69.9,
+    "hi": 70.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_48",
+    "answer": -100.0,
+    "tolerance": 0.01,
+    "lo": -100.01,
+    "hi": -99.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_49",
+    "answer": 8.15,
+    "tolerance": 0.15,
+    "lo": 8.0,
+    "hi": 8.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_5",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_50",
+    "answer": 1.15,
+    "tolerance": 0.05,
+    "lo": 1.1,
+    "hi": 1.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_53",
+    "answer": 0.565,
+    "tolerance": 0.055,
+    "lo": 0.51,
+    "hi": 0.62
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_54",
+    "answer": 50.0,
+    "tolerance": 1.0,
+    "lo": 49.0,
+    "hi": 51.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2017-set-2_9",
+    "answer": 2.14,
+    "tolerance": 0.02,
+    "lo": 2.12,
+    "hi": 2.16
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_10",
+    "answer": 13.0,
+    "tolerance": 1.0,
+    "lo": 12.0,
+    "hi": 14.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_14",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_2",
+    "answer": 1.0,
+    "tolerance": 0.1,
+    "lo": 0.9,
+    "hi": 1.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_21",
+    "answer": 35.0,
+    "tolerance": 0.5,
+    "lo": 34.5,
+    "hi": 35.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_22",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_23",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_24",
+    "answer": -0.25,
+    "tolerance": 0.03,
+    "lo": -0.28,
+    "hi": -0.22
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_26",
+    "answer": 20.0,
+    "tolerance": 2.0,
+    "lo": 18.0,
+    "hi": 22.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_27",
+    "answer": 235.0,
+    "tolerance": 5.0,
+    "lo": 230.0,
+    "hi": 240.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_28",
+    "answer": -134.0,
+    "tolerance": 2.0,
+    "lo": -136.0,
+    "hi": -132.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_29",
+    "answer": 4.71,
+    "tolerance": 0.05,
+    "lo": 4.66,
+    "hi": 4.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_33",
+    "answer": 1.0,
+    "tolerance": 0.1,
+    "lo": 0.9,
+    "hi": 1.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_34",
+    "answer": 0.8,
+    "tolerance": 0.02,
+    "lo": 0.78,
+    "hi": 0.82
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_35",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_36",
+    "answer": -4.8,
+    "tolerance": 0.2,
+    "lo": -5.0,
+    "hi": -4.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_37",
+    "answer": 28.5,
+    "tolerance": 0.5,
+    "lo": 28.0,
+    "hi": 29.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_38",
+    "answer": 1.175,
+    "tolerance": 0.075,
+    "lo": 1.1,
+    "hi": 1.25
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_40",
+    "answer": 15.2,
+    "tolerance": 0.3,
+    "lo": 14.9,
+    "hi": 15.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_41",
+    "answer": 800.0,
+    "tolerance": 10.0,
+    "lo": 790.0,
+    "hi": 810.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_45",
+    "answer": 1.25,
+    "tolerance": 0.05,
+    "lo": 1.2,
+    "hi": 1.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_46",
+    "answer": 2.85,
+    "tolerance": 0.15,
+    "lo": 2.7,
+    "hi": 3.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_48",
+    "answer": 2.0,
+    "tolerance": 0.2,
+    "lo": 1.8,
+    "hi": 2.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_49",
+    "answer": 0.0275,
+    "tolerance": 0.0025,
+    "lo": 0.025,
+    "hi": 0.03
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-1_53",
+    "answer": 3.0,
+    "tolerance": 0.3,
+    "lo": 2.7,
+    "hi": 3.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_1",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_14",
+    "answer": 590.0,
+    "tolerance": 20.0,
+    "lo": 570.0,
+    "hi": 610.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_17",
+    "answer": 1.5,
+    "tolerance": 0.05,
+    "lo": 1.45,
+    "hi": 1.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_21",
+    "answer": 1.75,
+    "tolerance": 0.01,
+    "lo": 1.74,
+    "hi": 1.76
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_22",
+    "answer": 16.0,
+    "tolerance": 0.1,
+    "lo": 15.9,
+    "hi": 16.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_25",
+    "answer": 32.5,
+    "tolerance": 0.5,
+    "lo": 32.0,
+    "hi": 33.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_26",
+    "answer": 0.65,
+    "tolerance": 0.05,
+    "lo": 0.6,
+    "hi": 0.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_27",
+    "answer": 0.0,
+    "tolerance": 0.03,
+    "lo": -0.03,
+    "hi": 0.03
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_28",
+    "answer": 0.33,
+    "tolerance": 0.01,
+    "lo": 0.32,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_29",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_31",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_32",
+    "answer": 0.05,
+    "tolerance": 0.01,
+    "lo": 0.04,
+    "hi": 0.06
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_33",
+    "answer": 6.0,
+    "tolerance": 0.1,
+    "lo": 5.9,
+    "hi": 6.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_34",
+    "answer": 100.0,
+    "tolerance": 1.0,
+    "lo": 99.0,
+    "hi": 101.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_37",
+    "answer": 32.0,
+    "tolerance": 2.0,
+    "lo": 30.0,
+    "hi": 34.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_38",
+    "answer": 1.2,
+    "tolerance": 0.02,
+    "lo": 1.18,
+    "hi": 1.22
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_39",
+    "answer": 2.05,
+    "tolerance": 0.15,
+    "lo": 1.9,
+    "hi": 2.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_40",
+    "answer": 0.8,
+    "tolerance": 0.1,
+    "lo": 0.7,
+    "hi": 0.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_41",
+    "answer": 412.5,
+    "tolerance": 12.5,
+    "lo": 400.0,
+    "hi": 425.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_45",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_46",
+    "answer": 60.0,
+    "tolerance": 0.5,
+    "lo": 59.5,
+    "hi": 60.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_47",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_48",
+    "answer": -1.0,
+    "tolerance": 0.01,
+    "lo": -1.01,
+    "hi": -0.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_49",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_50",
+    "answer": 100.0,
+    "tolerance": 1.0,
+    "lo": 99.0,
+    "hi": 101.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_51",
+    "answer": 0.81,
+    "tolerance": 0.01,
+    "lo": 0.8,
+    "hi": 0.82
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_54",
+    "answer": 0.1,
+    "tolerance": 0.01,
+    "lo": 0.09,
+    "hi": 0.11
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_8",
+    "answer": 0.32,
+    "tolerance": 0.02,
+    "lo": 0.3,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-2_9",
+    "answer": 3.0,
+    "tolerance": 0.02,
+    "lo": 2.98,
+    "hi": 3.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_12",
+    "answer": 21.0,
+    "tolerance": 0.5,
+    "lo": 20.5,
+    "hi": 21.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_14",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_15",
+    "answer": 5.65,
+    "tolerance": 0.1,
+    "lo": 5.55,
+    "hi": 5.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_22",
+    "answer": 361.5,
+    "tolerance": 1.5,
+    "lo": 360.0,
+    "hi": 363.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_3",
+    "answer": 0.075,
+    "tolerance": 0.005,
+    "lo": 0.07,
+    "hi": 0.08
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_32",
+    "answer": 1.0,
+    "tolerance": 0.02,
+    "lo": 0.98,
+    "hi": 1.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_33",
+    "answer": -1.0,
+    "tolerance": 0.05,
+    "lo": -1.05,
+    "hi": -0.95
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_37",
+    "answer": 6.65,
+    "tolerance": 0.1,
+    "lo": 6.55,
+    "hi": 6.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_38",
+    "answer": 1.6,
+    "tolerance": 0.05,
+    "lo": 1.55,
+    "hi": 1.65
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_42",
+    "answer": 59.5,
+    "tolerance": 3.5,
+    "lo": 56.0,
+    "hi": 63.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_48",
+    "answer": -3.4,
+    "tolerance": 0.05,
+    "lo": -3.45,
+    "hi": -3.35
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_5",
+    "answer": 0.345,
+    "tolerance": 0.285,
+    "lo": 0.06,
+    "hi": 0.63
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_50",
+    "answer": 31.5,
+    "tolerance": 1.5,
+    "lo": 30.0,
+    "hi": 33.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_51",
+    "answer": 0.725,
+    "tolerance": 0.025,
+    "lo": 0.7,
+    "hi": 0.75
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_52",
+    "answer": 158.5,
+    "tolerance": 3.5,
+    "lo": 155.0,
+    "hi": 162.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2016-set-3_54",
+    "answer": 0.015,
+    "tolerance": 0.005,
+    "lo": 0.01,
+    "hi": 0.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_10",
+    "answer": 0.52,
+    "tolerance": 0.02,
+    "lo": 0.5,
+    "hi": 0.54
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_16",
+    "answer": 0.935,
+    "tolerance": 0.005,
+    "lo": 0.93,
+    "hi": 0.94
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_25",
+    "answer": 8.885,
+    "tolerance": 0.035,
+    "lo": 8.85,
+    "hi": 8.92
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_29",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_31",
+    "answer": 2.53,
+    "tolerance": 0.05,
+    "lo": 2.48,
+    "hi": 2.58
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_32",
+    "answer": 1.65,
+    "tolerance": 0.05,
+    "lo": 1.6,
+    "hi": 1.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_33",
+    "answer": 2.5,
+    "tolerance": 0.1,
+    "lo": 2.4,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_34",
+    "answer": 20.0,
+    "tolerance": 1.0,
+    "lo": 19.0,
+    "hi": 21.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_35",
+    "answer": 29.0,
+    "tolerance": 1.0,
+    "lo": 28.0,
+    "hi": 30.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_40",
+    "answer": 250.0,
+    "tolerance": 1.0,
+    "lo": 249.0,
+    "hi": 251.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_42",
+    "answer": 83.75,
+    "tolerance": 0.25,
+    "lo": 83.5,
+    "hi": 84.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_46",
+    "answer": 25.5,
+    "tolerance": 0.5,
+    "lo": 25.0,
+    "hi": 26.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_49",
+    "answer": 0.4,
+    "tolerance": 0.01,
+    "lo": 0.39,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_5",
+    "answer": 17.0,
+    "tolerance": 0.5,
+    "lo": 16.5,
+    "hi": 17.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_51",
+    "answer": 349.5,
+    "tolerance": 0.5,
+    "lo": 349.0,
+    "hi": 350.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_54",
+    "answer": 53.5,
+    "tolerance": 0.5,
+    "lo": 53.0,
+    "hi": 54.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_55",
+    "answer": 0.1,
+    "tolerance": 0.02,
+    "lo": 0.08,
+    "hi": 0.12
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_6",
+    "answer": 25.0,
+    "tolerance": 1.0,
+    "lo": 24.0,
+    "hi": 26.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-1_7",
+    "answer": 100.0,
+    "tolerance": 0.5,
+    "lo": 99.5,
+    "hi": 100.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_10",
+    "answer": 1.9,
+    "tolerance": 0.1,
+    "lo": 1.8,
+    "hi": 2.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_24",
+    "answer": -3.0,
+    "tolerance": 0.1,
+    "lo": -3.1,
+    "hi": -2.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_3",
+    "answer": 10.0,
+    "tolerance": 0.1,
+    "lo": 9.9,
+    "hi": 10.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_31",
+    "answer": 1.325,
+    "tolerance": 0.025,
+    "lo": 1.3,
+    "hi": 1.35
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_32",
+    "answer": 1.5,
+    "tolerance": 0.1,
+    "lo": 1.4,
+    "hi": 1.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_33",
+    "answer": 100.0,
+    "tolerance": 5.0,
+    "lo": 95.0,
+    "hi": 105.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_34",
+    "answer": 4.35,
+    "tolerance": 0.05,
+    "lo": 4.3,
+    "hi": 4.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_39",
+    "answer": 0.6,
+    "tolerance": 0.01,
+    "lo": 0.59,
+    "hi": 0.61
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_40",
+    "answer": 11.5,
+    "tolerance": 0.5,
+    "lo": 11.0,
+    "hi": 12.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_41",
+    "answer": 2.8,
+    "tolerance": 0.1,
+    "lo": 2.7,
+    "hi": 2.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_42",
+    "answer": -1.0,
+    "tolerance": 0.1,
+    "lo": -1.1,
+    "hi": -0.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_44",
+    "answer": 11.0,
+    "tolerance": 0.1,
+    "lo": 10.9,
+    "hi": 11.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_48",
+    "answer": 0.115,
+    "tolerance": 0.015,
+    "lo": 0.1,
+    "hi": 0.13
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_53",
+    "answer": 13.65,
+    "tolerance": 0.15,
+    "lo": 13.5,
+    "hi": 13.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_54",
+    "answer": 50.0,
+    "tolerance": 1.0,
+    "lo": 49.0,
+    "hi": 51.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-2_7",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_12",
+    "answer": 159.5,
+    "tolerance": 0.5,
+    "lo": 159.0,
+    "hi": 160.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_20",
+    "answer": 84.25,
+    "tolerance": 0.25,
+    "lo": 84.0,
+    "hi": 84.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_26",
+    "answer": 4.3,
+    "tolerance": 0.05,
+    "lo": 4.25,
+    "hi": 4.35
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_28",
+    "answer": 0.855,
+    "tolerance": 0.025,
+    "lo": 0.83,
+    "hi": 0.88
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_29",
+    "answer": 78.5,
+    "tolerance": 0.5,
+    "lo": 78.0,
+    "hi": 79.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_34",
+    "answer": 0.022,
+    "tolerance": 0.004,
+    "lo": 0.018,
+    "hi": 0.026
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_35",
+    "answer": 1475.0,
+    "tolerance": 10.0,
+    "lo": 1465.0,
+    "hi": 1485.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_4",
+    "answer": 0.15,
+    "tolerance": 0.01,
+    "lo": 0.14,
+    "hi": 0.16
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_40",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_41",
+    "answer": 5.0,
+    "tolerance": 0.15,
+    "lo": 4.85,
+    "hi": 5.15
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_44",
+    "answer": 0.5,
+    "tolerance": 0.02,
+    "lo": 0.48,
+    "hi": 0.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_45",
+    "answer": 0.4,
+    "tolerance": 0.01,
+    "lo": 0.39,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_46",
+    "answer": -0.5,
+    "tolerance": 0.01,
+    "lo": -0.51,
+    "hi": -0.49
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_47",
+    "answer": 0.3,
+    "tolerance": 0.01,
+    "lo": 0.29,
+    "hi": 0.31
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_49",
+    "answer": 1.5,
+    "tolerance": 0.01,
+    "lo": 1.49,
+    "hi": 1.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_52",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_54",
+    "answer": 30.0,
+    "tolerance": 1.0,
+    "lo": 29.0,
+    "hi": 31.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_55",
+    "answer": 120.2,
+    "tolerance": 0.2,
+    "lo": 120.0,
+    "hi": 120.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_7",
+    "answer": 8.0,
+    "tolerance": 0.05,
+    "lo": 7.95,
+    "hi": 8.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2015-set-3_8",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_13",
+    "answer": 3.18,
+    "tolerance": 0.08,
+    "lo": 3.1,
+    "hi": 3.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_16",
+    "answer": 62.5,
+    "tolerance": 0.1,
+    "lo": 62.4,
+    "hi": 62.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_18",
+    "answer": 3.0,
+    "tolerance": 0.01,
+    "lo": 2.99,
+    "hi": 3.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_19",
+    "answer": 45.0,
+    "tolerance": 1.0,
+    "lo": 44.0,
+    "hi": 46.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_2",
+    "answer": 0.665,
+    "tolerance": 0.015,
+    "lo": 0.65,
+    "hi": 0.68
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_20",
+    "answer": 2.25,
+    "tolerance": 0.01,
+    "lo": 2.24,
+    "hi": 2.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_23",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_28",
+    "answer": 864.0,
+    "tolerance": 2.0,
+    "lo": 862.0,
+    "hi": 866.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_29",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_30",
+    "answer": 29.09,
+    "tolerance": 0.01,
+    "lo": 29.08,
+    "hi": 29.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_32",
+    "answer": 0.405,
+    "tolerance": 0.015,
+    "lo": 0.39,
+    "hi": 0.42
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_33",
+    "answer": 10.0,
+    "tolerance": 0.01,
+    "lo": 9.99,
+    "hi": 10.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_34",
+    "answer": 5.8,
+    "tolerance": 0.1,
+    "lo": 5.7,
+    "hi": 5.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_36",
+    "answer": 500.0,
+    "tolerance": 1.0,
+    "lo": 499.0,
+    "hi": 501.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_37",
+    "answer": 1093.0,
+    "tolerance": 1.0,
+    "lo": 1092.0,
+    "hi": 1094.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_39",
+    "answer": -235.0,
+    "tolerance": 5.0,
+    "lo": -240.0,
+    "hi": -230.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_4",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_44",
+    "answer": 10.0,
+    "tolerance": 0.01,
+    "lo": 9.99,
+    "hi": 10.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_47",
+    "answer": 45.0,
+    "tolerance": 3.0,
+    "lo": 42.0,
+    "hi": 48.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_5",
+    "answer": 0.33,
+    "tolerance": 0.01,
+    "lo": 0.32,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_51",
+    "answer": 1.41,
+    "tolerance": 0.01,
+    "lo": 1.4,
+    "hi": 1.42
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_52",
+    "answer": 2.0,
+    "tolerance": 0.01,
+    "lo": 1.99,
+    "hi": 2.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_53",
+    "answer": 55.5,
+    "tolerance": 0.1,
+    "lo": 55.4,
+    "hi": 55.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-1_55",
+    "answer": 40.0,
+    "tolerance": 1.0,
+    "lo": 39.0,
+    "hi": 41.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_1",
+    "answer": 200.0,
+    "tolerance": 1.0,
+    "lo": 199.0,
+    "hi": 201.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_13",
+    "answer": 34.65,
+    "tolerance": 0.65,
+    "lo": 34.0,
+    "hi": 35.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_15",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_19",
+    "answer": 0.51,
+    "tolerance": 0.01,
+    "lo": 0.5,
+    "hi": 0.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_2",
+    "answer": 50.0,
+    "tolerance": 0.1,
+    "lo": 49.9,
+    "hi": 50.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_20",
+    "answer": 38.16,
+    "tolerance": 0.03,
+    "lo": 38.13,
+    "hi": 38.19
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_23",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_24",
+    "answer": 71.0,
+    "tolerance": 1.0,
+    "lo": 70.0,
+    "hi": 72.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_28",
+    "answer": 49.0,
+    "tolerance": 0.1,
+    "lo": 48.9,
+    "hi": 49.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_29",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_30",
+    "answer": 0.46,
+    "tolerance": 0.01,
+    "lo": 0.45,
+    "hi": 0.47
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_31",
+    "answer": 1.25,
+    "tolerance": 0.01,
+    "lo": 1.24,
+    "hi": 1.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_33",
+    "answer": 2.505,
+    "tolerance": 0.015,
+    "lo": 2.49,
+    "hi": 2.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_34",
+    "answer": 4000.0,
+    "tolerance": 10.0,
+    "lo": 3990.0,
+    "hi": 4010.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_35",
+    "answer": 31.0,
+    "tolerance": 1.0,
+    "lo": 30.0,
+    "hi": 32.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_39",
+    "answer": 0.9,
+    "tolerance": 0.02,
+    "lo": 0.88,
+    "hi": 0.92
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_43",
+    "answer": 10.0,
+    "tolerance": 0.1,
+    "lo": 9.9,
+    "hi": 10.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_45",
+    "answer": 0.2,
+    "tolerance": 0.01,
+    "lo": 0.19,
+    "hi": 0.21
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_47",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_49",
+    "answer": 0.35,
+    "tolerance": 0.01,
+    "lo": 0.34,
+    "hi": 0.36
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_51",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_52",
+    "answer": 60.0,
+    "tolerance": 0.1,
+    "lo": 59.9,
+    "hi": 60.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_54",
+    "answer": 33.5,
+    "tolerance": 0.51,
+    "lo": 32.99,
+    "hi": 34.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_55",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-2_7",
+    "answer": 1.25,
+    "tolerance": 0.05,
+    "lo": 1.2,
+    "hi": 1.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_10",
+    "answer": 13.0,
+    "tolerance": 0.1,
+    "lo": 12.9,
+    "hi": 13.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_12",
+    "answer": 1.08,
+    "tolerance": 0.04,
+    "lo": 1.04,
+    "hi": 1.12
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_13",
+    "answer": 0.1,
+    "tolerance": 0.02,
+    "lo": 0.08,
+    "hi": 0.12
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_14",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_19",
+    "answer": 10.0,
+    "tolerance": 0.5,
+    "lo": 9.5,
+    "hi": 10.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_21",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_24",
+    "answer": 7800.0,
+    "tolerance": 50.0,
+    "lo": 7750.0,
+    "hi": 7850.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_26",
+    "answer": 6.0,
+    "tolerance": 0.1,
+    "lo": 5.9,
+    "hi": 6.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_28",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_29",
+    "answer": 0.165,
+    "tolerance": 0.015,
+    "lo": 0.15,
+    "hi": 0.18
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_32",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_33",
+    "answer": 10.0,
+    "tolerance": 1.0,
+    "lo": 9.0,
+    "hi": 11.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_35",
+    "answer": 0.07,
+    "tolerance": 0.01,
+    "lo": 0.06,
+    "hi": 0.08
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_36",
+    "answer": 2.4,
+    "tolerance": 0.1,
+    "lo": 2.3,
+    "hi": 2.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_39",
+    "answer": 1.5,
+    "tolerance": 0.1,
+    "lo": 1.4,
+    "hi": 1.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_43",
+    "answer": -0.5,
+    "tolerance": 0.1,
+    "lo": -0.6,
+    "hi": -0.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_45",
+    "answer": 12.0,
+    "tolerance": 0.1,
+    "lo": 11.9,
+    "hi": 12.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_46",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_50",
+    "answer": 2.5,
+    "tolerance": 0.1,
+    "lo": 2.4,
+    "hi": 2.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_51",
+    "answer": 200.0,
+    "tolerance": 1.0,
+    "lo": 199.0,
+    "hi": 201.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_52",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_53",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_55",
+    "answer": 30.0,
+    "tolerance": 1.0,
+    "lo": 29.0,
+    "hi": 31.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-3_7",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_10",
+    "answer": 1.13,
+    "tolerance": 0.01,
+    "lo": 1.12,
+    "hi": 1.14
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_17",
+    "answer": 3.375,
+    "tolerance": 0.015,
+    "lo": 3.36,
+    "hi": 3.39
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_19",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_2",
+    "answer": 7.0,
+    "tolerance": 0.2,
+    "lo": 6.8,
+    "hi": 7.2
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_23",
+    "answer": 4.0,
+    "tolerance": 0.05,
+    "lo": 3.95,
+    "hi": 4.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_24",
+    "answer": 47.7,
+    "tolerance": 0.1,
+    "lo": 47.6,
+    "hi": 47.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_26",
+    "answer": 0.54,
+    "tolerance": 0.01,
+    "lo": 0.53,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_27",
+    "answer": 0.44,
+    "tolerance": 0.01,
+    "lo": 0.43,
+    "hi": 0.45
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_3",
+    "answer": 0.8,
+    "tolerance": 0.01,
+    "lo": 0.79,
+    "hi": 0.81
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_31",
+    "answer": 31.25,
+    "tolerance": 0.01,
+    "lo": 31.24,
+    "hi": 31.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_32",
+    "answer": 2.62,
+    "tolerance": 0.02,
+    "lo": 2.6,
+    "hi": 2.64
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_34",
+    "answer": 225.0,
+    "tolerance": 0.1,
+    "lo": 224.9,
+    "hi": 225.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_35",
+    "answer": 379.5,
+    "tolerance": 1.5,
+    "lo": 378.0,
+    "hi": 381.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_38",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_39",
+    "answer": 9.4,
+    "tolerance": 0.01,
+    "lo": 9.39,
+    "hi": 9.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_41",
+    "answer": 195.0,
+    "tolerance": 0.1,
+    "lo": 194.9,
+    "hi": 195.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_44",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_47",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_48",
+    "answer": 0.365,
+    "tolerance": 0.045,
+    "lo": 0.32,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_5",
+    "answer": 3.0,
+    "tolerance": 0.01,
+    "lo": 2.99,
+    "hi": 3.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_50",
+    "answer": 0.8,
+    "tolerance": 0.01,
+    "lo": 0.79,
+    "hi": 0.81
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_51",
+    "answer": 16.0,
+    "tolerance": 0.1,
+    "lo": 15.9,
+    "hi": 16.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_53",
+    "answer": -15.0,
+    "tolerance": 0.1,
+    "lo": -15.1,
+    "hi": -14.9
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_54",
+    "answer": 3.14,
+    "tolerance": 0.01,
+    "lo": 3.13,
+    "hi": 3.15
+  },
+  {
+    "refId": "PYQBOX-gate-ec_gate-ec-2014-set-4_7",
+    "answer": 2.8,
+    "tolerance": 0.01,
+    "lo": 2.79,
+    "hi": 2.81
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_3",
+    "answer": 20.5,
+    "tolerance": 0.5,
+    "lo": 20.0,
+    "hi": 21.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_4",
+    "answer": 72.0,
+    "tolerance": 0.5,
+    "lo": 71.5,
+    "hi": 72.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_5",
+    "answer": 1.0,
+    "tolerance": 0.05,
+    "lo": 0.95,
+    "hi": 1.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_14",
+    "answer": 8.32,
+    "tolerance": 0.02,
+    "lo": 8.3,
+    "hi": 8.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_20",
+    "answer": 1.35,
+    "tolerance": 0.05,
+    "lo": 1.3,
+    "hi": 1.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_22",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_27",
+    "answer": 1.45,
+    "tolerance": 0.05,
+    "lo": 1.4,
+    "hi": 1.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_28",
+    "answer": 0.139,
+    "tolerance": 0.007,
+    "lo": 0.132,
+    "hi": 0.146
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_35",
+    "answer": 2.825,
+    "tolerance": 0.025,
+    "lo": 2.8,
+    "hi": 2.85
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_38",
+    "answer": 0.25,
+    "tolerance": 0.02,
+    "lo": 0.23,
+    "hi": 0.27
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_41",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_42",
+    "answer": 0.316,
+    "tolerance": 0.032,
+    "lo": 0.284,
+    "hi": 0.348
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_44",
+    "answer": 4.8,
+    "tolerance": 0.5,
+    "lo": 4.3,
+    "hi": 5.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_45",
+    "answer": 8.15,
+    "tolerance": 0.15,
+    "lo": 8.0,
+    "hi": 8.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_46",
+    "answer": -1.0,
+    "tolerance": 0.01,
+    "lo": -1.01,
+    "hi": -0.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_47",
+    "answer": 2.14,
+    "tolerance": 0.02,
+    "lo": 2.12,
+    "hi": 2.16
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_48",
+    "answer": 0.2,
+    "tolerance": 0.01,
+    "lo": 0.19,
+    "hi": 0.21
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_49",
+    "answer": 0.35,
+    "tolerance": 0.05,
+    "lo": 0.3,
+    "hi": 0.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_50",
+    "answer": 2.6,
+    "tolerance": 0.05,
+    "lo": 2.55,
+    "hi": 2.65
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_51",
+    "answer": 1.0,
+    "tolerance": 0.1,
+    "lo": 0.9,
+    "hi": 1.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_53",
+    "answer": -1.0,
+    "tolerance": 0.05,
+    "lo": -1.05,
+    "hi": -0.95
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_54",
+    "answer": 1.0,
+    "tolerance": 0.02,
+    "lo": 0.98,
+    "hi": 1.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_56",
+    "answer": 100.0,
+    "tolerance": 1.0,
+    "lo": 99.0,
+    "hi": 101.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_57",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_59",
+    "answer": 3.0,
+    "tolerance": 0.02,
+    "lo": 2.98,
+    "hi": 3.02
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_60",
+    "answer": 0.32,
+    "tolerance": 0.02,
+    "lo": 0.3,
+    "hi": 0.34
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_63",
+    "answer": 0.8,
+    "tolerance": 0.02,
+    "lo": 0.78,
+    "hi": 0.82
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_64",
+    "answer": 1.0,
+    "tolerance": 0.1,
+    "lo": 0.9,
+    "hi": 1.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_68",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_69",
+    "answer": 8.0,
+    "tolerance": 0.05,
+    "lo": 7.95,
+    "hi": 8.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_71",
+    "answer": 1.5,
+    "tolerance": 0.1,
+    "lo": 1.4,
+    "hi": 1.6
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_72",
+    "answer": 1.325,
+    "tolerance": 0.025,
+    "lo": 1.3,
+    "hi": 1.35
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_75",
+    "answer": 5.0,
+    "tolerance": 0.1,
+    "lo": 4.9,
+    "hi": 5.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_77",
+    "answer": 1.65,
+    "tolerance": 0.05,
+    "lo": 1.6,
+    "hi": 1.7
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_78",
+    "answer": 2.53,
+    "tolerance": 0.05,
+    "lo": 2.48,
+    "hi": 2.58
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_82",
+    "answer": 100.0,
+    "tolerance": 0.5,
+    "lo": 99.5,
+    "hi": 100.5
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_83",
+    "answer": 25.0,
+    "tolerance": 1.0,
+    "lo": 24.0,
+    "hi": 26.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_100",
+    "answer": 1.25,
+    "tolerance": 0.05,
+    "lo": 1.2,
+    "hi": 1.3
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_102",
+    "answer": 10.0,
+    "tolerance": 0.01,
+    "lo": 9.99,
+    "hi": 10.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_103",
+    "answer": 0.405,
+    "tolerance": 0.015,
+    "lo": 0.39,
+    "hi": 0.42
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_105",
+    "answer": 29.09,
+    "tolerance": 0.01,
+    "lo": 29.08,
+    "hi": 29.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_85",
+    "answer": 2.62,
+    "tolerance": 0.02,
+    "lo": 2.6,
+    "hi": 2.64
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_86",
+    "answer": 31.25,
+    "tolerance": 0.01,
+    "lo": 31.24,
+    "hi": 31.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_88",
+    "answer": 2.8,
+    "tolerance": 0.01,
+    "lo": 2.79,
+    "hi": 2.81
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_90",
+    "answer": 10.0,
+    "tolerance": 1.0,
+    "lo": 9.0,
+    "hi": 11.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_91",
+    "answer": 2.0,
+    "tolerance": 0.1,
+    "lo": 1.9,
+    "hi": 2.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_94",
+    "answer": 0.5,
+    "tolerance": 0.01,
+    "lo": 0.49,
+    "hi": 0.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_96",
+    "answer": 2.505,
+    "tolerance": 0.015,
+    "lo": 2.49,
+    "hi": 2.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_98",
+    "answer": 1.25,
+    "tolerance": 0.01,
+    "lo": 1.24,
+    "hi": 1.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_network-theory_99",
+    "answer": 0.46,
+    "tolerance": 0.01,
+    "lo": 0.45,
+    "hi": 0.47
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_21",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_31",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_35",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_37",
+    "answer": 32.0,
+    "tolerance": 0.1,
+    "lo": 31.9,
+    "hi": 32.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_41",
+    "answer": 58.65,
+    "tolerance": 0.15,
+    "lo": 58.5,
+    "hi": 58.8
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_45",
+    "answer": -27.0,
+    "tolerance": 0.01,
+    "lo": -27.01,
+    "hi": -26.99
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_48",
+    "answer": 12.0,
+    "tolerance": 0.01,
+    "lo": 11.99,
+    "hi": 12.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_51",
+    "answer": 3.0,
+    "tolerance": 0.1,
+    "lo": 2.9,
+    "hi": 3.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_58",
+    "answer": 0.5,
+    "tolerance": 0.05,
+    "lo": 0.45,
+    "hi": 0.55
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_60",
+    "answer": 8.0,
+    "tolerance": 0.05,
+    "lo": 7.95,
+    "hi": 8.05
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_63",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_64",
+    "answer": 2.1,
+    "tolerance": 0.05,
+    "lo": 2.05,
+    "hi": 2.15
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_77",
+    "answer": 6.0,
+    "tolerance": 0.1,
+    "lo": 5.9,
+    "hi": 6.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_78",
+    "answer": 0.05,
+    "tolerance": 0.01,
+    "lo": 0.04,
+    "hi": 0.06
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_79",
+    "answer": 0.25,
+    "tolerance": 0.01,
+    "lo": 0.24,
+    "hi": 0.26
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_80",
+    "answer": 8.0,
+    "tolerance": 0.1,
+    "lo": 7.9,
+    "hi": 8.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_84",
+    "answer": 13.0,
+    "tolerance": 1.0,
+    "lo": 12.0,
+    "hi": 14.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_89",
+    "answer": 1.5,
+    "tolerance": 0.01,
+    "lo": 1.49,
+    "hi": 1.51
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_90",
+    "answer": 0.4,
+    "tolerance": 0.01,
+    "lo": 0.39,
+    "hi": 0.41
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_91",
+    "answer": 0.5,
+    "tolerance": 0.02,
+    "lo": 0.48,
+    "hi": 0.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_97",
+    "answer": 0.15,
+    "tolerance": 0.01,
+    "lo": 0.14,
+    "hi": 0.16
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_99",
+    "answer": 11.0,
+    "tolerance": 0.1,
+    "lo": 10.9,
+    "hi": 11.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_113",
+    "answer": 1.0,
+    "tolerance": 0.01,
+    "lo": 0.99,
+    "hi": 1.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_116",
+    "answer": 4.0,
+    "tolerance": 0.1,
+    "lo": 3.9,
+    "hi": 4.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_118",
+    "answer": 3.375,
+    "tolerance": 0.015,
+    "lo": 3.36,
+    "hi": 3.39
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_120",
+    "answer": 12.0,
+    "tolerance": 0.1,
+    "lo": 11.9,
+    "hi": 12.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_122",
+    "answer": -0.5,
+    "tolerance": 0.1,
+    "lo": -0.6,
+    "hi": -0.4
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_124",
+    "answer": 0.0,
+    "tolerance": 0.01,
+    "lo": -0.01,
+    "hi": 0.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_127",
+    "answer": 0.2,
+    "tolerance": 0.01,
+    "lo": 0.19,
+    "hi": 0.21
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_129",
+    "answer": 10.0,
+    "tolerance": 0.1,
+    "lo": 9.9,
+    "hi": 10.1
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_130",
+    "answer": 0.51,
+    "tolerance": 0.01,
+    "lo": 0.5,
+    "hi": 0.52
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_134",
+    "answer": 10.0,
+    "tolerance": 0.01,
+    "lo": 9.99,
+    "hi": 10.01
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_137",
+    "answer": 45.0,
+    "tolerance": 1.0,
+    "lo": 44.0,
+    "hi": 46.0
+  },
+  {
+    "refId": "PYQBOX-gate-ec_signals-and-systems_138",
+    "answer": 3.0,
+    "tolerance": 0.01,
+    "lo": 2.99,
+    "hi": 3.01
+  }
+]

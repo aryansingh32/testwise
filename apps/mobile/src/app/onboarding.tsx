@@ -8,6 +8,8 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Glow, Reveal, Sparkle, useReducedMotion } from '../components/Depth';
 import { PetAnchor } from '../pet/anchors';
+import { PetHelpButton, usePetPage } from '../pet/PetProvider';
+import { usePetScrollContainer } from '../pet/scroll';
 import { AppText, Button, ErrorState, Input, Loading, Screen, arena } from '../components/ui';
 import { CoinIcon } from '../components/Wallet';
 import { Alert } from '../lib/alert';
@@ -17,19 +19,25 @@ import { storage } from '../lib/storage';
 import { useSession } from '../lib/session';
 import { palette, radius } from '../theme/tokens';
 
-type Step = 'language' | 'audience' | 'details' | 'goal' | 'referral' | 'age';
-const STEPS: Step[] = ['audience', 'details', 'age'];
+type Step = 'language' | 'audience' | 'details';
+const STEPS: Step[] = ['audience', 'details'];
 const BOARDS = ['CBSE', 'ICSE', 'State Board', 'Other'];
 const CURRENT_YEAR = new Date().getFullYear();
 const TARGET_YEARS = Array.from({ length: 4 }, (_, i) => CURRENT_YEAR + i);
 
-function ageFrom(dob: string) {
-  const d = new Date(dob);
-  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== dob) return null;
-  const now = new Date(Date.now() + 330 * 60_000);
-  let a = now.getUTCFullYear() - d.getUTCFullYear();
-  if (now.getUTCMonth() < d.getUTCMonth() || (now.getUTCMonth() === d.getUTCMonth() && now.getUTCDate() < d.getUTCDate())) a--;
-  return a;
+function parseDobInfo(raw: string, adultAge: number): { valid: boolean; age: number | null; isMinor: boolean } {
+  const trimmed = raw.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return { valid: false, age: null, isMinor: false };
+  const d = new Date(trimmed);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== trimmed || d > new Date()) {
+    return { valid: false, age: null, isMinor: false };
+  }
+  const now = new Date();
+  let age = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+  if (age < 5 || age > 100) return { valid: false, age: null, isMinor: false };
+  return { valid: true, age, isMinor: age < adultAge };
 }
 
 /** Progress bar that glides to the new width instead of jumping. */
@@ -106,7 +114,7 @@ export default function Onboarding() {
   const { height } = useWindowDimensions();
   const compact = height < 680;
   const { user, config, language, setLanguage, onboard } = useSession();
-  const adultAge = config?.['policy.age'].adultAge ?? 18;
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('onboarding', 0);
 
   const [step, setStep] = useState<Step>('audience');
   const [audience, setAudience] = useState<'SCHOOL' | 'EXAM' | null>(null);
@@ -115,21 +123,22 @@ export default function Onboarding() {
   const [examIds, setExamIds] = useState<string[]>([]);
   const [targetYear, setTargetYear] = useState<number>(CURRENT_YEAR);
   const [dailyGoal, setDailyGoal] = useState<number>(25);
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [guardianConsent, setGuardianConsent] = useState(false);
+  const [showDob, setShowDob] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
   const [showReferral, setShowReferral] = useState(false);
   const [referralCode, setReferralCode] = useState('');
-  const [dob, setDob] = useState('');
-  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
+  usePetPage({ route: '/onboarding', pageKey: 'onboarding', subTab: step, scrollKey: 'onboarding', dark: true, mode: 'quiet_help_only' });
   const draftKey = `onboarding-v1:${user?.id ?? 'guest'}`;
   const [loadedDraftKey, setLoadedDraftKey] = useState<string | null>(null);
 
   const exams = useQuery({ queryKey: ['catalog-exams'], queryFn: () => api<ExamDto[]>('/v1/catalog/exams', { auth: false }) });
 
-  // Save only study preferences. Birth date and guardian consent must be entered
-  // in the current session, even after resuming a draft on a shared browser.
+  // Save study preferences.
   useEffect(() => {
     let active = true;
     void storage.get(draftKey).then((raw) => {
@@ -143,6 +152,11 @@ export default function Onboarding() {
           if (Array.isArray(draft.examIds)) setExamIds(draft.examIds.filter((id: unknown) => typeof id === 'string').slice(0, 10));
           if (TARGET_YEARS.includes(draft.targetYear)) setTargetYear(draft.targetYear);
           if ([10, 25, 50].includes(draft.dailyGoal)) setDailyGoal(draft.dailyGoal);
+          if (typeof draft.dateOfBirth === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(draft.dateOfBirth)) {
+            setDateOfBirth(draft.dateOfBirth);
+            setShowDob(true);
+          }
+          if (typeof draft.guardianConsent === 'boolean') setGuardianConsent(draft.guardianConsent);
           if (STEPS.includes(draft.step)) setStep(draft.step);
         }
       } catch { /* A corrupt draft must not block onboarding. */ }
@@ -153,8 +167,11 @@ export default function Onboarding() {
 
   useEffect(() => {
     if (loadedDraftKey !== draftKey || !user || user.onboarded) return;
-    void storage.set(draftKey, JSON.stringify({ audience, classLevel, board, examIds, targetYear, dailyGoal, step }));
-  }, [audience, classLevel, board, examIds, targetYear, dailyGoal, step, draftKey, loadedDraftKey, user]);
+    void storage.set(
+      draftKey,
+      JSON.stringify({ audience, classLevel, board, examIds, targetYear, dailyGoal, dateOfBirth, guardianConsent, step }),
+    );
+  }, [audience, classLevel, board, examIds, targetYear, dailyGoal, dateOfBirth, guardianConsent, step, draftKey, loadedDraftKey, user]);
 
   useEffect(() => {
     void storage.get('pending-referral').then((code) => {
@@ -167,19 +184,25 @@ export default function Onboarding() {
   if (loadedDraftKey !== draftKey) return <Screen><Loading /></Screen>;
 
   const index = STEPS.indexOf(step);
-  const age = /^\d{4}-\d{2}-\d{2}$/.test(dob) ? ageFrom(dob) : null;
-  const dobValid = age != null && age >= 5 && age <= 100;
-  const minor = dobValid ? age! < adultAge : audience === 'SCHOOL';
-  const needsConsent = minor && (config?.['policy.age'].minorRequiresGuardianConsent ?? true);
   const visibleExams = (exams.data ?? []).filter((e) => (audience === 'SCHOOL' ? e.category === 'SCHOOL' : e.category === 'COMPETITIVE'));
+
+  const agePolicy = config?.['policy.age'];
+  const adultAge = agePolicy?.adultAge ?? 18;
+  const dobRequired = Boolean(agePolicy?.ageVerificationEnabled);
+  const minorRequiresConsent = agePolicy?.minorRequiresGuardianConsent ?? true;
+  const trimmedDob = dateOfBirth.trim();
+  const dobInfo = parseDobInfo(trimmedDob, adultAge);
+  const dobError = trimmedDob.length > 0 && !dobInfo.valid ? t('onboarding.dobInvalid') : undefined;
+  const needsGuardianConsent = minorRequiresConsent && dobInfo.valid && dobInfo.isMinor;
 
   const canNext =
     step === 'language' ||
     (step === 'audience' && !!audience) ||
-    (step === 'details' && (audience === 'SCHOOL' ? classLevel != null : true)) ||
-    step === 'goal' ||
-    step === 'referral' ||
-    (step === 'age' && dobValid && (!needsConsent || consent));
+    (step === 'details' &&
+      (audience === 'SCHOOL' ? classLevel != null : true) &&
+      (!dobRequired || dobInfo.valid) &&
+      (!trimmedDob || dobInfo.valid) &&
+      (!needsGuardianConsent || guardianConsent));
 
   async function changeLanguage(next: 'EN' | 'HI') {
     try {
@@ -191,7 +214,7 @@ export default function Onboarding() {
 
   async function next() {
     if (busy || !canNext) return;
-    if (step !== 'age') {
+    if (step !== 'details') {
       setStep(STEPS[index + 1]);
       return;
     }
@@ -203,8 +226,8 @@ export default function Onboarding() {
         classLevel: audience === 'SCHOOL' ? classLevel : null,
         board: audience === 'SCHOOL' ? board : null,
         examIds: audience === 'SCHOOL' ? [] : examIds,
-        dateOfBirth: dob,
-        guardianConsent: consent,
+        dateOfBirth: dobInfo.valid ? trimmedDob : null,
+        guardianConsent: needsGuardianConsent ? guardianConsent : false,
         language,
         referralCode: referralCode.trim() || null,
         targetYear,
@@ -231,11 +254,7 @@ export default function Onboarding() {
           ? audience === 'SCHOOL'
             ? { icon: 'school', title: t('onboarding.classTitle') }
             : { icon: 'trophy', title: t('onboarding.examsTitle'), sub: t('onboarding.examsSubtitle') }
-          : step === 'goal'
-            ? { icon: 'flame', title: t('onboarding.goalTitle'), sub: t('onboarding.goalSubtitle') }
-            : step === 'referral'
-              ? { icon: 'gift', title: t('onboarding.referralTitle'), sub: t('onboarding.referralSubtitle') }
-              : { icon: 'calendar', title: t('onboarding.dobTitle'), sub: t('onboarding.dobSubtitle') };
+          : { icon: 'compass', title: t('onboarding.audienceTitle') };
 
   return (
     <Screen theme={arena} edges={['top']}>
@@ -248,18 +267,21 @@ export default function Onboarding() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
           {index > 0 ? (
-            <Pressable disabled={busy} onPress={() => { if (!busy) setStep(STEPS[index - 1]); }} style={styles.back} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-              <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
-            </Pressable>
+            <PetAnchor id="onboarding.back">
+              <Pressable disabled={busy} onPress={() => { if (!busy) setStep(STEPS[index - 1]); }} style={styles.back} accessibilityRole="button" accessibilityLabel={t('common.back')}>
+                <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+              </Pressable>
+            </PetAnchor>
           ) : (
             <View style={{ width: 44 }} />
           )}
           <View style={{ flex: 1 }}>
             <ProgressBar value={(index + 1) / STEPS.length} />
           </View>
-          <AppText size={12} weight="semibold" color="rgba(255,255,255,0.7)" numberOfLines={1} style={{ minWidth: 64, textAlign: 'right' }}>
+          <AppText size={12} weight="semibold" color="rgba(255,255,255,0.7)" numberOfLines={1} style={{ textAlign: 'right' }}>
             {t('onboarding.step', { n: index + 1, total: STEPS.length })}
           </AppText>
+          <PetHelpButton dark />
         </View>
 
         <View style={[styles.hero, compact && styles.heroCompact]}>
@@ -279,7 +301,7 @@ export default function Onboarding() {
         </View>
 
         <View style={styles.sheet}>
-          <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} contentContainerStyle={[styles.content, compact && styles.contentCompact]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Reveal trigger={`${step}-${audience}`} delay={160} from={14}>
               {/* Step 1: Language */}
               {step === 'language' && (
@@ -292,165 +314,196 @@ export default function Onboarding() {
               {/* Step 2: Stream / Audience */}
               {step === 'audience' && (
                 <View style={{ gap: 12 }}>
-                  <View style={styles.chips}>
+                  <PetAnchor id="onboarding.language" style={styles.chips}>
                     <Chip label="English" on={language === 'EN'} onPress={() => void changeLanguage('EN')} />
                     <Chip label="हिन्दी" on={language === 'HI'} onPress={() => void changeLanguage('HI')} />
-                  </View>
-                  <Option selected={audience === 'SCHOOL'} onPress={() => { setAudience('SCHOOL'); setExamIds([]); }} icon="school" title={t('onboarding.school')} body={t('onboarding.schoolDesc')} />
-                  <Option selected={audience === 'EXAM'} onPress={() => { setAudience('EXAM'); setExamIds([]); setClassLevel(null); }} icon="briefcase" title={t('onboarding.exam')} body={t('onboarding.examDesc')} />
+                  </PetAnchor>
+                  <PetAnchor id="onboarding.audience" style={{ gap: 12 }}>
+                    <Option selected={audience === 'SCHOOL'} onPress={() => { setAudience('SCHOOL'); setExamIds([]); }} icon="school" title={t('onboarding.school')} body={t('onboarding.schoolDesc')} />
+                    <Option selected={audience === 'EXAM'} onPress={() => { setAudience('EXAM'); setExamIds([]); setClassLevel(null); }} icon="briefcase" title={t('onboarding.exam')} body={t('onboarding.examDesc')} />
+                  </PetAnchor>
                 </View>
               )}
 
               {/* Step 3: Details */}
-              {step === 'details' && audience === 'SCHOOL' && (
+              {step === 'details' && (
                 <>
-                  <View style={styles.grid}>
-                    {[6, 7, 8, 9, 10, 11, 12].map((c) => (
-                      <Pressable key={c} onPress={() => setClassLevel(c)} style={[styles.classBox, classLevel === c && styles.optionOn]} accessibilityRole="radio" accessibilityLabel={String(c)} accessibilityState={{ selected: classLevel === c }}>
-                        <AppText weight="extrabold" size={24} color={classLevel === c ? palette.amberDark : palette.ink}>{c}</AppText>
-                      </Pressable>
-                    ))}
-                  </View>
-                  <AppText weight="semibold" size={13} muted style={styles.label}>{t('onboarding.board')}</AppText>
-                  <View style={styles.chips}>
-                    {BOARDS.map((b) => <Chip key={b} label={b} on={board === b} onPress={() => setBoard(board === b ? null : b)} />)}
-                  </View>
-                  {visibleExams.length > 0 && (
-                    <>
-                      <AppText weight="semibold" size={13} muted style={styles.label}>{t('onboarding.examsSubtitle')}</AppText>
-                      <View style={styles.chips}>
-                        {visibleExams.map((e) => <Chip key={e.id} label={L(e.nameEn, e.nameHi) ?? e.nameEn} on={examIds.includes(e.id)} onPress={() => toggleExam(e.id)} />)}
-                      </View>
-                    </>
-                  )}
-                </>
-              )}
+                  <PetAnchor id="onboarding.details">
+                    {audience === 'SCHOOL' && (
+                      <>
+                        <View style={styles.grid}>
+                          {[6, 7, 8, 9, 10, 11, 12].map((c) => (
+                            <Pressable key={c} onPress={() => setClassLevel(c)} style={[styles.classBox, classLevel === c && styles.optionOn]} accessibilityRole="radio" accessibilityLabel={String(c)} accessibilityState={{ selected: classLevel === c }}>
+                              <AppText weight="extrabold" size={24} color={classLevel === c ? palette.amberDark : palette.ink}>{c}</AppText>
+                            </Pressable>
+                          ))}
+                        </View>
+                        <AppText weight="semibold" size={13} muted style={styles.label}>{t('onboarding.board')}</AppText>
+                        <View style={styles.chips}>
+                          {BOARDS.map((b) => <Chip key={b} label={b} on={board === b} onPress={() => setBoard(board === b ? null : b)} />)}
+                        </View>
+                        {visibleExams.length > 0 && (
+                          <>
+                            <AppText weight="semibold" size={13} muted style={styles.label}>{t('onboarding.examsSubtitle')}</AppText>
+                            <View style={styles.chips}>
+                              {visibleExams.map((e) => <Chip key={e.id} label={L(e.nameEn, e.nameHi) ?? e.nameEn} on={examIds.includes(e.id)} onPress={() => toggleExam(e.id)} />)}
+                            </View>
+                          </>
+                        )}
+                      </>
+                    )}
 
-              {step === 'details' && audience === 'EXAM' && (
-                exams.isLoading ? (
-                  <Loading />
-                ) : exams.error ? (
-                  <ErrorState error={exams.error} onRetry={() => exams.refetch()} />
-                ) : (
-                  <View style={{ gap: 12 }}>
-                    <AppText size={14} muted>{language === 'HI' ? 'अभी सिर्फ देखना चाहते हैं? बिना परीक्षा चुने जारी रखें।' : 'Just exploring? Continue without choosing an exam.'}</AppText>
-                  <View style={styles.examGrid}>
-                    {visibleExams.map((e) => {
-                      const on = examIds.includes(e.id);
-                      return (
-                        <Pressable key={e.id} onPress={() => toggleExam(e.id)} style={[styles.examBox, on && styles.optionOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
-                          <View style={[styles.examDot, { backgroundColor: e.color + '22' }]}>
-                            <AppText weight="extrabold" size={14} color={e.color}>{e.nameEn.slice(0, 2).toUpperCase()}</AppText>
+                    {audience === 'EXAM' && (
+                      exams.isLoading ? (
+                        <Loading />
+                      ) : exams.error ? (
+                        <ErrorState error={exams.error} onRetry={() => exams.refetch()} />
+                      ) : (
+                        <View style={{ gap: 12 }}>
+                          <AppText size={14} muted>{language === 'HI' ? 'अभी सिर्फ देखना चाहते हैं? बिना परीक्षा चुने जारी रखें।' : 'Just exploring? Continue without choosing an exam.'}</AppText>
+                        <View style={styles.examGrid}>
+                          {visibleExams.map((e) => {
+                            const on = examIds.includes(e.id);
+                            return (
+                              <Pressable key={e.id} onPress={() => toggleExam(e.id)} style={[styles.examBox, on && styles.optionOn]} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+                                <View style={[styles.examDot, { backgroundColor: e.color + '22' }]}>
+                                  <AppText weight="extrabold" size={14} color={e.color}>{e.nameEn.slice(0, 2).toUpperCase()}</AppText>
+                                </View>
+                                <AppText weight="bold" size={13} style={{ textAlign: 'center' }}>{L(e.nameEn, e.nameHi)}</AppText>
+                                {on && <Ionicons name="checkmark-circle" size={20} color={palette.amber} style={{ position: 'absolute', top: 8, right: 8 }} />}
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                        </View>
+                      )
+                    )}
+                  </PetAnchor>
+
+                  {/* Step 3: Date of Birth, Study Goal & Referral (never shown on audience step) */}
+                  <View style={{ gap: 16, marginTop: 20 }}>
+                    <PetAnchor id="onboarding.dob">
+                      {(dobRequired || showDob) ? (
+                        <View style={styles.dobCard}>
+                          <Input
+                            label={t('onboarding.dobTitle')}
+                            hint={dobRequired ? t('onboarding.dobRequiredHint') : t('onboarding.dobSubtitle')}
+                            error={dobError}
+                            icon="calendar-outline"
+                            value={dateOfBirth}
+                            onChangeText={(v) => {
+                              const clean = v.replace(/[^0-9-]/g, '').slice(0, 10);
+                              setDateOfBirth(clean);
+                              const nextDob = parseDobInfo(clean, adultAge);
+                              if (!nextDob.isMinor) setGuardianConsent(false);
+                            }}
+                            placeholder={t('onboarding.dobPlaceholder')}
+                            keyboardType="numbers-and-punctuation"
+                            maxLength={10}
+                          />
+                          {needsGuardianConsent && (
+                            <View style={{ marginTop: 12, gap: 8 }}>
+                              <AppText weight="bold" size={13}>
+                                {t('onboarding.guardianTitle')}
+                              </AppText>
+                              <AppText size={12} muted>
+                                {t('onboarding.guardianBody', { age: adultAge })}
+                              </AppText>
+                              <Option
+                                role="checkbox"
+                                selected={guardianConsent}
+                                onPress={() => setGuardianConsent((v) => !v)}
+                                title={t('onboarding.guardianCheck')}
+                              />
+                            </View>
+                          )}
+                        </View>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          title={t('onboarding.dobOptionalToggle')}
+                          onPress={() => setShowDob(true)}
+                        />
+                      )}
+                    </PetAnchor>
+
+                    <PetAnchor id="onboarding.goal" style={{ gap: 16 }}>
+                      <Button variant="secondary" title={language === 'HI' ? 'अभ्यास का लक्ष्य (वैकल्पिक)' : 'Set a practice goal (optional)'} onPress={() => setShowPreferences(!showPreferences)} />
+                      {showPreferences && (
+                        <View style={{ gap: 16 }}>
+                          <AppText weight="bold" size={14} muted>{t('onboarding.targetYearTitle')}</AppText>
+                          <View style={styles.yearRow}>
+                            {TARGET_YEARS.map((y) => (
+                              <Pressable key={y} onPress={() => setTargetYear(y)} style={[styles.yearBox, targetYear === y && styles.optionOn]}>
+                                <AppText weight="extrabold" size={16} color={targetYear === y ? palette.amberDark : palette.ink}>{y}</AppText>
+                              </Pressable>
+                            ))}
                           </View>
-                          <AppText weight="bold" size={13} style={{ textAlign: 'center' }}>{L(e.nameEn, e.nameHi)}</AppText>
-                          {on && <Ionicons name="checkmark-circle" size={20} color={palette.amber} style={{ position: 'absolute', top: 8, right: 8 }} />}
-                        </Pressable>
-                      );
-                    })}
+
+                          <AppText weight="bold" size={14} muted style={{ marginTop: 8 }}>{t('onboarding.dailyTargetTitle')}</AppText>
+                          <Option
+                            selected={dailyGoal === 10}
+                            onPress={() => setDailyGoal(10)}
+                            icon="flash-outline"
+                            title={t('onboarding.starterGoal')}
+                            body={t('onboarding.starterGoalDesc')}
+                          />
+                          <Option
+                            selected={dailyGoal === 25}
+                            onPress={() => setDailyGoal(25)}
+                            icon="flame-outline"
+                            title={t('onboarding.achieverGoal')}
+                            body={t('onboarding.achieverGoalDesc')}
+                            badge={language === 'HI' ? 'नियमित अभ्यास' : 'BUILD A HABIT'}
+                          />
+                          <Option
+                            selected={dailyGoal === 50}
+                            onPress={() => setDailyGoal(50)}
+                            icon="trophy-outline"
+                            title={t('onboarding.championGoal')}
+                            body={t('onboarding.championGoalDesc')}
+                          />
+                        </View>
+                      )}
+                    </PetAnchor>
+
+                    <PetAnchor id="onboarding.invite" style={{ gap: 16 }}>
+                      <Button variant="secondary" title={language === 'HI' ? 'निमंत्रण कोड जोड़ें (वैकल्पिक)' : 'Add an invite code (optional)'} onPress={() => setShowReferral(!showReferral)} />
+                      {showReferral && (
+                        <View style={{ gap: 16 }}>
+                          <View style={styles.rewardBanner}>
+                            <CoinIcon size={32} />
+                            <View style={{ flex: 1 }}>
+                              <AppText weight="extrabold" size={15} color="#92400E">{language === 'HI' ? 'निमंत्रण कोड (वैकल्पिक)' : 'Invite code (optional)'}</AppText>
+                              <AppText size={12} color="#B45309" style={{ marginTop: 2 }}>
+                                {language === 'HI' ? 'कोड है तो जोड़ें। लागू पुरस्कार और शर्तें ऐप के नियमों के अनुसार हैं।' : 'Have a code? Add it here. Any rewards depend on the current programme rules.'}
+                              </AppText>
+                            </View>
+                          </View>
+
+                          <Input
+                            label={t('onboarding.referralTitle')}
+                            icon="gift-outline"
+                            value={referralCode}
+                            onChangeText={(v) => setReferralCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
+                            placeholder={t('onboarding.referralPlaceholder')}
+                            autoCapitalize="characters"
+                          />
+                        </View>
+                      )}
+                    </PetAnchor>
                   </View>
-                  </View>
-                )
-              )}
-
-              {/* Step 6: Age & Consent */}
-              {step === 'age' && (
-                <>
-                  <Input
-                    label={t('onboarding.dobTitle')}
-                    icon="calendar-outline"
-                    value={dob}
-                    onChangeText={(v) => setDob(v.replace(/[^\d-]/g, '').slice(0, 10))}
-                    placeholder={t('onboarding.dobPlaceholder')}
-                    keyboardType="numbers-and-punctuation"
-                    inputMode="text"
-                    error={dob.length === 10 && !dobValid ? (language === 'HI' ? 'सही जन्मतिथि दर्ज करें (YYYY-MM-DD)।' : 'Enter a valid date in YYYY-MM-DD format.') : undefined}
-                  />
-                  {needsConsent && dobValid && (
-                    <View style={styles.consent}>
-                      <AppText weight="bold" size={15}>{t('onboarding.guardianTitle')}</AppText>
-                      <AppText variant="body" prose muted style={{ marginTop: 4 }}>{t('onboarding.guardianBody', { age: adultAge })}</AppText>
-                      <Pressable onPress={() => setConsent(!consent)} style={styles.check} accessibilityRole="checkbox" accessibilityState={{ checked: consent }}>
-                        <Ionicons name={consent ? 'checkbox' : 'square-outline'} size={24} color={consent ? palette.amber : '#9CA3AF'} />
-                        <AppText size={14} style={{ flex: 1 }}>{t('onboarding.guardianCheck')}</AppText>
-                      </Pressable>
-                    </View>
-                  )}
-                  <View style={{ gap: 10, marginTop: 20 }}>
-                    <Button variant="secondary" title={language === 'HI' ? 'अभ्यास का लक्ष्य (वैकल्पिक)' : 'Set a practice goal (optional)'} onPress={() => setShowPreferences(!showPreferences)} />
-                    <Button variant="secondary" title={language === 'HI' ? 'निमंत्रण कोड जोड़ें (वैकल्पिक)' : 'Add an invite code (optional)'} onPress={() => setShowReferral(!showReferral)} />
-                  </View>
-              {/* Step 4: Target Year & Daily Goal */}
-              {showPreferences && (
-                <View style={{ gap: 16 }}>
-                  <AppText weight="bold" size={14} muted>{t('onboarding.targetYearTitle')}</AppText>
-                  <View style={styles.yearRow}>
-                    {TARGET_YEARS.map((y) => (
-                      <Pressable key={y} onPress={() => setTargetYear(y)} style={[styles.yearBox, targetYear === y && styles.optionOn]}>
-                        <AppText weight="extrabold" size={16} color={targetYear === y ? palette.amberDark : palette.ink}>{y}</AppText>
-                      </Pressable>
-                    ))}
-                  </View>
-
-                  <AppText weight="bold" size={14} muted style={{ marginTop: 8 }}>{t('onboarding.dailyTargetTitle')}</AppText>
-                  <Option
-                    selected={dailyGoal === 10}
-                    onPress={() => setDailyGoal(10)}
-                    icon="flash-outline"
-                    title={t('onboarding.starterGoal')}
-                    body={t('onboarding.starterGoalDesc')}
-                  />
-                  <Option
-                    selected={dailyGoal === 25}
-                    onPress={() => setDailyGoal(25)}
-                    icon="flame-outline"
-                    title={t('onboarding.achieverGoal')}
-                    body={t('onboarding.achieverGoalDesc')}
-                    badge={language === 'HI' ? 'नियमित अभ्यास' : 'BUILD A HABIT'}
-                  />
-                  <Option
-                    selected={dailyGoal === 50}
-                    onPress={() => setDailyGoal(50)}
-                    icon="trophy-outline"
-                    title={t('onboarding.championGoal')}
-                    body={t('onboarding.championGoalDesc')}
-                  />
-                </View>
-              )}
-
-              {/* Step 5: Invite / Referral Code */}
-              {showReferral && (
-                <View style={{ gap: 16 }}>
-                  <View style={styles.rewardBanner}>
-                    <CoinIcon size={32} />
-                    <View style={{ flex: 1 }}>
-                      <AppText weight="extrabold" size={15} color="#92400E">{language === 'HI' ? 'निमंत्रण कोड (वैकल्पिक)' : 'Invite code (optional)'}</AppText>
-                      <AppText size={12} color="#B45309" style={{ marginTop: 2 }}>
-                        {language === 'HI' ? 'कोड है तो जोड़ें। लागू पुरस्कार और शर्तें ऐप के नियमों के अनुसार हैं।' : 'Have a code? Add it here. Any rewards depend on the current programme rules.'}
-                      </AppText>
-                    </View>
-                  </View>
-
-                  <Input
-                    label={t('onboarding.referralTitle')}
-                    icon="gift-outline"
-                    value={referralCode}
-                    onChangeText={(v) => setReferralCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
-                    placeholder={t('onboarding.referralPlaceholder')}
-                    autoCapitalize="characters"
-                  />
-
-
-                </View>
+                </>
               )}
 
                   {error && <AppText size={13} color={palette.red} style={{ marginTop: 16 }}>{error}</AppText>}
-                </>
-              )}
             </Reveal>
           </ScrollView>
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
-            <Button title={step === 'age' ? t('onboarding.finish') : t('common.continue')} onPress={next} style={styles.footerButton} disabled={!canNext} loading={busy} />
+            <PetAnchor id="onboarding.submit" style={styles.footerButton}>
+              <Button title={step === 'details' ? t('onboarding.finish') : t('common.continue')} onPress={next} style={{ width: '100%' }} disabled={!canNext} loading={busy} />
+            </PetAnchor>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -499,7 +552,7 @@ export default function Onboarding() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 6 },
+  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 10, paddingHorizontal: 16, paddingVertical: 6 },
   back: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
   track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3, backgroundColor: palette.amber },
@@ -527,8 +580,7 @@ const styles = StyleSheet.create({
   yearRow: { flexDirection: 'row', gap: 10 },
   yearBox: { flex: 1, height: 50, borderRadius: 14, borderWidth: 2, borderColor: '#EEF0F3', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
   rewardBanner: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FDE68A' },
-  consent: { marginTop: 24, padding: 16, borderRadius: radius.lg, backgroundColor: '#FFFBEB' },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, minHeight: 44 },
+  dobCard: { padding: 14, borderRadius: radius.lg, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0' },
   footer: { paddingHorizontal: 20, paddingTop: 10, alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#F1F2F4', backgroundColor: '#FFFFFF' },
   celebrationBackdrop: { flex: 1, backgroundColor: 'rgba(5,10,26,0.85)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   footerButton: { width: '100%', maxWidth: 520 },

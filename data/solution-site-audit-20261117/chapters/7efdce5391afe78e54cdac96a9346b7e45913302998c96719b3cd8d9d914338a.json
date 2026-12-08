@@ -1,0 +1,55 @@
+{
+  "chapter_url": "/jee/main/physics/rotational-motion/",
+  "exam": "jee/main",
+  "checked_at": "2026-11-17T14:12:37.522280+00:00",
+  "results": [
+    {
+      "id": "13e326e2-9c1f-40dc-baa0-ee393f718131",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 21,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 30,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "3ea6e307d4821edf95d04b625f340d9eb85f24b42ec32e14b9facfef619312f4",
+      "control": false,
+      "batch": 8,
+      "chunk_url": "https://pyqbox.com/jee/main/physics/rotational-motion/q8.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/main/physics/rotational-motion/a-thin-uniform-bar-of-length-l-and-mass-8-m-lies-on-a-13e326e2/"
+    },
+    {
+      "id": "68817804-20d6-439d-b44d-c49060cdc42e",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 21,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 30,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "8f4391d244c1730f50128b74f7fa905b7a390516779034acaa9858950a245ad3",
+      "control": false,
+      "batch": 9,
+      "chunk_url": "https://pyqbox.com/jee/main/physics/rotational-motion/q9.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/main/physics/rotational-motion/a-thin-bar-of-length-l-has-a-mass-per-unit-length-that-68817804/"
+    }
+  ]
+}

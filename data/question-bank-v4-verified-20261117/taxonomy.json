@@ -1,0 +1,7253 @@
+{
+  "exams": [
+    {
+      "slug": "jee-main",
+      "nameEn": "JEE Main",
+      "nameHi": "जेईई मेन",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "jee-advanced",
+      "nameEn": "JEE Advanced",
+      "nameHi": "जेईई एडवांस्ड",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "neet",
+      "nameEn": "NEET",
+      "nameHi": "नीट",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "iat",
+      "nameEn": "IISER Aptitude Test (IAT)",
+      "nameHi": "आईआईएसईआर अभिक्षमता परीक्षा",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "ssc-cgl",
+      "nameEn": "SSC CGL",
+      "nameHi": "एसएससी सीजीएल",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "ssc-chsl",
+      "nameEn": "SSC CHSL",
+      "nameHi": "एसएससी सीएचएसएल",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "ssc-cpo",
+      "nameEn": "SSC CPO",
+      "nameHi": "एसएससी सीपीओ",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "ssc-gd",
+      "nameEn": "SSC GD",
+      "nameHi": "एसएससी जीडी",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "ssc-mts",
+      "nameEn": "SSC MTS",
+      "nameHi": "एसएससी एमटीएस",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "ssc-steno",
+      "nameEn": "SSC Stenographer",
+      "nameHi": "एसएससी आशुलिपिक",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "gate-cse",
+      "nameEn": "GATE Computer Science",
+      "nameHi": "गेट कंप्यूटर विज्ञान",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "gate-ec",
+      "nameEn": "GATE Electronics and Communication",
+      "nameHi": "गेट इलेक्ट्रॉनिक्स एवं संचार",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "gate-da",
+      "nameEn": "GATE Data Science and Artificial Intelligence",
+      "nameHi": "गेट डेटा विज्ञान एवं कृत्रिम बुद्धिमत्ता",
+      "category": "COMPETITIVE"
+    },
+    {
+      "slug": "next-paper-1",
+      "nameEn": "NExT Paper 1 (source question bank)",
+      "nameHi": "नेक्स्ट पेपर 1 (प्रश्न बैंक)",
+      "category": "COMPETITIVE"
+    }
+  ],
+  "subjects": [
+    {
+      "slug": "algorithms",
+      "nameEn": "Algorithms",
+      "nameHi": "कलन विधियाँ"
+    },
+    {
+      "slug": "analog-circuits",
+      "nameEn": "Analog Circuits",
+      "nameHi": null
+    },
+    {
+      "slug": "artificial-intelligence",
+      "nameEn": "Artificial Intelligence",
+      "nameHi": null
+    },
+    {
+      "slug": "biology",
+      "nameEn": "Biology",
+      "nameHi": "जीव विज्ञान"
+    },
+    {
+      "slug": "c-programming",
+      "nameEn": "C Programming",
+      "nameHi": "सी प्रोग्रामिंग"
+    },
+    {
+      "slug": "calculus-optimization",
+      "nameEn": "Calculus Optimization",
+      "nameHi": null
+    },
+    {
+      "slug": "cardiovascular-system",
+      "nameEn": "Cardiovascular System",
+      "nameHi": null
+    },
+    {
+      "slug": "central-nervous-system-neurology",
+      "nameEn": "Central Nervous System Neurology",
+      "nameHi": null
+    },
+    {
+      "slug": "chemistry",
+      "nameEn": "Chemistry",
+      "nameHi": "रसायन विज्ञान"
+    },
+    {
+      "slug": "clinical-approach-multi-system-medicine",
+      "nameEn": "Clinical Approach Multi System Medicine",
+      "nameHi": null
+    },
+    {
+      "slug": "clinical-immunology-rheumatology",
+      "nameEn": "Clinical Immunology Rheumatology",
+      "nameHi": null
+    },
+    {
+      "slug": "communication-systems",
+      "nameEn": "Communication Systems",
+      "nameHi": null
+    },
+    {
+      "slug": "compiler-design",
+      "nameEn": "Compiler Design",
+      "nameHi": "कंपाइलर अभिकल्पना"
+    },
+    {
+      "slug": "computer-network",
+      "nameEn": "Computer Networks",
+      "nameHi": "कंप्यूटर नेटवर्क"
+    },
+    {
+      "slug": "computer-organization",
+      "nameEn": "Computer Organization",
+      "nameHi": "कंप्यूटर संगठन"
+    },
+    {
+      "slug": "control-systems",
+      "nameEn": "Control Systems",
+      "nameHi": null
+    },
+    {
+      "slug": "data-structures",
+      "nameEn": "Data Structures",
+      "nameHi": "डेटा संरचनाएँ"
+    },
+    {
+      "slug": "database-management-system",
+      "nameEn": "Database Management Systems",
+      "nameHi": "डेटाबेस प्रबंधन तंत्र"
+    },
+    {
+      "slug": "database-management-warehousing",
+      "nameEn": "Database Management Warehousing",
+      "nameHi": null
+    },
+    {
+      "slug": "dermatology-venereology",
+      "nameEn": "Dermatology Venereology",
+      "nameHi": null
+    },
+    {
+      "slug": "digital-circuits",
+      "nameEn": "Digital Circuits",
+      "nameHi": null
+    },
+    {
+      "slug": "digital-logic",
+      "nameEn": "Digital Logic",
+      "nameHi": "डिजिटल तर्क"
+    },
+    {
+      "slug": "discrete-mathematics",
+      "nameEn": "Discrete Mathematics",
+      "nameHi": null
+    },
+    {
+      "slug": "electromagnetics",
+      "nameEn": "Electromagnetics",
+      "nameHi": null
+    },
+    {
+      "slug": "electronic-devices",
+      "nameEn": "Electronic Devices",
+      "nameHi": null
+    },
+    {
+      "slug": "emergency-medicine-toxicology",
+      "nameEn": "Emergency Medicine Toxicology",
+      "nameHi": null
+    },
+    {
+      "slug": "endocrinology-metabolism",
+      "nameEn": "Endocrinology Metabolism",
+      "nameHi": null
+    },
+    {
+      "slug": "engineering-mathematics",
+      "nameEn": "Engineering Mathematics",
+      "nameHi": "अभियांत्रिकी गणित"
+    },
+    {
+      "slug": "english",
+      "nameEn": "English",
+      "nameHi": "अंग्रेज़ी"
+    },
+    {
+      "slug": "fluid-electrolyte-acid-base-disorders",
+      "nameEn": "Fluid Electrolyte Acid Base Disorders",
+      "nameHi": null
+    },
+    {
+      "slug": "gastrointestinal-hepatobiliary",
+      "nameEn": "Gastrointestinal Hepatobiliary",
+      "nameHi": null
+    },
+    {
+      "slug": "gate-da-mixed",
+      "nameEn": "GATE Data Science and Artificial Intelligence — Mixed Paper",
+      "nameHi": null
+    },
+    {
+      "slug": "gate-ec-mixed",
+      "nameEn": "GATE Electronics and Communication — Mixed Paper",
+      "nameHi": null
+    },
+    {
+      "slug": "general-aptitude",
+      "nameEn": "General Aptitude",
+      "nameHi": "सामान्य अभिक्षमता"
+    },
+    {
+      "slug": "general-awareness",
+      "nameEn": "General Awareness",
+      "nameHi": "सामान्य जागरूकता"
+    },
+    {
+      "slug": "hematology-medical-oncology",
+      "nameEn": "Hematology Medical Oncology",
+      "nameHi": null
+    },
+    {
+      "slug": "infectious-diseases-tropical-medicine",
+      "nameEn": "Infectious Diseases Tropical Medicine",
+      "nameHi": null
+    },
+    {
+      "slug": "linear-algebra",
+      "nameEn": "Linear Algebra",
+      "nameHi": null
+    },
+    {
+      "slug": "machine-learning",
+      "nameEn": "Machine Learning",
+      "nameHi": null
+    },
+    {
+      "slug": "mathematics",
+      "nameEn": "Mathematics",
+      "nameHi": "गणित"
+    },
+    {
+      "slug": "nephrology-renal-medicine",
+      "nameEn": "Nephrology Renal Medicine",
+      "nameHi": null
+    },
+    {
+      "slug": "network-theory",
+      "nameEn": "Network Theory",
+      "nameHi": null
+    },
+    {
+      "slug": "operating-system",
+      "nameEn": "Operating Systems",
+      "nameHi": "प्रचालन तंत्र"
+    },
+    {
+      "slug": "physics",
+      "nameEn": "Physics",
+      "nameHi": "भौतिकी"
+    },
+    {
+      "slug": "probability-statistics",
+      "nameEn": "Probability Statistics",
+      "nameHi": null
+    },
+    {
+      "slug": "programming-in-python",
+      "nameEn": "Programming In Python",
+      "nameHi": null
+    },
+    {
+      "slug": "psychiatry-behavioral-health",
+      "nameEn": "Psychiatry Behavioral Health",
+      "nameHi": null
+    },
+    {
+      "slug": "quantitative-aptitude",
+      "nameEn": "Quantitative Aptitude",
+      "nameHi": "मात्रात्मक योग्यता"
+    },
+    {
+      "slug": "reasoning",
+      "nameEn": "Reasoning",
+      "nameHi": "तर्कशक्ति"
+    },
+    {
+      "slug": "respiratory-system-pulmonology",
+      "nameEn": "Respiratory System Pulmonology",
+      "nameHi": null
+    },
+    {
+      "slug": "signals-and-systems",
+      "nameEn": "Signals And Systems",
+      "nameHi": null
+    },
+    {
+      "slug": "software-engg",
+      "nameEn": "Software Engg",
+      "nameHi": null
+    },
+    {
+      "slug": "theory-of-computation",
+      "nameEn": "Theory of Computation",
+      "nameHi": "संगणना का सिद्धांत"
+    },
+    {
+      "slug": "web-technology-only-for-isro-cse",
+      "nameEn": "Web Technology Only For Isro Cse",
+      "nameHi": null
+    }
+  ],
+  "topics": [
+    {
+      "subject": "algorithms",
+      "slug": "asymptotic-notation",
+      "nameEn": "Asymptotic Notation",
+      "nameHi": null,
+      "sourceChapter": "asymptotic-notation",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "divide-and-conquer",
+      "nameEn": "Divide And Conquer",
+      "nameHi": null,
+      "sourceChapter": "divide-and-conquer",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "dynamic-programming",
+      "nameEn": "Dynamic Programming",
+      "nameHi": null,
+      "sourceChapter": "dynamic-programming",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse",
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "graph-traversal",
+      "nameEn": "Graph Traversal",
+      "nameHi": null,
+      "sourceChapter": "graph-traversal",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "greedy-technique",
+      "nameEn": "Greedy Technique",
+      "nameHi": null,
+      "sourceChapter": "greedy-technique",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "minimum-spanning-tree",
+      "nameEn": "Minimum Spanning Tree",
+      "nameHi": null,
+      "sourceChapter": "minimum-spanning-tree",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "recurrence-relation",
+      "nameEn": "Recurrence Relation",
+      "nameHi": null,
+      "sourceChapter": "recurrence-relation",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "shortest-path",
+      "nameEn": "Shortest Path",
+      "nameHi": null,
+      "sourceChapter": "shortest-path",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "algorithms",
+      "slug": "sorting",
+      "nameEn": "Sorting",
+      "nameHi": null,
+      "sourceChapter": "sorting",
+      "sourceSubjects": [
+        "algorithms"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "analog-circuits",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "analog-circuits"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "artificial-intelligence",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "artificial-intelligence"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "biodiversity-and-conservation",
+      "nameEn": "Biodiversity And Conservation",
+      "nameHi": null,
+      "sourceChapter": "biodiversity-and-conservation",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "biomolecules",
+      "nameEn": "Biomolecules",
+      "nameHi": null,
+      "sourceChapter": "biomolecules",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "biotechnology-and-its-applications",
+      "nameEn": "Biotechnology And Its Applications",
+      "nameHi": null,
+      "sourceChapter": "biotechnology-and-its-applications",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "biotechnology-principles-and-processes",
+      "nameEn": "Biotechnology Principles And Processes",
+      "nameHi": null,
+      "sourceChapter": "biotechnology-principles-and-processes",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-anatomy-of-flowering-plants",
+      "nameEn": "Anatomy Of Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "anatomy-of-flowering-plants",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-biodiversity-and-its-conservation",
+      "nameEn": "Biodiversity And Its Conservation",
+      "nameHi": null,
+      "sourceChapter": "biodiversity-and-its-conservation",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-biological-classification",
+      "nameEn": "Biological Classification",
+      "nameHi": null,
+      "sourceChapter": "biological-classification",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-biomolecules",
+      "nameEn": "Biomolecules",
+      "nameHi": null,
+      "sourceChapter": "biomolecules",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-cell-cycle-and-cell-division",
+      "nameEn": "Cell Cycle And Cell Division",
+      "nameHi": null,
+      "sourceChapter": "cell-cycle-and-cell-division",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-cell-the-unit-of-life",
+      "nameEn": "Cell The Unit Of Life",
+      "nameHi": null,
+      "sourceChapter": "cell-the-unit-of-life",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-ecosystem",
+      "nameEn": "Ecosystem",
+      "nameHi": null,
+      "sourceChapter": "ecosystem",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-evolution",
+      "nameEn": "Evolution",
+      "nameHi": null,
+      "sourceChapter": "evolution",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-morphology-of-flowering-plants",
+      "nameEn": "Morphology Of Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "morphology-of-flowering-plants",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-photosynthesis-in-higher-plants",
+      "nameEn": "Photosynthesis In Higher Plants",
+      "nameHi": null,
+      "sourceChapter": "photosynthesis-in-higher-plants",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-plant-growth-and-development",
+      "nameEn": "Plant Growth And Development",
+      "nameHi": null,
+      "sourceChapter": "plant-growth-and-development",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-plant-kingdom",
+      "nameEn": "Plant Kingdom",
+      "nameHi": null,
+      "sourceChapter": "plant-kingdom",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-respiration-in-plants",
+      "nameEn": "Respiration In Plants",
+      "nameHi": null,
+      "sourceChapter": "respiration-in-plants",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-sexual-reproduction-in-82536ae1d2",
+      "nameEn": "Sexual Reproduction In Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "sexual-reproduction-in-flowering-plants",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "botany-the-living-world",
+      "nameEn": "The Living World",
+      "nameHi": null,
+      "sourceChapter": "the-living-world",
+      "sourceSubjects": [
+        "botany"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "cell-cycle-and-cell-division",
+      "nameEn": "Cell Cycle And Cell Division",
+      "nameHi": null,
+      "sourceChapter": "cell-cycle-and-cell-division",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "cell-the-unit-of-life",
+      "nameEn": "Cell The Unit Of Life",
+      "nameHi": null,
+      "sourceChapter": "cell-the-unit-of-life",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "chemical-coordination-and-integration",
+      "nameEn": "Chemical Coordination And Integration",
+      "nameHi": null,
+      "sourceChapter": "chemical-coordination-and-integration",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "diversity-in-the-living-world",
+      "nameEn": "Diversity In The Living World",
+      "nameHi": null,
+      "sourceChapter": "diversity-in-the-living-world",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "ecosystem",
+      "nameEn": "Ecosystem",
+      "nameHi": null,
+      "sourceChapter": "ecosystem",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "evolution",
+      "nameEn": "Evolution",
+      "nameHi": null,
+      "sourceChapter": "evolution",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "human-health-and-diseases",
+      "nameEn": "Human Health And Diseases",
+      "nameHi": null,
+      "sourceChapter": "human-health-and-diseases",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "human-reproduction-reproductive-health",
+      "nameEn": "Human Reproduction Reproductive Health",
+      "nameHi": null,
+      "sourceChapter": "human-reproduction-reproductive-health",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "human-respiration-digestion-excretion",
+      "nameEn": "Human Respiration Digestion Excretion",
+      "nameHi": null,
+      "sourceChapter": "human-respiration-digestion-excretion",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "locomotion-and-neural-control",
+      "nameEn": "Locomotion And Neural Control",
+      "nameHi": null,
+      "sourceChapter": "locomotion-and-neural-control",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "molecular-basis-of-inheritance",
+      "nameEn": "Molecular Basis Of Inheritance",
+      "nameHi": null,
+      "sourceChapter": "molecular-basis-of-inheritance",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "organisms-and-populations",
+      "nameEn": "Organisms And Populations",
+      "nameHi": null,
+      "sourceChapter": "organisms-and-populations",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "photosynthesis-in-higher-plants",
+      "nameEn": "Photosynthesis In Higher Plants",
+      "nameHi": null,
+      "sourceChapter": "photosynthesis-in-higher-plants",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "plant-growth-and-development",
+      "nameEn": "Plant Growth And Development",
+      "nameHi": null,
+      "sourceChapter": "plant-growth-and-development",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "principles-of-inheritance-and-variation",
+      "nameEn": "Principles Of Inheritance And Variation",
+      "nameHi": null,
+      "sourceChapter": "principles-of-inheritance-and-variation",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "respiration-in-plants",
+      "nameEn": "Respiration In Plants",
+      "nameHi": null,
+      "sourceChapter": "respiration-in-plants",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "sexual-reproduction-in-flowering-plants",
+      "nameEn": "Sexual Reproduction In Flowering Plants",
+      "nameHi": null,
+      "sourceChapter": "sexual-reproduction-in-flowering-plants",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "structural-organisation-in-animals",
+      "nameEn": "Structural Organisation In Animals",
+      "nameHi": null,
+      "sourceChapter": "structural-organisation-in-animals",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "transport-in-plants-and-miner-9015318d08",
+      "nameEn": "Transport In Plants And Mineral Nutrition",
+      "nameHi": null,
+      "sourceChapter": "transport-in-plants-and-mineral-nutrition",
+      "sourceSubjects": [
+        "biology"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-animal-kingdom",
+      "nameEn": "Animal Kingdom",
+      "nameHi": null,
+      "sourceChapter": "animal-kingdom",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-biotechnology-and-its-67cbf3eac7",
+      "nameEn": "Biotechnology And Its Applications",
+      "nameHi": null,
+      "sourceChapter": "biotechnology-and-its-applications",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-biotechnology-princip-a195f57186",
+      "nameEn": "Biotechnology Principles And Processes",
+      "nameHi": null,
+      "sourceChapter": "biotechnology-principles-and-processes",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-body-fluids-and-circulation",
+      "nameEn": "Body Fluids And Circulation",
+      "nameHi": null,
+      "sourceChapter": "body-fluids-and-circulation",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-breathing-and-exchange-of-gases",
+      "nameEn": "Breathing And Exchange Of Gases",
+      "nameHi": null,
+      "sourceChapter": "breathing-and-exchange-of-gases",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-chemical-coordination-98f850792e",
+      "nameEn": "Chemical Coordination And Integration",
+      "nameHi": null,
+      "sourceChapter": "chemical-coordination-and-integration",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-excretory-products-an-078cf67936",
+      "nameEn": "Excretory Products And Their Elimination",
+      "nameHi": null,
+      "sourceChapter": "excretory-products-and-their-elimination",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-human-health-and-diseases",
+      "nameEn": "Human Health And Diseases",
+      "nameHi": null,
+      "sourceChapter": "human-health-and-diseases",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-human-reproduction",
+      "nameEn": "Human Reproduction",
+      "nameHi": null,
+      "sourceChapter": "human-reproduction",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-locomotion-and-movement",
+      "nameEn": "Locomotion And Movement",
+      "nameHi": null,
+      "sourceChapter": "locomotion-and-movement",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-microbes-in-human-welfare",
+      "nameEn": "Microbes In Human Welfare",
+      "nameHi": null,
+      "sourceChapter": "microbes-in-human-welfare",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-molecular-basis-of-inheritance",
+      "nameEn": "Molecular Basis Of Inheritance",
+      "nameHi": null,
+      "sourceChapter": "molecular-basis-of-inheritance",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-neural-control-and-coordination",
+      "nameEn": "Neural Control And Coordination",
+      "nameHi": null,
+      "sourceChapter": "neural-control-and-coordination",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-organisms-and-populations",
+      "nameEn": "Organisms And Populations",
+      "nameHi": null,
+      "sourceChapter": "organisms-and-populations",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-principles-of-inherit-95b321f0e6",
+      "nameEn": "Principles Of Inheritance And Variation",
+      "nameHi": null,
+      "sourceChapter": "principles-of-inheritance-and-variation",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-reproductive-health",
+      "nameEn": "Reproductive Health",
+      "nameHi": null,
+      "sourceChapter": "reproductive-health",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "biology",
+      "slug": "zoology-structural-organisati-6ec0a073ef",
+      "nameEn": "Structural Organisation In Animals",
+      "nameHi": null,
+      "sourceChapter": "structural-organisation-in-animals",
+      "sourceSubjects": [
+        "zoology"
+      ],
+      "sourceBranches": [
+        "neet"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "and-pointer",
+      "nameEn": "And Pointer",
+      "nameHi": null,
+      "sourceChapter": "and-pointer",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "arithmetic-operation",
+      "nameEn": "Arithmetic Operation",
+      "nameHi": null,
+      "sourceChapter": "arithmetic-operation",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "asymptotic-notation",
+      "nameEn": "Asymptotic Notation",
+      "nameHi": null,
+      "sourceChapter": "asymptotic-notation",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "conditional-statement",
+      "nameEn": "Conditional Statement",
+      "nameHi": null,
+      "sourceChapter": "conditional-statement",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "divide-and-conquer",
+      "nameEn": "Divide And Conquer",
+      "nameHi": null,
+      "sourceChapter": "divide-and-conquer",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "function",
+      "nameEn": "Function",
+      "nameHi": null,
+      "sourceChapter": "function",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "c-programming",
+      "slug": "loops",
+      "nameEn": "Loops",
+      "nameHi": null,
+      "sourceChapter": "loops",
+      "sourceSubjects": [
+        "c-programming"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "calculus-optimization",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "calculus-optimization"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "cardiovascular-system",
+      "slug": "aortic-vascular-diseases",
+      "nameEn": "Aortic Vascular Diseases",
+      "nameHi": null,
+      "sourceChapter": "aortic-vascular-diseases",
+      "sourceSubjects": [
+        "cardiovascular-system"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "cardiovascular-system",
+      "slug": "arrhythmias-cardiac-electrophysiology",
+      "nameEn": "Arrhythmias Cardiac Electrophysiology",
+      "nameHi": null,
+      "sourceChapter": "arrhythmias-cardiac-electrophysiology",
+      "sourceSubjects": [
+        "cardiovascular-system"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "cardiovascular-system",
+      "slug": "heart-failure-cardiomyopathie-04f9ea1e9e",
+      "nameEn": "Heart Failure Cardiomyopathies Pericardial Diseases",
+      "nameHi": null,
+      "sourceChapter": "heart-failure-cardiomyopathies-pericardial-diseases",
+      "sourceSubjects": [
+        "cardiovascular-system"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "cardiovascular-system",
+      "slug": "ischemic-heart-disease-acute-819c63dc64",
+      "nameEn": "Ischemic Heart Disease Acute Coronary Syndromes",
+      "nameHi": null,
+      "sourceChapter": "ischemic-heart-disease-acute-coronary-syndromes",
+      "sourceSubjects": [
+        "cardiovascular-system"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "cardiovascular-system",
+      "slug": "valvular-structural-heart-disease",
+      "nameEn": "Valvular Structural Heart Disease",
+      "nameHi": null,
+      "sourceChapter": "valvular-structural-heart-disease",
+      "sourceSubjects": [
+        "cardiovascular-system"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "clinical-approach-general-neurology",
+      "nameEn": "Clinical Approach General Neurology",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-neurology",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "dementia-cognitive-disorders",
+      "nameEn": "Dementia Cognitive Disorders",
+      "nameHi": null,
+      "sourceChapter": "dementia-cognitive-disorders",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "headaches-cranial-neuralgias",
+      "nameEn": "Headaches Cranial Neuralgias",
+      "nameHi": null,
+      "sourceChapter": "headaches-cranial-neuralgias",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "movement-disorders",
+      "nameEn": "Movement Disorders",
+      "nameHi": null,
+      "sourceChapter": "movement-disorders",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "neuromuscular-infectious-neur-9a70598690",
+      "nameEn": "Neuromuscular Infectious Neuro Immunology",
+      "nameHi": null,
+      "sourceChapter": "neuromuscular-infectious-neuro-immunology",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "seizure-disorders-epilepsy",
+      "nameEn": "Seizure Disorders Epilepsy",
+      "nameHi": null,
+      "sourceChapter": "seizure-disorders-epilepsy",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "central-nervous-system-neurology",
+      "slug": "stroke-cerebrovascular-disorders",
+      "nameEn": "Stroke Cerebrovascular Disorders",
+      "nameHi": null,
+      "sourceChapter": "stroke-cerebrovascular-disorders",
+      "sourceSubjects": [
+        "central-nervous-system-neurology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "alcohols-phenols-and-ethers",
+      "nameEn": "Alcohols Phenols And Ethers",
+      "nameHi": null,
+      "sourceChapter": "alcohols-phenols-and-ethers",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "aldehydes-and-ketones",
+      "nameEn": "Aldehydes And Ketones",
+      "nameHi": null,
+      "sourceChapter": "aldehydes-and-ketones",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "aldehydes-ketones-and-carboxylic-acids",
+      "nameEn": "Aldehydes Ketones And Carboxylic Acids",
+      "nameHi": null,
+      "sourceChapter": "aldehydes-ketones-and-carboxylic-acids",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "amines",
+      "nameEn": "Amines",
+      "nameHi": null,
+      "sourceChapter": "amines",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "biomolecules",
+      "nameEn": "Biomolecules",
+      "nameHi": null,
+      "sourceChapter": "biomolecules",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "biomolecules-and-polymers",
+      "nameEn": "Biomolecules And Polymers",
+      "nameHi": null,
+      "sourceChapter": "biomolecules-and-polymers",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "carboxylic-acid-derivatives",
+      "nameEn": "Carboxylic Acid Derivatives",
+      "nameHi": null,
+      "sourceChapter": "carboxylic-acid-derivatives",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemical-bonding-and-molecular-structure",
+      "nameEn": "Chemical Bonding And Molecular Structure",
+      "nameHi": null,
+      "sourceChapter": "chemical-bonding-and-molecular-structure",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemical-equilibrium",
+      "nameEn": "Chemical Equilibrium",
+      "nameHi": null,
+      "sourceChapter": "chemical-equilibrium",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemical-kinetics",
+      "nameEn": "Chemical Kinetics",
+      "nameHi": null,
+      "sourceChapter": "chemical-kinetics",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "chemistry-in-everyday-life",
+      "nameEn": "Chemistry In Everyday Life",
+      "nameHi": null,
+      "sourceChapter": "chemistry-in-everyday-life",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "classification-of-elements-an-d8bb8547c3",
+      "nameEn": "Classification Of Elements And Periodicity In",
+      "nameHi": null,
+      "sourceChapter": "classification-of-elements-and-periodicity-in",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "coordination-compounds",
+      "nameEn": "Coordination Compounds",
+      "nameHi": null,
+      "sourceChapter": "coordination-compounds",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "d-and-f-block-elements",
+      "nameEn": "D And F Block Elements",
+      "nameHi": null,
+      "sourceChapter": "d-and-f-block-elements",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "electrochemistry",
+      "nameEn": "Electrochemistry",
+      "nameHi": null,
+      "sourceChapter": "electrochemistry",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "equilibrium",
+      "nameEn": "Equilibrium",
+      "nameHi": null,
+      "sourceChapter": "equilibrium",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "general-organic-chemistry",
+      "nameEn": "General Organic Chemistry",
+      "nameHi": null,
+      "sourceChapter": "general-organic-chemistry",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "general-principles-of-metallurgy",
+      "nameEn": "General Principles Of Metallurgy",
+      "nameHi": null,
+      "sourceChapter": "general-principles-of-metallurgy",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "haloalkanes-and-haloarenes",
+      "nameEn": "Haloalkanes And Haloarenes",
+      "nameHi": null,
+      "sourceChapter": "haloalkanes-and-haloarenes",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "hydrocarbons",
+      "nameEn": "Hydrocarbons",
+      "nameHi": null,
+      "sourceChapter": "hydrocarbons",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "hydrogen",
+      "nameEn": "Hydrogen",
+      "nameHi": null,
+      "sourceChapter": "hydrogen",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "ionic-equilibrium",
+      "nameEn": "Ionic Equilibrium",
+      "nameHi": null,
+      "sourceChapter": "ionic-equilibrium",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "isolation-of-elements",
+      "nameEn": "Isolation Of Elements",
+      "nameHi": null,
+      "sourceChapter": "isolation-of-elements",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "p-block-elements",
+      "nameEn": "P Block Elements",
+      "nameHi": null,
+      "sourceChapter": "p-block-elements",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "p-block-elements-group-13-14",
+      "nameEn": "P Block Elements Group 13 14",
+      "nameHi": null,
+      "sourceChapter": "p-block-elements-group-13-14",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "p-block-elements-group-15-16-17-18",
+      "nameEn": "P Block Elements Group 15 16 17 18",
+      "nameHi": null,
+      "sourceChapter": "p-block-elements-group-15-16-17-18",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "polymers",
+      "nameEn": "Polymers",
+      "nameHi": null,
+      "sourceChapter": "polymers",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "practical-chemistry",
+      "nameEn": "Practical Chemistry",
+      "nameHi": null,
+      "sourceChapter": "practical-chemistry",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "redox-reactions",
+      "nameEn": "Redox Reactions",
+      "nameHi": null,
+      "sourceChapter": "redox-reactions",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "s-block-elements",
+      "nameEn": "S Block Elements",
+      "nameHi": null,
+      "sourceChapter": "s-block-elements",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "s-block-elements-hydrogen",
+      "nameEn": "S Block Elements Hydrogen",
+      "nameHi": null,
+      "sourceChapter": "s-block-elements-hydrogen",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "solid-state",
+      "nameEn": "Solid State",
+      "nameHi": null,
+      "sourceChapter": "solid-state",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "solutions",
+      "nameEn": "Solutions",
+      "nameHi": null,
+      "sourceChapter": "solutions",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "some-basic-concepts-of-chemistry",
+      "nameEn": "Some Basic Concepts Of Chemistry",
+      "nameHi": null,
+      "sourceChapter": "some-basic-concepts-of-chemistry",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "states-of-matter",
+      "nameEn": "States Of Matter",
+      "nameHi": null,
+      "sourceChapter": "states-of-matter",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "structure-of-atom",
+      "nameEn": "Structure Of Atom",
+      "nameHi": null,
+      "sourceChapter": "structure-of-atom",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "surface-chemistry",
+      "nameEn": "Surface Chemistry",
+      "nameHi": null,
+      "sourceChapter": "surface-chemistry",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "thermodynamics",
+      "nameEn": "Thermodynamics",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "iat"
+      ]
+    },
+    {
+      "subject": "chemistry",
+      "slug": "thermodynamics-c",
+      "nameEn": "Thermodynamics C",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics-c",
+      "sourceSubjects": [
+        "chemistry"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "clinical-approach-multi-system-medicine",
+      "slug": "clinical-approach-multi-system-medicine",
+      "nameEn": "Clinical Approach Multi System Medicine",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-multi-system-medicine",
+      "sourceSubjects": [
+        "clinical-approach-multi-system-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "clinical-immunology-rheumatology",
+      "slug": "clinical-approach-general-rheumatology",
+      "nameEn": "Clinical Approach General Rheumatology",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-rheumatology",
+      "sourceSubjects": [
+        "clinical-immunology-rheumatology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "clinical-immunology-rheumatology",
+      "slug": "rheumatoid-crystal-arthropathies",
+      "nameEn": "Rheumatoid Crystal Arthropathies",
+      "nameHi": null,
+      "sourceChapter": "rheumatoid-crystal-arthropathies",
+      "sourceSubjects": [
+        "clinical-immunology-rheumatology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "clinical-immunology-rheumatology",
+      "slug": "spondyloarthropathies-connect-3f5478a21b",
+      "nameEn": "Spondyloarthropathies Connective Tissue Diseases",
+      "nameHi": null,
+      "sourceChapter": "spondyloarthropathies-connective-tissue-diseases",
+      "sourceSubjects": [
+        "clinical-immunology-rheumatology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "clinical-immunology-rheumatology",
+      "slug": "systemic-lupus-erythematosus-f8858337bc",
+      "nameEn": "Systemic Lupus Erythematosus Antiphospholipid Syndrome",
+      "nameHi": null,
+      "sourceChapter": "systemic-lupus-erythematosus-antiphospholipid-syndrome",
+      "sourceSubjects": [
+        "clinical-immunology-rheumatology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "clinical-immunology-rheumatology",
+      "slug": "systemic-vasculitides",
+      "nameEn": "Systemic Vasculitides",
+      "nameHi": null,
+      "sourceChapter": "systemic-vasculitides",
+      "sourceSubjects": [
+        "clinical-immunology-rheumatology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "communication-systems",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "communication-systems"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "divide-and-conquer",
+      "nameEn": "Divide And Conquer",
+      "nameHi": null,
+      "sourceChapter": "divide-and-conquer",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "intermediate-code-generation",
+      "nameEn": "Intermediate Code Generation",
+      "nameHi": null,
+      "sourceChapter": "intermediate-code-generation",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "lexical-analysis",
+      "nameEn": "Lexical Analysis",
+      "nameHi": null,
+      "sourceChapter": "lexical-analysis",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "matching",
+      "nameEn": "Matching",
+      "nameHi": null,
+      "sourceChapter": "matching",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "parsing",
+      "nameEn": "Parsing",
+      "nameHi": null,
+      "sourceChapter": "parsing",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "runtime-environment",
+      "nameEn": "Runtime Environment",
+      "nameHi": null,
+      "sourceChapter": "runtime-environment",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "compiler-design",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "compiler-design"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "application-layer-protocols",
+      "nameEn": "Application Layer Protocols",
+      "nameHi": null,
+      "sourceChapter": "application-layer-protocols",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "data-link-layer",
+      "nameEn": "Data Link Layer",
+      "nameHi": null,
+      "sourceChapter": "data-link-layer",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "divide-and-conquer",
+      "nameEn": "Divide And Conquer",
+      "nameHi": null,
+      "sourceChapter": "divide-and-conquer",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "network-layer-protocol",
+      "nameEn": "Network Layer Protocol",
+      "nameHi": null,
+      "sourceChapter": "network-layer-protocol",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "network-security",
+      "nameEn": "Network Security",
+      "nameHi": null,
+      "sourceChapter": "network-security",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "osi-layer",
+      "nameEn": "Osi Layer",
+      "nameHi": null,
+      "sourceChapter": "osi-layer",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "physical-layer",
+      "nameEn": "Physical Layer",
+      "nameHi": null,
+      "sourceChapter": "physical-layer",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-network",
+      "slug": "transport-layer-protocol",
+      "nameEn": "Transport Layer Protocol",
+      "nameHi": null,
+      "sourceChapter": "transport-layer-protocol",
+      "sourceSubjects": [
+        "computer-network"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "addressing-modes",
+      "nameEn": "Addressing Modes",
+      "nameHi": null,
+      "sourceChapter": "addressing-modes",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "alu-data-path-and-control-unit",
+      "nameEn": "Alu Data Path And Control Unit",
+      "nameHi": null,
+      "sourceChapter": "alu-data-path-and-control-unit",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "cache-memory",
+      "nameEn": "Cache Memory",
+      "nameHi": null,
+      "sourceChapter": "cache-memory",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "interrupt",
+      "nameEn": "Interrupt",
+      "nameHi": null,
+      "sourceChapter": "interrupt",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "io-interface",
+      "nameEn": "Io Interface",
+      "nameHi": null,
+      "sourceChapter": "io-interface",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "machine-instruction",
+      "nameEn": "Machine Instruction",
+      "nameHi": null,
+      "sourceChapter": "machine-instruction",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "memory-chip-design",
+      "nameEn": "Memory Chip Design",
+      "nameHi": null,
+      "sourceChapter": "memory-chip-design",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "parsing",
+      "nameEn": "Parsing",
+      "nameHi": null,
+      "sourceChapter": "parsing",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "physical-layer",
+      "nameEn": "Physical Layer",
+      "nameHi": null,
+      "sourceChapter": "physical-layer",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "pipeline-processor",
+      "nameEn": "Pipeline Processor",
+      "nameHi": null,
+      "sourceChapter": "pipeline-processor",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "secondary-storage",
+      "nameEn": "Secondary Storage",
+      "nameHi": null,
+      "sourceChapter": "secondary-storage",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "computer-organization",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "computer-organization"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "control-systems",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "control-systems"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "avl-tree",
+      "nameEn": "Avl Tree",
+      "nameHi": null,
+      "sourceChapter": "avl-tree",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "b-tree",
+      "nameEn": "B Tree",
+      "nameHi": null,
+      "sourceChapter": "b-tree",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "binary-search-tree",
+      "nameEn": "Binary Search Tree",
+      "nameHi": null,
+      "sourceChapter": "binary-search-tree",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "binary-tree",
+      "nameEn": "Binary Tree",
+      "nameHi": null,
+      "sourceChapter": "binary-tree",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "data-structure",
+        "data-structures"
+      ],
+      "sourceBranches": [
+        "gate/cse",
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "hashing",
+      "nameEn": "Hashing",
+      "nameHi": null,
+      "sourceChapter": "hashing",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "heap-tree",
+      "nameEn": "Heap Tree",
+      "nameHi": null,
+      "sourceChapter": "heap-tree",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "link-list",
+      "nameEn": "Link List",
+      "nameHi": null,
+      "sourceChapter": "link-list",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "n-ary-tree",
+      "nameEn": "N Ary Tree",
+      "nameHi": null,
+      "sourceChapter": "n-ary-tree",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "question",
+      "nameEn": "Question",
+      "nameHi": null,
+      "sourceChapter": "question",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "queue",
+      "nameEn": "Queue",
+      "nameHi": null,
+      "sourceChapter": "queue",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "data-structures",
+      "slug": "stack",
+      "nameEn": "Stack",
+      "nameHi": null,
+      "sourceChapter": "stack",
+      "sourceSubjects": [
+        "data-structure"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "binary-search-tree",
+      "nameEn": "Binary Search Tree",
+      "nameHi": null,
+      "sourceChapter": "binary-search-tree",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "er-model",
+      "nameEn": "Er Model",
+      "nameHi": null,
+      "sourceChapter": "er-model",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "file-system",
+      "nameEn": "File System",
+      "nameHi": null,
+      "sourceChapter": "file-system",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "integrity-constraints",
+      "nameEn": "Integrity Constraints",
+      "nameHi": null,
+      "sourceChapter": "integrity-constraints",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "normal-form",
+      "nameEn": "Normal Form",
+      "nameHi": null,
+      "sourceChapter": "normal-form",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "relational-algebra",
+      "nameEn": "Relational Algebra",
+      "nameHi": null,
+      "sourceChapter": "relational-algebra",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "relational-schema",
+      "nameEn": "Relational Schema",
+      "nameHi": null,
+      "sourceChapter": "relational-schema",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "sql",
+      "nameEn": "Sql",
+      "nameHi": null,
+      "sourceChapter": "sql",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "transactions",
+      "nameEn": "Transactions",
+      "nameHi": null,
+      "sourceChapter": "transactions",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-system",
+      "slug": "tuple-calculus",
+      "nameEn": "Tuple Calculus",
+      "nameHi": null,
+      "sourceChapter": "tuple-calculus",
+      "sourceSubjects": [
+        "database-management-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "database-management-warehousing",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "database-management-warehousing"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "dermatology-venereology",
+      "slug": "bullous-dermatoses-stis-cutan-8e2bbc0e2b",
+      "nameEn": "Bullous Dermatoses Stis Cutaneous Emergencies",
+      "nameHi": null,
+      "sourceChapter": "bullous-dermatoses-stis-cutaneous-emergencies",
+      "sourceSubjects": [
+        "dermatology-venereology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "dermatology-venereology",
+      "slug": "clinical-dermatology-papulosq-bf656d1ab4",
+      "nameEn": "Clinical Dermatology Papulosquamous Disorders",
+      "nameHi": null,
+      "sourceChapter": "clinical-dermatology-papulosquamous-disorders",
+      "sourceSubjects": [
+        "dermatology-venereology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "digital-circuits",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "digital-circuits"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "digital-logic",
+      "slug": "boolean-algebra",
+      "nameEn": "Boolean Algebra",
+      "nameHi": null,
+      "sourceChapter": "boolean-algebra",
+      "sourceSubjects": [
+        "digital-logic"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "digital-logic",
+      "slug": "combinational-circuit",
+      "nameEn": "Combinational Circuit",
+      "nameHi": null,
+      "sourceChapter": "combinational-circuit",
+      "sourceSubjects": [
+        "digital-logic"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "digital-logic",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "digital-logic"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "digital-logic",
+      "slug": "number-system",
+      "nameEn": "Number System",
+      "nameHi": null,
+      "sourceChapter": "number-system",
+      "sourceSubjects": [
+        "digital-logic"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "digital-logic",
+      "slug": "sequential-circuit",
+      "nameEn": "Sequential Circuit",
+      "nameHi": null,
+      "sourceChapter": "sequential-circuit",
+      "sourceSubjects": [
+        "digital-logic"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "binary-search-tree",
+      "nameEn": "Binary Search Tree",
+      "nameHi": null,
+      "sourceChapter": "binary-search-tree",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "combination",
+      "nameEn": "Combination",
+      "nameHi": null,
+      "sourceChapter": "combination",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "functions",
+      "nameEn": "Functions",
+      "nameHi": null,
+      "sourceChapter": "functions",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "graph-theory",
+      "nameEn": "Graph Theory",
+      "nameHi": null,
+      "sourceChapter": "graph-theory",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "graph-traversal",
+      "nameEn": "Graph Traversal",
+      "nameHi": null,
+      "sourceChapter": "graph-traversal",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "group-theory",
+      "nameEn": "Group Theory",
+      "nameHi": null,
+      "sourceChapter": "group-theory",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "interrupt",
+      "nameEn": "Interrupt",
+      "nameHi": null,
+      "sourceChapter": "interrupt",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "lattice",
+      "nameEn": "Lattice",
+      "nameHi": null,
+      "sourceChapter": "lattice",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "planar-graph",
+      "nameEn": "Planar Graph",
+      "nameHi": null,
+      "sourceChapter": "planar-graph",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "probability-theory",
+      "nameEn": "Probability Theory",
+      "nameHi": null,
+      "sourceChapter": "probability-theory",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "propositional-logic",
+      "nameEn": "Propositional Logic",
+      "nameHi": null,
+      "sourceChapter": "propositional-logic",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "recurrence",
+      "nameEn": "Recurrence",
+      "nameHi": null,
+      "sourceChapter": "recurrence",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "relation",
+      "nameEn": "Relation",
+      "nameHi": null,
+      "sourceChapter": "relation",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "set-theory",
+      "nameEn": "Set Theory",
+      "nameHi": null,
+      "sourceChapter": "set-theory",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "sorting",
+      "nameEn": "Sorting",
+      "nameHi": null,
+      "sourceChapter": "sorting",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "discrete-mathematics",
+      "slug": "web-technology",
+      "nameEn": "Web Technology",
+      "nameHi": null,
+      "sourceChapter": "web-technology",
+      "sourceSubjects": [
+        "discrete-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "electromagnetics",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "electromagnetics"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "electronic-devices",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "electronic-devices"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "electronic-devices",
+      "slug": "interrupt",
+      "nameEn": "Interrupt",
+      "nameHi": null,
+      "sourceChapter": "interrupt",
+      "sourceSubjects": [
+        "electronic-devices"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "emergency-medicine-toxicology",
+      "slug": "medical-toxicology-envenomation",
+      "nameEn": "Medical Toxicology Envenomation",
+      "nameHi": null,
+      "sourceChapter": "medical-toxicology-envenomation",
+      "sourceSubjects": [
+        "emergency-medicine-toxicology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "emergency-medicine-toxicology",
+      "slug": "resuscitation-critical-care-emergencies",
+      "nameEn": "Resuscitation Critical Care Emergencies",
+      "nameHi": null,
+      "sourceChapter": "resuscitation-critical-care-emergencies",
+      "sourceSubjects": [
+        "emergency-medicine-toxicology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "endocrinology-metabolism",
+      "slug": "adrenal-gland-disorders",
+      "nameEn": "Adrenal Gland Disorders",
+      "nameHi": null,
+      "sourceChapter": "adrenal-gland-disorders",
+      "sourceSubjects": [
+        "endocrinology-metabolism"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "endocrinology-metabolism",
+      "slug": "clinical-approach-general-endocrinology",
+      "nameEn": "Clinical Approach General Endocrinology",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-endocrinology",
+      "sourceSubjects": [
+        "endocrinology-metabolism"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "endocrinology-metabolism",
+      "slug": "diabetes-mellitus-metabolic-c-cb4f63a7e9",
+      "nameEn": "Diabetes Mellitus Metabolic Complications",
+      "nameHi": null,
+      "sourceChapter": "diabetes-mellitus-metabolic-complications",
+      "sourceSubjects": [
+        "endocrinology-metabolism"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "endocrinology-metabolism",
+      "slug": "lipid-metabolic-bone-disorders",
+      "nameEn": "Lipid Metabolic Bone Disorders",
+      "nameHi": null,
+      "sourceChapter": "lipid-metabolic-bone-disorders",
+      "sourceSubjects": [
+        "endocrinology-metabolism"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "endocrinology-metabolism",
+      "slug": "pituitary-hypothalamic-disorders",
+      "nameEn": "Pituitary Hypothalamic Disorders",
+      "nameHi": null,
+      "sourceChapter": "pituitary-hypothalamic-disorders",
+      "sourceSubjects": [
+        "endocrinology-metabolism"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "endocrinology-metabolism",
+      "slug": "thyroid-disorders",
+      "nameEn": "Thyroid Disorders",
+      "nameHi": null,
+      "sourceChapter": "thyroid-disorders",
+      "sourceSubjects": [
+        "endocrinology-metabolism"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "engineering-mathematics",
+      "slug": "calculus",
+      "nameEn": "Calculus",
+      "nameHi": null,
+      "sourceChapter": "calculus",
+      "sourceSubjects": [
+        "engineering-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "engineering-mathematics",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "engineering-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse",
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "engineering-mathematics",
+      "slug": "linear-algebra",
+      "nameEn": "Linear Algebra",
+      "nameHi": null,
+      "sourceChapter": "linear-algebra",
+      "sourceSubjects": [
+        "engineering-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "engineering-mathematics",
+      "slug": "numerical-method",
+      "nameEn": "Numerical Method",
+      "nameHi": null,
+      "sourceChapter": "numerical-method",
+      "sourceSubjects": [
+        "engineering-mathematics"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "antonyms",
+      "nameEn": "Antonyms",
+      "nameHi": null,
+      "sourceChapter": "antonyms",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "cloze-test",
+      "nameEn": "Cloze Test",
+      "nameHi": null,
+      "sourceChapter": "cloze-test",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "error-spotting",
+      "nameEn": "Error Spotting",
+      "nameHi": null,
+      "sourceChapter": "error-spotting",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "fill-in-the-blanks",
+      "nameEn": "Fill In The Blanks",
+      "nameHi": null,
+      "sourceChapter": "fill-in-the-blanks",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "homonyms-confusables",
+      "nameEn": "Homonyms Confusables",
+      "nameHi": null,
+      "sourceChapter": "homonyms-confusables",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "idioms-phrases",
+      "nameEn": "Idioms Phrases",
+      "nameHi": null,
+      "sourceChapter": "idioms-phrases",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "narration",
+      "nameEn": "Narration",
+      "nameHi": null,
+      "sourceChapter": "narration",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "one-word-substitution",
+      "nameEn": "One Word Substitution",
+      "nameHi": null,
+      "sourceChapter": "one-word-substitution",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "other",
+      "nameEn": "Other",
+      "nameHi": null,
+      "sourceChapter": "other",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "para-jumbles",
+      "nameEn": "Para Jumbles",
+      "nameHi": null,
+      "sourceChapter": "para-jumbles",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "reading-comprehension",
+      "nameEn": "Reading Comprehension",
+      "nameHi": null,
+      "sourceChapter": "reading-comprehension",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "sentence-improvement",
+      "nameEn": "Sentence Improvement",
+      "nameHi": null,
+      "sourceChapter": "sentence-improvement",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "spelling",
+      "nameEn": "Spelling",
+      "nameHi": null,
+      "sourceChapter": "spelling",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "synonyms",
+      "nameEn": "Synonyms",
+      "nameHi": null,
+      "sourceChapter": "synonyms",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "english",
+      "slug": "voice",
+      "nameEn": "Voice",
+      "nameHi": null,
+      "sourceChapter": "voice",
+      "sourceSubjects": [
+        "english"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "fluid-electrolyte-acid-base-disorders",
+      "slug": "acid-base-arterial-blood-gas-disorders",
+      "nameEn": "Acid Base Arterial Blood Gas Disorders",
+      "nameHi": null,
+      "sourceChapter": "acid-base-arterial-blood-gas-disorders",
+      "sourceSubjects": [
+        "fluid-electrolyte-acid-base-disorders"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "fluid-electrolyte-acid-base-disorders",
+      "slug": "calcium-magnesium-phosphate-disorders",
+      "nameEn": "Calcium Magnesium Phosphate Disorders",
+      "nameHi": null,
+      "sourceChapter": "calcium-magnesium-phosphate-disorders",
+      "sourceSubjects": [
+        "fluid-electrolyte-acid-base-disorders"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "fluid-electrolyte-acid-base-disorders",
+      "slug": "clinical-approach-diagnostic-workup",
+      "nameEn": "Clinical Approach Diagnostic Workup",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-diagnostic-workup",
+      "sourceSubjects": [
+        "fluid-electrolyte-acid-base-disorders"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "fluid-electrolyte-acid-base-disorders",
+      "slug": "potassium-balance-disorders",
+      "nameEn": "Potassium Balance Disorders",
+      "nameHi": null,
+      "sourceChapter": "potassium-balance-disorders",
+      "sourceSubjects": [
+        "fluid-electrolyte-acid-base-disorders"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "fluid-electrolyte-acid-base-disorders",
+      "slug": "sodium-water-homeostasis-disorders",
+      "nameEn": "Sodium Water Homeostasis Disorders",
+      "nameHi": null,
+      "sourceChapter": "sodium-water-homeostasis-disorders",
+      "sourceSubjects": [
+        "fluid-electrolyte-acid-base-disorders"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gastrointestinal-hepatobiliary",
+      "slug": "biliary-tract-pancreatic-disorders",
+      "nameEn": "Biliary Tract Pancreatic Disorders",
+      "nameHi": null,
+      "sourceChapter": "biliary-tract-pancreatic-disorders",
+      "sourceSubjects": [
+        "gastrointestinal-hepatobiliary"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gastrointestinal-hepatobiliary",
+      "slug": "clinical-approach-general-gas-a050ef1960",
+      "nameEn": "Clinical Approach General Gastroenterology",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-gastroenterology",
+      "sourceSubjects": [
+        "gastrointestinal-hepatobiliary"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gastrointestinal-hepatobiliary",
+      "slug": "esophageal-disorders",
+      "nameEn": "Esophageal Disorders",
+      "nameHi": null,
+      "sourceChapter": "esophageal-disorders",
+      "sourceSubjects": [
+        "gastrointestinal-hepatobiliary"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gastrointestinal-hepatobiliary",
+      "slug": "gastroduodenal-acid-peptic-disorders",
+      "nameEn": "Gastroduodenal Acid Peptic Disorders",
+      "nameHi": null,
+      "sourceChapter": "gastroduodenal-acid-peptic-disorders",
+      "sourceSubjects": [
+        "gastrointestinal-hepatobiliary"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gastrointestinal-hepatobiliary",
+      "slug": "hepatology-chronic-liver-disease",
+      "nameEn": "Hepatology Chronic Liver Disease",
+      "nameHi": null,
+      "sourceChapter": "hepatology-chronic-liver-disease",
+      "sourceSubjects": [
+        "gastrointestinal-hepatobiliary"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gastrointestinal-hepatobiliary",
+      "slug": "intestinal-disorders-malabsorption",
+      "nameEn": "Intestinal Disorders Malabsorption",
+      "nameHi": null,
+      "sourceChapter": "intestinal-disorders-malabsorption",
+      "sourceSubjects": [
+        "gastrointestinal-hepatobiliary"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "gate-da-mixed",
+      "slug": "gate-da-2024",
+      "nameEn": "Gate Da 2024",
+      "nameHi": null,
+      "sourceChapter": "gate-da-2024",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "gate-da-mixed",
+      "slug": "gate-da-2025",
+      "nameEn": "Gate Da 2025",
+      "nameHi": null,
+      "sourceChapter": "gate-da-2025",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2001",
+      "nameEn": "Gate Ec 2001",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2001",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2002",
+      "nameEn": "Gate Ec 2002",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2002",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2003",
+      "nameEn": "Gate Ec 2003",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2003",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2004",
+      "nameEn": "Gate Ec 2004",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2004",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2005",
+      "nameEn": "Gate Ec 2005",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2005",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2006",
+      "nameEn": "Gate Ec 2006",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2006",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2007",
+      "nameEn": "Gate Ec 2007",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2007",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2008",
+      "nameEn": "Gate Ec 2008",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2008",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2009",
+      "nameEn": "Gate Ec 2009",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2009",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2010",
+      "nameEn": "Gate Ec 2010",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2010",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2011",
+      "nameEn": "Gate Ec 2011",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2011",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2012",
+      "nameEn": "Gate Ec 2012",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2012",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2013",
+      "nameEn": "Gate Ec 2013",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2013",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2014-set-1",
+      "nameEn": "Gate Ec 2014 Set 1",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2014-set-1",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2014-set-2",
+      "nameEn": "Gate Ec 2014 Set 2",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2014-set-2",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2014-set-3",
+      "nameEn": "Gate Ec 2014 Set 3",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2014-set-3",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2014-set-4",
+      "nameEn": "Gate Ec 2014 Set 4",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2014-set-4",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2015-set-1",
+      "nameEn": "Gate Ec 2015 Set 1",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2015-set-1",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2015-set-2",
+      "nameEn": "Gate Ec 2015 Set 2",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2015-set-2",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2015-set-3",
+      "nameEn": "Gate Ec 2015 Set 3",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2015-set-3",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2016-set-1",
+      "nameEn": "Gate Ec 2016 Set 1",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2016-set-1",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2016-set-2",
+      "nameEn": "Gate Ec 2016 Set 2",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2016-set-2",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2016-set-3",
+      "nameEn": "Gate Ec 2016 Set 3",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2016-set-3",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2017-set-1",
+      "nameEn": "Gate Ec 2017 Set 1",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2017-set-1",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2017-set-2",
+      "nameEn": "Gate Ec 2017 Set 2",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2017-set-2",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2018",
+      "nameEn": "Gate Ec 2018",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2018",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2019",
+      "nameEn": "Gate Ec 2019",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2019",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2020",
+      "nameEn": "Gate Ec 2020",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2020",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2021",
+      "nameEn": "Gate Ec 2021",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2021",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2022",
+      "nameEn": "Gate Ec 2022",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2022",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2023",
+      "nameEn": "Gate Ec 2023",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2023",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2024",
+      "nameEn": "Gate Ec 2024",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2024",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2025",
+      "nameEn": "Gate Ec 2025",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2025",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "gate-ec-mixed",
+      "slug": "gate-ec-2026",
+      "nameEn": "Gate Ec 2026",
+      "nameHi": null,
+      "sourceChapter": "gate-ec-2026",
+      "sourceSubjects": [
+        "full-exam-papers"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "general-aptitude",
+      "slug": "ce",
+      "nameEn": "Ce",
+      "nameHi": null,
+      "sourceChapter": "ce",
+      "sourceSubjects": [
+        "general-aptitude-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "general-aptitude",
+      "slug": "general-aptitude-ce",
+      "nameEn": "General Aptitude Ce",
+      "nameHi": null,
+      "sourceChapter": "general-aptitude-ce",
+      "sourceSubjects": [
+        "general-aptitude-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "general-aptitude",
+      "slug": "general-aptitude-me",
+      "nameEn": "General Aptitude Me",
+      "nameHi": null,
+      "sourceChapter": "general-aptitude-me",
+      "sourceSubjects": [
+        "general-aptitude-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "general-aptitude",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "general-aptitude-cse",
+        "general-aptitude"
+      ],
+      "sourceBranches": [
+        "gate/cse",
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "general-aptitude",
+      "slug": "numerical-ability-cse",
+      "nameEn": "Numerical Ability Cse",
+      "nameHi": null,
+      "sourceChapter": "numerical-ability-cse",
+      "sourceSubjects": [
+        "general-aptitude-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "general-aptitude",
+      "slug": "verbal-ability-cse",
+      "nameEn": "Verbal Ability Cse",
+      "nameHi": null,
+      "sourceChapter": "verbal-ability-cse",
+      "sourceSubjects": [
+        "general-aptitude-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "art-culture",
+      "nameEn": "Art Culture",
+      "nameHi": null,
+      "sourceChapter": "art-culture",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "awards-honours",
+      "nameEn": "Awards Honours",
+      "nameHi": null,
+      "sourceChapter": "awards-honours",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "biology",
+      "nameEn": "Biology",
+      "nameHi": null,
+      "sourceChapter": "biology",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "books-authors",
+      "nameEn": "Books Authors",
+      "nameHi": null,
+      "sourceChapter": "books-authors",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "chemistry",
+      "nameEn": "Chemistry",
+      "nameHi": null,
+      "sourceChapter": "chemistry",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "current-affairs",
+      "nameEn": "Current Affairs",
+      "nameHi": null,
+      "sourceChapter": "current-affairs",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "economics",
+      "nameEn": "Economics",
+      "nameHi": null,
+      "sourceChapter": "economics",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "geography",
+      "nameEn": "Geography",
+      "nameHi": null,
+      "sourceChapter": "geography",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "history",
+      "nameEn": "History",
+      "nameHi": null,
+      "sourceChapter": "history",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "international-organisations",
+      "nameEn": "International Organisations",
+      "nameHi": null,
+      "sourceChapter": "international-organisations",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "other",
+      "nameEn": "Other",
+      "nameHi": null,
+      "sourceChapter": "other",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "physics",
+      "nameEn": "Physics",
+      "nameHi": null,
+      "sourceChapter": "physics",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "polity-constitution",
+      "nameEn": "Polity Constitution",
+      "nameHi": null,
+      "sourceChapter": "polity-constitution",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "schemes-government",
+      "nameEn": "Schemes Government",
+      "nameHi": null,
+      "sourceChapter": "schemes-government",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "science-technology",
+      "nameEn": "Science Technology",
+      "nameHi": null,
+      "sourceChapter": "science-technology",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "sports",
+      "nameEn": "Sports",
+      "nameHi": null,
+      "sourceChapter": "sports",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "general-awareness",
+      "slug": "static-gk",
+      "nameEn": "Static Gk",
+      "nameHi": null,
+      "sourceChapter": "static-gk",
+      "sourceSubjects": [
+        "general-awareness"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "hematology-medical-oncology",
+      "slug": "anemias-red-cell-disorders",
+      "nameEn": "Anemias Red Cell Disorders",
+      "nameHi": null,
+      "sourceChapter": "anemias-red-cell-disorders",
+      "sourceSubjects": [
+        "hematology-medical-oncology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "hematology-medical-oncology",
+      "slug": "hematologic-malignancies-plas-468ba3cb8e",
+      "nameEn": "Hematologic Malignancies Plasma Cell Disorders",
+      "nameHi": null,
+      "sourceChapter": "hematologic-malignancies-plasma-cell-disorders",
+      "sourceSubjects": [
+        "hematology-medical-oncology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "hematology-medical-oncology",
+      "slug": "hemostasis-coagulation-disorders",
+      "nameEn": "Hemostasis Coagulation Disorders",
+      "nameHi": null,
+      "sourceChapter": "hemostasis-coagulation-disorders",
+      "sourceSubjects": [
+        "hematology-medical-oncology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "bacterial-infections-sepsis",
+      "nameEn": "Bacterial Infections Sepsis",
+      "nameHi": null,
+      "sourceChapter": "bacterial-infections-sepsis",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "clinical-approach-general-inf-40d311c7d3",
+      "nameEn": "Clinical Approach General Infectious Diseases",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-infectious-diseases",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "fungal-opportunistic-infections",
+      "nameEn": "Fungal Opportunistic Infections",
+      "nameHi": null,
+      "sourceChapter": "fungal-opportunistic-infections",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "hiv-viral-infections",
+      "nameEn": "Hiv Viral Infections",
+      "nameHi": null,
+      "sourceChapter": "hiv-viral-infections",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "parasitic-vector-borne-diseases",
+      "nameEn": "Parasitic Vector Borne Diseases",
+      "nameHi": null,
+      "sourceChapter": "parasitic-vector-borne-diseases",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "tuberculosis-mycobacterial-infections",
+      "nameEn": "Tuberculosis Mycobacterial Infections",
+      "nameHi": null,
+      "sourceChapter": "tuberculosis-mycobacterial-infections",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "infectious-diseases-tropical-medicine",
+      "slug": "zoonoses-rickettsial-infections",
+      "nameEn": "Zoonoses Rickettsial Infections",
+      "nameHi": null,
+      "sourceChapter": "zoonoses-rickettsial-infections",
+      "sourceSubjects": [
+        "infectious-diseases-tropical-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "linear-algebra",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "linear-algebra"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "machine-learning",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "machine-learning"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "application-of-derivatives",
+      "nameEn": "Application Of Derivatives",
+      "nameHi": null,
+      "sourceChapter": "application-of-derivatives",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "area-under-curves",
+      "nameEn": "Area Under Curves",
+      "nameHi": null,
+      "sourceChapter": "area-under-curves",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "basic-of-mathematics",
+      "nameEn": "Basic Of Mathematics",
+      "nameHi": null,
+      "sourceChapter": "basic-of-mathematics",
+      "sourceSubjects": [
+        "maths"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "binomial-theorem",
+      "nameEn": "Binomial Theorem",
+      "nameHi": null,
+      "sourceChapter": "binomial-theorem",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "circle",
+      "nameEn": "Circle",
+      "nameHi": null,
+      "sourceChapter": "circle",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "complex-number",
+      "nameEn": "Complex Number",
+      "nameHi": null,
+      "sourceChapter": "complex-number",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "continuity-and-differentiability",
+      "nameEn": "Continuity And Differentiability",
+      "nameHi": null,
+      "sourceChapter": "continuity-and-differentiability",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "definite-integration",
+      "nameEn": "Definite Integration",
+      "nameHi": null,
+      "sourceChapter": "definite-integration",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "determinants",
+      "nameEn": "Determinants",
+      "nameHi": null,
+      "sourceChapter": "determinants",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "differential-equations",
+      "nameEn": "Differential Equations",
+      "nameHi": null,
+      "sourceChapter": "differential-equations",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "differentiation",
+      "nameEn": "Differentiation",
+      "nameHi": null,
+      "sourceChapter": "differentiation",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "ellipse",
+      "nameEn": "Ellipse",
+      "nameHi": null,
+      "sourceChapter": "ellipse",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "functions",
+      "nameEn": "Functions",
+      "nameHi": null,
+      "sourceChapter": "functions",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "hyperbola",
+      "nameEn": "Hyperbola",
+      "nameHi": null,
+      "sourceChapter": "hyperbola",
+      "sourceSubjects": [
+        "maths"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "indefinite-integration",
+      "nameEn": "Indefinite Integration",
+      "nameHi": null,
+      "sourceChapter": "indefinite-integration",
+      "sourceSubjects": [
+        "maths"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "inverse-trigonometric-functions",
+      "nameEn": "Inverse Trigonometric Functions",
+      "nameHi": null,
+      "sourceChapter": "inverse-trigonometric-functions",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "limits",
+      "nameEn": "Limits",
+      "nameHi": null,
+      "sourceChapter": "limits",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "matrices",
+      "nameEn": "Matrices",
+      "nameHi": null,
+      "sourceChapter": "matrices",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "parabola",
+      "nameEn": "Parabola",
+      "nameHi": null,
+      "sourceChapter": "parabola",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "permutation-combination",
+      "nameEn": "Permutation Combination",
+      "nameHi": null,
+      "sourceChapter": "permutation-combination",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "probability",
+      "nameEn": "Probability",
+      "nameHi": null,
+      "sourceChapter": "probability",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "quadratic-equation",
+      "nameEn": "Quadratic Equation",
+      "nameHi": null,
+      "sourceChapter": "quadratic-equation",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "sequences-and-series",
+      "nameEn": "Sequences And Series",
+      "nameHi": null,
+      "sourceChapter": "sequences-and-series",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "sets-and-relations",
+      "nameEn": "Sets And Relations",
+      "nameHi": null,
+      "sourceChapter": "sets-and-relations",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "statistics",
+      "nameEn": "Statistics",
+      "nameHi": null,
+      "sourceChapter": "statistics",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "straight-lines",
+      "nameEn": "Straight Lines",
+      "nameHi": null,
+      "sourceChapter": "straight-lines",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "three-dimensional-geometry",
+      "nameEn": "Three Dimensional Geometry",
+      "nameHi": null,
+      "sourceChapter": "three-dimensional-geometry",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "trigonometric-equations",
+      "nameEn": "Trigonometric Equations",
+      "nameHi": null,
+      "sourceChapter": "trigonometric-equations",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "trigonometric-ratios-identities",
+      "nameEn": "Trigonometric Ratios Identities",
+      "nameHi": null,
+      "sourceChapter": "trigonometric-ratios-identities",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "trigonometry-and-calculus",
+      "nameEn": "Trigonometry And Calculus",
+      "nameHi": null,
+      "sourceChapter": "trigonometry-and-calculus",
+      "sourceSubjects": [
+        "maths"
+      ],
+      "sourceBranches": [
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "mathematics",
+      "slug": "vector-algebra",
+      "nameEn": "Vector Algebra",
+      "nameHi": null,
+      "sourceChapter": "vector-algebra",
+      "sourceSubjects": [
+        "maths",
+        "mathematics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "iat"
+      ]
+    },
+    {
+      "subject": "nephrology-renal-medicine",
+      "slug": "acute-kidney-injury-tubuloint-b41b59ef89",
+      "nameEn": "Acute Kidney Injury Tubulointerstitial Diseases",
+      "nameHi": null,
+      "sourceChapter": "acute-kidney-injury-tubulointerstitial-diseases",
+      "sourceSubjects": [
+        "nephrology-renal-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "nephrology-renal-medicine",
+      "slug": "clinical-approach-general-nephrology",
+      "nameEn": "Clinical Approach General Nephrology",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-nephrology",
+      "sourceSubjects": [
+        "nephrology-renal-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "nephrology-renal-medicine",
+      "slug": "glomerular-chronic-kidney-diseases",
+      "nameEn": "Glomerular Chronic Kidney Diseases",
+      "nameHi": null,
+      "sourceChapter": "glomerular-chronic-kidney-diseases",
+      "sourceSubjects": [
+        "nephrology-renal-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "nephrology-renal-medicine",
+      "slug": "urinary-tract-infections-refl-b753bb956c",
+      "nameEn": "Urinary Tract Infections Reflux Nephropathy",
+      "nameHi": null,
+      "sourceChapter": "urinary-tract-infections-reflux-nephropathy",
+      "sourceSubjects": [
+        "nephrology-renal-medicine"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "network-theory",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "network-theory"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "cpu-scheduling",
+      "nameEn": "Cpu Scheduling",
+      "nameHi": null,
+      "sourceChapter": "cpu-scheduling",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "deadlock",
+      "nameEn": "Deadlock",
+      "nameHi": null,
+      "sourceChapter": "deadlock",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "disk-scheduling",
+      "nameEn": "Disk Scheduling",
+      "nameHi": null,
+      "sourceChapter": "disk-scheduling",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "file-systems",
+      "nameEn": "File Systems",
+      "nameHi": null,
+      "sourceChapter": "file-systems",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "intermediate-code-generation",
+      "nameEn": "Intermediate Code Generation",
+      "nameHi": null,
+      "sourceChapter": "intermediate-code-generation",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "io-interface",
+      "nameEn": "Io Interface",
+      "nameHi": null,
+      "sourceChapter": "io-interface",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "memory-management",
+      "nameEn": "Memory Management",
+      "nameHi": null,
+      "sourceChapter": "memory-management",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "minimum-spanning-tree",
+      "nameEn": "Minimum Spanning Tree",
+      "nameHi": null,
+      "sourceChapter": "minimum-spanning-tree",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "parsing",
+      "nameEn": "Parsing",
+      "nameHi": null,
+      "sourceChapter": "parsing",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "process",
+      "nameEn": "Process",
+      "nameHi": null,
+      "sourceChapter": "process",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "process-synchronization",
+      "nameEn": "Process Synchronization",
+      "nameHi": null,
+      "sourceChapter": "process-synchronization",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "secondary-storage",
+      "nameEn": "Secondary Storage",
+      "nameHi": null,
+      "sourceChapter": "secondary-storage",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "system-call",
+      "nameEn": "System Call",
+      "nameHi": null,
+      "sourceChapter": "system-call",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "operating-system",
+      "slug": "thread",
+      "nameEn": "Thread",
+      "nameHi": null,
+      "sourceChapter": "thread",
+      "sourceSubjects": [
+        "operating-system"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "alternating-current",
+      "nameEn": "Alternating Current",
+      "nameHi": null,
+      "sourceChapter": "alternating-current",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "atomic-physics",
+      "nameEn": "Atomic Physics",
+      "nameHi": null,
+      "sourceChapter": "atomic-physics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "capacitance",
+      "nameEn": "Capacitance",
+      "nameHi": null,
+      "sourceChapter": "capacitance",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "center-of-mass-momentum-and-collision",
+      "nameEn": "Center Of Mass Momentum And Collision",
+      "nameHi": null,
+      "sourceChapter": "center-of-mass-momentum-and-collision",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "current-electricity",
+      "nameEn": "Current Electricity",
+      "nameHi": null,
+      "sourceChapter": "current-electricity",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "dual-nature-of-matter",
+      "nameEn": "Dual Nature Of Matter",
+      "nameHi": null,
+      "sourceChapter": "dual-nature-of-matter",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "electromagnetic-induction",
+      "nameEn": "Electromagnetic Induction",
+      "nameHi": null,
+      "sourceChapter": "electromagnetic-induction",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "electromagnetic-waves",
+      "nameEn": "Electromagnetic Waves",
+      "nameHi": null,
+      "sourceChapter": "electromagnetic-waves",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "electrostatics",
+      "nameEn": "Electrostatics",
+      "nameHi": null,
+      "sourceChapter": "electrostatics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "experimental-physics",
+      "nameEn": "Experimental Physics",
+      "nameHi": null,
+      "sourceChapter": "experimental-physics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "gravitation",
+      "nameEn": "Gravitation",
+      "nameHi": null,
+      "sourceChapter": "gravitation",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "kinetic-theory-of-gases",
+      "nameEn": "Kinetic Theory Of Gases",
+      "nameHi": null,
+      "sourceChapter": "kinetic-theory-of-gases",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "laws-of-motion",
+      "nameEn": "Laws Of Motion",
+      "nameHi": null,
+      "sourceChapter": "laws-of-motion",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "magnetic-effects-of-current",
+      "nameEn": "Magnetic Effects Of Current",
+      "nameHi": null,
+      "sourceChapter": "magnetic-effects-of-current",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "magnetic-properties-of-matter",
+      "nameEn": "Magnetic Properties Of Matter",
+      "nameHi": null,
+      "sourceChapter": "magnetic-properties-of-matter",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "mathematics-in-physics",
+      "nameEn": "Mathematics In Physics",
+      "nameHi": null,
+      "sourceChapter": "mathematics-in-physics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "neet"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "mechanical-properties-of-fluids",
+      "nameEn": "Mechanical Properties Of Fluids",
+      "nameHi": null,
+      "sourceChapter": "mechanical-properties-of-fluids",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "mechanical-properties-of-solids",
+      "nameEn": "Mechanical Properties Of Solids",
+      "nameHi": null,
+      "sourceChapter": "mechanical-properties-of-solids",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "motion-in-one-dimension",
+      "nameEn": "Motion In One Dimension",
+      "nameHi": null,
+      "sourceChapter": "motion-in-one-dimension",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "motion-in-two-dimensions",
+      "nameEn": "Motion In Two Dimensions",
+      "nameHi": null,
+      "sourceChapter": "motion-in-two-dimensions",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "nuclear-physics",
+      "nameEn": "Nuclear Physics",
+      "nameHi": null,
+      "sourceChapter": "nuclear-physics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "oscillations",
+      "nameEn": "Oscillations",
+      "nameHi": null,
+      "sourceChapter": "oscillations",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "ray-optics",
+      "nameEn": "Ray Optics",
+      "nameHi": null,
+      "sourceChapter": "ray-optics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "rotational-motion",
+      "nameEn": "Rotational Motion",
+      "nameHi": null,
+      "sourceChapter": "rotational-motion",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "semiconductors",
+      "nameEn": "Semiconductors",
+      "nameHi": null,
+      "sourceChapter": "semiconductors",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "thermal-properties-of-matter",
+      "nameEn": "Thermal Properties Of Matter",
+      "nameHi": null,
+      "sourceChapter": "thermal-properties-of-matter",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "thermodynamics",
+      "nameEn": "Thermodynamics",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "thermodynamics-c",
+      "nameEn": "Thermodynamics C",
+      "nameHi": null,
+      "sourceChapter": "thermodynamics-c",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "units-and-dimensions",
+      "nameEn": "Units And Dimensions",
+      "nameHi": null,
+      "sourceChapter": "units-and-dimensions",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "vector-algebra",
+      "nameEn": "Vector Algebra",
+      "nameHi": null,
+      "sourceChapter": "vector-algebra",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/advanced"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "wave-optics",
+      "nameEn": "Wave Optics",
+      "nameHi": null,
+      "sourceChapter": "wave-optics",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "waves-and-sound",
+      "nameEn": "Waves And Sound",
+      "nameHi": null,
+      "sourceChapter": "waves-and-sound",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "work-energy-and-power",
+      "nameEn": "Work Energy And Power",
+      "nameHi": null,
+      "sourceChapter": "work-energy-and-power",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main"
+      ]
+    },
+    {
+      "subject": "physics",
+      "slug": "work-power-energy",
+      "nameEn": "Work Power Energy",
+      "nameHi": null,
+      "sourceChapter": "work-power-energy",
+      "sourceSubjects": [
+        "physics"
+      ],
+      "sourceBranches": [
+        "jee/main",
+        "jee/advanced",
+        "neet",
+        "iat"
+      ]
+    },
+    {
+      "subject": "probability-statistics",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "probability-statistics"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "programming-in-python",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "programming-in-python"
+      ],
+      "sourceBranches": [
+        "gate/da"
+      ]
+    },
+    {
+      "subject": "psychiatry-behavioral-health",
+      "slug": "depressive-anxiety-neurocogni-4025d0599e",
+      "nameEn": "Depressive Anxiety Neurocognitive Disorders",
+      "nameHi": null,
+      "sourceChapter": "depressive-anxiety-neurocognitive-disorders",
+      "sourceSubjects": [
+        "psychiatry-behavioral-health"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "psychiatry-behavioral-health",
+      "slug": "psychotic-mood-disorders",
+      "nameEn": "Psychotic Mood Disorders",
+      "nameHi": null,
+      "sourceChapter": "psychotic-mood-disorders",
+      "sourceSubjects": [
+        "psychiatry-behavioral-health"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "algebra",
+      "nameEn": "Algebra",
+      "nameHi": null,
+      "sourceChapter": "algebra",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "average",
+      "nameEn": "Average",
+      "nameHi": null,
+      "sourceChapter": "average",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "boats-streams",
+      "nameEn": "Boats Streams",
+      "nameHi": null,
+      "sourceChapter": "boats-streams",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "coordinate-geometry",
+      "nameEn": "Coordinate Geometry",
+      "nameHi": null,
+      "sourceChapter": "coordinate-geometry",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "data-interpretation",
+      "nameEn": "Data Interpretation",
+      "nameHi": null,
+      "sourceChapter": "data-interpretation",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "geometry",
+      "nameEn": "Geometry",
+      "nameHi": null,
+      "sourceChapter": "geometry",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "height-distance",
+      "nameEn": "Height Distance",
+      "nameHi": null,
+      "sourceChapter": "height-distance",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "mensuration",
+      "nameEn": "Mensuration",
+      "nameHi": null,
+      "sourceChapter": "mensuration",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "mixture-alligation",
+      "nameEn": "Mixture Alligation",
+      "nameHi": null,
+      "sourceChapter": "mixture-alligation",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "number-system",
+      "nameEn": "Number System",
+      "nameHi": null,
+      "sourceChapter": "number-system",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "other",
+      "nameEn": "Other",
+      "nameHi": null,
+      "sourceChapter": "other",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "partnership",
+      "nameEn": "Partnership",
+      "nameHi": null,
+      "sourceChapter": "partnership",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "percentage",
+      "nameEn": "Percentage",
+      "nameHi": null,
+      "sourceChapter": "percentage",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "pipes-cisterns",
+      "nameEn": "Pipes Cisterns",
+      "nameHi": null,
+      "sourceChapter": "pipes-cisterns",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "profit-loss",
+      "nameEn": "Profit Loss",
+      "nameHi": null,
+      "sourceChapter": "profit-loss",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "ratio-proportion",
+      "nameEn": "Ratio Proportion",
+      "nameHi": null,
+      "sourceChapter": "ratio-proportion",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "simple-compound-interest",
+      "nameEn": "Simple Compound Interest",
+      "nameHi": null,
+      "sourceChapter": "simple-compound-interest",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "simplification",
+      "nameEn": "Simplification",
+      "nameHi": null,
+      "sourceChapter": "simplification",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "time-speed-distance",
+      "nameEn": "Time Speed Distance",
+      "nameHi": null,
+      "sourceChapter": "time-speed-distance",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "time-work",
+      "nameEn": "Time Work",
+      "nameHi": null,
+      "sourceChapter": "time-work",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "quantitative-aptitude",
+      "slug": "trigonometry",
+      "nameEn": "Trigonometry",
+      "nameHi": null,
+      "sourceChapter": "trigonometry",
+      "sourceSubjects": [
+        "quantitative-aptitude"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "address-data-matching",
+      "nameEn": "Address Data Matching",
+      "nameHi": null,
+      "sourceChapter": "address-data-matching",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "analogy",
+      "nameEn": "Analogy",
+      "nameHi": null,
+      "sourceChapter": "analogy",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "arithmetic-reasoning",
+      "nameEn": "Arithmetic Reasoning",
+      "nameHi": null,
+      "sourceChapter": "arithmetic-reasoning",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "blood-relations",
+      "nameEn": "Blood Relations",
+      "nameHi": null,
+      "sourceChapter": "blood-relations",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "calendar-clock",
+      "nameEn": "Calendar Clock",
+      "nameHi": null,
+      "sourceChapter": "calendar-clock",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "coding-decoding",
+      "nameEn": "Coding Decoding",
+      "nameHi": null,
+      "sourceChapter": "coding-decoding",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "counting-figures",
+      "nameEn": "Counting Figures",
+      "nameHi": null,
+      "sourceChapter": "counting-figures",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "dice-cubes",
+      "nameEn": "Dice Cubes",
+      "nameHi": null,
+      "sourceChapter": "dice-cubes",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "direction-sense",
+      "nameEn": "Direction Sense",
+      "nameHi": null,
+      "sourceChapter": "direction-sense",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "figure-completion",
+      "nameEn": "Figure Completion",
+      "nameHi": null,
+      "sourceChapter": "figure-completion",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "mathematical-operations",
+      "nameEn": "Mathematical Operations",
+      "nameHi": null,
+      "sourceChapter": "mathematical-operations",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "mirror-water-image",
+      "nameEn": "Mirror Water Image",
+      "nameHi": null,
+      "sourceChapter": "mirror-water-image",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/chsl"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "odd-one-out",
+      "nameEn": "Odd One Out",
+      "nameHi": null,
+      "sourceChapter": "odd-one-out",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "order-ranking",
+      "nameEn": "Order Ranking",
+      "nameHi": null,
+      "sourceChapter": "order-ranking",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "other",
+      "nameEn": "Other",
+      "nameHi": null,
+      "sourceChapter": "other",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "seating-arrangement",
+      "nameEn": "Seating Arrangement",
+      "nameHi": null,
+      "sourceChapter": "seating-arrangement",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "series",
+      "nameEn": "Series",
+      "nameHi": null,
+      "sourceChapter": "series",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "statement-assumption",
+      "nameEn": "Statement Assumption",
+      "nameHi": null,
+      "sourceChapter": "statement-assumption",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "syllogism",
+      "nameEn": "Syllogism",
+      "nameHi": null,
+      "sourceChapter": "syllogism",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "venn-diagram",
+      "nameEn": "Venn Diagram",
+      "nameHi": null,
+      "sourceChapter": "venn-diagram",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/chsl"
+      ]
+    },
+    {
+      "subject": "reasoning",
+      "slug": "word-formation",
+      "nameEn": "Word Formation",
+      "nameHi": null,
+      "sourceChapter": "word-formation",
+      "sourceSubjects": [
+        "reasoning"
+      ],
+      "sourceBranches": [
+        "ssc/cgl",
+        "ssc/chsl",
+        "ssc/cpo",
+        "ssc/gd",
+        "ssc/mts",
+        "ssc/steno"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "clinical-approach-general-pulmonology",
+      "nameEn": "Clinical Approach General Pulmonology",
+      "nameHi": null,
+      "sourceChapter": "clinical-approach-general-pulmonology",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "interstitial-diffuse-lung-diseases",
+      "nameEn": "Interstitial Diffuse Lung Diseases",
+      "nameHi": null,
+      "sourceChapter": "interstitial-diffuse-lung-diseases",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "obstructive-airway-diseases",
+      "nameEn": "Obstructive Airway Diseases",
+      "nameHi": null,
+      "sourceChapter": "obstructive-airway-diseases",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "pleural-diseases-pneumothorax",
+      "nameEn": "Pleural Diseases Pneumothorax",
+      "nameHi": null,
+      "sourceChapter": "pleural-diseases-pneumothorax",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "pulmonary-infections",
+      "nameEn": "Pulmonary Infections",
+      "nameHi": null,
+      "sourceChapter": "pulmonary-infections",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "pulmonary-vascular-diseases-t-3b90da5974",
+      "nameEn": "Pulmonary Vascular Diseases Thromboembolism",
+      "nameHi": null,
+      "sourceChapter": "pulmonary-vascular-diseases-thromboembolism",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "respiratory-failure-critical-care",
+      "nameEn": "Respiratory Failure Critical Care",
+      "nameHi": null,
+      "sourceChapter": "respiratory-failure-critical-care",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "respiratory-system-pulmonology",
+      "slug": "thoracic-oncology-lung-neoplasms",
+      "nameEn": "Thoracic Oncology Lung Neoplasms",
+      "nameHi": null,
+      "sourceChapter": "thoracic-oncology-lung-neoplasms",
+      "sourceSubjects": [
+        "respiratory-system-pulmonology"
+      ],
+      "sourceBranches": [
+        "next/paper-1"
+      ]
+    },
+    {
+      "subject": "signals-and-systems",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "signals-and-systems"
+      ],
+      "sourceBranches": [
+        "gate/ec"
+      ]
+    },
+    {
+      "subject": "software-engg",
+      "slug": "divide-and-conquer",
+      "nameEn": "Divide And Conquer",
+      "nameHi": null,
+      "sourceChapter": "divide-and-conquer",
+      "sourceSubjects": [
+        "software-engg"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "software-engg",
+      "slug": "general-core-topics",
+      "nameEn": "General Core Topics",
+      "nameHi": null,
+      "sourceChapter": "general-core-topics",
+      "sourceSubjects": [
+        "software-engg"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "software-engg",
+      "slug": "regular-language",
+      "nameEn": "Regular Language",
+      "nameHi": null,
+      "sourceChapter": "regular-language",
+      "sourceSubjects": [
+        "software-engg"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "binary-tree",
+      "nameEn": "Binary Tree",
+      "nameHi": null,
+      "sourceChapter": "binary-tree",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "context-free-grammar",
+      "nameEn": "Context Free Grammar",
+      "nameHi": null,
+      "sourceChapter": "context-free-grammar",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "context-free-language",
+      "nameEn": "Context Free Language",
+      "nameHi": null,
+      "sourceChapter": "context-free-language",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "finite-automata",
+      "nameEn": "Finite Automata",
+      "nameHi": null,
+      "sourceChapter": "finite-automata",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "intermediate-code-generation",
+      "nameEn": "Intermediate Code Generation",
+      "nameHi": null,
+      "sourceChapter": "intermediate-code-generation",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "interrupt",
+      "nameEn": "Interrupt",
+      "nameHi": null,
+      "sourceChapter": "interrupt",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "push-down-automata",
+      "nameEn": "Push Down Automata",
+      "nameHi": null,
+      "sourceChapter": "push-down-automata",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "recursive-language",
+      "nameEn": "Recursive Language",
+      "nameHi": null,
+      "sourceChapter": "recursive-language",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "regular-expression",
+      "nameEn": "Regular Expression",
+      "nameHi": null,
+      "sourceChapter": "regular-expression",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "regular-grammar",
+      "nameEn": "Regular Grammar",
+      "nameHi": null,
+      "sourceChapter": "regular-grammar",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "regular-language",
+      "nameEn": "Regular Language",
+      "nameHi": null,
+      "sourceChapter": "regular-language",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "turing-machine",
+      "nameEn": "Turing Machine",
+      "nameHi": null,
+      "sourceChapter": "turing-machine",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "theory-of-computation",
+      "slug": "undecidability",
+      "nameEn": "Undecidability",
+      "nameHi": null,
+      "sourceChapter": "undecidability",
+      "sourceSubjects": [
+        "theory-of-computation"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "web-technology-only-for-isro-cse",
+      "slug": "syntax-directed-translation",
+      "nameEn": "Syntax Directed Translation",
+      "nameHi": null,
+      "sourceChapter": "syntax-directed-translation",
+      "sourceSubjects": [
+        "web-technology-only-for-isro-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    },
+    {
+      "subject": "web-technology-only-for-isro-cse",
+      "slug": "web-technology",
+      "nameEn": "Web Technology",
+      "nameHi": null,
+      "sourceChapter": "web-technology",
+      "sourceSubjects": [
+        "web-technology-only-for-isro-cse"
+      ],
+      "sourceBranches": [
+        "gate/cse"
+      ]
+    }
+  ]
+}

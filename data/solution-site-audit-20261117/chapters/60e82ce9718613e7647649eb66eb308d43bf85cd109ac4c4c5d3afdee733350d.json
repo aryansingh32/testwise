@@ -1,0 +1,127 @@
+{
+  "chapter_url": "/jee/advanced/physics/motion-in-one-dimension/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:12:07.538692+00:00",
+  "results": [
+    {
+      "id": "adv2-2019-P2-P-Q9",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 4",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "92ceac925cc1e5cc02a3f11e0eae8ad41efabb42cc68cd607dd5fcc50a6e4093",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/a-ball-is-thrown-from-ground-at-an-angle-with-adv2-201/"
+    },
+    {
+      "id": "adv2-2014-P1-P-Q11",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 5",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "f351191654e0bd9ededc692453c0f47b0cf6ed713d66a2af44f3a828b005b4be",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/airplanes-a-and-b-are-flying-with-constant-velocity-in-adv2-201/"
+    },
+    {
+      "id": "adv2-2014-P1-P-Q18",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 2",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "f24a9d2da212d8cc0763c745f5b7ab0f89bba3fcfe1b3f25dbd1c09e9eb454f9",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/a-rocket-is-moving-in-a-gravity-free-space-with-a-adv2-201/"
+    },
+    {
+      "id": "adv2-2011-P1-P-Q12",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "527b4ad106eb6d4ca61db42628674a75c600a6b7c86236fd7b3259031773635e",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/paragraph-for-question-nos-12-to-14-phase-space-adv2-201/"
+    },
+    {
+      "id": "adv2-2007-P1-P-Q15",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "8ad67c0308c024b97050e539d9c63d16a2ab42252a22e9b7ba1d41787924258a",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/motion-in-one-dimension/paragraph-for-question-nos-14-to-16-a-fixed-thermally-adv2-200/"
+    }
+  ]
+}

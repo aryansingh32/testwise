@@ -2,6 +2,8 @@ import type { PetActionId, PetEventRule, PetMicroEventId, PetPeekZone } from '@t
 import type { AnimationName } from './assets';
 import { createPetRng, type PetRng } from './rng';
 
+const MAX_QUEUE_SIZE = 8;
+
 export interface PetMicroEvent {
   id: string;
   ruleId: PetMicroEventId;
@@ -32,6 +34,15 @@ export interface PetMicroEvent {
   targetBell?: boolean;
   allowDuringForm?: boolean;
   explicitUserIntent?: boolean;
+}
+
+function compareEventRank(a: PetMicroEvent, b: PetMicroEvent): number {
+  const explicitDiff = (b.explicitUserIntent ? 1 : 0) - (a.explicitUserIntent ? 1 : 0);
+  if (explicitDiff !== 0) return explicitDiff;
+  const priorityDiff = b.priority - a.priority;
+  if (priorityDiff !== 0) return priorityDiff;
+  // Newer events win tie-breaks during eviction; FIFO among equal timestamps.
+  return b.createdAt - a.createdAt;
 }
 
 export class PetEventQueue {
@@ -65,27 +76,48 @@ export class PetEventQueue {
 
   enqueue(event: PetMicroEvent, rule?: PetEventRule, now = Date.now()): boolean {
     this.prune(now);
-    if (!event.id || !event.dedupeKey || !Number.isFinite(event.priority) ||
-        !Number.isFinite(event.createdAt) || !Number.isFinite(event.expiresAt) ||
-        event.createdAt > now || event.expiresAt <= now || event.expiresAt <= event.createdAt ||
-        !event.messageEn.trim() || !event.messageHi.trim()) return false;
+    if (
+      !event.id ||
+      !event.dedupeKey ||
+      !Number.isFinite(event.priority) ||
+      !Number.isFinite(event.createdAt) ||
+      !Number.isFinite(event.expiresAt) ||
+      event.createdAt > now ||
+      event.expiresAt <= now ||
+      event.expiresAt <= event.createdAt ||
+      !event.messageEn.trim() ||
+      !event.messageHi.trim()
+    ) {
+      return false;
+    }
     if (!this.canSchedule(rule, event.dedupeKey, now)) return false;
 
     const existingIdx = this.queue.findIndex((e) => e.dedupeKey === event.dedupeKey);
     if (existingIdx >= 0) return false;
 
-    // Coalesce multiple queued low-priority notifications/discoveries so users aren't spammed.
+    // Coalesce multiple queued low-priority notifications so users aren't spammed.
     if (event.ruleId === 'notification_arrived') {
       const idx = this.queue.findIndex((e) => e.ruleId === 'notification_arrived');
       if (idx >= 0) {
         this.queue[idx] = event;
+        this.queue.sort(compareEventRank);
         return true;
       }
     }
 
+    if (this.queue.length >= MAX_QUEUE_SIZE) {
+      this.queue.sort(compareEventRank);
+      const lowestIdx = this.queue.length - 1;
+      const victim = this.queue[lowestIdx];
+      // Evict lowest-priority entry only if incoming event strictly outranks it (or equals priority & is newer).
+      if (compareEventRank(event, victim) >= 0) {
+        return false;
+      }
+      this.queue.splice(lowestIdx, 1);
+    }
+
     this.queue.push(event);
-    this.queue.sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt);
-    if (this.queue.length > 8) this.queue.length = 8;
+    this.queue.sort(compareEventRank);
     return true;
   }
 
@@ -138,4 +170,3 @@ export class PetEventQueue {
     }
   }
 }
-

@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/ssc/chsl/reasoning/mirror-water-image/",
+  "exam": "ssc/chsl",
+  "checked_at": "2026-11-17T14:16:26.559319+00:00",
+  "results": [
+    {
+      "id": "ssc3c324865f5dc305",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "9d1df3658f4e876c250b0eb9062b33b008e913653b8563ae5b93d19d81774150",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/chsl/reasoning/mirror-water-image/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

@@ -25,6 +25,19 @@ export const Permission = {
   WALLET_WRITE: 'wallet.write',
   PROCTOR_VIEW: 'proctor.view',
   PROCTOR_ACT: 'proctor.act',
+  // Enterprise permissions
+  ANALYTICS_READ: 'analytics.read',
+  ANALYTICS_WRITE: 'analytics.write',
+  SECURITY_READ: 'security.read',
+  SECURITY_WRITE: 'security.write',
+  INCIDENTS_READ: 'incidents.read',
+  INCIDENTS_WRITE: 'incidents.write',
+  MONITORING_READ: 'monitoring.read',
+  MONITORING_WRITE: 'monitoring.write',
+  EXPORTS_READ: 'exports.read',
+  EXPORTS_WRITE: 'exports.write',
+  PAYMENTS_READ: 'payments.read',
+  PAYMENTS_WRITE: 'payments.write',
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
 
@@ -49,11 +62,18 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     'finance.read',
     'wallet.read',
     'proctor.view',
+    'analytics.read',
+    'monitoring.read',
+    'incidents.read',
+    'security.read',
   ],
   CONTENT: ['dashboard.view', 'content.read', 'content.write', 'content.review', 'tournament.read', 'store.write'],
-  FINANCE: ['dashboard.view', 'tournament.read', 'users.read', 'audit.read', 'finance.read', 'finance.write', 'support.read', 'wallet.read', 'wallet.write'],
-  FRAUD: ['dashboard.view', 'tournament.read', 'users.read', 'users.write', 'audit.read', 'results.write', 'support.read', 'wallet.read', 'proctor.view', 'proctor.act'],
+  FINANCE: ['dashboard.view', 'tournament.read', 'users.read', 'audit.read', 'finance.read', 'finance.write', 'support.read', 'wallet.read', 'wallet.write', 'payments.read', 'payments.write'],
+  FRAUD: ['dashboard.view', 'tournament.read', 'users.read', 'users.write', 'audit.read', 'results.write', 'support.read', 'wallet.read', 'proctor.view', 'proctor.act', 'security.read', 'security.write', 'analytics.read', 'exports.read'],
   SUPPORT: ['dashboard.view', 'tournament.read', 'users.read', 'support.read', 'support.write', 'finance.read', 'wallet.read'],
+  SECURITY: ['dashboard.view', 'security.read', 'security.write', 'analytics.read', 'exports.read', 'incidents.read', 'monitoring.read', 'users.read', 'audit.read'],
+  INCIDENT_COMMANDER: ['dashboard.view', 'incidents.read', 'incidents.write', 'monitoring.read', 'monitoring.write', 'analytics.read', 'security.read', 'exports.read'],
+  DATA_OFFICER: ['dashboard.view', 'exports.read', 'exports.write', 'analytics.read', 'audit.read', 'users.read'],
 };
 
 export function hasPermission(role: AdminRole, permission: Permission): boolean {

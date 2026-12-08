@@ -184,6 +184,14 @@ def extract_images_from_elements(elements) -> List[str]:
             deduped.append(img_url)
     return deduped
 
+def has_substantive_solution(text: str) -> bool:
+    """A coming-soon/unavailable placeholder is not a worked explanation."""
+    normalized = re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
+    return bool(normalized) and normalized not in {
+        'solution coming soon', 'no solution available', 'solution not available',
+        'solution unavailable', 'none', 'n a', 'na',
+    }
+
 def normalize_html_content(soup_el) -> str:
     """
     Normalizes HTML content:
@@ -306,9 +314,7 @@ def parse_question_card(card_html: str, chapter_url: str) -> Tuple[Optional[Dict
     sol_images = extract_images_from_elements(soln_el) if soln_el else []
 
     # Check solution availability
-    has_solution = True
-    if not solution_text or solution_text.strip().lower() in ('no solution available', 'solution not available', 'solution unavailable'):
-        has_solution = False
+    has_solution = bool(sol_images) or has_substantive_solution(solution_text)
 
     # ── Options Extraction ───────────────────────────────────────────────────
     options = {}

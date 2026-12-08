@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/ssc/cpo/general-awareness/history/",
+  "exam": "ssc/cpo",
+  "checked_at": "2026-11-17T14:17:23.509584+00:00",
+  "results": [
+    {
+      "id": "ssc670c3ccd514ac03",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "4dd0522c03fec30033e6c30cee4214fe18bbcc06ee22b71d309b589193d69446",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/cpo/general-awareness/history/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    },
+    {
+      "id": "sscc39cd7cca4053c8",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "bae491008c09342e2047d194e1705d33df6eca67a61d891164a82271b39414c5",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/cpo/general-awareness/history/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

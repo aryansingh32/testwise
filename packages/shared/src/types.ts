@@ -67,12 +67,23 @@ export interface BannerDto {
   ctaHi: string | null;
   color: string;
   imageUrl: string | null;
+  videoUrl: string | null;
   linkType: BannerLinkType;
   linkTarget: string | null;
+  placement?: 'HOME_CAROUSEL' | 'EVENT_AD' | 'HERO_CAROUSEL' | 'STORE_CAROUSEL';
+  sortOrder: number;
+  active: boolean;
+  startsAt: string | null;
+  endsAt: string | null;
+  interactiveOverlay?: {
+    type: 'COUNTDOWN' | 'CTA' | 'PROGRESS';
+    config: Record<string, unknown>;
+  };
 }
 
-export interface EventAdDto extends BannerDto {
+export interface EventAdDto extends Omit<BannerDto, 'placement'> {
   activeForMs: number;
+  placement: 'EVENT_AD';
 }
 
 export interface TournamentCardDto {
@@ -142,6 +153,7 @@ export interface LeaderboardEntryDto {
 export interface HomeDto {
   learning?: { answeredToday: number; dailyGoalQuestions: number; testsCompleted: number };
   banners: BannerDto[];
+  heroCarousel?: BannerDto[];
   eventAds?: EventAdDto[];
   sections: HomeSectionDto[];
   tournaments: TournamentCardDto[];

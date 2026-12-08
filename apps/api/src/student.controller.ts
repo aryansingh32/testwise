@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { User } from '@prisma/client';
@@ -6,6 +7,7 @@ import {
   checkoutSchema,
   razorpayVerifySchema,
   saveAnswersSchema,
+  seriesReviewSchema,
   ticketCreateSchema,
   ticketReplySchema,
   type FaqDto,
@@ -29,6 +31,7 @@ import { StoreService } from './store/store.service';
 import { RegistrationsService } from './tournaments/registrations.service';
 
 const startAttemptSchema = z.object({ proctorToken: z.string().max(4000).optional().nullable() }).default({});
+export const deletionRequestSchema = z.object({ reason: z.string().trim().max(2000).optional() }).strict().default({});
 const mockPaySchema = z.object({ outcome: z.enum(['success', 'failure']) });
 
 @Controller('v1')
@@ -46,6 +49,45 @@ export class StudentController {
   ) {}
 
   // ----- Store
+  @Get('store/marketplace')
+  marketplace(@CurrentUser() u: User) {
+    return this.store.marketplace(u.id);
+  }
+
+  @Get('store/browse')
+  browse(
+    @CurrentUser() u: User,
+    @Query('examId') examId?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('pricing') pricing?: string,
+    @Query('testKind') testKind?: string,
+    @Query('difficulty') difficulty?: string,
+    @Query('minTests') minTests?: string,
+    @Query('maxCoins') maxCoins?: string,
+    @Query('collectionSlug') collectionSlug?: string,
+    @Query('bookmarkedOnly') bookmarkedOnly?: string,
+    @Query('q') q?: string,
+    @Query('sort') sort?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.store.browse(u.id, {
+      examId,
+      subjectId,
+      pricing,
+      testKind,
+      difficulty,
+      minTests: minTests ? Number(minTests) : undefined,
+      maxCoins: maxCoins ? Number(maxCoins) : undefined,
+      collectionSlug,
+      bookmarkedOnly: bookmarkedOnly === 'true' || bookmarkedOnly === '1',
+      q,
+      sort,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+
   @Get('store/series')
   series(@CurrentUser() u: User, @Query('examId') examId?: string, @Query('q') q?: string) {
     return this.store.list(u.id, examId, q);
@@ -54,6 +96,32 @@ export class StudentController {
   @Get('store/series/:slug')
   seriesDetail(@CurrentUser() u: User, @Param('slug') slug: string) {
     return this.store.detail(u.id, slug);
+  }
+
+  @Post('store/series/:slug/view')
+  @HttpCode(200)
+  recordSeriesView(@CurrentUser() u: User, @Param('slug') slug: string) {
+    return this.store.recordView(u.id, slug);
+  }
+
+  @Post('store/series/:slug/bookmark')
+  @HttpCode(200)
+  toggleSeriesBookmark(@CurrentUser() u: User, @Param('slug') slug: string) {
+    return this.store.toggleBookmark(u.id, slug);
+  }
+
+  @Get('store/series/:slug/reviews')
+  seriesReviews(@Param('slug') slug: string) {
+    return this.store.listReviews(slug);
+  }
+
+  @Post('store/series/:slug/reviews')
+  submitSeriesReview(
+    @CurrentUser() u: User,
+    @Param('slug') slug: string,
+    @Body(new ZodPipe(seriesReviewSchema)) body: z.infer<typeof seriesReviewSchema>,
+  ) {
+    return this.store.submitReview(u.id, slug, body);
   }
 
   @Get('store/series/:slug/quote')
@@ -273,6 +341,14 @@ export class SupportController {
   async create(@CurrentUser() u: User, @Body(new ZodPipe(ticketCreateSchema)) body: z.infer<typeof ticketCreateSchema>) {
     const { ticketsEnabled } = await this.config.get('support.contact');
     if (!ticketsEnabled) throw new ForbiddenException('Support tickets are currently disabled');
+    if (body.orderId) {
+      const order = await this.prisma.order.findFirst({ where: { id: body.orderId, userId: u.id }, select: { id: true } });
+      if (!order) throw new NotFoundException('Order not found');
+    }
+    if (body.tournamentId) {
+      const t = await this.prisma.tournament.findFirst({ where: { id: body.tournamentId, status: { not: 'DRAFT' } }, select: { id: true } });
+      if (!t) throw new NotFoundException('Tournament not found');
+    }
     const t = await this.prisma.supportTicket.create({
       data: {
         userId: u.id, category: body.category, subject: body.subject, tournamentId: body.tournamentId ?? null, orderId: body.orderId ?? null,
@@ -299,6 +375,7 @@ export class SupportController {
   /** Personal data export (DPDP/GDPR-style access request). */
   @Get('me/export')
   @UseGuards(UserAuthGuard)
+  @Throttle({ default: { limit: 2, ttl: 60_000 } })
   async export(@CurrentUser() u: User) {
     const [user, registrations, attempts, orders, tickets, xp] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({ where: { id: u.id }, include: { exams: { include: { exam: { select: { nameEn: true } } } } } }),
@@ -315,7 +392,7 @@ export class SupportController {
 
   @Post('me/delete-request')
   @UseGuards(UserAuthGuard)
-  async deleteRequest(@CurrentUser() u: User, @Body() body: { reason?: string }) {
+  async deleteRequest(@CurrentUser() u: User, @Body(new ZodPipe(deletionRequestSchema)) body: z.infer<typeof deletionRequestSchema>) {
     const open = await this.prisma.supportTicket.findFirst({ where: { userId: u.id, category: 'DATA_DELETION', status: { not: 'CLOSED' } } });
     if (open) return { ticketId: open.id, alreadyRequested: true };
     const t = await this.prisma.supportTicket.create({
@@ -324,6 +401,23 @@ export class SupportController {
         messages: { create: { fromAdmin: false, authorId: u.id, body: body?.reason?.slice(0, 2000) || 'Please delete my account and personal data.' } },
       },
     });
+    if (this.prisma.gDPRRequest?.findFirst && this.prisma.gDPRRequest?.create) {
+      const openGdpr = await this.prisma.gDPRRequest.findFirst({
+        where: { userId: u.id, type: { in: ['erasure', 'deletion'] }, status: { in: ['pending', 'in_progress'] } },
+      });
+      if (!openGdpr) {
+        await this.prisma.gDPRRequest.create({
+          data: {
+            userId: u.id,
+            type: 'deletion',
+            status: 'pending',
+            verificationToken: randomBytes(16).toString('hex'),
+            verified: true,
+            reason: body?.reason?.slice(0, 1000) || 'Requested by student via account privacy settings.',
+          },
+        });
+      }
+    }
     await this.audit.log({ type: 'USER', id: u.id }, { action: 'user.deletion_requested', entityType: 'User', entityId: u.id, meta: { ticketId: t.id } });
     await this.notifications.event('DELETION_REQUESTED', u.id, {}, { link: `/support/${t.id}` });
     return { ticketId: t.id, alreadyRequested: false };

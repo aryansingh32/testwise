@@ -1,0 +1,251 @@
+﻿ref_id,exam,class,subject,topic,difficulty,type,question_en,question_hi,option_a_en,option_a_hi,option_b_en,option_b_hi,option_c_en,option_c_hi,option_d_en,option_d_hi,option_e_en,option_e_hi,option_f_en,option_f_hi,correct,numeric_tolerance,marks,negative_marks,solution_en,solution_hi,question_image,solution_image,tags,source,licence
+PYQBOX-gate-cse_engineering-mathematics_36,gate-cse,,engineering-mathematics,general-core-topics,MEDIUM,NUMERIC,The value of $3^{51} \;mod \;5$ is _____,$3^{51} \;mod \;5$ का मान _____ है।,,,,,,,,,,,,,2,0,1,0,"To find $3^{51} \pmod 5$, we can examine the powers of 3 modulo 5:
+$3^1 \equiv 3 \pmod 5$
+$3^2 \equiv 9 \equiv 4 \equiv -1 \pmod 5$
+$3^3 \equiv 12 \equiv 2 \pmod 5$
+$3^4 \equiv 1 \pmod 5$
+
+Since $51 = 4 \times 12 + 3$, we have:
+$3^{51} = (3^4)^{12} \times 3^3 \equiv 1^{12} \times 27 \equiv 2 \pmod 5$.
+
+Thus, the value of $3^{51} \bmod 5$ is 2.","$3^{51} \pmod 5$ का मान ज्ञात करने के लिए, हम मॉड्यूलो 5 में 3 की घातों के चक्र का उपयोग करते हैं:
+$3^1 \equiv 3 \pmod 5$
+$3^2 \equiv 9 \equiv 4 \equiv -1 \pmod 5$
+$3^3 \equiv 12 \equiv 2 \pmod 5$
+$3^4 \equiv 1 \pmod 5$
+
+चूँकि $51 = 4 \times 12 + 3$ है, अतः:
+$3^{51} = (3^4)^{12} \times 3^3 \equiv 1^{12} \times 27 \equiv 2 \pmod 5$
+
+अतः, $3^{51} \bmod 5$ का मान 2 है।",,,"pyq,year:2019,chapter:7a2c07a4b1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",GATE CSE 2019 | https://pyqbox.com/gate/cse/engineering-mathematics/general-core-topics/the-value-of-3-51-mod-5-is-gate-cse/,
+PYQBOX-gate-da_calculus--optimization_7,gate-da,,calculus-optimization,general-core-topics,MEDIUM,NUMERIC,$\lim\limits_{t \to +\infty} \sqrt{t^2 + t} - t =$ _____ (Round off to one decimal place),$\lim\limits_{t \to +\infty} \sqrt{t^2 + t} - t =$ _____ (एक दशमलव स्थान तक सन्निकटित करें),,,,,,,,,,,,,0.5,0,1,0,"To evaluate the limit:
+$$\lim_{t \to +\infty} \left(\sqrt{t^2 + t} - t\right)$$
+Rationalize the expression by multiplying and dividing by the conjugate $(\sqrt{t^2 + t} + t)$:
+$$\lim_{t \to +\infty} \frac{(\sqrt{t^2 + t} - t)(\sqrt{t^2 + t} + t)}{\sqrt{t^2 + t} + t} = \lim_{t \to +\infty} \frac{(t^2 + t) - t^2}{\sqrt{t^2 + t} + t} = \lim_{t \to +\infty} \frac{t}{\sqrt{t^2 + t} + t}$$
+Divide the numerator and denominator by $t$ (since $t > 0$, $\sqrt{t^2} = t$):
+$$= \lim_{t \to +\infty} \frac{1}{\sqrt{1 + \frac{1}{t}} + 1} = \frac{1}{\sqrt{1 + 0} + 1} = \frac{1}{2} = 0.5$$
+Rounding off to one decimal place gives 0.5.","सीमा का मान ज्ञात करने के लिए:
+$$\lim_{t \to +\infty} \left(\sqrt{t^2 + t} - t\right)$$
+संयुग्मी $(\sqrt{t^2 + t} + t)$ से गुणा और भाग करके व्यंजक का परिमेयकरण करते हैं:
+$$\lim_{t \to +\infty} \frac{(\sqrt{t^2 + t} - t)(\sqrt{t^2 + t} + t)}{\sqrt{t^2 + t} + t} = \lim_{t \to +\infty} \frac{(t^2 + t) - t^2}{\sqrt{t^2 + t} + t} = \lim_{t \to +\infty} \frac{t}{\sqrt{t^2 + t} + t}$$
+अंश और हर को $t$ से विभाजित करने पर ($t > 0$ होने पर $\sqrt{t^2} = t$):
+$$= \lim_{t \to +\infty} \frac{1}{\sqrt{1 + \frac{1}{t}} + 1} = \frac{1}{\sqrt{1 + 0} + 1} = \frac{1}{2} = 0.5$$
+एक दशमलव स्थान तक सन्निकटित मान 0.5 है।",,,"pyq,year:2025,chapter:7a2c07a4b1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",GATE DA 2025 | https://pyqbox.com/gate/da/calculus-optimization/general-core-topics/t-t-2-t-t-round-off-to-one-decimal-place-gate-da_/,
+PYQBOX-gate-ec_gate-ec-2010_60,gate-ec,,gate-ec-mixed,gate-ec-2010,MEDIUM,MCQ_SINGLE,If 137+276=435 how much is 731+672?,"यदि 137 + 276 = 435 है, तो 731 + 672 का मान कितना होगा?",534,534,1403,1403,1623,1623,1513,1513,,,,,C,,1,0,"Let the base of the number system be $b$. Since the digit 7 appears in the numbers, $b \ge 8$.
+Converting the equation $137_b + 276_b = 435_b$ to base 10:
+$(1 \cdot b^2 + 3 \cdot b + 7) + (2 \cdot b^2 + 7 \cdot b + 6) = 4 \cdot b^2 + 3 \cdot b + 5$
+$3b^2 + 10b + 13 = 4b^2 + 3b + 5$
+$b^2 - 7b - 8 = 0$
+$(b - 8)(b + 1) = 0$
+Since the base must be positive, $b = 8$.
+
+Now, add $731_8$ and $672_8$ in base 8:
+- Least significant digit (units): $1 + 2 = 3$
+- Next digit: $3 + 7 = 10_{10} = 1 \times 8 + 2 \implies$ write 2, carry 1
+- Most significant digit: $7 + 6 + 1 \text{ (carry)} = 14_{10} = 1 \times 8 + 6 \implies$ write 6, carry 1
+- Final carry: 1
+Thus, $731_8 + 672_8 = 1623_8$.
+Therefore, the correct option is C.","माना संख्या प्रणाली का आधार $b$ है। संख्याओं में अंक 7 आने के कारण $b \ge 8$ होगा।
+समीकरण $137_b + 276_b = 435_b$ को आधार 10 में परिवर्तित करने पर:
+$(1 \cdot b^2 + 3 \cdot b + 7) + (2 \cdot b^2 + 7 \cdot b + 6) = 4 \cdot b^2 + 3 \cdot b + 5$
+$3b^2 + 10b + 13 = 4b^2 + 3b + 5$
+$b^2 - 7b - 8 = 0$
+$(b - 8)(b + 1) = 0$
+चूँकि आधार धनात्मक होना चाहिए, अतः $b = 8$ (अष्टाधारी प्रणाली)।
+
+अब, आधार 8 में $731_8$ और $672_8$ का योग करते हैं:
+- इकाई स्थान: $1 + 2 = 3$
+- आधार-8 का दूसरा स्थान: $3 + 7 = 10_{10} = 1 \times 8 + 2 \implies 2$ लिखेंगे और हासिल 1
+- आधार-8 का तीसरा स्थान: $7 + 6 + 1 \text{ (हासिल)} = 14_{10} = 1 \times 8 + 6 \implies 6$ लिखेंगे और हासिल 1
+- अंतिम हासिल: 1
+अतः, $731_8 + 672_8 = 1623_8$ प्राप्त होता है।
+अतः सही विकल्प C है।",,,"pyq,year:2010,chapter:de5ca782a7,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",GATE EC 2010 | https://pyqbox.com/gate/ec/full-exam-papers/gate-ec-2010/if-137-276-435-how-much-is-731-672-gate-ec_/,
+PYQBOX-d6855824-826a-4462-9285-1023603190bd,jee-main,,chemistry,biomolecules,EASY,MCQ_SINGLE,The water soluble protein is:,जल में विलेय प्रोटीन है:,Fibrin,फाइब्रिन (Fibrin),Albumin,ऐल्बुमिन (Albumin),Myosin,मायोसीन (Myosin),Collagen,कोलेजन (Collagen),,,,,B,,1,0,"Albumin is a water-soluble globular protein. Among the given choices, albumin is the water-soluble option, so B is correct.",ऐल्बुमिन एक जल-विलेय गोलाकार (globular) प्रोटीन है। दिए गए विकल्पों में जल में विलेय प्रोटीन ऐल्बुमिन है; इसलिए विकल्प B सही है।,,,"pyq,year:2021,chapter:c678938485,topic:a8d60ebf01,subtopic:681fafcc5b,hindi-draft,practice-scoring,licence-unverified,ai-draft,pilot-only,solution-draft",JEE Main 2021 (25 Jul Shift 1) | https://pyqbox.com/jee/main/chemistry/biomolecules/the-water-soluble-protein-is-d6855824/,
+PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092,neet,,biology,botany-plant-kingdom,EASY,MCQ_SINGLE,Which one of the following plants is monoecious?,निम्नलिखित में से कौन-सा पौधा एकगृही (monoecious) है?,Marchantia,मार्केन्शिया (Marchantia),Pinus,पाइनस (Pinus),Cycas,साइकस (Cycas),Papaya,पपीता (Papaya),,,,,B,,1,0,"Pinus bears male and female cones on the same individual tree. A plant with both kinds of reproductive structures on the same individual is monoecious. Therefore B, Pinus, is correct.","एक ही पाइनस वृक्ष पर नर तथा मादा दोनों शंकु बनते हैं। जिस पौधे पर दोनों प्रकार की जनन संरचनाएँ एक ही व्यष्टि पर होती हैं, वह एकगृही (monoecious) होता है। इसलिए विकल्प B, पाइनस, सही है।",,,"pyq,year:2009,chapter:b6d3fe4eff,topic:d6533cfa2a,subtopic:c90875cbe3,hindi-draft,practice-scoring,licence-unverified,botany,ai-draft,pilot-only,solution-draft",NEET 2009 | https://pyqbox.com/neet/botany/plant-kingdom/which-one-of-the-following-plants-is-monoecious-ca50c375/,
+PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f,next-paper-1,,fluid-electrolyte-acid-base-disorders,sodium-water-homeostasis-disorders,MEDIUM,MCQ_SINGLE,"A 2-year-old child is admitted to the pediatric inpatient service for evaluation of failure to thrive and persistent metabolic acidosis. Serum chemistry analysis reveals: sodium (Na+) 140 mEq/L, potassium (K+) 3.0 mEq/L, chloride (Cl-) 112 mEq/L, bicarbonate (HCO3-) 16 mEq/L, calcium 8.8 mg/dL, and phosphate 3.2 mg/dL. Venous blood gas shows pH 7.22.
+
+Utilizing the traditional formula that incorporates potassium [Anion Gap = (Na+ + K+) - (Cl- + HCO3-)], which of the following represents the calculated serum anion gap value in mEq/L?","एक 2 वर्षीय बच्चे को विकास में विफलता (failure to thrive) और लगातार मेटाबोलिक एसिडोसिस के मूल्यांकन के लिए बाल रोग इनपेशेंट सेवा में भर्ती किया जाता है। सीरम रसायन विश्लेषण से पता चलता है: सोडियम (Na+) 140 mEq/L, पोटैशियम (K+) 3.0 mEq/L, क्लोराइड (Cl-) 112 mEq/L, बाइकार्बोनेट (HCO3-) 16 mEq/L, कैल्शियम 8.8 mg/dL, और फॉस्फेट 3.2 mg/dL। शिरापरक रक्त गैस (VBG) pH 7.22 दर्शाती है।
+
+पोटैशियम को सम्मिलित करने वाले पारंपरिक सूत्र [Anion Gap = (Na+ + K+) - (Cl- + HCO3-)] का उपयोग करते हुए, निम्नलिखित में से कौन-सा मान mEq/L में परिकलित सीरम एनायन गैप को दर्शाता है?",9 mEq/L,9 mEq/L,15 mEq/L,15 mEq/L,22 mEq/L,22 mEq/L,25 mEq/L,25 mEq/L,,,,,B,,1,0,"To calculate the serum anion gap using the provided formula that includes potassium:
+
+$$\text{Anion Gap} = (\text{Na}^+ + \text{K}^+) - (\text{Cl}^- + \text{HCO}_3^-)$$
+
+Given values:
+- $\text{Na}^+ = 140\text{ mEq/L}$
+- $\text{K}^+ = 3.0\text{ mEq/L}$
+- $\text{Cl}^- = 112\text{ mEq/L}$
+- $\text{HCO}_3^- = 16\text{ mEq/L}$
+
+Substitute the values into the formula:
+$$\text{Anion Gap} = (140 + 3.0) - (112 + 16) = 143 - 128 = 15\text{ mEq/L}$$
+
+Thus, the calculated anion gap is $15\text{ mEq/L}$.","पोटैशियम को सम्मिलित करने वाले दिए गए सूत्र का उपयोग करके सीरम एनायन गैप की गणना निम्नानुसार की जाती है:
+
+$$\text{Anion Gap} = (\text{Na}^+ + \text{K}^+) - (\text{Cl}^- + \text{HCO}_3^-)$$
+
+दिए गए मान:
+- $\text{Na}^+ = 140\text{ mEq/L}$
+- $\text{K}^+ = 3.0\text{ mEq/L}$
+- $\text{Cl}^- = 112\text{ mEq/L}$
+- $\text{HCO}_3^- = 16\text{ mEq/L}$
+
+सूत्र में मान रखने पर:
+$$\text{Anion Gap} = (140 + 3.0) - (112 + 16) = 143 - 128 = 15\text{ mEq/L}$$
+
+अतः, परिकलित सीरम एनायन गैप $15\text{ mEq/L}$ है।",,,"source-question-bank,year:2026,chapter:e231178eb5,topic:9f24ae2480,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,ai-draft,pilot-only,solution-draft",https://pyqbox.com/next/paper-1/fluid-electrolyte-acid-base-disorders/sodium-water-homeostasis-disorders/a-2-year-old-child-is-admitted-to-the-pediatric-863c8dc3/,
+PYQBOX-sscebac4a2747e1c04,ssc-cgl,,general-awareness,other,MEDIUM,MCQ_SINGLE,pH of milk of magnesia is .,मिल्क ऑफ मैग्नीशिया (milk of magnesia) का pH मान ______ होता है।,12,12,8,8,10,10,14,14,,,,,C,,1,0,"Milk of magnesia is an aqueous suspension of magnesium hydroxide. The school-textbook pH scale shows its approximate pH as 10; among these choices C (10) is the expected answer. This is an approximate educational value, not a concentration-independent constant.","मिल्क ऑफ मैग्नीशिया, मैग्नीशियम हाइड्रॉक्साइड का जलीय निलंबन है। विद्यालयी पाठ्यपुस्तक के pH पैमाने पर इसका लगभग pH 10 दर्शाया जाता है। इसलिए दिए गए विकल्पों में C (10) अपेक्षित उत्तर है। यह सन्निकट मान है, सांद्रता से स्वतंत्र कोई नियतांक नहीं।",,,"pyq,year:2022,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",SSC CGL 2022 | 6 Dec Shift 2,
+PYQBOX-ssc04ef63f82264c93,ssc-chsl,,general-awareness,other,MEDIUM,MCQ_SINGLE,Atomic number of copper is,कॉपर (तांबा) की परमाणु संख्या क्या है?,23,23,25,25,28,28,29,29,,,,,D,,1,0,"Copper is a transition metal with the chemical symbol $\text{Cu}$. Its atomic number is 29, corresponding to 29 protons in its nucleus. Its electronic configuration is $[\text{Ar}]\, 3d^{10} 4s^1$.","कॉपर (तांबा) एक संक्रमण धातु है जिसका रासायनिक प्रतीक $\text{Cu}$ है। इसकी परमाणु संख्या 29 होती है, अर्थात इसके नाभिक में 29 प्रोटॉन होते हैं। इसका इलेक्ट्रॉनिक विन्यास $[\text{Ar}]\, 3d^{10} 4s^1$ होता है।",,,"pyq,year:2020,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",SSC CHSL 2020 | 17 Mar Shift 2,
+PYQBOX-ssc471fa412983cbea,ssc-cpo,,quantitative-aptitude,number-system,MEDIUM,MCQ_SINGLE,Find the HCF of 238 and 832.,238 और 832 का महत्तम समापवर्तक (HCF) ज्ञात कीजिए।,16,16,8,8,2,2,14,14,,,,,C,,1,0,"To find the Highest Common Factor (HCF) of 238 and 832:
+
+Prime factorization of 238:
+$$238 = 2 \times 119 = 2 \times 7 \times 17$$
+
+Prime factorization of 832:
+$$832 = 2^6 \times 13$$
+
+Comparing the prime factors:
+- The only common prime factor is 2, with the lowest power being $2^1 = 2$.
+- 832 is not divisible by 7 ($832 = 7 \times 118 + 6$).
+- 832 is not divisible by 17 ($832 = 17 \times 48 + 16$).
+
+Therefore, $\text{HCF}(238, 832) = 2$.","238 और 832 का महत्तम समापवर्तक (HCF) ज्ञात करने के लिए:
+
+238 का अभाज्य गुणनखंडन:
+$$238 = 2 \times 7 \times 17$$
+
+832 का अभाज्य गुणनखंडन:
+$$832 = 2^6 \times 13$$
+
+दोनों में उभयनिष्ठ अभाज्य गुणनखंड केवल 2 है, जिसकी न्यूनतम घात $2^1 = 2$ है।
+7 और 17 से 832 विभाजित नहीं होता है।
+
+अतः, $\text{HCF}(238, 832) = 2$ है।",,,"pyq,year:2022,chapter:d3cff90346,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,ai-draft,pilot-only,solution-draft",SSC CPO 2022 | 10 Nov Shift 1,
+PYQBOX-sscaefd5f84cba27ec,ssc-gd,,quantitative-aptitude,simplification,MEDIUM,MCQ_SINGLE,Evaluate: 32 ÷ 8 × 3 - 3 × 3,मान ज्ञात कीजिए: 32 ÷ 8 × 3 - 3 × 3,3,3,2,2,6,6,5,5,,,,,A,,1,0,"Using the order of operations (BODMAS/PEMDAS):
+
+Given expression:
+$$32 \div 8 \times 3 - 3 \times 3$$
+
+Step 1: Perform division:
+$$32 \div 8 = 4$$
+
+Step 2: Perform multiplications from left to right:
+$$4 \times 3 = 12$$
+$$3 \times 3 = 9$$
+
+Step 3: Perform subtraction:
+$$12 - 9 = 3$$
+
+Therefore, the evaluated value is 3.","संक्रियाओं के क्रम (BODMAS नियम) के अनुसार:
+
+दिया गया व्यंजक:
+$$32 \div 8 \times 3 - 3 \times 3$$
+
+चरण 1: पहले भाग करें:
+$$32 \div 8 = 4$$
+
+चरण 2: फिर गुणा करें:
+$$4 \times 3 = 12$$
+$$3 \times 3 = 9$$
+
+चरण 3: अंत में घटाव करें:
+$$12 - 9 = 3$$
+
+अतः, सही मान 3 है।",,,"pyq,year:2025,chapter:11f797e8a2,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,ai-draft,pilot-only,solution-draft",SSC GD 2025 | 5 Feb Shift 2,
+PYQBOX-sscffb32d328b00b24,ssc-mts,,general-awareness,other,MEDIUM,MCQ_SINGLE,What is the symbol of gold?,सोने (गोल्ड) का रासायनिक प्रतीक क्या है?,Hg,Hg,Ag,Ag,Au,Au,Mg,Mg,,,,,C,,1,0,"The chemical symbol for gold is Au, which comes from the Latin word 'Aurum'.
+- Hg is the symbol for Mercury (Hydrargyrum).
+- Ag is the symbol for Silver (Argentum).
+- Mg is the symbol for Magnesium.","सोने (गोल्ड) का रासायनिक प्रतीक Au है, जो लैटिन शब्द 'ऑरम' (Aurum) से लिया गया है।
+- Hg पारा (मर्करी) का प्रतीक है।
+- Ag चांदी (सिल्वर) का प्रतीक है।
+- Mg मैग्नीशियम का प्रतीक है।",,,"pyq,year:2019,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",SSC MTS 2019 | 6 Aug Shift 2,
+PYQBOX-ssc5ec2ce2c982b79d,ssc-steno,,reasoning,other,MEDIUM,MCQ_SINGLE,B A F E J I P O $-^{?}$ U,श्रृंखला में लुप्त अक्षर ज्ञात कीजिए: B A F E J I P O $-^{?}$ U,V,V,T,T,S,S,Q,Q,,,,,A,,1,0,"The series can be divided into pairs of letters:
+(B, A), (F, E), (J, I), (P, O), (?, U)
+
+In each pair:
+- The second letter is a vowel in order: A, E, I, O, U.
+- The first letter is the immediate successor of the second letter in the alphabet:
+  - A + 1 = B
+  - E + 1 = F
+  - I + 1 = J
+  - O + 1 = P
+  - U + 1 = V
+
+Therefore, the missing letter is V.","इस श्रृंखला को अक्षरों के युग्मों में विभाजित किया जा सकता है:
+(B, A), (F, E), (J, I), (P, O), (?, U)
+
+प्रत्येक युग्म में:
+- दूसरा अक्षर वर्णमाला के स्वर (vowels) क्रम में है: A, E, I, O, U।
+- पहला अक्षर, दूसरे अक्षर के ठीक बाद आने वाला अक्षर है:
+  - A + 1 = B
+  - E + 1 = F
+  - I + 1 = J
+  - O + 1 = P
+  - U + 1 = V
+
+अतः, लुप्त अक्षर V है।",,,"pyq,year:2013,chapter:d9298a10d1,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,ai-draft,pilot-only,solution-draft",SSC Stenographer 2013 | 29 Dec,
+PYQBOX-gate-cse_compiler-design_23,gate-cse,,compiler-design,parsing,MEDIUM,MCQ_MULTI,Which of the following is/are Bottom-Up Parser(s)?,निम्नलिखित में से कौन-सा/से बॉटम-अप पार्सर (Bottom-Up Parser) है/हैं?,Shift-reduce Parser,शिफ्ट-रिड्यूस पार्सर (Shift-reduce Parser),Predictive Parser,प्रेडिक्टिव पार्सर (Predictive Parser),LL(1) Parser,LL(1) पार्सर (LL(1) Parser),LR Parser,LR पार्सर (LR Parser),,,,,"A,D",,1,0,"Parsers can be broadly classified into Top-Down and Bottom-Up parsers:
+- Bottom-Up Parsers include Shift-Reduce parsers, Operator Precedence parsers, and LR parsers (LR(0), SLR(1), LALR(1), CLR(1)).
+- Top-Down Parsers include Recursive Descent parsers, Predictive parsers, and LL parsers (like LL(1)).
+
+Therefore, Shift-reduce Parser (A) and LR Parser (D) are Bottom-Up Parsers.","पार्सर्स को मुख्य रूप से टॉप-डाउन और बॉटम-अप पार्सर्स में वर्गीकृत किया जाता है:
+- बॉटम-अप पार्सर्स में शिफ्ट-रिड्यूस पार्सर, ऑपरेटर प्रेसिडेंस पार्सर और LR पार्सर (LR(0), SLR(1), LALR(1), CLR(1)) शामिल हैं।
+- टॉप-डाउन पार्सर्स में रिकर्सिव डिसेंट पार्सर, प्रेडिक्टिव पार्सर और LL पार्सर (जैसे LL(1)) शामिल हैं।
+
+अतः, शिफ्ट-रिड्यूस पार्सर (A) और LR पार्सर (D) बॉटम-अप पार्सर हैं।",,,"pyq,year:2024,chapter:eb6f099bde,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,ai-draft,pilot-only,solution-draft",GATE CSE 2024 SET-1 | https://pyqbox.com/gate/cse/compiler-design/parsing/which-of-the-following-is-are-bottom-up-parser-s-gate-cse/,
+PYQBOX-gate-ec_gate-ec-2016-set-2_10,gate-ec,,gate-ec-mixed,gate-ec-2016-set-2,MEDIUM,NUMERIC,The energy of the signal $x(t)=\frac{sin(4\pi t)}{4\pi t}$ is ________,सिग्नल $x(t)=\frac{sin(4\pi t)}{4\pi t}$ की ऊर्जा (energy) ________ है।,,,,,,,,,,,,,0.25,0.01,1,0,"The given signal is:
+$$x(t) = \frac{\sin(4\pi t)}{4\pi t}$$
+
+Using Parseval's theorem, the energy of a signal $x(t)$ is given by:
+$$E = \int_{-\infty}^{\infty} |x(t)|^2 dt = \int_{-\infty}^{\infty} |X(f)|^2 df$$
+
+The Fourier transform of $\frac{\sin(2\pi W t)}{\pi t}$ is a rectangular pulse $\text{rect}\left(\frac{f}{2W}\right)$ of width $2W$ and amplitude $1$.
+Here, we can rewrite $x(t)$ as:
+$$x(t) = \frac{1}{4} \left(\frac{\sin(2\pi (2) t)}{\pi t}\right)$$
+where $W = 2$.
+
+Thus, its Fourier transform is:
+$$X(f) = \frac{1}{4} \text{rect}\left(\frac{f}{4}\right) = \begin{cases} \frac{1}{4}, & -2 \le f \le 2 \\ 0, & \text{otherwise} \end{cases}$$
+
+Now, calculate the energy:
+$$E = \int_{-2}^{2} \left|\frac{1}{4}\right|^2 df = \frac{1}{16} \times (2 - (-2)) = \frac{4}{16} = 0.25$$","दिया गया सिग्नल है:
+$$x(t) = \frac{\sin(4\pi t)}{4\pi t}$$
+
+पार्सिवल प्रमेय (Parseval's theorem) के अनुसार, सिग्नल $x(t)$ की ऊर्जा निम्न प्रकार दी जाती है:
+$$E = \int_{-\infty}^{\infty} |x(t)|^2 dt = \int_{-\infty}^{\infty} |X(f)|^2 df$$
+
+$\frac{\sin(2\pi W t)}{\pi t}$ का फूरियर रूपांतरण एक आयताकार पल्स $\text{rect}\left(\frac{f}{2W}\right)$ होता है, जिसकी चौड़ाई $2W$ और आयाम $1$ होता है।
+यहाँ, हम $x(t)$ को इस प्रकार लिख सकते हैं:
+$$x(t) = \frac{1}{4} \left(\frac{\sin(2\pi (2) t)}{\pi t}\right)$$
+जहाँ $W = 2$ है।
+
+अतः, इसका फूरियर रूपांतरण है:
+$$X(f) = \frac{1}{4} \text{rect}\left(\frac{f}{4}\right) = \begin{cases} \frac{1}{4}, & -2 \le f \le 2 \\ 0, & \text{अन्यथा} \end{cases}$$
+
+अब ऊर्जा की गणना करते हैं:
+$$E = \int_{-2}^{2} \left|\frac{1}{4}\right|^2 df = \frac{1}{16} \times 4 = 0.25$$",,,"pyq,year:2016,chapter:442eef8fc7,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,taxonomy-review,numeric-range-mapped,ai-draft,pilot-only,solution-draft",GATE EC 2016 SET-2 | https://pyqbox.com/gate/ec/full-exam-papers/gate-ec-2016-set-2/the-energy-of-the-signal-x-t-sin-4-t-4-t-is-gate-ec_/,
+PYQBOX-ssc2d17c11ddc132ee,ssc-cgl,,english,spelling,MEDIUM,MCQ_SINGLE,Select the misspelt word.,गलत वर्तनी (misspelt) वाले शब्द का चयन कीजिए।,sense,sense,strech,strech,swallow,swallow,survey,survey,,,,,B,,1,0,"The incorrectly spelt word is 'strech'. The correct spelling is 'stretch'.
+All other words are spelled correctly:
+- sense
+- swallow
+- survey","अशुद्ध वर्तनी वाला शब्द 'strech' है। इसका सही रूप 'stretch' है।
+अन्य सभी शब्दों की वर्तनी सही है:
+- sense
+- swallow
+- survey",,,"pyq,year:2020,chapter:a6105b3238,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,ai-draft,pilot-only,solution-draft",SSC CGL 2020 Tier 2 Paper 2 | 16 Nov,
+PYQBOX-gate-cse_digital-logic_182,gate-cse,,digital-logic,boolean-algebra,MEDIUM,MCQ_SINGLE,The output Y of the given circuit,दिए गए परिपथ का आउटपुट Y क्या है?,1,1,0,0,X,X,X',X',,,,,C,,1,0,"The circuit consists of three cascaded XOR gates:
+1. For the first XOR gate, the inputs are $0$ and $X$:
+   $$\text{Output}_1 = 0 \oplus X = X$$
+2. For the second XOR gate, the inputs are the output of the first gate (which is $X$) and $X$:
+   $$\text{Output}_2 = X \oplus X = 0$$
+3. For the third XOR gate, the inputs are the output of the second gate (which is $0$) and $X$:
+   $$Y = 0 \oplus X = X$$
+
+Thus, the output $Y$ is equal to $X$.","दिए गए परिपथ में तीन XOR गेट श्रेणीबद्ध (cascaded) हैं:
+1. पहले XOR गेट के लिए इनपुट $0$ और $X$ हैं:
+   $$\text{Output}_1 = 0 \oplus X = X$$
+2. दूसरे XOR गेट के लिए इनपुट पहले गेट का आउटपुट ($X$) और $X$ हैं:
+   $$\text{Output}_2 = X \oplus X = 0$$
+3. तीसरे XOR गेट के लिए इनपुट दूसरे गेट का आउटपुट ($0$) और $X$ हैं:
+   $$Y = 0 \oplus X = X$$
+
+अतः, आउटपुट $Y$ का मान $X$ है।",36c76dd3e3d1a2b86ac8e9d54a90173b.webp,,"pyq,year:2008,chapter:4653c0c17b,topic:e3b0c44298,subtopic:e3b0c44298,hindi-draft,practice-scoring,licence-unverified,difficulty-unverified,ai-draft,pilot-only,solution-draft",GATE CSE 2008 | https://pyqbox.com/gate/cse/digital-logic/boolean-algebra/the-output-y-of-the-given-circuit-gate-cse/,

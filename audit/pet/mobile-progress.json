@@ -1,0 +1,3016 @@
+{
+  "progress": [
+    {
+      "file": "apps/mobile/src/pet/PetProvider.tsx",
+      "linesRead": [
+        [
+          1,
+          2871
+        ]
+      ],
+      "lineCount": 2871,
+      "status": "complete",
+      "sha256": "8566745381b69187353637b6f7e4088d7a73186c61ff915cc230452359475991",
+      "timestamp": "2026-12-08T07:26:40.056167+00:00",
+      "functionsUnderstood": [
+        "PetProvider",
+        "PetBoundary",
+        "PetHelpButton",
+        "Companion startup and route visibility",
+        "account preferences/history hydration",
+        "initializeIntelligence",
+        "fetchContext",
+        "dispatchQueuedEvent",
+        "runThinkingLookup",
+        "explain",
+        "tutorial measurement and navigation",
+        "anchor event attribution",
+        "motion lifecycle",
+        "handleSubmitSupport",
+        "PetDevOverlay"
+      ],
+      "dependencies": [
+        "PetAnimation",
+        "PetBubble",
+        "PetAnchorRegistry",
+        "shared pet config and route policy",
+        "auth session",
+        "React Query cache",
+        "client API",
+        "behavior/queue/decision/promotion engines",
+        "psychology and collective client stores"
+      ],
+      "findings": [
+        "M-01 Async work can outlive account switch",
+        "M-02 One-time revenue candidate build",
+        "M-03 Interactive tutorial does not follow next",
+        "M-04 Old event on route change",
+        "M-05 Presentation logged before actual render",
+        "M-06 Scoped context refresh bypasses cache",
+        "M-07 Cross-page replay omits start",
+        "M-08 Help button lacks blocked-state UX",
+        "M-09 Home post-greeting autoprompt bypasses session caps"
+      ],
+      "unresolvedQuestions": [
+        "Validate lifecycle behavior against clean browser fixtures and actual native UI when available"
+      ]
+    },
+    {
+      "file": "apps/mobile/src/pet/decisionEngine.ts",
+      "linesRead": [
+        [
+          1,
+          155
+        ]
+      ],
+      "lineCount": 155,
+      "status": "complete",
+      "sha256": "ba59b7e8b5b187cfcbb79e0175dce4e1eb55008c47b0aea69a2d50edf9a32046",
+      "timestamp": "2026-12-08T07:28:29.146810+00:00",
+      "functionsUnderstood": [
+        "evaluatePetDecision: expiry, route protection, segmentation, gates, thresholds, scoring"
+      ],
+      "dependencies": [
+        "promotionPolicy",
+        "segments",
+        "shared petProtectedRoute",
+        "PetEventQueue interface"
+      ],
+      "findings": [
+        "M-04 No source-route validation for candidates",
+        "M-09 Priority >=28 bypasses generic minimum cooldown"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/promotionPolicy.ts",
+      "linesRead": [
+        [
+          1,
+          147
+        ]
+      ],
+      "lineCount": 147,
+      "status": "complete",
+      "sha256": "073b06e7890399d3b34b15b93bd6ffb6340db9afac5409c4bcd11990832b484b",
+      "timestamp": "2026-12-08T07:28:29.301954+00:00",
+      "functionsUnderstood": [
+        "promotionDecision",
+        "canShowCommercial",
+        "commercialRules"
+      ],
+      "dependencies": [
+        "context promotionAuth",
+        "PetBehaviorProfile",
+        "micro-event action route and category"
+      ],
+      "findings": [
+        "Legacy commercial classification relies on explicit rule IDs; manual menu actions do not pass through this function",
+        "Explicit purchase help uses cached context for minor eligibility"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/events.ts",
+      "linesRead": [
+        [
+          1,
+          141
+        ]
+      ],
+      "lineCount": 141,
+      "status": "complete",
+      "sha256": "66b0fceba1b2bd1bb8e8ecb2c80a7ec489eb541590382492507d1c4ff34e0695",
+      "timestamp": "2026-12-08T07:28:32.062818+00:00",
+      "functionsUnderstood": [
+        "PetEventQueue enqueue/cooldowns/deduplication/coalescing/prune",
+        "PetMicroEvent"
+      ],
+      "dependencies": [
+        "shared event schema",
+        "animation names",
+        "rng"
+      ],
+      "findings": [
+        "M-01 clearAll keeps remembered cooldown and dedupe maps",
+        "M-04 event has no source route"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/behavior.ts",
+      "linesRead": [
+        [
+          1,
+          102
+        ]
+      ],
+      "lineCount": 102,
+      "status": "complete",
+      "sha256": "dbd78d7f2abd846e6e4f6f1ab46d5afddf0b9a32746b29718ab3d1f9e16daab5",
+      "timestamp": "2026-12-08T07:28:32.641942+00:00",
+      "functionsUnderstood": [
+        "PetBehaviorEngine requests, priorities, tokens, blocking, completion",
+        "animationForState"
+      ],
+      "dependencies": [
+        "Companion renderer and completion callback"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/tracker.ts",
+      "linesRead": [
+        [
+          1,
+          193
+        ]
+      ],
+      "lineCount": 193,
+      "status": "complete",
+      "sha256": "9c1eec7bdfe6a198d1508e9fb064c51ec9d7e6167befc758040f7a1b6444b390",
+      "timestamp": "2026-12-08T07:28:32.736853+00:00",
+      "functionsUnderstood": [
+        "create and normalize behavior profile",
+        "classifyPersona",
+        "recordRouteVisit",
+        "recordAnchorInteraction",
+        "advanceCoinStage",
+        "dismissCategory",
+        "isCategoryCoolingDown"
+      ],
+      "dependencies": [
+        "context commerce/activity",
+        "Companion route and anchor state"
+      ],
+      "findings": [
+        "Persona uses explicit thresholds and lifetime local counters; it is an engagement classification"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/intent.ts",
+      "linesRead": [
+        [
+          1,
+          65
+        ]
+      ],
+      "lineCount": 65,
+      "status": "complete",
+      "sha256": "0a735fd979777319eb6d8e8c749e28c3672fcbf1fae0c071a8ccbf58b2b97003",
+      "timestamp": "2026-12-08T07:28:33.977271+00:00",
+      "functionsUnderstood": [
+        "emitPetIntent",
+        "getLatestPetIntent",
+        "clearPetIntent",
+        "subscribePetIntent"
+      ],
+      "dependencies": [
+        "commerce page emitters",
+        "Companion subscription"
+      ],
+      "findings": [
+        "Latest intent is module-global and has only a time expiry"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/anchors.tsx",
+      "linesRead": [
+        [
+          1,
+          200
+        ]
+      ],
+      "lineCount": 200,
+      "status": "complete",
+      "sha256": "194cf79e486cc11352e4109cca86beedf8ec5f70c133188492335461e6ab8812",
+      "timestamp": "2026-12-08T07:28:34.672685+00:00",
+      "functionsUnderstood": [
+        "PetAnchorRegistry register/measure/scroll/discovery",
+        "PetAnchor",
+        "usePetAnchors"
+      ],
+      "dependencies": [
+        "React Native views",
+        "web capture listeners",
+        "native scroll handlers"
+      ],
+      "findings": [
+        "M-10 Ancestor touch-end and web key/click capture measure interaction without checking actual activated control"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/bounds.ts",
+      "linesRead": [
+        [
+          1,
+          56
+        ]
+      ],
+      "lineCount": 56,
+      "status": "complete",
+      "sha256": "3ae7a57f3c51e5bcc32ed741c58bf0e4d6de6a16075dd6268e110d082201735d",
+      "timestamp": "2026-12-08T07:28:34.767879+00:00",
+      "functionsUnderstood": [
+        "SEQUENCE_BOUNDS scaling and offsets",
+        "effectiveEdgeRatios"
+      ],
+      "dependencies": [
+        "calibration JSON",
+        "animation registry",
+        "position and renderer"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/assets.ts",
+      "linesRead": [
+        [
+          1,
+          56
+        ]
+      ],
+      "lineCount": 56,
+      "status": "complete",
+      "sha256": "4fc378eee9d5ed547c485fc6aebaf5a92ac2b4066030d9525dadfc96bc8df9a9",
+      "timestamp": "2026-12-08T07:28:34.847014+00:00",
+      "functionsUnderstood": [
+        "Asset manifest and Metro require registrations for ten sequences and three sizes"
+      ],
+      "dependencies": [
+        "generated frame WebP assets",
+        "manifest",
+        "build.py",
+        "PetAnimation"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/rng.ts",
+      "linesRead": [
+        [
+          1,
+          33
+        ]
+      ],
+      "lineCount": 33,
+      "status": "complete",
+      "sha256": "4235d442921b1303ceadff70c57e60a695b2248ae9ecc0290a765d0b2ced1eb5",
+      "timestamp": "2026-12-08T07:28:34.987920+00:00",
+      "functionsUnderstood": [
+        "createPetRng Mulberry32, range/chance/pick, runtime and test seed"
+      ],
+      "dependencies": [
+        "decision and animation variation"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/segments.ts",
+      "linesRead": [
+        [
+          1,
+          103
+        ]
+      ],
+      "lineCount": 103,
+      "status": "complete",
+      "sha256": "a2ef4926d27f8e92ede4dff9e83af066290397df7b3909c5cdcc6e41108fbdd3",
+      "timestamp": "2026-12-08T07:28:35.781434+00:00",
+      "functionsUnderstood": [
+        "evaluateSegments and explanatory reasons"
+      ],
+      "dependencies": [
+        "context API demographics, learning, commerce, support",
+        "local profile",
+        "promotion preferences"
+      ],
+      "findings": [
+        "Segments are threshold-based and local signals differ from server data availability"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/revenueOptimizer.ts",
+      "linesRead": [
+        [
+          1,
+          803
+        ]
+      ],
+      "lineCount": 803,
+      "status": "complete",
+      "sha256": "fbaa9e4836992a44e593a750d8290c6142b363799f83435e823daa07dcd7bc05",
+      "timestamp": "2026-12-08T07:29:54.250788+00:00",
+      "functionsUnderstood": [
+        "selectRevenueActions",
+        "getEligibleCampaigns",
+        "evaluateTrigger",
+        "scoreCampaign",
+        "selectVariant",
+        "calculateExpectedRevenue",
+        "applyRevenueOptimization",
+        "createBaselineAction",
+        "applyBanditExploration",
+        "campaign cap storage"
+      ],
+      "dependencies": [
+        "PetProvider",
+        "settings revenue campaigns and templates",
+        "collective model summary",
+        "psychology profile",
+        "storage/rng"
+      ],
+      "findings": [
+        "M-11 Trigger event ignored and unknown condition accepted",
+        "M-12 Fixed global exploration seed and monetary units mismatch",
+        "M-13 Active experiments passed but unused and generated baseline scores cannot meet decision threshold",
+        "M-14 Feature switches only change selected multipliers; disabled optimizer does not stop evaluation"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/collectiveLearning.ts",
+      "linesRead": [
+        [
+          1,
+          539
+        ]
+      ],
+      "lineCount": 539,
+      "status": "complete",
+      "sha256": "b371f946277360f966ecef27f9f124c3d39b2b3b7ec89f403e94842658e3e6d8",
+      "timestamp": "2026-12-08T07:29:54.323757+00:00",
+      "functionsUnderstood": [
+        "initializeCollectiveLearning",
+        "disposeCollectiveLearning",
+        "syncWithServer",
+        "recordAnalyticsEvent",
+        "flushAnalyticsEvents",
+        "computeLocalPatterns",
+        "mergeModels",
+        "getRecentAnalyticsEvents"
+      ],
+      "dependencies": [
+        "PetProvider",
+        "storage",
+        "GET collective model",
+        "POST analytics batch",
+        "shared model contract"
+      ],
+      "findings": [
+        "M-15 Concurrent asynchronous buffer edits can lose events; cached refreshed model does not update live model ref; local merges have no runtime caller to be confirmed"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/psychologyProfiler.ts",
+      "linesRead": [
+        [
+          1,
+          590
+        ]
+      ],
+      "lineCount": 590,
+      "status": "complete",
+      "sha256": "bd638fc39b3888ec3237743a9f88c15357b95ee903f99324fb4a2a45ac570087",
+      "timestamp": "2026-12-08T07:29:54.384171+00:00",
+      "functionsUnderstood": [
+        "computeBehavioralFeatures",
+        "inferTraits",
+        "assignSegments",
+        "computeRevenuePropensity",
+        "computeCurrentState",
+        "buildPsychologyProfile",
+        "generateEmbedding",
+        "updateProfileIncrementally",
+        "fetchPsychologyProfile",
+        "syncPsychologyProfile"
+      ],
+      "dependencies": [
+        "client API",
+        "storage",
+        "shared behavioral profile contract",
+        "local tracker",
+        "revenue optimizer"
+      ],
+      "findings": [
+        "M-16 Missing producer signals and placeholder contest wins feed trait/revenue heuristics",
+        "M-17 incremental updates misclassify and reset every purchase propensity owing to null feature context"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/intelligence.ts",
+      "linesRead": [
+        [
+          1,
+          2332
+        ]
+      ],
+      "lineCount": 2332,
+      "status": "complete",
+      "sha256": "4da51e2c1a7d3640f7a8a991efab4a10374cad0076158dfd434016bd0c0bc26c",
+      "timestamp": "2026-12-08T07:30:39.960620+00:00",
+      "functionsUnderstood": [
+        "Template interpolation, route knowledge and labels",
+        "buildNextPracticeAdvice",
+        "buildProgressAdvice",
+        "buildContestAdvice",
+        "referral and rewarded ad advice",
+        "shortfall, payment failure and success builders",
+        "deriveContextEvents",
+        "deriveHomePageContextEvents",
+        "home panel advice builders",
+        "deriveStorePageContextEvents and store advice builders"
+      ],
+      "dependencies": [
+        "shared Pet config/context",
+        "profile dismissals",
+        "PetProvider",
+        "micro-event queue",
+        "home and store route anchors"
+      ],
+      "findings": [
+        "M-18 Promotional Home/Store candidates skip central promotion policy",
+        "M-19 Ineligible shortfall and reward messaging",
+        "M-20 Series detail branch emits no contextual events",
+        "M-21 New learner welcome cannot emit with initialized profile",
+        "M-22 Referral assertion uses invitee signup variable and lacks qualification",
+        "M-23 Newer advisory functions not reached by any current control"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/lib/api.ts",
+      "linesRead": [
+        [
+          1,
+          351
+        ]
+      ],
+      "lineCount": 351,
+      "status": "complete",
+      "sha256": "673c87c585bc22dddd5bd9de842593ef68c833d2acc3df313dbc76f6096c6adc",
+      "timestamp": "2026-12-08T07:32:17.085360+00:00",
+      "functionsUnderstood": [
+        "Visitor lifecycle",
+        "API URL resolution",
+        "API error",
+        "token loading and saving",
+        "refresh",
+        "api timeout, retry, headers, response"
+      ],
+      "dependencies": [
+        "Expo Constants",
+        "storage",
+        "fetch",
+        "auth refresh endpoint",
+        "Pet service API calls"
+      ],
+      "findings": [
+        "M-01 Auth bearer captured at initial invocation but retry is rebuilt with current tokens",
+        "Collective batch marks retries idempotent"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/lib/session.tsx",
+      "linesRead": [
+        [
+          1,
+          196
+        ]
+      ],
+      "lineCount": 196,
+      "status": "complete",
+      "sha256": "02993c0e0bbafa370be804118b27db0ff5e42d7c6c576917456e01a9663c31d7",
+      "timestamp": "2026-12-08T07:32:17.144635+00:00",
+      "functionsUnderstood": [
+        "SessionProvider restoreUser/reloadConfig/onAuth/language/preferences/logout",
+        "useSession"
+      ],
+      "dependencies": [
+        "mobile api client",
+        "storage",
+        "query cache",
+        "firebase/push",
+        "public config and user endpoints"
+      ],
+      "findings": [
+        "M-24 published config fetched on mount and explicit reload, with no normal revalidation timer"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/lib/storage.ts",
+      "linesRead": [
+        [
+          1,
+          39
+        ]
+      ],
+      "lineCount": 39,
+      "status": "complete",
+      "sha256": "d980b027a9897bd63386ea08fa1a18a4ad32c5a3dda80c2426a192f3b04d04ce",
+      "timestamp": "2026-12-08T07:32:17.219769+00:00",
+      "functionsUnderstood": [
+        "readWebPreference",
+        "get/set/remove with localStorage or SecureStore"
+      ],
+      "dependencies": [
+        "Expo SecureStore native",
+        "browser localStorage"
+      ],
+      "findings": [
+        "M-15 Native async read-modify-write at callers is not serialized"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/PetAnimation.tsx",
+      "linesRead": [
+        [
+          1,
+          762
+        ]
+      ],
+      "lineCount": 762,
+      "status": "complete",
+      "sha256": "6efd5748613f9f91de373fe4a36f4f136997d0599f98c79316257d611af31c35",
+      "timestamp": "2026-12-08T07:35:11.064444+00:00",
+      "functionsUnderstood": [
+        "decodeUri",
+        "decodeUriBatch",
+        "warmPetSequences",
+        "native slot handoff",
+        "web persistent frames and backdrop",
+        "computeDuration",
+        "nextIndex",
+        "playback scheduler",
+        "failure paths"
+      ],
+      "dependencies": [
+        "PetProvider state tokens",
+        "manifest/WebP sets",
+        "motion preference",
+        "native Image",
+        "browser image decoding",
+        "bounds"
+      ],
+      "findings": [
+        "M-25 reduced motion freezes transient engine states whose completion depends on the sprite",
+        "M-26 failed frame with ready backdrop can freeze the animation"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/PetBubble.tsx",
+      "linesRead": [
+        [
+          1,
+          679
+        ]
+      ],
+      "lineCount": 679,
+      "status": "complete",
+      "sha256": "6643eb86ace4fd519f2fa9e82ffc82451cd8362980677448771f9446edd2f466",
+      "timestamp": "2026-12-08T07:35:11.119585+00:00",
+      "functionsUnderstood": [
+        "PetBubble tutorial and message action rendering",
+        "support overview/compose/confirm",
+        "guide and user preference control rendering",
+        "web focus effect"
+      ],
+      "dependencies": [
+        "PetProvider action handlers",
+        "PetTutorial",
+        "support context and API service",
+        "motion setting",
+        "theme"
+      ],
+      "findings": [
+        "M-27 no focus containment or height-bounded scroll for main dialogue",
+        "M-28 support error claims draft was saved, but no durable state"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/PetPreview.tsx",
+      "linesRead": [
+        [
+          1,
+          34
+        ]
+      ],
+      "lineCount": 34,
+      "status": "complete",
+      "sha256": "55db4e5eb643b45d02cf911f1f1b03f2cdebc53cc18d7a3344c4811c20f6c527",
+      "timestamp": "2026-12-08T07:35:11.564313+00:00",
+      "functionsUnderstood": [
+        "PetPreview dev next/replay/pause/speed controls"
+      ],
+      "dependencies": [
+        "PetAnimation",
+        "settings screen mount",
+        "shared Pet animation names"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/position.ts",
+      "linesRead": [
+        [
+          1,
+          247
+        ]
+      ],
+      "lineCount": 247,
+      "status": "complete",
+      "sha256": "03f7057b1410f92af5f99a741dcb2700efdaa5ee39cf3c06d5c9954915603f4b",
+      "timestamp": "2026-12-08T07:35:11.618158+00:00",
+      "functionsUnderstood": [
+        "visible",
+        "dockPosition",
+        "edge peek/hide positions",
+        "peekZoneY",
+        "beside",
+        "speechPlacement",
+        "fallbackBubblePlacement"
+      ],
+      "dependencies": [
+        "bounds and calibration",
+        "measured anchors",
+        "provider dimensions"
+      ],
+      "findings": [
+        "Strict placement can defer on overlap, but provider falls back with target overlap for active dialogs"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/pet/browser-check.mjs",
+      "linesRead": [
+        [
+          1,
+          220
+        ]
+      ],
+      "lineCount": 220,
+      "status": "complete",
+      "sha256": "8a5e3f3ff8436ab1f3ee9ceb58007fcc25ae50cd8e48b9984234bb907b32ea9d",
+      "timestamp": "2026-12-08T07:35:11.719175+00:00",
+      "functionsUnderstood": [
+        "local fixture HTTP server",
+        "CDP browser setup",
+        "API stubs and event tracing",
+        "width and locale journeys",
+        "admin animation UI checks"
+      ],
+      "dependencies": [
+        "existing mobile export from PET_WEB_DIR",
+        "admin dist hardcoded",
+        "Chrome",
+        "WebSocket",
+        "shared config"
+      ],
+      "findings": [
+        "Screenshot-oriented checks do not assert each observed value; defaults and fixture responses do not exercise real persistence"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/pet/behavior-check.mjs",
+      "linesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "lineCount": 7,
+      "status": "complete",
+      "sha256": "4f65f3bcc176f314c71d4c339fb451e6f62f7d01ed7fb0ecff48526fe7cf481f",
+      "timestamp": "2026-12-08T07:35:11.777971+00:00",
+      "functionsUnderstood": [
+        "state token cancellation, priority, protected hide and recall checks"
+      ],
+      "dependencies": [
+        "TypeScript transpile",
+        "behavior state machine"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/pet/position-check.mjs",
+      "linesRead": [
+        [
+          1,
+          63
+        ]
+      ],
+      "lineCount": 63,
+      "status": "complete",
+      "sha256": "6a72091e77dca1e92c9135f1ba344353084dac2a3fa0a5ba2790e4458bf384c3",
+      "timestamp": "2026-12-08T07:35:12.147870+00:00",
+      "functionsUnderstood": [
+        "layout geometry, target avoidance and peek/hide coordinate assertions"
+      ],
+      "dependencies": [
+        "TypeScript transpile",
+        "position/bounds/calibration"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/pet/intelligence-check.mjs",
+      "linesRead": [
+        [
+          1,
+          390
+        ]
+      ],
+      "lineCount": 390,
+      "status": "complete",
+      "sha256": "17b49879d4a18b12f52d59805634080b293a8388e3e8d0157f92d78f63fa7e6e",
+      "timestamp": "2026-12-08T07:35:12.207511+00:00",
+      "functionsUnderstood": [
+        "fixed-context scenario tests",
+        "queue, learner advice, rules, minor restrictions and promotion cap"
+      ],
+      "dependencies": [
+        "in-memory scripted fixtures",
+        "generator, queue, promotion policy and decision engine",
+        "built shared contracts"
+      ],
+      "findings": [
+        "Promo decorator assertions cover legacy rules and omit Home/Store-specific generators"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/pet/build.py",
+      "linesRead": [
+        [
+          1,
+          69
+        ]
+      ],
+      "lineCount": 69,
+      "status": "complete",
+      "sha256": "cfa1d183a203cc8bf24f4b13c85aa8b272807265f8fe1a50fed5390786cc4149",
+      "timestamp": "2026-12-08T07:35:12.267407+00:00",
+      "functionsUnderstood": [
+        "build frames and manifest via Pillow"
+      ],
+      "dependencies": [
+        "first-party master art",
+        "WebP assets",
+        "sprite timings"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/pet/test_build.py",
+      "linesRead": [
+        [
+          1,
+          26
+        ]
+      ],
+      "lineCount": 26,
+      "status": "complete",
+      "sha256": "d6314a0f171f6968c7570b3f1db5d90370f138d716558a35879936250d8e3bec",
+      "timestamp": "2026-12-08T07:35:12.329398+00:00",
+      "functionsUnderstood": [
+        "asset decoding and one-shot loop contract"
+      ],
+      "dependencies": [
+        "manifest / WebP and Pillow"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/scripts/test-api-client.mjs",
+      "linesRead": [
+        [
+          1,
+          141
+        ]
+      ],
+      "lineCount": 141,
+      "status": "complete",
+      "sha256": "098afdc5c966cd302ad4309f9bd43b83c4e069c6aa81965262708a9106b52984",
+      "timestamp": "2026-12-08T07:35:12.397294+00:00",
+      "functionsUnderstood": [
+        "local HTTP fixtures test request semantics, retries, and auth refresh"
+      ],
+      "dependencies": [
+        "esbuild stubbed Expo/storage",
+        "local bind"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/readiness/routes.test.mjs",
+      "linesRead": [
+        [
+          1,
+          23
+        ]
+      ],
+      "lineCount": 23,
+      "status": "complete",
+      "sha256": "481008f85629e5dfc66aec97f6b324d7e2ce4e061430cee43ce4842b46f05516",
+      "timestamp": "2026-12-08T07:35:12.464772+00:00",
+      "functionsUnderstood": [
+        "student route deep-link coverage",
+        "web Alert adapter import checks"
+      ],
+      "dependencies": [
+        "Expo routes and RootLayout source text"
+      ],
+      "findings": [
+        "Check exact assertion failure and whether structural regression or expected pattern changed"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/enums.ts",
+      "linesRead": [
+        [
+          1,
+          180
+        ]
+      ],
+      "lineCount": 180,
+      "status": "complete",
+      "sha256": "9ab15b53499e91c94694c05fdb6c3f24834347a8e89d78b20f64325cc50c81d7",
+      "timestamp": "2026-12-08T09:57:59.014794+00:00",
+      "functionsUnderstood": [
+        "language and audience enums",
+        "tournament transition and public status sets",
+        "entry and reward enums",
+        "banner and storefront enums"
+      ],
+      "dependencies": [
+        "Prisma enum values",
+        "schemas and DTOs",
+        "store, CMS and tournament consumers"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/index.ts",
+      "linesRead": [
+        [
+          1,
+          15
+        ]
+      ],
+      "lineCount": 15,
+      "status": "complete",
+      "sha256": "df2884a2d3805e6b2cd09463a1e27b215b9b7cbc94a0d09839a7a398415f0df1",
+      "timestamp": "2026-12-08T09:57:59.088318+00:00",
+      "functionsUnderstood": [
+        "public shared package reexports"
+      ],
+      "dependencies": [
+        "shared TS modules",
+        "shared dist package export"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/format.ts",
+      "linesRead": [
+        [
+          1,
+          28
+        ]
+      ],
+      "lineCount": 28,
+      "status": "complete",
+      "sha256": "ad1e4b89bedc311471ee01e5c64839ec245eb05b4a298ce391a8babb257295ad",
+      "timestamp": "2026-12-08T09:57:59.141975+00:00",
+      "functionsUnderstood": [
+        "formatRupees",
+        "prizePoolFromTiers",
+        "winnerCountFromTiers",
+        "pickLang",
+        "paiseToCoins"
+      ],
+      "dependencies": [
+        "prize tier schema",
+        "store and wallet currency presentation",
+        "Pet offer labels"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/package.json",
+      "linesRead": [
+        [
+          1,
+          18
+        ]
+      ],
+      "lineCount": 18,
+      "status": "complete",
+      "sha256": "447c5e434fe0b402151fe4dc5794154294cf6f9cf943cb9f3208494d016e34b2",
+      "timestamp": "2026-12-08T09:57:59.201048+00:00",
+      "functionsUnderstood": [
+        "shared compiled package entrypoints and scripts"
+      ],
+      "dependencies": [
+        "TypeScript project",
+        "Zod runtime"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/tsconfig.json",
+      "linesRead": [
+        [
+          1,
+          10
+        ]
+      ],
+      "lineCount": 10,
+      "status": "complete",
+      "sha256": "be3e81e54352a1443274d2a7441cfc720246453ec83f79ce7dc77a07a043c0ec",
+      "timestamp": "2026-12-08T09:57:59.257934+00:00",
+      "functionsUnderstood": [
+        "shared TS emit inputs, output and resolution"
+      ],
+      "dependencies": [
+        "root TS base"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "tsconfig.base.json",
+      "linesRead": [
+        [
+          1,
+          11
+        ]
+      ],
+      "lineCount": 11,
+      "status": "complete",
+      "sha256": "a3f37fb1bea105e5a95c65b3148b5bb7a429650bad2d7aabb4bac5dde65512a0",
+      "timestamp": "2026-12-08T09:57:59.337771+00:00",
+      "functionsUnderstood": [
+        "common TS target, declaration and strictness settings"
+      ],
+      "dependencies": [
+        "shared and API TS projects"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/wallet.ts",
+      "linesRead": [
+        [
+          1,
+          227
+        ]
+      ],
+      "lineCount": 227,
+      "status": "complete",
+      "sha256": "e8102ec031e381c9fa75ccc800aaaca1843039fd3e759a595a465ff72410c32f",
+      "timestamp": "2026-12-08T09:57:59.414205+00:00",
+      "functionsUnderstood": [
+        "wallet and redemption DTOs",
+        "redeem, top-up, reward, pack, voucher and admin adjustment validation",
+        "coinsToPaise"
+      ],
+      "dependencies": [
+        "Zod",
+        "WalletService and controllers",
+        "student and admin wallet UI"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/paid-duels.ts",
+      "linesRead": [
+        [
+          1,
+          90
+        ]
+      ],
+      "lineCount": 90,
+      "status": "complete",
+      "sha256": "450b62fcb5ed97a15ed2ea0d9d50ca420af6d1c0295469d194c9f93610a8268b",
+      "timestamp": "2026-12-08T09:57:59.474718+00:00",
+      "functionsUnderstood": [
+        "paid duel create/update contracts",
+        "student/admin duel DTOs",
+        "daily coin rewards DTO",
+        "levelForXp"
+      ],
+      "dependencies": [
+        "eligibility schema",
+        "game coin and Pet context server",
+        "duel clients"
+      ],
+      "findings": [
+        "M-29 PetProvider direct XP celebration calculates linear levels unlike shared canonical triangular implementation"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/notifications.ts",
+      "linesRead": [
+        [
+          1,
+          125
+        ]
+      ],
+      "lineCount": 125,
+      "status": "complete",
+      "sha256": "18286555b7c56277fbf85332991b13d82b2a0e20f906758948f82713865df3df",
+      "timestamp": "2026-12-08T09:57:59.535101+00:00",
+      "functionsUnderstood": [
+        "bilingual notification keys and default channels",
+        "category metadata",
+        "renderTemplate"
+      ],
+      "dependencies": [
+        "notification dispatch/template overrides",
+        "student preferences and inbox",
+        "Pet notification summary"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/types.ts",
+      "linesRead": [
+        [
+          1,
+          173
+        ]
+      ],
+      "lineCount": 173,
+      "status": "complete",
+      "sha256": "4e493ef05548980fa4ed43ed419ae4536cdd9c4ef6bc251286056d4386d20dbb",
+      "timestamp": "2026-12-08T09:57:59.587583+00:00",
+      "functionsUnderstood": [
+        "Auth/session responses",
+        "catalog, banner, tournament, leaderboard and home DTOs",
+        "Paginated"
+      ],
+      "dependencies": [
+        "shared enums and prize/eligibility schemas",
+        "API/CMS/store and Expo"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/enterprise.ts",
+      "linesRead": [
+        [
+          1,
+          235
+        ]
+      ],
+      "lineCount": 235,
+      "status": "complete",
+      "sha256": "87938dfaba9e39152fe4a063ea87c13535e44504813a993bedc075edee840ab5",
+      "timestamp": "2026-12-08T09:57:59.642276+00:00",
+      "functionsUnderstood": [
+        "telemetry, WAF/security, operational incident, data governance, dashboard, refund and chargeback input schemas"
+      ],
+      "dependencies": [
+        "Zod",
+        "enterprise admin controllers and client surfaces"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/api/src/ai/ai.controller.ts",
+      "linesRead": [
+        [
+          1,
+          273
+        ]
+      ],
+      "lineCount": 273,
+      "status": "complete",
+      "sha256": "bb3003dc105b7fe4cff6c2464e1b6062719132aa09a5404bb989fe003fe7716e",
+      "timestamp": "2026-12-08T10:00:11.087917+00:00",
+      "functionsUnderstood": [
+        "Admin models, generateQuestions, enhanceQuestion, proctoringSummary",
+        "paperContainsQuestion",
+        "Student AI question access, explain, hint, page guide"
+      ],
+      "dependencies": [
+        "ZodPipe",
+        "user/admin guards",
+        "Prisma content and attempt ownership",
+        "AiService",
+        "PetProvider fallback"
+      ],
+      "findings": [
+        "M-31 Provider sends tests page key; the API only accepts home, practice, arena and wallet",
+        "AI content drafts do not auto-persist"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/schemas-m3.ts",
+      "linesRead": [
+        [
+          1,
+          385
+        ]
+      ],
+      "lineCount": 385,
+      "status": "complete",
+      "sha256": "6f7e2d435f1260f733b4d6ea624fa4c3a6cdcc77ceafd35466df52143189dacd",
+      "timestamp": "2026-12-08T10:01:46.072800+00:00",
+      "functionsUnderstood": [
+        "test, answer, attempt event validation",
+        "series, collection, discount, coupon and checkout contracts",
+        "payment verification",
+        "result/reward updates",
+        "support and campaign schemas",
+        "bot persona"
+      ],
+      "dependencies": [
+        "shared proctoring types",
+        "student API",
+        "commerce and exam pipelines",
+        "CMS/admin inputs"
+      ],
+      "findings": [
+        "Checkout confirmation contract lacks total/version binding (WEB-17)"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/schemas.ts",
+      "linesRead": [
+        [
+          1,
+          416
+        ]
+      ],
+      "lineCount": 416,
+      "status": "complete",
+      "sha256": "bbf758180c65bb31da8c708f67d46841b62aa9628ecc4b1630dd0aee938a663b",
+      "timestamp": "2026-12-08T10:01:46.130513+00:00",
+      "functionsUnderstood": [
+        "utf8ByteLength and password schemas",
+        "registration, onboarding and preference contracts",
+        "question validation and import headers",
+        "tournament prizes, eligibility, dates and transitions",
+        "CMS and admin AI payloads"
+      ],
+      "dependencies": [
+        "Zod",
+        "proctor options",
+        "auth/assessment/CMS APIs",
+        "mobile and admin forms"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/types-m3.ts",
+      "linesRead": [
+        [
+          1,
+          549
+        ]
+      ],
+      "lineCount": 549,
+      "status": "complete",
+      "sha256": "91fb807f2a4e5c4551f2115a6eedd44a71c5d8911ebf9e5ebb82fd88691d71b9",
+      "timestamp": "2026-12-08T10:01:46.184228+00:00",
+      "functionsUnderstood": [
+        "exam paper and scoring DTOs",
+        "catalog, coupon and discount contracts",
+        "checkout/orders",
+        "tournament state/results",
+        "missions, notifications, tickets and continue items",
+        "duel events and profiles"
+      ],
+      "dependencies": [
+        "shared enums",
+        "proctoring types",
+        "API producers and frontend consumers"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/proctoring.ts",
+      "linesRead": [
+        [
+          1,
+          498
+        ]
+      ],
+      "lineCount": 498,
+      "status": "complete",
+      "sha256": "a4e36d735eb2ed2c55f0bcdcbec524cea68de28cdf1a977655f44301f1c1d818",
+      "timestamp": "2026-12-08T10:01:46.239038+00:00",
+      "functionsUnderstood": [
+        "resolveFeatures preset/override/policy merge",
+        "flag catalog",
+        "transcript normalization/matching",
+        "trust and risk scores",
+        "integrity, challenge, flag, heartbeat and admin DTOs"
+      ],
+      "dependencies": [
+        "Zod",
+        "test/tournament validation",
+        "API proctoring services",
+        "student monitoring and proctor admin"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": ".gitignore",
+      "linesRead": [
+        [
+          1,
+          76
+        ]
+      ],
+      "lineCount": 76,
+      "status": "complete",
+      "sha256": "7df37d2d211d4e3baebaae44d3be3d888e52aff4bf24618e07555bd6148c41fb",
+      "timestamp": "2026-12-08T10:02:35.716285+00:00",
+      "functionsUnderstood": [
+        "ignored build, native prebuild, local keys, datasets and environment paths"
+      ],
+      "dependencies": [
+        "workspace filesystem and git inventory"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "pnpm-workspace.yaml",
+      "linesRead": [
+        [
+          1,
+          43
+        ]
+      ],
+      "lineCount": 43,
+      "status": "complete",
+      "sha256": "f9fb6f4b90308fafee06bd41d3ae8b2d1120c634fbdd9c6ee2c891bfedddc347",
+      "timestamp": "2026-12-08T10:02:35.776830+00:00",
+      "functionsUnderstood": [
+        "workspace package glob",
+        "allowBuilds and dependencies overrides"
+      ],
+      "dependencies": [
+        "Docker dependency install",
+        "root manifests",
+        "lockfile"
+      ],
+      "findings": [
+        "Scarf policy value is not boolean; frozen install behavior requires offline reproduction"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "package.json.pnpm.overrides",
+      "linesRead": [
+        [
+          1,
+          15
+        ]
+      ],
+      "lineCount": 15,
+      "status": "complete",
+      "sha256": "f627935a69f8795da1f44d1d5ae61f72148cd492b6747fa4b258bc34780f126e",
+      "timestamp": "2026-12-08T10:02:35.831916+00:00",
+      "functionsUnderstood": [
+        "standalone override snippet"
+      ],
+      "dependencies": [
+        "workspace overrides and root package"
+      ],
+      "findings": [
+        "No runtime consumer identified"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "docker-compose.yml",
+      "linesRead": [
+        [
+          1,
+          29
+        ]
+      ],
+      "lineCount": 29,
+      "status": "complete",
+      "sha256": "d7b6558c75b2f4fe5f43ceb1cf48de858e6ffc0c4b134a3615a31f841ae7cb16",
+      "timestamp": "2026-12-08T10:02:35.887960+00:00",
+      "functionsUnderstood": [
+        "local PostgreSQL, Redis and LiveKit services"
+      ],
+      "dependencies": [
+        "developer toolchain",
+        "volumes",
+        "loopback/PostgreSQL and Redis"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "deploy/oracle/Dockerfile",
+      "linesRead": [
+        [
+          1,
+          45
+        ]
+      ],
+      "lineCount": 45,
+      "status": "complete",
+      "sha256": "25c685f87ff796238f39a9aa36000097b1929478479b4666d6c8675d43e449ce",
+      "timestamp": "2026-12-08T10:02:35.947315+00:00",
+      "functionsUnderstood": [
+        "base/deps/build/API/Caddy stages",
+        "copied paths and build steps"
+      ],
+      "dependencies": [
+        "pnpm",
+        "Nest and Prisma",
+        "Vite admin",
+        "Compose"
+      ],
+      "findings": [
+        "DEP-01 admin build imports mobile assets absent from image"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "deploy/oracle/backup.sh",
+      "linesRead": [
+        [
+          1,
+          9
+        ]
+      ],
+      "lineCount": 9,
+      "status": "complete",
+      "sha256": "d283e353b2c375b9e3f76443afcd704edf8440b5bb2e79ac122204825b0e8e45",
+      "timestamp": "2026-12-08T10:02:36.003902+00:00",
+      "functionsUnderstood": [
+        "pg_dump pipeline and cleanup"
+      ],
+      "dependencies": [
+        "Docker postgres",
+        "filesystem",
+        "cron external to repository"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "deploy/oracle/livekit.yaml",
+      "linesRead": [
+        [
+          1,
+          12
+        ]
+      ],
+      "lineCount": 12,
+      "status": "complete",
+      "sha256": "99cf520aa93bb0c545236394f0d38d7fe33bed4af09a738233c9d351a6198f03",
+      "timestamp": "2026-12-08T10:02:36.056839+00:00",
+      "functionsUnderstood": [
+        "RTC media and configuration"
+      ],
+      "dependencies": [
+        "LiveKit container and Caddy signaling"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "deploy/oracle/vm.sh",
+      "linesRead": [
+        [
+          1,
+          20
+        ]
+      ],
+      "lineCount": 20,
+      "status": "complete",
+      "sha256": "38bbb92ad99c6d6917bce755661b7ccfb286ba229dd6089266ca87a1b7c6a681",
+      "timestamp": "2026-12-08T10:02:36.112625+00:00",
+      "functionsUnderstood": [
+        "Oracle shell, status, logs, SQL, sync and deploy entrypoints"
+      ],
+      "dependencies": [
+        "rsync",
+        "SSH",
+        "Docker Compose"
+      ],
+      "findings": [
+        "DEP-01 assets unavailable from the deploy sync set as well"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "deploy/oracle/docker-compose.yml",
+      "linesRead": [
+        [
+          1,
+          142
+        ]
+      ],
+      "lineCount": 142,
+      "status": "complete",
+      "sha256": "6180406380c8cf8dfa8c694d5ba1a912d904e112599f665969847af9186218e6",
+      "timestamp": "2026-12-08T10:02:36.168659+00:00",
+      "functionsUnderstood": [
+        "Postgres, Redis, migration and worker/replica roles",
+        "LiveKit and Caddy routing"
+      ],
+      "dependencies": [
+        "Dockerfile and Caddyfile",
+        "Nest API startup settings"
+      ],
+      "findings": [
+        "Students browser bundle absent from this target deployment topology"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/pet/scroll.ts",
+      "linesRead": [
+        [
+          1,
+          170
+        ]
+      ],
+      "lineCount": 170,
+      "status": "complete",
+      "sha256": "4c5af2ad08bd75e4cc8794657855ed0c50d6da5bcd9e0c10b6ad148d5ccb88a0",
+      "timestamp": "2026-12-08T13:27:32.455428+00:00",
+      "functionsUnderstood": [
+        "Scroll activity subscription and throttle",
+        "register container and update y",
+        "native clip bounds/measure",
+        "delta scrolling",
+        "usePetScrollContainer"
+      ],
+      "dependencies": [
+        "React refs and hooks",
+        "React Native ScrollView/FlatList imperative methods"
+      ],
+      "findings": [
+        "No source runtime caller yet. Most recently registered rather than owning anchor is used for fallback"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/pet-registry.ts",
+      "linesRead": [
+        [
+          1,
+          653
+        ]
+      ],
+      "lineCount": 653,
+      "status": "complete",
+      "sha256": "1990793fc289cbebc1a254d59203d416d4d4151e7c134add09a29a4dd87ba994",
+      "timestamp": "2026-12-08T13:27:32.516954+00:00",
+      "functionsUnderstood": [
+        "PET_PAGE_REGISTRY entries and anchor declarations",
+        "normalizePetRoute",
+        "matchPetRoutePattern",
+        "resolvePetPageEntry",
+        "route mode, theme and page key",
+        "anchor catalog/groups"
+      ],
+      "dependencies": [
+        "shared pet.ts re-export",
+        "student route/anchor source under cross-check"
+      ],
+      "findings": [
+        "REDESIGN-01 registry route and mode APIs not yet wired to existing Provider"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/assets/pet/manifest.json",
+      "linesRead": [
+        [
+          1,
+          727
+        ]
+      ],
+      "lineCount": 727,
+      "status": "complete",
+      "sha256": "2834b5163095566778c922395b73583861d1d74347df18b361fa62768d2895ef",
+      "timestamp": "2026-12-08T13:27:33.834947+00:00",
+      "functionsUnderstood": [
+        "frame timing and three variants across ten animations",
+        "idle/walking loops",
+        "thinking hold frames"
+      ],
+      "dependencies": [
+        "scripts/pet/build.py",
+        "PetAnimation and PetStudio"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/assets/pet/calibration.json",
+      "linesRead": [
+        [
+          1,
+          126
+        ]
+      ],
+      "lineCount": 126,
+      "status": "complete",
+      "sha256": "33e09f6801e42493def9476a2dbca1e23d2eb133da64ed1f057e83e8a8545df5",
+      "timestamp": "2026-12-08T13:27:33.899208+00:00",
+      "functionsUnderstood": [
+        "per-sequence transforms and anchor points"
+      ],
+      "dependencies": [
+        "Pet bounds and admin preview"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/eas.json",
+      "linesRead": [
+        [
+          1,
+          24
+        ]
+      ],
+      "lineCount": 24,
+      "status": "complete",
+      "sha256": "29a81689f46fb7f0b068f916f515d2acaab9f7fe8e642c0ee60a9d88e9ea2cea",
+      "timestamp": "2026-12-08T13:27:34.151813+00:00",
+      "functionsUnderstood": [
+        "development, preview, production and submit profiles"
+      ],
+      "dependencies": [
+        "EAS native client, explicit API env and app config"
+      ],
+      "findings": [
+        "Only development profile points to local Android emulator API"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/expo-env.d.ts",
+      "linesRead": [
+        [
+          1,
+          3
+        ]
+      ],
+      "lineCount": 3,
+      "status": "complete",
+      "sha256": "6fc02634da46d3edc5a88eec9173ba6bf709726be3cba83c73ebd8e859d5c147",
+      "timestamp": "2026-12-08T13:27:34.219108+00:00",
+      "functionsUnderstood": [
+        "generated Expo ambient declarations reference"
+      ],
+      "dependencies": [
+        "Expo typecheck"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/src/i18n/index.ts",
+      "linesRead": [
+        [
+          1,
+          27
+        ]
+      ],
+      "lineCount": 27,
+      "status": "complete",
+      "sha256": "f68eb78f2895ec620967cb0b6d0eb5f17852b5f93859a4187f2ab6887acad4d5",
+      "timestamp": "2026-12-08T13:27:34.272441+00:00",
+      "functionsUnderstood": [
+        "initialize locale resources",
+        "deviceLanguage",
+        "setAppLanguage",
+        "currentLanguage"
+      ],
+      "dependencies": [
+        "Expo locale detection",
+        "i18next",
+        "EN/HI message catalogs",
+        "session sync"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": ".npmrc",
+      "linesRead": [
+        [
+          1,
+          10
+        ]
+      ],
+      "lineCount": 10,
+      "status": "complete",
+      "sha256": "45620200fe8a92a0df69e90b768824edafa83b2bf5ed871e77d17a355bef2d3f",
+      "timestamp": "2026-12-08T13:27:34.330585+00:00",
+      "functionsUnderstood": [
+        "dependency override configuration entries"
+      ],
+      "dependencies": [
+        "pnpm install",
+        "workspace package overrides"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "packages/shared/src/pet.ts",
+      "linesRead": [
+        [
+          1,
+          2503
+        ]
+      ],
+      "lineCount": 2503,
+      "status": "complete",
+      "sha256": "dec94b055804aa4b0fa6f44c2e132b84a25243c4076cf483e8dbfbbc3a799ffe",
+      "timestamp": "2026-12-08T13:29:09.398277+00:00",
+      "functionsUnderstood": [
+        "shared animation, segment, action and event IDs",
+        "knowledge/tour and legacy campaigns schemas and defaults",
+        "psychology, analytics, collective model, revenue templates/experiments/rules",
+        "arbitration and sprite config",
+        "preferences and consent defaults",
+        "full Pet context contract",
+        "route helpers",
+        "all current default tutorial graphs"
+      ],
+      "dependencies": [
+        "Zod",
+        "pet-registry",
+        "Pet Studio",
+        "backend config/pet controller and service",
+        "mobile decision engine, queue, Provider and insights"
+      ],
+      "findings": [
+        "REDESIGN-01 added types without current runtime consumers",
+        "PET-B01 sibling fields reset",
+        "many Home and Store event IDs remain disconnected from telemetry allowlist",
+        "coins.title default now matches route"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "apps/mobile/.claude/settings.json",
+      "linesRead": [
+        [
+          1,
+          5
+        ]
+      ],
+      "lineCount": 5,
+      "status": "complete",
+      "sha256": "1e7be1a32a758be623e4897bcd97715f42c1585f3d7389eaa996c230e8fe9834",
+      "timestamp": "2026-12-08T13:32:06.047003+00:00",
+      "functionsUnderstood": [
+        "Agent tool configuration"
+      ],
+      "dependencies": [
+        "workspace process tooling"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/.env.example",
+      "linesRead": [
+        [
+          1,
+          1
+        ]
+      ],
+      "lineCount": 1,
+      "status": "complete",
+      "sha256": "0d0bd9a49ae7750d88a453235c5f37542cecc67de942f65a95bf25bdb6842f50",
+      "timestamp": "2026-12-08T13:32:06.155554+00:00",
+      "functionsUnderstood": [
+        "Public Expo API origin example"
+      ],
+      "dependencies": [
+        "Expo env substitution"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/.gitignore",
+      "linesRead": [
+        [
+          1,
+          41
+        ]
+      ],
+      "lineCount": 41,
+      "status": "complete",
+      "sha256": "5936b94a73a28b6735de672b54c2c058a33c9ae1edb62d87d6a4418e14447805",
+      "timestamp": "2026-12-08T13:32:06.342221+00:00",
+      "functionsUnderstood": [
+        "Expo generated files and local enrollment exclusions"
+      ],
+      "dependencies": [
+        "Git"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/.impeccable/critique/.gitignore",
+      "linesRead": [
+        [
+          1,
+          3
+        ]
+      ],
+      "lineCount": 3,
+      "status": "complete",
+      "sha256": "c14f6433c1facd7fb2d702443c8b42d1a9ebc62a41b2a351bdf8171d0ab4e39b",
+      "timestamp": "2026-12-08T13:32:06.472087+00:00",
+      "functionsUnderstood": [
+        "Local critique output exclusion"
+      ],
+      "dependencies": [
+        "Git"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/LICENSE",
+      "linesRead": [
+        [
+          1,
+          21
+        ]
+      ],
+      "lineCount": 21,
+      "status": "complete",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+      "timestamp": "2026-12-08T13:32:06.555747+00:00",
+      "functionsUnderstood": [
+        "MIT license notice"
+      ],
+      "dependencies": [
+        "mobile package"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/.gitignore",
+      "linesRead": [
+        [
+          1,
+          19
+        ]
+      ],
+      "lineCount": 19,
+      "status": "complete",
+      "sha256": "ed2e83b6a71e3b048dc2681be0bdf534a5ec81d4eded17012e78a6b252422465",
+      "timestamp": "2026-12-08T13:32:06.664934+00:00",
+      "functionsUnderstood": [
+        "Android local environment, build and package exclusions"
+      ],
+      "dependencies": [
+        "Git",
+        "Gradle"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/build.gradle",
+      "linesRead": [
+        [
+          1,
+          184
+        ]
+      ],
+      "lineCount": 184,
+      "status": "complete",
+      "sha256": "ee748cd79e9897dd41f659a0166d97791c1c82f1f77a50ff8d727946796f0d46",
+      "timestamp": "2026-12-08T13:32:06.773641+00:00",
+      "functionsUnderstood": [
+        "Expo entry discovery",
+        "React Native bundling",
+        "Build variants and signing"
+      ],
+      "dependencies": [
+        "Node",
+        "Gradle",
+        "Expo",
+        "React Native"
+      ],
+      "findings": [
+        "M-32"
+      ],
+      "unresolvedQuestions": [
+        "Signed EAS artifacts outside this audit"
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/proguard-rules.pro",
+      "linesRead": [
+        [
+          1,
+          14
+        ]
+      ],
+      "lineCount": 14,
+      "status": "complete",
+      "sha256": "8bd4d7b69a1d78e8322b459b5e8d48234adce7481df04da34c0140d52ffb367a",
+      "timestamp": "2026-12-08T13:32:06.912787+00:00",
+      "functionsUnderstood": [
+        "Android app ProGuard extension point"
+      ],
+      "dependencies": [
+        "Android Gradle plugin"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/debug/AndroidManifest.xml",
+      "linesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "lineCount": 7,
+      "status": "complete",
+      "sha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "timestamp": "2026-12-08T13:32:07.015069+00:00",
+      "functionsUnderstood": [
+        "Debug cleartext traffic overlay"
+      ],
+      "dependencies": [
+        "Android Gradle manifest merging"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/debugOptimized/AndroidManifest.xml",
+      "linesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "lineCount": 7,
+      "status": "complete",
+      "sha256": "fb1795032c764d975376e1612ab7022058eca2268a45efbe731a47a5d3ac0f60",
+      "timestamp": "2026-12-08T13:32:07.134775+00:00",
+      "functionsUnderstood": [
+        "Debug Optimized cleartext traffic overlay"
+      ],
+      "dependencies": [
+        "Android Gradle manifest merging"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/AndroidManifest.xml",
+      "linesRead": [
+        [
+          1,
+          57
+        ]
+      ],
+      "lineCount": 57,
+      "status": "complete",
+      "sha256": "8f9b36b572d248c40c842cf61b81511e05406dd36d330099166c8c562161dd52",
+      "timestamp": "2026-12-08T13:32:07.262031+00:00",
+      "functionsUnderstood": [
+        "Permissions",
+        "App bootstrap",
+        "Deep links"
+      ],
+      "dependencies": [
+        "native MainActivity and MainApplication"
+      ],
+      "findings": [
+        "M-32"
+      ],
+      "unresolvedQuestions": [
+        "EAS production manifest not extracted"
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/java/app/testwise/student/MainActivity.kt",
+      "linesRead": [
+        [
+          1,
+          65
+        ]
+      ],
+      "lineCount": 65,
+      "status": "complete",
+      "sha256": "c267b2ec6ea4c11d95905e2eec9db030d3c0f471739b343cbc837faaba741bda",
+      "timestamp": "2026-12-08T13:32:07.406311+00:00",
+      "functionsUnderstood": [
+        "Expo React activity initialization",
+        "Splash and Android back behavior"
+      ],
+      "dependencies": [
+        "ReactActivity",
+        "ReactActivityDelegateWrapper"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/java/app/testwise/student/MainApplication.kt",
+      "linesRead": [
+        [
+          1,
+          45
+        ]
+      ],
+      "lineCount": 45,
+      "status": "complete",
+      "sha256": "570c8d6f2d07fb31ddb0677af738653e4d3106117fee5e0da0e62333a367e147",
+      "timestamp": "2026-12-08T13:32:07.483090+00:00",
+      "functionsUnderstood": [
+        "React host and package autolinking",
+        "Expo lifecycle dispatch"
+      ],
+      "dependencies": [
+        "ReactNativeHost",
+        "PackageList",
+        "ApplicationLifecycleDispatcher"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/drawable/ic_launcher_background.xml",
+      "linesRead": [
+        [
+          1,
+          6
+        ]
+      ],
+      "lineCount": 6,
+      "status": "complete",
+      "sha256": "51fca95679d075ddbe2b9fe7ad2efb5ef545c5770a9ad6cafe8bf610c18c67be",
+      "timestamp": "2026-12-08T13:32:07.582281+00:00",
+      "functionsUnderstood": [
+        "Launcher drawable resource"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/drawable/rn_edit_text_material.xml",
+      "linesRead": [
+        [
+          1,
+          37
+        ]
+      ],
+      "lineCount": 37,
+      "status": "complete",
+      "sha256": "738e3aaad53180caba1419a6d5db8465a0742662fe59a4bbaf05f1061cbc3390",
+      "timestamp": "2026-12-08T13:32:07.667524+00:00",
+      "functionsUnderstood": [
+        "React Native input background state lists"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+      "linesRead": [
+        [
+          1,
+          6
+        ]
+      ],
+      "lineCount": 6,
+      "status": "complete",
+      "sha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "timestamp": "2026-12-08T13:32:07.756675+00:00",
+      "functionsUnderstood": [
+        "Adaptive launcher icon resource"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+      "linesRead": [
+        [
+          1,
+          6
+        ]
+      ],
+      "lineCount": 6,
+      "status": "complete",
+      "sha256": "4695650219221a8a70d9aa16e683ddfc6587c52ebb465aa43508c94bc9fd6d34",
+      "timestamp": "2026-12-08T13:32:07.918348+00:00",
+      "functionsUnderstood": [
+        "Round adaptive launcher icon resource"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/values/colors.xml",
+      "linesRead": [
+        [
+          1,
+          6
+        ]
+      ],
+      "lineCount": 6,
+      "status": "complete",
+      "sha256": "5c70158d28ca43e85dec228484dd735e03bbff7181ba307e61961ef187b24521",
+      "timestamp": "2026-12-08T13:32:08.060132+00:00",
+      "functionsUnderstood": [
+        "Splash, launcher and theme colors"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/values-night/colors.xml",
+      "linesRead": [
+        [
+          1,
+          1
+        ]
+      ],
+      "lineCount": 1,
+      "status": "complete",
+      "sha256": "c30a9f37e6b34372e1db8c812d64a18719acf7c52c11ff2f7e5e5ed5e05c2072",
+      "timestamp": "2026-12-08T13:32:08.183351+00:00",
+      "functionsUnderstood": [
+        "Night resources placeholder"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/values/strings.xml",
+      "linesRead": [
+        [
+          1,
+          4
+        ]
+      ],
+      "lineCount": 4,
+      "status": "complete",
+      "sha256": "3d895771c067d533a5e3c05bc08945ad2181cc87ebfea3f236b202dfdcfc2a0d",
+      "timestamp": "2026-12-08T13:32:08.295731+00:00",
+      "functionsUnderstood": [
+        "Manifest app name and system UI style strings"
+      ],
+      "dependencies": [
+        "Android resources"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/app/src/main/res/values/styles.xml",
+      "linesRead": [
+        [
+          1,
+          14
+        ]
+      ],
+      "lineCount": 14,
+      "status": "complete",
+      "sha256": "2f5d90f4abc184af9a5ead8e5bf943244daf4e42e8747977266ccb351cd2a537",
+      "timestamp": "2026-12-08T13:32:08.475385+00:00",
+      "functionsUnderstood": [
+        "App and splash themes"
+      ],
+      "dependencies": [
+        "Android resources",
+        "Expo splash screen"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/build.gradle",
+      "linesRead": [
+        [
+          1,
+          25
+        ]
+      ],
+      "lineCount": 25,
+      "status": "complete",
+      "sha256": "9bf23c9f5cfa652bf160417eaf8a493ff73941d0bdb55436388ea4baeb4bd3dd",
+      "timestamp": "2026-12-08T13:32:08.593231+00:00",
+      "functionsUnderstood": [
+        "Maven repositories",
+        "Android build plugin classpaths"
+      ],
+      "dependencies": [
+        "Gradle",
+        "React Native",
+        "Kotlin"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/gradle.properties",
+      "linesRead": [
+        [
+          1,
+          63
+        ]
+      ],
+      "lineCount": 63,
+      "status": "complete",
+      "sha256": "d02b52da10bf3abb24279fd102df47694b8130a6b7fe6110cc47a9476ac8673c",
+      "timestamp": "2026-12-08T13:32:08.670651+00:00",
+      "functionsUnderstood": [
+        "Native build flags",
+        "Architectures",
+        "Hermes and edge display"
+      ],
+      "dependencies": [
+        "Gradle",
+        "Expo",
+        "React Native"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/gradle/wrapper/gradle-wrapper.properties",
+      "linesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "lineCount": 7,
+      "status": "complete",
+      "sha256": "a180163249c7252412ddaee1c7adcf59f6494b1183136f690fbd9a3b8aaed00e",
+      "timestamp": "2026-12-08T13:32:08.754553+00:00",
+      "functionsUnderstood": [
+        "Distribution and wrapper settings"
+      ],
+      "dependencies": [
+        "Gradle wrapper"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/android/settings.gradle",
+      "linesRead": [
+        [
+          1,
+          39
+        ]
+      ],
+      "lineCount": 39,
+      "status": "complete",
+      "sha256": "76916602c3c5e672b1af9bc398820f772c235c01eb5b45deeecc8e67c5201759",
+      "timestamp": "2026-12-08T13:32:08.826306+00:00",
+      "functionsUnderstood": [
+        "Expo and React plugin resolution",
+        "Autolinking",
+        "Application inclusion"
+      ],
+      "dependencies": [
+        "Node",
+        "Gradle",
+        "Expo",
+        "React Native"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/android/build.gradle",
+      "linesRead": [
+        [
+          1,
+          18
+        ]
+      ],
+      "lineCount": 18,
+      "status": "complete",
+      "sha256": "abad5187b21687e454318bde0a7a9e0503ea9f626e984d40fe3f55b79366af49",
+      "timestamp": "2026-12-08T13:32:08.903691+00:00",
+      "functionsUnderstood": [
+        "Expo native module Gradle declaration",
+        "Integrity library"
+      ],
+      "dependencies": [
+        "Expo Modules",
+        "Android Gradle",
+        "Play Integrity"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/android/src/main/AndroidManifest.xml",
+      "linesRead": [
+        [
+          1,
+          34
+        ]
+      ],
+      "lineCount": 34,
+      "status": "complete",
+      "sha256": "cd0493e51281b1c42cd71c8b692d556bf63a4b5bfe40a085fad62513d0c914c5",
+      "timestamp": "2026-12-08T13:32:08.995451+00:00",
+      "functionsUnderstood": [
+        "Native module visibility and permission declarations"
+      ],
+      "dependencies": [
+        "Android manifest merger"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/android/src/main/java/expo/modules/deviceintegrity/DeviceIntegrityModule.kt",
+      "linesRead": [
+        [
+          1,
+          157
+        ]
+      ],
+      "lineCount": 157,
+      "status": "complete",
+      "sha256": "903616d0fd5ebfa04e67614f3f48966fa1d836508a26f7a2b50ff774fc1d6d47",
+      "timestamp": "2026-12-08T13:32:09.075791+00:00",
+      "functionsUnderstood": [
+        "Device signals",
+        "Play Integrity request",
+        "Screen security",
+        "Audio controls"
+      ],
+      "dependencies": [
+        "Expo Modules",
+        "Android",
+        "Play Integrity"
+      ],
+      "findings": [
+        "M-33"
+      ],
+      "unresolvedQuestions": [
+        "Device execution not verified"
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/expo-module.config.json",
+      "linesRead": [
+        [
+          1,
+          9
+        ]
+      ],
+      "lineCount": 9,
+      "status": "complete",
+      "sha256": "1ea51f50feabaef4ecf4997daf1fef542c2f625de8e9e5909d25e863ab9586ac",
+      "timestamp": "2026-12-08T13:32:09.140018+00:00",
+      "functionsUnderstood": [
+        "Native module autolinking for both platforms"
+      ],
+      "dependencies": [
+        "Expo Modules",
+        "DeviceIntegrityModule"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/index.ts",
+      "linesRead": [
+        [
+          1,
+          2
+        ]
+      ],
+      "lineCount": 2,
+      "status": "complete",
+      "sha256": "1975265a927a19484b52e7c5f6f0d4d569ddc03d8a5567d1d03341bb444c1bc1",
+      "timestamp": "2026-12-08T13:32:09.204826+00:00",
+      "functionsUnderstood": [
+        "Module exports"
+      ],
+      "dependencies": [
+        "TypeScript native bridge"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/ios/DeviceIntegrity.podspec",
+      "linesRead": [
+        [
+          1,
+          23
+        ]
+      ],
+      "lineCount": 23,
+      "status": "complete",
+      "sha256": "bd2991bf9059eda50e6fb0cb2bcbb22acb25af5c6f5faf82a35d3bd998f3a0aa",
+      "timestamp": "2026-12-08T13:32:09.372408+00:00",
+      "functionsUnderstood": [
+        "Native module pod package metadata and linkage"
+      ],
+      "dependencies": [
+        "CocoaPods",
+        "ExpoModulesCore"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/ios/DeviceIntegrityModule.swift",
+      "linesRead": [
+        [
+          1,
+          133
+        ]
+      ],
+      "lineCount": 133,
+      "status": "complete",
+      "sha256": "b1bb31a193447961365e7c5ce95c7274ce3099697b1bc0ee3de31160660d87b0",
+      "timestamp": "2026-12-08T13:32:09.465158+00:00",
+      "functionsUnderstood": [
+        "DeviceCheck assertion",
+        "Screen content protection layer",
+        "Audio checks"
+      ],
+      "dependencies": [
+        "ExpoModulesCore",
+        "DeviceCheck",
+        "UIKit",
+        "AVFoundation"
+      ],
+      "findings": [
+        "M-33"
+      ],
+      "unresolvedQuestions": [
+        "Device execution not verified"
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/src/DeviceIntegrity.types.ts",
+      "linesRead": [
+        [
+          1,
+          21
+        ]
+      ],
+      "lineCount": 21,
+      "status": "complete",
+      "sha256": "60cc6f4b5c907cc0bdeca64539c2a7b47bd58a5561e4ae08875cf55a686f39c7",
+      "timestamp": "2026-12-08T13:32:09.551584+00:00",
+      "functionsUnderstood": [
+        "Device attestations and native module contract"
+      ],
+      "dependencies": [
+        "Expo native implementations"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/modules/device-integrity/src/DeviceIntegrityModule.ts",
+      "linesRead": [
+        [
+          1,
+          13
+        ]
+      ],
+      "lineCount": 13,
+      "status": "complete",
+      "sha256": "c616c1d33fabb289fa0a1abef98922723f3e25b43f318c4b462053aea3d6a893",
+      "timestamp": "2026-12-08T13:32:09.653021+00:00",
+      "functionsUnderstood": [
+        "Typed native module discovery and browser fallback"
+      ],
+      "dependencies": [
+        "requireOptionalNativeModule",
+        "Expo Modules"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/src/i18n/en.ts",
+      "linesRead": [
+        [
+          1,
+          884
+        ]
+      ],
+      "lineCount": 884,
+      "status": "complete",
+      "sha256": "a69ec84cd6d0cf639ce2f181bdaa2f1b954f2bf4a861a4c074475bac80a50ee6",
+      "timestamp": "2026-12-08T13:32:09.735069+00:00",
+      "functionsUnderstood": [
+        "English student page content and interpolation keys"
+      ],
+      "dependencies": [
+        "i18next setup",
+        "Hindi Translations contract",
+        "Student components"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "apps/mobile/src/i18n/hi.ts",
+      "linesRead": [
+        [
+          1,
+          885
+        ]
+      ],
+      "lineCount": 885,
+      "status": "complete",
+      "sha256": "04a4d0d6be4c6bfa1a29c4b8fc6652c5fa5e1100ee3c075e47e446c8409f4348",
+      "timestamp": "2026-12-08T13:32:09.852988+00:00",
+      "functionsUnderstood": [
+        "Hindi student page content and interpolation keys"
+      ],
+      "dependencies": [
+        "i18next setup",
+        "English Translations contract",
+        "Student components"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        ""
+      ]
+    },
+    {
+      "file": "scripts/question-data/assets.py",
+      "linesRead": [
+        [
+          1,
+          111
+        ]
+      ],
+      "lineCount": 111,
+      "status": "complete",
+      "sha256": "0d9a890c17c0ddc9ca5bc6b7b9dcde9ffb10620e5320ea3ae054a00773495e05",
+      "timestamp": "2026-12-08T13:34:01.045357+00:00",
+      "functionsUnderstood": [
+        "writecsv",
+        "main asset verification and archive packaging"
+      ],
+      "dependencies": [
+        "prepare.py manifests",
+        "PIL",
+        "urllib",
+        "CSV/ZIP draft importer inputs"
+      ],
+      "findings": [
+        "DATA-01"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/merge-hindi.py",
+      "linesRead": [
+        [
+          1,
+          45
+        ]
+      ],
+      "lineCount": 45,
+      "status": "complete",
+      "sha256": "0fb84c3f7dfd3a3ef68979ba6241379875a39944c8f1535190c74688c3932c0d",
+      "timestamp": "2026-12-08T13:34:01.157888+00:00",
+      "functionsUnderstood": [
+        "read",
+        "maths",
+        "main reviewed translation merge"
+      ],
+      "dependencies": [
+        "prepare.py export",
+        "reviewed bilingual CSVs"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/model-metadata.py",
+      "linesRead": [
+        [
+          1,
+          50
+        ]
+      ],
+      "lineCount": 50,
+      "status": "complete",
+      "sha256": "9ef02ebfd8c27c824fa35db40405b8b08d8af32664fa2224c153f6643cb43c91",
+      "timestamp": "2026-12-08T13:34:01.387811+00:00",
+      "functionsUnderstood": [
+        "sanitized",
+        "main allowlisted provider metadata collector"
+      ],
+      "dependencies": [
+        "Local env key names",
+        "Coarena",
+        "requests"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/prepare.py",
+      "linesRead": [
+        [
+          1,
+          272
+        ]
+      ],
+      "lineCount": 272,
+      "status": "complete",
+      "sha256": "057cae12b37340ddf76124953ec15e20dfcba77562009c916a67aa4522ead4b2",
+      "timestamp": "2026-12-08T13:34:01.508078+00:00",
+      "functionsUnderstood": [
+        "digest",
+        "short",
+        "title",
+        "image_name",
+        "clean",
+        "normalize",
+        "placeholder",
+        "numeric",
+        "writecsv",
+        "dump",
+        "extract",
+        "main source partition"
+      ],
+      "dependencies": [
+        "Source CSV",
+        "draft bulk importer contracts"
+      ],
+      "findings": [
+        "DATA-02"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/profile.py",
+      "linesRead": [
+        [
+          1,
+          23
+        ]
+      ],
+      "lineCount": 23,
+      "status": "complete",
+      "sha256": "efeaca54ad801df2c5fdfe0a222e456b8dd2d82b7e585ff15ca5ce79933b80ff",
+      "timestamp": "2026-12-08T13:34:01.606476+00:00",
+      "functionsUnderstood": [
+        "main source profile and revision diff"
+      ],
+      "dependencies": [
+        "Source CSV",
+        "committed source archive queried through Git"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/report.py",
+      "linesRead": [
+        [
+          1,
+          141
+        ]
+      ],
+      "lineCount": 141,
+      "status": "complete",
+      "sha256": "1fd2c1bc152d6926a10c71d8842d92cbd28fda44a9d449a28161d03e7377f5bd",
+      "timestamp": "2026-12-08T13:34:01.705868+00:00",
+      "functionsUnderstood": [
+        "main evidence-based report and final taxonomy distributions"
+      ],
+      "dependencies": [
+        "prepare/assets/profile/secondary/verify artifacts"
+      ],
+      "findings": [
+        "DATA-03"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/secondary-audit.py",
+      "linesRead": [
+        [
+          1,
+          22
+        ]
+      ],
+      "lineCount": 22,
+      "status": "complete",
+      "sha256": "a32f0ce1235358854a841ae16675b8e7eca1bd54d88c4c2c85382873761b8835",
+      "timestamp": "2026-12-08T13:34:01.839330+00:00",
+      "functionsUnderstood": [
+        "normalized",
+        "main duplicate and answer-label review candidates"
+      ],
+      "dependencies": [
+        "Source CSV",
+        "prepare.py catalog"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/test_scraper_solution_flags.py",
+      "linesRead": [
+        [
+          1,
+          40
+        ]
+      ],
+      "lineCount": 40,
+      "status": "complete",
+      "sha256": "62fc1f76dc1d7d46670c84a288cc36cb04672de4923b117fa507f17743332109",
+      "timestamp": "2026-12-08T13:34:01.944510+00:00",
+      "functionsUnderstood": [
+        "script",
+        "card",
+        "ScraperSolutionFlags.test_real_card_layouts"
+      ],
+      "dependencies": [
+        "v4 and turbo parse entrypoints",
+        "unittest"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/validate-fixed-scrapers.py",
+      "linesRead": [
+        [
+          1,
+          27
+        ]
+      ],
+      "lineCount": 27,
+      "status": "complete",
+      "sha256": "82f10dd1a9ba3ffc4c220a1a8518a5604ab21a935ddfcb68bcb3b6bdfcd0f2c2",
+      "timestamp": "2026-12-08T13:34:02.036373+00:00",
+      "functionsUnderstood": [
+        "module",
+        "parse",
+        "main before/after parser regression"
+      ],
+      "dependencies": [
+        "Source scrapers",
+        "frozen baseline",
+        "captured HTML sample files"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/summarize-live-solutions.py",
+      "linesRead": [
+        [
+          1,
+          95
+        ]
+      ],
+      "lineCount": 95,
+      "status": "complete",
+      "sha256": "4829e81c227954065ce53bcf802b0349f255b6d45bf297d8cf7414e300796b5d",
+      "timestamp": "2026-12-08T13:34:02.194234+00:00",
+      "functionsUnderstood": [
+        "substantive",
+        "main",
+        "csvout"
+      ],
+      "dependencies": [
+        "audit-live-solutions.py outputs",
+        "source CSV"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/verify.py",
+      "linesRead": [
+        [
+          1,
+          154
+        ]
+      ],
+      "lineCount": 154,
+      "status": "complete",
+      "sha256": "479c425ddfcb6c9c847034403c95a444dbb18c132e6427a4f6849063942ac17f",
+      "timestamp": "2026-12-08T13:34:02.304693+00:00",
+      "functionsUnderstood": [
+        "readcsv",
+        "h",
+        "tidied",
+        "inline",
+        "main",
+        "check"
+      ],
+      "dependencies": [
+        "prepare/assets/profile artifacts",
+        "actual ImportService validation artifacts"
+      ],
+      "findings": [
+        "DATA-03"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/package-hindi-pilot.py",
+      "linesRead": [
+        [
+          1,
+          95
+        ]
+      ],
+      "lineCount": 95,
+      "status": "complete",
+      "sha256": "8fff02e38ec741089ebcc6564223b9797c92efe4c8e9a0aa6a73a880327da2cd",
+      "timestamp": "2026-12-08T13:34:02.505741+00:00",
+      "functionsUnderstood": [
+        "main",
+        "edit",
+        "sq"
+      ],
+      "dependencies": [
+        "pilot proposals and source",
+        "CSV/ZIP outputs"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/run-free-pilot.py",
+      "linesRead": [
+        [
+          1,
+          94
+        ]
+      ],
+      "lineCount": 94,
+      "status": "complete",
+      "sha256": "14c07fb93fd81af112796813c86bcdcd9c7390dbecff8e30f3b9eaf22a1559db",
+      "timestamp": "2026-12-08T13:34:02.628939+00:00",
+      "functionsUnderstood": [
+        "mask",
+        "restore",
+        "main"
+      ],
+      "dependencies": [
+        "Local env key names",
+        "Coarena provider",
+        "question bank image artifacts"
+      ],
+      "findings": [
+        "DATA-04"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/question-data/audit-live-solutions.py",
+      "linesRead": [
+        [
+          1,
+          201
+        ]
+      ],
+      "lineCount": 201,
+      "status": "complete",
+      "sha256": "01b6684ca46d957435702f3ab411b2cd8940d533859b003cdd995830ee5f62f6",
+      "timestamp": "2026-12-08T13:34:02.731701+00:00",
+      "functionsUnderstood": [
+        "load_script",
+        "meaningful",
+        "exam",
+        "digest",
+        "parse_live",
+        "Fetcher.get",
+        "main",
+        "chapter"
+      ],
+      "dependencies": [
+        "Existing v4 and turbo card parsers",
+        "requests",
+        "lxml",
+        "CSV and cache files"
+      ],
+      "findings": [
+        "DATA-05"
+      ],
+      "unresolvedQuestions": []
+    },
+    {
+      "file": "scripts/readiness/serve-web.py",
+      "linesRead": [
+        [
+          1,
+          34
+        ]
+      ],
+      "lineCount": 34,
+      "status": "complete",
+      "sha256": "cef165516c83e4c807e82f3333e9479dc124f0936927062cee76efbe8766e8a4",
+      "timestamp": "2026-12-08T13:34:02.843577+00:00",
+      "functionsUnderstood": [
+        "Handler.__init__",
+        "Handler.end_headers",
+        "Handler.do_GET",
+        "preview entrypoint"
+      ],
+      "dependencies": [
+        "Existing Expo web export",
+        "Python HTTP server"
+      ],
+      "findings": [],
+      "unresolvedQuestions": []
+    }
+  ]
+}

@@ -38,6 +38,13 @@ export class LedgerService {
 
   /** Post one balanced transaction. Throws if debits ≠ credits. Entries are immutable (DB trigger). */
   async post(lines: LedgerLine[], ctx: { memo: string; orderId?: string | null; tournamentId?: string | null }, tx: Tx = this.prisma) {
+    for (const line of lines) {
+      const debit = line.debit ?? 0;
+      const credit = line.credit ?? 0;
+      if (!Object.values(Account).includes(line.account) || !Number.isSafeInteger(debit) || !Number.isSafeInteger(credit) || debit < 0 || credit < 0 || debit > 2147483647 || credit > 2147483647 || (debit > 0 && credit > 0)) {
+        throw new Error('Invalid ledger line: use a known account and nonnegative integer paise on one side');
+      }
+    }
     const clean = lines.filter((l) => (l.debit ?? 0) > 0 || (l.credit ?? 0) > 0);
     const debit = clean.reduce((s, l) => s + (l.debit ?? 0), 0);
     const credit = clean.reduce((s, l) => s + (l.credit ?? 0), 0);

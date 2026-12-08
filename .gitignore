@@ -34,10 +34,48 @@ oracle_*.txt
 __pycache__/
 *.py[cod]
 
-# Local scraper exports (prepared question banks in data/ stay tracked)
+# Local scraper exports
 /all_questions_clean*.csv
 /questions.csv
 /questions_review*.csv
 /extraction_errors.csv
 /scrape_errors*.csv
 /pyqbox_questions.csv
+
+# Large question-bank data files (>= 1 MiB; kept locally)
+/data/question-bank-v4/asset-report.json
+/data/question-bank-v4/assets-pending.csv
+/data/question-bank-v4/bulk/jee-advanced-001.csv
+/data/question-bank-v4/bulk/jee-main-001.csv
+/data/question-bank-v4/bulk/jee-main-002.csv
+/data/question-bank-v4/bulk/jee-main-003.csv
+/data/question-bank-v4/bulk/jee-main-004.csv
+/data/question-bank-v4/bulk/jee-main-005.csv
+/data/question-bank-v4/bulk/jee-main-006.csv
+/data/question-bank-v4/bulk/jee-main-007.csv
+/data/question-bank-v4/bulk/jee-main-008.csv
+/data/question-bank-v4/bulk/jee-main-009.csv
+/data/question-bank-v4/bulk/jee-main-010.csv
+/data/question-bank-v4/bulk/jee-main-011.csv
+/data/question-bank-v4/bulk/jee-main-012.csv
+/data/question-bank-v4/bulk/neet-004.csv
+/data/question-bank-v4/bulk/neet-005.csv
+/data/question-bank-v4/bulk/with-images-001.csv
+/data/question-bank-v4/bulk/with-images-001.zip
+/data/question-bank-v4/bulk/with-images-002.csv
+/data/question-bank-v4/bulk/with-images-002.zip
+/data/question-bank-v4/bulk/with-images-003.zip
+/data/question-bank-v4/bulk/with-images-004.zip
+/data/question-bank-v4/bulk/with-images-005.zip
+/data/question-bank-v4/bulk/with-images-006.zip
+/data/question-bank-v4/catalog.json
+/data/question-bank-v4/held-questions.csv
+/data/question-bank-v4/images.json
+/data/question-bank-v4/review.csv
+/data/question-bank-v4/source-archive.jsonl
+/data/question-bank-v4/translation-worklist.csv
+
+# >100MB data archives (exceed GitHub 100MB limit)
+data/question-bank-v4-recheck-20261117/source-archive.jsonl
+data/question-bank-v4-rechecked-20261117/source-archive.jsonl
+data/question-bank-v4-verified-20261117/source-archive.jsonl

@@ -4,6 +4,8 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  OnModuleInit,
+  Optional,
   SetMetadata,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -13,6 +15,7 @@ import { hasPermission, type Permission } from '@testwise/shared';
 import type { Request } from 'express';
 import type { AuditActor } from './audit.service';
 import { PrismaService } from './prisma.service';
+import { RedisService } from './redis.service';
 import { TokensService } from './tokens.service';
 
 export interface AuthedRequest extends Request {
@@ -31,13 +34,33 @@ const USER_CACHE_TTL_MS = 5_000;
 const USER_CACHE_MAX = 50_000;
 
 @Injectable()
-export class UserAuthGuard implements CanActivate {
+export class UserAuthGuard implements CanActivate, OnModuleInit {
   private readonly userCache = new Map<string, { user: User; exp: number }>();
 
   constructor(
     private readonly tokens: TokensService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly redis?: RedisService,
   ) {}
+
+  async onModuleInit() {
+    if (typeof this.redis?.subscribe === 'function') {
+      await this.redis.subscribe('user:invalidated', (payload) => {
+        const userId = (payload as { userId?: string } | null)?.userId;
+        if (userId) this.userCache.delete(userId);
+      });
+    }
+  }
+
+  async invalidateUser(userId: string) {
+    this.userCache.delete(userId);
+    if (typeof this.redis?.setJson === 'function') {
+      await this.redis.setJson(`revoked:user:${userId}`, { at: Date.now() }, 30);
+    }
+    if (typeof this.redis?.publish === 'function') {
+      await this.redis.publish('user:invalidated', { userId });
+    }
+  }
 
   async canActivate(ctx: ExecutionContext) {
     const req = ctx.switchToHttp().getRequest<AuthedRequest>();
@@ -45,12 +68,16 @@ export class UserAuthGuard implements CanActivate {
     const now = Date.now();
     const cached = this.userCache.get(payload.sub);
     if (cached && cached.exp > now) {
-      req.user = cached.user;
-      return true;
+      const revoked = typeof this.redis?.getJson === 'function' ? await this.redis.getJson(`revoked:user:${payload.sub}`) : null;
+      if (!revoked) {
+        req.user = cached.user;
+        return true;
+      }
+      this.userCache.delete(payload.sub);
     }
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user) throw new UnauthorizedException('Account not found');
-    if (user.status !== 'ACTIVE') {
+    if (user.status !== 'ACTIVE' || user.deletedAt) {
       this.userCache.delete(payload.sub);
       throw new ForbiddenException('Account suspended');
     }

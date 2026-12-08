@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/gate/ec/electronic-devices/interrupt/",
+  "exam": "gate/ec",
+  "checked_at": "2026-11-17T14:08:25.685247+00:00",
+  "results": [
+    {
+      "id": "gate-ec_electronic-devices_148",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "44986425fc3f7788c5f7d357b0872fcccb3b56e964ccc3fa1c7e7e8cb2fd73a6",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/ec/electronic-devices/interrupt/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/ec/electronic-devices/interrupt/which-of-the-following-is-true-gate-ec_/"
+    }
+  ]
+}

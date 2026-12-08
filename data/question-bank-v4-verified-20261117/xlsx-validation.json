@@ -1,0 +1,660 @@
+[
+  {
+    "file": "gate-cse-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-cse-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-cse-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-cse-004.xlsx",
+    "total": 450,
+    "valid": 450,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-da-001.xlsx",
+    "total": 173,
+    "valid": 173,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-ec-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-ec-002.xlsx",
+    "total": 390,
+    "valid": 390,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "iat-001.xlsx",
+    "total": 355,
+    "valid": 355,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-advanced-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-advanced-002.xlsx",
+    "total": 741,
+    "valid": 741,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-005.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-006.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-007.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-008.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-009.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-010.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-011.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-012.xlsx",
+    "total": 991,
+    "valid": 991,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-005.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-006.xlsx",
+    "total": 510,
+    "valid": 510,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "next-paper-1-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "next-paper-1-002.xlsx",
+    "total": 862,
+    "valid": 862,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-005.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-006.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-007.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-008.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-009.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-010.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-011.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-012.xlsx",
+    "total": 748,
+    "valid": 748,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-005.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-006.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-007.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-008.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-009.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-010.xlsx",
+    "total": 134,
+    "valid": 134,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-005.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-006.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-007.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-008.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-009.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-010.xlsx",
+    "total": 596,
+    "valid": 596,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-004.xlsx",
+    "total": 949,
+    "valid": 949,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-005.xlsx",
+    "total": 771,
+    "valid": 771,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-001.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-002.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-003.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-004.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-005.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-006.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-007.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-008.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-009.xlsx",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-010.xlsx",
+    "total": 362,
+    "valid": 362,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-gate-cse-001.xlsx",
+    "total": 466,
+    "valid": 466,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-gate-da-002.xlsx",
+    "total": 34,
+    "valid": 34,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-gate-ec-003.xlsx",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-gate-ec-004.xlsx",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-gate-ec-005.xlsx",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-gate-ec-006.xlsx",
+    "total": 205,
+    "valid": 205,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-iat-007.xlsx",
+    "total": 85,
+    "valid": 85,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-jee-advanced-008.xlsx",
+    "total": 492,
+    "valid": 492,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-jee-main-009.xlsx",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-jee-main-010.xlsx",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-jee-main-011.xlsx",
+    "total": 500,
+    "valid": 500,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-jee-main-012.xlsx",
+    "total": 69,
+    "valid": 69,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "with-images-neet-013.xlsx",
+    "total": 426,
+    "valid": 426,
+    "errors": [],
+    "newTopics": []
+  }
+]

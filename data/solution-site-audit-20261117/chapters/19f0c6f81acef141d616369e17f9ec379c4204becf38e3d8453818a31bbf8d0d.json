@@ -1,0 +1,33 @@
+{
+  "chapter_url": "/next/paper-1/cardiovascular-system/aortic-vascular-diseases/",
+  "exam": "next/paper-1",
+  "checked_at": "2026-11-17T14:03:24.670834+00:00",
+  "results": [
+    {
+      "id": "01269bac-1055-4bff-be40-9d95f026d67d",
+      "site_status": "site_explanation_present",
+      "raw_solution_text_length": 3374,
+      "solution_node_classes": [
+        "soln c-soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 3290,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": true,
+      "turbo_substantive_solution": true,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "424d653ba3e62f86d51bb59fe987efa9c6a2d1a327c28e316fcea8150fec2b08",
+      "recovered_solution_v4": "Educational Objective \n Select beta-adrenergic receptor antagonists (propranolol) as the first-line pharmacotherapy for dynamic left ventricular outflow tract obstruction in neonatal/infantile hypertrophic cardiomyopathy. \n\n Pathophysiology & Mechanism \n Infants of diabetic mothers (IDM) frequently develop transient hypertrophic cardiomyopathy due to fetal hyperglycemia-induced fetal hyperinsulinemia. Insulin acts as a potent anabolic growth factor, stimulating excessive glycogen and lipid deposition within myocardial cells, preferentially expanding the interventricular septum (asymmetrical septal hypertrophy). In symptomatic infants with dynamic left ventricular outflow tract (LVOT) obstruction, beta-adrenergic receptor antagonists—specifically oral propranolol—represent the definitive medical therapy of choice. Beta-blockers provide negative inotropic and negative chronotropic effects that: (1) decrease myocardial contractility, widening the LVOT orifice during systole; (2) slow heart rate, prolonging diastolic ventricular filling time and increasing end-diastolic volume; and (3) attenuate the intraventricular pressure gradient. Crucially, positive inotropes (such as digoxin or dopamine) and excessive diuretics are strictly contraindicated because they increase contractility and decrease ventricular chamber size, worsening outflow tract obstruction and precipitating shock. \n\n Differential Distractor Analysis \n\n Option A \n Digoxin is a positive inotrope that increases myocardial contractility and narrows the ventricular cavity, which catastrophically exacerbates dynamic LVOT obstruction and is strictly contraindicated. \n\n Option B \n High-dose furosemide reduces preload and left ventricular end-diastolic volume, worsening dynamic subaortic obstruction and precipitating hemodynamic collapse. \n\n Option D \n Dopamine is an inotrope and vasopressor that stimulates myocardial beta-1 receptors, increasing contractility and worsening dynamic outflow tract narrowing. \n\n High-Yield Clinical Pearls & Pitfalls \n\n Clinical Pearl \n In infant of a diabetic mother with dynamic outflow obstruction from septal hypertrophy: use propranolol; never give digoxin or high-dose diuretics. \n\n Curriculum Alignment & References \n IM1 \n\n CBME Competency IM1 (Aortic & Vascular Diseases) \n Cognitive Level Level 3 Problem-Solving \n Clinical Acuity Subacute \n Diagnostic Pivot Clue Infant of diabetic mother with asymmetrical septal hypertrophy causing dynamic LVOT obstruction, seeking the drug of choice.",
+      "recovered_solution_turbo": "Educational Objective \n Select beta-adrenergic receptor antagonists (propranolol) as the first-line pharmacotherapy for dynamic left ventricular outflow tract obstruction in neonatal/infantile hypertrophic cardiomyopathy. \n\n Pathophysiology & Mechanism \n Infants of diabetic mothers (IDM) frequently develop transient hypertrophic cardiomyopathy due to fetal hyperglycemia-induced fetal hyperinsulinemia. Insulin acts as a potent anabolic growth factor, stimulating excessive glycogen and lipid deposition within myocardial cells, preferentially expanding the interventricular septum (asymmetrical septal hypertrophy). In symptomatic infants with dynamic left ventricular outflow tract (LVOT) obstruction, beta-adrenergic receptor antagonists—specifically oral propranolol—represent the definitive medical therapy of choice. Beta-blockers provide negative inotropic and negative chronotropic effects that: (1) decrease myocardial contractility, widening the LVOT orifice during systole; (2) slow heart rate, prolonging diastolic ventricular filling time and increasing end-diastolic volume; and (3) attenuate the intraventricular pressure gradient. Crucially, positive inotropes (such as digoxin or dopamine) and excessive diuretics are strictly contraindicated because they increase contractility and decrease ventricular chamber size, worsening outflow tract obstruction and precipitating shock. \n\n Differential Distractor Analysis \n\n Option A \n Digoxin is a positive inotrope that increases myocardial contractility and narrows the ventricular cavity, which catastrophically exacerbates dynamic LVOT obstruction and is strictly contraindicated. \n\n Option B \n High-dose furosemide reduces preload and left ventricular end-diastolic volume, worsening dynamic subaortic obstruction and precipitating hemodynamic collapse. \n\n Option D \n Dopamine is an inotrope and vasopressor that stimulates myocardial beta-1 receptors, increasing contractility and worsening dynamic outflow tract narrowing. \n\n High-Yield Clinical Pearls & Pitfalls \n\n Clinical Pearl \n In infant of a diabetic mother with dynamic outflow obstruction from septal hypertrophy: use propranolol; never give digoxin or high-dose diuretics. \n\n Curriculum Alignment & References \n IM1 \n\n CBME Competency IM1 (Aortic & Vascular Diseases) \n Cognitive Level Level 3 Problem-Solving \n Clinical Acuity Subacute \n Diagnostic Pivot Clue Infant of diabetic mother with asymmetrical septal hypertrophy causing dynamic LVOT obstruction, seeking the drug of choice.",
+      "control": true,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/next/paper-1/cardiovascular-system/aortic-vascular-diseases/q0.json",
+      "source_solution_missing": false,
+      "source_share_url": "https://pyqbox.com/next/paper-1/cardiovascular-system/aortic-vascular-diseases/a-9-month-old-infant-born-to-a-mother-with-poorly-01269bac/"
+    }
+  ]
+}

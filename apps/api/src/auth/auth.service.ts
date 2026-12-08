@@ -10,7 +10,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { User } from '@prisma/client';
-import type { AuthResponse, LoginInput, OnboardingInput, RegisterInput } from '@testwise/shared';
+import type { AuthResponse, LoginInput, OnboardingInput, RegisterInput, preferencesSchema } from '@testwise/shared';
+import type { z } from 'zod';
+import { randomInt } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { RedisService } from '../common/redis.service';
 import { FirebaseVerifier } from './firebase-verifier';
@@ -42,6 +44,13 @@ export class AuthService {
     private readonly wallet: WalletService,
   ) {}
 
+  private generateReferralCode() {
+    const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'TW';
+    for (let i = 0; i < 6; i++) code += CHARS[randomInt(0, CHARS.length)];
+    return code;
+  }
+
   private async requireMethod(method: 'emailPassword' | 'google' | 'phoneOtp') {
     const methods = await this.config.get('auth.methods');
     if (!methods[method]) throw new ForbiddenException('This sign-in method is currently disabled');
@@ -65,9 +74,7 @@ export class AuthService {
       if (referrer) referredById = referrer.id;
     }
 
-    const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let userCode = 'TW';
-    for (let i = 0; i < 6; i++) userCode += CHARS[Math.floor(Math.random() * CHARS.length)];
+    const userCode = this.generateReferralCode();
 
     const user = await this.prisma.user.create({
       data: {
@@ -132,7 +139,7 @@ export class AuthService {
   async refresh(refreshToken: string) {
     const { subjectId } = await this.tokens.rotate('USER', refreshToken);
     const user = await this.prisma.user.findUnique({ where: { id: subjectId } });
-    if (!user || user.status !== 'ACTIVE') throw new UnauthorizedException('Account unavailable');
+    if (!user || user.status !== 'ACTIVE' || user.deletedAt) throw new UnauthorizedException('Account unavailable');
     return this.session(user);
   }
 
@@ -171,6 +178,7 @@ export class AuthService {
         phone: f.phone,
         displayName: (f.name ?? '').trim().slice(0, 60) || (f.phone ? `Student ${f.phone.slice(-4)}` : 'Student'),
         authProvider: f.provider === 'phone' ? 'PHONE' : 'GOOGLE',
+        referralCode: this.generateReferralCode(),
       },
     });
     await this.audit.log({ type: 'USER', id: created.id }, { action: 'user.register', entityType: 'User', entityId: created.id, meta: { provider: f.provider } });
@@ -213,15 +221,32 @@ export class AuthService {
     });
   }
 
-  async onboard(userId: string, input: OnboardingInput) {
-    const age = await this.config.get('policy.age');
-    if (!input.dateOfBirth) throw new BadRequestException('Date of birth is required to apply age and consent rules');
-    const dob = input.dateOfBirth ? new Date(input.dateOfBirth) : null;
-    if (dob && (Number.isNaN(dob.getTime()) || dob.toISOString().slice(0, 10) !== input.dateOfBirth || dob > new Date() || ageOn(dob) < 5 || ageOn(dob) > 100)) throw new BadRequestException('Please enter a valid date of birth');
-    const minor = dob ? ageOn(dob) < age.adultAge : input.audience === 'SCHOOL';
-    if (minor && age.minorRequiresGuardianConsent && !input.guardianConsent) {
+  private parseDateOfBirth(raw: string | null | undefined): Date | null {
+    if (raw == null) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) throw new BadRequestException('Please enter a valid date of birth');
+    const dob = new Date(raw);
+    if (Number.isNaN(dob.getTime()) || dob.toISOString().slice(0, 10) !== raw || dob > new Date() || ageOn(dob) < 5 || ageOn(dob) > 100) {
+      throw new BadRequestException('Please enter a valid date of birth');
+    }
+    return dob;
+  }
+
+  private assertMinorGuardianConsent(dob: Date | null, guardianConsent: boolean | undefined, age: { adultAge: number; minorRequiresGuardianConsent: boolean }) {
+    const minor = dob ? ageOn(dob) < age.adultAge : false;
+    if (minor && age.minorRequiresGuardianConsent && !guardianConsent) {
       throw new BadRequestException('A parent or guardian must consent for students under ' + age.adultAge);
     }
+  }
+
+  async onboard(userId: string, input: OnboardingInput) {
+    const age = await this.config.get('policy.age');
+
+    if (age.ageVerificationEnabled && !input.dateOfBirth) {
+      throw new BadRequestException('Date of birth is required for age verification');
+    }
+    const dob = this.parseDateOfBirth(input.dateOfBirth);
+    // A supplied date still applies guardian rules when optional age collection is enabled.
+    this.assertMinorGuardianConsent(dob, input.guardianConsent, age);
     if (input.examIds.length) {
       const count = await this.prisma.exam.count({ where: { id: { in: input.examIds }, active: true } });
       if (count !== input.examIds.length) throw new BadRequestException('Unknown exam selected');
@@ -301,9 +326,47 @@ export class AuthService {
     return toMeDto(user, age.adultAge);
   }
 
-  async updatePreferences(userId: string, input: { language?: 'EN' | 'HI'; displayName?: string; dailyGoalQuestions?: number; targetYear?: number | null }) {
-    const user = await this.prisma.user.update({ where: { id: userId }, data: input, include: withExams });
-    const { adultAge } = await this.config.get('policy.age');
-    return toMeDto(user, adultAge);
+  async updatePreferences(userId: string, input: z.infer<typeof preferencesSchema>) {
+    const age = await this.config.get('policy.age');
+    const baseData = {
+      ...(input.language !== undefined ? { language: input.language } : {}),
+      ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
+      ...(input.dailyGoalQuestions !== undefined ? { dailyGoalQuestions: input.dailyGoalQuestions } : {}),
+      ...(input.targetYear !== undefined ? { targetYear: input.targetYear } : {}),
+    };
+
+    if (input.dateOfBirth === undefined && input.guardianConsent === undefined) {
+      const user = await this.prisma.user.update({ where: { id: userId }, data: baseData, include: withExams });
+      return toMeDto(user, age.adultAge);
+    }
+
+    const parsedDob = this.parseDateOfBirth(input.dateOfBirth);
+    const user = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const existing = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { dateOfBirth: true, guardianConsent: true } });
+
+      if (input.dateOfBirth !== undefined) {
+        const existingDobStr = existing.dateOfBirth ? existing.dateOfBirth.toISOString().slice(0, 10) : null;
+        if (existingDobStr !== null && existingDobStr !== input.dateOfBirth) {
+          throw new ForbiddenException('Date of birth is already set; contact support to update');
+        }
+      }
+
+      const effectiveDob = input.dateOfBirth !== undefined ? parsedDob : existing.dateOfBirth;
+      const effectiveConsent = input.guardianConsent !== undefined ? input.guardianConsent : existing.guardianConsent;
+      this.assertMinorGuardianConsent(effectiveDob, effectiveConsent, age);
+
+      return tx.user.update({
+        where: { id: userId },
+        data: {
+          ...baseData,
+          ...(existing.dateOfBirth === null && parsedDob ? { dateOfBirth: parsedDob } : {}),
+          ...(input.guardianConsent !== undefined ? { guardianConsent: input.guardianConsent } : {}),
+        },
+        include: withExams,
+      });
+    });
+
+    return toMeDto(user, age.adultAge);
   }
 }

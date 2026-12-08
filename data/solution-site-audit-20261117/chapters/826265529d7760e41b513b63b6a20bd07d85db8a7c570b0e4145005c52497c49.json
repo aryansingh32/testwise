@@ -1,0 +1,127 @@
+{
+  "chapter_url": "/jee/advanced/maths/hyperbola/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:11:22.291505+00:00",
+  "results": [
+    {
+      "id": "adv2-2020-P2-M-Q8",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct options: A, D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "00e71c15b2e3df88afcec5b4aeb0c6946577c1589a8e82cde4ae91b6ac3b7b53",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/let-a-and-b-be-positive-real-numbers-such-that-a-1-and-adv2-202/"
+    },
+    {
+      "id": "adv2-2010-P1-M-Q22",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 2",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "f20149abd2d5964fc46d66a7cae00d80eab686c57abe8e449b44d0c60103ef49",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/the-line-2x-y-1-is-tangent-to-the-hyperbola-x-2-a-2-y-adv2-201/"
+    },
+    {
+      "id": "adv2-2008-P2-M-Q8",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "389f271fbf7a9af7cb6181d3d6c817ee065d679b5b76e43b73572a0ea71c42a5",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/consider-a-branch-of-the-hyperbola-x-2-2y-2-2-2-x-4-2-adv2-200/"
+    },
+    {
+      "id": "adv2-2007-P1-M-Q1",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "c0c2968ceffc7b4a568e806f49618d84999a99b43e1fab58e27c9256aedf6064",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/a-hyperbola-having-the-transverse-axis-of-the-length-2-adv2-200/"
+    },
+    {
+      "id": "adv2-2006-P1-M-Q25",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct options: A, C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "fa54e1cd6e2c210a71e546a34f34df9bf7c9027b8f38108dfb1ca88ec12c05b3",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/maths/hyperbola/if-a-hyperbola-passes-through-the-focus-of-the-ellipse-adv2-200/"
+    }
+  ]
+}

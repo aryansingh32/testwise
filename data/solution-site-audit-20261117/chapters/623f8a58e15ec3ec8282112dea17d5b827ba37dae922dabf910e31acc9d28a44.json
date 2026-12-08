@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/gate/cse/general-aptitude-cse/general-core-topics/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:06:39.475684+00:00",
+  "results": [
+    {
+      "id": "gate-cse_general-aptitude--cse_151",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "a1c6ea7a15e3ed267822cffde59b3b618b21e60a821048d40cc20c92d11b2555",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/general-aptitude-cse/general-core-topics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/general-aptitude-cse/general-core-topics/question-gate-cse/"
+    }
+  ]
+}

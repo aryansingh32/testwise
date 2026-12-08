@@ -127,6 +127,14 @@ def safe_deobfuscate(chunk_payload: dict) -> List[str]:
 
 # ── 3. DOM Text Normalization & Math Reconstruction ──────────────────────────
 
+def has_substantive_solution(text: str) -> bool:
+    """A coming-soon/unavailable placeholder is not a worked explanation."""
+    normalized = re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
+    return bool(normalized) and normalized not in {
+        'solution coming soon', 'no solution available', 'solution not available',
+        'solution unavailable', 'none', 'n a', 'na',
+    }
+
 def normalize_html_content(element) -> str:
     if not element:
         return ''
@@ -282,10 +290,8 @@ def parse_card_worker(args: Tuple[str, str]) -> Tuple[Optional[Dict], Optional[s
                     solution_images.append(urljoin(BASE_URL, src))
 
         # Academic Quality Auditing
-        has_solution = True
         sol_lower = solution_text.lower().strip()
-        if not solution_text or 'no solution available' in sol_lower or sol_lower == 'none':
-            has_solution = False
+        has_solution = bool(solution_images) or has_substantive_solution(solution_text)
 
         quality_flags = []
         if not has_solution:

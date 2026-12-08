@@ -1,0 +1,1999 @@
+{
+  "generatedAt": "2026-11-29T07:29:37.781Z",
+  "fixtureOnly": true,
+  "scope": "admin:/wallet",
+  "complete": true,
+  "results": [
+    {
+      "app": "admin",
+      "path": "/wallet",
+      "mode": "admin",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nTestwise\nWallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins",
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n0\n\nPURCHASED COINS\n\n0\n\nEARNED COINS\n\n0\n\nON HOLD\n\n0\n\nCOIN LIABILITY\n\n₹0\n\nTOP-UPS\n\n0 · ₹0\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nPENDING\nAPPROVED\nFULFILLED\nREJECTED\nFAILED\nCANCELLED\nAll reward types\nMerchandise\nVouchers\nUPI payout\nOther\nApproved merch → shipping CSV\nNo pending redemptions.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/wallet#rewards",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "P",
+          "cls": "truncate font-bold",
+          "text": "Mathematics practice reward voucher",
+          "left": 142,
+          "right": 325,
+          "width": 183,
+          "clientWidth": 183,
+          "scrollWidth": 342
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n0\n\nPURCHASED COINS\n\n0\n\nEARNED COINS\n\n0\n\nON HOLD\n\n0\n\nCOIN LIABILITY\n\n₹0\n\nTOP-UPS\n\n0 · ₹0\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nRewards catalog\nReward\n\nMathematics practice reward voucher\n\nVouchers · 1,000 coins · value ₹100 · cost ₹60\n\n196 left · 4 redeemed\n\nEdit\nCodes (30)",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/rewards",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/wallet#Coin packs",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "PACK\tCOINS\tBONUS\tPRICE\tPER ₹\tSTATUS\t\nPractice pack POPULAR\t1000\t100\t₹99\t11.1\tON ",
+          "left": 37,
+          "right": 338,
+          "width": 301,
+          "clientWidth": 299,
+          "scrollWidth": 564
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "PACK\tCOINS\tBONUS\tPRICE\tPER ₹\tSTATUS\t\nPractice pack POPULAR\t1000\t100\t₹99\t11.1\tON ",
+          "left": 38,
+          "right": 602,
+          "width": 564,
+          "clientWidth": 564,
+          "scrollWidth": 564
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "PACK\tCOINS\tBONUS\tPRICE\tPER ₹\tSTATUS\t\n",
+          "left": 38,
+          "right": 602,
+          "width": 564,
+          "clientWidth": 564,
+          "scrollWidth": 564
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "PACK\tCOINS\tBONUS\tPRICE\tPER ₹\tSTATUS\t",
+          "left": 38,
+          "right": 602,
+          "width": 564,
+          "clientWidth": 564,
+          "scrollWidth": 564
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "PER ₹",
+          "left": 368,
+          "right": 441,
+          "width": 72,
+          "clientWidth": 72,
+          "scrollWidth": 72
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "STATUS",
+          "left": 441,
+          "right": 525,
+          "width": 85,
+          "clientWidth": 85,
+          "scrollWidth": 85
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "",
+          "left": 525,
+          "right": 602,
+          "width": 77,
+          "clientWidth": 77,
+          "scrollWidth": 77
+        },
+        {
+          "tag": "TBODY",
+          "cls": "divide-y divide-gray-50",
+          "text": "Practice pack POPULAR\t1000\t100\t₹99\t11.1\tON SALE\tEdit",
+          "left": 38,
+          "right": 602,
+          "width": 564,
+          "clientWidth": 564,
+          "scrollWidth": 564
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "Practice pack POPULAR\t1000\t100\t₹99\t11.1\tON SALE\tEdit",
+          "left": 38,
+          "right": 602,
+          "width": 564,
+          "clientWidth": 564,
+          "scrollWidth": 564
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2 text-xs text-gray-500",
+          "text": "11.1",
+          "left": 368,
+          "right": 441,
+          "width": 72,
+          "clientWidth": 72,
+          "scrollWidth": 72
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2",
+          "text": "ON SALE",
+          "left": 441,
+          "right": 525,
+          "width": 85,
+          "clientWidth": 85,
+          "scrollWidth": 85
+        },
+        {
+          "tag": "SPAN",
+          "cls": "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800",
+          "text": "ON SALE",
+          "left": 453,
+          "right": 513,
+          "width": 61,
+          "clientWidth": 61,
+          "scrollWidth": 61
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2",
+          "text": "Edit",
+          "left": 525,
+          "right": 602,
+          "width": 77,
+          "clientWidth": 77,
+          "scrollWidth": 77
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 min-h-8 px-3 py-1.5 tex",
+          "text": "Edit",
+          "left": 537,
+          "right": 590,
+          "width": 53,
+          "clientWidth": 51,
+          "scrollWidth": 51
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n0\n\nPURCHASED COINS\n\n0\n\nEARNED COINS\n\n0\n\nON HOLD\n\n0\n\nCOIN LIABILITY\n\n₹0\n\nTOP-UPS\n\n0 · ₹0\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nCoin packs\nPack\n\nTop-ups go through the active payment gateway. Coupons never apply to top-ups. Bonus coins are booked as promotion expense.\n\nPACK\tCOINS\tBONUS\tPRICE\tPER ₹\tSTATUS\t\nPractice pack POPULAR\t1000\t100\t₹99\t11.1\tON SALE\tEdit",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/packs",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/wallet#Student wallets",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n0\n\nPURCHASED COINS\n\n0\n\nEARNED COINS\n\n0\n\nON HOLD\n\n0\n\nCOIN LIABILITY\n\n₹0\n\nTOP-UPS\n\n0 · ₹0\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nFind a student\nSearch for a student to see their wallet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/packs",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/wallet#3-Tier Referrals",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "RANK\tSTUDENT\tEMAIL\tCOMMISSIONS\tCOINS EARNED\tRUPEE EQUIVALENT\n#1\tAarav Sharma\taar",
+          "left": 37,
+          "right": 338,
+          "width": 301,
+          "clientWidth": 299,
+          "scrollWidth": 942
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "RANK\tSTUDENT\tEMAIL\tCOMMISSIONS\tCOINS EARNED\tRUPEE EQUIVALENT\n#1\tAarav Sharma\taar",
+          "left": 38,
+          "right": 980,
+          "width": 942,
+          "clientWidth": 942,
+          "scrollWidth": 942
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "RANK\tSTUDENT\tEMAIL\tCOMMISSIONS\tCOINS EARNED\tRUPEE EQUIVALENT\n",
+          "left": 38,
+          "right": 980,
+          "width": 942,
+          "clientWidth": 942,
+          "scrollWidth": 942
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "RANK\tSTUDENT\tEMAIL\tCOMMISSIONS\tCOINS EARNED\tRUPEE EQUIVALENT",
+          "left": 38,
+          "right": 980,
+          "width": 942,
+          "clientWidth": 942,
+          "scrollWidth": 942
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "EMAIL",
+          "left": 206,
+          "right": 540,
+          "width": 334,
+          "clientWidth": 334,
+          "scrollWidth": 334
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "COMMISSIONS",
+          "left": 540,
+          "right": 673,
+          "width": 133,
+          "clientWidth": 133,
+          "scrollWidth": 133
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "COINS EARNED",
+          "left": 673,
+          "right": 810,
+          "width": 137,
+          "clientWidth": 137,
+          "scrollWidth": 137
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "RUPEE EQUIVALENT",
+          "left": 810,
+          "right": 980,
+          "width": 170,
+          "clientWidth": 170,
+          "scrollWidth": 170
+        },
+        {
+          "tag": "TBODY",
+          "cls": "divide-y divide-gray-50",
+          "text": "#1\tAarav Sharma\taarav.sharma.with.a.long.address@example.invalid\t75\t+3,000\t₹300",
+          "left": 38,
+          "right": 980,
+          "width": 942,
+          "clientWidth": 942,
+          "scrollWidth": 942
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "#1\tAarav Sharma\taarav.sharma.with.a.long.address@example.invalid\t75\t+3,000\t₹300",
+          "left": 38,
+          "right": 980,
+          "width": 942,
+          "clientWidth": 942,
+          "scrollWidth": 942
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2 text-xs text-gray-500",
+          "text": "aarav.sharma.with.a.long.address@example.invalid",
+          "left": 206,
+          "right": 540,
+          "width": 334,
+          "clientWidth": 334,
+          "scrollWidth": 334
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2 text-xs tabular-nums",
+          "text": "75",
+          "left": 540,
+          "right": 673,
+          "width": 133,
+          "clientWidth": 133,
+          "scrollWidth": 133
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2 text-xs font-bold text-amber-600 tabular-nums",
+          "text": "+3,000",
+          "left": 673,
+          "right": 810,
+          "width": 137,
+          "clientWidth": 137,
+          "scrollWidth": 137
+        },
+        {
+          "tag": "TD",
+          "cls": "px-3 py-2 text-xs font-bold text-emerald-600 tabular-nums",
+          "text": "₹300",
+          "left": 810,
+          "right": 980,
+          "width": 170,
+          "clientWidth": 170,
+          "scrollWidth": 170
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n0\n\nPURCHASED COINS\n\n0\n\nEARNED COINS\n\n0\n\nON HOLD\n\n0\n\nCOIN LIABILITY\n\n₹0\n\nTOP-UPS\n\n0 · ₹0\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\n\nTOTAL REFERRALS\n\n1,200\n\nCOMMISSIONS PAID\n\n342\n\nCOINS DISTRIBUTED\n\n25,000\n\nRUPEE VALUE\n\n₹2,500\n\nTop Referrers\nConfigure 3-Tier Rates\nRANK\tSTUDENT\tEMAIL\tCOMMISSIONS\tCOINS EARNED\tRUPEE EQUIVALENT\n#1\tAarav Sharma\taarav.sharma.with.a.long.address@example.invalid\t75\t+3,000\t₹300",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/packs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/referral/admin/stats",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/finance#orders",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Finance\n\nEvery rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited.\n\nOverview\nOrders\nRefunds\nLedger\nWebhooks\nAll statuses\nCREATED\nPAID\nFAILED\nCANCELLED\nREFUND PENDING\nREFUNDED\nNo orders.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/summary",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/orders",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/finance#refunds",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Finance\n\nEvery rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited.\n\nOverview\nOrders\nRefunds\nLedger\nWebhooks\nAll\nREQUESTED\nAPPROVED\nPROCESSED\nREJECTED\nFAILED\nNo refunds.\n\nRefunds above the threshold in Settings → Payment rules need two different approvers. The requester can never approve their own refund.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/summary",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/orders",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/refunds",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/finance#ledger",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "ACCOUNT\tDEBITS\tCREDITS\tNET",
+          "left": 37,
+          "right": 353,
+          "width": 316,
+          "clientWidth": 314,
+          "scrollWidth": 333
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "WHEN\tACCOUNT\tDEBIT\tCREDIT\tMEMO",
+          "left": 37,
+          "right": 353,
+          "width": 316,
+          "clientWidth": 314,
+          "scrollWidth": 406
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "WHEN\tACCOUNT\tDEBIT\tCREDIT\tMEMO",
+          "left": 38,
+          "right": 444,
+          "width": 406,
+          "clientWidth": 406,
+          "scrollWidth": 406
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "WHEN\tACCOUNT\tDEBIT\tCREDIT\tMEMO",
+          "left": 38,
+          "right": 444,
+          "width": 406,
+          "clientWidth": 406,
+          "scrollWidth": 406
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "WHEN\tACCOUNT\tDEBIT\tCREDIT\tMEMO",
+          "left": 38,
+          "right": 444,
+          "width": 406,
+          "clientWidth": 406,
+          "scrollWidth": 406
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "MEMO",
+          "left": 368,
+          "right": 444,
+          "width": 75,
+          "clientWidth": 75,
+          "scrollWidth": 75
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Finance\n\nEvery rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited.\n\nOverview\nOrders\nRefunds\nLedger\nWebhooks\nAccount balances\nACCOUNT\tDEBITS\tCREDITS\tNET\nAll entries\nWHEN\tACCOUNT\tDEBIT\tCREDIT\tMEMO\n0 total · page 1 of 1\nPrevious\nNext",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/summary",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/orders",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/refunds",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/ledger",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/finance#webhooks",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Finance\n\nEvery rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited.\n\nOverview\nOrders\nRefunds\nLedger\nWebhooks\nNo gateway events yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/summary",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/orders",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/refunds",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/ledger",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/finance/webhooks",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/notifications#campaigns",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nNo custom notifications sent yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/campaigns",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/notifications#templates",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n\n\npractice.result.ready\n\nA completed practic",
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "clientWidth": 356,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n\n\npractice.result.ready\n\nA completed practic",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "PUSH",
+          "left": 344,
+          "right": 415,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "INBOX",
+          "left": 415,
+          "right": 491,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "ON",
+          "left": 491,
+          "right": 567,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "",
+          "left": 567,
+          "right": 621,
+          "width": 54,
+          "clientWidth": 54,
+          "scrollWidth": 54
+        },
+        {
+          "tag": "TBODY",
+          "cls": "divide-y divide-gray-50",
+          "text": "practice.result.ready\n\nA completed practice result is ready to review.\n\nRESULTS ",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "practice.result.ready\n\nA completed practice result is ready to review.\n\nRESULTS ",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "",
+          "left": 344,
+          "right": 415,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "",
+          "left": 415,
+          "right": 491,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 431,
+          "right": 447,
+          "width": 16,
+          "clientWidth": 16,
+          "scrollWidth": 16
+        },
+        {
+          "tag": "circle",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 432,
+          "right": 445,
+          "width": 13,
+          "clientWidth": 0,
+          "scrollWidth": 0
+        },
+        {
+          "tag": "path",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 437,
+          "right": 441,
+          "width": 4,
+          "clientWidth": 0,
+          "scrollWidth": 0
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "",
+          "left": 491,
+          "right": 567,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "inline-flex items-center gap-2 text-sm disabled:opacity-50",
+          "text": "",
+          "left": 507,
+          "right": 551,
+          "width": 44,
+          "clientWidth": 44,
+          "scrollWidth": 44
+        },
+        {
+          "tag": "SPAN",
+          "cls": "relative h-6 w-11 rounded-full transition-colors bg-brand-500",
+          "text": "",
+          "left": 507,
+          "right": 551,
+          "width": 44,
+          "clientWidth": 44,
+          "scrollWidth": 44
+        },
+        {
+          "tag": "SPAN",
+          "cls": "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all left-[22px]",
+          "text": "",
+          "left": 529,
+          "right": 549,
+          "width": 20,
+          "clientWidth": 20,
+          "scrollWidth": 20
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nAll categories\nTournaments\n1v1 Duels\nResults & rewards\nPayments\nLearning\nAccount & security\nSupport\nOffers & new events\n\n1 automatic notifications. Turn any off, choose push/inbox, or rewrite the text in both languages.\n\nEVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n\n\npractice.result.ready\n\nA completed practice result is ready to review.\n\nRESULTS & REWARDS\t\n\nYour mathematics practice results are ready\n\nReview your answers and the worked explanations.\n\n\t\n\t\n\t\n\t",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/campaigns",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/templates",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/notifications#deliveries",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nAll results\nSENT\nFAILED\nINVALID_TOKEN\nSKIPPED\nNo push deliveries yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/campaigns",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/templates",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/deliveries",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/notifications#Push setup",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nProviders\n\nFirebase Cloud Messaging (Android)\n\nCredentials configured\n\nCONFIGURED\n\nPush only reaches phones running a development or store build of the app (not Expo Go or the web). Until a provider is configured, pushes are recorded as skipped and students still get the in-app inbox.\n\nRegistered phones\nANDROID · FCM\n850\n\n2\n\nqueued\n\n120\n\nsent (24 h)\n\n5\n\nfailed (24 h)\nSend a test push\nSend",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/campaigns",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/templates",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/deliveries",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/status",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/support#FAQs",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Support & FAQs\n\nStudent tickets (including result appeals, payment issues and deletion requests) and the FAQ shown in the app.\n\nTickets\nFAQs\nNew FAQ\n\nPRACTICE HIDDEN\n\nWhere can students review all answers and explanations after finishing a long mathematics practice test?\n\nलंबा गणित अभ्यास पूरा करने के बाद विद्यार्थी सभी उत्तरों और व्याख्याओं की समीक्षा कहाँ कर सकते हैं?\n\nOpen My Tests and choose a completed test to review answers and explanations.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/support/tickets",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/support/faqs",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/store#Coupons",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\nMATHPRACTICE2026\n\nLong enough for na",
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "clientWidth": 356,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\nMATHPRACTICE2026\n\nLong enough for na",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\n",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "APPLIES TO",
+          "left": 288,
+          "right": 401,
+          "width": 113,
+          "clientWidth": 113,
+          "scrollWidth": 113
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "USED",
+          "left": 401,
+          "right": 471,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "VALID",
+          "left": 471,
+          "right": 544,
+          "width": 73,
+          "clientWidth": 73,
+          "scrollWidth": 73
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "STATUS",
+          "left": 544,
+          "right": 638,
+          "width": 94,
+          "clientWidth": 94,
+          "scrollWidth": 94
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "",
+          "left": 638,
+          "right": 692,
+          "width": 54,
+          "clientWidth": 54,
+          "scrollWidth": 54
+        },
+        {
+          "tag": "TBODY",
+          "cls": "divide-y divide-gray-50",
+          "text": "MATHPRACTICE2026\n\nLong enough for narrow table wrapping checks\n\n\t15%\tSERIES\t42 /",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "MATHPRACTICE2026\n\nLong enough for narrow table wrapping checks\n\n\t15%\tSERIES\t42 /",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-xs",
+          "text": "SERIES",
+          "left": 288,
+          "right": 401,
+          "width": 113,
+          "clientWidth": 113,
+          "scrollWidth": 113
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-xs tabular-nums",
+          "text": "42 / 500",
+          "left": 401,
+          "right": 471,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-xs text-gray-500",
+          "text": "1 Nov 2026, 5:30 am → 1 Jan 2027, 5:30 am",
+          "left": 471,
+          "right": 544,
+          "width": 73,
+          "clientWidth": 73,
+          "scrollWidth": 73
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "ACTIVE",
+          "left": 544,
+          "right": 638,
+          "width": 94,
+          "clientWidth": 94,
+          "scrollWidth": 94
+        },
+        {
+          "tag": "SPAN",
+          "cls": "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800",
+          "text": "ACTIVE",
+          "left": 560,
+          "right": 622,
+          "width": 62,
+          "clientWidth": 62,
+          "scrollWidth": 62
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-right",
+          "text": "",
+          "left": 638,
+          "right": 692,
+          "width": 54,
+          "clientWidth": 54,
+          "scrollWidth": 54
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "p-1 text-gray-400 hover:text-ink",
+          "text": "",
+          "left": 654,
+          "right": 676,
+          "width": 22,
+          "clientWidth": 22,
+          "scrollWidth": 22
+        },
+        {
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 658,
+          "right": 672,
+          "width": 14,
+          "clientWidth": 14,
+          "scrollWidth": 14
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Test series & coupons\n\nWhat students can buy or unlock in the Store. Prices, validity, contents and discounts are all set here.\n\nNew coupon\nTest series\nCoupons\nCODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\nMATHPRACTICE2026\n\nLong enough for narrow table wrapping checks\n\n\t15%\tSERIES\t42 / 500\t1 Nov 2026, 5:30 am → 1 Jan 2027, 5:30 am\tACTIVE\t",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/store/series",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/store/coupons",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/proctoring#Flags queue (2)",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Proctoring\n\nLive monitoring of proctored tests. The system flags suspicious activity with proof and warns students automatically; blocking an account is always your decision.\n\nOFFLINE\nRules & thresholds\n\nACTIVE SESSIONS\n\n3\n\nOPEN FLAGS\n\n2\n\nCRITICAL (OPEN)\n\n1\n\nLIVE VIDEO\n\nNot configured\n\nLive monitor\nFlags queue (2)\nBanned devices\nAll exams (mixed)\nPractice tests (all)\nOPEN\nCONFIRMED\nDISMISSED\nAll severities\nCritical\nHigh + critical\nMedium\nLow\nAll types\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\nNo flags match.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/proctor/sessions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/flags",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/proctoring#Banned devices",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Proctoring\n\nLive monitoring of proctored tests. The system flags suspicious activity with proof and warns students automatically; blocking an account is always your decision.\n\nOFFLINE\nRules & thresholds\n\nACTIVE SESSIONS\n\n3\n\nOPEN FLAGS\n\n2\n\nCRITICAL (OPEN)\n\n1\n\nLIVE VIDEO\n\nNot configured\n\nLive monitor\nFlags queue (2)\nBanned devices\nAll exams (mixed)\nPractice tests (all)\nBanned devices\nNo banned devices.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/proctor/sessions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/flags",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/banned-devices",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/duels#Free duels & bots",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Duels & bots\n\nCreate coin duels (escrowed & settled by server) and run free 1v1 duels with live matchmaking. Bots can join free duels and paid coin duels (when live students are missing), controlled by admin frequency, balance, intelligence, and win/loss targets.\n\nCoin duel rules\nDuel rules\nBot behaviour\nCoin duels\nFree duels & bots\n\nDUELS (24 H)\n\n42\n\nLIVE NOW\n\n8\n\nBOT SHARE (24 H)\n\n25%\n\nHUMAN WIN RATE VS BOTS\n\n54%\n\nFINISHED DUELS\n\n1200\n\nPLAYERS\n\n600\n\nPAID BOT SHARE\n\n20%\n\nPAID HUMAN WIN RATE\n\n57%\n\nACTIVE PAID BOTS\n\n4\n\nDORMANT BOTS\n\n1\n\nTOTAL BOT BALANCE\n\n12,000 🪙\n\nA high bot share means few students are online at once. If bots run out of balance in paid duels, they become dormant until topped up.\n\nRecent duels\nNo duels yet.\nBot personas\n+1,000 All Bots\nPersona\n\nNames, rating ranges, and balances bots use. In paid duels, bots need balance to pay entry; if their balance drops to 0, they become dormant.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/duels/bot-config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/paid-duels",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/duels/stats",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/duels",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/duels/bots",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": [
+        {
+          "path": "/v1/admin/duels/bot-config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/notifications#template-editor-modal",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n\n\npractice.result.ready\n\nA completed practic",
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "clientWidth": 356,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n\n\npractice.result.ready\n\nA completed practic",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "EVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "PUSH",
+          "left": 344,
+          "right": 415,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "INBOX",
+          "left": 415,
+          "right": 491,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "ON",
+          "left": 491,
+          "right": 567,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "",
+          "left": 567,
+          "right": 621,
+          "width": 54,
+          "clientWidth": 54,
+          "scrollWidth": 54
+        },
+        {
+          "tag": "TBODY",
+          "cls": "divide-y divide-gray-50",
+          "text": "practice.result.ready\n\nA completed practice result is ready to review.\n\nRESULTS ",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "practice.result.ready\n\nA completed practice result is ready to review.\n\nRESULTS ",
+          "left": 17,
+          "right": 621,
+          "width": 604,
+          "clientWidth": 604,
+          "scrollWidth": 604
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "",
+          "left": 344,
+          "right": 415,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "",
+          "left": 415,
+          "right": 491,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 431,
+          "right": 447,
+          "width": 16,
+          "clientWidth": 16,
+          "scrollWidth": 16
+        },
+        {
+          "tag": "circle",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 432,
+          "right": 445,
+          "width": 13,
+          "clientWidth": 0,
+          "scrollWidth": 0
+        },
+        {
+          "tag": "path",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 437,
+          "right": 441,
+          "width": 4,
+          "clientWidth": 0,
+          "scrollWidth": 0
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "",
+          "left": 491,
+          "right": 567,
+          "width": 76,
+          "clientWidth": 76,
+          "scrollWidth": 76
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "inline-flex items-center gap-2 text-sm disabled:opacity-50",
+          "text": "",
+          "left": 507,
+          "right": 551,
+          "width": 44,
+          "clientWidth": 44,
+          "scrollWidth": 44
+        },
+        {
+          "tag": "SPAN",
+          "cls": "relative h-6 w-11 rounded-full transition-colors bg-brand-500",
+          "text": "",
+          "left": 507,
+          "right": 551,
+          "width": 44,
+          "clientWidth": 44,
+          "scrollWidth": 44
+        },
+        {
+          "tag": "SPAN",
+          "cls": "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all left-[22px]",
+          "text": "",
+          "left": 529,
+          "right": 549,
+          "width": 20,
+          "clientWidth": 20,
+          "scrollWidth": 20
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nAll categories\nTournaments\n1v1 Duels\nResults & rewards\nPayments\nLearning\nAccount & security\nSupport\nOffers & new events\n\n1 automatic notifications. Turn any off, choose push/inbox, or rewrite the text in both languages.\n\nEVENT\tTEXT (ENGLISH)\tPUSH\tINBOX\tON\t\n\n\npractice.result.ready\n\nA completed practice result is ready to review.\n\nRESULTS & REWARDS\t\n\nYour mathematics practice results are ready\n\nReview your answers and the worked explanations.\n\n\t\n\t\n\t\n\t\npractice.result.ready\n\nA completed practice result is ready to review.. Variables: {{testTitle}}{{score}}\n\nTitle (English)\nशीर्षक (Hindi)\nMessage (English)\nसंदेश (Hindi)\nPush to phone\nIn-app inbox\nEnabled\nCancel\nSave",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/notifications/templates",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/wallet#reward-editor-modal",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "P",
+          "cls": "truncate font-bold",
+          "text": "Mathematics practice reward voucher",
+          "left": 142,
+          "right": 325,
+          "width": 183,
+          "clientWidth": 183,
+          "scrollWidth": 342
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n0\n\nPURCHASED COINS\n\n0\n\nEARNED COINS\n\n0\n\nON HOLD\n\n0\n\nCOIN LIABILITY\n\n₹0\n\nTOP-UPS\n\n0 · ₹0\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nRewards catalog\nReward\n\nMathematics practice reward voucher\n\nVouchers · 1,000 coins · value ₹100 · cost ₹60\n\n196 left · 4 redeemed\n\nEdit\nCodes (30)\nEdit reward\nType\nMerchandise\nVouchers\nUPI payout\nOther\nBrand (optional)\nTitle (English)\nTitle (Hindi)\nDescription (English)\nDescription (Hindi)\nTerms (English)\nTerms (Hindi)\nCoin price\nFace value (₹, shown to students)\nCost to us per unit (₹)\nFor margin and ledger; not shown to students\nStock (blank = unlimited)\nVouchers with uploaded codes use the codes as stock\nLimit per student (blank = none)\nSizes / variants (comma separated)\nSort order\nImage\nVisible in the app\nNeeds a delivery address\nPurchased coins can be used\nApprove automatically (vouchers with codes deliver instantly)\nCancel\nSave",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/rewards",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    },
+    {
+      "app": "admin",
+      "path": "/store#coupon-editor-modal",
+      "mode": "admin-interaction",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "overflowNodes": [
+        {
+          "tag": "A",
+          "cls": "sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3",
+          "text": "Skip to main content",
+          "left": -1,
+          "right": 0,
+          "width": 1,
+          "clientWidth": 1,
+          "scrollWidth": 167
+        },
+        {
+          "tag": "DIV",
+          "cls": "w-full min-w-0 max-w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\nMATHPRACTICE2026\n\nLong enough for na",
+          "left": 16,
+          "right": 374,
+          "width": 358,
+          "clientWidth": 356,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TABLE",
+          "cls": "w-full text-left text-sm",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\nMATHPRACTICE2026\n\nLong enough for na",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "THEAD",
+          "cls": "border-b border-gray-100 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\n",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "CODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "APPLIES TO",
+          "left": 288,
+          "right": 401,
+          "width": 113,
+          "clientWidth": 113,
+          "scrollWidth": 113
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "USED",
+          "left": 401,
+          "right": 471,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "VALID",
+          "left": 471,
+          "right": 544,
+          "width": 73,
+          "clientWidth": 73,
+          "scrollWidth": 73
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "STATUS",
+          "left": 544,
+          "right": 638,
+          "width": 94,
+          "clientWidth": 94,
+          "scrollWidth": 94
+        },
+        {
+          "tag": "TH",
+          "cls": "px-4 py-3 whitespace-nowrap",
+          "text": "",
+          "left": 638,
+          "right": 692,
+          "width": 54,
+          "clientWidth": 54,
+          "scrollWidth": 54
+        },
+        {
+          "tag": "TBODY",
+          "cls": "divide-y divide-gray-50",
+          "text": "MATHPRACTICE2026\n\nLong enough for narrow table wrapping checks\n\n\t15%\tSERIES\t42 /",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TR",
+          "cls": "",
+          "text": "MATHPRACTICE2026\n\nLong enough for narrow table wrapping checks\n\n\t15%\tSERIES\t42 /",
+          "left": 17,
+          "right": 692,
+          "width": 675,
+          "clientWidth": 675,
+          "scrollWidth": 675
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-xs",
+          "text": "SERIES",
+          "left": 288,
+          "right": 401,
+          "width": 113,
+          "clientWidth": 113,
+          "scrollWidth": 113
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-xs tabular-nums",
+          "text": "42 / 500",
+          "left": 401,
+          "right": 471,
+          "width": 70,
+          "clientWidth": 70,
+          "scrollWidth": 70
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-xs text-gray-500",
+          "text": "1 Nov 2026, 5:30 am → 1 Jan 2027, 5:30 am",
+          "left": 471,
+          "right": 544,
+          "width": 73,
+          "clientWidth": 73,
+          "scrollWidth": 73
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3",
+          "text": "ACTIVE",
+          "left": 544,
+          "right": 638,
+          "width": 94,
+          "clientWidth": 94,
+          "scrollWidth": 94
+        },
+        {
+          "tag": "SPAN",
+          "cls": "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-800",
+          "text": "ACTIVE",
+          "left": 560,
+          "right": 622,
+          "width": 62,
+          "clientWidth": 62,
+          "scrollWidth": 62
+        },
+        {
+          "tag": "TD",
+          "cls": "px-4 py-3 text-right",
+          "text": "",
+          "left": 638,
+          "right": 692,
+          "width": 54,
+          "clientWidth": 54,
+          "scrollWidth": 54
+        },
+        {
+          "tag": "BUTTON",
+          "cls": "p-1 text-gray-400 hover:text-ink",
+          "text": "",
+          "left": 654,
+          "right": 676,
+          "width": 22,
+          "clientWidth": 22,
+          "scrollWidth": 22
+        },
+        {
+          "tag": "svg",
+          "cls": "[object SVGAnimatedString]",
+          "text": "",
+          "left": 658,
+          "right": 672,
+          "width": 14,
+          "clientWidth": 14,
+          "scrollWidth": 14
+        }
+      ],
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "pageText": "Test series & coupons\n\nWhat students can buy or unlock in the Store. Prices, validity, contents and discounts are all set here.\n\nNew coupon\nTest series\nCoupons\nCODE\tDISCOUNT\tAPPLIES TO\tUSED\tVALID\tSTATUS\t\nMATHPRACTICE2026\n\nLong enough for narrow table wrapping checks\n\n\t15%\tSERIES\t42 / 500\t1 Nov 2026, 5:30 am → 1 Jan 2027, 5:30 am\tACTIVE\t\nEdit coupon\nCode\nApplies to\nEverything\nTest series\nTournament entry\nDiscount type\nPercentage\nFixed ₹\nPercent off\nMax uses (blank = unlimited)\nDescription\nStarts\nEnds\nActive\nCancel\nSave",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/store/series",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/store/coupons",
+          "method": "GET"
+        }
+      ],
+      "fixtureMissing": []
+    }
+  ]
+}

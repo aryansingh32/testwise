@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/ssc/cpo/general-awareness/economics/",
+  "exam": "ssc/cpo",
+  "checked_at": "2026-11-17T14:17:22.994057+00:00",
+  "results": [
+    {
+      "id": "ssc1d22f2b2a8deca0",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "796f78dd21f2f0e542d1dc1ba961e6366ca17562bf39ce1bc5f3b010d9d7b72b",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/cpo/general-awareness/economics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

@@ -1,0 +1,786 @@
+﻿exam,paper,year,total,ready_en,assets_pending,review,missing_solution
+gate-cse,GATE CSE 1994,1994,23,19,2,2,23
+gate-cse,GATE CSE 1995,1995,48,46,0,2,48
+gate-cse,GATE CSE 1996,1996,50,40,6,4,50
+gate-cse,GATE CSE 1997,1997,49,44,2,3,49
+gate-cse,GATE CSE 1998,1998,55,51,2,2,55
+gate-cse,GATE CSE 1999,1999,50,44,3,3,50
+gate-cse,GATE CSE 2000,2000,50,44,2,4,50
+gate-cse,GATE CSE 2001,2001,51,44,6,1,51
+gate-cse,GATE CSE 2002,2002,50,42,5,3,50
+gate-cse,GATE CSE 2003,2003,90,70,18,2,90
+gate-cse,GATE CSE 2004,2004,180,152,25,3,180
+gate-cse,GATE CSE 2005,2005,180,150,24,6,180
+gate-cse,GATE CSE 2006,2006,171,145,21,5,171
+gate-cse,GATE CSE 2007,2007,252,203,31,18,252
+gate-cse,GATE CSE 2008,2008,249,211,23,15,249
+gate-cse,GATE CSE 2009,2009,137,118,10,9,137
+gate-cse,GATE CSE 2010,2010,65,48,16,1,65
+gate-cse,GATE CSE 2011,2011,138,111,24,3,138
+gate-cse,GATE CSE 2012,2012,65,53,9,3,65
+gate-cse,GATE CSE 2013,2013,138,128,9,1,138
+gate-cse,GATE CSE 2014,2014,72,64,8,0,72
+gate-cse,GATE CSE 2014 SET-1,2014,66,57,8,1,66
+gate-cse,GATE CSE 2014 SET-2,2014,65,55,9,1,65
+gate-cse,GATE CSE 2014 SET-3,2014,66,57,8,1,66
+gate-cse,GATE CSE 2015,2015,76,71,2,3,76
+gate-cse,GATE CSE 2015 SET-1,2015,66,53,11,2,66
+gate-cse,GATE CSE 2015 SET-2,2015,65,58,6,1,65
+gate-cse,GATE CSE 2015 SET-3,2015,65,56,9,0,65
+gate-cse,GATE CSE 2016,2016,79,73,4,2,79
+gate-cse,GATE CSE 2016 SET-1,2016,66,58,8,0,66
+gate-cse,GATE CSE 2016 SET-2,2016,66,58,6,2,66
+gate-cse,GATE CSE 2017,2017,77,72,2,3,77
+gate-cse,GATE CSE 2017 SET-1,2017,65,53,11,1,65
+gate-cse,GATE CSE 2017 SET-2,2017,66,52,13,1,66
+gate-cse,GATE CSE 2018,2018,143,124,18,1,143
+gate-cse,GATE CSE 2019,2019,65,55,9,1,65
+gate-cse,GATE CSE 2020,2020,146,128,16,2,146
+gate-cse,GATE CSE 2021 SET-1,2021,66,56,7,3,66
+gate-cse,GATE CSE 2021 SET-2,2021,65,56,7,2,65
+gate-cse,GATE CSE 2022,2022,65,52,9,4,65
+gate-cse,GATE CSE 2023,2023,65,50,15,0,65
+gate-cse,GATE CSE 2024 SET-1,2024,65,59,6,0,65
+gate-cse,GATE CSE 2024 SET-2,2024,65,56,8,1,65
+gate-cse,GATE CSE 2025 SET-1,2025,65,52,12,1,65
+gate-cse,GATE CSE 2025 SET-2,2025,65,58,6,1,65
+gate-cse,GATE CSE 2026 SET-1,2026,65,61,3,1,65
+gate-cse,GATE CSE 2026 SET-2,2026,65,58,7,0,65
+gate-da,GATE DA 2024,2024,130,112,16,2,130
+gate-da,GATE DA 2025,2025,130,114,14,2,130
+gate-da,GATE DA 2026,2026,65,60,4,1,65
+gate-ec,GATE EC 2001,2001,98,53,29,16,98
+gate-ec,GATE EC 2002,2002,97,65,29,3,97
+gate-ec,GATE EC 2003,2003,179,123,56,0,179
+gate-ec,GATE EC 2004,2004,175,113,58,4,175
+gate-ec,GATE EC 2005,2005,177,86,81,10,177
+gate-ec,GATE EC 2006,2006,166,114,48,4,166
+gate-ec,GATE EC 2007,2007,167,90,75,2,167
+gate-ec,GATE EC 2008,2008,167,95,64,8,167
+gate-ec,GATE EC 2009,2009,119,61,56,2,119
+gate-ec,GATE EC 2010,2010,116,62,52,2,116
+gate-ec,GATE EC 2011,2011,118,55,57,6,118
+gate-ec,GATE EC 2012,2012,120,74,44,2,120
+gate-ec,GATE EC 2013,2013,117,64,53,0,117
+gate-ec,GATE EC 2014 SET-1,2014,115,82,31,2,115
+gate-ec,GATE EC 2014 SET-2,2014,119,75,42,2,119
+gate-ec,GATE EC 2014 SET-3,2014,120,71,45,4,120
+gate-ec,GATE EC 2014 SET-4,2014,118,76,40,2,118
+gate-ec,GATE EC 2015 SET-1,2015,116,74,38,4,116
+gate-ec,GATE EC 2015 SET-2,2015,118,66,52,0,118
+gate-ec,GATE EC 2015 SET-3,2015,118,69,49,0,118
+gate-ec,GATE EC 2016 SET-1,2016,118,81,35,2,118
+gate-ec,GATE EC 2016 SET-2,2016,118,65,53,0,118
+gate-ec,GATE EC 2016 SET-3,2016,118,61,55,2,118
+gate-ec,GATE EC 2017 SET-1,2017,118,75,43,0,118
+gate-ec,GATE EC 2017 SET-2,2017,120,73,43,4,120
+gate-ec,GATE EC 2018,2018,120,73,45,2,120
+gate-ec,GATE EC 2019,2019,120,56,64,0,120
+gate-ec,GATE EC 2020,2020,119,60,59,0,119
+gate-ec,GATE EC 2021,2021,119,70,49,0,119
+gate-ec,GATE EC 2022,2022,119,56,63,0,119
+gate-ec,GATE EC 2023,2023,119,68,51,0,119
+gate-ec,GATE EC 2024,2024,119,76,42,1,119
+gate-ec,GATE EC 2025,2025,120,70,46,4,120
+gate-ec,GATE EC 2026,2026,119,75,43,1,119
+gate-ec,GATE EC Practice,2024,21,5,15,1,21
+iat,IAT 2017,2017,60,46,10,4,0
+iat,IAT 2018,2018,60,46,8,6,0
+iat,IAT 2019,2019,60,47,9,4,0
+iat,IAT 2021,2021,60,46,11,3,0
+iat,IAT 2022,2022,60,41,11,8,0
+iat,IAT 2023,2023,60,47,12,1,0
+iat,IAT 2024,2024,60,39,15,6,0
+iat,IAT 2025,2025,60,43,10,7,0
+jee-advanced,JEE Advanced 2006 (Paper 1),2006,120,88,26,6,120
+jee-advanced,JEE Advanced 2007 (Paper 1),2007,66,58,5,3,66
+jee-advanced,JEE Advanced 2007 (Paper 2),2007,66,50,7,9,66
+jee-advanced,JEE Advanced 2008 (Paper 1),2008,69,58,3,8,69
+jee-advanced,JEE Advanced 2008 (Paper 2),2008,66,49,8,9,66
+jee-advanced,JEE Advanced 2009 (Paper 1),2009,60,44,7,9,60
+jee-advanced,JEE Advanced 2009 (Paper 2),2009,57,49,4,4,57
+jee-advanced,JEE Advanced 2010 (Paper 1),2010,84,66,11,7,84
+jee-advanced,JEE Advanced 2010 (Paper 2),2010,57,42,7,8,57
+jee-advanced,JEE Advanced 2011 (Paper 1),2011,69,52,11,6,69
+jee-advanced,JEE Advanced 2011 (Paper 2),2011,60,41,16,3,60
+jee-advanced,JEE Advanced 2012 (Paper 1),2012,60,40,17,3,60
+jee-advanced,JEE Advanced 2012 (Paper 2),2012,60,41,11,8,60
+jee-advanced,JEE Advanced 2013 (Paper 1),2013,60,53,7,0,60
+jee-advanced,JEE Advanced 2013 (Paper 2),2013,60,46,14,0,60
+jee-advanced,JEE Advanced 2014 (Paper 1),2014,60,44,15,1,60
+jee-advanced,JEE Advanced 2014 (Paper 2),2014,60,32,23,5,60
+jee-advanced,JEE Advanced 2015 (Paper 1),2015,60,42,12,6,60
+jee-advanced,JEE Advanced 2015 (Paper 2),2015,60,42,12,6,60
+jee-advanced,JEE Advanced 2016 (Paper 1),2016,54,43,6,5,54
+jee-advanced,JEE Advanced 2016 (Paper 2),2016,54,39,13,2,54
+jee-advanced,JEE Advanced 2017 (Paper 1),2017,54,41,12,1,54
+jee-advanced,JEE Advanced 2017 (Paper 2),2017,54,37,13,4,54
+jee-advanced,JEE Advanced 2018 (Paper 1),2018,54,39,9,6,54
+jee-advanced,JEE Advanced 2018 (Paper 2),2018,54,43,7,4,54
+jee-advanced,JEE Advanced 2019 (Paper 1),2019,54,41,11,2,54
+jee-advanced,JEE Advanced 2019 (Paper 2),2019,54,45,0,9,54
+jee-advanced,JEE Advanced 2020 (Paper 1),2020,54,33,15,6,54
+jee-advanced,JEE Advanced 2020 (Paper 2),2020,54,35,17,2,54
+jee-advanced,JEE Advanced 2021 (Paper 1),2021,57,33,19,5,0
+jee-advanced,JEE Advanced 2021 (Paper 2),2021,57,44,11,2,0
+jee-advanced,JEE Advanced 2022 (Paper 1),2022,54,35,14,5,0
+jee-advanced,JEE Advanced 2022 (Paper 2),2022,54,38,15,1,0
+jee-advanced,JEE Advanced 2023 (Paper 1),2023,51,35,14,2,0
+jee-advanced,JEE Advanced 2023 (Paper 2),2023,51,32,17,2,0
+jee-advanced,JEE Advanced 2024 (Paper 1),2024,51,32,17,2,0
+jee-advanced,JEE Advanced 2024 (Paper 2),2024,51,32,14,5,0
+jee-advanced,JEE Advanced 2025 (Paper 1),2025,48,31,9,8,0
+jee-advanced,JEE Advanced 2025 (Paper 2),2025,48,33,13,2,1
+jee-advanced,JEE Advanced 2026 (Paper 1),2026,48,25,17,6,0
+jee-advanced,JEE Advanced 2026 (Paper 2),2026,54,38,13,3,0
+jee-main,JEE Main 2010,2010,81,67,10,4,0
+jee-main,JEE Main 2011,2011,79,78,0,1,0
+jee-main,JEE Main 2012 (07 May Online),2012,76,67,7,2,0
+jee-main,JEE Main 2012 (12 May Online),2012,76,65,7,4,0
+jee-main,JEE Main 2012 (19 May Online),2012,75,65,7,3,1
+jee-main,JEE Main 2012 (26 May Online),2012,73,62,7,4,2
+jee-main,JEE Main 2012 (Offline),2012,73,64,5,4,0
+jee-main,JEE Main 2013 (07 Apr),2013,78,66,7,5,0
+jee-main,JEE Main 2013 (09 Apr Online),2013,79,67,9,3,0
+jee-main,JEE Main 2013 (22 Apr Online),2013,78,64,6,8,0
+jee-main,JEE Main 2013 (23 Apr Online),2013,72,65,4,3,0
+jee-main,JEE Main 2013 (25 Apr Online),2013,77,66,6,5,1
+jee-main,JEE Main 2014 (06 Apr),2014,76,67,6,3,0
+jee-main,JEE Main 2014 (09 Apr Online),2014,75,65,5,5,0
+jee-main,JEE Main 2014 (11 Apr Online),2014,74,59,9,6,2
+jee-main,JEE Main 2014 (12 Apr Online),2014,76,68,5,3,1
+jee-main,JEE Main 2014 (19 Apr Online),2014,76,65,9,2,0
+jee-main,JEE Main 2015 (04 Apr),2015,73,59,6,8,0
+jee-main,JEE Main 2015 (10 Apr Online),2015,76,62,6,8,0
+jee-main,JEE Main 2015 (11 Apr Online),2015,75,59,9,7,0
+jee-main,JEE Main 2016 (03 Apr),2016,68,57,8,3,0
+jee-main,JEE Main 2016 (09 Apr Online),2016,72,64,6,2,0
+jee-main,JEE Main 2016 (10 Apr Online),2016,71,58,10,3,0
+jee-main,JEE Main 2017 (02 Apr),2017,75,57,8,10,0
+jee-main,JEE Main 2017 (08 Apr Online),2017,75,61,9,5,0
+jee-main,JEE Main 2017 (09 Apr Online),2017,79,61,11,7,0
+jee-main,JEE Main 2018 (08 Apr),2018,76,63,6,7,0
+jee-main,JEE Main 2018 (15 Apr Shift 1 Online),2018,74,53,15,6,1
+jee-main,JEE Main 2018 (15 Apr Shift 2 Online),2018,76,59,12,5,1
+jee-main,JEE Main 2018 (15 Apr),2018,77,56,16,5,0
+jee-main,JEE Main 2018 (16 Apr Online),2018,81,70,4,7,0
+jee-main,JEE Main 2019 (08 Apr Shift 1),2019,75,57,12,6,0
+jee-main,JEE Main 2019 (08 Apr Shift 2),2019,72,57,8,7,0
+jee-main,JEE Main 2019 (09 Apr Shift 1),2019,77,60,9,8,0
+jee-main,JEE Main 2019 (09 Apr Shift 2),2019,73,60,7,6,0
+jee-main,JEE Main 2019 (09 Jan Shift 1),2019,75,56,16,3,0
+jee-main,JEE Main 2019 (09 Jan Shift 2),2019,75,62,5,8,0
+jee-main,JEE Main 2019 (10 Apr Shift 1),2019,71,55,9,7,0
+jee-main,JEE Main 2019 (10 Apr Shift 2),2019,71,59,6,6,0
+jee-main,JEE Main 2019 (10 Jan Shift 1),2019,69,50,10,9,0
+jee-main,JEE Main 2019 (10 Jan Shift 2),2019,74,59,9,6,0
+jee-main,JEE Main 2019 (11 Jan Shift 1),2019,72,55,9,8,0
+jee-main,JEE Main 2019 (11 Jan Shift 2),2019,75,63,6,6,0
+jee-main,JEE Main 2019 (12 Apr Shift 1),2019,75,52,13,10,0
+jee-main,JEE Main 2019 (12 Apr Shift 2),2019,71,56,12,3,0
+jee-main,JEE Main 2019 (12 Jan Shift 1),2019,77,57,13,7,0
+jee-main,JEE Main 2019 (12 Jan Shift 2),2019,72,51,10,11,0
+jee-main,JEE Main 2020 (02 Sep Shift 1),2020,64,49,9,6,0
+jee-main,JEE Main 2020 (02 Sep Shift 2),2020,64,48,11,5,0
+jee-main,JEE Main 2020 (03 Sep Shift 1),2020,65,54,7,4,0
+jee-main,JEE Main 2020 (03 Sep Shift 2),2020,64,52,7,5,0
+jee-main,JEE Main 2020 (04 Sep Shift 1),2020,65,47,10,8,0
+jee-main,JEE Main 2020 (04 Sep Shift 2),2020,64,52,6,6,0
+jee-main,JEE Main 2020 (05 Sep Shift 1),2020,63,54,4,5,0
+jee-main,JEE Main 2020 (05 Sep Shift 2),2020,60,46,9,5,0
+jee-main,JEE Main 2020 (06 Sep Shift 1),2020,64,51,7,6,0
+jee-main,JEE Main 2020 (06 Sep Shift 2),2020,59,54,3,2,0
+jee-main,JEE Main 2020 (07 Jan Shift 1),2020,66,54,9,3,0
+jee-main,JEE Main 2020 (07 Jan Shift 2),2020,60,52,3,5,0
+jee-main,JEE Main 2020 (08 Jan Shift 1),2020,63,49,9,5,0
+jee-main,JEE Main 2020 (08 Jan Shift 2),2020,61,48,7,6,0
+jee-main,JEE Main 2020 (09 Jan Shift 1),2020,67,52,10,5,0
+jee-main,JEE Main 2020 (09 Jan Shift 2),2020,64,51,10,3,0
+jee-main,JEE Main 2021 (01 Sep Shift 2),2021,75,59,10,6,0
+jee-main,JEE Main 2021 (16 Mar Shift 1),2021,75,58,11,6,0
+jee-main,JEE Main 2021 (16 Mar Shift 2),2021,74,63,9,2,0
+jee-main,JEE Main 2021 (17 Mar Shift 1),2021,77,61,11,5,0
+jee-main,JEE Main 2021 (17 Mar Shift 2),2021,72,57,13,2,0
+jee-main,JEE Main 2021 (18 Mar Shift 1),2021,74,61,7,6,0
+jee-main,JEE Main 2021 (18 Mar Shift 2),2021,69,56,8,5,0
+jee-main,JEE Main 2021 (20 Jul Shift 1),2021,74,60,12,2,0
+jee-main,JEE Main 2021 (20 Jul Shift 2),2021,71,60,5,6,0
+jee-main,JEE Main 2021 (22 Jul Shift 1),2021,76,66,5,5,0
+jee-main,JEE Main 2021 (24 Feb Shift 1),2021,73,59,7,7,0
+jee-main,JEE Main 2021 (24 Feb Shift 2),2021,68,54,9,5,0
+jee-main,JEE Main 2021 (25 Feb Shift 1),2021,74,60,11,3,0
+jee-main,JEE Main 2021 (25 Feb Shift 2),2021,75,61,8,6,0
+jee-main,JEE Main 2021 (25 Jul Shift 1),2021,74,60,7,7,0
+jee-main,JEE Main 2021 (25 Jul Shift 2),2021,71,59,7,5,0
+jee-main,JEE Main 2021 (26 Aug Shift 1),2021,69,57,6,6,0
+jee-main,JEE Main 2021 (26 Aug Shift 2),2021,73,55,13,5,0
+jee-main,JEE Main 2021 (26 Feb Shift 1),2021,72,61,7,4,0
+jee-main,JEE Main 2021 (26 Feb Shift 2),2021,74,62,6,6,0
+jee-main,JEE Main 2021 (27 Aug Shift 1),2021,69,55,6,8,0
+jee-main,JEE Main 2021 (27 Aug Shift 2),2021,68,54,10,4,0
+jee-main,JEE Main 2021 (27 Jul Shift 1),2021,74,59,13,2,0
+jee-main,JEE Main 2021 (27 Jul Shift 2),2021,76,61,11,4,0
+jee-main,JEE Main 2021 (31 Aug Shift 1),2021,72,61,7,4,0
+jee-main,JEE Main 2021 (31 Aug Shift 2),2021,74,61,8,5,0
+jee-main,JEE Main 2022 (24 Jun Shift 1),2022,72,64,5,3,0
+jee-main,JEE Main 2022 (24 Jun Shift 2),2022,73,69,4,0,0
+jee-main,JEE Main 2022 (25 Jul Shift 1),2022,75,63,8,4,0
+jee-main,JEE Main 2022 (25 Jul Shift 2),2022,73,65,5,3,0
+jee-main,JEE Main 2022 (25 Jun Shift 1),2022,74,65,4,5,0
+jee-main,JEE Main 2022 (25 Jun Shift 2),2022,76,65,6,5,0
+jee-main,JEE Main 2022 (26 Jul Shift 1),2022,76,62,9,5,0
+jee-main,JEE Main 2022 (26 Jul Shift 2),2022,72,62,7,3,0
+jee-main,JEE Main 2022 (26 Jun Shift 1),2022,73,60,7,6,0
+jee-main,JEE Main 2022 (26 Jun Shift 2),2022,70,58,7,5,0
+jee-main,JEE Main 2022 (27 Jul Shift 1),2022,73,65,6,2,0
+jee-main,JEE Main 2022 (27 Jul Shift 2),2022,70,57,8,5,0
+jee-main,JEE Main 2022 (27 Jun Shift 1),2022,72,65,3,4,0
+jee-main,JEE Main 2022 (27 Jun Shift 2),2022,78,64,10,4,0
+jee-main,JEE Main 2022 (28 Jul Shift 1),2022,72,61,6,5,0
+jee-main,JEE Main 2022 (28 Jul Shift 2),2022,72,60,9,3,0
+jee-main,JEE Main 2022 (28 Jun Shift 1),2022,72,60,7,5,0
+jee-main,JEE Main 2022 (28 Jun Shift 2),2022,76,60,11,5,0
+jee-main,JEE Main 2022 (29 Jul Shift 1),2022,73,61,3,9,0
+jee-main,JEE Main 2022 (29 Jul Shift 2),2022,72,63,5,4,0
+jee-main,JEE Main 2022 (29 Jun Shift 1),2022,70,61,7,2,0
+jee-main,JEE Main 2022 (29 Jun Shift 2),2022,74,65,5,4,0
+jee-main,JEE Main 2023 (01 Feb Shift 1),2023,71,60,8,3,0
+jee-main,JEE Main 2023 (01 Feb Shift 2),2023,73,60,7,6,0
+jee-main,JEE Main 2023 (06 Apr Shift 1),2023,76,65,6,5,0
+jee-main,JEE Main 2023 (06 Apr Shift 2),2023,78,67,6,5,0
+jee-main,JEE Main 2023 (08 Apr Shift 1),2023,75,65,4,6,0
+jee-main,JEE Main 2023 (08 Apr Shift 2),2023,69,59,5,5,0
+jee-main,JEE Main 2023 (10 Apr Shift 1),2023,77,67,7,3,0
+jee-main,JEE Main 2023 (10 Apr Shift 2),2023,72,58,10,4,0
+jee-main,JEE Main 2023 (11 Apr Shift 1),2023,78,63,10,5,0
+jee-main,JEE Main 2023 (11 Apr Shift 2),2023,72,62,5,5,0
+jee-main,JEE Main 2023 (12 Apr Shift 1),2023,69,62,4,3,0
+jee-main,JEE Main 2023 (13 Apr Shift 1),2023,73,59,6,8,0
+jee-main,JEE Main 2023 (13 Apr Shift 2),2023,77,68,6,3,0
+jee-main,JEE Main 2023 (15 Apr Shift 1),2023,77,65,8,4,0
+jee-main,JEE Main 2023 (24 Jan Shift 1),2023,72,59,9,4,0
+jee-main,JEE Main 2023 (24 Jan Shift 2),2023,73,61,8,4,0
+jee-main,JEE Main 2023 (25 Jan Shift 1),2023,74,60,8,6,0
+jee-main,JEE Main 2023 (25 Jan Shift 2),2023,76,68,6,2,0
+jee-main,JEE Main 2023 (29 Jan Shift 1),2023,72,62,8,2,0
+jee-main,JEE Main 2023 (29 Jan Shift 2),2023,71,64,5,2,0
+jee-main,JEE Main 2023 (30 Jan Shift 1),2023,73,60,7,6,0
+jee-main,JEE Main 2023 (30 Jan Shift 2),2023,73,56,16,1,0
+jee-main,JEE Main 2023 (31 Jan Shift 1),2023,79,67,7,5,0
+jee-main,JEE Main 2023 (31 Jan Shift 2),2023,75,70,2,3,0
+jee-main,JEE Main 2024 (01 Feb Shift 1),2024,90,83,4,3,0
+jee-main,JEE Main 2024 (01 Feb Shift 2),2024,90,81,8,1,0
+jee-main,JEE Main 2024 (04 Apr Shift 1),2024,89,75,8,6,0
+jee-main,JEE Main 2024 (04 Apr Shift 2),2024,89,76,10,3,0
+jee-main,JEE Main 2024 (05 Apr Shift 1),2024,90,72,15,3,0
+jee-main,JEE Main 2024 (05 Apr Shift 2),2024,89,77,9,3,0
+jee-main,JEE Main 2024 (06 Apr Shift 1),2024,89,76,7,6,0
+jee-main,JEE Main 2024 (06 Apr Shift 2),2024,88,75,8,5,0
+jee-main,JEE Main 2024 (08 Apr Shift 1),2024,89,70,15,4,0
+jee-main,JEE Main 2024 (08 Apr Shift 2),2024,90,78,12,0,0
+jee-main,JEE Main 2024 (09 Apr Shift 1),2024,90,76,9,5,0
+jee-main,JEE Main 2024 (09 Apr Shift 2),2024,90,74,13,3,0
+jee-main,JEE Main 2024 (27 Jan Shift 1),2024,87,76,7,4,0
+jee-main,JEE Main 2024 (27 Jan Shift 2),2024,90,79,4,7,0
+jee-main,JEE Main 2024 (29 Jan Shift 1),2024,87,78,5,4,0
+jee-main,JEE Main 2024 (29 Jan Shift 2),2024,90,77,9,4,0
+jee-main,JEE Main 2024 (30 Jan Shift 1),2024,87,68,14,5,0
+jee-main,JEE Main 2024 (30 Jan Shift 2),2024,89,76,8,5,0
+jee-main,JEE Main 2024 (31 Jan Shift 1),2024,90,82,7,1,0
+jee-main,JEE Main 2024 (31 Jan Shift 2),2024,88,73,9,6,0
+jee-main,JEE Main 2025 (2 Apr Shift 1),2025,75,60,13,2,0
+jee-main,JEE Main 2025 (2 Apr Shift 2),2025,75,59,12,4,0
+jee-main,JEE Main 2025 (22 Jan Shift 1),2025,75,60,12,3,0
+jee-main,JEE Main 2025 (22 Jan Shift 2),2025,75,59,12,4,0
+jee-main,JEE Main 2025 (23 Jan Shift 1),2025,75,62,10,3,0
+jee-main,JEE Main 2025 (23 Jan Shift 2),2025,75,62,11,2,0
+jee-main,JEE Main 2025 (24 Jan Shift 1),2025,75,68,3,4,0
+jee-main,JEE Main 2025 (24 Jan Shift 2),2025,75,59,11,5,0
+jee-main,JEE Main 2025 (28 Jan Shift 1),2025,75,59,11,5,0
+jee-main,JEE Main 2025 (28 Jan Shift 2),2025,75,60,10,5,0
+jee-main,JEE Main 2025 (29 Jan Shift 1),2025,75,62,8,5,0
+jee-main,JEE Main 2025 (29 Jan Shift 2),2025,75,61,9,5,0
+jee-main,JEE Main 2025 (3 Apr Shift 1),2025,75,57,10,8,0
+jee-main,JEE Main 2025 (3 Apr Shift 2),2025,75,65,6,4,0
+jee-main,JEE Main 2025 (4 Apr Shift 1),2025,75,65,5,5,0
+jee-main,JEE Main 2025 (4 Apr Shift 2),2025,75,62,10,3,0
+jee-main,JEE Main 2025 (7 Apr Shift 1),2025,75,58,13,4,0
+jee-main,JEE Main 2025 (7 Apr Shift 2),2025,75,65,8,2,0
+jee-main,JEE Main 2025 (8 Apr Shift 2),2025,75,62,4,9,0
+jee-main,JEE Main 2026 (02 April Shift 1),2026,75,67,6,2,0
+jee-main,JEE Main 2026 (02 April Shift 2),2026,75,67,7,1,0
+jee-main,JEE Main 2026 (04 April Shift 1),2026,75,63,10,2,0
+jee-main,JEE Main 2026 (04 April Shift 2),2026,75,63,9,3,0
+jee-main,JEE Main 2026 (05 April Shift 1),2026,75,64,10,1,0
+jee-main,JEE Main 2026 (05 April Shift 2),2026,75,71,4,0,0
+jee-main,JEE Main 2026 (06 April Shift 1),2026,75,66,8,1,0
+jee-main,JEE Main 2026 (06 April Shift 2),2026,75,64,10,1,0
+jee-main,JEE Main 2026 (08 April Shift 2),2026,75,68,4,3,0
+jee-main,JEE Main 2026 (21 January Shift 1),2026,75,61,9,5,0
+jee-main,JEE Main 2026 (21 January Shift 2),2026,75,64,9,2,0
+jee-main,JEE Main 2026 (22 January Shift 1),2026,75,62,11,2,0
+jee-main,JEE Main 2026 (22 January Shift 2),2026,75,65,7,3,0
+jee-main,JEE Main 2026 (23 January Shift 1),2026,75,58,14,3,0
+jee-main,JEE Main 2026 (23 January Shift 2),2026,75,65,7,3,0
+jee-main,JEE Main 2026 (24 January Shift 1),2026,75,64,10,1,0
+jee-main,JEE Main 2026 (24 January Shift 2),2026,75,62,11,2,0
+jee-main,JEE Main 2026 (28 January Shift 1),2026,75,61,11,3,0
+jee-main,JEE Main 2026 (28 January Shift 2),2026,75,63,9,3,0
+neet,NEET 2002,2002,178,157,6,15,0
+neet,NEET 2003,2003,183,163,4,16,0
+neet,NEET 2004,2004,175,157,5,13,0
+neet,NEET 2005,2005,177,159,10,8,0
+neet,NEET 2006,2006,180,168,7,5,0
+neet,NEET 2007,2007,176,159,8,9,0
+neet,NEET 2008,2008,268,236,18,14,0
+neet,NEET 2009,2009,267,231,19,17,0
+neet,NEET 2010 Mains,2010,108,92,4,12,0
+neet,NEET 2010 Screening,2010,174,160,8,6,0
+neet,NEET 2011 Mains,2011,104,84,13,7,0
+neet,NEET 2011 Screening,2011,166,147,8,11,0
+neet,NEET 2012 Mains,2012,106,85,11,10,0
+neet,NEET 2012 Screening,2012,174,151,12,11,0
+neet,NEET 2013,2013,160,133,21,6,0
+neet,NEET 2013 Karnataka,2013,163,135,17,11,0
+neet,NEET 2014,2014,161,139,11,11,0
+neet,NEET 2015 Phase 1,2015,158,132,18,8,0
+neet,NEET 2015 Phase 2,2015,158,143,7,8,0
+neet,NEET 2016 Phase 1,2016,159,151,5,3,0
+neet,NEET 2016 Phase 2,2016,160,135,12,13,0
+neet,NEET 2017,2017,160,140,10,10,0
+neet,NEET 2018,2018,153,136,9,8,0
+neet,NEET 2019,2019,154,138,6,10,0
+neet,NEET 2019 Odisha,2019,153,137,11,5,0
+neet,NEET 2020 Phase 1,2020,159,151,2,6,0
+neet,NEET 2020 Phase 2,2020,155,135,11,9,0
+neet,NEET 2021,2021,174,152,12,10,0
+neet,NEET 2022 Phase 1,2022,173,155,10,8,0
+neet,NEET 2022 Phase 2,2022,171,154,8,9,0
+neet,NEET 2023,2023,171,151,10,10,0
+neet,NEET 2023 Manipur,2023,168,147,13,8,0
+neet,NEET 2024,2024,199,166,21,12,0
+neet,NEET 2024 Re-Exam,2024,199,172,20,7,0
+neet,NEET 2025,2025,180,156,14,10,0
+neet,NEET 2026,2026,180,157,15,8,0
+neet,NEET 2026 Re-Exam,2026,180,148,31,1,0
+next-paper-1,,2026,1863,1862,0,1,0
+ssc-cgl,SSC CGL 2014 Tier 2 Paper 1 | 21 Sep,2014,100,100,0,0,5
+ssc-cgl,SSC CGL 2014 | 19 Oct Shift 2,2014,181,161,0,20,0
+ssc-cgl,SSC CGL 2014 | 26 Oct Shift 1,2014,178,158,0,20,0
+ssc-cgl,SSC CGL 2014 | 26 Oct Shift 2,2014,179,163,0,16,5
+ssc-cgl,SSC CGL 2015 Tier 2 Paper 1 | 12 Apr,2015,100,100,0,0,5
+ssc-cgl,SSC CGL 2015 Tier 2 Paper 1 | 25 Oct,2015,99,99,0,0,5
+ssc-cgl,SSC CGL 2015 Tier 2 Paper 2 | 25 Oct,2015,197,197,0,0,0
+ssc-cgl,SSC CGL 2015 | 16 Aug Shift 1,2015,176,158,0,18,7
+ssc-cgl,SSC CGL 2015 | 16 Aug Shift 2,2015,172,156,0,16,2
+ssc-cgl,SSC CGL 2015 | 30 Aug,2015,177,162,0,15,4
+ssc-cgl,SSC CGL 2015 | 9 Aug Shift 1,2015,177,159,0,18,7
+ssc-cgl,SSC CGL 2015 | 9 Aug Shift 2,2015,182,163,0,19,6
+ssc-cgl,SSC CGL 2016 Tier 2 Paper 1 | 1 Dec,2016,99,99,0,0,0
+ssc-cgl,SSC CGL 2016 Tier 2 Paper 2 | 1 Dec,2016,152,152,0,0,0
+ssc-cgl,SSC CGL 2016 | 1 Sep,2016,93,87,0,6,0
+ssc-cgl,SSC CGL 2016 | 2 Sep Shift 2,2016,94,90,0,4,4
+ssc-cgl,SSC CGL 2016 | 3 Sep,2016,93,88,0,5,0
+ssc-cgl,SSC CGL 2016 | 31 Aug,2016,93,83,0,10,4
+ssc-cgl,SSC CGL 2016 | 4 Sep,2016,93,87,0,6,4
+ssc-cgl,SSC CGL 2016 | 6 Sep,2016,93,90,0,3,4
+ssc-cgl,SSC CGL 2016 | 7 Sep,2016,93,90,0,3,4
+ssc-cgl,SSC CGL 2017 Tier 2 Paper 1 | 12 Jan,2017,99,99,0,0,5
+ssc-cgl,SSC CGL 2017 Tier 2 Paper 2 | 12 Jan,2017,152,152,0,0,0
+ssc-cgl,SSC CGL 2017 | 10 Aug Shift 1,2017,86,86,0,0,0
+ssc-cgl,SSC CGL 2017 | 11 Aug Shift 1,2017,89,89,0,0,0
+ssc-cgl,SSC CGL 2017 | 12 Aug Shift 1,2017,87,87,0,0,4
+ssc-cgl,SSC CGL 2017 | 16 Aug Shift 1,2017,87,87,0,0,4
+ssc-cgl,SSC CGL 2017 | 17 Aug Shift 1,2017,88,87,0,1,4
+ssc-cgl,SSC CGL 2017 | 17 Aug Shift 2,2017,88,88,0,0,4
+ssc-cgl,SSC CGL 2017 | 5 Aug Shift 1,2017,85,83,0,2,0
+ssc-cgl,SSC CGL 2017 | 6 Aug Shift 1,2017,94,93,0,1,0
+ssc-cgl,SSC CGL 2017 | 8 Aug Shift 1,2017,89,87,0,2,6
+ssc-cgl,SSC CGL 2017 | 9 Aug Shift 1,2017,87,87,0,0,4
+ssc-cgl,SSC CGL 2019,2019,369,367,0,2,292
+ssc-cgl,SSC CGL 2019 Tier 2 Paper 1 | 13 Sep,2019,100,99,0,1,100
+ssc-cgl,SSC CGL 2019 Tier 2 Paper 2 | 13 Sep,2019,149,149,0,0,148
+ssc-cgl,SSC CGL 2019 | 10 Jun Shift 1,2019,93,93,0,0,75
+ssc-cgl,SSC CGL 2019 | 10 Jun Shift 2,2019,93,93,0,0,78
+ssc-cgl,SSC CGL 2019 | 11 Jun Shift 1,2019,93,93,0,0,77
+ssc-cgl,SSC CGL 2019 | 12 Jun Shift 1,2019,92,92,0,0,75
+ssc-cgl,SSC CGL 2019 | 12 Jun Shift 2,2019,92,92,0,0,78
+ssc-cgl,SSC CGL 2019 | 13 Jun Shift 1,2019,92,92,0,0,78
+ssc-cgl,SSC CGL 2020 Tier 2 Paper 1 | 16 Nov,2020,92,92,0,0,92
+ssc-cgl,SSC CGL 2020 Tier 2 Paper 1 | 18 Nov,2020,93,93,0,0,93
+ssc-cgl,SSC CGL 2020 Tier 2 Paper 2 | 16 Nov,2020,150,150,0,0,150
+ssc-cgl,SSC CGL 2020 Tier 2 Paper 2 | 18 Nov,2020,150,150,0,0,150
+ssc-cgl,SSC CGL 2020 | 3 Mar Shift 1,2020,68,68,0,0,49
+ssc-cgl,SSC CGL 2020 | 3 Mar Shift 2,2020,68,68,0,0,48
+ssc-cgl,SSC CGL 2020 | 3 Mar Shift 3,2020,70,66,0,4,55
+ssc-cgl,SSC CGL 2020 | 4 Mar Shift 1,2020,93,93,0,0,74
+ssc-cgl,SSC CGL 2020 | 4 Mar Shift 2,2020,91,91,0,0,75
+ssc-cgl,SSC CGL 2020 | 4 Mar Shift 3,2020,90,90,0,0,68
+ssc-cgl,SSC CGL 2020 | 6 Mar Shift 1,2020,93,93,0,0,79
+ssc-cgl,SSC CGL 2020 | 6 Mar Shift 2,2020,88,88,0,0,73
+ssc-cgl,SSC CGL 2020 | 6 Mar Shift 3,2020,91,91,0,0,72
+ssc-cgl,SSC CGL 2020 | 7 Mar Shift 1,2020,86,86,0,0,71
+ssc-cgl,SSC CGL 2021 | 17 Aug Shift 1,2021,93,93,0,0,76
+ssc-cgl,SSC CGL 2021 | 17 Aug Shift 2,2021,25,25,0,0,25
+ssc-cgl,SSC CGL 2021 | 17 Aug Shift 3,2021,88,88,0,0,69
+ssc-cgl,SSC CGL 2021 | 18 Aug Shift 2,2021,89,89,0,0,70
+ssc-cgl,SSC CGL 2021 | 18 Aug Shift 3,2021,90,90,0,0,68
+ssc-cgl,SSC CGL 2021 | 20 Aug Shift 1,2021,91,91,0,0,70
+ssc-cgl,SSC CGL 2021 | 20 Aug Shift 2,2021,88,87,0,1,67
+ssc-cgl,SSC CGL 2021 | 23 Aug Shift 1,2021,90,90,0,0,70
+ssc-cgl,SSC CGL 2021 | 23 Aug Shift 2,2021,85,85,0,0,67
+ssc-cgl,SSC CGL 2021 | 24 Aug Shift 2,2021,91,90,0,1,71
+ssc-cgl,SSC CGL 2021 | 24 Aug Shift 3,2021,91,91,0,0,70
+ssc-cgl,SSC CGL 2022 Tier 2 Paper 1 | 29 Jan,2022,93,93,0,0,93
+ssc-cgl,SSC CGL 2022 Tier 2 Paper 1 | 8 Aug,2022,91,91,0,0,91
+ssc-cgl,SSC CGL 2022 Tier 2 Paper 2 | 29 Jan,2022,150,150,0,0,150
+ssc-cgl,SSC CGL 2022 Tier 2 Paper 2 | 8 Aug,2022,150,150,0,0,150
+ssc-cgl,SSC CGL 2022 | 1 Dec Shift 1,2022,89,89,0,0,71
+ssc-cgl,SSC CGL 2022 | 1 Dec Shift 2,2022,92,91,0,1,74
+ssc-cgl,SSC CGL 2022 | 1 Dec Shift 3,2022,89,89,0,0,70
+ssc-cgl,SSC CGL 2022 | 11 Apr Shift 1,2022,62,61,0,1,45
+ssc-cgl,SSC CGL 2022 | 11 Apr Shift 2,2022,63,63,0,0,41
+ssc-cgl,SSC CGL 2022 | 11 Apr Shift 3,2022,64,64,0,0,46
+ssc-cgl,SSC CGL 2022 | 12 Apr Shift 1,2022,89,89,0,0,68
+ssc-cgl,SSC CGL 2022 | 12 Apr Shift 2,2022,89,89,0,0,70
+ssc-cgl,SSC CGL 2022 | 12 Apr Shift 3,2022,91,91,0,0,74
+ssc-cgl,SSC CGL 2022 | 13 Apr Shift 1,2022,89,89,0,0,69
+ssc-cgl,SSC CGL 2022 | 13 Apr Shift 2,2022,90,90,0,0,68
+ssc-cgl,SSC CGL 2022 | 13 Apr Shift 3,2022,88,88,0,0,67
+ssc-cgl,SSC CGL 2022 | 18 Apr Shift 1,2022,86,86,0,0,66
+ssc-cgl,SSC CGL 2022 | 18 Apr Shift 2,2022,89,89,0,0,69
+ssc-cgl,SSC CGL 2022 | 18 Apr Shift 3,2022,89,89,0,0,71
+ssc-cgl,SSC CGL 2022 | 2 Dec Shift 1,2022,91,91,0,0,72
+ssc-cgl,SSC CGL 2022 | 2 Dec Shift 2,2022,90,90,0,0,71
+ssc-cgl,SSC CGL 2022 | 2 Dec Shift 3,2022,94,94,0,0,76
+ssc-cgl,SSC CGL 2022 | 3 Dec Shift 1,2022,93,93,0,0,75
+ssc-cgl,SSC CGL 2022 | 3 Dec Shift 2,2022,89,89,0,0,70
+ssc-cgl,SSC CGL 2022 | 3 Dec Shift 3,2022,88,88,0,0,66
+ssc-cgl,SSC CGL 2022 | 5 Dec Shift 1,2022,94,94,0,0,72
+ssc-cgl,SSC CGL 2022 | 5 Dec Shift 2,2022,94,94,0,0,76
+ssc-cgl,SSC CGL 2022 | 6 Dec Shift 1,2022,93,93,0,0,74
+ssc-cgl,SSC CGL 2022 | 6 Dec Shift 2,2022,92,92,0,0,74
+ssc-cgl,SSC CGL 2023 | 14 Jul Shift 1,2023,90,87,0,3,69
+ssc-cgl,SSC CGL 2023 | 17 Jul Shift 1,2023,90,89,0,1,69
+ssc-cgl,SSC CGL 2023 | 18 Jul Shift 1,2023,89,89,0,0,70
+ssc-cgl,SSC CGL 2023 | 19 Jul Shift 1,2023,90,90,0,0,72
+ssc-cgl,SSC CGL 2023 | 2 Mar,2023,122,122,0,0,99
+ssc-cgl,SSC CGL 2023 | 20 Jul Shift 1,2023,92,92,0,0,72
+ssc-cgl,SSC CGL 2023 | 21 Jul Shift 1,2023,93,93,0,0,73
+ssc-cgl,SSC CGL 2023 | 3 Mar,2023,121,121,0,0,101
+ssc-cgl,SSC CGL 2024 | 10 Sep Shift 1,2024,91,91,0,0,71
+ssc-cgl,SSC CGL 2024 | 10 Sep Shift 2,2024,89,89,0,0,72
+ssc-cgl,SSC CGL 2024 | 11 Sep Shift 1,2024,90,90,0,0,70
+ssc-cgl,SSC CGL 2024 | 11 Sep Shift 2,2024,91,91,0,0,69
+ssc-cgl,SSC CGL 2024 | 12 Sep Shift 1,2024,92,91,0,1,72
+ssc-cgl,SSC CGL 2024 | 9 Sep Shift 1,2024,92,92,0,0,74
+ssc-cgl,SSC CGL 2024 | 9 Sep Shift 2,2024,90,90,0,0,73
+ssc-cgl,SSC CGL 2025 | 12 Sep Shift 2,2025,100,99,0,1,76
+ssc-cgl,SSC CGL 2025 | 12 Sep Shift 3,2025,100,100,0,0,76
+ssc-cgl,SSC CGL 2025 | 13 Sep Shift 2,2025,100,99,0,1,76
+ssc-cgl,SSC CGL 2025 | 13 Sep Shift 3,2025,99,99,0,0,75
+ssc-cgl,SSC CGL 2025 | 14 Sep Shift 1,2025,100,100,0,0,79
+ssc-chsl,SSC CHSL 2015 | 15 Nov Shift 1,2015,164,163,0,1,134
+ssc-chsl,SSC CHSL 2015 | 15 Nov Shift 2,2015,176,172,0,4,150
+ssc-chsl,SSC CHSL 2015 | 20 Dec Shift 1,2015,187,184,0,3,156
+ssc-chsl,SSC CHSL 2015 | 20 Dec Shift 2,2015,185,182,0,3,158
+ssc-chsl,SSC CHSL 2015 | 6 Dec Shift 1,2015,169,158,0,11,143
+ssc-chsl,SSC CHSL 2015 | 6 Dec Shift 2,2015,175,174,0,1,149
+ssc-chsl,SSC CHSL 2017 | 10 Jan Shift 1,2017,97,96,0,1,86
+ssc-chsl,SSC CHSL 2017 | 10 Jan Shift 2,2017,94,92,0,2,92
+ssc-chsl,SSC CHSL 2017 | 10 Jan Shift 3,2017,92,91,0,1,87
+ssc-chsl,SSC CHSL 2017 | 11 Jan Shift 2,2017,97,93,0,4,93
+ssc-chsl,SSC CHSL 2017 | 7 Jan Shift 1,2017,97,93,0,4,92
+ssc-chsl,SSC CHSL 2017 | 7 Jan Shift 3,2017,95,94,0,1,87
+ssc-chsl,SSC CHSL 2017 | 8 Jan Shift 1,2017,97,96,0,1,96
+ssc-chsl,SSC CHSL 2017 | 8 Jan Shift 3,2017,96,96,0,0,87
+ssc-chsl,SSC CHSL 2017 | 9 Jan Shift 1,2017,90,88,0,2,82
+ssc-chsl,SSC CHSL 2017 | 9 Jan Shift 3,2017,93,91,0,2,87
+ssc-chsl,SSC CHSL 2018 | 24 Mar Shift 2,2018,96,96,0,0,83
+ssc-chsl,SSC CHSL 2018 | 4 Mar Shift 1,2018,93,93,0,0,90
+ssc-chsl,SSC CHSL 2018 | 4 Mar Shift 3,2018,94,93,0,1,79
+ssc-chsl,SSC CHSL 2018 | 5 Mar Shift 1,2018,95,94,0,1,80
+ssc-chsl,SSC CHSL 2018 | 5 Mar Shift 3,2018,97,96,0,1,82
+ssc-chsl,SSC CHSL 2018 | 6 Mar Shift 1,2018,96,95,0,1,83
+ssc-chsl,SSC CHSL 2018 | 6 Mar Shift 3,2018,95,95,0,0,82
+ssc-chsl,SSC CHSL 2018 | 7 Mar Shift 1,2018,95,93,0,2,80
+ssc-chsl,SSC CHSL 2018 | 7 Mar Shift 2,2018,93,92,0,1,74
+ssc-chsl,SSC CHSL 2018 | 7 Mar Shift 3,2018,95,95,0,0,78
+ssc-chsl,SSC CHSL 2019 | 1 Jul Shift 3,2019,86,86,0,0,70
+ssc-chsl,SSC CHSL 2019 | 11 Jul Shift 1,2019,89,89,0,0,68
+ssc-chsl,SSC CHSL 2019 | 2 Jul Shift 1,2019,91,91,0,0,79
+ssc-chsl,SSC CHSL 2019 | 2 Jul Shift 2,2019,93,93,0,0,72
+ssc-chsl,SSC CHSL 2019 | 2 Jul Shift 3,2019,88,88,0,0,70
+ssc-chsl,SSC CHSL 2019 | 3 Jul Shift 2,2019,92,92,0,0,77
+ssc-chsl,SSC CHSL 2019 | 5 Jul Shift 2,2019,88,88,0,0,75
+ssc-chsl,SSC CHSL 2020 | 12 Oct Shift 1,2020,87,87,0,0,66
+ssc-chsl,SSC CHSL 2020 | 12 Oct Shift 2,2020,88,87,0,1,75
+ssc-chsl,SSC CHSL 2020 | 12 Oct Shift 3,2020,89,89,0,0,71
+ssc-chsl,SSC CHSL 2020 | 15 Oct Shift 1,2020,89,89,0,0,72
+ssc-chsl,SSC CHSL 2020 | 15 Oct Shift 3,2020,87,87,0,0,71
+ssc-chsl,SSC CHSL 2020 | 17 Mar Shift 2,2020,88,88,0,0,73
+ssc-chsl,SSC CHSL 2020 | 17 Mar Shift 3,2020,88,86,0,2,73
+ssc-chsl,SSC CHSL 2020 | 19 Mar Shift 1,2020,86,84,0,2,73
+ssc-chsl,SSC CHSL 2020 | 19 Mar Shift 2,2020,88,88,0,0,73
+ssc-chsl,SSC CHSL 2020 | 19 Mar Shift 3,2020,90,90,0,0,72
+ssc-chsl,SSC CHSL 2021 | 10 Aug Shift 1,2021,87,87,0,0,72
+ssc-chsl,SSC CHSL 2021 | 11 Aug Shift 2,2021,90,90,0,0,72
+ssc-chsl,SSC CHSL 2021 | 12 Apr Shift 2,2021,88,88,0,0,68
+ssc-chsl,SSC CHSL 2021 | 12 Aug Shift 3,2021,87,87,0,0,75
+ssc-chsl,SSC CHSL 2021 | 13 Apr Shift 3,2021,88,88,0,0,72
+ssc-chsl,SSC CHSL 2021 | 16 Apr Shift 2,2021,88,88,0,0,70
+ssc-chsl,SSC CHSL 2021 | 19 Apr Shift 3,2021,88,88,0,0,69
+ssc-chsl,SSC CHSL 2021 | 4 Aug Shift 1,2021,89,89,0,0,68
+ssc-chsl,SSC CHSL 2021 | 5 Aug Shift 3,2021,88,88,0,0,69
+ssc-chsl,SSC CHSL 2021 | 6 Aug Shift 1,2021,88,88,0,0,70
+ssc-chsl,SSC CHSL 2022 | 1 Jun Shift 1,2022,89,89,0,0,73
+ssc-chsl,SSC CHSL 2022 | 1 Jun Shift 2,2022,90,90,0,0,72
+ssc-chsl,SSC CHSL 2022 | 25 May Shift 1,2022,92,92,0,0,72
+ssc-chsl,SSC CHSL 2022 | 25 May Shift 2,2022,91,91,0,0,71
+ssc-chsl,SSC CHSL 2022 | 26 May Shift 1,2022,88,88,0,0,69
+ssc-chsl,SSC CHSL 2022 | 26 May Shift 2,2022,90,90,0,0,72
+ssc-chsl,SSC CHSL 2022 | 27 May Shift 1,2022,91,91,0,0,69
+ssc-chsl,SSC CHSL 2022 | 27 May Shift 2,2022,92,91,0,1,71
+ssc-chsl,SSC CHSL 2022 | 8 Jun Shift 1,2022,91,90,0,1,72
+ssc-chsl,SSC CHSL 2022 | 8 Jun Shift 2,2022,90,90,0,0,70
+ssc-chsl,SSC CHSL 2022 | 9 Jun Shift 1,2022,90,90,0,0,73
+ssc-chsl,SSC CHSL 2022 | 9 Jun Shift 2,2022,92,92,0,0,70
+ssc-chsl,SSC CHSL 2023 | 02 Aug Shift 1,2023,94,94,0,0,84
+ssc-chsl,SSC CHSL 2023 | 02 Aug Shift 2,2023,94,94,0,0,89
+ssc-chsl,SSC CHSL 2023 | 03 Aug Shift 1,2023,95,95,0,0,90
+ssc-chsl,SSC CHSL 2023 | 03 Aug Shift 2,2023,94,94,0,0,81
+ssc-chsl,SSC CHSL 2023 | 04 Aug Shift 1,2023,93,93,0,0,82
+ssc-chsl,SSC CHSL 2023 | 04 Aug Shift 2,2023,94,94,0,0,84
+ssc-chsl,SSC CHSL 2023 | 07 Aug Shift 1,2023,94,93,0,1,87
+ssc-chsl,SSC CHSL 2023 | 07 Aug Shift 2,2023,95,95,0,0,87
+ssc-chsl,SSC CHSL 2023 | 10 Mar Shift 1,2023,90,90,0,0,81
+ssc-chsl,SSC CHSL 2023 | 10 Mar Shift 2,2023,90,90,0,0,87
+ssc-chsl,SSC CHSL 2023 | 10 Mar Shift 3,2023,90,90,0,0,82
+ssc-chsl,SSC CHSL 2023 | 13 Mar Shift 1,2023,88,88,0,0,82
+ssc-chsl,SSC CHSL 2023 | 16 Mar Shift 1,2023,90,90,0,0,79
+ssc-chsl,SSC CHSL 2023 | 9 Mar Shift 1,2023,90,90,0,0,85
+ssc-chsl,SSC CHSL 2023 | 9 Mar Shift 2,2023,90,90,0,0,82
+ssc-chsl,SSC CHSL 2023 | 9 Mar Shift 3,2023,89,89,0,0,80
+ssc-chsl,SSC CHSL 2024 | 01 Jul Shift 1,2024,89,89,0,0,74
+ssc-chsl,SSC CHSL 2024 | 01 Jul Shift 2,2024,90,90,0,0,71
+ssc-chsl,SSC CHSL 2024 | 01 Jul Shift 3,2024,89,89,0,0,74
+ssc-chsl,SSC CHSL 2024 | 02 Jul Shift 1,2024,89,89,0,0,70
+ssc-chsl,SSC CHSL 2024 | 02 Jul Shift 2,2024,90,90,0,0,72
+ssc-chsl,SSC CHSL 2024 | 02 Jul Shift 3,2024,90,90,0,0,75
+ssc-chsl,SSC CHSL 2024 | 03 Jul Shift 1,2024,90,90,0,0,73
+ssc-chsl,SSC CHSL 2024 | 03 Jul Shift 2,2024,90,90,0,0,74
+ssc-chsl,SSC CHSL 2025 | 12 Nov Shift 2,2025,99,99,0,0,81
+ssc-chsl,SSC CHSL 2025 | 13 Nov Shift 3,2025,90,90,0,0,71
+ssc-chsl,SSC CHSL 2025 | 14 Nov Shift 1,2025,99,99,0,0,84
+ssc-chsl,SSC CHSL 2025 | 14 Nov Shift 2,2025,98,98,0,0,81
+ssc-chsl,SSC CHSL 2025 | 14 Nov Shift 3,2025,90,90,0,0,73
+ssc-chsl,SSC CHSL 2025 | 15 Nov Shift 1,2025,100,100,0,0,81
+ssc-cpo,SSC CPO 2011,2011,163,159,0,4,135
+ssc-cpo,SSC CPO 2012,2012,170,166,0,4,145
+ssc-cpo,SSC CPO 2013,2013,168,164,0,4,144
+ssc-cpo,SSC CPO 2014,2014,173,173,0,0,153
+ssc-cpo,SSC CPO 2015,2015,168,166,0,2,141
+ssc-cpo,SSC CPO 2016,2016,180,174,0,6,148
+ssc-cpo,SSC CPO 2017 | 1 Jul Shift 1,2017,181,179,0,2,153
+ssc-cpo,SSC CPO 2017 | 1 Jul Shift 2,2017,184,184,0,0,156
+ssc-cpo,SSC CPO 2017 | 2 Jul Shift 1,2017,181,181,0,0,151
+ssc-cpo,SSC CPO 2017 | 2 Jul Shift 2,2017,183,181,0,2,160
+ssc-cpo,SSC CPO 2017 | 3 Jul Shift 2,2017,184,184,0,0,154
+ssc-cpo,SSC CPO 2017 | 4 Jul Shift 1,2017,182,181,0,1,155
+ssc-cpo,SSC CPO 2019 | 11 Dec Shift 1,2019,187,180,0,7,161
+ssc-cpo,SSC CPO 2019 | 11 Dec Shift 2,2019,186,186,0,0,158
+ssc-cpo,SSC CPO 2019 | 12 Dec Shift 1,2019,186,180,0,6,156
+ssc-cpo,SSC CPO 2019 | 12 Mar Shift 1,2019,187,187,0,0,153
+ssc-cpo,SSC CPO 2019 | 12 Mar Shift 2,2019,186,186,0,0,148
+ssc-cpo,SSC CPO 2019 | 13 Dec Shift 2,2019,186,186,0,0,153
+ssc-cpo,SSC CPO 2019 | 9 Dec Shift 1,2019,184,184,0,0,156
+ssc-cpo,SSC CPO 2019 | 9 Dec Shift 2,2019,187,187,0,0,158
+ssc-cpo,SSC CPO 2020 | 23 Nov Shift 1,2020,175,175,0,0,147
+ssc-cpo,SSC CPO 2020 | 23 Nov Shift 2,2020,177,175,0,2,154
+ssc-cpo,SSC CPO 2020 | 24 Nov Shift 1,2020,177,176,0,1,146
+ssc-cpo,SSC CPO 2020 | 24 Nov Shift 2,2020,178,178,0,0,142
+ssc-cpo,SSC CPO 2020 | 25 Nov Shift 1,2020,177,177,0,0,148
+ssc-cpo,SSC CPO 2020 | 25 Nov Shift 2,2020,177,177,0,0,143
+ssc-cpo,SSC CPO 2022 | 10 Nov Shift 1,2022,181,181,0,0,145
+ssc-cpo,SSC CPO 2022 | 10 Nov Shift 2,2022,183,183,0,0,152
+ssc-cpo,SSC CPO 2022 | 10 Nov Shift 3,2022,183,183,0,0,153
+ssc-cpo,SSC CPO 2022 | 11 Nov Shift 1,2022,180,180,0,0,147
+ssc-cpo,SSC CPO 2022 | 11 Nov Shift 2,2022,177,177,0,0,142
+ssc-cpo,SSC CPO 2022 | 11 Nov Shift 3,2022,182,182,0,0,146
+ssc-cpo,SSC CPO 2022 | 9 Nov Shift 1,2022,180,179,0,1,150
+ssc-cpo,SSC CPO 2022 | 9 Nov Shift 2,2022,175,175,0,0,139
+ssc-cpo,SSC CPO 2022 | 9 Nov Shift 3,2022,180,180,0,0,146
+ssc-cpo,SSC CPO 2023 | 03 Oct Shift 1,2023,181,180,0,1,149
+ssc-cpo,SSC CPO 2023 | 03 Oct Shift 2,2023,184,184,0,0,151
+ssc-cpo,SSC CPO 2023 | 04 Oct Shift 1,2023,185,185,0,0,152
+ssc-cpo,SSC CPO 2023 | 04 Oct Shift 2,2023,183,182,0,1,150
+ssc-cpo,SSC CPO 2023 | 05 Oct Shift 1,2023,182,179,0,3,155
+ssc-cpo,SSC CPO 2023 | 05 Oct Shift 2,2023,187,187,0,0,153
+ssc-cpo,SSC CPO 2024 | 27 Jun Shift 1,2024,178,178,0,0,150
+ssc-cpo,SSC CPO 2024 | 27 Jun Shift 2,2024,182,182,0,0,149
+ssc-cpo,SSC CPO 2024 | 27 Jun Shift 3,2024,184,184,0,0,154
+ssc-cpo,SSC CPO 2024 | 28 Jun Shift 1,2024,184,184,0,0,151
+ssc-cpo,SSC CPO 2024 | 28 Jun Shift 2,2024,187,187,0,0,154
+ssc-cpo,SSC CPO 2024 | 28 Jun Shift 3,2024,187,187,0,0,155
+ssc-cpo,SSC CPO 2025 | 10 Dec Shift 1,2025,194,193,0,1,156
+ssc-cpo,SSC CPO 2025 | 10 Dec Shift 2,2025,197,195,0,2,162
+ssc-cpo,SSC CPO 2025 | 11 Dec Shift 1,2025,184,183,0,1,149
+ssc-cpo,SSC CPO 2025 | 11 Dec Shift 2,2025,193,192,0,1,150
+ssc-cpo,SSC CPO 2025 | 9 Dec Shift 1,2025,198,198,0,0,159
+ssc-cpo,SSC CPO 2025 | 9 Dec Shift 2,2025,191,190,0,1,154
+ssc-gd,SSC GD 2019 | 1 Mar Shift 2,2019,90,90,0,0,74
+ssc-gd,SSC GD 2019 | 14 Feb Shift 1,2019,90,90,0,0,74
+ssc-gd,SSC GD 2019 | 14 Feb Shift 2,2019,90,90,0,0,77
+ssc-gd,SSC GD 2019 | 14 Feb Shift 3,2019,91,91,0,0,77
+ssc-gd,SSC GD 2019 | 15 Feb Shift 1,2019,93,93,0,0,81
+ssc-gd,SSC GD 2019 | 15 Feb Shift 2,2019,92,92,0,0,77
+ssc-gd,SSC GD 2019 | 15 Feb Shift 3,2019,93,93,0,0,78
+ssc-gd,SSC GD 2019 | 18 Feb Shift 1,2019,92,92,0,0,79
+ssc-gd,SSC GD 2019 | 18 Feb Shift 2,2019,92,92,0,0,73
+ssc-gd,SSC GD 2019 | 18 Feb Shift 3,2019,94,92,0,2,76
+ssc-gd,SSC GD 2019 | 3 Mar Shift 1,2019,90,90,0,0,72
+ssc-gd,SSC GD 2019 | 3 Mar Shift 3,2019,90,90,0,0,72
+ssc-gd,SSC GD 2021 | 16 Nov Shift 1,2021,94,94,0,0,76
+ssc-gd,SSC GD 2021 | 16 Nov Shift 2,2021,93,93,0,0,77
+ssc-gd,SSC GD 2021 | 16 Nov Shift 3,2021,94,94,0,0,78
+ssc-gd,SSC GD 2021 | 17 Nov Shift 1,2021,92,92,0,0,74
+ssc-gd,SSC GD 2021 | 17 Nov Shift 2,2021,94,94,0,0,76
+ssc-gd,SSC GD 2021 | 17 Nov Shift 3,2021,94,94,0,0,75
+ssc-gd,SSC GD 2021 | 18 Nov Shift 1,2021,94,94,0,0,74
+ssc-gd,SSC GD 2021 | 18 Nov Shift 2,2021,93,93,0,0,75
+ssc-gd,SSC GD 2021 | 18 Nov Shift 3,2021,92,92,0,0,76
+ssc-gd,SSC GD 2021 | 22 Nov Shift 1,2021,94,94,0,0,76
+ssc-gd,SSC GD 2021 | 22 Nov Shift 2,2021,93,93,0,0,73
+ssc-gd,SSC GD 2021 | 22 Nov Shift 3,2021,93,93,0,0,76
+ssc-gd,SSC GD 2023 | 10 Jan Shift 1,2023,76,76,0,0,66
+ssc-gd,SSC GD 2023 | 10 Jan Shift 2,2023,76,76,0,0,65
+ssc-gd,SSC GD 2023 | 10 Jan Shift 3,2023,76,76,0,0,64
+ssc-gd,SSC GD 2023 | 11 Jan Shift 1,2023,76,76,0,0,65
+ssc-gd,SSC GD 2023 | 11 Jan Shift 2,2023,76,76,0,0,63
+ssc-gd,SSC GD 2023 | 12 Jan Shift 2,2023,76,76,0,0,65
+ssc-gd,SSC GD 2023 | 12 Jan Shift 3,2023,76,76,0,0,65
+ssc-gd,SSC GD 2023 | 13 Jan Shift 1,2023,76,76,0,0,61
+ssc-gd,SSC GD 2023 | 13 Jan Shift 4,2023,76,76,0,0,65
+ssc-gd,SSC GD 2023 | 16 Jan Shift 1,2023,75,75,0,0,62
+ssc-gd,SSC GD 2024 | 20 Feb Shift 1,2024,75,75,0,0,62
+ssc-gd,SSC GD 2024 | 20 Feb Shift 2,2024,75,75,0,0,59
+ssc-gd,SSC GD 2024 | 20 Feb Shift 3,2024,75,75,0,0,61
+ssc-gd,SSC GD 2024 | 21 Feb Shift 1,2024,75,75,0,0,61
+ssc-gd,SSC GD 2024 | 21 Feb Shift 2,2024,75,75,0,0,59
+ssc-gd,SSC GD 2024 | 21 Feb Shift 3,2024,75,75,0,0,61
+ssc-gd,SSC GD 2025 | 4 Feb Shift 1,2025,75,75,0,0,61
+ssc-gd,SSC GD 2025 | 4 Feb Shift 2,2025,75,75,0,0,63
+ssc-gd,SSC GD 2025 | 4 Feb Shift 3,2025,75,75,0,0,60
+ssc-gd,SSC GD 2025 | 5 Feb Shift 1,2025,75,75,0,0,61
+ssc-gd,SSC GD 2025 | 5 Feb Shift 2,2025,75,75,0,0,61
+ssc-gd,SSC GD 2025 | 6 Feb Shift 1,2025,75,75,0,0,62
+ssc-gd,SSC GD 2025 | 6 Feb Shift 2,2025,75,75,0,0,62
+ssc-mts,SSC MTS 2017 | 16 Sep Shift 1,2017,93,91,0,2,79
+ssc-mts,SSC MTS 2017 | 16 Sep Shift 3,2017,93,92,0,1,81
+ssc-mts,SSC MTS 2017 | 17 Sep Shift 3,2017,93,93,0,0,77
+ssc-mts,SSC MTS 2017 | 18 Sep Shift 1,2017,93,92,0,1,78
+ssc-mts,SSC MTS 2017 | 19 Sep Shift 2,2017,93,92,0,1,82
+ssc-mts,SSC MTS 2017 | 20 Sep Shift 1,2017,93,93,0,0,82
+ssc-mts,SSC MTS 2017 | 21 Sep Shift 1,2017,93,93,0,0,82
+ssc-mts,SSC MTS 2017 | 21 Sep Shift 3,2017,93,93,0,0,76
+ssc-mts,SSC MTS 2017 | 30 Oct Shift 1,2017,93,93,0,0,74
+ssc-mts,SSC MTS 2019 | 2 Aug Shift 1,2019,94,94,0,0,78
+ssc-mts,SSC MTS 2019 | 2 Aug Shift 2,2019,91,90,0,1,76
+ssc-mts,SSC MTS 2019 | 2 Aug Shift 3,2019,91,90,0,1,76
+ssc-mts,SSC MTS 2019 | 5 Aug Shift 1,2019,94,93,0,1,76
+ssc-mts,SSC MTS 2019 | 5 Aug Shift 2,2019,94,94,0,0,80
+ssc-mts,SSC MTS 2019 | 5 Aug Shift 3,2019,93,93,0,0,73
+ssc-mts,SSC MTS 2019 | 6 Aug Shift 1,2019,74,74,0,0,58
+ssc-mts,SSC MTS 2019 | 6 Aug Shift 2,2019,94,94,0,0,83
+ssc-mts,SSC MTS 2019 | 6 Aug Shift 3,2019,75,75,0,0,58
+ssc-mts,SSC MTS 2021 | 12 Oct Shift 1,2021,90,90,0,0,73
+ssc-mts,SSC MTS 2021 | 12 Oct Shift 3,2021,90,90,0,0,75
+ssc-mts,SSC MTS 2021 | 13 Oct Shift 1,2021,90,90,0,0,77
+ssc-mts,SSC MTS 2021 | 18 Oct Shift 1,2021,90,90,0,0,75
+ssc-mts,SSC MTS 2021 | 5 Oct Shift 1,2021,91,91,0,0,73
+ssc-mts,SSC MTS 2021 | 5 Oct Shift 2,2021,90,90,0,0,71
+ssc-mts,SSC MTS 2021 | 6 Oct Shift 1,2021,90,90,0,0,77
+ssc-mts,SSC MTS 2021 | 6 Oct Shift 2,2021,91,91,0,0,74
+ssc-mts,SSC MTS 2021 | 7 Oct Shift 1,2021,90,90,0,0,74
+ssc-mts,SSC MTS 2021 | 7 Oct Shift 2,2021,92,92,0,0,77
+ssc-mts,SSC MTS 2022 | 14 Jul Shift 1,2022,92,92,0,0,75
+ssc-mts,SSC MTS 2022 | 22 Jul Shift 1,2022,91,91,0,0,74
+ssc-mts,SSC MTS 2022 | 26 Jul Shift 1,2022,92,92,0,0,72
+ssc-mts,SSC MTS 2022 | 26 Jul Shift 2,2022,91,91,0,0,72
+ssc-mts,SSC MTS 2022 | 26 Jul Shift 3,2022,91,91,0,0,73
+ssc-mts,SSC MTS 2023 | 1 Sep Shift 1,2023,82,82,0,0,67
+ssc-mts,SSC MTS 2023 | 2 May Shift 1,2023,85,85,0,0,68
+ssc-mts,SSC MTS 2023 | 3 May Shift 1,2023,86,86,0,0,64
+ssc-mts,SSC MTS 2023 | 4 May Shift 1,2023,86,86,0,0,69
+ssc-mts,SSC MTS 2023 | 4 Sep Shift 1,2023,63,63,0,0,51
+ssc-mts,SSC MTS 2023 | 5 Sep Shift 1,2023,79,79,0,0,62
+ssc-mts,SSC MTS 2023 | 6 Sep Shift 1,2023,60,60,0,0,42
+ssc-mts,SSC MTS 2023 | 8 May Shift 1,2023,85,85,0,0,66
+ssc-mts,SSC MTS 2023 | 8 Sep Shift 1,2023,75,75,0,0,65
+ssc-mts,SSC MTS 2023 | 9 May Shift 1,2023,86,86,0,0,69
+ssc-mts,SSC MTS 2024 | 01 Oct Shift 1,2024,85,85,0,0,67
+ssc-mts,SSC MTS 2024 | 01 Oct Shift 2,2024,85,85,0,0,66
+ssc-mts,SSC MTS 2024 | 07 Oct Shift 1,2024,85,85,0,0,69
+ssc-mts,SSC MTS 2024 | 07 Oct Shift 2,2024,85,85,0,0,68
+ssc-mts,SSC MTS 2024 | 09 Oct Shift 1,2024,85,85,0,0,68
+ssc-mts,SSC MTS 2024 | 09 Oct Shift 2,2024,85,85,0,0,65
+ssc-mts,SSC MTS 2026 | 10 Feb Shift 2,2026,79,79,0,0,63
+ssc-mts,SSC MTS 2026 | 11 Feb Shift 2,2026,81,79,0,2,64
+ssc-mts,SSC MTS 2026 | 4 Feb Shift 3,2026,85,85,0,0,67
+ssc-mts,SSC MTS 2026 | 5 Feb Shift 3,2026,84,84,0,0,70
+ssc-mts,SSC MTS 2026 | 6 Feb Shift 3,2026,79,79,0,0,62
+ssc-mts,SSC MTS 2026 | 9 Feb Shift 3,2026,78,78,0,0,66
+ssc-steno,SSC Stenographer 2011 | 09 Jan,2011,157,153,0,4,137
+ssc-steno,SSC Stenographer 2011 | 16 Oct,2011,150,150,0,0,125
+ssc-steno,SSC Stenographer 2012 | 29 Jul,2012,155,136,0,19,126
+ssc-steno,SSC Stenographer 2013 | 29 Dec,2013,152,132,0,20,131
+ssc-steno,SSC Stenographer 2014 | 14 Sep,2014,157,146,0,11,127
+ssc-steno,SSC Stenographer 2016 | 31 Jan,2016,150,142,0,8,127
+ssc-steno,SSC Stenographer 2016 | 31 Jul,2016,155,148,0,7,128
+ssc-steno,SSC Stenographer 2017 | 11 Sep Shift 1,2017,160,150,0,10,126
+ssc-steno,SSC Stenographer 2017 | 11 Sep Shift 2,2017,160,144,0,16,132
+ssc-steno,SSC Stenographer 2017 | 12 Sep Shift 1,2017,156,139,0,17,129
+ssc-steno,SSC Stenographer 2017 | 13 Sep Shift 1,2017,160,144,0,16,128
+ssc-steno,SSC Stenographer 2017 | 14 Sep Shift 1,2017,163,143,0,20,132
+ssc-steno,SSC Stenographer 2019 | 5 Feb Shift 2,2019,169,168,0,1,136
+ssc-steno,SSC Stenographer 2019 | 6 Feb Shift 1,2019,189,189,0,0,156
+ssc-steno,SSC Stenographer 2019 | 6 Feb Shift 2,2019,193,193,0,0,161
+ssc-steno,SSC Stenographer 2019 | 7 Feb Shift 1,2019,192,192,0,0,162
+ssc-steno,SSC Stenographer 2019 | 7 Feb Shift 2,2019,192,192,0,0,157
+ssc-steno,SSC Stenographer 2019 | 8 Feb Shift 2,2019,166,163,0,3,132
+ssc-steno,SSC Stenographer 2020 | 22 Dec Shift 1,2020,193,193,0,0,162
+ssc-steno,SSC Stenographer 2020 | 22 Dec Shift 2,2020,188,188,0,0,159
+ssc-steno,SSC Stenographer 2020 | 23 Dec Shift 1,2020,193,193,0,0,164
+ssc-steno,SSC Stenographer 2020 | 23 Dec Shift 2,2020,190,190,0,0,167
+ssc-steno,SSC Stenographer 2020 | 24 Dec Shift 1,2020,193,189,0,4,164
+ssc-steno,SSC Stenographer 2020 | 24 Dec Shift 2,2020,192,192,0,0,161
+ssc-steno,SSC Stenographer 2021 | 11 Nov Shift 1,2021,192,192,0,0,160
+ssc-steno,SSC Stenographer 2021 | 11 Nov Shift 2,2021,193,193,0,0,159
+ssc-steno,SSC Stenographer 2021 | 12 Nov Shift 1,2021,188,188,0,0,156
+ssc-steno,SSC Stenographer 2021 | 12 Nov Shift 2,2021,88,88,0,0,56
+ssc-steno,SSC Stenographer 2021 | 15 Nov Shift 1,2021,91,91,0,0,56
+ssc-steno,SSC Stenographer 2021 | 15 Nov Shift 2,2021,92,92,0,0,63
+ssc-steno,SSC Stenographer 2022 | 17 Nov Shift 1,2022,189,189,0,0,152
+ssc-steno,SSC Stenographer 2022 | 17 Nov Shift 2,2022,193,192,0,1,159
+ssc-steno,SSC Stenographer 2022 | 17 Nov Shift 3,2022,192,192,0,0,155
+ssc-steno,SSC Stenographer 2022 | 18 Nov Shift 1,2022,191,191,0,0,153
+ssc-steno,SSC Stenographer 2022 | 18 Nov Shift 2,2022,192,192,0,0,153
+ssc-steno,SSC Stenographer 2023 | 12 Oct Shift 1,2023,189,189,0,0,152
+ssc-steno,SSC Stenographer 2023 | 12 Oct Shift 2,2023,190,190,0,0,154
+ssc-steno,SSC Stenographer 2023 | 12 Oct Shift 3,2023,191,191,0,0,154
+ssc-steno,SSC Stenographer 2023 | 13 Oct Shift 1,2023,189,189,0,0,155
+ssc-steno,SSC Stenographer 2023 | 13 Oct Shift 2,2023,191,191,0,0,155
+ssc-steno,SSC Stenographer 2024 | 10 Dec Shift 1,2024,189,189,0,0,151
+ssc-steno,SSC Stenographer 2024 | 10 Dec Shift 2,2024,190,190,0,0,157
+ssc-steno,SSC Stenographer 2024 | 10 Dec Shift 3,2024,190,185,0,5,158
+ssc-steno,SSC Stenographer 2024 | 11 Dec Shift 1,2024,191,190,0,1,157
+ssc-steno,SSC Stenographer 2024 | 11 Dec Shift 2,2024,191,190,0,1,155
+ssc-steno,SSC Stenographer 2025 | 6 Aug Shift 1,2025,198,195,0,3,161
+ssc-steno,SSC Stenographer 2025 | 6 Aug Shift 2,2025,200,198,0,2,165
+ssc-steno,SSC Stenographer 2025 | 6 Aug Shift 3,2025,178,176,0,2,142
+ssc-steno,SSC Stenographer 2025 | 7 Aug Shift 1,2025,197,194,0,3,165
+ssc-steno,SSC Stenographer 2025 | 7 Aug Shift 2,2025,199,195,0,4,165
+ssc-steno,SSC Stenographer 2025 | 7 Aug Shift 3,2025,181,179,0,2,148
+ssc-steno,SSC Stenographer 2025 | 8 Aug Shift 1,2025,199,196,0,3,168
+ssc-steno,SSC Stenographer 2025 | 8 Aug Shift 2,2025,200,199,0,1,167
+ssc-steno,SSC Stenographer 2025 | 8 Aug Shift 3,2025,182,181,0,1,146

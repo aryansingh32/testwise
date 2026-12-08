@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/ssc/steno/general-awareness/chemistry/",
+  "exam": "ssc/steno",
+  "checked_at": "2026-11-17T14:22:06.373145+00:00",
+  "results": [
+    {
+      "id": "ssc1d28cf426416e06",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "fe1466c7ca579cc843016920da5ee40e23d904aad879ffd543962c1e90df25ff",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/chemistry/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    },
+    {
+      "id": "sscb5f361a96f92df8",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "503d0cd4c2eef47e9c3b14e0eede8e9f6944d46fa056736743d51a9dacaccbea",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/chemistry/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

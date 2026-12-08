@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/gate/cse/theory-of-computation/intermediate-code-generation/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:07:12.510601+00:00",
+  "results": [
+    {
+      "id": "gate-cse_theory-of-computation_81",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "3322d4c6ba7b142be781fc67807e7cd65c6db74c1f4298063ff13ed0fdb7e0e8",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/theory-of-computation/intermediate-code-generation/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/theory-of-computation/intermediate-code-generation/which-one-of-the-following-is-false-gate-cse-2017-q81/"
+    },
+    {
+      "id": "gate-cse_theory-of-computation_167",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "791c522077903eeecfa007f55c52b81ca1199c36fe56a0c55046afac5f576237",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/theory-of-computation/intermediate-code-generation/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/theory-of-computation/intermediate-code-generation/which-one-of-the-following-is-false-gate-cse-2009-q167/"
+    }
+  ]
+}

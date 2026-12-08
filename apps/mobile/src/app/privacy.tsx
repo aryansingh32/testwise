@@ -7,11 +7,16 @@ import { Alert } from '../lib/alert';
 import { Header } from '../components/Header';
 import { AppText, Button, Card, Screen } from '../components/ui';
 import { api, ApiError } from '../lib/api';
+import { PetAnchor } from '../pet/anchors';
+import { PetHelpButton, usePetPage } from '../pet/PetProvider';
+import { usePetScrollContainer } from '../pet/scroll';
 import { palette } from '../theme/tokens';
 
 export default function Privacy() {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<'export' | 'delete' | null>(null);
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('privacy', 0);
+  usePetPage({ route: '/privacy', pageKey: 'privacy', scrollKey: 'privacy' });
 
   async function exportData() {
     setBusy('export');
@@ -62,18 +67,20 @@ export default function Privacy() {
 
   return (
     <Screen>
-      <Header title={t('privacy.title')} fallback="/profile" petAnchorId="privacy.overview" />
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
-        <Card style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="download-outline" size={22} color={palette.blue} /><AppText variant="section">{t('privacy.exportTitle')}</AppText></View>
-          <AppText variant="body" prose muted>{t('privacy.exportBody')}</AppText>
-          <Button title={t('privacy.exportButton')} variant="secondary" size="md" onPress={exportData} loading={busy === 'export'} />
-        </Card>
-        <Card style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="trash-outline" size={22} color={palette.red} /><AppText variant="section">{t('privacy.deleteTitle')}</AppText></View>
-          <AppText variant="body" prose muted>{t('privacy.deleteBody')}</AppText>
-          <Button title={t('privacy.deleteButton')} variant="secondary" size="md" onPress={requestDelete} loading={busy === 'delete'} />
-        </Card>
+      <Header title={t('privacy.title')} fallback="/profile" petAnchorId="privacy.overview" right={<PetHelpButton />} />
+      <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} contentContainerStyle={{ padding: 20, gap: 16, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+        <PetAnchor id="privacy.controls" style={{ gap: 16 }}>
+          <Card style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="download-outline" size={22} color={palette.blue} /><AppText variant="section">{t('privacy.exportTitle')}</AppText></View>
+            <AppText variant="body" prose muted>{t('privacy.exportBody')}</AppText>
+            <Button title={t('privacy.exportButton')} variant="secondary" size="md" onPress={exportData} loading={busy === 'export'} />
+          </Card>
+          <Card style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><Ionicons name="trash-outline" size={22} color={palette.red} /><AppText variant="section">{t('privacy.deleteTitle')}</AppText></View>
+            <AppText variant="body" prose muted>{t('privacy.deleteBody')}</AppText>
+            <Button title={t('privacy.deleteButton')} variant="secondary" size="md" onPress={requestDelete} loading={busy === 'delete'} />
+          </Card>
+        </PetAnchor>
       </ScrollView>
     </Screen>
   );

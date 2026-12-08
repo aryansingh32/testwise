@@ -1,0 +1,2046 @@
+{
+  "generatedAt": "2026-11-18T05:34:42.785Z",
+  "fixtureOnly": true,
+  "results": [
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n–\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (I",
+      "pageText": "\nTestwise\n\n\n–\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic →\n\nPractice tests\nMock tests for your exam\n\nLive contests\nTake a test with everyone and see your rank\n\nQuiz battle\nAnswer faster than another student\n\nFix mistakes\nRevise questions you got wrong\n\nPage guide\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joini",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joining.\n\nRead the scoring and tie-break rules for each event.\n\nUse the results to find topics to practise next.\nGot it ✓\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "My Tests\nContests\nTest series\nResults\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "pageText": "My Tests\nContests\nTest series\nResults\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/store",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Practice tests\nPick a test series for your exam\n\n\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nChoose the exam, chapter and topic you want to improve.\n\nRead the",
+      "pageText": "Practice tests\nPick a test series for your exam\n\n\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nChoose the exam, chapter and topic you want to improve.\n\nRead the test instructions before starting the timer.\n\nCheck the explanation and revisit questions you got wrong.\nGot it ✓\nAll\nFree\nPaid\nUnder ₹99\n₹100–₹499\n₹500+\nAll\n0 series available\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/profile",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\n3\nDay streak\n\n165\nXP\n\n—\nTests taken\nYour progress\n\nPerformance\n\n\nWallet\n\n\nPayments & receipts\n\nSettings\n\nApp langu",
+      "pageText": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\n3\nDay streak\n\n165\nXP\n\n—\nTests taken\nYour progress\n\nPerformance\n\n\nWallet\n\n\nPayments & receipts\n\nSettings\n\nApp language\nEN\nहि\n\nNotification settings\n\n\nSettings\n\n\nPrivacy & data\n\nHelp\n\nHelp & support\n\n\nSign out\nVersion 0.1.0\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/analysis",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/analysis",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPerformance\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nPerformance\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/mistakes",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/mistakes",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMistakes notebook\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nMistakes notebook\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/mistakes",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/notification-settings",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/notification-settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNotification settings\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nNotification settings\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notification-settings",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/notifications",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/notifications",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNotifications\n\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nNotifications\n\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notifications",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSettings\nDisplay name\n\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\nहिन्दी",
+      "pageText": "\nSettings\nDisplay name\n\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\nहिन्दी",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/privacy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after ch",
+      "pageText": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after checking for pending refunds or rewards. Payment and result records are kept anonymously as required by law.\nRequest account deletion",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joini",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joining.\n\nRead the scoring and tie-break rules for each event.\n\nUse the results to find topics to practise next.\nGot it ✓\nContests\nQuiz battle\nRankings\nQuestions from\nAll subjects\n\nFind a match\n\nChallenge a friend\nJoin\nRecent duels\nNo duels yet. Find a match to get started!\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/history",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels/play",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/duels/play",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "pageText": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels/challenge/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/duels/play",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "pageText": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/check",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/exam/check",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBefore you start\nThis test is proctored. You will be asked for permission once, here. Nothing is turned on before you agree.\nSystem check\n\nDevice security\nVerified with Google/A",
+      "pageText": "\nBefore you start\nThis test is proctored. You will be asked for permission once, here. Nothing is turned on before you agree.\nSystem check\n\nDevice security\nVerified with Google/Apple when you tap Start.\nWhat we ask for, and why\n\nDevice security: we verify with Google/Apple that this is an unmodified phone running the official app. This blocks rooted phones, emulators and remote-control tools.\nNo audio is stored. Photos are kept only when something is flagged, for a limited time.\nRules\n\nTake the test alone, in a quiet place. Keep your face in view.\n\nNo phones, books, notes, earphones, other devices or other apps.\n\nDo not leave this app, share your screen elsewhere or use remote-control tools.\n\nZero tolerance: the FIRST violation (leaving the app or tab, a screenshot attempt, covering the camera, another person on camera) submits your test automatically and is reported to the admin with a photo.\n\nAnything else suspicious is flagged to a proctor straight away. A person reviews it before any action is taken; confirmed cheating leads to disqualification.\n\nI have read and accept these permissions and rules, and I will take this test honestly.\nBrowser test: stay on this tab in full screen. Switching tabs or windows, leaving full screen, taking a screenshot or covering the camera submits your test immediately.\nAgree & start test\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/proctor/netcheck",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/exam/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/orders",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/orders",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPayments & receipts\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nPayments & receipts\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/orders",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/orders/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/orders/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/orders/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/result/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/result/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture/result",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\n\nSomething went wrong\nFixture data not found\nTry again\nFrequently asked ques",
+      "pageText": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\n\nSomething went wrong\nFixture data not found\nTry again\nFrequently asked questions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/new",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "pageText": "\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tournament/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tournament/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tournament/fixture/results",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tournament/fixture/results",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture/results",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nWallet\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nWallet\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/guide",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/guide",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHow Coins work\n\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and qu",
+      "pageText": "\nHow Coins work\n\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and quiz battles.\n\nStep 2\nHow do I earn them free?\nOpen the app every day and tap “Claim” to get free Coins. Keep a streak going, finish daily missions, level up, and win contests or quiz battles to earn more.\n\nStep 3\nHow do I get more?\nTap “Top up” and pay with UPI or card to buy Coins. Ask a parent first if you need help paying. Coins you buy can be spent in the app but cannot be taken out as cash.\nTop up\n\nStep 4\nWhere can I use them?\nUse Coins to join live contests, play quiz battles and unlock practice test series. If you do not have enough, the app will tell you before anything is taken.\n\nStep 5\nHow do I take them out?\nOpen “Rewards” to swap your Coins for vouchers and gifts. Your Coins are on hold until the reward is delivered, and come back if it cannot be delivered.\nRedeem\nGood to know\nYour balance shows how many you bought and how many you earned. Never share your login or OTP with anyone. If something looks wrong, write to us from Profile → Help.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/redemptions",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/redemptions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMy redemptions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nMy redemptions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/redemptions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/referral",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/referral",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRefer & Earn\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nRefer & Earn\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/referral/stats",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/reward/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/reward/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/rewards",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/rewards",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRedeem\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nRedeem\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/topup",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/topup",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBuy Coins\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nBuy Coins\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/packs",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/privacy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after ch",
+      "pageText": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after checking for pending refunds or rewards. Payment and result records are kept anonymously as required by law.\nRequest account deletion",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "confirmation-interaction",
+      "assertions": [],
+      "crashed": false,
+      "blank": false,
+      "exceptions": [],
+      "overflow": false
+    },
+    {
+      "app": "mobile",
+      "path": "/intro",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/login",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/login",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nWelcome back\nSign in to continue your streak\nEmail\n\nPassword\n\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "pageText": "\n\nWelcome back\nSign in to continue your streak\nEmail\n\nPassword\n\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/register",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/register",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nCreate your account\nIt takes less than a minute\nFull name\n\nEmail\n\nPassword\n\nAt least 8 characters\nHave an invite code?\n\nOptional. Programme rules apply.\nCreate account\nAlre",
+      "pageText": "\n\nCreate your account\nIt takes less than a minute\nFull name\n\nEmail\n\nPassword\n\nAt least 8 characters\nHave an invite code?\n\nOptional. Programme rules apply.\nCreate account\nAlready have an account?\nSign in",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/phone",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/phone",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nThis sign-in option isn’t available yet.\nSign in",
+      "pageText": "\nThis sign-in option isn’t available yet.\nSign in",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/fixture",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/missing-page",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/missing-page",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nThis page could not be found\nBack",
+      "pageText": "\nThis page could not be found\nBack",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/onboarding",
+      "mode": "onboarding",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/onboarding",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Step 1 of 6\n\nChoose your language\nYou can change this anytime in Settings.\n\nEnglish\nQuestions and app in English\n\n\nहिन्दी\nप्रश्न और ऐप हिन्दी में\n\nContinue",
+      "pageText": "Step 1 of 6\n\nChoose your language\nYou can change this anytime in Settings.\n\nEnglish\nQuestions and app in English\n\n\nहिन्दी\nप्रश्न और ऐप हिन्दी में\n\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "hi",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n–\n\n\nनमस्ते Study 👋\nआज आप क्या करना चाहेंगे?\n\n165 XP\nआज की प्रगति\nलेवल 2\nआज 12 / 25 प्रश्न\nआज (भारतीय समय) जमा किए गए टेस्ट के उत्तर दिए हुए प्रश्न गिने जाते हैं।",
+      "pageText": "\nTestwise\n\n\n–\n\n\nनमस्ते Study 👋\nआज आप क्या करना चाहेंगे?\n\n165 XP\nआज की प्रगति\nलेवल 2\nआज 12 / 25 प्रश्न\nआज (भारतीय समय) जमा किए गए टेस्ट के उत्तर दिए हुए प्रश्न गिने जाते हैं।\nअगले लेवल के लिए 135 XP\nविषय का अभ्यास करें →\n\nअभ्यास टेस्ट\nआपकी परीक्षा के मॉक टेस्ट\n\nलाइव प्रतियोगिता\nसबके साथ टेस्ट दें और अपनी रैंक देखें\n\nक्विज़ मुकाबला\nदूसरे छात्र से तेज़ जवाब दें\n\nगलतियाँ सुधारें\nगलत हुए सवाल फिर से पढ़ें\n\nपेज गाइड देखें\n\nहोम\n\nप्रतियोगिता\n\nमेरे टेस्ट\n\nअभ्यास\n\nप्रोफ़ाइल",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n–\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (I",
+      "pageText": "\nTestwise\n\n\n–\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic →\n\nPractice tests\nMock tests for your exam\n\nLive contests\nTake a test with everyone and see your rank\n\nQuiz battle\nAnswer faster than another student\n\nFix mistakes\nRevise questions you got wrong\n\nPage guide\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "broken",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "outage",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nFrequently asked questions",
+      "pageText": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nFrequently asked questions",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Loading page…",
+      "pageText": "Loading page…",
+      "apiCalls": []
+    },
+    {
+      "app": "admin",
+      "path": "/questions",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Questions\n\nEvery question in English and Hindi. New and imported questions start as Draft and need review before use.\n\nGenerate with AI\nBulk upload\nNew question\nAll statuses\nDRAFT\nIN REVIEW\nAPPROVED\nREJECTED\nRETIRED\nAll exams\nAll subjects\nAny difficulty\nEASY\nMEDIUM\nHARD\nMissing Hindi only\nNo questions match these filters.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/questions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Questions\nNew question\n\nFill English first; Hindi is optional but recommended.\n\nClassification\nType\nMCQ – single answer\nMCQ – multiple answers\nNumeric answer\nDifficulty\nEASY\nMEDIUM\nHARD\nExam\n—\nOptional for class-wise questions\nClass\n—\nClass 1\nClass 2\nClass 3\nClass 4\nClass 5\nClass 6\nClass 7\nClass 8\nClass 9\nClass 10\nClass 11\nClass 12\nSubject\nSelect…\nTopic\n—\nref_id\nYour own unique ID\nTags\nComma separated\nQuestion\nEnhance with AI\n\nUse $...$ for maths, e.g. $x^2 + \\frac{1}{2}$\n\nEnglish\nहिन्दी (Hindi)\nQuestion image\nOptions\n\nTick the one correct option.\n\nA\nB\nC\nD\nAdd option\nMarks\nNegative marks\nSolution (optional)\nEnglish\nहिन्दी (Hindi)\nSolution image\nSource\nLicence / copyright\nCreate draft\nStudent preview\nEnglish\nहिन्दी\n\nQuestion text…\n\nA\nB\nC\nD",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions/import",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions/import",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Bulk upload questions\n\nDownload the template, fill one question per row, then upload. Nothing is saved until you confirm the preview.\n\n1. Get the template\n\nThe Excel template has dropdowns for exam, subject, difficulty and type, plus an Instructions sheet explaining every column.\n\nExcel (.xlsx)\nCSV\n\nSubjects must exist first (Exams & subjects). New topics are created automatically.\n\n2. Upload\nQuestion sheet\n.xlsx or .csv, up to 5,000 rows\nImages (optional)\n.zip with files named in question_image / solution_image\nCheck file\nUpload history\nNo uploads yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/questions/import",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Questions\nEdit question\n\nFill English first; Hindi is optional but recommended.\n\nClassification\nType\nMCQ – single answer\nMCQ – multiple answers\nNumeric answer\nDifficulty\nEASY\nMEDIUM\nHARD\nExam\n—\nOptional for class-wise questions\nClass\n—\nClass 1\nClass 2\nClass 3\nClass 4\nClass 5\nClass 6\nClass 7\nClass 8\nClass 9\nClass 10\nClass 11\nClass 12\nSubject\nSelect…\nTopic\n—\nref_id\nYour own unique ID\nTags\nComma separated\nQuestion\nEnhance with AI\n\nUse $...$ for maths, e.g. $x^2 + \\frac{1}{2}$\n\nEnglish\nहिन्दी (Hindi)\nQuestion image\nOptions\n\nTick the one correct option.\n\nA\nB\nC\nD\nAdd option\nMarks\nNegative marks\nSolution (optional)\nEnglish\nहिन्दी (Hindi)\nSolution image\nSource\nLicence / copyright\nSave changes\nStudent preview\nEnglish\nहिन्दी\n\nQuestion text…\n\nA\nB\nC\nD",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/questions/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/taxonomy",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/taxonomy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Exams & subjects\n\nThe taxonomy used by questions, bulk upload, tournaments and the app's exam picker.\n\nExams & classes\nExam\nSubjects & topics\nSubject",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tournaments\n\nCreate, schedule and run Test Wars. Registration opens and closes automatically at the configured times.\n\nNew tournament\nAll statuses\nDRAFT\nSCHEDULED\nREG OPEN\nREG CLOSED\nLIVE\nIN REVIEW\nFINAL\nCLOSED\nCANCELLED\n\nFixture data not found\n\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tournaments\nNew tournament\n\nSaved as a draft. Publish when ready.\n\nBasics\nTitle (English)\nशीर्षक (Hindi)\nSlug\nPublic link; cannot change after publishing\nFormat\nMass Test War\nKnockout\nLeague\nDuel series\nExam\nAll / none\nSubject (optional)\nMixed\nTest paper\n— Not attached yet —\nPublished tests only. Required before going live. Students get this paper with the timer below.\nDescription (English)\nविवरण (Hindi)\nSchedule & capacity\nRegistration opens\nRegistration closes\nTest window starts\nTest window ends\nDuration (minutes)\nQuestions\nMax participants\nMin participants\nBelow this the event is cancelled\nEntry & rewards\nEntry\nFree\nPaid\nEntry fee (₹)\nPlatform fee %\nReward type\nNONE\nSCHOLARSHIP\nVOUCHER\nMERCHANDISE\nCASH\nMIXED\nPrizes funded by\nPlatform\nSponsor\nEntry fees\nSponsor name\n\nPaid entry, cash prizes and entry-funded prizes stay blocked at publish time until enabled in Settings → Money model.\n\nPrize table\nFrom rank\nTo rank\nCash each (₹)\nReward (English)\nपुरस्कार (Hindi)\nAdd tier\nWho can join\nEveryone\nSchool students\nExam aspirants\nMinimum age (optional)\nMaximum age (optional)\n\nWho can join: Open to every student, any class, any exam.\n\nRules, scoring & refunds (shown on the public transparency page)\nRules (English)\nनियम (Hindi)\nScoring & tie-breaks (English)\nअंकन (Hindi)\nCancellation & refunds (English)\nरद्दीकरण और रिफंड (Hindi)\nProctoring\nProctoring mode\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\n\nNo monitoring beyond the server timer.\n\nAppearance\nCard colour\nFeature on Home\nCreate draft\nSummary\nEntry\nFree\nWinners\n1 Rank\nCash prize pool\n₹0\nFunding\nPlatform",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tournaments\nTournament\n\nSaved as a draft. Publish when ready.\n\nBasics\nTitle (English)\nशीर्षक (Hindi)\nSlug\nPublic link; cannot change after publishing\nFormat\nMass Test War\nKnockout\nLeague\nDuel series\nExam\nAll / none\nSubject (optional)\nMixed\nTest paper\n— Not attached yet —\nPublished tests only. Required before going live. Students get this paper with the timer below.\nDescription (English)\nविवरण (Hindi)\nSchedule & capacity\nRegistration opens\nRegistration closes\nTest window starts\nTest window ends\nDuration (minutes)\nQuestions\nMax participants\nMin participants\nBelow this the event is cancelled\nEntry & rewards\nEntry\nFree\nPaid\nEntry fee (₹)\nPlatform fee %\nReward type\nNONE\nSCHOLARSHIP\nVOUCHER\nMERCHANDISE\nCASH\nMIXED\nPrizes funded by\nPlatform\nSponsor\nEntry fees\nSponsor name\n\nPaid entry, cash prizes and entry-funded prizes stay blocked at publish time until enabled in Settings → Money model.\n\nPrize table\nFrom rank\nTo rank\nCash each (₹)\nReward (English)\nपुरस्कार (Hindi)\nAdd tier\nWho can join\nEveryone\nSchool students\nExam aspirants\nMinimum age (optional)\nMaximum age (optional)\n\nWho can join: Open to every student, any class, any exam.\n\nRules, scoring & refunds (shown on the public transparency page)\nRules (English)\nनियम (Hindi)\nScoring & tie-breaks (English)\nअंकन (Hindi)\nCancellation & refunds (English)\nरद्दीकरण और रिफंड (Hindi)\nProctoring\nProctoring mode\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\n\nNo monitoring beyond the server timer.\n\nAppearance\nCard colour\nFeature on Home\nSave changes\nSummary\nEntry\nFree\nWinners\n1 Rank\nCash prize pool\n₹0\nFunding\nPlatform",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments/fixture/results",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments/fixture/results",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Loading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/results/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tests",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tests\n\nPapers built from approved questions. Use them in test series (practice) or attach them to tournaments.\n\nNew test\nAll statuses\nDRAFT\nPUBLISHED\nARCHIVED\nAll kinds\nMOCK\nSECTIONAL\nPRACTICE\nPREVIOUS YEAR\nTOURNAMENT\n\nFixture data not found\n\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tests/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tests\nNew test\n\n0 questions · 0 marks · 30 min\n\nDetails\nTitle (English)\nशीर्षक (Hindi)\nKind\nMOCK\nSECTIONAL\nPRACTICE\nPREVIOUS YEAR\nTOURNAMENT\nExam\nAny\nDuration (minutes)\nProctoring (practice attempts)\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\nNo monitoring beyond the server timer.\nAttempts allowed (practice)\nAnswer key\nOn submit\nAfter test window\nAfter final results\nNever\nSolutions show as soon as the student submits.\nShuffle questions per student\nShuffle options per student\nAllow EN/HI switch during test\nInstructions (English)\nनिर्देश (Hindi)\nAdd questions\n\nNo questions in section 1 yet.\n\nAdd section\nCreate draft",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tests/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tests\nTest\n\n0 questions · 0 marks · 30 min\n\nDetails\nTitle (English)\nशीर्षक (Hindi)\nKind\nMOCK\nSECTIONAL\nPRACTICE\nPREVIOUS YEAR\nTOURNAMENT\nExam\nAny\nDuration (minutes)\nProctoring (practice attempts)\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\nNo monitoring beyond the server timer.\nAttempts allowed (practice)\nAnswer key\nOn submit\nAfter test window\nAfter final results\nNever\nSolutions show as soon as the student submits.\nShuffle questions per student\nShuffle options per student\nAllow EN/HI switch during test\nInstructions (English)\nनिर्देश (Hindi)\nAdd questions\n\nNo questions in section 1 yet.\n\nAdd section\nSave changes",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/store",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Test series & coupons\n\nWhat students can buy or unlock in the Store. Prices, validity, contents and discounts are all set here.\n\nNew series\nTest series\nCoupons\nNo test series yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/store/series/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store/series/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Store\nNew test series\nListing\nTitle (English)\nशीर्षक (Hindi)\nSlug\nExam\nAll\nDescription (English)\nविवरण (Hindi)\nBadge (English)\nबैज (Hindi)\nCard colour\nCard Image URL (optional cover image)\nFeatured\nSort\nPrice & access\nPrice (₹, 0 = free)\nMRP (₹, shown struck-through)\nValidity (days)\nHighlights\nAdd\n\nBullet points shown on the series page.\n\nTests in this series\n+ Add a published test…\n\nAdd published tests. Mark one as a free preview so students can try before buying.\n\nCreate draft",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/store/series/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Store\nListing\nTitle (English)\nशीर्षक (Hindi)\nSlug\nExam\nAll\nDescription (English)\nविवरण (Hindi)\nBadge (English)\nबैज (Hindi)\nCard colour\nCard Image URL (optional cover image)\nFeatured\nSort\nPrice & access\nPrice (₹, 0 = free)\nMRP (₹, shown struck-through)\nValidity (days)\nHighlights\nAdd\n\nBullet points shown on the series page.\n\nTests in this series\n+ Add a published test…\n\nAdd published tests. Mark one as a free preview so students can try before buying.\n\nSave changes",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/store/series/fixture",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/finance",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/finance",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Finance\n\nEvery rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited.\n\nOverview\nOrders\nRefunds\nLedger\nWebhooks\n\nLoading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/summary",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/finance/orders/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/finance/orders/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Loading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/orders/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/wallet",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n—\n\nPURCHASED COINS\n\n—\n\nEARNED COINS\n\n—\n\nON HOLD\n\n—\n\nCOIN LIABILITY\n\n—\n\nTOP-UPS\n\n—\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nPENDING\nAPPROVED\nFULFILLED\nREJECTED\nFAILED\nCANCELLED\nAll reward types\nMerchandise\nVouchers\nUPI payout\nOther\nApproved merch → shipping CSV\n\nFixture data not found\n\nNo pending redemptions.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/proctoring",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/proctoring",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Proctoring\n\nLive monitoring of proctored tests. The system flags suspicious activity with proof and warns students automatically; blocking an account is always your decision.\n\nOFFLINE\nRules & thresholds\n\nACTIVE SESSIONS\n\n—\n\nOPEN FLAGS\n\n—\n\nCRITICAL (OPEN)\n\n—\n\nLIVE VIDEO\n\n—\n\nLive monitor\nFlags queue\nBanned devices\nAll exams (mixed)\nPractice tests (all)\nTaking now\nFinished\nEnded by proctor\nAny trust\nLow trust\nNeeds review\nTrusted\nWall (all on one screen)\nCards\nFull screen\n0 students · lowest trust first · trust is visible to admins only\n\nFixture data not found\n\nNo students are taking a proctored test right now.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/proctor/sessions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/overview",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/support",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Support & FAQs\n\nStudent tickets (including result appeals, payment issues and deletion requests) and the FAQ shown in the app.\n\nTickets\nFAQs\nAll statuses\nOPEN\nANSWERED\nCLOSED\nAll categories\nGENERAL\nPAYMENT\nRESULT APPEAL\nTECHNICAL\nACCOUNT\nDATA DELETION\nNo tickets.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/support/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/support/tickets/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support/tickets/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Loading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/support/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/notifications",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/notifications",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nNew notification\nSend to\nSpecific students (one or many)\nEveryone registered for a tournament\nStudents following an exam\nA segment (school/exam, class, inactivity)\nAll students\nCategory\nTournaments\n1v1 Duels\nResults & rewards\nPayments (always delivered)\nLearning\nAccount & security (always delivered)\nSupport\nOffers & new events\nStudents can mute some categories in the app\nStudents (0)\nUpload CSV\nEmails or student IDs, one per line or comma separated. You can also upload a CSV.\nTitle (English)\nशीर्षक (Hindi)\nMessage (English)\nसंदेश (Hindi)\nOpens in app (optional)\n/tournament/<slug>, /series/<slug>, /duels, /store, /tests, /orders, /support or a https:// link\nPush to phone\nShow in app inbox\nSchedule\nCheck audience\nSend now\nPhone preview\nT\nTestwise · now\n\nTitle\n\nMessage\n\nStudents see the language they chose in the app. Promotional pushes wait until quiet hours end (Settings → Notification timing).",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/announcements",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/announcements",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nNew notification\nSend to\nSpecific students (one or many)\nEveryone registered for a tournament\nStudents following an exam\nA segment (school/exam, class, inactivity)\nAll students\nCategory\nTournaments\n1v1 Duels\nResults & rewards\nPayments (always delivered)\nLearning\nAccount & security (always delivered)\nSupport\nOffers & new events\nStudents can mute some categories in the app\nStudents (0)\nUpload CSV\nEmails or student IDs, one per line or comma separated. You can also upload a CSV.\nTitle (English)\nशीर्षक (Hindi)\nMessage (English)\nसंदेश (Hindi)\nOpens in app (optional)\n/tournament/<slug>, /series/<slug>, /duels, /store, /tests, /orders, /support or a https:// link\nPush to phone\nShow in app inbox\nSchedule\nCheck audience\nSend now\nPhone preview\nT\nTestwise · now\n\nTitle\n\nMessage\n\nStudents see the language they chose in the app. Promotional pushes wait until quiet hours end (Settings → Notification timing).",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/duels",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/duels",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Loading page…",
+      "pageText": "Loading page…",
+      "apiCalls": []
+    },
+    {
+      "app": "admin",
+      "path": "/cms",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/cms",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Home screen\n\nControl the carousel and the order of sections students see on Home.\n\nCarousel banners\nBanner\nSection order\nSave order",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/cms/banners",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/cms/sections",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/users",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/users",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Students\n\nSearch accounts, view history and suspend or reinstate with a recorded reason.\n\nNo students found.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/users",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/settings",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Settings\n\nEvery switch here changes the live app without a release. Each save is versioned and recorded in the audit log.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/admins",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/admins",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Admins & roles\n\nLeast-privilege roles. Disabling an admin signs them out everywhere.\n\nAdd admin\nADMIN\tROLE\tSTATUS\tLAST SIGN-IN\t\nWhat each role can do\n\nSUPER ADMIN\n\ndashboard.view, content.read, content.write, content.review, tournament.read, tournament.write, cms.write, users.read, users.write, config.read, config.write, audit.read, admins.manage, store.write, finance.read, finance.write, results.write, support.read, support.write, notify.send, wallet.read, wallet.write, proctor.view, proctor.act\n\nOPERATIONS\n\ndashboard.view, content.read, tournament.read, tournament.write, cms.write, users.read, config.read, audit.read, store.write, results.write, support.read, support.write, notify.send, finance.read, wallet.read, proctor.view\n\nCONTENT\n\ndashboard.view, content.read, content.write, content.review, tournament.read, store.write\n\nFINANCE\n\ndashboard.view, tournament.read, users.read, audit.read, finance.read, finance.write, support.read, wallet.read, wallet.write\n\nFRAUD\n\ndashboard.view, tournament.read, users.read, users.write, audit.read, results.write, support.read, wallet.read, proctor.view, proctor.act\n\nSUPPORT\n\ndashboard.view, tournament.read, users.read, support.read, support.write, finance.read, wallet.read",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/admins",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/audit",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/audit",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Audit log\n\nAppend-only record of every admin, system and sign-up action. The database rejects edits and deletions.\n\nAll entities\nQuestion\nImportBatch\nTournament\nBanner\nHomeSection\nAppConfig\nUser\nAdminUser\nExam\nSubject\nTopic\n\nFixture data not found\n\nTry again\nWHEN\tWHO\tACTION\tENTITY\t",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/audit",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/missing-page",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/missing-page",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Page not found\n\nCheck the address or choose a page from the menu.",
+      "apiCalls": []
+    },
+    {
+      "app": "admin",
+      "path": "/questions",
+      "mode": "admin-denied",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/questions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nTestwise\nAccess required\n\nYour role does not have permission to view this page. Choose an available page from the menu or ask your administrator.",
+      "pageText": "Access required\n\nYour role does not have permission to view this page. Choose an available page from the menu or ask your administrator.",
+      "apiCalls": []
+    },
+    {
+      "app": "admin",
+      "path": "/",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "T\n\nTestwise Admin\n\nCONTROL CENTER\n\nEmail\nPassword\nSign in\n\nTemporary sign-in. Two-factor login arrives with Firebase.",
+      "pageText": "T\n\nTestwise Admin\n\nCONTROL CENTER\n\nEmail\nPassword\nSign in\n\nTemporary sign-in. Two-factor login arrives with Firebase.",
+      "apiCalls": []
+    }
+  ]
+}

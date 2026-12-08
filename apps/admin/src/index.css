@@ -53,41 +53,57 @@ body,
 body {
   background: var(--tw-canvas);
   color: var(--tw-foreground);
+  caret-color: var(--tw-focus);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background-color: #fde68a;
+  color: #111827;
+}
+
+html[data-theme='dark'] ::selection {
+  background-color: #92400e;
+  color: #fef3c7;
+}
+
+a {
+  text-underline-offset: 2px;
 }
 
 /* Dark-mode fallbacks live at (0,1,0) specificity in @layer utilities so they override light utilities (.bg-white, .text-ink) while losing cleanly to explicit dark:* utilities (0,2,1). */
 @layer utilities {
   :where(html[data-theme='dark']) :is(main, [role='dialog'], [role='alert']) { color: var(--tw-foreground); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-white, .bg-white\/95, .bg-gray-50, .bg-gray-50\/70, .bg-gray-100, .bg-slate-100) { background-color: var(--tw-surface); }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-white, .bg-white\/90, .bg-white\/95, .bg-paper, .bg-gray-50, .bg-gray-50\/70, .bg-gray-100, .bg-slate-50, .bg-slate-50\/50, .bg-slate-100) { background-color: var(--tw-surface); }
   :where(html[data-theme='dark'] :is(form, [role='dialog'])).bg-white { background-color: var(--tw-surface); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.bg-gray-50, .bg-gray-50\/70, .bg-slate-100) { background-color: var(--tw-surface-alt); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .bg-gray-200 { background-color: #293a55; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border, .border-gray-50, .border-gray-100, .border-gray-200, .border-gray-300, .border-slate-200, .border-slate-300) { border-color: var(--tw-border); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border-red-200, .border-red-300, .border-red-400) { border-color: #7f2936; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.bg-gray-50, .bg-gray-50\/70, .bg-slate-50, .bg-slate-50\/50, .bg-slate-100) { background-color: var(--tw-surface-alt); }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.bg-gray-200, .bg-slate-200) { background-color: #293a55; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border, .border-gray-50, .border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300) { border-color: var(--tw-border); }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border-red-200, .border-red-300, .border-red-400, .border-rose-200, .border-rose-300) { border-color: #7f2936; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border-amber-200, .border-amber-300, .border-amber-400) { border-color: #7c561a; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border-emerald-300, .border-emerald-400) { border-color: #1f6b53; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border-emerald-300, .border-emerald-400, .border-green-200, .border-green-300) { border-color: #1f6b53; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.border-indigo-200, .border-blue-200) { border-color: #2f4b82; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.text-ink, .text-gray-900, .text-gray-800, .text-slate-950, .text-slate-900, .text-slate-800) { color: var(--tw-foreground); }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.text-gray-700, .text-gray-600, .text-gray-500, .text-gray-400, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400) { color: var(--tw-muted); }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(input, select, textarea) { color: var(--tw-foreground); background-color: var(--tw-surface); border-color: var(--tw-border); }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(input, textarea)::placeholder { color: var(--tw-muted); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-red-50, .bg-red-50\/40, .bg-red-100) { background-color: var(--tw-danger-surface); }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-red-50, .bg-red-50\/40, .bg-red-100, .bg-rose-50, .bg-rose-100) { background-color: var(--tw-danger-surface); }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-amber-50, .bg-amber-50\/60, .bg-amber-100, .bg-brand-50) { background-color: var(--tw-warning-surface); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-100) { background-color: var(--tw-success-surface); }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .bg-blue-50 { background-color: #152b4e; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .bg-blue-100 { background-color: #19355e; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-100, .bg-green-50, .bg-green-100) { background-color: var(--tw-success-surface); }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.bg-blue-50, .bg-indigo-50) { background-color: #152b4e; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.bg-blue-100, .bg-indigo-100) { background-color: #19355e; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .bg-violet-100 { background-color: #2f2057; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900) { color: #ffb4bd; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-rose-600, .text-rose-700, .text-rose-800) { color: #ffb4bd; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-brand-600, .text-brand-700) { color: #fbd38d; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900) { color: #8ee5c0; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.text-blue-700, .text-blue-800) { color: #9ec5ff; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'], [role='alert'])) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-600, .text-green-700, .text-green-800) { color: #8ee5c0; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.text-blue-700, .text-blue-800, .text-indigo-700, .text-indigo-800) { color: #9ec5ff; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.text-violet-700, .text-violet-800) { color: #d3bfff; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .bg-brand-500 { color: #1f2937; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .text-brand-500 { color: #fbbf5a; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-gray-200, .hover\:bg-brand-50):hover { background-color: #223454; }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-gray-200, .hover\:bg-slate-50, .hover\:bg-slate-100, .hover\:bg-brand-50):hover { background-color: #223454; }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.hover\:text-ink, .hover\:text-brand-600):hover { color: #fde68a; }
-  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.divide-gray-50, .divide-gray-100) > :not(:last-child) { border-color: var(--tw-border); }
+  :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) :is(.divide-gray-50, .divide-gray-100, .divide-slate-100, .divide-slate-200) > :not(:last-child) { border-color: var(--tw-border); }
   :where(html[data-theme='dark'] :is(main, form, [role='dialog'])) .shadow-sm { box-shadow: none; }
 }
 

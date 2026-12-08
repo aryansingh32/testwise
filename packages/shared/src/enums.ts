@@ -16,6 +16,9 @@ export const AdminRole = {
   FINANCE: 'FINANCE',
   FRAUD: 'FRAUD',
   SUPPORT: 'SUPPORT',
+  SECURITY: 'SECURITY',
+  INCIDENT_COMMANDER: 'INCIDENT_COMMANDER',
+  DATA_OFFICER: 'DATA_OFFICER',
 } as const;
 export type AdminRole = (typeof AdminRole)[keyof typeof AdminRole];
 
@@ -124,3 +127,54 @@ export const HomeSectionKey = {
   LEADERBOARD: 'LEADERBOARD',
 } as const;
 export type HomeSectionKey = (typeof HomeSectionKey)[keyof typeof HomeSectionKey];
+
+export const StoreSectionKey = {
+  STORE_PROMOS: 'STORE_PROMOS',
+  SHOP_BY_EXAM: 'SHOP_BY_EXAM',
+  RECENTLY_VIEWED: 'RECENTLY_VIEWED',
+  RECOMMENDED: 'RECOMMENDED',
+  TRENDING: 'TRENDING',
+  BEST_OFFERS: 'BEST_OFFERS',
+  WITHIN_BALANCE: 'WITHIN_BALANCE',
+  FREE_PRACTICE: 'FREE_PRACTICE',
+  NEW_RELEASES: 'NEW_RELEASES',
+  SUBJECT_PATHWAYS: 'SUBJECT_PATHWAYS',
+  CUSTOM_COLLECTIONS: 'CUSTOM_COLLECTIONS',
+  BROWSE_ALL: 'BROWSE_ALL',
+} as const;
+export type StoreSectionKey = (typeof StoreSectionKey)[keyof typeof StoreSectionKey];
+
+export const StoreLayoutVariant = {
+  CAROUSEL: 'CAROUSEL',
+  GRID_2COL: 'GRID_2COL',
+  HORIZONTAL_LIST: 'HORIZONTAL_LIST',
+  DEAL_GRID: 'DEAL_GRID',
+  EXAM_GRID: 'EXAM_GRID',
+  CATALOG: 'CATALOG',
+} as const;
+export type StoreLayoutVariant = (typeof StoreLayoutVariant)[keyof typeof StoreLayoutVariant];
+
+export const StoreCollectionRuleType = {
+  CURATED: 'CURATED',
+  EXAM: 'EXAM',
+  SUBJECT: 'SUBJECT',
+  TEST_KIND: 'TEST_KIND',
+  FREE: 'FREE',
+  OFFERS: 'OFFERS',
+} as const;
+export type StoreCollectionRuleType = (typeof StoreCollectionRuleType)[keyof typeof StoreCollectionRuleType];
+
+export const StoreDiscountScopeType = {
+  ALL: 'ALL',
+  EXAM: 'EXAM',
+  SELECTED: 'SELECTED',
+} as const;
+export type StoreDiscountScopeType = (typeof StoreDiscountScopeType)[keyof typeof StoreDiscountScopeType];
+
+export const StoreDiscountValueType = {
+  PERCENT: 'PERCENT',
+  FLAT_PAISE: 'FLAT_PAISE',
+} as const;
+export type StoreDiscountValueType = (typeof StoreDiscountValueType)[keyof typeof StoreDiscountValueType];
+
+export type TestKind = 'TOURNAMENT' | 'PRACTICE' | 'MOCK' | 'SECTIONAL' | 'PREVIOUS_YEAR';

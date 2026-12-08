@@ -6,72 +6,87 @@
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  isPetDarkRoute,
+  normalizePetRoute,
   PET_DEFAULT_CONFIG,
   PET_DEFAULT_PREFERENCES,
   PET_PEEK_ZONES,
   petCohort,
-  petProtectedRoute,
   petRouteMatches,
+  petRouteMode,
+  resolvePetPageEntry,
+  type PetConfig,
   type PetContextDto,
   type PetPeekZone,
   type PetPreferences,
   type PetTutorial,
   type TicketDto,
+  type UserPsychologyProfile,
 } from '@testwise/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { router, usePathname } from 'expo-router';
+import { router, useFocusEffect, usePathname } from 'expo-router';
 import {
   Component,
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Animated,
   AppState,
+  Dimensions,
   Easing,
   Platform,
   Pressable,
   Share,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useAnimatedValue, useAnimatedValueXY } from '../lib/animated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from '../components/Motion';
 import { AppText } from '../components/ui';
 import { ApiError, api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { storage } from '../lib/storage';
+import { setTelemetryConsent, setTelemetryPageContext, trackTelemetryFunnel } from '../lib/telemetry';
 import { arena, light, palette, semanticColor } from '../theme/tokens';
 import { PetAnimation, warmPetSequences } from './PetAnimation';
-import { PetBubble, type PetMenuItem, type PetMessageCard, type SupportTicketPayload } from './PetBubble';
+import {
+  PetBubble,
+  type PetMessageCard,
+  type PetQuickReply,
+  type PetRecommendation,
+  type SupportTicketPayload,
+} from './PetBubble';
 import { AnchorContext, PetAnchorRegistry, type Rect } from './anchors';
 import { type AnimationName, manifest } from './assets';
 import { PetBehaviorEngine, animationForState } from './behavior';
-import { evaluatePetDecision } from './decisionEngine';
+import { evaluatePetDecision, type PetDecisionResult } from './decisionEngine';
 import { PetEventQueue, type PetMicroEvent } from './events';
 import {
-  buildAdvertisementAdvice,
-  buildCoinsAndReferralAdvice,
-  buildContestAdvice,
-  buildNextPracticeAdvice,
+  answerQuickSupportQuestion,
+  buildContextualAssistantView,
   buildPaymentFailureEvent,
   buildPaymentSuccessEvent,
-  buildProgressAdvice,
   buildShortfallEvent,
+  deriveArenaPageContextEvents,
   deriveContextEvents,
-  knowledgeForRoute,
+  deriveHomePageContextEvents,
+  deriveStorePageContextEvents,
   pageLabel,
   renderPetTemplate,
   ruleById,
+  type PetContextualQuickReply,
 } from './intelligence';
 import { subscribePetIntent, type PetCoinShortfallIntent } from './intent';
 import {
@@ -79,25 +94,54 @@ import {
   dockPosition,
   fallbackBubblePlacement,
   hidingSlideTargetX,
-  hidingStartX,
+  isLeftPeekZone,
   peekZoneY,
   rightEdgePeekX,
   speechPlacement,
   visible,
 } from './position';
 import { createPetRng } from './rng';
+import { subscribePetScrollActivity } from './scroll';
 import {
   advanceCoinStage,
   createInitialBehaviorProfile,
   dismissCategory,
   normalizeBehaviorProfile,
   recordAnchorInteraction,
+  recordConversion,
+  recordRecommendationFollowed,
+  recordRecommendationShown,
   recordRouteVisit,
+  recordShare,
+  updateLearningTrends,
   type PetBehaviorProfile,
 } from './tracker';
+import {
+  buildPsychologyProfile,
+  clearPsychologyProfile,
+  fetchPsychologyProfile,
+  syncPsychologyProfile,
+  updateProfileIncrementally,
+} from './psychologyProfiler';
+import {
+  initRevenueCapTracking,
+  recordCampaignDismissal,
+  recordCampaignImpression,
+  resetRevenueSessionCaps,
+  selectRevenueActions,
+  type RevenueAction,
+} from './revenueOptimizer';
+import {
+  disposeCollectiveLearning,
+  initializeCollectiveLearning,
+  recordAnalyticsEvent,
+  setCollectiveTelemetryConsent,
+  type CollectiveLearningModel,
+} from './collectiveLearning';
+import { canShowCommercial } from './promotionPolicy';
 
 type History = Record<string, string>;
-type PetApi = { help: () => void };
+type PetApi = { help: () => void; available: boolean };
 type HideReason =
   | 'none'
   | 'user_dismissed'
@@ -115,9 +159,19 @@ const WALK_CYCLE_MS = manifest.animations.Walking.frames.reduce((s, f) => s + f.
 const HIDE_TOTAL_MS = manifest.animations.Corner_Hiding.frames.reduce((s, f) => s + f.durationMs, 0);
 const PEEK_TOTAL_MS = manifest.animations.Corner_Peeking.frames.reduce((s, f) => s + f.durationMs, 0);
 
-function responsiveSize(windowWidth: number, _state?: string): number {
+const TAB_RAIL_ROUTES = new Set(['/home', '/arena', '/tests', '/store', '/profile']);
+
+function responsiveSize(windowWidth: number, assetConfig?: PetConfig['assetConfig']): number {
   const isDesktop = Platform.OS === 'web' && windowWidth >= 768;
-  return isDesktop ? 96 : 80;
+  const raw = isDesktop ? (assetConfig?.scaleDesktop ?? 96) : (assetConfig?.scaleMobile ?? 80);
+  return Math.max(56, Math.min(140, Math.round(raw)));
+}
+
+function safeAnimation(requested: AnimationName, assetConfig?: PetConfig['assetConfig']): AnimationName {
+  if (assetConfig?.disabledAnimations?.includes(requested)) {
+    if (!assetConfig.disabledAnimations.includes('Idle_and_Blinking')) return 'Idle_and_Blinking';
+  }
+  return requested;
 }
 
 function walkDuration(from: { x: number; y: number }, to: { x: number; y: number }, speed: number): number {
@@ -126,13 +180,65 @@ function walkDuration(from: { x: number; y: number }, to: { x: number; y: number
   return Math.max(320, Math.min(2400, Math.round((Math.max(dist, 60) / 220) * 1000 / safeSpeed)));
 }
 
-function pageKeyFromPath(path: string): string {
-  if (path === '/home') return 'home';
-  if (path.startsWith('/store') || path.startsWith('/series')) return 'practice';
-  if (path.startsWith('/arena') || path.startsWith('/tournament') || path.startsWith('/duels')) return 'arena';
-  if (path.startsWith('/wallet') || path.startsWith('/orders')) return 'wallet';
-  if (path.startsWith('/tests') || path.startsWith('/result')) return 'tests';
-  return 'home';
+function createDeliveryId(): string {
+  return `dlv_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}
+
+// Session ID for analytics (consistently generated once and persisted across calls)
+let sessionIdCache: string | null = null;
+let sessionInitPromise: Promise<string> | null = null;
+
+function createSessionId(): string {
+  return `sess_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+}
+
+async function initSessionId(): Promise<string> {
+  if (sessionIdCache) return sessionIdCache;
+  if (sessionInitPromise) return sessionInitPromise;
+  sessionInitPromise = (async () => {
+    try {
+      const stored = await storage.get('pet_session_id');
+      if (stored) {
+        sessionIdCache = stored;
+        return stored;
+      }
+    } catch {}
+    const nextId = sessionIdCache ?? createSessionId();
+    sessionIdCache = nextId;
+    try {
+      await storage.set('pet_session_id', nextId);
+    } catch {}
+    return nextId;
+  })().finally(() => {
+    sessionInitPromise = null;
+  });
+  return sessionInitPromise;
+}
+
+function getSessionIdSync(): string {
+  if (sessionIdCache) return sessionIdCache;
+  const nextId = createSessionId();
+  sessionIdCache = nextId;
+  void storage.set('pet_session_id', nextId).catch(() => undefined);
+  return nextId;
+}
+
+function revenueClickEventName(action: RevenueAction): string {
+  if (action.campaignId) return 'campaign_clicked';
+  switch (action.type) {
+    case 'topup':
+      return 'topup_clicked';
+    case 'contest_entry':
+      return 'contest_clicked';
+    case 'duel':
+      return 'duel_clicked';
+    case 'referral':
+      return 'referral_clicked';
+    case 'series_purchase':
+      return 'premium_series_viewed';
+    default:
+      return 'recommendation_followed';
+  }
 }
 
 function isEditableFocused(): boolean {
@@ -149,33 +255,140 @@ function isEdgeUiAnchor(anchorId: string): boolean {
 
 function eventForAnchorClick(anchorId: string): string | null {
   if (anchorId === 'home.referral' || anchorId === 'wallet.referral' || anchorId === 'referral.overview') return 'referral_clicked';
-  if (anchorId === 'home.coins' || anchorId === 'wallet.actions') return 'topup_clicked';
-  if (anchorId === 'home.event_ads' || anchorId === 'home.banners') return 'ad_clicked';
+  if (anchorId === 'home.coins' || anchorId === 'wallet.actions' || anchorId === 'store.wallet') return 'topup_clicked';
+  if (anchorId === 'home.event_ads' || anchorId === 'home.banners' || anchorId === 'store.carousel') return 'ad_clicked';
   if (anchorId === 'home.contest' || anchorId === 'arena.list' || anchorId === 'contest.action') return 'contest_clicked';
   if (anchorId === 'home.battle' || anchorId === 'duel.find' || anchorId === 'duel.challenge' || anchorId === 'coin.offers') return 'duel_clicked';
+  if (anchorId.startsWith('store.') || anchorId.startsWith('series.')) return 'premium_series_viewed';
   return 'element_clicked';
 }
 
-const PetContext = createContext<PetApi>({ help: () => {} });
+export interface PetPageOptions {
+  route: string;
+  pageKey?: string;
+  subTab?: string;
+  viewState?: string;
+  scrollKey?: string;
+  dark?: boolean;
+  mode?: 'blocked' | 'quiet_help_only' | 'contextual_full';
+}
 
-export function PetHelpButton({ dark = false }: { dark?: boolean }) {
-  const { help } = useContext(PetContext);
-  const { language } = useSession();
+type PetPageController = {
+  registerPage: (token: string, opts: PetPageOptions) => void;
+  clearPage: (token: string) => void;
+};
+
+const PetContext = createContext<PetApi>({ help: () => {}, available: false });
+const PetOptionalContext = createContext<PetApi | null>(null);
+const PetPageControllerContext = createContext<PetPageController | null>(null);
+
+export function usePetOptional(): PetApi | null {
+  return useContext(PetOptionalContext);
+}
+
+/** Whether Pet guidance (companion + header guide triggers) is active for the current user/admin config/route. */
+export function usePetAvailable(): boolean {
+  return useContext(PetContext).available;
+}
+
+/**
+ * Declares active route, sub-tab, view-state, scroll container key, theme, and companion mode
+ * for the focused screen so multi-tab anchoring, scroll clipping, telemetry, and guidance stay scoped.
+ */
+export function usePetPage(opts: PetPageOptions): void {
+  const controller = useContext(PetPageControllerContext);
+  const token = useId();
+  const normRoute = normalizePetRoute(opts.route || '/');
+  const { pageKey, subTab, viewState, scrollKey, dark, mode } = opts;
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!controller) return undefined;
+      controller.registerPage(token, {
+        route: normRoute,
+        pageKey,
+        subTab,
+        viewState,
+        scrollKey,
+        dark,
+        mode,
+      });
+      return () => {
+        controller.clearPage(token);
+      };
+    }, [controller, token, normRoute, pageKey, subTab, viewState, scrollKey, dark, mode]),
+  );
+}
+
+export function PetHelpButton({
+  dark = false,
+  compact,
+  label = false,
+}: {
+  dark?: boolean;
+  compact?: boolean;
+  label?: boolean;
+}) {
+  const { help, available } = useContext(PetContext);
+  const { t } = useTranslation();
   const path = usePathname();
-  // Testwise renders all screens except dark Arena using light surfaces regardless of OS GTK/mobile colorScheme.
-  const onDark = dark || path === '/arena';
+  const { width } = useWindowDimensions();
+  if (!available) return null;
+  const onDark = dark || isPetDarkRoute(path);
+  const showLabel = compact === false || (label && width >= 768 && compact !== true);
   return (
     <Pressable
       onPress={help}
       accessibilityRole="button"
-      style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
+      accessibilityLabel={t('pet.pageGuideButton')}
+      testID="pet-help-button"
+      hitSlop={4}
+      style={({ pressed }) => [
+        showLabel ? petHelpStyles.pill : petHelpStyles.circle,
+        onDark ? petHelpStyles.darkSurface : petHelpStyles.lightSurface,
+        pressed && { opacity: 0.72 },
+      ]}
     >
-      <AppText size={13} weight="bold" color={onDark ? arena.primary : semanticColor.actionText}>
-        {language === 'HI' ? 'पेज गाइड देखें' : 'Show me around'}
-      </AppText>
+      <Ionicons name="compass-outline" size={18} color={onDark ? arena.primary : '#92400E'} />
+      {showLabel ? (
+        <AppText size={12} weight="bold" color={onDark ? arena.primary : '#92400E'} numberOfLines={1}>
+          {t('pet.pageGuideButton')}
+        </AppText>
+      ) : null}
     </Pressable>
   );
 }
+
+const petHelpStyles = StyleSheet.create({
+  circle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  pill: {
+    height: 38,
+    paddingHorizontal: 12,
+    borderRadius: 19,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    flexShrink: 0,
+  },
+  lightSurface: {
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+  },
+  darkSurface: {
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+});
 
 class PetBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -188,17 +401,60 @@ class PetBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 }
 
 export function PetProvider({ children }: { children: ReactNode }) {
+  const { user, config } = useSession();
   const [anchors] = useState(() => new PetAnchorRegistry());
   const [help, setHelp] = useState<() => void>(() => () => {});
-  const value = useMemo(() => ({ help: () => help() }), [help]);
+  const [companionAvailable, setCompanionAvailable] = useState<boolean | null>(null);
+  const [pageContext, setPageContext] = useState<PetPageOptions | null>(null);
+  const activePageTokenRef = useRef<string | null>(null);
+
+  const registerPage = useCallback((token: string, opts: PetPageOptions) => {
+    activePageTokenRef.current = token;
+    setPageContext((prev) => {
+      if (
+        prev &&
+        prev.route === opts.route &&
+        prev.pageKey === opts.pageKey &&
+        prev.subTab === opts.subTab &&
+        prev.viewState === opts.viewState &&
+        prev.scrollKey === opts.scrollKey &&
+        prev.dark === opts.dark &&
+        prev.mode === opts.mode
+      ) {
+        return prev;
+      }
+      return opts;
+    });
+  }, []);
+
+  const clearPage = useCallback((token: string) => {
+    if (activePageTokenRef.current === token) {
+      activePageTokenRef.current = null;
+      setPageContext(null);
+    }
+  }, []);
+
+  const initialAvailable = Boolean(user) && (config?.['pet.published']?.enabled ?? true);
+  const available = Boolean(user) && (companionAvailable ?? initialAvailable);
+  const pageController = useMemo(() => ({ registerPage, clearPage }), [registerPage, clearPage]);
+  const value = useMemo(() => ({ help: () => help(), available }), [help, available]);
   return (
     <AnchorContext.Provider value={anchors}>
-      <PetContext.Provider value={value}>
-        {children}
-        <PetBoundary>
-          <Companion anchors={anchors} registerHelp={setHelp} />
-        </PetBoundary>
-      </PetContext.Provider>
+      <PetPageControllerContext.Provider value={pageController}>
+        <PetContext.Provider value={value}>
+          <PetOptionalContext.Provider value={value}>
+            {children}
+            <PetBoundary>
+              <Companion
+                anchors={anchors}
+                registerHelp={setHelp}
+                registerAvailable={setCompanionAvailable}
+                pageContext={pageContext}
+              />
+            </PetBoundary>
+          </PetOptionalContext.Provider>
+        </PetContext.Provider>
+      </PetPageControllerContext.Provider>
     </AnchorContext.Provider>
   );
 }
@@ -206,17 +462,21 @@ export function PetProvider({ children }: { children: ReactNode }) {
 function Companion({
   anchors,
   registerHelp,
+  registerAvailable,
+  pageContext,
 }: {
   anchors: PetAnchorRegistry;
   registerHelp: (fn: () => () => void) => void;
+  registerAvailable: (avail: boolean) => void;
+  pageContext: PetPageOptions | null;
 }) {
+  const { t } = useTranslation();
   const qc = useQueryClient();
-  const { user, config, language } = useSession();
+  const { user, config, language, reloadConfig } = useSession();
   const userId = user?.id;
   const path = usePathname();
   const hi = language === 'HI';
 
-  const settings = config?.['pet.published'] ?? PET_DEFAULT_CONFIG;
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const width = Platform.OS === 'web' ? Math.min(window.width, 1180) : window.width;
@@ -227,7 +487,6 @@ function Companion({
   const [eventQueue] = useState(() => new PetEventQueue());
   const [rng] = useState(() => createPetRng());
   const state = useSyncExternalStore(engine.subscribe, engine.getSnapshot, engine.getSnapshot);
-  const size = responsiveSize(width, state.state);
 
   const jumpStart = useRef({ x: 0, y: 0 });
   const pointing = useRef<'POINTING_LEFT' | 'POINTING_RIGHT'>('POINTING_LEFT');
@@ -245,6 +504,34 @@ function Companion({
   const recordedExpiredIdsRef = useRef<Set<string>>(new Set());
   const greetingStatusRef = useRef<'idle' | 'pending' | 'done'>('idle');
   const pendingHomeTutorialRef = useRef(false);
+  const pendingReplayStepRef = useRef<PetTutorial | null>(null);
+  const pendingTourRef = useRef<{
+    step: PetTutorial;
+    targetRoute: string;
+    targetSubTab?: string;
+    targetAnchorId?: string;
+    createdAt: number;
+  } | null>(null);
+  const [pendingTourVersion, setPendingTourVersion] = useState(0);
+  const [pendingTourUi, setPendingTourUi] = useState<{
+    step: PetTutorial;
+    targetRoute: string;
+    targetSubTab?: string;
+    targetAnchorId?: string;
+  } | null>(null);
+  const [uiIntelligence, setUiIntelligence] = useState<{
+    revenueActions: RevenueAction[];
+    decision: PetDecisionResult | null;
+    psychologyProfile: UserPsychologyProfile | null;
+  }>({ revenueActions: [], decision: null, psychologyProfile: null });
+  const weeklyPromosShownRef = useRef(0);
+  const weeklyPromoWeekStartRef = useRef(0);
+  const sessionStartedAtRef = useRef(0);
+  const menuShownLoggedRef = useRef(false);
+  const lastDecisionRef = useRef<PetDecisionResult | null>(null);
+  const [supportComposePrefill, setSupportComposePrefill] = useState<{ subject?: string; view?: 'overview' | 'compose' | 'confirm' }>({});
+  const dynamicGuideMapRef = useRef<Map<string, PetTutorial>>(new Map());
+  const [activeGuideSteps, setActiveGuideSteps] = useState<string[]>([]);
   const autoScrolledStepRef = useRef('');
   const walkDurationRef = useRef(WALK_CYCLE_MS);
   const walkStartedAtRef = useRef(0);
@@ -257,17 +544,29 @@ function Companion({
   const thinkingActionRef = useRef<'message' | 'support'>('message');
   const peekReturnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastContextFetchRef = useRef(0);
+  const lastRuntimeSyncRef = useRef(0);
+  const contextLoadedRef = useRef(false);
   const seenUnreadIdsRef = useRef<Set<string>>(new Set());
   const skippedNotifIdsRef = useRef<Set<string>>(new Set());
   const prevContextRef = useRef<PetContextDto | null>(null);
   const contextBaselineDoneRef = useRef(false);
   const wasBlockedRef = useRef(false);
   const prevXp = useRef<number | null>(null);
+  const lastCelebratedLevelRef = useRef<number | null>(null);
   const prevAcc = useRef<string | undefined>(undefined);
   const prevPeekZoneRef = useRef<PetPeekZone>('lower-right');
   const ranPathKeyRef = useRef<string>('');
   const lastTrackedRouteRef = useRef<string>('');
   const behaviorProfileRef = useRef<PetBehaviorProfile>(createInitialBehaviorProfile());
+  const eventVariantMapRef = useRef<Map<string, string>>(new Map());
+  const activeDeliveryRef = useRef<{
+    deliveryId: string;
+    sourceKind: string;
+    sourceId: string;
+    campaignId?: string;
+    variantId?: string;
+    actionId?: string;
+  } | null>(null);
 
   const [hideReasonState, setHideReasonState] = useState<HideReason>('initialising');
   const hideReasonRef = useRef<HideReason>('initialising');
@@ -293,6 +592,7 @@ function Companion({
   const [bubbleHeight, setBubbleHeight] = useState(140);
   const [destination, setDestination] = useState({ x: 0, y: 0 });
   const [menu, setMenu] = useState(false);
+  const [supportFromMenu, setSupportFromMenu] = useState(false);
   const [tutorial, setTutorial] = useState<PetTutorial | null>(null);
   const [target, setTarget] = useState<Rect | null>(null);
   const [targetOffscreen, setTargetOffscreen] = useState(false);
@@ -305,19 +605,105 @@ function Companion({
   const [supportError, setSupportError] = useState<string | null>(null);
   const [supportSuccessId, setSupportSuccessId] = useState<string | null>(null);
 
-  const [position] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
-  const [visualScale] = useState(() => new Animated.Value(1));
-  const dark = path === '/arena';
+  // Merge runtimeSettings from GET /v1/pet/context on top of config['pet.published']
+  // so redacted public config never strips runtime behavior and kill switches apply immediately.
+  const baseSettings = config?.['pet.published'] ?? PET_DEFAULT_CONFIG;
+  const rt = petContext?.runtimeSettings;
+  const killSwitchOff = petContext?.companionEnabled === false || rt?.enabled === false;
+  const settings = useMemo<PetConfig>(() => {
+    if (!rt && petContext?.companionEnabled === undefined) return baseSettings;
+    return {
+      ...baseSettings,
+      ...(rt
+        ? {
+            enabled: rt.enabled,
+            promotionsEnabled: rt.promotionsEnabled,
+            recommendations: rt.recommendations,
+            celebrate: rt.celebrate,
+            peekingEnabled: rt.peekingEnabled,
+            autonomyEnabled: rt.autonomyEnabled,
+            notificationsEnabled: rt.notificationsEnabled,
+            scrollSuggestionsEnabled: rt.scrollSuggestionsEnabled,
+            supportEnabled: rt.supportEnabled,
+            speed: rt.speed,
+            greetingHours: rt.greetingHours,
+            greetingDelayMs: rt.greetingDelayMs,
+            alwaysGreetOnOpen: rt.alwaysGreetOnOpen,
+            cooldownSeconds: rt.cooldownSeconds,
+            maxAppearances: rt.maxAppearances,
+            maxUnsolicitedPerSession: rt.maxUnsolicitedPerSession,
+            minSecondsBetweenUnsolicited: rt.minSecondsBetweenUnsolicited,
+            maxPromotionsPerDay: rt.maxPromotionsPerDay,
+            maxPromotionsPerSession: rt.maxPromotionsPerSession,
+            quietAfterDismissals: rt.quietAfterDismissals,
+            idleSeconds: rt.idleSeconds,
+            idlePeekSeconds: rt.idlePeekSeconds,
+            peekProbability: rt.peekProbability,
+            dock: rt.dock,
+            rolloutPercent: rt.rolloutPercent,
+            peekZones: rt.peekZones?.length ? rt.peekZones : baseSettings.peekZones,
+            safeZones: (rt.safeZones?.length ? rt.safeZones : baseSettings.safeZones) as PetConfig['safeZones'],
+            ...(rt.arbitration ? { arbitration: rt.arbitration } : {}),
+            ...(rt.assetConfig ? { assetConfig: rt.assetConfig } : {}),
+            ...(rt.analyticsEnabled !== undefined
+              ? { analytics: { ...baseSettings.analytics, enabled: rt.analyticsEnabled } }
+              : {}),
+            ...(rt.psychologyEnabled !== undefined
+              ? { psychologyProfiling: { ...baseSettings.psychologyProfiling, enabled: rt.psychologyEnabled } }
+              : {}),
+            ...(rt.collectiveEnabled !== undefined
+              ? { collectiveLearning: { ...baseSettings.collectiveLearning, enabled: rt.collectiveEnabled } }
+              : {}),
+            ...(rt.revenueEnabled !== undefined
+              ? { revenueOptimization: { ...baseSettings.revenueOptimization, enabled: rt.revenueEnabled } }
+              : {}),
+          }
+        : {}),
+      ...(killSwitchOff ? { enabled: false } : {}),
+    };
+  }, [baseSettings, rt, killSwitchOff, petContext?.companionEnabled]);
+
+  const size = responsiveSize(width, settings.assetConfig);
+
+  // ===== NEW INTELLIGENCE STATE =====
+  const psychologyProfileRef = useRef<UserPsychologyProfile | null>(null);
+  const collectiveModelRef = useRef<CollectiveLearningModel | null>(null);
+  const revenueActionsRef = useRef<RevenueAction[]>([]);
+  const intelligenceInitializedRef = useRef(false);
+  const intelligenceInitPromiseRef = useRef<Promise<void> | null>(null);
+
+  const effectivePageCtx = useMemo(() => {
+    if (!pageContext) return null;
+    return petRouteMatches(pageContext.route, path) ? pageContext : null;
+  }, [pageContext, path]);
+
+  const activeRoute = effectivePageCtx?.route ?? path;
+  const activeSubTab = effectivePageCtx?.subTab;
+  const activeViewState = effectivePageCtx?.viewState;
+  const activeScrollKey = effectivePageCtx?.scrollKey;
+
+  const position = useAnimatedValueXY({ x: 0, y: 0 });
+  const visualScale = useAnimatedValue(1);
+  const dark = effectivePageCtx?.dark !== undefined ? effectivePageCtx.dark : isPetDarkRoute(path);
+  const routeMode = effectivePageCtx?.mode !== undefined ? effectivePageCtx.mode : petRouteMode(path);
+  const quietOnly = routeMode === 'quiet_help_only';
+  const hasNavRail = width >= 768 && TAB_RAIL_ROUTES.has(path);
+
+  const duelQuestionActive = useSyncExternalStore(
+    useCallback((listener) => anchors.onRegister(() => listener()), [anchors]),
+    () => path === '/duels/play' && (anchors.has('duel.question.timer') || anchors.has('duel.question.card')),
+    () => false,
+  );
 
   const systemReducedMotion = useReducedMotion();
   const motionReduced = systemReducedMotion || prefs.reducedMotion;
-  const spritePaused = prefs.paused || motionReduced || !active;
+  const spritePaused = motionReduced || !active || prefs.paused;
 
   const prevStateForScaleRef = useRef(state.state);
   useEffect(() => {
     const prev = prevStateForScaleRef.current;
     prevStateForScaleRef.current = state.state;
-    if (motionReduced || prefs.paused) {
+    if (motionReduced) {
       visualScale.setValue(1);
       return;
     }
@@ -341,18 +727,27 @@ function Companion({
     } else if (state.state !== 'CELEBRATING') {
       visualScale.setValue(1);
     }
-  }, [state.state, motionReduced, prefs.paused, visualScale]);
+  }, [state.state, motionReduced, visualScale]);
 
+  const explicitBlockedRoute =
+    routeMode === 'blocked' || /^\/(exam|tournament\/[^/]+\/(join|register|entry))(\/|$)/.test(path);
+  const petAvailable =
+    Boolean(user) &&
+    settings.enabled &&
+    !explicitBlockedRoute &&
+    !duelQuestionActive &&
+    petCohort(user?.id ?? '', settings.experiment) < settings.rolloutPercent;
   const blocked =
-    !user ||
-    !settings.enabled ||
-    petProtectedRoute(path) ||
-    (!active && Platform.OS !== 'web') ||
-    petCohort(user?.id ?? '', settings.experiment) >= settings.rolloutPercent;
+    !petAvailable ||
+    (!active && Platform.OS !== 'web');
+
+  useEffect(() => {
+    registerAvailable(petAvailable);
+  }, [registerAvailable, petAvailable]);
 
   const dock = useMemo(
-    () => dockPosition(width, height, size, settings.dock === 'left', insets.bottom),
-    [width, height, size, settings.dock, insets.bottom],
+    () => dockPosition(width, height, size, settings.dock === 'left', insets.bottom, hasNavRail),
+    [width, height, size, settings.dock, insets.bottom, hasNavRail],
   );
 
   const destinationRef = useRef(destination);
@@ -372,10 +767,16 @@ function Companion({
   const availableRef = useRef<PetTutorial[]>([]);
   const pathRef = useRef(path);
   const blockedRef = useRef(blocked);
+  const quietOnlyRef = useRef(quietOnly);
+  const hasNavRailRef = useRef(hasNavRail);
+  const explicitBlockedRouteRef = useRef(explicitBlockedRoute);
   const prefsRef = useRef(prefs);
   const hiRef = useRef(hi);
   const petContextRef = useRef(petContext);
   const appConfigRef = useRef(config);
+  const activeRouteRef = useRef(activeRoute);
+  const activeSubTabRef = useRef(activeSubTab);
+  const activeViewStateRef = useRef(activeViewState);
 
   useEffect(() => {
     dockRef.current = dock;
@@ -388,16 +789,58 @@ function Companion({
     historyRef.current = history;
     pathRef.current = path;
     blockedRef.current = blocked;
+    quietOnlyRef.current = quietOnly;
+    hasNavRailRef.current = hasNavRail;
+    explicitBlockedRouteRef.current = explicitBlockedRoute;
     prefsRef.current = prefs;
     hiRef.current = hi;
     petContextRef.current = petContext;
     appConfigRef.current = config;
     behaviorProfileRef.current = behaviorProfile;
-  }, [dock, width, height, insets.top, insets.bottom, motionReduced, settings, history, path, blocked, prefs, hi, petContext, config, behaviorProfile]);
+    activeRouteRef.current = activeRoute;
+    activeSubTabRef.current = activeSubTab;
+    activeViewStateRef.current = activeViewState;
+  }, [dock, width, height, insets.top, insets.bottom, motionReduced, settings, history, path, blocked, quietOnly, hasNavRail, explicitBlockedRoute, prefs, hi, petContext, config, behaviorProfile, activeRoute, activeSubTab, activeViewState]);
+
+  // Synchronize anchor registry & client telemetry with active screen/sub-tab/scroll-container context.
+  useEffect(() => {
+    anchors.setActiveContext({
+      route: activeRoute,
+      subTab: activeSubTab,
+      scrollKey: activeScrollKey,
+    });
+    setTelemetryPageContext(activeRoute, activeSubTab);
+  }, [anchors, activeRoute, activeSubTab, activeScrollKey]);
+
+  const overlayOpenRef = useRef(false);
+  useEffect(() => {
+    overlayOpenRef.current = Boolean(menu || tutorial || messageCard || supportOpen);
+  }, [menu, tutorial, messageCard, supportOpen]);
+
+  // Initialize session ID on mount
+  useEffect(() => {
+    void initSessionId();
+  }, []);
+
+  const canSendTelemetry = useCallback(
+    () =>
+      Boolean(
+        userId &&
+          prefsRef.current.telemetryConsent !== false &&
+          petContextRef.current?.runtimeSettings?.analyticsEnabled !== false,
+      ),
+    [userId],
+  );
 
   const track = useCallback(
-    (event: string, tutorialId?: string, dedupeKey?: string, meta?: Record<string, string | number | boolean | null>) => {
-      if (!userId) return;
+    (
+      event: string,
+      tutorialId?: string,
+      dedupeKey?: string,
+      meta?: Record<string, string | number | boolean | null>,
+      extra?: { campaignId?: string; variantId?: string; deliveryId?: string },
+    ) => {
+      if (!canSendTelemetry()) return;
       const rawRoute = pathRef.current || '/';
       const safeRoute = /^\/[a-zA-Z0-9/_-]*$/.test(rawRoute) ? rawRoute.slice(0, 180) : '/';
       const safeTutorialId = tutorialId
@@ -410,7 +853,11 @@ function Companion({
         method: 'POST',
         body: {
           event,
+          sessionId: getSessionIdSync(),
           ...(safeTutorialId ? { tutorialId: safeTutorialId } : {}),
+          ...(extra?.campaignId ? { campaignId: extra.campaignId } : {}),
+          ...(extra?.variantId ? { variantId: extra.variantId } : {}),
+          ...(extra?.deliveryId ? { deliveryId: extra.deliveryId } : {}),
           route: safeRoute,
           experiment: settingsRef.current.experiment,
           ...(safeDedupeKey ? { dedupeKey: safeDedupeKey, dedupeWindowSeconds: 1800 } : {}),
@@ -418,8 +865,62 @@ function Companion({
         },
       }).catch(() => undefined);
     },
-    [userId],
+    [canSendTelemetry],
   );
+
+  const serverDeliveryIdsRef = useRef<Map<string, string>>(new Map());
+
+  const sendDelivery = useCallback(
+    (
+      phase: 'shown' | 'click' | 'dismiss',
+      payload: {
+        deliveryId: string;
+        sourceKind: string;
+        sourceId: string;
+        campaignId?: string;
+        variantId?: string;
+        actionId?: string;
+      },
+    ) => {
+      if (!canSendTelemetry()) return;
+      const rawRoute = pathRef.current || '/';
+      const safeRoute = /^\/[a-zA-Z0-9/_:-]*$/.test(rawRoute) ? rawRoute.slice(0, 180) : '/';
+      const existingServerId = serverDeliveryIdsRef.current.get(payload.deliveryId);
+      void api<{ ok?: boolean; deliveryId?: string | null }>('/v1/pet/delivery', {
+        method: 'POST',
+        body: {
+          action: phase,
+          ...(existingServerId ? { deliveryId: existingServerId } : {}),
+          sessionId: getSessionIdSync(),
+          sourceKind: payload.sourceKind.slice(0, 40),
+          sourceId: payload.sourceId.slice(0, 80),
+          ...(payload.variantId ? { variantId: payload.variantId.slice(0, 80) } : {}),
+          ...(payload.actionId ? { actionId: payload.actionId.slice(0, 80) } : {}),
+          route: safeRoute,
+        },
+      })
+        .then((res) => {
+          if (res?.deliveryId) {
+            serverDeliveryIdsRef.current.set(payload.deliveryId, res.deliveryId);
+          }
+        })
+        .catch(() => undefined);
+    },
+    [canSendTelemetry],
+  );
+
+  const ensurePsychologyProfile = useCallback((): UserPsychologyProfile => {
+    const consent = {
+      personalizationConsent: prefsRef.current.personalizationConsent !== false,
+      telemetryConsent: prefsRef.current.telemetryConsent !== false,
+    };
+    if (psychologyProfileRef.current && consent.personalizationConsent) {
+      return psychologyProfileRef.current;
+    }
+    const built = buildPsychologyProfile(petContextRef.current, behaviorProfileRef.current, null, consent);
+    psychologyProfileRef.current = built;
+    return built;
+  }, []);
 
   const updateBehaviorProfile = useCallback((updater: (prev: PetBehaviorProfile) => PetBehaviorProfile) => {
     setBehaviorProfile((prev) => {
@@ -431,7 +932,7 @@ function Companion({
 
   const move = useCallback(
     (to: { x: number; y: number }, duration = 650, linear = false) => {
-      const effectiveDuration = motionReducedRef.current || prefsRef.current.paused ? 0 : duration;
+      const effectiveDuration = motionReducedRef.current || prefsRef.current.hidden ? 0 : duration;
       if (effectiveDuration <= 0) {
         position.stopAnimation();
         position.setValue(to);
@@ -474,6 +975,7 @@ function Companion({
 
   const clearTransientOverlays = useCallback(() => {
     setMenu(false);
+    setSupportFromMenu(false);
     setTutorial(null);
     setTarget(null);
     setTargetOffscreen(false);
@@ -491,12 +993,14 @@ function Companion({
 
   const triggerPeekZone = useCallback(
     (zone: PetPeekZone, ev?: PetMicroEvent | null) => {
-      if (blockedRef.current || prefsRef.current.hidden || prefsRef.current.paused) return;
-      const pSize = responsiveSize(widthRef.current, 'PEEKING');
-      const leftDock = settingsRef.current.dock === 'left';
-      const px = rightEdgePeekX(widthRef.current, pSize, leftDock);
+      if (blockedRef.current || quietOnlyRef.current || prefsRef.current.hidden || prefsRef.current.paused) return;
+      if (settingsRef.current.assetConfig?.disabledAnimations?.includes('Corner_Peeking')) return;
+      const pSize = responsiveSize(widthRef.current, settingsRef.current.assetConfig);
+      const leftPeek = isLeftPeekZone(zone);
+      const railOffset = leftPeek && hasNavRailRef.current ? 112 : 0;
+      const px = rightEdgePeekX(widthRef.current, pSize, leftPeek, railOffset);
       const py = peekZoneY(zone, heightRef.current, pSize, insetsTopRef.current, insetsBottomRef.current);
-      const tuckedX = leftDock ? px - 22 : px + 22;
+      const tuckedX = leftPeek ? px - 22 : px + 22;
       setPeekZone(zone);
       position.setValue({ x: tuckedX, y: py });
       setDestination({ x: tuckedX, y: py });
@@ -506,24 +1010,229 @@ function Companion({
     [engine, position],
   );
 
+  // ===== INTELLIGENCE INITIALIZATION & RE-EVALUATION =====
+  const evaluateContextualIntelligence = useCallback(
+    (ctxOverride?: PetContextDto | null) => {
+      const ctx = ctxOverride ?? petContextRef.current;
+      const curSettings = settingsRef.current;
+      if (!ctx || blockedRef.current || quietOnlyRef.current || !userId) return;
+
+      const personalizationAllowed = prefsRef.current.personalizationConsent !== false;
+      const consent = {
+        personalizationConsent: personalizationAllowed,
+        telemetryConsent: prefsRef.current.telemetryConsent !== false,
+      };
+      const profile = buildPsychologyProfile(
+        ctx,
+        behaviorProfileRef.current,
+        personalizationAllowed ? psychologyProfileRef.current : null,
+        consent,
+      );
+      psychologyProfileRef.current = profile;
+      void syncPsychologyProfile(profile, consent);
+
+      const nowDate = new Date();
+      const revenueActionsList = selectRevenueActions({
+        user: profile,
+        context: ctx,
+        config: curSettings,
+        behaviorProfile: behaviorProfileRef.current,
+        activeCampaigns: curSettings.revenueCampaigns || [],
+        activeExperiments: curSettings.experiments || [],
+        collectiveModel: collectiveModelRef.current,
+        currentRoute: activeRouteRef.current,
+        subTab: activeSubTabRef.current,
+        viewState: activeViewStateRef.current,
+        personalizationConsent: personalizationAllowed,
+        promotionsDisabled: Boolean(prefsRef.current.promotionsDisabled),
+        allowBaselineWhenDisabled: true,
+        timeContext: {
+          hour: nowDate.getHours(),
+          dayOfWeek: nowDate.getDay(),
+          isWeekend: [0, 6].includes(nowDate.getDay()),
+          isPeakHour: nowDate.getHours() >= 18 && nowDate.getHours() <= 22,
+        },
+      });
+      revenueActionsRef.current = revenueActionsList;
+      setUiIntelligence({
+        revenueActions: revenueActionsList,
+        decision: lastDecisionRef.current,
+        psychologyProfile: profile,
+      });
+
+      if (curSettings.revenueOptimization?.enabled && !prefsRef.current.promotionsDisabled) {
+        const authorized =
+          curSettings.promotionsEnabled &&
+          Boolean(ctx.promotionAuth?.authorized) &&
+          ctx.promotionAuth?.cohort !== 'control';
+        const gateState = {
+          enabled: curSettings.promotionsEnabled,
+          optedOut: Boolean(prefsRef.current.promotionsDisabled),
+          route: activeRouteRef.current,
+          context: ctx,
+          authorized,
+          sessionPromosShown: sessionPromosShownRef.current,
+          maxPromotionsPerSession: curSettings.maxPromotionsPerSession,
+          maxPromotionsPerDay: curSettings.maxPromotionsPerDay,
+          profile: behaviorProfileRef.current,
+          quietAfterDismissals: curSettings.quietAfterDismissals,
+        };
+
+        const createdAt = Date.now();
+        for (const action of revenueActionsList) {
+          if (action.variantId) {
+            eventVariantMapRef.current.set(action.id, action.variantId);
+          }
+          const ruleId = action.ruleId ?? 'revenue_optimization';
+          const rule = ruleById(curSettings, ruleId) ?? ruleById(curSettings, 'revenue_optimization');
+          const dismissKey =
+            action.funnel === 'coin_duel'
+              ? 'revenue:coin_duel'
+              : action.funnel === 'quiz_battle'
+                ? 'quiz_battle_promoted'
+                : `revenue:${action.type}`;
+          const event: PetMicroEvent = {
+            id: action.id,
+            ruleId,
+            priority: action.priority,
+            dedupeKey: `${action.id}:${activeRouteRef.current}:${activeSubTabRef.current ?? ''}`,
+            createdAt,
+            expiresAt: createdAt + 5 * 60 * 1000,
+            animation: 'Thinking',
+            messageEn: action.messageEn,
+            messageHi: action.messageHi,
+            actionLabelEn: action.actionLabelEn,
+            actionLabelHi: action.actionLabelHi,
+            actionRoute: action.actionRoute,
+            secondaryActionLabelEn: action.secondaryActionLabelEn,
+            secondaryActionLabelHi: action.secondaryActionLabelHi,
+            secondaryActionRoute: action.secondaryActionRoute,
+            scrollAnchorId: action.scrollAnchorId,
+            dismissCategory: dismissKey,
+            trackClickEvent: revenueClickEventName(action),
+            campaignId: action.campaignId,
+            explicitUserIntent: false,
+          };
+          if (canShowCommercial(event, gateState).allowed) {
+            eventQueue.enqueue(event, rule, createdAt);
+          }
+        }
+      }
+    },
+    [userId, eventQueue],
+  );
+
+  const initializeIntelligence = useCallback(async () => {
+    if (
+      intelligenceInitializedRef.current ||
+      !petContextRef.current ||
+      blockedRef.current ||
+      quietOnlyRef.current ||
+      !userId
+    ) {
+      return;
+    }
+    if (intelligenceInitPromiseRef.current) return intelligenceInitPromiseRef.current;
+
+    const job = (async () => {
+      const ctx = petContextRef.current;
+      const curSettings = settingsRef.current;
+      if (!ctx || blockedRef.current || quietOnlyRef.current) return;
+
+      const consent = {
+        personalizationConsent: prefsRef.current.personalizationConsent !== false,
+        telemetryConsent: prefsRef.current.telemetryConsent !== false,
+        analyticsEnabled: ctx.runtimeSettings?.analyticsEnabled !== false,
+      };
+
+      await initRevenueCapTracking(userId);
+      const existingPsych =
+        (consent.personalizationConsent ? psychologyProfileRef.current : null) ??
+        (await fetchPsychologyProfile(userId, consent));
+      if (existingPsych) {
+        psychologyProfileRef.current = existingPsych;
+      }
+
+      const model = await initializeCollectiveLearning(curSettings, userId, consent);
+      if (model) {
+        collectiveModelRef.current = model;
+      }
+
+      intelligenceInitializedRef.current = true;
+      evaluateContextualIntelligence(ctx);
+    })().finally(() => {
+      intelligenceInitPromiseRef.current = null;
+    });
+
+    intelligenceInitPromiseRef.current = job;
+    return job;
+  }, [userId, evaluateContextualIntelligence]);
+
   const fetchContext = useCallback(
     async (force = false): Promise<PetContextDto | null> => {
-      if (!userId || blockedRef.current) return null;
+      if (!userId || explicitBlockedRouteRef.current) return null;
       const now = Date.now();
-      if (!force && petContextRef.current && now - lastContextFetchRef.current < 45_000) {
+      if (!force && petContextRef.current && now - lastContextFetchRef.current < 15_000) {
+        contextLoadedRef.current = true;
         return petContextRef.current;
       }
       lastContextFetchRef.current = now;
       try {
         const ctx = await api<PetContextDto>('/v1/pet/context');
+        contextLoadedRef.current = true;
         if (!contextBaselineDoneRef.current) {
           contextBaselineDoneRef.current = true;
+          lastCelebratedLevelRef.current = ctx.user.level;
           if (!wasBlockedRef.current && prevXp.current !== null && ctx.user.xp > prevXp.current) {
             // Sync initial login/onboarding XP silently so Greeting/Welcome tour isn't preempted on startup.
             prevXp.current = ctx.user.xp;
           }
         }
         setPetContext(ctx);
+        for (const camp of ctx.promotionAuth?.campaigns ?? []) {
+          const vid = camp.variantId ?? ctx.promotionAuth?.assignedVariants?.[camp.id];
+          if (vid) eventVariantMapRef.current.set(`camp:${camp.id}`, vid);
+        }
+
+        const effectiveEnabled = ctx.companionEnabled !== false && ctx.runtimeSettings?.enabled !== false;
+        if (!effectiveEnabled || quietOnlyRef.current || blockedRef.current) {
+          prevContextRef.current = ctx;
+          return ctx;
+        }
+
+        const prevCtxSnapshot = prevContextRef.current;
+        if (prevCtxSnapshot) {
+          if (ctx.learning.testsCompleted > prevCtxSnapshot.learning.testsCompleted) {
+            updateBehaviorProfile((p) => recordConversion(p, 'practice', now));
+          }
+          if ((ctx.commerce?.paidOrdersCount ?? 0) > (prevCtxSnapshot.commerce?.paidOrdersCount ?? 0)) {
+            updateBehaviorProfile((p) => recordConversion(p, 'series_purchase', now));
+          }
+          if (ctx.competitions.upcomingRegistered.length > prevCtxSnapshot.competitions.upcomingRegistered.length) {
+            updateBehaviorProfile((p) => recordConversion(p, 'contest', now));
+          }
+          const prevMatches =
+            prevCtxSnapshot.duels.wins + (prevCtxSnapshot.duels.losses ?? 0) + (prevCtxSnapshot.duels.draws ?? 0);
+          const curMatches = ctx.duels.wins + (ctx.duels.losses ?? 0) + (ctx.duels.draws ?? 0);
+          if (curMatches > prevMatches) {
+            updateBehaviorProfile((p) => recordConversion(p, 'duel', now));
+          }
+          if (ctx.referral.totalFriends > prevCtxSnapshot.referral.totalFriends) {
+            updateBehaviorProfile((p) => recordConversion(p, 'referral', now));
+          }
+        }
+
+        const latestAttempt = ctx.learning.recentAttempts?.[0];
+        const accuracyTrend =
+          latestAttempt && ctx.learning.averageAccuracy > 0
+            ? Math.round((latestAttempt.scorePercent - ctx.learning.averageAccuracy) * 10) / 10
+            : undefined;
+        const ratingTrend = prevCtxSnapshot ? ctx.duels.rating - prevCtxSnapshot.duels.rating : undefined;
+        const avgSessionLengthMs = Math.max(0, now - (sessionStartedAtRef.current || now));
+        updateBehaviorProfile((p) =>
+          updateLearningTrends(p, { accuracyTrend, ratingTrend, avgSessionLengthMs }, now),
+        );
+
         const suppressed = new Set<string>([...seenUnreadIdsRef.current, ...skippedNotifIdsRef.current]);
         const derived = deriveContextEvents(
           ctx,
@@ -532,26 +1241,68 @@ function Companion({
           prevContextRef.current,
           now,
           behaviorProfileRef.current,
-          pathRef.current,
+          activeRouteRef.current,
+        );
+        const homeDerived = deriveHomePageContextEvents(
+          ctx,
+          settingsRef.current,
+          behaviorProfileRef.current,
+          now,
+          activeRouteRef.current,
+        );
+        const storeDerived = deriveStorePageContextEvents(
+          ctx,
+          settingsRef.current,
+          behaviorProfileRef.current,
+          now,
+          activeRouteRef.current,
+        );
+        const arenaDerived = deriveArenaPageContextEvents(
+          ctx,
+          settingsRef.current,
+          behaviorProfileRef.current,
+          now,
+          activeRouteRef.current,
+          activeSubTabRef.current,
         );
         prevContextRef.current = ctx;
         for (const n of ctx.notifications.recentUnread) seenUnreadIdsRef.current.add(n.id);
 
-        for (const ev of derived) {
+        for (const ev of [...derived, ...homeDerived, ...storeDerived, ...arenaDerived]) {
+          if (ev.ruleId === 'level_up' && lastCelebratedLevelRef.current !== null && ctx.user.level <= lastCelebratedLevelRef.current) {
+            continue;
+          }
           const rule = ruleById(settingsRef.current, ev.ruleId);
           eventQueue.enqueue(ev, rule, now);
         }
+        if (!intelligenceInitializedRef.current) {
+          void initializeIntelligence();
+        } else {
+          evaluateContextualIntelligence(ctx);
+        }
         return ctx;
       } catch {
+        contextLoadedRef.current = true;
         return petContextRef.current;
       }
     },
-    [userId, eventQueue],
+    [userId, eventQueue, initializeIntelligence, evaluateContextualIntelligence, updateBehaviorProfile],
+  );
+
+  const syncRuntimeConfigAndContext = useCallback(
+    async (force = false) => {
+      if (!userId || explicitBlockedRouteRef.current) return;
+      const now = Date.now();
+      if (!force && now - lastRuntimeSyncRef.current < 15_000) return;
+      lastRuntimeSyncRef.current = now;
+      await Promise.all([reloadConfig(), fetchContext(force)]);
+    },
+    [userId, reloadConfig, fetchContext],
   );
 
   // Present queued micro-events safely via unified Decision Engine (Silence is a valid winning outcome).
   const dispatchQueuedEvent = useCallback(() => {
-    if (blockedRef.current || !ready || prefsRef.current.hidden || prefsRef.current.paused) return;
+    if (blockedRef.current || quietOnlyRef.current || !ready || prefsRef.current.hidden || prefsRef.current.paused) return;
     if (menu || tutorial || supportOpen || messageCard || isEditableFocused()) return;
     if (pendingHomeTutorialRef.current && pathRef.current === '/home') return;
     const snap = engine.getSnapshot();
@@ -566,12 +1317,23 @@ function Companion({
       settings: settingsRef.current,
       prefs: prefsRef.current,
       profile: behaviorProfileRef.current,
-      route: pathRef.current,
+      route: activeRouteRef.current,
+      subTab: activeSubTabRef.current,
+      viewState: activeViewStateRef.current,
       isEditableFocused: isEditableFocused(),
       unsolicitedShownSession: unsolicitedShownRef.current,
       lastUnsolicitedAt: lastUnsolicitedAtRef.current,
       sessionPromosShown: sessionPromosShownRef.current,
+      weeklyPromosShown: weeklyPromosShownRef.current,
+      psychologyProfile: psychologyProfileRef.current,
+      intelligenceHints: petContextRef.current?.intelligenceHints,
     });
+    lastDecisionRef.current = decision;
+    setUiIntelligence((prev) => ({
+      ...prev,
+      decision,
+      psychologyProfile: psychologyProfileRef.current ?? prev.psychologyProfile,
+    }));
 
     if (decision.decision !== 'ACT' || !decision.selected) {
       if (candidates.length > 0 && decision.reason !== 'no_candidates') {
@@ -583,6 +1345,15 @@ function Companion({
     }
 
     const ev = decision.selected;
+    if (ev.ruleId === 'level_up') {
+      const curLevel = petContextRef.current?.user.level;
+      if (curLevel !== undefined && lastCelebratedLevelRef.current !== null && curLevel <= lastCelebratedLevelRef.current) {
+        eventQueue.remove(ev.id);
+        return;
+      }
+      if (curLevel !== undefined) lastCelebratedLevelRef.current = curLevel;
+    }
+
     eventQueue.markHandled(ev);
     eventQueue.remove(ev.id);
 
@@ -592,28 +1363,79 @@ function Companion({
       lastUnsolicitedAtRef.current = now;
     }
 
+    const deliveryId = createDeliveryId();
+    const variantId = eventVariantMapRef.current.get(ev.id);
+    const sourceKind = ev.campaignId ? 'campaign' : ev.ruleId === 'revenue_optimization' ? 'revenue' : 'rule';
+    const sourceId = ev.campaignId ?? ev.ruleId;
+    const deliveryMeta = {
+      deliveryId,
+      sourceKind,
+      sourceId,
+      campaignId: ev.campaignId,
+      variantId,
+      actionId: ev.actionId,
+    };
+    activeDeliveryRef.current = deliveryMeta;
+    sendDelivery('shown', deliveryMeta);
+
+    const eventExtra = { campaignId: ev.campaignId, variantId, deliveryId };
     const promoMeta = ev.campaignId ? { campaignId: ev.campaignId } : undefined;
+    const isCommercialImpression = Boolean(
+      ev.campaignId ||
+        [
+          'revenue_optimization',
+          'ad_promoted',
+          'referral_prompt',
+          'duel_invite',
+          'topup_conversion_nudge',
+          'series_purchase_recommendation',
+          'coin_duel_promoted',
+          'contest_entry_optimization',
+          'referral_viral_prompt',
+        ].includes(ev.ruleId),
+    );
     if (ev.campaignId) {
       sessionPromosShownRef.current++;
-      track('campaign_impression', ev.campaignId, ev.dedupeKey, promoMeta);
+      recordCampaignImpression(ev.campaignId, userId);
+      track('campaign_impression', ev.campaignId, ev.dedupeKey, promoMeta, eventExtra);
+    } else if (ev.ruleId === 'revenue_optimization' || ev.ruleId === 'topup_conversion_nudge' || ev.ruleId === 'series_purchase_recommendation' || ev.ruleId === 'coin_duel_promoted' || ev.ruleId === 'contest_entry_optimization' || ev.ruleId === 'referral_viral_prompt') {
+      sessionPromosShownRef.current++;
+      track('campaign_impression', ev.id, ev.dedupeKey, undefined, eventExtra);
     } else if (ev.ruleId === 'ad_promoted') {
       sessionPromosShownRef.current++;
-      track('ad_suggested', ev.trackAdId, ev.dedupeKey);
+      track('ad_suggested', ev.trackAdId, ev.dedupeKey, undefined, eventExtra);
     } else if (ev.ruleId === 'topup_hint' || ev.ruleId === 'coin_shortfall_detected') {
-      track('topup_suggested', undefined, ev.dedupeKey, promoMeta);
+      track('topup_suggested', undefined, ev.dedupeKey, promoMeta, eventExtra);
     } else if (ev.ruleId === 'referral_prompt') {
       sessionPromosShownRef.current++;
-      track('referral_suggested', undefined, ev.dedupeKey);
-    } else if (ev.ruleId === 'duel_invite') {
-      sessionPromosShownRef.current++;
-      track('contest_suggested', undefined, ev.dedupeKey);
+      track('referral_suggested', undefined, ev.dedupeKey, undefined, eventExtra);
+    } else if (ev.ruleId === 'duel_invite' || ev.ruleId === 'quiz_battle_promoted' || ev.ruleId === 'contest_promoted') {
+      if (ev.ruleId === 'duel_invite') sessionPromosShownRef.current++;
+      track('contest_suggested', undefined, ev.dedupeKey, undefined, eventExtra);
     }
+
+    if (isCommercialImpression && !ev.explicitUserIntent) {
+      weeklyPromosShownRef.current += 1;
+      if (userId) {
+        void storage
+          .set(
+            `pet_weekly_promos_${userId}`,
+            JSON.stringify({
+              weekStart: weeklyPromoWeekStartRef.current || Date.now(),
+              count: weeklyPromosShownRef.current,
+            }),
+          )
+          .catch(() => undefined);
+      }
+    }
+
+    updateBehaviorProfile((p) => recordRecommendationShown(p));
 
     if (ev.ruleId === 'coin_stage_intro') {
       const nextStage: 0 | 1 | 2 | 3 =
         ev.id === 'coin:stage0' ? 1 : ev.id === 'coin:stage1' ? 2 : 3;
       updateBehaviorProfile((p) => advanceCoinStage(p, nextStage));
-      track('coin_stage_advanced', ev.id, ev.dedupeKey, { stage: nextStage });
+      track('coin_stage_advanced', ev.id, ev.dedupeKey, { stage: nextStage }, eventExtra);
     }
 
     const msgText = hiRef.current ? ev.messageHi : ev.messageEn;
@@ -637,7 +1459,36 @@ function Companion({
       ev.ruleId === 'checkout_resumed' ||
       ev.ruleId === 'payment_failed' ||
       ev.ruleId === 'duel_invite' ||
-      ev.ruleId === 'idle_practice_nudge';
+      ev.ruleId === 'idle_practice_nudge' ||
+      ev.ruleId === 'revenue_optimization' ||
+      ev.ruleId === 'topup_conversion_nudge' ||
+      ev.ruleId === 'series_purchase_recommendation' ||
+      ev.ruleId === 'coin_duel_promoted' ||
+      ev.ruleId === 'quiz_battle_promoted' ||
+      ev.ruleId === 'contest_promoted' ||
+      ev.ruleId === 'contest_entry_optimization' ||
+      ev.ruleId === 'referral_viral_prompt' ||
+      ev.ruleId === 'retention_reengagement';
+
+    const currentPsychology = ensurePsychologyProfile();
+
+    if (canSendTelemetry()) {
+      void recordAnalyticsEvent({
+        userId: userId ?? 'anonymous',
+        sessionId: getSessionIdSync(),
+        timestamp: Date.now(),
+        eventType: 'impression',
+        context: {
+          route: pathRef.current,
+          petState: engine.getSnapshot().state,
+          triggerId: ev.ruleId,
+          variantId: variantId ?? ev.id,
+          experimentId: ev.campaignId,
+        },
+        userPsychology: currentPsychology,
+        outcome: undefined,
+      });
+    }
 
     const card: PetMessageCard | null = msgText
       ? {
@@ -646,10 +1497,48 @@ function Companion({
             ? {
                 actionLabel,
                 onAction: () => {
-                  if (isNotification) track('notification_opened', undefined, ev.dedupeKey);
-                  else if (ev.ruleId === 'unfinished_activity') track('unfinished_resumed', undefined, ev.dedupeKey);
-                  else if (ev.trackClickEvent) track(ev.trackClickEvent, ev.campaignId ?? ev.trackAdId, ev.dedupeKey, promoMeta);
-                  else track('recommendation_followed', undefined, ev.dedupeKey, promoMeta);
+                  const clickTime = Date.now();
+                  sendDelivery('click', deliveryMeta);
+                  activeDeliveryRef.current = null;
+                  updateBehaviorProfile((p) => recordRecommendationFollowed(p, ev.ruleId, clickTime));
+                  if (prefsRef.current.personalizationConsent !== false) {
+                    const clickPsychology = ensurePsychologyProfile();
+                    const updatedPsych = updateProfileIncrementally(
+                      clickPsychology,
+                      'recommendation_followed',
+                      { route: ev.actionRoute, ruleId: ev.ruleId },
+                      petContextRef.current,
+                      { personalizationConsent: true },
+                    );
+                    psychologyProfileRef.current = updatedPsych;
+                    void syncPsychologyProfile(updatedPsych, { personalizationConsent: true });
+                  }
+
+                  if (canSendTelemetry()) {
+                    void recordAnalyticsEvent({
+                      userId: userId ?? 'anonymous',
+                      sessionId: getSessionIdSync(),
+                      timestamp: clickTime,
+                      eventType: 'click',
+                      context: {
+                        route: pathRef.current,
+                        petState: engine.getSnapshot().state,
+                        triggerId: ev.ruleId,
+                        variantId: variantId ?? ev.id,
+                        experimentId: ev.campaignId,
+                      },
+                      userPsychology: ensurePsychologyProfile(),
+                      outcome: {
+                        action: ev.actionRoute ?? '/home',
+                        timeToAction: Math.max(0, clickTime - ev.createdAt),
+                      },
+                    });
+                  }
+
+                  if (isNotification) track('notification_opened', undefined, ev.dedupeKey, undefined, eventExtra);
+                  else if (ev.ruleId === 'unfinished_activity') track('unfinished_resumed', undefined, ev.dedupeKey, undefined, eventExtra);
+                  else if (ev.trackClickEvent) track(ev.trackClickEvent, ev.campaignId ?? ev.trackAdId, ev.dedupeKey, promoMeta, eventExtra);
+                  else track('recommendation_followed', undefined, ev.dedupeKey, promoMeta, eventExtra);
 
                   if (ev.trackAdId) {
                     updateBehaviorProfile((p) => ({
@@ -666,7 +1555,16 @@ function Companion({
             ? {
                 secondaryActionLabel,
                 onSecondaryAction: () => {
-                  track(ev.secondaryActionRoute === '/wallet/referral' ? 'referral_clicked' : 'recommendation_followed', undefined, `${ev.dedupeKey}:sec`, promoMeta);
+                  sendDelivery('click', deliveryMeta);
+                  activeDeliveryRef.current = null;
+                  updateBehaviorProfile((p) => recordRecommendationFollowed(p, `${ev.ruleId}:sec`));
+                  track(
+                    ev.secondaryActionRoute === '/wallet/referral' ? 'referral_clicked' : 'recommendation_followed',
+                    undefined,
+                    `${ev.dedupeKey}:sec`,
+                    promoMeta,
+                    eventExtra,
+                  );
                   clearTransientOverlays();
                   router.push(ev.secondaryActionRoute as never);
                 },
@@ -677,7 +1575,8 @@ function Companion({
                 copyLabel: hiRef.current ? ev.copyLabelHi || 'कोड कॉपी करें' : ev.copyLabelEn || 'Copy code',
                 onCopy: () => {
                   void Clipboard.setStringAsync(ev.copyText!);
-                  track('referral_code_copied', undefined, `copy:${ev.dedupeKey}`);
+                  updateBehaviorProfile((p) => recordShare(p));
+                  track('referral_code_copied', undefined, `copy:${ev.dedupeKey}`, undefined, eventExtra);
                 },
               }
             : {}),
@@ -685,7 +1584,8 @@ function Companion({
             ? {
                 shareLabel: hiRef.current ? 'लिंक साझा करें' : 'Share invite',
                 onShare: () => {
-                  track('referral_shared', undefined, `share:${ev.dedupeKey}`);
+                  updateBehaviorProfile((p) => recordShare(p));
+                  track('referral_shared', undefined, `share:${ev.dedupeKey}`, undefined, eventExtra);
                   void Share.share({ message: ev.shareText! }).catch(() => undefined);
                 },
               }
@@ -694,7 +1594,9 @@ function Companion({
             ? {
                 scrollLabel: hiRef.current ? 'वहाँ जाएँ' : 'Scroll there',
                 onScroll: () => {
-                  track('scroll_suggested', ev.scrollAnchorId, ev.dedupeKey);
+                  sendDelivery('click', deliveryMeta);
+                  activeDeliveryRef.current = null;
+                  track('scroll_suggested', ev.scrollAnchorId, ev.dedupeKey, undefined, eventExtra);
                   clearTransientOverlays();
                   anchors.scrollToAnchor(ev.scrollAnchorId!, !motionReducedRef.current);
                   moveRef.current(dockRef.current, 320);
@@ -706,21 +1608,35 @@ function Companion({
             ? {
                 skipLabel: hiRef.current ? 'छोड़ें' : 'Skip',
                 onSkip: () => {
+                  sendDelivery('dismiss', deliveryMeta);
+                  activeDeliveryRef.current = null;
                   if (isNotification) {
                     for (const n of petContextRef.current?.notifications.recentUnread ?? []) {
                       skippedNotifIdsRef.current.add(n.id);
                       seenUnreadIdsRef.current.add(n.id);
                     }
                     eventQueue.clearRule('notification_arrived');
-                    track('notification_skipped', undefined, ev.dedupeKey);
+                    track('notification_skipped', undefined, ev.dedupeKey, undefined, eventExtra);
                   } else {
                     if (ev.dismissCategory) {
                       updateBehaviorProfile((p) => dismissCategory(p, ev.dismissCategory!));
                     }
+                    if (prefsRef.current.personalizationConsent !== false) {
+                      const nextPsych = updateProfileIncrementally(
+                        ensurePsychologyProfile(),
+                        'pet_dismissed',
+                        { ruleId: ev.ruleId },
+                        petContextRef.current,
+                        { personalizationConsent: true },
+                      );
+                      psychologyProfileRef.current = nextPsych;
+                      void syncPsychologyProfile(nextPsych, { personalizationConsent: true });
+                    }
                     if (ev.campaignId) {
-                      track('campaign_dismissed', ev.campaignId, ev.dedupeKey, promoMeta);
+                      recordCampaignDismissal(ev.campaignId, userId);
+                      track('campaign_dismissed', ev.campaignId, ev.dedupeKey, promoMeta, eventExtra);
                     } else {
-                      track('tutorial_skipped', ev.ruleId, ev.dedupeKey);
+                      track('tutorial_skipped', ev.ruleId, ev.dedupeKey, undefined, eventExtra);
                     }
                   }
                   clearTransientOverlays();
@@ -733,7 +1649,6 @@ function Companion({
       : null;
 
     if (isNotification) {
-      // Notifications keep the companion settled cleanly down in the bottom dock with explicit Skip.
       if (card) showMessage(card);
       moveRef.current(dockRef.current, 240);
       engine.request('IDLE', ev.priority);
@@ -744,13 +1659,17 @@ function Companion({
       if (card) showMessage(card);
       moveRef.current(dockRef.current, 200);
       engine.request('CELEBRATING', ev.priority);
-      if (ev.ruleId === 'level_up') track('level_up', undefined, ev.dedupeKey);
-      else if (ev.ruleId === 'personal_best') track('personal_best', undefined, ev.dedupeKey);
-      else if (ev.ruleId === 'daily_goal_completed') track('daily_goal_completed', undefined, ev.dedupeKey);
+      if (ev.ruleId === 'level_up') track('level_up', undefined, ev.dedupeKey, undefined, eventExtra);
+      else if (ev.ruleId === 'personal_best') track('personal_best', undefined, ev.dedupeKey, undefined, eventExtra);
+      else if (ev.ruleId === 'daily_goal_completed') track('daily_goal_completed', undefined, ev.dedupeKey, undefined, eventExtra);
       return;
     }
 
-    if (ev.animation === 'Corner_Peeking' && settingsRef.current.peekingEnabled) {
+    if (
+      ev.animation === 'Corner_Peeking' &&
+      settingsRef.current.peekingEnabled &&
+      !settingsRef.current.assetConfig?.disabledAnimations?.includes('Corner_Peeking')
+    ) {
       if (card) setMessageCard(card);
       triggerPeekZone(selectPeekZone(ev.peekZone), ev);
       return;
@@ -758,20 +1677,122 @@ function Companion({
 
     if (card) showMessage(card);
     if (ev.animation !== 'Idle_and_Blinking') {
-      engine.request(ev.animation === 'Pointing_Left' ? 'POINTING_LEFT' : ev.animation === 'Pointing_Right' ? 'POINTING_RIGHT' : ev.animation === 'Thinking' ? 'THINKING' : 'IDLE', ev.priority);
+      const requested = ev.animation === 'Pointing_Left' ? 'POINTING_LEFT' : ev.animation === 'Pointing_Right' ? 'POINTING_RIGHT' : ev.animation === 'Thinking' ? 'THINKING' : 'IDLE';
+      engine.request(requested, ev.priority);
     }
-  }, [ready, menu, tutorial, supportOpen, messageCard, engine, eventQueue, track, clearTransientOverlays, anchors, showMessage, triggerPeekZone, selectPeekZone, updateBehaviorProfile]);
+  }, [
+    userId,
+    ready,
+    menu,
+    tutorial,
+    supportOpen,
+    messageCard,
+    engine,
+    eventQueue,
+    track,
+    sendDelivery,
+    canSendTelemetry,
+    clearTransientOverlays,
+    anchors,
+    showMessage,
+    triggerPeekZone,
+    selectPeekZone,
+    updateBehaviorProfile,
+    ensurePsychologyProfile,
+  ]);
 
   const fetchContextRef = useRef(fetchContext);
   const dispatchQueuedEventRef = useRef(dispatchQueuedEvent);
+  const syncRuntimeRef = useRef(syncRuntimeConfigAndContext);
   useEffect(() => {
     fetchContextRef.current = fetchContext;
     dispatchQueuedEventRef.current = dispatchQueuedEvent;
-  }, [fetchContext, dispatchQueuedEvent]);
+    syncRuntimeRef.current = syncRuntimeConfigAndContext;
+  }, [fetchContext, dispatchQueuedEvent, syncRuntimeConfigAndContext]);
+
+  // Foreground / background visibility listener (Web + Native) + live config/context sync on resume.
+  const prevActiveRef = useRef(active);
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      if (typeof document === 'undefined') return;
+      const win = typeof globalThis !== 'undefined' ? (globalThis as unknown as Window) : undefined;
+      const sync = () => {
+        const nextActive = document.visibilityState !== 'hidden';
+        setActive(nextActive);
+        if (nextActive && !prevActiveRef.current) {
+          void syncRuntimeRef.current(true);
+        }
+        prevActiveRef.current = nextActive;
+      };
+      const onFocus = () => {
+        void syncRuntimeRef.current(false);
+      };
+      sync();
+      document.addEventListener('visibilitychange', sync);
+      win?.addEventListener?.('focus', onFocus);
+      return () => {
+        document.removeEventListener('visibilitychange', sync);
+        win?.removeEventListener?.('focus', onFocus);
+      };
+    }
+    const sub = AppState.addEventListener('change', (s) => {
+      const nextActive = s === 'active';
+      setActive(nextActive);
+      if (nextActive && !prevActiveRef.current) {
+        void syncRuntimeRef.current(true);
+      }
+      prevActiveRef.current = nextActive;
+    });
+    return () => sub.remove();
+  }, []);
+
+  // Measure root overlay origin on mount, resize, Dimensions change, and Web ResizeObserver
+  // (keeps spotlight/pointing aligned even when desktop browser width stays >= 1180px).
+  const measureRootOrigin = useCallback(() => {
+    if (Platform.OS === 'web') {
+      const dom = root.current as unknown as { getBoundingClientRect?: () => DOMRect } | null;
+      if (dom && typeof dom.getBoundingClientRect === 'function') {
+        const r = dom.getBoundingClientRect();
+        if (r.width > 0 || r.height > 0) {
+          rootOrigin.current = { x: r.left, y: r.top };
+          return;
+        }
+      }
+    }
+    root.current?.measureInWindow((x, y) => {
+      rootOrigin.current = { x, y };
+    });
+  }, []);
+
+  useEffect(() => {
+    measureRootOrigin();
+  }, [measureRootOrigin, window.width, window.height, path, blocked, ready]);
+
+  useEffect(() => {
+    const dimSub = Dimensions.addEventListener('change', measureRootOrigin);
+    const win = typeof globalThis !== 'undefined' ? (globalThis as unknown as Window) : undefined;
+    if (Platform.OS !== 'web' || !win?.addEventListener) {
+      return () => dimSub.remove();
+    }
+    win.addEventListener('resize', measureRootOrigin, { passive: true });
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(() => measureRootOrigin());
+      if (typeof document !== 'undefined' && document.body) observer.observe(document.body);
+      const dom = root.current as unknown as Element | null;
+      if (dom && typeof dom.getBoundingClientRect === 'function') observer.observe(dom);
+    }
+    return () => {
+      dimSub.remove();
+      win.removeEventListener('resize', measureRootOrigin);
+      observer?.disconnect();
+    };
+  }, [measureRootOrigin]);
 
   // Listen for genuine user-initiated purchase shortfalls, payment failures & top-up confirmations.
   useEffect(() => {
     return subscribePetIntent((ev) => {
+      if (quietOnlyRef.current) return;
       const now = Date.now();
       if (ev.type === 'coin_shortfall') {
         activeShortfallRef.current = ev;
@@ -782,6 +1803,17 @@ function Companion({
           price: ev.verifiedPriceCoins,
           shortfall: Math.max(1, ev.verifiedPriceCoins - (petContextRef.current?.wallet.availableCoins ?? ev.availableCoins)),
         });
+        if (prefsRef.current.personalizationConsent !== false) {
+          const nextPsych = updateProfileIncrementally(
+            ensurePsychologyProfile(),
+            'coin_shortfall',
+            { kind: ev.kind },
+            petContextRef.current,
+            { personalizationConsent: true },
+          );
+          psychologyProfileRef.current = nextPsych;
+          void syncPsychologyProfile(nextPsych, { personalizationConsent: true });
+        }
       } else if (ev.type === 'payment_failed') {
         const cardEv = buildPaymentFailureEvent(ev, now);
         eventQueue.enqueue(cardEv, ruleById(settingsRef.current, 'payment_failed'), now);
@@ -791,24 +1823,23 @@ function Companion({
         const cardEv = buildPaymentSuccessEvent(ev, now);
         eventQueue.enqueue(cardEv, ruleById(settingsRef.current, 'payment_succeeded'), now);
         track('payment_succeeded', ev.orderId, cardEv.dedupeKey, { coinsAdded: ev.coinsAdded });
+        updateBehaviorProfile((p) => recordConversion(p, 'topup', now));
+        if (prefsRef.current.personalizationConsent !== false) {
+          const nextPsych = updateProfileIncrementally(
+            ensurePsychologyProfile(),
+            'topup_completed',
+            { coinsAdded: ev.coinsAdded },
+            petContextRef.current,
+            { personalizationConsent: true },
+          );
+          psychologyProfileRef.current = nextPsych;
+          void syncPsychologyProfile(nextPsych, { personalizationConsent: true });
+        }
         void fetchContextRef.current(true);
       }
       setTimeout(() => dispatchQueuedEventRef.current(), 350);
     });
-  }, [eventQueue, track]);
-
-  // Foreground / background visibility listener (Web + Native).
-  useEffect(() => {
-    if (Platform.OS === 'web') {
-      if (typeof document === 'undefined') return;
-      const sync = () => setActive(document.visibilityState !== 'hidden');
-      sync();
-      document.addEventListener('visibilitychange', sync);
-      return () => document.removeEventListener('visibilitychange', sync);
-    }
-    const sub = AppState.addEventListener('change', (s) => setActive(s === 'active'));
-    return () => sub.remove();
-  }, []);
+  }, [eventQueue, track, ensurePsychologyProfile, updateBehaviorProfile]);
 
   useEffect(() => {
     currentPath.current = path;
@@ -820,20 +1851,85 @@ function Companion({
     if (!userId || !ready || blocked) return;
     if (lastTrackedRouteRef.current === path) return;
     lastTrackedRouteRef.current = path;
-    updateBehaviorProfile((p) => {
-      const next = recordRouteVisit(p, path, petContextRef.current);
-      track('navigation_step', undefined, `nav:${path}`, { persona: next.persona, coinStage: next.coinStage });
-      return next;
-    });
+    if (prefsRef.current.personalizationConsent !== false) {
+      updateBehaviorProfile((p) => {
+        const next = recordRouteVisit(p, path, petContextRef.current);
+        track('navigation_step', undefined, `nav:${path}`, { persona: next.persona, coinStage: next.coinStage });
+        return next;
+      });
+    } else {
+      track('navigation_step', undefined, `nav:${path}`);
+    }
   }, [path, userId, ready, blocked, updateBehaviorProfile, track]);
 
-  // Subscribe to React Query cache updates (reuses Home / Notifications / Analytics / Support / Wallet fetches without extra polling).
+  const syncPrefsFromExternal = useCallback(
+    (incoming: Partial<PetPreferences>) => {
+      const nextPrefs: PetPreferences = { ...PET_DEFAULT_PREFERENCES, ...incoming };
+      const prev = prefsRef.current;
+      const changed =
+        nextPrefs.hidden !== prev.hidden ||
+        nextPrefs.paused !== prev.paused ||
+        nextPrefs.reducedMotion !== prev.reducedMotion ||
+        nextPrefs.promotionsDisabled !== prev.promotionsDisabled ||
+        nextPrefs.personalizationConsent !== prev.personalizationConsent ||
+        nextPrefs.telemetryConsent !== prev.telemetryConsent;
+      if (!changed) return;
+
+      prefsRef.current = nextPrefs;
+      setPrefs(nextPrefs);
+      setTelemetryConsent(nextPrefs.telemetryConsent !== false);
+      setCollectiveTelemetryConsent(
+        nextPrefs.telemetryConsent !== false,
+        petContextRef.current?.runtimeSettings?.analyticsEnabled !== false,
+      );
+
+      if (nextPrefs.promotionsDisabled && !prev.promotionsDisabled) {
+        eventQueue.clearAll();
+      }
+      if (nextPrefs.personalizationConsent === false && prev.personalizationConsent !== false) {
+        revenueActionsRef.current = [];
+        eventQueue.clearRule('revenue_optimization');
+        disposeCollectiveLearning();
+        if (userId) void clearPsychologyProfile(userId);
+      }
+      if (nextPrefs.hidden && !prev.hidden) {
+        clearTransientOverlays();
+        setHideReason('user_dismissed');
+        engine.request('HIDDEN', 100);
+      } else if (!nextPrefs.hidden && prev.hidden) {
+        setHideReason('none');
+        if (engine.getSnapshot().state === 'HIDDEN') {
+          position.setValue(dockRef.current);
+          setDestination(dockRef.current);
+          engine.request('IDLE', 10);
+        }
+      } else if (nextPrefs.paused && !prev.paused) {
+        moveRef.current(dockRef.current, motionReducedRef.current ? 0 : 250);
+        engine.request('PAUSED', 15);
+      } else if (!nextPrefs.paused && prev.paused && !nextPrefs.hidden) {
+        engine.request('IDLE', 15);
+      }
+    },
+    [userId, eventQueue, clearTransientOverlays, setHideReason, engine, position],
+  );
+
+  // Subscribe to React Query cache updates: live sync with Settings ['pet-me'] & app queries without extra polling.
   useEffect(() => {
-    if (!userId || !ready || blocked) return;
+    if (!userId || !ready) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const unsub = qc.getQueryCache().subscribe((event) => {
-      if (event.type !== 'updated' || event.action?.type !== 'success') return;
       const key = String(event.query.queryKey[0] ?? '');
+      if (key === 'pet-me') {
+        if (event.type === 'updated' || event.type === 'added') {
+          const cached = qc.getQueryData<{ preferences?: Partial<PetPreferences> }>(['pet-me']);
+          if (cached?.preferences) {
+            syncPrefsFromExternal(cached.preferences);
+          }
+        }
+        return;
+      }
+      if (blocked || quietOnly) return;
+      if (event.type !== 'updated' || event.action?.type !== 'success') return;
       if (!['home', 'notifications', 'analytics', 'tickets', 'my-history', 'wallet', 'referral-stats', 'result', 'duel-profile', 'paid-duels'].includes(key)) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
@@ -844,7 +1940,7 @@ function Companion({
       unsub();
       if (timer) clearTimeout(timer);
     };
-  }, [qc, userId, ready, blocked, fetchContext, dispatchQueuedEvent]);
+  }, [qc, userId, ready, blocked, quietOnly, fetchContext, dispatchQueuedEvent, syncPrefsFromExternal]);
 
   // Keep IDLE pet anchored cleanly when dock dimensions change (resize/orientation).
   const prevDockRef = useRef(dock);
@@ -868,9 +1964,13 @@ function Companion({
     setBehaviorProfile(freshProfile);
     prevContextRef.current = null;
     contextBaselineDoneRef.current = false;
+    contextLoadedRef.current = false;
     wasBlockedRef.current = false;
+    lastCelebratedLevelRef.current = null;
     seenUnreadIdsRef.current.clear();
     skippedNotifIdsRef.current.clear();
+    eventVariantMapRef.current.clear();
+    activeDeliveryRef.current = null;
     eventQueue.clearAll();
     setPrefs(PET_DEFAULT_PREFERENCES);
     clearTransientOverlays();
@@ -880,9 +1980,25 @@ function Companion({
     thinkingReqIdRef.current++;
     greetingStatusRef.current = 'idle';
     pendingHomeTutorialRef.current = false;
+    pendingReplayStepRef.current = null;
+    pendingTourRef.current = null;
+    setPendingTourUi(null);
+    weeklyPromosShownRef.current = 0;
+    weeklyPromoWeekStartRef.current = Date.now();
+    sessionStartedAtRef.current = Date.now();
+    dynamicGuideMapRef.current.clear();
+    setActiveGuideSteps([]);
     autoScrolledStepRef.current = '';
     ranPathKeyRef.current = '';
     lastTrackedRouteRef.current = '';
+    intelligenceInitializedRef.current = false;
+    intelligenceInitPromiseRef.current = null;
+    psychologyProfileRef.current = null;
+    collectiveModelRef.current = null;
+    revenueActionsRef.current = [];
+    setUiIntelligence({ revenueActions: [], decision: null, psychologyProfile: null });
+    resetRevenueSessionCaps();
+    disposeCollectiveLearning();
     engine.request('HIDDEN', 100);
     setHideReason('initialising');
 
@@ -901,17 +2017,29 @@ function Companion({
         'Corner_Peeking',
         'Corner_Hiding',
       ],
-      responsiveSize(widthRef.current, 'IDLE'),
+      responsiveSize(widthRef.current, settingsRef.current.assetConfig),
     );
 
     void (async () => {
-      const [raw, rawBehavior] = await Promise.all([
+      const [raw, rawBehavior, rawWeekly] = await Promise.all([
         storage.get(`pet_${id}`),
         storage.get(`pet_behavior_${id}`),
+        storage.get(`pet_weekly_promos_${id}`),
       ]);
       let local: { preferences?: PetPreferences; history?: History } = {};
       try {
         local = raw ? JSON.parse(raw) : {};
+      } catch {}
+
+      try {
+        if (rawWeekly) {
+          const parsedWeekly = JSON.parse(rawWeekly) as { weekStart?: number; count?: number };
+          const ws = typeof parsedWeekly.weekStart === 'number' ? parsedWeekly.weekStart : Date.now();
+          if (Date.now() - ws < 7 * 86_400_000) {
+            weeklyPromoWeekStartRef.current = ws;
+            weeklyPromosShownRef.current = typeof parsedWeekly.count === 'number' ? Math.max(0, parsedWeekly.count) : 0;
+          }
+        }
       } catch {}
 
       let parsedBehavior = createInitialBehaviorProfile();
@@ -936,11 +2064,7 @@ function Companion({
         const remote = await api<{ preferences: PetPreferences; history: History }>('/v1/pet/me');
         resolvedPrefs = {
           ...PET_DEFAULT_PREFERENCES, ...remote.preferences,
-          promotionsDisabled: Boolean(local.preferences?.promotionsDisabled || remote.preferences.promotionsDisabled),
         };
-        if (resolvedPrefs.promotionsDisabled && !remote.preferences.promotionsDisabled) {
-          void api('/v1/pet/preferences', { method: 'PUT', body: resolvedPrefs }).catch(() => undefined);
-        }
         resolvedHistory = { ...migrated, ...remote.history };
         for (const [tid, status] of Object.entries(migrated)) {
           if (!remote.history[tid]) {
@@ -952,17 +2076,27 @@ function Companion({
       if (!alive) return;
       behaviorProfileRef.current = parsedBehavior;
       setBehaviorProfile(parsedBehavior);
+      prefsRef.current = resolvedPrefs;
       setPrefs(resolvedPrefs);
+      setTelemetryConsent(resolvedPrefs.telemetryConsent !== false);
+      setCollectiveTelemetryConsent(resolvedPrefs.telemetryConsent !== false);
+      if (resolvedPrefs.personalizationConsent === false) {
+        void clearPsychologyProfile(id);
+      }
+      qc.setQueryData<{ preferences: PetPreferences; history: History }>(['pet-me'], {
+        preferences: resolvedPrefs,
+        history: resolvedHistory,
+      });
       setHistory(resolvedHistory);
       if (resolvedPrefs.hidden) setHideReason('user_dismissed');
-      else if (resolvedPrefs.reducedMotion || resolvedPrefs.paused) setHideReason('preference_disabled');
       setReady(true);
     })();
 
     return () => {
       alive = false;
+      disposeCollectiveLearning();
     };
-  }, [userId, engine, eventQueue, clearTransientOverlays, setHideReason]);
+  }, [userId, engine, eventQueue, clearTransientOverlays, setHideReason, qc]);
 
   useEffect(() => {
     if (userId && ready) {
@@ -976,25 +2110,64 @@ function Companion({
     }
   }, [userId, ready, behaviorProfile]);
 
-  const savePrefs = (next: PetPreferences) => {
-    setPrefs(next);
-    void api('/v1/pet/preferences', { method: 'PUT', body: next }).catch(() => undefined);
-  };
+  const updatePreferences = useCallback(
+    (patch: Partial<PetPreferences>) => {
+      if (patch.promotionsDisabled) {
+        eventQueue.clearAll();
+      }
+      if (patch.personalizationConsent === false) {
+        revenueActionsRef.current = [];
+        eventQueue.clearRule('revenue_optimization');
+        disposeCollectiveLearning();
+        if (userId) void clearPsychologyProfile(userId);
+      }
+      setPrefs((prev) => {
+        const next = { ...prev, ...patch };
+        prefsRef.current = next;
+        setTelemetryConsent(next.telemetryConsent !== false);
+        setCollectiveTelemetryConsent(
+          next.telemetryConsent !== false,
+          petContextRef.current?.runtimeSettings?.analyticsEnabled !== false,
+        );
+        qc.setQueryData<{ preferences: PetPreferences; history?: History }>(['pet-me'], (old) => ({
+          ...(old ?? {}),
+          preferences: next,
+        }));
+        void api<PetPreferences>('/v1/pet/preferences', { method: 'PUT', body: patch })
+          .then((saved) => {
+            qc.setQueryData<{ preferences: PetPreferences; history?: History }>(['pet-me'], (old) => ({
+              ...(old ?? {}),
+              preferences: saved,
+            }));
+            void qc.invalidateQueries({ queryKey: ['pet-me'] });
+          })
+          .catch(() => undefined);
+        return next;
+      });
+    },
+    [eventQueue, qc, userId],
+  );
 
   const record = useCallback(
     (step: PetTutorial, status: string) => {
-      setHistory((old) => ({
-        ...old,
-        [step.id]: status === 'started' && old[step.id] ? old[step.id] : status,
-      }));
-      void api('/v1/pet/history', { method: 'PUT', body: { tutorialId: step.id, status } }).catch(() => undefined);
+      if (!step.id.startsWith('guide:')) {
+        setHistory((old) => ({
+          ...old,
+          [step.id]: status === 'started' && old[step.id] ? old[step.id] : status,
+        }));
+        void api('/v1/pet/history', { method: 'PUT', body: { tutorialId: step.id, status } }).catch(() => undefined);
+      }
       track(`tutorial_${status}`, step.id);
     },
     [track],
   );
 
+  const [nowMs, setNowMs] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now), 60000);
+    return () => clearInterval(id);
+  }, []);
   const available = useMemo(() => {
-    const nowMs = Date.now();
     return settings.tutorials
       .filter(
         (t) =>
@@ -1003,12 +2176,13 @@ function Companion({
           !(t.route.startsWith('/tournament') && config?.['features.flags'].tournaments === false) &&
           t.enabled &&
           (!t.expiresAt || new Date(t.expiresAt).getTime() > nowMs) &&
-          petRouteMatches(t.route, path) &&
+          petRouteMatches(t.route, activeRoute) &&
+          (!t.subTab || !activeSubTab || t.subTab === activeSubTab) &&
           t.minXp <= (user?.xp ?? 0) &&
           (t.audience === 'ALL' || t.audience === user?.audience),
       )
       .sort((a, b) => b.priority - a.priority);
-  }, [settings.tutorials, path, user?.xp, user?.audience, config]);
+  }, [settings.tutorials, activeRoute, activeSubTab, user?.xp, user?.audience, config, nowMs]);
 
   // Mark started tutorials that have since expired cleanly once per tutorial ID.
   useEffect(() => {
@@ -1034,7 +2208,19 @@ function Companion({
   const dismissToIdle = useCallback(
     (status?: string) => {
       if (tutorialRef.current && status) record(tutorialRef.current, status);
+      if (status === 'dismissed') {
+        pendingTourRef.current = null;
+        setPendingTourUi(null);
+        setPendingTourVersion((v) => v + 1);
+      }
+      if (status === 'dismissed' && activeDeliveryRef.current) {
+        sendDelivery('dismiss', activeDeliveryRef.current);
+        activeDeliveryRef.current = null;
+      }
+      menuShownLoggedRef.current = false;
+      setSupportComposePrefill({});
       clearTransientOverlays();
+      setActiveGuideSteps([]);
       pendingWalkActionRef.current = null;
       autoScrolledStepRef.current = '';
       setThinkingPending(false);
@@ -1052,7 +2238,7 @@ function Companion({
         }
       }
     },
-    [clearTransientOverlays, engine, record],
+    [clearTransientOverlays, engine, record, sendDelivery],
   );
 
   // Close dialogue cleanly on Web Escape key.
@@ -1074,17 +2260,27 @@ function Companion({
       pendingHomeTutorialRef.current = false;
       autoScrolledStepRef.current = '';
       clearTransientOverlays();
+      if (!step) {
+        setActiveGuideSteps([]);
+        setUiIntelligence({
+          revenueActions: revenueActionsRef.current,
+          decision: lastDecisionRef.current,
+          psychologyProfile: psychologyProfileRef.current,
+        });
+      }
       setMenu(!step);
       setTutorial(step ?? null);
       setHideReason('none');
-      void fetchContext(false);
+      void syncRuntimeRef.current(true);
 
       const currentState = engine.getSnapshot().state;
       if (fromRecall || currentState === 'HIDDEN') {
         const zone = selectPeekZone('lower-right');
-        const pSize = responsiveSize(widthRef.current, 'PEEKING');
+        const pSize = responsiveSize(widthRef.current, settingsRef.current.assetConfig);
+        const leftPeek = isLeftPeekZone(zone);
+        const railOffset = leftPeek && hasNavRailRef.current ? 112 : 0;
         const startPos = {
-          x: rightEdgePeekX(widthRef.current, pSize, settingsRef.current.dock === 'left'),
+          x: rightEdgePeekX(widthRef.current, pSize, leftPeek, railOffset),
           y: peekZoneY(zone, heightRef.current, pSize, insetsTopRef.current, insetsBottomRef.current),
         };
         setPeekZone(zone);
@@ -1098,167 +2294,83 @@ function Companion({
       track('interaction');
       if (step) record(step, 'started');
     },
-    [ready, engine, position, track, record, setHideReason, clearTransientOverlays, fetchContext, selectPeekZone],
+    [ready, engine, position, track, record, setHideReason, clearTransientOverlays, selectPeekZone],
   );
   useEffect(() => {
     openRef.current = open;
   }, [open]);
 
-  const runThinkingLookup = useCallback(
-    (mode: 'tip' | 'next' | 'progress' | 'contests' | 'coins' | 'ads' | 'support') => {
-      if (blockedRef.current || !ready) return;
-      const reqId = ++thinkingReqIdRef.current;
-      pendingMessageRef.current = null;
-      thinkingActionRef.current = mode === 'support' ? 'support' : 'message';
-      clearTransientOverlays();
-      setThinkingPending(true);
-      moveRef.current(dockRef.current, 250);
-      engine.request('THINKING', 20);
-      track(mode === 'support' ? 'support_started' : 'interaction');
-
-      const finish = (card: PetMessageCard | null, openSupportPanel = false) => {
-        if (reqId !== thinkingReqIdRef.current) return;
-        if (prefsRef.current.paused || motionReducedRef.current) {
-          if (openSupportPanel) setSupportOpen(true);
-          else if (card) setMessageCard(card);
-          setThinkingPending(false);
-          engine.request('IDLE', 20);
-          return;
-        }
-        if (openSupportPanel) {
-          thinkingActionRef.current = 'support';
-        } else {
-          pendingMessageRef.current = card;
-        }
-        setThinkingPending(false);
-      };
-
-      if (mode === 'tip') {
-        const entry = knowledgeForRoute(
-          pathRef.current,
-          settingsRef.current,
-          appConfigRef.current,
-          petContextRef.current?.support.ticketsEnabled ?? true,
-        );
-        if (entry) {
-          const title = hiRef.current ? entry.titleHi : entry.titleEn;
-          const summary = hiRef.current ? entry.summaryHi : entry.summaryEn;
-          const actLabel = hiRef.current ? entry.actionLabelHi : entry.actionLabelEn;
-          track('feature_discovered', entry.id, `know:${entry.id}`);
-          finish({
-            text: `${title}\n${summary}`,
-            ...(actLabel && entry.actionRoute && !petRouteMatches(entry.actionRoute, pathRef.current)
-              ? {
-                  actionLabel: actLabel,
-                  onAction: () => {
-                    clearTransientOverlays();
-                    router.push(entry.actionRoute as never);
-                  },
-                }
-              : {}),
-          });
-          return;
-        }
-
-        void api<{ title?: string; subtitle?: string; tips?: string[] }>('/v1/student/ai/page-guide', {
-          method: 'POST',
-          body: { page: pageKeyFromPath(pathRef.current), language: hiRef.current ? 'HI' : 'EN' },
-        })
-          .then((res) => {
-            const tip = res?.tips?.[0] || res?.subtitle || res?.title || '';
-            finish({
-              text:
-                tip ||
-                (hiRef.current
-                  ? 'यह पेज आपकी तैयारी और प्रगति के लिए है। मुख्य विकल्प ऊपर से चुनें।'
-                  : 'Explore the primary actions above to continue your preparation.'),
-            });
-          })
-          .catch(() => {
-            finish({
-              text: hiRef.current
-                ? 'अभी सुझाव लोड नहीं हो सका। बाद में फिर प्रयास करें।'
-                : 'Could not load a tip right now. Try again shortly.',
-            });
-          });
-        return;
+  const startPageGuide = useCallback(async () => {
+    if (blockedRef.current || !ready) return;
+    const curPath = activeRouteRef.current;
+    const curSubTab = activeSubTabRef.current;
+    const configured = availableRef.current;
+    const mountedConfigured: PetTutorial[] = [];
+    for (const step of configured) {
+      if (!step.anchor) {
+        mountedConfigured.push(step);
+      } else if (await anchors.measure(step.anchor)) {
+        mountedConfigured.push(step);
       }
+    }
+    if (mountedConfigured.length > 0) {
+      const chain: PetTutorial[] = mountedConfigured.map((step, i) => ({
+        ...step,
+        next:
+          step.next ||
+          (step.continueRoute
+            ? ''
+            : i + 1 < mountedConfigured.length
+              ? mountedConfigured[i + 1].id
+              : ''),
+      }));
+      dynamicGuideMapRef.current.clear();
+      for (const s of chain) dynamicGuideMapRef.current.set(s.id, s);
+      setActiveGuideSteps(chain.map((s) => s.id));
+      openRef.current(chain[0]);
+      return;
+    }
 
-      void fetchContext(true)
-        .then((ctx) => {
-          if (mode === 'support') {
-            finish(null, true);
-            return;
-          }
-          const advice =
-            mode === 'ads'
-              ? buildAdvertisementAdvice(ctx, hiRef.current)
-              : mode === 'next'
-              ? buildNextPracticeAdvice(ctx, appConfigRef.current, hiRef.current)
-              : mode === 'progress'
-                ? buildProgressAdvice(ctx, hiRef.current, behaviorProfileRef.current)
-                : mode === 'coins'
-                  ? buildCoinsAndReferralAdvice(ctx, appConfigRef.current, hiRef.current, activeShortfallRef.current)
-                  : buildContestAdvice(ctx, hiRef.current);
+    const pageEntry = resolvePetPageEntry(curPath);
+    const mountedSpecs: NonNullable<typeof pageEntry>['anchors'][number][] = [];
+    for (const spec of pageEntry?.anchors ?? []) {
+      if (spec.id.endsWith('.greeting') || spec.id.endsWith('.overview')) continue;
+      if (spec.subTab && curSubTab && spec.subTab !== curSubTab) continue;
+      if (await anchors.measure(spec.id)) {
+        mountedSpecs.push(spec);
+      }
+    }
 
-          finish({
-            text: advice.text,
-            ...(advice.actionLabel && advice.actionRoute
-              ? {
-                  actionLabel: advice.actionLabel,
-                  onAction: () => {
-                    track(mode === 'coins' ? 'topup_clicked' : 'recommendation_followed', mode, `rec:${mode}`);
-                    clearTransientOverlays();
-                    router.push(advice.actionRoute as never);
-                  },
-                }
-              : {}),
-            ...(advice.secondaryActionLabel && advice.secondaryActionRoute
-              ? {
-                  secondaryActionLabel: advice.secondaryActionLabel,
-                  onSecondaryAction: () => {
-                    track(advice.secondaryActionRoute === '/wallet/referral' ? 'referral_clicked' : 'recommendation_followed', mode, `rec:${mode}:sec`);
-                    clearTransientOverlays();
-                    router.push(advice.secondaryActionRoute as never);
-                  },
-                }
-              : {}),
-            ...(advice.copyLabel && advice.copyText
-              ? {
-                  copyLabel: advice.copyLabel,
-                  onCopy: () => {
-                    void Clipboard.setStringAsync(advice.copyText!);
-                    track('referral_code_copied', undefined, `copy:${mode}`);
-                  },
-                }
-              : {}),
-            ...(advice.shareLabel && advice.shareText
-              ? {
-                  shareLabel: advice.shareLabel,
-                  onShare: () => {
-                    track('referral_shared', undefined, `share:${mode}`);
-                    void Share.share({ message: advice.shareText! }).catch(() => undefined);
-                  },
-                }
-              : {}),
-          });
-        })
-        .catch(() => {
-          finish({
-            text: hiRef.current
-              ? 'नेटवर्क धीमा है, अभी जानकारी नहीं मिल सकी। कृपया दोबारा कोशिश करें।'
-              : 'Network seems slow right now. Please try again shortly.',
-          });
-        });
-    },
-    [ready, clearTransientOverlays, engine, track, fetchContext],
-  );
+    if (mountedSpecs.length > 0) {
+      const steps: PetTutorial[] = mountedSpecs.slice(0, 5).map((spec, idx, arr) => ({
+        id: `guide:${curPath}:${idx}`,
+        route: curPath,
+        anchor: spec.id,
+        en: `Here is ${spec.labelEn}. Tap "Show me" if it sits lower on the page, or tap "Got it" to continue.`,
+        hi: `यहाँ "${spec.labelHi}" है। नीचे होने पर "वहाँ दिखाएँ" दबाएँ या आगे बढ़ने के लिए "समझ गया" चुनें।`,
+        animation: 'Pointing_Left',
+        trigger: 'manual',
+        completion: 'acknowledge',
+        next: idx + 1 < arr.length ? `guide:${curPath}:${idx + 1}` : '',
+        priority: 10,
+        minXp: 0,
+        audience: 'ALL',
+        enabled: true,
+      }));
+      dynamicGuideMapRef.current.clear();
+      for (const s of steps) dynamicGuideMapRef.current.set(s.id, s);
+      setActiveGuideSteps(steps.map((s) => s.id));
+      openRef.current(steps[0]);
+      return;
+    }
+
+    // Fallback: open clean contextual card when no walkthrough anchors are currently visible.
+    openRef.current();
+  }, [anchors, ready]);
 
   const explain = useCallback(() => {
-    const first = availableRef.current[0];
-    if (first) openRef.current(first);
-    else runThinkingLookup('tip');
-  }, [runThinkingLookup]);
+    void startPageGuide();
+  }, [startPageGuide]);
 
   useEffect(() => {
     registerHelp(() => explain);
@@ -1268,22 +2380,23 @@ function Companion({
   useEffect(() => {
     engine.setBlocked(blocked);
     if (blocked) {
-      if (petProtectedRoute(path)) wasBlockedRef.current = true;
+      if (explicitBlockedRoute) wasBlockedRef.current = true;
       // eslint-disable-next-line react-hooks/set-state-in-effect
       clearTransientOverlays();
+      setActiveGuideSteps([]);
       pendingWalkActionRef.current = null;
       pendingHomeTutorialRef.current = false;
       setThinkingPending(false);
       pendingMessageRef.current = null;
       thinkingReqIdRef.current++;
       if (!user || !settings.enabled) setHideReason('preference_disabled');
-      else if (petProtectedRoute(path)) setHideReason('blocked_route');
+      else if (explicitBlockedRoute || duelQuestionActive) setHideReason('blocked_route');
       else if (!active) setHideReason('backgrounded');
     }
     return () => position.stopAnimation();
-  }, [blocked, engine, position, user, settings.enabled, path, active, clearTransientOverlays, setHideReason]);
+  }, [blocked, engine, position, user, settings.enabled, explicitBlockedRoute, duelQuestionActive, active, clearTransientOverlays, setHideReason]);
 
-  // Navigation effect: cancel outdated tutorials and reposition safely without hiding.
+  // Navigation effect: cancel outdated tutorials, sync config/context (15s throttled), and resume cross-route guide.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     clearTransientOverlays();
@@ -1292,6 +2405,7 @@ function Companion({
     setThinkingPending(false);
     pendingMessageRef.current = null;
     thinkingReqIdRef.current++;
+    void syncRuntimeRef.current(false);
 
     const snap = engine.getSnapshot();
     if (
@@ -1301,7 +2415,141 @@ function Companion({
       moveRef.current(dockRef.current, 300);
       engine.request('IDLE', 5);
     }
-  }, [path, engine, clearTransientOverlays]);
+
+    if (
+      ready &&
+      !blocked &&
+      pendingReplayStepRef.current &&
+      petRouteMatches(pendingReplayStepRef.current.route, path)
+    ) {
+      const resumeStep = pendingReplayStepRef.current;
+      pendingReplayStepRef.current = null;
+      const t = setTimeout(() => {
+        if (!blockedRef.current) openRef.current(resumeStep);
+      }, 280);
+      return () => clearTimeout(t);
+    }
+  }, [path, ready, blocked, engine, clearTransientOverlays]);
+
+  // Re-evaluate contextual intelligence when screen sub-tab or view-state changes (without re-triggering Home greeting).
+  const prevSubTabStateRef = useRef<string | undefined>(undefined);
+  const prevViewStateRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!ready || blocked || quietOnly || !petContextRef.current) {
+      prevSubTabStateRef.current = activeSubTab;
+      prevViewStateRef.current = activeViewState;
+      return;
+    }
+    const subChanged = prevSubTabStateRef.current !== activeSubTab;
+    const viewChanged = prevViewStateRef.current !== activeViewState;
+    prevSubTabStateRef.current = activeSubTab;
+    prevViewStateRef.current = activeViewState;
+    if (!subChanged && !viewChanged) return;
+
+    const ctx = petContextRef.current;
+    const now = Date.now();
+    const arenaDerived = deriveArenaPageContextEvents(
+      ctx,
+      settingsRef.current,
+      behaviorProfileRef.current,
+      now,
+      activeRoute,
+      activeSubTab,
+    );
+    const storeDerived = deriveStorePageContextEvents(
+      ctx,
+      settingsRef.current,
+      behaviorProfileRef.current,
+      now,
+      activeRoute,
+    );
+    for (const ev of [...arenaDerived, ...storeDerived]) {
+      const rule = ruleById(settingsRef.current, ev.ruleId);
+      eventQueue.enqueue(ev, rule, now);
+    }
+    evaluateContextualIntelligence(ctx);
+    if (subChanged && activeSubTab) {
+      const t = setTimeout(() => {
+        dispatchQueuedEventRef.current();
+      }, 450);
+      return () => clearTimeout(t);
+    }
+  }, [activeRoute, activeSubTab, activeViewState, ready, blocked, quietOnly, eventQueue, evaluateContextualIntelligence]);
+
+  // Cross-page & cross-tab Tour Continuation Engine: waits up to ~3s for destination screen + anchor to mount and measure.
+  useEffect(() => {
+    const pending = pendingTourRef.current;
+    if (!pending || !ready || blocked) return;
+
+    if (Date.now() - pending.createdAt > 30_000) {
+      pendingTourRef.current = null;
+      setPendingTourUi(null);
+      setPendingTourVersion((v) => v + 1);
+      return;
+    }
+
+    if (!petRouteMatches(pending.targetRoute, activeRoute)) return;
+    if (pending.targetSubTab && activeSubTab && pending.targetSubTab !== activeSubTab) return;
+
+    let cancelled = false;
+    let pollTimer: ReturnType<typeof setTimeout> | undefined;
+    let unsubReg: (() => void) | undefined;
+
+    const launchStep = () => {
+      if (cancelled || pendingTourRef.current !== pending || blockedRef.current) return;
+      cancelled = true;
+      if (pollTimer) clearTimeout(pollTimer);
+      unsubReg?.();
+      pendingTourRef.current = null;
+      setPendingTourUi(null);
+      setPendingTourVersion((v) => v + 1);
+      openRef.current(pending.step);
+    };
+
+    if (!pending.targetAnchorId) {
+      pollTimer = setTimeout(launchStep, 260);
+      return () => {
+        cancelled = true;
+        if (pollTimer) clearTimeout(pollTimer);
+      };
+    }
+
+    const anchorId = pending.targetAnchorId;
+    unsubReg = anchors.onRegister((regId) => {
+      if (regId === anchorId && !cancelled) {
+        void anchors.measure(anchorId).then((r) => {
+          if (r) launchStep();
+        });
+      }
+    });
+
+    let attempts = 0;
+    const poll = async () => {
+      if (cancelled || pendingTourRef.current !== pending) return;
+      const r = await anchors.measure(anchorId);
+      if (r) {
+        launchStep();
+        return;
+      }
+      attempts += 1;
+      if (attempts >= 20) {
+        cancelled = true;
+        unsubReg?.();
+        pendingTourRef.current = null;
+        setPendingTourUi(null);
+        setPendingTourVersion((v) => v + 1);
+        return;
+      }
+      pollTimer = setTimeout(() => void poll(), 150);
+    };
+    pollTimer = setTimeout(() => void poll(), 120);
+
+    return () => {
+      cancelled = true;
+      unsubReg?.();
+      if (pollTimer) clearTimeout(pollTimer);
+    };
+  }, [activeRoute, activeSubTab, ready, blocked, pendingTourVersion, anchors]);
 
   // Single atomic greeting & startup visibility coordinator.
   useEffect(() => {
@@ -1355,6 +2603,12 @@ function Companion({
     };
 
     const run = async () => {
+      // Quiet help routes render unobtrusively on tap only — never greet, peek, or auto-tour.
+      if (quietOnlyRef.current) {
+        showIdleFallback();
+        return;
+      }
+
       if (path === '/home' && greetingStatusRef.current === 'idle') {
         greetingStatusRef.current = 'pending';
         const effectiveHours = settingsRef.current.alwaysGreetOnOpen ? 0 : settingsRef.current.greetingHours;
@@ -1410,14 +2664,47 @@ function Companion({
           greetingStatusRef.current = 'done';
 
           if (anchor) {
-            const greetSize = responsiveSize(widthRef.current, 'GREETING');
-            const start = {
-              x: Math.max(4, Math.min(widthRef.current - greetSize - 4, anchor.x - rootOrigin.current.x)),
-              y: Math.max(
-                insetsTopRef.current + 4,
-                anchor.y - rootOrigin.current.y + (anchor.height - greetSize) / 2,
-              ),
-            };
+            const greetSize = responsiveSize(widthRef.current, settingsRef.current.assetConfig);
+            const xpAnchor = await anchors.measure('home.xp').catch(() => null);
+            const afterHelloX = anchor.x - rootOrigin.current.x + anchor.width + 6;
+            const xpSameRow = Boolean(xpAnchor && Math.abs(xpAnchor.y - anchor.y) < 64);
+            const maxClearX =
+              xpSameRow && xpAnchor
+                ? xpAnchor.x - rootOrigin.current.x - greetSize - 4
+                : widthRef.current - greetSize - 8;
+            const fitsAfterHello = afterHelloX <= maxClearX;
+            const start = fitsAfterHello
+              ? {
+                  x: Math.max(8, Math.min(widthRef.current - greetSize - 8, Math.round(afterHelloX))),
+                  y: Math.max(
+                    insetsTopRef.current + 52,
+                    Math.round(anchor.y - rootOrigin.current.y + (anchor.height - greetSize) / 2),
+                  ),
+                }
+              : {
+                  // Long name: align Pet cleanly right under the XP badge so neither heading nor XP overlaps.
+                  x: Math.max(
+                    8,
+                    Math.min(
+                      widthRef.current - greetSize - 8,
+                      Math.round(
+                        xpSameRow && xpAnchor
+                          ? xpAnchor.x + xpAnchor.width - rootOrigin.current.x - greetSize
+                          : widthRef.current - greetSize - 8,
+                      ),
+                    ),
+                  ),
+                  y: Math.max(
+                    insetsTopRef.current + 52,
+                    Math.round(
+                      (xpSameRow && xpAnchor
+                        ? xpAnchor.y + xpAnchor.height
+                        : anchor.y + anchor.height) -
+                        rootOrigin.current.y +
+                        6,
+                    ),
+                  ),
+                };
             jumpStart.current = start;
             position.setValue(start);
             setDestination(start);
@@ -1427,7 +2714,7 @@ function Companion({
             const unseenHome = availableRef.current.find((t) => t.trigger === 'visit' && !historyRef.current[t.id]);
             if (unseenHome) pendingHomeTutorialRef.current = true;
 
-            if (prefsRef.current.paused || motionReducedRef.current) {
+            if (prefsRef.current.hidden || motionReducedRef.current) {
               moveRef.current(dockRef.current, 0);
               engine.request('IDLE', 1);
             } else {
@@ -1447,16 +2734,22 @@ function Companion({
         }
       }
 
-      // Immediately ground companion in IDLE before awaiting any optional tutorial timer so non-home pages never stay HIDDEN.
+      // Immediately ground companion in IDLE before awaiting context or tutorial evaluation so pages never stay HIDDEN.
       showIdleFallback();
 
-      // Auto-trigger first visit tutorial only if eligible, within quiet session budget, and not experienced-tab-nagging.
+      // Wait until /v1/pet/context has finished loading before evaluating testsDone < 3 auto-tour rules.
+      if (!contextLoadedRef.current) {
+        await fetchContextRef.current(false);
+        if (cancelled || blockedRef.current || quietOnlyRef.current) return;
+      }
+
       const first = availableRef.current.find((t) => t.trigger === 'visit' && !historyRef.current[t.id]);
-      const testsDone = petContextRef.current?.learning.testsCompleted ?? 0;
+      const testsDone = petContextRef.current?.learning.testsCompleted ?? ((userXp ?? 0) > 100 ? 3 : 0);
       const enoughGapSinceLast =
         Date.now() - lastUnsolicitedAtRef.current >= (settingsRef.current.minSecondsBetweenUnsolicited ?? 90) * 1000;
       const canAutoTour =
         Boolean(first) &&
+        !prefsRef.current.hidden &&
         !prefsRef.current.paused &&
         !isEditableFocused() &&
         appearances.current < settingsRef.current.maxAppearances &&
@@ -1467,7 +2760,7 @@ function Companion({
 
       if (first && canAutoTour) {
         tutorialTimer = setTimeout(() => {
-          if (cancelled || isEditableFocused() || engine.getSnapshot().state === 'CELEBRATING') return;
+          if (cancelled || overlayOpenRef.current || prefsRef.current.paused || prefsRef.current.hidden || isEditableFocused() || engine.getSnapshot().state === 'CELEBRATING') return;
           appearances.current++;
           lastAppearance.current = Date.now();
           unsolicitedShownRef.current++;
@@ -1489,17 +2782,17 @@ function Companion({
       if (pollTimer) clearTimeout(pollTimer);
       if (contextTimer) clearTimeout(contextTimer);
     };
-  }, [ready, userId, blocked, path, prefs.hidden, anchors, engine, position, track, setHideReason]);
+  }, [ready, userId, userXp, blocked, path, prefs.hidden, anchors, engine, position, track, setHideReason]);
 
   // State machine spatial trajectories, post-greeting newcomer tour launch, corner peeking, and autonomous idle micro-behaviors.
   useEffect(() => {
-    if (state.state === 'HIDING' && (motionReduced || prefs.paused)) {
+    if (state.state === 'HIDING' && motionReduced) {
       engine.complete(state.token);
       return;
     }
 
     if (state.state === 'WALKING') {
-      if (prefs.paused) {
+      if (false) {
         activeWalkStopRef.current?.();
         activeWalkStopRef.current = null;
         if (walkStartedAtRef.current > 0) {
@@ -1545,7 +2838,7 @@ function Companion({
     }
 
     if (state.state === 'JUMPING') {
-      if (motionReduced || prefs.paused) {
+      if (motionReduced) {
         const stop = move(dock, 0);
         const t = setTimeout(() => {
           if (engine.getSnapshot().token === state.token) engine.complete(state.token);
@@ -1599,18 +2892,22 @@ function Companion({
     }
 
     if (state.state === 'HIDING') {
-      const targetX = hidingSlideTargetX(width, size, settings.dock === 'left');
+      const leftDock = settings.dock === 'left';
+      const railOffset = leftDock && hasNavRail ? 112 : 0;
+      const targetX = hidingSlideTargetX(width, size, leftDock, railOffset);
       return move({ x: targetX, y: destinationRef.current.y || dock.y }, HIDE_TOTAL_MS / Math.max(0.25, settings.speed), true);
     }
 
     if (state.state === 'PEEKING') {
-      const pSize = responsiveSize(width, 'PEEKING');
-      const px = rightEdgePeekX(width, pSize, settings.dock === 'left');
+      const pSize = responsiveSize(width, settings.assetConfig);
+      const leftPeek = isLeftPeekZone(peekZone);
+      const railOffset = leftPeek && hasNavRail ? 112 : 0;
+      const px = rightEdgePeekX(width, pSize, leftPeek, railOffset);
       const py = peekZoneY(peekZone, height, pSize, insets.top, insets.bottom);
       const stop = move({ x: px, y: py }, 260 / Math.max(0.25, settings.speed));
       if (!menu && !supportOpen) {
         const settleDelay = activeEvent || messageCard ? Math.round(PEEK_TOTAL_MS + 8200) : Math.round(PEEK_TOTAL_MS + 1400);
-        // Gentle corner peeks (both autonomous idle peeks and passive prompt peeks) glide back to dock if unclicked.
+        // Gentle corner peeks glide back to dock if unclicked.
         peekReturnTimerRef.current = setTimeout(() => {
           if (engine.getSnapshot().token === state.token) {
             setActiveEvent(null);
@@ -1629,7 +2926,7 @@ function Companion({
       };
     }
 
-    if (state.state === 'IDLE' && !menu && !tutorial && !messageCard && !supportOpen && !prefs.paused) {
+    if (state.state === 'IDLE' && !quietOnly && !menu && !tutorial && !messageCard && !supportOpen && !prefs.paused && !prefs.hidden) {
       // Launch deferred home newcomer walkthrough smoothly once greeting has settled at dock,
       // ahead of passive queued micro-events (so onboarding notifications don't hijack home.welcome).
       let homeTourTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1643,7 +2940,7 @@ function Companion({
       if (firstHome) {
         homeTourTimer = setTimeout(() => {
           pendingHomeTutorialRef.current = false;
-          if (engine.getSnapshot().token !== state.token || menu || tutorial || messageCard || supportOpen || isEditableFocused()) {
+          if (engine.getSnapshot().token !== state.token || overlayOpenRef.current || prefsRef.current.paused || prefsRef.current.hidden || isEditableFocused()) {
             return;
           }
           appearances.current++;
@@ -1714,7 +3011,11 @@ function Companion({
       }
 
       let idlePeekTimer: ReturnType<typeof setTimeout> | undefined;
-      if (settings.peekingEnabled && settings.autonomyEnabled) {
+      if (
+        settings.peekingEnabled &&
+        settings.autonomyEnabled &&
+        !settings.assetConfig?.disabledAnimations?.includes('Corner_Peeking')
+      ) {
         const waitSec = Math.max(30, Math.round(settings.idlePeekSeconds * rng.range(0.75, 1.35)));
         idlePeekTimer = setTimeout(() => {
           if (engine.getSnapshot().token !== state.token || menu || tutorial || messageCard || supportOpen || isEditableFocused()) {
@@ -1748,7 +3049,9 @@ function Companion({
     activeEvent,
     peekZone,
     motionReduced,
-    prefs.paused,
+    quietOnly,
+    hasNavRail,
+    prefs.hidden,
     insets.top,
     insets.bottom,
     position,
@@ -1760,9 +3063,10 @@ function Companion({
     rng,
     triggerPeekZone,
     selectPeekZone,
+    prefs.paused,
   ]);
 
-  // Measure targets without changing the reading position; scrolling requires the explicit action.
+  // Measure targets without changing the reading position; scrolling requires the explicit user tap.
   useEffect(() => {
     if (!tutorial?.anchor || blocked) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -1772,9 +3076,20 @@ function Companion({
     const isNav = isEdgeUiAnchor(tutorial.anchor);
 
     const measure = async () => {
+      measureRootOrigin();
       const r = await anchors.measure(tutorial.anchor);
       if (!alive) return;
-      const local = r ? { ...r, x: r.x - rootOrigin.current.x, y: r.y - rootOrigin.current.y } : null;
+      const local: Rect | null = r
+        ? {
+            ...r,
+            x: r.x - rootOrigin.current.x,
+            y: r.y - rootOrigin.current.y,
+            ...(r.clipTop !== undefined ? { clipTop: r.clipTop - rootOrigin.current.y } : {}),
+            ...(r.clipBottom !== undefined ? { clipBottom: r.clipBottom - rootOrigin.current.y } : {}),
+            ...(r.clipLeft !== undefined ? { clipLeft: r.clipLeft - rootOrigin.current.x } : {}),
+            ...(r.clipRight !== undefined ? { clipRight: r.clipRight - rootOrigin.current.x } : {}),
+          }
+        : null;
       const inView = visible(local, width, height, insets.top, isNav);
 
       setTargetOffscreen(Boolean(local && !inView));
@@ -1786,6 +3101,7 @@ function Companion({
 
     void measure();
     const unsubScroll = anchors.onScrollChange(() => void measure());
+    const unsubNativeScroll = subscribePetScrollActivity(() => void measure());
     const unsubReg = anchors.onRegister((id) => {
       if (id === tutorial.anchor) void measure();
     });
@@ -1793,10 +3109,11 @@ function Companion({
     return () => {
       alive = false;
       unsubScroll();
+      unsubNativeScroll();
       unsubReg();
       clearInterval(timer);
     };
-  }, [tutorial, anchors, blocked, width, height, insets.top]);
+  }, [tutorial, anchors, blocked, width, height, insets.top, measureRootOrigin]);
 
   // Walk & auto-correct trajectory dynamically toward moving/scrolled element ID.
   useEffect(() => {
@@ -1819,15 +3136,9 @@ function Companion({
     }
 
     const isNav = tutorial.anchor.startsWith('nav.');
-    const requestedState: 'POINTING_LEFT' | 'POINTING_RIGHT' | 'THINKING' =
-      tutorial.animation === 'Thinking'
-        ? 'THINKING'
-        : tutorial.animation === 'Pointing_Right'
-          ? 'POINTING_RIGHT'
-          : 'POINTING_LEFT';
 
     // Bucket positions into 6px grid during rapid smooth scrolls to track cleanly without walk-cycle jitter.
-    const pointSize = responsiveSize(width, requestedState);
+    const pointSize = responsiveSize(width, settings.assetConfig);
     const qx = Math.round(target.x / 6) * 6;
     const qy = Math.round(target.y / 6) * 6;
     const targetKey = `${tutorial.id}:${qx},${qy},${Math.round(target.width)},${Math.round(target.height)},${Math.round(width)},${Math.round(height)}`;
@@ -1838,7 +3149,7 @@ function Companion({
     walkedTargetKeyRef.current = targetKey;
 
     const preferredSide = tutorial.animation === 'Pointing_Left' ? 'left' : tutorial.animation === 'Pointing_Right' ? 'right' : undefined;
-    const p = beside(target, width, height, pointSize, preferredSide, insets.top, insets.bottom, isNav);
+    const p = beside(target, width, height, pointSize, preferredSide, insets.top, insets.bottom, isNav, hasNavRail);
 
     const dest = p ?? (() => {
       const aboveY = target.y - pointSize - 12;
@@ -1862,7 +3173,7 @@ function Companion({
     activeWalkStopRef.current?.();
     activeWalkStopRef.current = null;
 
-    if (prefsRef.current.paused || motionReducedRef.current) {
+    if (prefsRef.current.hidden || motionReducedRef.current) {
       move(dest, 0);
       engine.request(finalPose, 10);
       return;
@@ -1882,34 +3193,206 @@ function Companion({
     pendingWalkActionRef.current = { nextState: finalPose };
     activeWalkStopRef.current = move(dest, dur, true);
     engine.request('WALKING', 10);
-  }, [target, targetOffscreen, tutorial, engine, move, width, height, path, insets.top, insets.bottom]);
+  }, [target, targetOffscreen, tutorial, engine, move, width, height, path, insets.top, insets.bottom, hasNavRail, settings.assetConfig]);
+
+  const findTutorialStep = useCallback(
+    (
+      id: string,
+      currentRoute: string,
+      allowCrossRoute: boolean,
+      tutorialsList: PetTutorial[],
+    ): PetTutorial | undefined => {
+      const fromSettings = tutorialsList.find((t) => t.id === id && t.enabled);
+      if (!fromSettings) return undefined;
+      return allowCrossRoute || petRouteMatches(fromSettings.route, currentRoute) ? fromSettings : undefined;
+    },
+    [],
+  );
+
+  const computeContinuationStep = useCallback(
+    (
+      step: PetTutorial,
+      currentRoute: string,
+      currentSubTab: string | undefined,
+      tutorialsList: PetTutorial[],
+    ): { step: PetTutorial; targetRoute: string; targetSubTab?: string; targetAnchorId?: string } | null => {
+      const resolvedNext = step.next ? findTutorialStep(step.next, currentRoute, true, tutorialsList) : undefined;
+      if (resolvedNext) {
+        const isDifferentPage = !petRouteMatches(resolvedNext.route, currentRoute);
+        const isDifferentTab = Boolean(resolvedNext.subTab && resolvedNext.subTab !== currentSubTab);
+        if (isDifferentPage || isDifferentTab || step.continueRoute || step.continueTab) {
+          return {
+            step: resolvedNext,
+            targetRoute: step.continueRoute || resolvedNext.route,
+            targetSubTab: step.continueTab || resolvedNext.subTab,
+            targetAnchorId: step.continueAnchorId || resolvedNext.anchor || undefined,
+          };
+        }
+        return null;
+      }
+
+      if (step.continueRoute || step.continueTab || step.continueAnchorId) {
+        const targetRoute = step.continueRoute || currentRoute;
+        const targetSubTab = step.continueTab;
+        const targetAnchorId = step.continueAnchorId || undefined;
+        const matchInTutorials = tutorialsList.find(
+          (t) =>
+            t.enabled &&
+            petRouteMatches(t.route, targetRoute) &&
+            (!targetSubTab || !t.subTab || t.subTab === targetSubTab) &&
+            (!targetAnchorId || t.anchor === targetAnchorId),
+        );
+        if (matchInTutorials) {
+          return {
+            step: matchInTutorials,
+            targetRoute,
+            targetSubTab: targetSubTab || matchInTutorials.subTab,
+            targetAnchorId: targetAnchorId || matchInTutorials.anchor || undefined,
+          };
+        }
+        const targetEntry = resolvePetPageEntry(targetRoute);
+        const anchorSpec = targetAnchorId
+          ? targetEntry?.anchors.find((a) => a.id === targetAnchorId)
+          : targetEntry?.anchors.find(
+              (a) =>
+                !a.id.endsWith('.greeting') &&
+                !a.id.endsWith('.overview') &&
+                (!targetSubTab || !a.subTab || a.subTab === targetSubTab),
+            );
+        const destLabelEn = anchorSpec?.labelEn || targetEntry?.titleEn || pageLabel(targetRoute, false);
+        const destLabelHi = anchorSpec?.labelHi || targetEntry?.titleHi || pageLabel(targetRoute, true);
+        const syntheticStep: PetTutorial = {
+          id: `cont:${step.id}->${targetRoute}:${targetSubTab ?? ''}:${anchorSpec?.id ?? targetAnchorId ?? ''}`,
+          route: targetRoute,
+          ...(targetSubTab ? { subTab: targetSubTab } : {}),
+          anchor: anchorSpec?.id ?? targetAnchorId ?? '',
+          ...(step.funnel ? { funnel: step.funnel } : {}),
+          en: anchorSpec
+            ? `Here is ${destLabelEn}. Tap "Got it" or interact to continue.`
+            : `Welcome to ${destLabelEn}. Let’s continue from here!`,
+          hi: anchorSpec
+            ? `यहाँ "${destLabelHi}" है। आगे बढ़ने के लिए "समझ गया" दबाएँ।`
+            : `${destLabelHi} में स्वागत है। यहाँ से आगे बढ़ें!`,
+          animation: anchorSpec ? 'Pointing_Left' : 'Greetings',
+          trigger: 'manual',
+          completion: 'acknowledge',
+          next: '',
+          priority: step.priority,
+          minXp: 0,
+          audience: 'ALL',
+          enabled: true,
+        };
+        return {
+          step: syntheticStep,
+          targetRoute,
+          targetSubTab,
+          targetAnchorId: syntheticStep.anchor || undefined,
+        };
+      }
+      return null;
+    },
+    [findTutorialStep],
+  );
+
+  const resolveStepById = useCallback(
+    (id: string, allowCrossRoute = true): PetTutorial | undefined => {
+      const curRoute = activeRouteRef.current;
+      const dyn = dynamicGuideMapRef.current.get(id);
+      if (dyn && (allowCrossRoute || petRouteMatches(dyn.route, curRoute))) return dyn;
+      return findTutorialStep(id, curRoute, allowCrossRoute, settingsRef.current.tutorials);
+    },
+    [findTutorialStep],
+  );
+
+  const navigateToTourStep = useCallback(
+    (cont: { step: PetTutorial; targetRoute: string; targetSubTab?: string; targetAnchorId?: string }) => {
+      dynamicGuideMapRef.current.set(cont.step.id, cont.step);
+      pendingTourRef.current = {
+        ...cont,
+        createdAt: Date.now(),
+      };
+      setPendingTourUi({
+        step: cont.step,
+        targetRoute: cont.targetRoute,
+        targetSubTab: cont.targetSubTab,
+        targetAnchorId: cont.targetAnchorId,
+      });
+      setPendingTourVersion((v) => v + 1);
+      menuShownLoggedRef.current = false;
+      setSupportComposePrefill({});
+      clearTransientOverlays();
+      const normalizedTarget = cont.targetRoute.replace(/\/\*$/, '') || '/home';
+      const url =
+        cont.targetSubTab && !normalizedTarget.includes('?')
+          ? `${normalizedTarget}?tab=${encodeURIComponent(cont.targetSubTab)}`
+          : normalizedTarget;
+      trackTelemetryFunnel(cont.step.funnel ?? 'tour', 'tour_continue', normalizedTarget, {
+        tab: cont.targetSubTab,
+        stepId: cont.step.id,
+      });
+      if (!petRouteMatches(normalizedTarget, activeRouteRef.current) || cont.targetSubTab) {
+        router.push(url as never);
+      }
+    },
+    [clearTransientOverlays],
+  );
+
+  const advanceInteractiveStep = useCallback(
+    (step: PetTutorial): boolean => {
+      const cont = computeContinuationStep(
+        step,
+        activeRouteRef.current,
+        activeSubTabRef.current,
+        settingsRef.current.tutorials,
+      );
+      if (cont) {
+        navigateToTourStep(cont);
+        return true;
+      }
+      const samePageNext = step.next ? resolveStepById(step.next, false) : undefined;
+      if (samePageNext) {
+        openRef.current(samePageNext);
+        return true;
+      }
+      return false;
+    },
+    [computeContinuationStep, navigateToTourStep, resolveStepById],
+  );
 
   // Real target interaction tracking across ALL anchored UI elements (clicks, choices, psychology) + interactive tutorial completion.
   useEffect(
     () =>
       anchors.onInteraction((id) => {
-        updateBehaviorProfile((prev) => {
-          const next = recordAnchorInteraction(prev, id, petContextRef.current);
+        if (prefsRef.current.personalizationConsent !== false) {
+          updateBehaviorProfile((prev) => {
+            const next = recordAnchorInteraction(prev, id, petContextRef.current);
+            const specificEvent = eventForAnchorClick(id);
+            if (specificEvent) {
+              track(specificEvent, id, `click:${id}`, { persona: next.persona, coinStage: next.coinStage });
+            }
+            return next;
+          });
+        } else {
           const specificEvent = eventForAnchorClick(id);
-          if (specificEvent) {
-            track(specificEvent, id, `click:${id}`, { persona: next.persona, coinStage: next.coinStage });
-          }
-          return next;
-        });
+          if (specificEvent) track(specificEvent, id, `click:${id}`);
+        }
 
         const step = tutorialRef.current;
         if (step?.completion === 'interact' && step.anchor === id) {
           track('target_interacted', step.id);
           record(step, 'completed');
+          if (advanceInteractiveStep(step)) {
+            return;
+          }
           clearTransientOverlays();
           moveRef.current(dockRef.current, 450);
           engine.request('IDLE', 10);
         }
       }),
-    [anchors, track, record, clearTransientOverlays, engine, updateBehaviorProfile],
+    [anchors, track, record, clearTransientOverlays, engine, updateBehaviorProfile, advanceInteractiveStep],
   );
 
-  // Genuine XP / milestone Celebration reaction.
+  // Genuine XP / milestone Celebration reaction (deduped against context level_up events).
   useEffect(() => {
     const xp =
       contextBaselineDoneRef.current && ctxXp !== undefined && userXp !== undefined
@@ -1924,60 +3407,65 @@ function Companion({
       prevXp.current = null;
       return;
     }
-    if (blocked) return;
+    if (blocked || quietOnly) return;
     const prev = prevXp.current;
     prevXp.current = xp;
-    if (prev !== null && xp > prev && !blocked && !prefs.hidden && !prefs.paused && settings.celebrate) {
-      clearTransientOverlays();
-      move(dock, 0);
+    if (prev !== null && xp > prev && !blocked && !quietOnly && !prefs.hidden && !prefs.paused && settings.celebrate) {
       const levelCap = config?.['gamification.coins']?.xpPerLevel ?? 100;
       const oldLevel = Math.floor(prev / Math.max(1, levelCap)) + 1;
       const newLevel = Math.floor(xp / Math.max(1, levelCap)) + 1;
-      const text =
-        newLevel > oldLevel
-          ? renderPetTemplate(hi ? settings.customStrings.celebrateLevelHi : settings.customStrings.celebrateLevelEn, {
-              level: newLevel,
-              xp,
-            })
-          : renderPetTemplate(hi ? settings.customStrings.celebrateXpHi : settings.customStrings.celebrateXpEn, { xp });
+      const isLevelUp = newLevel > oldLevel;
+
+      if (isLevelUp) {
+        if (lastCelebratedLevelRef.current !== null && newLevel <= lastCelebratedLevelRef.current) {
+          return;
+        }
+        lastCelebratedLevelRef.current = newLevel;
+        eventQueue.clearRule('level_up');
+        track('level_up', undefined, `lvl:${newLevel}`);
+      }
+
+      clearTransientOverlays();
+      move(dock, 0);
+      const text = isLevelUp
+        ? renderPetTemplate(hi ? settings.customStrings.celebrateLevelHi : settings.customStrings.celebrateLevelEn, {
+            level: newLevel,
+            xp,
+          })
+        : renderPetTemplate(hi ? settings.customStrings.celebrateXpHi : settings.customStrings.celebrateXpEn, { xp });
       showMessage({ text });
       engine.request('CELEBRATING', 25);
     }
-  }, [userXp, ctxXp, userId, blocked, prefs.hidden, prefs.paused, settings.celebrate, settings.customStrings, config, move, dock, hi, engine, clearTransientOverlays, showMessage]);
-
-  const hideCompanion = () => {
-    if (tutorial) record(tutorial, 'dismissed');
-    clearTransientOverlays();
-    setThinkingPending(false);
-    pendingMessageRef.current = null;
-    thinkingReqIdRef.current++;
-    setHideReason('user_dismissed');
-    track('hidden');
-
-    const startEdge = hidingStartX(width, size, settings.dock === 'left');
-    const distToEdge = Math.abs(destinationRef.current.x - startEdge);
-    if (!motionReduced && !prefs.paused && distToEdge > 36) {
-      const edgeTarget = { x: startEdge, y: dock.y };
-      const dur = walkDuration(destinationRef.current, edgeTarget, settings.speed);
-      walkDurationRef.current = dur;
-      walkDestRef.current = edgeTarget;
-      pendingWalkActionRef.current = { nextState: 'HIDING' };
-      move(edgeTarget, dur, true);
-      engine.request('WALKING', 100);
-    } else {
-      position.setValue({ x: startEdge, y: destinationRef.current.y || dock.y });
-      setDestination({ x: startEdge, y: destinationRef.current.y || dock.y });
-      engine.request('HIDING', 100);
-    }
-    savePrefs({ ...prefs, hidden: true });
-  };
+  }, [
+    userXp,
+    ctxXp,
+    userId,
+    blocked,
+    quietOnly,
+    prefs.hidden,
+    prefs.paused,
+    settings.celebrate,
+    settings.customStrings,
+    config,
+    move,
+    dock,
+    hi,
+    engine,
+    eventQueue,
+    track,
+    clearTransientOverlays,
+    showMessage,
+  ]);
 
   const next = () => {
     if (!tutorial || tutorial.completion !== 'acknowledge') return;
     record(tutorial, 'acknowledged');
-    const following = settings.tutorials.find(
-      (t) => t.id === tutorial.next && t.enabled && petRouteMatches(t.route, path),
-    );
+    const cont = computeContinuationStep(tutorial, activeRoute, activeSubTab, settings.tutorials);
+    if (cont) {
+      navigateToTourStep(cont);
+      return;
+    }
+    const following = tutorial.next ? resolveStepById(tutorial.next, false) : undefined;
     if (following) open(following);
     else dismissToIdle();
   };
@@ -1989,12 +3477,19 @@ function Companion({
     while (cur && !seen.has(cur.id)) {
       seen.add(cur.id);
       record(cur, 'skipped');
-      cur = cur.next ? settings.tutorials.find((t) => t.id === cur!.next && petRouteMatches(t.route, path)) : undefined;
+      cur = cur.next ? resolveStepById(cur.next, true) : undefined;
     }
+    pendingTourRef.current = null;
+    setPendingTourUi(null);
+    setPendingTourVersion((v) => v + 1);
     dismissToIdle();
   };
 
   const replayBeginnerGuide = () => {
+    if (quietOnly) {
+      void startPageGuide();
+      return;
+    }
     const startStep =
       available.find((t) => t.id === 'home.welcome') ??
       available.find((t) => t.id === 'home.1') ??
@@ -2002,16 +3497,18 @@ function Companion({
       settings.tutorials.find((t) => t.id === 'home.welcome') ??
       settings.tutorials.find((t) => t.id === 'home.1');
     if (startStep) {
-      if (startStep.route !== path) {
+      if (!petRouteMatches(startStep.route, activeRoute)) {
+        pendingReplayStepRef.current = startStep;
         clearTransientOverlays();
         router.push(startStep.route as never);
       } else {
         open(startStep);
       }
     } else {
-      runThinkingLookup('tip');
+      void startPageGuide();
     }
   };
+  void replayBeginnerGuide;
 
   const handleSubmitSupport = async (payload: SupportTicketPayload) => {
     setSupportBusy(true);
@@ -2027,146 +3524,362 @@ function Companion({
       void fetchContext(true);
     } catch (e) {
       setSupportError(
-        e instanceof ApiError && e.status > 0
-          ? e.message
-          : hi
-            ? 'संदेश भेजा नहीं जा सका — इंटरनेट जाँचकर दोबारा प्रयास करें। आपका विवरण सुरक्षित है।'
-            : 'Could not send — check your connection and tap Retry. Your message is saved.',
+        e instanceof ApiError && e.status > 0 ? e.message : t('pet.supportErrorNetwork'),
       );
     } finally {
       setSupportBusy(false);
     }
   };
 
-  const unfinishedAttempt = petContext?.learning.unfinishedAttempt;
-  const unreadCount = petContext?.notifications.unreadCount ?? 0;
-  const contestsEnabled = config?.['features.flags']?.tournaments !== false || config?.['features.flags']?.duels !== false;
-  const walletEnabled = Boolean(config?.['wallet.settings']?.enabled);
-  const firstName = petContext?.user.firstName ?? user?.displayName.split(' ')[0] ?? '';
-  const coinsAvailable = petContext?.wallet.availableCoins;
-  const explainLabel = hi ? `${pageLabel(path, true)} समझाएँ` : 'Explain this page';
-  const menuHeaderNote = firstName
-    ? coinsAvailable !== undefined && walletEnabled
-      ? hi
-        ? `नमस्ते ${firstName} · ${coinsAvailable} कॉइन`
-        : `Hi ${firstName} · ${coinsAvailable} Coins`
-      : hi
-        ? `नमस्ते ${firstName}`
-        : `Hi ${firstName}`
-    : undefined;
+  const openQuickReplyRef = useRef<(qr: PetContextualQuickReply, siblings: PetContextualQuickReply[]) => void>(() => {});
+  const openQuickReply = useCallback(
+    (qr: PetContextualQuickReply, siblings: PetContextualQuickReply[]) => {
+      const followUps: PetQuickReply[] = siblings
+        .filter((s) => s.id !== qr.id)
+        .slice(0, 3)
+        .map((s) => ({
+          id: s.id,
+          label: hi ? s.labelHi : s.labelEn,
+          onPress: () => openQuickReplyRef.current(s, siblings),
+        }));
 
-  const pendingOrder = petContext?.commerce?.pendingOrFailedOrder ?? null;
+      const targetRoute = qr.route
+        ? qr.subTab && !qr.route.includes('?')
+          ? `${qr.route}?tab=${encodeURIComponent(qr.subTab)}`
+          : qr.route
+        : undefined;
 
-  const menuItems: PetMenuItem[] = [
-    ...(pendingOrder
-      ? [
-          {
-            id: 'recover-order',
-            icon: 'card-outline' as const,
-            label: hi ? 'लंबित / विफल भुगतान देखें' : 'Check pending / failed order',
-            badge: pendingOrder.status === 'FAILED' ? '!' : undefined,
-            onPress: () => {
-              clearTransientOverlays();
-              router.push(`/orders/${pendingOrder.id}` as never);
-            },
-          },
-        ]
-      : []),
-    {
-      id: 'promotion-preference',
-      icon: 'options-outline',
-      label: prefs.promotionsDisabled
-        ? (hi ? 'प्रचार संदेश चालू करें' : 'Allow promotions')
-        : (hi ? 'प्रचार संदेश बंद करें' : 'Turn off promotions'),
+      trackTelemetryFunnel(qr.funnel ?? 'assistant', 'quick_reply', activeRouteRef.current, {
+        id: qr.id,
+        targetRoute,
+      });
+      if (qr.funnel) {
+        updateBehaviorProfile((p) => recordRecommendationFollowed(p, `qr:${qr.id}`));
+      }
+
+      clearTransientOverlays();
+      showMessage({
+        text: hi ? qr.replyHi : qr.replyEn,
+        ...(targetRoute && (qr.actionLabelEn || qr.actionLabelHi)
+          ? {
+              actionLabel: hi ? qr.actionLabelHi || qr.actionLabelEn : qr.actionLabelEn || qr.actionLabelHi,
+              onAction: () => {
+                clearTransientOverlays();
+                router.push(targetRoute as never);
+              },
+            }
+          : qr.scrollAnchorId
+            ? {
+                actionLabel: hi ? qr.actionLabelHi || 'वहाँ दिखाएँ' : qr.actionLabelEn || 'Show me',
+                onAction: () => {
+                  clearTransientOverlays();
+                  anchors.scrollToAnchor(qr.scrollAnchorId!, !motionReducedRef.current);
+                },
+              }
+            : {}),
+        ...(followUps.length > 0 ? { quickReplies: followUps } : {}),
+      });
+    },
+    [anchors, clearTransientOverlays, hi, showMessage, updateBehaviorProfile],
+  );
+  useEffect(() => {
+    openQuickReplyRef.current = openQuickReply;
+  }, [openQuickReply]);
+
+  const handleQuickQuestion = useCallback(
+    (question: string) => {
+      const trimmed = question.trim();
+      if (!trimmed) return;
+      const res = answerQuickSupportQuestion(
+        trimmed,
+        petContextRef.current,
+        settingsRef.current,
+        activeRouteRef.current,
+        hi,
+        activeSubTabRef.current,
+      );
+      trackTelemetryFunnel('support', 'quick_question', activeRouteRef.current, {
+        answered: res.answered,
+        len: trimmed.length,
+        subTab: activeSubTabRef.current,
+      });
+
+      const followUps: PetQuickReply[] = (res.quickReplies ?? []).slice(0, 3).map((qr) => ({
+        id: qr.id,
+        label: hi ? qr.labelHi : qr.labelEn,
+        onPress: () => openQuickReplyRef.current(qr, res.quickReplies ?? []),
+      }));
+
+      clearTransientOverlays();
+      const canSupportTicket =
+        settingsRef.current.supportEnabled && (petContextRef.current?.support.ticketsEnabled ?? true);
+      showMessage({
+        text: res.text,
+        ...(res.actionLabel && res.actionRoute
+          ? {
+              actionLabel: res.actionLabel,
+              onAction: () => {
+                clearTransientOverlays();
+                router.push(res.actionRoute as never);
+              },
+            }
+          : {}),
+        ...(canSupportTicket
+          ? {
+              secondaryActionLabel: res.secondaryLabel || (hi ? 'सहायता टिकट बनाएँ' : 'Ask Support'),
+              onSecondaryAction: () => {
+                setSupportComposePrefill({ subject: trimmed.slice(0, 120), view: 'compose' });
+                setSupportFromMenu(true);
+                clearTransientOverlays();
+                setSupportOpen(true);
+                track('support_started');
+                void fetchContextRef.current(true);
+              },
+            }
+          : res.secondaryLabel && res.secondaryRoute
+            ? {
+                secondaryActionLabel: res.secondaryLabel,
+                onSecondaryAction: () => {
+                  clearTransientOverlays();
+                  router.push(res.secondaryRoute as never);
+                },
+              }
+            : {}),
+        ...(followUps.length > 0 ? { quickReplies: followUps } : {}),
+      });
+    },
+    [clearTransientOverlays, hi, showMessage, track],
+  );
+
+  const pageEntry = resolvePetPageEntry(activeRoute);
+  const pageTitle = pageEntry ? (hi ? pageEntry.titleHi : pageEntry.titleEn) : pageLabel(activeRoute, hi);
+
+  const { contextSummary, subTabLabel, recommendations, menuQuickReplies } = useMemo(() => {
+    if (quietOnly) {
+      const quietSummary = (() => {
+        if (activeRoute === '/onboarding') {
+          return hi
+            ? 'अपनी भाषा, कक्षा या परीक्षा और दैनिक अभ्यास लक्ष्य चुनें। आप इन्हें बाद में सेटिंग्स में कभी भी बदल सकते हैं।'
+            : 'Choose your language, class or exam, and daily practice target. You can update these anytime in Settings.';
+        }
+        if (activeRoute === '/join') {
+          return hi
+            ? 'आगे बढ़ने से पहले आमंत्रण कोड विवरण जाँचें और खाता सेटअप पूरा करें।'
+            : 'Review your invite code details here before continuing with setup.';
+        }
+        if (activeRoute.startsWith('/wallet/topup')) {
+          return hi
+            ? 'भुगतान से पहले कॉइन पैक व नियम जाँचें। खरीदे गए कॉइन पेड प्रतियोगिताओं व सीरीज़ में काम आते हैं।'
+            : 'Review coin packs and usage notes before paying. Purchased Coins unlock paid contests and test series.';
+        }
+        if (activeRoute.startsWith('/wallet/reward/')) {
+          return hi
+            ? 'रिडीम करने से पहले आवश्यक अर्जित कॉइन, स्टॉक और पात्रता शर्तें जाँचें।'
+            : 'Check required Earned Coins, stock, and eligibility rules before confirming this reward.';
+        }
+        if (activeRoute.startsWith('/orders/')) {
+          return hi
+            ? 'यहाँ आपके ऑर्डर का भुगतान विवरण, रसीद और सुरक्षित पुनः प्रयास विकल्प दिखते हैं।'
+            : 'Inspect your payment status, receipt details, and safe retry or support options here.';
+        }
+        if (activeRoute === '/duels/play') {
+          return hi
+            ? 'सटीक और तेज़ उत्तर दें; हर प्रश्न के बाद अंक और अंत में परिणाम अपडेट होते हैं।'
+            : 'Answer accurately and quickly; scores update after each question and results appear at the end.';
+        }
+        return t('pet.quietSummary');
+      })();
+      return {
+        contextSummary: quietSummary,
+        subTabLabel: undefined as string | undefined,
+        recommendations: [] as PetRecommendation[],
+        menuQuickReplies: [] as PetQuickReply[],
+      };
+    }
+
+    const view = buildContextualAssistantView(
+      activeRoute,
+      petContext,
+      behaviorProfile,
+      settings,
+      prefs,
+      hi,
+      {
+        subTab: activeSubTab,
+        viewState: activeViewState,
+        revenueActions: uiIntelligence.revenueActions,
+        decision: uiIntelligence.decision,
+        psychologyProfile: uiIntelligence.psychologyProfile,
+      },
+    );
+
+    const mappedRecs: PetRecommendation[] = view.actions.slice(0, 3).map((act) => ({
+      id: act.id,
+      title: hi ? act.titleHi || act.titleEn || act.labelHi : act.titleEn || act.labelEn,
+      detail: hi ? act.detailHi || act.detailEn : act.detailEn || act.detailHi,
+      badge: hi ? act.badgeHi || act.badgeEn : act.badgeEn || act.badgeHi,
+      actionLabel: hi ? act.labelHi : act.labelEn,
       onPress: () => {
-        const nextDisabled = !prefs.promotionsDisabled;
-        savePrefs({ ...prefs, promotionsDisabled: nextDisabled });
-        if (nextDisabled) {
-          track('promotions_opted_out', undefined, `optout:${Math.floor(Date.now() / 60_000)}`);
-          eventQueue.clearAll();
+        updateBehaviorProfile((p) => recordRecommendationFollowed(p, act.id));
+        trackTelemetryFunnel(act.funnel ?? 'assistant', 'pet_rec_click', activeRouteRef.current, {
+          id: act.id,
+          targetRoute: act.route,
+          subTab: act.subTab,
+        });
+        if (act.campaignId || act.id.startsWith('opt:') || act.id.startsWith('hint:') || act.id.startsWith('dec:')) {
+          sendDelivery('click', {
+            deliveryId: `menu:${act.id}`,
+            sourceKind: act.campaignId ? 'campaign' : 'menu_recommendation',
+            sourceId: act.campaignId ?? act.id,
+            campaignId: act.campaignId,
+            variantId: act.variantId,
+            actionId: act.id,
+          });
         }
         clearTransientOverlays();
-      },
-    },
-    {
-      id: 'ads',
-      icon: 'megaphone-outline',
-      label: hi ? 'प्रचार और इवेंट देखें' : 'Explore promotions & events',
-      onPress: () => runThinkingLookup('ads'),
-    },
-    {
-      id: 'explain',
-      icon: 'compass-outline',
-      label: explainLabel,
-      onPress: explain,
-    },
-    ...(walletEnabled
-      ? [
-          {
-            id: 'coins',
-            icon: 'wallet-outline' as const,
-            label: hi ? 'कॉइन, रेफ़रल और टॉप-अप' : 'Coins, referral & top-up',
-            onPress: () => runThinkingLookup('coins'),
-          },
-        ]
-      : []),
-    ...(contestsEnabled
-      ? [
-          {
-            id: 'contests',
-            icon: 'trophy-outline' as const,
-            label: hi ? 'प्रतियोगिता, नियम और 1v1' : 'Contests, rules & 1v1',
-            onPress: () => runThinkingLookup('contests'),
-          },
-        ]
-      : []),
-    {
-      id: 'next',
-      icon: 'sparkles-outline',
-      label: hi ? 'आगे क्या अभ्यास करें?' : 'What should I practise next?',
-      onPress: () => runThinkingLookup('next'),
-    },
-    unfinishedAttempt
-      ? {
-          id: 'continue',
-          icon: 'play-circle-outline',
-          label: hi ? 'अधूरा टेस्ट जारी रखें' : 'Continue unfinished test',
-          onPress: () => {
-            clearTransientOverlays();
-            router.push(`/exam/${unfinishedAttempt.attemptId}` as never);
-          },
+        if (
+          act.scrollAnchorId &&
+          (!act.route || petRouteMatches(act.route, activeRouteRef.current)) &&
+          (!act.subTab || act.subTab === activeSubTabRef.current)
+        ) {
+          anchors.scrollToAnchor(act.scrollAnchorId, !motionReducedRef.current);
+          return;
         }
-      : {
-          id: 'progress',
-          icon: 'stats-chart-outline',
-          label: hi ? 'मेरी प्रगति व स्तर' : 'Show my progress',
-          onPress: () => runThinkingLookup('progress'),
-        },
-    ...(settings.notificationsEnabled
-      ? [
-          {
-            id: 'notifications',
-            icon: 'notifications-outline' as const,
-            label: hi ? 'सूचनाएँ देखें' : 'Show notifications',
-            ...(unreadCount > 0 ? { badge: unreadCount > 9 ? '9+' : String(unreadCount) } : {}),
-            onPress: () => {
-              clearTransientOverlays();
-              router.push('/notifications' as never);
-            },
-          },
-        ]
-      : []),
-    ...(settings.supportEnabled
-      ? [
-          {
-            id: 'support',
-            icon: 'help-buoy-outline' as const,
-            label: hi ? 'सहायता से संपर्क करें' : 'Contact support',
-            onPress: () => runThinkingLookup('support'),
-          },
-        ]
-      : []),
-  ];
+        if (act.route) {
+          const target =
+            act.subTab && !act.route.includes('?')
+              ? `${act.route}?tab=${encodeURIComponent(act.subTab)}`
+              : act.route;
+          router.push(target as never);
+        }
+      },
+    }));
+
+    const replyList = view.quickReplies ?? [];
+    const mappedQuickReplies: PetQuickReply[] = replyList.slice(0, 4).map((qr) => ({
+      id: qr.id,
+      label: hi ? qr.labelHi : qr.labelEn,
+      onPress: () => openQuickReplyRef.current(qr, replyList),
+    }));
+
+    return {
+      contextSummary: hi ? view.summaryHi : view.summaryEn,
+      subTabLabel: hi ? view.subTabLabelHi || view.subTabLabelEn : view.subTabLabelEn || view.subTabLabelHi,
+      recommendations: mappedRecs,
+      menuQuickReplies: mappedQuickReplies,
+    };
+  }, [
+    quietOnly,
+    activeRoute,
+    activeSubTab,
+    activeViewState,
+    hi,
+    t,
+    petContext,
+    behaviorProfile,
+    settings,
+    prefs,
+    uiIntelligence,
+    clearTransientOverlays,
+    anchors,
+    updateBehaviorProfile,
+    sendDelivery,
+  ]);
+
+  useEffect(() => {
+    if (menu && !menuShownLoggedRef.current && recommendations.length > 0) {
+      menuShownLoggedRef.current = true;
+      updateBehaviorProfile((p) => recordRecommendationShown(p));
+    }
+    if (!menu) {
+      menuShownLoggedRef.current = false;
+    }
+  }, [menu, recommendations.length, updateBehaviorProfile]);
+
+  const menuContinueTourLabel = useMemo(() => {
+    if (quietOnly) return undefined;
+    if (pendingTourUi) {
+      const destEntry = resolvePetPageEntry(pendingTourUi.targetRoute);
+      const destTitle = destEntry
+        ? hi
+          ? destEntry.titleHi
+          : destEntry.titleEn
+        : pageLabel(pendingTourUi.targetRoute, hi);
+      return t('pet.continueTour', { page: destTitle });
+    }
+
+    for (const candidate of available) {
+      const cont = computeContinuationStep(candidate, activeRoute, activeSubTab, settings.tutorials);
+      if (cont) {
+        const destEntry = resolvePetPageEntry(cont.targetRoute);
+        const destTitle = destEntry
+          ? hi
+            ? destEntry.titleHi
+            : destEntry.titleEn
+          : pageLabel(cont.targetRoute, hi);
+        return t('pet.continueTour', { page: destTitle });
+      }
+    }
+    return undefined;
+  }, [quietOnly, pendingTourUi, available, activeRoute, activeSubTab, settings.tutorials, hi, t, computeContinuationStep]);
+
+  const handleContinueTourPress = useCallback(() => {
+    setMenu(false);
+    const pending = pendingTourRef.current;
+    if (pending) {
+      if (
+        petRouteMatches(pending.targetRoute, activeRouteRef.current) &&
+        (!pending.targetSubTab || pending.targetSubTab === activeSubTabRef.current)
+      ) {
+        const step = pending.step;
+        pendingTourRef.current = null;
+        setPendingTourUi(null);
+        setPendingTourVersion((v) => v + 1);
+        open(step);
+      } else {
+        navigateToTourStep(pending);
+      }
+      return;
+    }
+
+    for (const candidate of availableRef.current) {
+      const cont = computeContinuationStep(
+        candidate,
+        activeRouteRef.current,
+        activeSubTabRef.current,
+        settingsRef.current.tutorials,
+      );
+      if (cont) {
+        record(candidate, 'started');
+        navigateToTourStep(cont);
+        return;
+      }
+    }
+  }, [open, navigateToTourStep, computeContinuationStep, record]);
+
+  const tutorialNextContinuation = tutorial
+    ? computeContinuationStep(tutorial, activeRoute, activeSubTab, settings.tutorials)
+    : null;
+  const tutorialNextLabel = tutorialNextContinuation
+    ? (() => {
+        const destEntry = resolvePetPageEntry(tutorialNextContinuation.targetRoute);
+        const destTitle = destEntry
+          ? hi
+            ? destEntry.titleHi
+            : destEntry.titleEn
+          : pageLabel(tutorialNextContinuation.targetRoute, hi);
+        return t('pet.continueTour', { page: destTitle });
+      })()
+    : undefined;
+
+  const canGuideHere =
+    available.length > 0 ||
+    (pageEntry?.anchors?.some(
+      (a) =>
+        !a.id.endsWith('.greeting') &&
+        !a.id.endsWith('.overview') &&
+        (!a.subTab || !activeSubTab || a.subTab === activeSubTab),
+    ) ?? false);
 
   if (blocked || !ready) return null;
 
@@ -2177,11 +3890,12 @@ function Companion({
   const holdAtEnd =
     ((isPointing || state.state === 'THINKING' || state.state === 'CELEBRATING') && Boolean(tutorial)) ||
     (isPeeking && Boolean(menu || messageCard || activeEvent || supportOpen));
-  const animName = (animationForState[state.state] ?? 'Idle_and_Blinking') as AnimationName;
-  const bubbleWidth = Math.min(supportOpen || menu ? 292 : 272, width - 24);
+  const rawAnimName = (animationForState[state.state] ?? 'Idle_and_Blinking') as AnimationName;
+  const animName = safeAnimation(rawAnimName, settings.assetConfig);
+  const bubbleWidth = Math.min(324, Math.max(240, width - 24));
+  const bubbleMaxHeight = Math.min(height * 0.72, 500);
   const recallTheme = dark ? arena : light;
-  const hasLeftRail = Platform.OS === 'web' && width >= 768 && ['/home', '/arena', '/tests', '/store', '/profile'].includes(path);
-  const railInset = hasLeftRail ? 116 : 0;
+  const railInset = hasNavRail ? 116 : 0;
   const bubbleViewport = {
     x: railInset,
     y: insets.top,
@@ -2193,10 +3907,19 @@ function Companion({
   const strictPlacement = speechPlacement(
     { ...destination, width: size, height: size },
     bubbleViewport,
-    { width: bubbleWidth, height: bubbleHeight },
+    { width: bubbleWidth, height: Math.min(bubbleHeight, bubbleMaxHeight) },
     target,
   );
-  const placement = strictPlacement ?? (hasBubbleContent ? fallbackBubblePlacement({ ...destination, width: size, height: size }, bubbleViewport, { width: bubbleWidth, height: bubbleHeight }, target) : null);
+  const placement =
+    strictPlacement ??
+    (hasBubbleContent
+      ? fallbackBubblePlacement(
+          { ...destination, width: size, height: size },
+          bubbleViewport,
+          { width: bubbleWidth, height: Math.min(bubbleHeight, bubbleMaxHeight) },
+          target,
+        )
+      : null);
 
   const showBubble =
     !hidden &&
@@ -2205,24 +3928,17 @@ function Companion({
     !['HIDING', 'WALKING', 'JUMPING', 'GREETING'].includes(state.state) &&
     !(isPeeking && !menu && !messageCard && !activeEvent && !supportOpen);
 
-  const bubbleLeft = (placement?.x ?? 0) - destination.x;
-  const bubbleY = (placement?.y ?? 0) - destination.y;
+  const showLightDismiss = showBubble && Boolean(menu || supportOpen || (messageCard && !tutorial));
 
-  const showDebugOverlay =
-    __DEV__ &&
-    Platform.OS === 'web' &&
-    typeof globalThis.location?.search === 'string' &&
-    globalThis.location.search.includes('petDebug=1');
+  const guideIdx = tutorial ? activeGuideSteps.indexOf(tutorial.id) : -1;
+  const tutorialStepIndex = guideIdx >= 0 ? guideIdx + 1 : undefined;
+  const tutorialTotalSteps = guideIdx >= 0 ? activeGuideSteps.length : undefined;
 
   return (
     <View
       ref={root}
       pointerEvents="box-none"
-      onLayout={() =>
-        root.current?.measureInWindow((x, y) => {
-          rootOrigin.current = { x, y };
-        })
-      }
+      onLayout={measureRootOrigin}
       style={[StyleSheet.absoluteFill, { overflow: 'hidden', zIndex: 80 }]}
       testID="pet-overlay"
     >
@@ -2243,22 +3959,36 @@ function Companion({
         />
       )}
 
+      {showLightDismiss && (
+        <Pressable
+          accessible={false}
+          style={StyleSheet.absoluteFill}
+          onPress={() => dismissToIdle('dismissed')}
+        />
+      )}
+
       {showBubble && Boolean(placement) && placement && (
-        <Animated.View
-          pointerEvents="box-none"
-          style={{ position: 'absolute', left: 0, top: 0, transform: position.getTranslateTransform() }}
-        >
+        <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           <PetBubble
             hi={hi}
             dark={dark}
             width={bubbleWidth}
+            maxHeight={bubbleMaxHeight}
             petSize={size}
-            bubbleLeft={bubbleLeft}
-            bubbleY={bubbleY}
+            petX={destination.x}
+            petY={destination.y}
+            bubbleLeft={placement.x}
+            bubbleY={placement.y}
             tail={placement.tail}
-            currentRoute={path}
+            currentRoute={activeRoute}
+            pageTitle={pageTitle}
+            subTabLabel={subTabLabel}
+            contextSummary={contextSummary}
             onLayoutHeight={setBubbleHeight}
             tutorial={tutorial}
+            tutorialStepIndex={tutorialStepIndex}
+            tutorialTotalSteps={tutorialTotalSteps}
+            tutorialNextLabel={tutorialNextLabel}
             targetOffscreen={targetOffscreen}
             onScrollToTutorial={() => {
               if (tutorial?.anchor) anchors.scrollToAnchor(tutorial.anchor, !motionReduced);
@@ -2267,27 +3997,34 @@ function Companion({
             onDismissTutorial={() => dismissToIdle('dismissed')}
             onSkipTutorialTour={skipEntireTour}
             messageCard={messageCard}
-            onCloseMessage={() => dismissToIdle()}
+            onCloseMessage={() => dismissToIdle('dismissed')}
             menuOpen={menu}
             petName={settings.name}
-            menuHeaderNote={menuHeaderNote}
-            menuItems={menuItems}
-            paused={prefs.paused}
-            quietMotion={prefs.reducedMotion}
-            onTogglePause={() => savePrefs({ ...prefs, paused: !prefs.paused })}
-            onToggleQuiet={() => savePrefs({ ...prefs, reducedMotion: !prefs.reducedMotion })}
-            onReplayGuide={replayBeginnerGuide}
-            onOpenSettings={() => {
-              clearTransientOverlays();
-              router.push('/settings' as never);
+            recommendations={recommendations}
+            quickReplies={menuQuickReplies}
+            canGuideHere={canGuideHere}
+            onGuideHere={() => void startPageGuide()}
+            continueTourLabel={menuContinueTourLabel}
+            onContinueTour={menuContinueTourLabel ? handleContinueTourPress : undefined}
+            supportEnabled={settings.supportEnabled}
+            onOpenSupportPanel={() => {
+              setSupportComposePrefill({ view: 'overview' });
+              setSupportFromMenu(true);
+              setMenu(false);
+              setSupportOpen(true);
+              track('support_started');
+              void fetchContext(true);
             }}
-            onHide={hideCompanion}
+            onAskQuestion={handleQuickQuestion}
+            quietMotion={prefs.reducedMotion}
             onCloseMenu={() => dismissToIdle()}
             supportOpen={supportOpen}
             supportContext={petContext?.support ?? null}
             supportBusy={supportBusy}
             supportError={supportError}
             supportSuccessId={supportSuccessId}
+            initialSupportSubject={supportComposePrefill.subject}
+            initialSupportView={supportComposePrefill.view}
             onSubmitSupport={(p) => void handleSubmitSupport(p)}
             onOpenSupportPage={() => {
               clearTransientOverlays();
@@ -2297,9 +4034,18 @@ function Companion({
               clearTransientOverlays();
               router.push({ pathname: '/support/[id]', params: { id } } as never);
             }}
+            onBackToMenu={
+              supportFromMenu
+                ? () => {
+                    setSupportOpen(false);
+                    setSupportFromMenu(false);
+                    setMenu(true);
+                  }
+                : undefined
+            }
             onCloseSupport={() => dismissToIdle()}
           />
-        </Animated.View>
+        </View>
       )}
 
       {hidden ? (
@@ -2308,37 +4054,41 @@ function Companion({
             testID="pet-recall"
             accessibilityRole="button"
             accessibilityState={{ expanded: false }}
-            accessibilityLabel={hi ? 'साथी को बुलाएँ' : 'Recall companion'}
+            accessibilityLabel={t('pet.recallLabel')}
             onPress={() => {
               setHideReason('none');
-              savePrefs({ ...prefs, hidden: false });
+              updatePreferences({ hidden: false });
               track('recalled');
               open(undefined, true);
             }}
             style={{
               position: 'absolute',
-              right: 6,
+              right: 8,
               bottom: insets.bottom + (width < 768 ? 80 : 20),
-              width: 44,
-              height: 44,
+              minWidth: 44,
+              minHeight: 44,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
             <View
               style={{
-                width: 34,
-                height: 34,
-                borderRadius: 17,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                minHeight: 36,
+                paddingHorizontal: 10,
+                borderRadius: 18,
                 backgroundColor: recallTheme.surface,
                 borderWidth: 1,
                 borderColor: dark ? arena.primary : recallTheme.border,
-                boxShadow: '0 4px 12px rgba(15,23,42,0.14)',
-                alignItems: 'center',
-                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(15,23,42,0.16)',
               }}
             >
-              <Ionicons name="help-outline" size={18} color={dark ? arena.primary : recallTheme.text} />
+              <Ionicons name="sparkles-outline" size={16} color={dark ? arena.primary : semanticColor.actionText} />
+              <AppText size={12} weight="bold" color={dark ? arena.primary : recallTheme.text}>
+                {t('pet.recallHelp')}
+              </AppText>
             </View>
           </Pressable>
         ) : null
@@ -2356,8 +4106,8 @@ function Companion({
             ref={petTriggerRef}
             accessibilityRole="button"
             accessibilityState={{ expanded: hasBubbleContent }}
-            accessibilityLabel={hi ? 'साथी से मदद लें' : 'Ask your companion'}
-            accessibilityHint={hi ? 'गाइड, सुझाव या सहायता खोलने के लिए दबाएँ' : 'Opens quick help, guides, or support'}
+            accessibilityLabel={t('pet.askCompanion')}
+            accessibilityHint={t('pet.askCompanionHint')}
             onPress={() => open()}
           >
             <PetAnimation
@@ -2365,11 +4115,17 @@ function Companion({
               token={state.token}
               size={size}
               paused={spritePaused}
+              reducedMotion={motionReduced}
+              preferredReducedMotionPose={settings.assetConfig?.preferredReducedMotionPose}
               speed={settings.speed}
               greetingDelayMs={settings.greetingDelayMs}
               holdLastFrame={isLanding}
               holdAtEnd={holdAtEnd}
-              flipX={settings.dock === 'left' && (state.state === 'PEEKING' || state.state === 'HIDING')}
+              flipX={
+                state.state === 'PEEKING'
+                  ? isLeftPeekZone(peekZone)
+                  : settings.dock === 'left' && state.state === 'HIDING'
+              }
               thinking={state.state === 'THINKING' && thinkingPending}
               onComplete={() => {
                 if (engine.getSnapshot().token !== state.token) return;
@@ -2394,91 +4150,8 @@ function Companion({
               onFailure={() => track('asset_failure')}
             />
           </Pressable>
-
-          {showDebugOverlay && (
-            <PetDevOverlay
-              state={state.state}
-              token={state.token}
-              animName={animName}
-              size={size}
-              destination={destination}
-              dock={dock}
-              reduced={motionReduced}
-              paused={prefs.paused}
-              hideReason={hideReasonState}
-              thinking={thinkingPending}
-              target={target}
-            />
-          )}
         </Animated.View>
       )}
-    </View>
-  );
-}
-
-function PetDevOverlay({
-  state,
-  token,
-  animName,
-  size,
-  destination,
-  dock,
-  reduced,
-  paused,
-  hideReason,
-  thinking,
-  target,
-}: {
-  state: string;
-  token: number;
-  animName: string;
-  size: number;
-  destination: { x: number; y: number };
-  dock: { x: number; y: number };
-  reduced: boolean;
-  paused: boolean;
-  hideReason: string;
-  thinking: boolean;
-  target: Rect | null;
-}) {
-  const dx = Math.round(destination.x - dock.x);
-  const dy = Math.round(destination.y - dock.y);
-  const atDock = Math.abs(dx) < 2 && Math.abs(dy) < 2;
-  const lines = [
-    `▶ ${state}  #${token}`,
-    `🎬 ${animName}`,
-    `📐 ${size}px`,
-    `📍 (${Math.round(destination.x)},${Math.round(destination.y)}) ${atDock ? '✓dock' : `Δ(${dx},${dy})`}`,
-    `🎯 ${target ? `${Math.round(target.width)}×${Math.round(target.height)}@(${Math.round(target.x)},${Math.round(target.y)})` : 'none'}`,
-    `🔇 reduced=${reduced} paused=${paused} 💭=${thinking}`,
-    `👁 ${hideReason}`,
-  ];
-  return (
-    <View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        top: size + 2,
-        left: 0,
-        backgroundColor: 'rgba(0,0,0,0.82)',
-        borderRadius: 6,
-        padding: 5,
-        minWidth: 210,
-      }}
-    >
-      {lines.map((line, i) => (
-        <Text
-          key={i}
-          style={{
-            color: '#00FF88',
-            fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-            fontSize: 9,
-            lineHeight: 14,
-          }}
-        >
-          {line}
-        </Text>
-      ))}
     </View>
   );
 }

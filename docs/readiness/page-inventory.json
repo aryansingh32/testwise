@@ -1,0 +1,506 @@
+[
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(auth)/intro.tsx",
+    "lines": 172,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(auth)/login.tsx",
+    "lines": 5,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(auth)/phone.tsx",
+    "lines": 92,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(auth)/register.tsx",
+    "lines": 5,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(tabs)/arena.tsx",
+    "lines": 132,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(tabs)/home.tsx",
+    "lines": 507,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(tabs)/profile.tsx",
+    "lines": 134,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(tabs)/store.tsx",
+    "lines": 243,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/(tabs)/tests.tsx",
+    "lines": 124,
+    "queryHooks": 3,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/+not-found.tsx",
+    "lines": 10,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/analysis.tsx",
+    "lines": 99,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/duels/challenge/[id].tsx",
+    "lines": 7,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/duels/index.tsx",
+    "lines": 6,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/duels/play.tsx",
+    "lines": 391,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/exam/[attemptId].tsx",
+    "lines": 836,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/exam/check.tsx",
+    "lines": 336,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/index.tsx",
+    "lines": 9,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/mistakes.tsx",
+    "lines": 27,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/notification-settings.tsx",
+    "lines": 71,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/notifications.tsx",
+    "lines": 72,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/onboarding.tsx",
+    "lines": 516,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/orders/[id].tsx",
+    "lines": 61,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/orders/index.tsx",
+    "lines": 49,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/privacy.tsx",
+    "lines": 80,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/result/[attemptId].tsx",
+    "lines": 100,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/series/[slug].tsx",
+    "lines": 132,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/settings.tsx",
+    "lines": 68,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/support/[id].tsx",
+    "lines": 68,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/support/index.tsx",
+    "lines": 88,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/support/new.tsx",
+    "lines": 68,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/tournament/[slug]/index.tsx",
+    "lines": 234,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/tournament/[slug]/results.tsx",
+    "lines": 141,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/guide.tsx",
+    "lines": 61,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": false,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/index.tsx",
+    "lines": 155,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/redemptions.tsx",
+    "lines": 99,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/referral.tsx",
+    "lines": 371,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/reward/[id].tsx",
+    "lines": 177,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/rewards.tsx",
+    "lines": 80,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "student",
+    "source": "apps/mobile/src/app/wallet/topup.tsx",
+    "lines": 97,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Admins.tsx",
+    "lines": 87,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Audit.tsx",
+    "lines": 67,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Cms.tsx",
+    "lines": 198,
+    "queryHooks": 4,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Dashboard.tsx",
+    "lines": 180,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Duels.tsx",
+    "lines": 208,
+    "queryHooks": 3,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Finance.tsx",
+    "lines": 287,
+    "queryHooks": 6,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Import.tsx",
+    "lines": 216,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Login.tsx",
+    "lines": 52,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Notifications.tsx",
+    "lines": 293,
+    "queryHooks": 5,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/PaidDuels.tsx",
+    "lines": 143,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Proctoring.tsx",
+    "lines": 672,
+    "queryHooks": 5,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/QuestionEditor.tsx",
+    "lines": 452,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Questions.tsx",
+    "lines": 201,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Results.tsx",
+    "lines": 176,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Settings.tsx",
+    "lines": 431,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Store.tsx",
+    "lines": 266,
+    "queryHooks": 4,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Support.tsx",
+    "lines": 173,
+    "queryHooks": 3,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Taxonomy.tsx",
+    "lines": 141,
+    "queryHooks": 0,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/TestEditor.tsx",
+    "lines": 333,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Tests.tsx",
+    "lines": 66,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/TournamentEditor.tsx",
+    "lines": 401,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Tournaments.tsx",
+    "lines": 59,
+    "queryHooks": 1,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Users.tsx",
+    "lines": 128,
+    "queryHooks": 2,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  },
+  {
+    "application": "admin",
+    "source": "apps/admin/src/pages/Wallet.tsx",
+    "lines": 474,
+    "queryHooks": 8,
+    "hasErrorHandlingIndicator": true,
+    "review": "Static route, request, error-state and build inventory; browser evidence is recorded separately."
+  }
+]

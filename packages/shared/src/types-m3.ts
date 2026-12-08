@@ -1,4 +1,5 @@
-import type { Language, QuestionType, TournamentStatus } from './enums';
+import type { Difficulty, Language, QuestionType, StoreLayoutVariant, StoreSectionKey, TestKind, TournamentStatus } from './enums';
+import type { BannerDto, ExamDto } from './types';
 
 // ---------- Tests & attempts ----------
 
@@ -129,12 +130,93 @@ export interface TestCardDto {
 
 // ---------- Store ----------
 
+export interface StoreSubjectRefDto {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameHi: string | null;
+}
+
+export interface StoreExamRefDto {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameHi: string | null;
+  icon: string;
+  color: string;
+}
+
+export interface StoreActiveCouponDto {
+  code: string;
+  descriptionEn: string | null;
+  percentOff: number | null;
+  amountOffPaise: number | null;
+  endsAt: string | null;
+}
+
+export interface SeriesReviewDto {
+  id: string;
+  userId: string;
+  userName: string;
+  rating: number;
+  title: string | null;
+  comment: string | null;
+  verifiedPurchase: boolean;
+  createdAt: string;
+}
+
+export interface SeriesDiscountEventSummaryDto {
+  id: string;
+  slug: string;
+  titleEn: string;
+  titleHi: string | null;
+  subtitleEn: string | null;
+  subtitleHi: string | null;
+  badgeEn: string | null;
+  badgeHi: string | null;
+  accentColor: string;
+  bannerImageUrl: string | null;
+  scopeType: 'ALL' | 'EXAM' | 'SELECTED';
+  examId: string | null;
+  discountType: 'PERCENT' | 'FLAT_PAISE';
+  percentOff: number | null;
+  amountOffPaise: number | null;
+  stackWithCoupon: boolean;
+  priority: number;
+  startsAt: string;
+  endsAt: string;
+}
+
 export interface SeriesCardDto {
   id: string;
   slug: string;
   titleEn: string;
   titleHi: string | null;
+  subtitleEn?: string | null;
+  subtitleHi?: string | null;
   examName: { en: string; hi: string | null } | null;
+  exam?: StoreExamRefDto | null;
+  subjects?: StoreSubjectRefDto[];
+  testKinds?: TestKind[];
+  difficulty?: Difficulty | null;
+  bilingual?: boolean;
+  hasFreePreview?: boolean;
+  freePreviewCount?: number;
+  validityDays?: number;
+  publishedAt?: string | null;
+  isNew?: boolean;
+  totalEnrollments?: number;
+  recentEnrollments?: number;
+  rating?: number | null;
+  reviewCount?: number;
+  bookmarked?: boolean;
+  discountPercent?: number;
+  savingsPaise?: number;
+  basePricePaise?: number;
+  activeDiscountEvent?: SeriesDiscountEventSummaryDto | null;
+  activeCoupon?: StoreActiveCouponDto | null;
+  matchReasonEn?: string | null;
+  matchReasonHi?: string | null;
   pricePaise: number;
   mrpPaise: number | null;
   color: string;
@@ -154,6 +236,77 @@ export interface SeriesDetailDto extends SeriesCardDto {
   enrolledUntil: string | null;
   enrolledCount: number;
   tests: TestCardDto[];
+  reviews?: SeriesReviewDto[];
+  myReview?: SeriesReviewDto | null;
+  availableCoupons?: StoreActiveCouponDto[];
+}
+
+export interface StoreCategoryTileDto extends ExamDto {
+  seriesCount: number;
+  preferred: boolean;
+}
+
+export interface StoreCollectionViewAllParams {
+  examId?: string;
+  subjectId?: string;
+  pricing?: 'all' | 'free' | 'paid' | 'enrolled' | 'within_balance' | 'discounted' | 'sample_available';
+  testKind?: TestKind;
+  difficulty?: Difficulty;
+  collectionSlug?: string;
+  bookmarkedOnly?: boolean;
+  sort?: 'featured' | 'relevance' | 'newest' | 'popular' | 'price_asc' | 'price_desc' | 'tests_desc' | 'discount_desc';
+}
+
+export interface StoreSectionFeedDto {
+  key: StoreSectionKey | string;
+  titleEn: string;
+  titleHi: string | null;
+  subtitleEn: string | null;
+  subtitleHi: string | null;
+  layoutVariant: StoreLayoutVariant | string;
+  maxItems: number;
+  items: SeriesCardDto[];
+  collectionSlug?: string | null;
+  badgeEn?: string | null;
+  badgeHi?: string | null;
+  accentColor?: string | null;
+  viewAllParams?: StoreCollectionViewAllParams;
+}
+
+export interface StoreMarketplaceDto {
+  walletBalanceCoins: number;
+  walletEnabled: boolean;
+  coinValuePaise: number;
+  banners: BannerDto[];
+  categories: StoreCategoryTileDto[];
+  subjects: (StoreSubjectRefDto & { seriesCount: number })[];
+  recentlyViewed: SeriesCardDto[];
+  sections: StoreSectionFeedDto[];
+  popularQueries: string[];
+  activeCoupons: StoreActiveCouponDto[];
+  totalSeriesCount: number;
+  freeSeriesCount: number;
+  bookmarkedCount: number;
+  activeDiscountEvents?: (SeriesDiscountEventSummaryDto & { seriesCount: number })[];
+}
+
+export interface StoreCatalogPageDto {
+  items: SeriesCardDto[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+  facets: {
+    exams: StoreCategoryTileDto[];
+    subjects: (StoreSubjectRefDto & { seriesCount: number })[];
+    testKinds: { kind: TestKind; count: number }[];
+    difficulties: { difficulty: Difficulty; count: number }[];
+    freeCount: number;
+    paidCount: number;
+    discountedCount: number;
+    withinBalanceCount: number;
+    sampleAvailableCount: number;
+  };
 }
 
 // ---------- Orders ----------

@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "intervals": 841,
+  "endpointAndOutsideChecks": 4205,
+  "scorerEpsilon": 1e-9
+}

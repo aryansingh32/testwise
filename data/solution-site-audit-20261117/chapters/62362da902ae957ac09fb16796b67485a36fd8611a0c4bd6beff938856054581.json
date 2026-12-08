@@ -1,0 +1,79 @@
+{
+  "chapter_url": "/jee/advanced/chemistry/hydrogen/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:10:43.894979+00:00",
+  "results": [
+    {
+      "id": "adv2-2020-P1-C-Q2",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "eebcf22841ebd395f40ab3e654a222551192082347ec5fc87e560f18883c882b",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/hydrogen/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/hydrogen/which-of-the-following-liberates-o-2-upon-hydrolysis-adv2-202/"
+    },
+    {
+      "id": "adv2-2014-P2-C-Q4",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "165e052dc806397549fe4e80d0e5276d6a901b500f31fa14f324cc4413a0a88d",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/hydrogen/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/hydrogen/hydrogen-peroxide-in-its-reaction-with-kio-4-and-nh-2-adv2-201/"
+    },
+    {
+      "id": "adv2-2010-P1-C-Q9",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "ceb584e312b566264a4d12dca79472af048d887d04ce816db9cbaf87405e8e65",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/hydrogen/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/hydrogen/the-reagent-s-used-for-softening-the-temporary-adv2-201/"
+    }
+  ]
+}

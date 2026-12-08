@@ -1,0 +1,127 @@
+{
+  "chapter_url": "/jee/advanced/chemistry/carboxylic-acid-derivatives/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:10:27.561740+00:00",
+  "results": [
+    {
+      "id": "adv2-2019-P1-C-Q4",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "309a89888002375c8697a981e254fdbddff5c3ab86f5066124b96a6afd19e6fb",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/the-correct-order-of-acid-strength-of-the-following-adv2-201/"
+    },
+    {
+      "id": "adv2-2014-P2-C-Q17",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "85c6567210fd56c7769caa61d70d1bda43bccfb142ce558664975027c77dc44b",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/different-possible-thermal-decomposition-pathways-for-adv2-201/"
+    },
+    {
+      "id": "adv2-2013-P1-C-Q17",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 2",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "32d0c0ce692f312586a828f94dd91f2c66671a54f2fa3e9f9d3bc70434cc0f17",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/the-total-number-of-carboxylic-acid-groups-in-the-adv2-201/"
+    },
+    {
+      "id": "adv2-2012-P1-C-Q2",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "b02e496c2ff85c69187135500054d6c939462afc5b8601d26e525a9c54d1bdf8",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/the-carboxyl-functional-group-cooh-is-present-in-adv2-201/"
+    },
+    {
+      "id": "adv2-2012-P2-C-Q7",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "8278e6910f137c13fad82ad22addd597f974cfce05a8a2b18f9140e8b79d0890",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/carboxylic-acid-derivatives/the-compound-that-undergoes-decarboxylation-most-adv2-201/"
+    }
+  ]
+}

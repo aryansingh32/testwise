@@ -182,7 +182,7 @@ export function QuestionEditorPage() {
           solutionEn: prev.solutionEn || data.solutionEn || '',
           solutionHi: prev.solutionHi || data.solutionHi || '',
           tags: prev.tags || (Array.isArray(data.tags) ? data.tags.join(', ') : ''),
-          difficulty: prev.difficulty || data.difficulty || 'MEDIUM',
+          difficulty: data.difficulty || prev.difficulty || 'MEDIUM',
         };
       });
     },

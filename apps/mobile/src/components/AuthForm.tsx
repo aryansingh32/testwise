@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { loginSchema, registerSchema } from '@testwise/shared';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Alert } from '../lib/alert';
 import { ApiError } from '../lib/api';
 import { FirebaseUnavailable, googleIdToken } from '../lib/firebaseAuth';
 import { useSession } from '../lib/session';
+import { storage } from '../lib/storage';
 import { palette } from '../theme/tokens';
 import { AppText, Button, Input, Screen } from './ui';
 
@@ -27,6 +28,19 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const passRef = useRef<TextInput>(null);
   const isLogin = mode === 'login';
 
+  useEffect(() => {
+    if (isLogin) return;
+    let active = true;
+    void storage.get('pending-referral').then((saved) => {
+      if (!active || !saved) return;
+      const clean = saved.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+      if (clean) setReferralCode((prev) => prev || clean);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isLogin]);
+
   async function submit() {
     if (busy) return;
     setFormError(null);
@@ -44,7 +58,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     setBusy(true);
     try {
       if (isLogin) await login(parsed.data as { email: string; password: string });
-      else await register(parsed.data as { email: string; password: string; displayName: string; referralCode?: string });
+      else {
+        await register(parsed.data as { email: string; password: string; displayName: string; referralCode?: string });
+        if (referralCode.trim()) await storage.remove('pending-referral');
+      }
       // Layout redirects once the session has a user.
     } catch (e) {
       setFormError(e instanceof ApiError && e.status === 0 ? t('common.offline') : (e as Error).message);

@@ -32,11 +32,11 @@ export function NextGoal({ wallet }: { wallet: WalletDto }) {
   const reward = goal ?? list[list.length - 1];
   const pct = goal ? Math.min(100, Math.round((wallet.available / goal.coinCost) * 100)) : 100;
   return (
-    <Pressable onPress={() => router.push('/wallet/rewards')} style={styles.goal} accessibilityRole="button" accessibilityLabel={t('coinTools.goalCta')}>
-      <View style={styles.goalIcon}><Ionicons name={goal ? 'flag' : 'gift'} size={20} color="#FFFFFF" /></View>
-      <View style={{ flex: 1, gap: 6 }}>
-        <AppText weight="extrabold" size={14}>{t('coinTools.goalTitle')}</AppText>
-        <AppText size={13} numberOfLines={2}>
+    <Pressable onPress={() => router.push('/wallet/rewards')} style={({ pressed }) => [styles.goal, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={t('coinTools.goalCta')}>
+      <View style={styles.goalIcon}><Ionicons name={goal ? 'flag' : 'gift'} size={18} color={palette.blue} /></View>
+      <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+        <AppText weight="bold" size={14}>{t('coinTools.goalTitle')}</AppText>
+        <AppText numeric size={12} muted numberOfLines={2}>
           {goal ? t('coinTools.goalMore', { coins: fmtCoins(goal.coinCost - wallet.available), coin, reward: L(reward.titleEn, reward.titleHi) }) : t('coinTools.goalReady', { reward: L(reward.titleEn, reward.titleHi) })}
         </AppText>
         <View style={styles.bar}><View style={[styles.barFill, { width: `${pct}%` }]} /></View>
@@ -125,10 +125,10 @@ export function EarnWays() {
 }
 
 const styles = StyleSheet.create({
-  goal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: '#EFF6FF', borderWidth: 1, borderColor: '#BFDBFE' },
-  goalIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: palette.blue, alignItems: 'center', justifyContent: 'center' },
-  bar: { height: 8, borderRadius: 4, backgroundColor: '#DBEAFE', overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 4, backgroundColor: palette.blue },
+  goal: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 56, borderRadius: radius.md, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' },
+  goalIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#EFF6FF', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  bar: { height: 6, borderRadius: 3, backgroundColor: '#EFF6FF', overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: 3, backgroundColor: palette.blue },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, height: 56, borderRadius: radius.md, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A' },
   input: { flex: 1, fontSize: 22,  color: palette.ink, padding: 0 },

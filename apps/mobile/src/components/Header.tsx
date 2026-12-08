@@ -1,6 +1,7 @@
 import { PetAnchor } from '../pet/anchors';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { petPageKeyFromRoute } from '@testwise/shared';
+import { router, usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -9,9 +10,24 @@ import { AppText, ErrorState, light, Loading, MIN_TOUCH_TARGET, Screen } from '.
 import type { Theme } from '../theme/tokens';
 
 /** Back-button header for pushed screens. */
-export function Header({ title, right, theme = light, fallback = '/home', petAnchorId = 'page.title' }: { title: string; right?: ReactNode; theme?: Theme; fallback?: string; petAnchorId?: string }) {
+export function Header({
+  title,
+  right,
+  theme = light,
+  fallback = '/home',
+  petAnchorId,
+}: {
+  title: string;
+  right?: ReactNode;
+  theme?: Theme;
+  fallback?: string;
+  petAnchorId?: string;
+}) {
   const { t } = useTranslation();
+  const pathname = usePathname();
   const dark = theme.name === 'arena';
+  const resolvedAnchorId = petAnchorId ?? `${petPageKeyFromRoute(pathname || fallback)}.overview`;
+
   return (
     <View style={styles.row}>
       <Pressable
@@ -22,30 +38,37 @@ export function Header({ title, right, theme = light, fallback = '/home', petAnc
       >
         <Ionicons name="chevron-back" size={22} color={dark ? '#FFFFFF' : palette.ink} />
       </Pressable>
-      <PetAnchor id={petAnchorId} style={styles.title}><AppText variant="section" theme={theme} accessibilityRole="header">{title}</AppText></PetAnchor>
+      <PetAnchor id={resolvedAnchorId} route={pathname || fallback} label={title} style={styles.title}>
+        <AppText variant="section" theme={theme} accessibilityRole="header" numberOfLines={1} style={styles.titleText}>
+          {title}
+        </AppText>
+      </PetAnchor>
       {right}
     </View>
   );
 }
 
-export function DetailState({ title, fallback, theme = light, loading, error, onRetry }: {
+export function DetailState({ title, fallback, theme = light, loading, error, onRetry, petAnchorId, right }: {
   title: string;
   fallback: string;
   theme?: Theme;
   loading?: boolean;
   error?: unknown;
   onRetry?: () => void;
+  petAnchorId?: string;
+  right?: ReactNode;
 }) {
   return (
     <Screen theme={theme}>
-      <Header title={title} fallback={fallback} theme={theme} />
+      <Header title={title} fallback={fallback} theme={theme} petAnchorId={petAnchorId} right={right} />
       {loading ? <Loading theme={theme} /> : <ErrorState error={error} onRetry={onRetry} theme={theme} />}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingVertical: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   title: { flex: 1, minWidth: 0 },
-  back: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  titleText: { flexShrink: 1 },
+  back: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 });

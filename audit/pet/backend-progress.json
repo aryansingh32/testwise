@@ -1,0 +1,3545 @@
+{
+  "scope": "Pet API and direct backend dependencies",
+  "files": [
+    {
+      "path": "apps/api/src/pet/pet.controller.ts",
+      "lines": 201,
+      "sha256": "04523e181205d872fe3dd6b0b940144100581e2050a172a0061c148b07967c99",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          201
+        ]
+      ],
+      "functionsUnderstood": "PetController and AdminPetController, history, event, batch, profile, simulation schemas",
+      "dependencies": [
+        "@testwise/shared",
+        "common/auth.guards",
+        "common/zod.pipe",
+        "pet.service"
+      ],
+      "findings": [
+        "PET-B02",
+        "PET-B03",
+        "PET-B07",
+        "PET-B10"
+      ],
+      "unresolvedQuestions": [
+        "Guard implementation and route registration under review."
+      ],
+      "inspectedAt": "2026-12-08T07:24:10.597222+00:00"
+    },
+    {
+      "path": "apps/api/src/pet/pet.spec.ts",
+      "lines": 653,
+      "sha256": "7b1034ac63bfdbb6bce81bbe43bc1ca6004fefb7dc3813a070f3d81d2e5564be",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          240
+        ],
+        [
+          241,
+          450
+        ],
+        [
+          451,
+          653
+        ]
+      ],
+      "functionsUnderstood": "Mocked service/controller coverage for schema, protected routes, owner scoping, context, promotional gates, analytics, bootstrapping model and psychology",
+      "dependencies": [
+        "shared/pet",
+        "pet.controller",
+        "pet.service"
+      ],
+      "findings": [
+        "PET-B01",
+        "PET-B02",
+        "PET-B03",
+        "PET-B05"
+      ],
+      "unresolvedQuestions": [
+        "Direct method invocation bypasses route authentication pipes, and mocks bypass Prisma."
+      ],
+      "inspectedAt": "2026-12-08T07:26:17.139141+00:00"
+    },
+    {
+      "path": "apps/api/src/app.module.ts",
+      "lines": 212,
+      "sha256": "3163983ccec3cf8503982b92c4f473be675eda231c4177b6a61105d851ecee05",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          212
+        ]
+      ],
+      "functionsUnderstood": "Core and feature modules, Pet registration, shared throttler, global security middleware",
+      "dependencies": [
+        "PetController",
+        "AdminPetController",
+        "PetService",
+        "CompetitionModule",
+        "NotificationsModule",
+        "SecurityEnforcerMiddleware"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        " "
+      ],
+      "inspectedAt": "2026-12-08T07:26:17.139360+00:00"
+    },
+    {
+      "path": "apps/api/src/common/auth.guards.ts",
+      "lines": 134,
+      "sha256": "b7d68ffd829f73ae35dc7a87f740e87f1256bd52cac0c1a2e5cf4ed35c742141",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          134
+        ]
+      ],
+      "functionsUnderstood": "UserAuthGuard user cache/revocation, AdminAuthGuard permission checks, request principal decorators",
+      "dependencies": [
+        "TokensService",
+        "PrismaService",
+        "RedisService",
+        "shared/permissions"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.139493+00:00"
+    },
+    {
+      "path": "apps/api/src/main.ts",
+      "lines": 101,
+      "sha256": "b9955b26a3af160ee9ebb54b172c3cb1b0200ab50fe833b108bb0ac4f278d1cf",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          101
+        ]
+      ],
+      "functionsUnderstood": "Nest startup, request telemetry, CORS, Helmet, WebSocket, graceful shutdown",
+      "dependencies": [
+        "AppModule",
+        "MonitoringService",
+        "TelemetryService",
+        "RedisIoAdapter"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.139623+00:00"
+    },
+    {
+      "path": "apps/api/src/common/zod.pipe.ts",
+      "lines": 20,
+      "sha256": "fccfe642632570b28d3bd3c333ec68276ad6d41877f23dc8c76049332123e13e",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          20
+        ]
+      ],
+      "functionsUnderstood": "Validated body transformation and structured errors",
+      "dependencies": [
+        "input-budget",
+        "Zod"
+      ],
+      "findings": [
+        "PET-B01",
+        "PET-B02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.139696+00:00"
+    },
+    {
+      "path": "apps/api/src/common/input-budget.ts",
+      "lines": 17,
+      "sha256": "f00fc45e8db9a18ae87020182a68eeef622168ea7bd4bb40f2e3af2329aac5f5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          17
+        ]
+      ],
+      "functionsUnderstood": "Bounded traversal of JSON input shape",
+      "dependencies": [
+        "NestJS"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.139759+00:00"
+    },
+    {
+      "path": "apps/api/src/common/prisma.service.ts",
+      "lines": 35,
+      "sha256": "c12a1ebcc2975701ba99c755346777dd97cea692f23d41ebbe3faccc19161d1f",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          35
+        ]
+      ],
+      "functionsUnderstood": "Prisma lifecycle and database timeouts",
+      "dependencies": [
+        "PrismaClient"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.139827+00:00"
+    },
+    {
+      "path": "apps/api/src/app-config/app-config.controller.ts",
+      "lines": 52,
+      "sha256": "b063b0dcbec2d97835cf865b27dd454f2b42e7713c7778e2bf5df62249cebe08",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          52
+        ]
+      ],
+      "functionsUnderstood": "Public and admin configuration read, update, preview, restore, history",
+      "dependencies": [
+        "AppConfigService",
+        "AdminAuthGuard"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.139899+00:00"
+    },
+    {
+      "path": "apps/api/src/app-config/app-config.service.ts",
+      "lines": 291,
+      "sha256": "cee334e95fd31e0a5fcc1e4228ad2355db20f662b61a059b58e3bcab603329f8",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          291
+        ]
+      ],
+      "functionsUnderstood": "Default merging, validated config caching, public redaction, compare-and-save transaction, history, Redis invalidation",
+      "dependencies": [
+        "Config registry",
+        "PrismaService",
+        "AuditService",
+        "RedisService"
+      ],
+      "findings": [
+        "PET-B10",
+        "PET-B13"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.140075+00:00"
+    },
+    {
+      "path": "apps/api/src/app-config/config-concurrency.spec.ts",
+      "lines": 68,
+      "sha256": "738b05939c166cdd875f814528bd2845d7ae69b52d34085f63100f92c151e5eb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          68
+        ]
+      ],
+      "functionsUnderstood": "Mocked version conflict, history, preview, restore tests",
+      "dependencies": [
+        "AppConfigService",
+        "shared/config"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.140165+00:00"
+    },
+    {
+      "path": "packages/shared/src/permissions.ts",
+      "lines": 81,
+      "sha256": "5d866be4c828f035920bd98e4e053a5d0bb5e6a9eae28db78a4750083ef8f010",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          81
+        ]
+      ],
+      "functionsUnderstood": "Permission constants, role grants, hasPermission",
+      "dependencies": [
+        "shared/enums"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.140255+00:00"
+    },
+    {
+      "path": "packages/shared/src/pet.ts",
+      "lines": 2290,
+      "sha256": "e3744054b14f18721520c9ed4e4930b7850017f607015bd04a45280a59235a41",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          307
+        ],
+        [
+          308,
+          389
+        ],
+        [
+          390,
+          535
+        ],
+        [
+          536,
+          554
+        ],
+        [
+          555,
+          828
+        ],
+        [
+          829,
+          1100
+        ],
+        [
+          1101,
+          1508
+        ],
+        [
+          1509,
+          1740
+        ],
+        [
+          1741,
+          1970
+        ],
+        [
+          1971,
+          2290
+        ]
+      ],
+      "functionsUnderstood": "Pet action/microevent types, knowledge and event data, all intelligence schemas, config refinements, preferences, context DTOs, route/cohort utilities, default tutorial graph and settings",
+      "dependencies": [
+        "Zod"
+      ],
+      "findings": [
+        "PET-B01",
+        "PET-B10",
+        "PET-B13",
+        "PET-B14"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:17.141680+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261130120000_pet_companion/migration.sql",
+      "lines": 18,
+      "sha256": "1d4eac020cf60adea9ea09b8fbc53462cf9f44696ded001212e181dc782c0720",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          18
+        ]
+      ],
+      "functionsUnderstood": "User-scoped preference and history tables, event table and indexes",
+      "dependencies": [
+        "User"
+      ],
+      "findings": [
+        "PET-B04",
+        "PET-B05"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:21.978714+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261130150000_pet_intelligence/migration.sql",
+      "lines": 5,
+      "sha256": "84a29c93f11b1ead2e79112755ba4123febb2d8e7f97caa99215f7f466458ca1",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          5
+        ]
+      ],
+      "functionsUnderstood": "Event metadata and nonunique deduplication index",
+      "dependencies": [
+        "PetEvent"
+      ],
+      "findings": [
+        "PET-B04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:23.133666+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261130180000_pet_promotion_preference/migration.sql",
+      "lines": 1,
+      "sha256": "0b14522edf74fde17af069ae853b98f6c944de61a488cf8052972adb1db0919c",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          1
+        ]
+      ],
+      "functionsUnderstood": "Adds stored commercial opt-out",
+      "dependencies": [
+        "PetPreference"
+      ],
+      "findings": [
+        "PET-B01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:23.213888+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261207120000_enterprise_telemetry_pet_hardening/migration.sql",
+      "lines": 148,
+      "sha256": "744cde9d1d130183064bacb1baed6dc3a67ee77f69b1746c9e54adcd1d199694",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          148
+        ]
+      ],
+      "functionsUnderstood": "Event session ID, collective model, psychology profile, enterprise telemetry and indexes",
+      "dependencies": [
+        "PetEvent",
+        "User",
+        "Banner",
+        "Order",
+        "LedgerEntry",
+        "Refund"
+      ],
+      "findings": [
+        "PET-B02",
+        "PET-B03",
+        "PET-B04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:23.281530+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/scheduler.service.ts",
+      "lines": 207,
+      "sha256": "2785a602d04fc6a832354fcd89088fcdb7e82c1d2c5119f70a122e9e23b29477",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          207
+        ]
+      ],
+      "functionsUnderstood": "Notification scheduler startup, lock, reminder keys and campaigns, starts/ends/closing/seats/new tournament/streak/access expiring dispatch",
+      "dependencies": [
+        "RedisService",
+        "AppConfigService",
+        "NotificationsService",
+        "CampaignsService"
+      ],
+      "findings": [
+        "PET-B06",
+        "PET-B14"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:26:23.281888+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/campaigns.service.ts",
+      "lines": 160,
+      "sha256": "1531c55c7486596e54e9625db0f694e0d7764776b8f241ae8720d2ca63cb08cb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          160
+        ]
+      ],
+      "functionsUnderstood": "Audience resolution, preview, create and dispatch, cancel, listing and delivery stats",
+      "dependencies": [
+        "NotificationsService",
+        "PrismaService",
+        "AuditService"
+      ],
+      "findings": [
+        "PET-B06"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.705077+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.service.ts",
+      "lines": 244,
+      "sha256": "d56f4d9eafa32070328b214eb4d8981e12fac5ae91944cf6cc87e85fd2c785dc",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          125
+        ],
+        [
+          126,
+          244
+        ]
+      ],
+      "functionsUnderstood": "Templates, push/inbox write, broadcast, quiet hours, inbox filtering, read/open tracking, preference/device writes",
+      "dependencies": [
+        "PrismaService",
+        "Notification",
+        "PushOutbox"
+      ],
+      "findings": [
+        "PET-B06",
+        "PET-B09"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.705454+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/push.worker.ts",
+      "lines": 160,
+      "sha256": "70b080b2e142ff8fb9a3bf877d6c72d82f3c8397402ddd5a9ba9a4f598c14afb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          160
+        ]
+      ],
+      "functionsUnderstood": "Claim and push send outbox, provider grouping, delivery events, preferences and promo caps, retries",
+      "dependencies": [
+        "PrismaService",
+        "RedisService",
+        "AppConfigService",
+        "PushOutbox",
+        "PushDelivery"
+      ],
+      "findings": [
+        "PET-B06"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.705789+00:00"
+    },
+    {
+      "path": "apps/api/src/common/audit.service.ts",
+      "lines": 47,
+      "sha256": "36e3a671a8d2b986a1ccf2c58b15f2c2f9a4f1a0739f1fc0fb5ac429f1fbfe78",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          47
+        ]
+      ],
+      "functionsUnderstood": "Audit event recording and optional transaction",
+      "dependencies": [
+        "PrismaService",
+        "AuditEvent"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.706039+00:00"
+    },
+    {
+      "path": "apps/api/src/common/tokens.service.ts",
+      "lines": 147,
+      "sha256": "7948bf9aa45bf47df4c48df4a659afcf7f023829dbe0dc6cdeb100d2d99f2094",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          147
+        ]
+      ],
+      "functionsUnderstood": "JWT purposes and verification, refresh rotation/revocation, proctoring tokens",
+      "dependencies": [
+        "JwtService",
+        "PrismaService",
+        "RefreshToken"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.706331+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/request-monitor.ts",
+      "lines": 50,
+      "sha256": "fb76ad4dfe2ea14834cafff68dc92cb0b10f3d0ec95c89e95fcd21c78673d4c4",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          50
+        ]
+      ],
+      "functionsUnderstood": "Bounded response-finish monitoring, auth principal and HTTP activity projection",
+      "dependencies": [
+        "MonitoringService",
+        "TelemetryService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.706523+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/security-enforcer.middleware.ts",
+      "lines": 201,
+      "sha256": "9b873a6d780c13676d4cd7f243259b6db79e3ec37641f25f972239c995ee67bb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          201
+        ]
+      ],
+      "functionsUnderstood": "Global security rules, middleware caching, maintenance, WAF, rate limits",
+      "dependencies": [
+        "PrismaService",
+        "RedisService",
+        "TelemetryService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.706801+00:00"
+    },
+    {
+      "path": "apps/api/src/engagement/game-coins.service.ts",
+      "lines": 116,
+      "sha256": "c99db2ab703f6adc35f5ceca5c501d961cb3442b5b52fa3b2d69c8a8dce3748a",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          116
+        ]
+      ],
+      "functionsUnderstood": "Additional grant catalog, daily cap, row locking, unique grants and daily claim",
+      "dependencies": [
+        "WalletService",
+        "NotificationsService",
+        "MissionsService"
+      ],
+      "findings": [
+        "PET-B08",
+        "PET-B15"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.707267+00:00"
+    },
+    {
+      "path": "apps/api/src/referral/referral.service.ts",
+      "lines": 292,
+      "sha256": "beeb62bc09d48c7b924bcfa0ab1d3f1a84e5075775b6e8ab1a4e425b2e96afe5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          210
+        ],
+        [
+          211,
+          292
+        ]
+      ],
+      "functionsUnderstood": "Code generation, canonical share URL, tiers/stats, claim/bonus transaction and admin aggregates",
+      "dependencies": [
+        "WalletService",
+        "ReferralGraph",
+        "AppConfigService",
+        "PrismaService"
+      ],
+      "findings": [
+        "PET-B16"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.707651+00:00"
+    },
+    {
+      "path": "apps/api/src/engagement/engagement.services.ts",
+      "lines": 88,
+      "sha256": "c134f1e134be673df50180c8faa99adffbb9449e024fb13a587fdcddc88328fd",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          88
+        ]
+      ],
+      "functionsUnderstood": "IST, idempotent XP, side-effectful mission view, learner privacy names",
+      "dependencies": [
+        "GameCoinsService",
+        "NotificationsService",
+        "PrismaService"
+      ],
+      "findings": [
+        "PET-B15"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:34:53.707805+00:00"
+    },
+    {
+      "path": "packages/shared/src/config.ts",
+      "lines": 691,
+      "sha256": "c5a1ef6e598b84b2dff0f9afb562b79657febd1826a6b0f993c02846861a0ee4",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          235
+        ],
+        [
+          236,
+          470
+        ],
+        [
+          471,
+          691
+        ]
+      ],
+      "functionsUnderstood": "Config registry, public exposure, Pet draft and publishing, wallet and paid age separation, notification, missions/grants, proctoring and AI settings",
+      "dependencies": [
+        "Zod",
+        "shared/pet",
+        "shared/proctoring"
+      ],
+      "findings": [
+        "PET-B10",
+        "PET-B13",
+        "PET-B15",
+        "PET-B17"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.251485+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/notifications.controller.ts",
+      "lines": 192,
+      "sha256": "f7ec05bd6db3287757be407c14baa60c41e33f24d01ae483fbe9ea1ea0d5bfd5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          192
+        ]
+      ],
+      "functionsUnderstood": "Authenticated device, preferences, and open routes, admin status/templates/campaigns/test/delivery/jobs",
+      "dependencies": [
+        "NotificationsService",
+        "CampaignsService",
+        "PushWorker",
+        "AuditService"
+      ],
+      "findings": [
+        "PET-B06"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.251690+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/push.providers.ts",
+      "lines": 158,
+      "sha256": "8ae3c7ae8988a27663acf5fe3ee9f4247d6d866c57a1c21970dc319840b4125e",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          158
+        ]
+      ],
+      "functionsUnderstood": "FCM and APNS sender configuration, per-token outcomes and provider-specific payload",
+      "dependencies": [
+        "firebase-admin",
+        "crypto",
+        "http2"
+      ],
+      "findings": [
+        "PET-B06"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.251838+00:00"
+    },
+    {
+      "path": "apps/api/src/notifications/vars.ts",
+      "lines": 5,
+      "sha256": "849124611562329bdcd1c470bc25fe1f4d9a5faa63fd621a7fc679c1b4cf181a",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          5
+        ]
+      ],
+      "functionsUnderstood": "Localize notification time to India time",
+      "dependencies": [
+        "Intl"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.251912+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/user-mapper.ts",
+      "lines": 40,
+      "sha256": "aa2c2afc68718f9047917dee48f9d917f8924e167c8aa3a34785d92cd5e718be",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          40
+        ]
+      ],
+      "functionsUnderstood": "IST age, missing-DOB school fallback, current-user DTO",
+      "dependencies": [
+        "User",
+        "shared types"
+      ],
+      "findings": [
+        "PET-B17"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.251992+00:00"
+    },
+    {
+      "path": "apps/api/src/common/eligibility.ts",
+      "lines": 47,
+      "sha256": "2f801b538ecca800d6f7ef700323094e4e65cad86b7a9179a5df4d54b21df102",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          47
+        ]
+      ],
+      "functionsUnderstood": "Audience, class, exam and age constraints for competitions",
+      "dependencies": [
+        "shared/Eligibility"
+      ],
+      "findings": [
+        "PET-B11"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.252075+00:00"
+    },
+    {
+      "path": "apps/api/src/attempts/attempts.service.ts",
+      "lines": 703,
+      "sha256": "e7c381854d9b9503a3f00ecef41d402d0b78602630e499caaa17bae7c52044e0",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          220
+        ],
+        [
+          221,
+          440
+        ],
+        [
+          441,
+          634
+        ],
+        [
+          635,
+          703
+        ]
+      ],
+      "functionsUnderstood": "Attempt startup/proctoring, frozen paper and DTO, answer locking/updates, submit/scoring, notifications, answer release, history/analytics/mistakes",
+      "dependencies": [
+        "PrismaService",
+        "TokensService",
+        "TtlCache",
+        "AppConfigService",
+        "NotificationsService",
+        "scoring"
+      ],
+      "findings": [
+        "PET-B09",
+        "PET-B20"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.252512+00:00"
+    },
+    {
+      "path": "apps/api/src/tournaments/registrations.service.ts",
+      "lines": 259,
+      "sha256": "3cc15fc64800cd3dc9eb449f63e359ac6159de5a6491f14f4c9d562bc4b42205",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          158
+        ],
+        [
+          159,
+          259
+        ]
+      ],
+      "functionsUnderstood": "Eligibility, registration, paid coin entry transaction, cancellation/refunds, waitlist promotion, student history",
+      "dependencies": [
+        "PrismaService",
+        "AppConfigService",
+        "PaymentsService",
+        "AuditService",
+        "NotificationsService"
+      ],
+      "findings": [
+        "PET-B11"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T07:35:58.252721+00:00"
+    },
+    {
+      "path": "apps/api/src/pet/pet.service.ts",
+      "lines": 2300,
+      "sha256": "1633f5e8bb8dda07dfa58b4d0c9113bbbb2d3fe6bbb41ed6e3b02167162505e7",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          300
+        ],
+        [
+          301,
+          500
+        ],
+        [
+          501,
+          700
+        ],
+        [
+          701,
+          900
+        ],
+        [
+          901,
+          1100
+        ],
+        [
+          1101,
+          1280
+        ],
+        [
+          1281,
+          1480
+        ],
+        [
+          1481,
+          1680
+        ],
+        [
+          1681,
+          1880
+        ],
+        [
+          1881,
+          2097
+        ],
+        [
+          2098,
+          2300
+        ]
+      ],
+      "functionsUnderstood": "Preferences, tutorial history, raw events, context, analytics, simulation, collective model and retraining, analytics ingestion, psychology bootstrap/merge/summary, UCB, serialization, eligibility",
+      "dependencies": [
+        "@testwise/shared",
+        "AppConfigService",
+        "AttemptsService",
+        "PrismaService",
+        "MissionsService",
+        "NotificationsService"
+      ],
+      "findings": [
+        "PET-B01",
+        "PET-B02",
+        "PET-B03",
+        "PET-B04",
+        "PET-B05",
+        "PET-B06",
+        "PET-B07",
+        "PET-B08",
+        "PET-B09",
+        "PET-B10",
+        "PET-B11",
+        "PET-B12",
+        "PET-B15",
+        "PET-B16",
+        "PET-B17",
+        "PET-B20",
+        "PET-B21",
+        "PET-B22"
+      ],
+      "unresolvedQuestions": [
+        "No local database endpoint run has yet verified route or metrics."
+      ],
+      "inspectedAt": "2026-12-08T07:36:20.399274+00:00"
+    },
+    {
+      "path": "apps/api/src/common/redis.service.ts",
+      "lines": 212,
+      "sha256": "ed54d40dc7484e81cdd36a8b09a507717dfae94648b6b12ab99672b45d801644",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          212
+        ]
+      ],
+      "functionsUnderstood": "Redis initialization, failover/local cache, background locks, pub/sub and counters",
+      "dependencies": [
+        "ioredis",
+        "crypto",
+        "EventEmitter"
+      ],
+      "findings": [
+        "PET-B10"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:07.584980+00:00"
+    },
+    {
+      "path": "apps/api/src/payments/payments.service.ts",
+      "lines": 721,
+      "sha256": "a57e15e22b079a93d7acb3ae84d28cfc08b9a4c0e75cbbd0106a9fe23be14de9",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          250
+        ],
+        [
+          251,
+          485
+        ],
+        [
+          486,
+          721
+        ]
+      ],
+      "functionsUnderstood": "Payment provider lifecycle validation, coupon and exact idempotency checks, coin and provider order creation, protected capture, fulfill, approval/refund/external effects, scheduler/reconciliation",
+      "dependencies": [
+        "LedgerService",
+        "WalletService",
+        "PrismaService",
+        "NotificationsService",
+        "AppConfigService",
+        "provider modules"
+      ],
+      "findings": [
+        "PET-B06",
+        "PAY-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:07.585499+00:00"
+    },
+    {
+      "path": "apps/api/src/payments/ledger.service.ts",
+      "lines": 78,
+      "sha256": "29fbde623d62fe5609c32b0eb94260ff38cd015adbd9d6b9962fc4681d675fd5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          78
+        ]
+      ],
+      "functionsUnderstood": "Ledger account taxonomy, balanced signed line validation and group-by balances",
+      "dependencies": [
+        "PrismaService",
+        "LedgerEntry"
+      ],
+      "findings": [
+        "PET-B06"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:07.585644+00:00"
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.controller.ts",
+      "lines": 307,
+      "sha256": "07e6ba5edd5265844b33912140af12db0332d87ce130db42d83c676c63e5e86e",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          120
+        ],
+        [
+          121,
+          307
+        ]
+      ],
+      "functionsUnderstood": "Student guarded lookups, top-up and redemption, admin pack/reward/voucher/redemption/shipping/adjustment routes and permissions",
+      "dependencies": [
+        "WalletService",
+        "PaymentsService",
+        "PrismaService",
+        "AuditService",
+        "StorageService"
+      ],
+      "findings": [
+        "PET-B17",
+        "PAY-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:43.496999+00:00"
+    },
+    {
+      "path": "apps/api/src/wallet/wallet.service.ts",
+      "lines": 861,
+      "sha256": "51e2ebcbe5000e82f812db4791c8f7fb6c5e35d45050c310d4d3aa0a46de747a",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          312
+        ],
+        [
+          313,
+          347
+        ],
+        [
+          348,
+          474
+        ],
+        [
+          475,
+          545
+        ],
+        [
+          546,
+          705
+        ],
+        [
+          706,
+          861
+        ]
+      ],
+      "functionsUnderstood": "Wallet atomic moves, auto rewards, escrow, coin orders, top-up snapshot and holds, reward catalog, redemption, referral commissions and admin adjustments",
+      "dependencies": [
+        "AppConfigService",
+        "LedgerService",
+        "NotificationsService",
+        "PrismaService",
+        "topup-snapshot"
+      ],
+      "findings": [
+        "PET-B08",
+        "PET-B15",
+        "PET-B17",
+        "PAY-A02",
+        "PAY-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:43.498148+00:00"
+    },
+    {
+      "path": "apps/api/src/wallet/topup-snapshot.ts",
+      "lines": 11,
+      "sha256": "70f84b0883e21fae85976bda97a3884371186c6c36e7a46eccca3f39d750a7d8",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          11
+        ]
+      ],
+      "functionsUnderstood": "Legacy support and validation of persisted top-up amounts",
+      "dependencies": [
+        "NestJS"
+      ],
+      "findings": [
+        "PAY-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:43.498403+00:00"
+    },
+    {
+      "path": "apps/api/src/payments/providers.ts",
+      "lines": 320,
+      "sha256": "b474b00bcb3a5ee03b93f0deec39093e7b3782667db7177d668ddcba4de9d10f",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          160
+        ],
+        [
+          161,
+          320
+        ]
+      ],
+      "functionsUnderstood": "Mock and Razorpay initiation/signature/capture/refund, Paytm unimplemented",
+      "dependencies": [
+        "crypto",
+        "Razorpay API"
+      ],
+      "findings": [
+        "PAY-A01",
+        "PAY-A03"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:43.498790+00:00"
+    },
+    {
+      "path": "apps/api/src/payments/ledger.spec.ts",
+      "lines": 15,
+      "sha256": "d561cb199ac05eb7697a8997e9edd44e23bdf16cabe837798f52117bfd541147",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          15
+        ]
+      ],
+      "functionsUnderstood": "Ledger validation and balanced posting fixtures",
+      "dependencies": [
+        "LedgerService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:43.498968+00:00"
+    },
+    {
+      "path": "apps/api/src/payments/single-flight.spec.ts",
+      "lines": 29,
+      "sha256": "dea63f98a282111497738cff0090d6171d9c46f727c8c542d0bff22765173819",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          29
+        ]
+      ],
+      "functionsUnderstood": "Concurrent exact-match promise reuse and clearing rejected promises",
+      "dependencies": [
+        "PaymentsService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:57:43.499103+00:00"
+    },
+    {
+      "path": "apps/api/src/store/store.service.ts",
+      "lines": 1721,
+      "sha256": "f2a69d5d8bd92aea268b88d00fabd41a3574ff68c3e4f39b8bb481be760dabb5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          170
+        ],
+        [
+          171,
+          340
+        ],
+        [
+          341,
+          545
+        ],
+        [
+          546,
+          755
+        ],
+        [
+          756,
+          955
+        ],
+        [
+          956,
+          1155
+        ],
+        [
+          1156,
+          1349
+        ],
+        [
+          1350,
+          1435
+        ],
+        [
+          1436,
+          1615
+        ],
+        [
+          1616,
+          1721
+        ]
+      ],
+      "functionsUnderstood": "Catalog enrichment, discount event pricing, browse facets/ranking, marketplace sections, detail and reviews, bookmark/view, purchase/quote, admin catalogs and discounts",
+      "dependencies": [
+        "PrismaService",
+        "AttemptsService",
+        "PaymentsService",
+        "WalletService",
+        "AuditService",
+        "NotificationsService"
+      ],
+      "findings": [
+        "PET-B11",
+        "STORE-A01",
+        "STORE-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.785338+00:00"
+    },
+    {
+      "path": "apps/api/src/referral/referral.controller.ts",
+      "lines": 37,
+      "sha256": "748fcc3fc52fd4455d3fe64492264f137994cecc85b40fd792b24563792464bf",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          37
+        ]
+      ],
+      "functionsUnderstood": "Student referral stats and claim versus guarded admin statistics",
+      "dependencies": [
+        "ReferralService",
+        "UserAuthGuard",
+        "AdminAuthGuard"
+      ],
+      "findings": [
+        "PET-B16"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.785600+00:00"
+    },
+    {
+      "path": "apps/api/src/referral/referral-graph.ts",
+      "lines": 16,
+      "sha256": "be7d01ac1b689c0efa14cbea3e9c6bd9e3f936f3bb1e4cdeb93656410034da91",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          16
+        ]
+      ],
+      "functionsUnderstood": "Database-wide graph locking and recursive ancestry eligibility check",
+      "dependencies": [
+        "Prisma"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.785703+00:00"
+    },
+    {
+      "path": "apps/api/src/referral/referral-graph.spec.ts",
+      "lines": 7,
+      "sha256": "7ff5b4dc948da8fc982f7efda7f8dc8a6bfd78c158a84e549c0a1e45a1dd3a51",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "functionsUnderstood": "Mocked referral graph validator acceptance and rejection",
+      "dependencies": [
+        "referral-graph"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.785775+00:00"
+    },
+    {
+      "path": "apps/api/src/engagement/dates.spec.ts",
+      "lines": 38,
+      "sha256": "4eeaf295f7257358cbbedc38f4c29fefe35284e9c8a283eb1704a5dc29be6b58",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          38
+        ]
+      ],
+      "functionsUnderstood": "IST day/key and authoritative age boundary fixtures",
+      "dependencies": [
+        "engagement services",
+        "user-mapper"
+      ],
+      "findings": [
+        "PET-B17"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.785876+00:00"
+    },
+    {
+      "path": "apps/api/src/engagement/rewards.spec.ts",
+      "lines": 78,
+      "sha256": "6cfc9561b94f8a4e1aae5f9b6243b7b707ba98777baf4072c0d22fbc043176a2",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          78
+        ]
+      ],
+      "functionsUnderstood": "Stubbed mission completion coin retries, XP and wallet daily cap contracts",
+      "dependencies": [
+        "GameCoinsService",
+        "MissionsService",
+        "XpService"
+      ],
+      "findings": [
+        "PET-B15"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.785983+00:00"
+    },
+    {
+      "path": "apps/api/src/store/purchase-replay.spec.ts",
+      "lines": 19,
+      "sha256": "35d41a62dd9bda27d539dc39d6fdd66b574a326696afe5f41cd3ea2cf1051eb5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          19
+        ]
+      ],
+      "functionsUnderstood": "Prevents resurrecting an old enrollment with a reused order and asserts key encoding",
+      "dependencies": [
+        "StoreService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:58:22.786058+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/paid-duels.service.ts",
+      "lines": 467,
+      "sha256": "82161ec06a0e43cb8b42a97af38832c4d2d53e603ff2d38ba636d6dbfee4fb71",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          155
+        ],
+        [
+          156,
+          310
+        ],
+        [
+          311,
+          467
+        ]
+      ],
+      "functionsUnderstood": "Paid duel visibility, eligibility, room assignment, escrow, settlement by result, expiry worker and admin management",
+      "dependencies": [
+        "WalletService",
+        "AppConfigService",
+        "PrismaService",
+        "LedgerService",
+        "RedisService",
+        "NotificationsService"
+      ],
+      "findings": [
+        "PET-B11",
+        "DUEL-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:00.032387+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/paid-economy.spec.ts",
+      "lines": 103,
+      "sha256": "75e42f615664a933e4faa6e2ff18b2df11770d5b5f1c89ebc2fb9720b732f57e",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          103
+        ]
+      ],
+      "functionsUnderstood": "Age and funding policy, expired rooms, XP levels and offer eligibility fixtures",
+      "dependencies": [
+        "PaidDuelsService",
+        "shared schemas",
+        "common eligibility"
+      ],
+      "findings": [
+        "DUEL-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:00.032721+00:00"
+    },
+    {
+      "path": "apps/api/src/wallet/economy-safety.spec.ts",
+      "lines": 232,
+      "sha256": "1d3eefd8be2350bcdd06c507b4aeb57e93430c38a09e63d1d5f0b160eaedac84",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          120
+        ],
+        [
+          121,
+          232
+        ]
+      ],
+      "functionsUnderstood": "Wallet grant switches, duel bucket split, top-up snapshot and daily cap, referral spend and profile DOB fixtures",
+      "dependencies": [
+        "WalletService",
+        "AuthService",
+        "LedgerService",
+        "shared settings"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:00.033077+00:00"
+    },
+    {
+      "path": "apps/api/src/common/auth-guards.spec.ts",
+      "lines": 18,
+      "sha256": "1e72cbe81d597cb3d37e51462326ffbee90f15b793ca1d66b9a26334250934d4",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          18
+        ]
+      ],
+      "functionsUnderstood": "Soft-deleted users and disabled admins rejected by mocked auth guard",
+      "dependencies": [
+        "auth.guards"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:00.033227+00:00"
+    },
+    {
+      "path": "apps/api/src/tournaments/registration-consistency.spec.ts",
+      "lines": 42,
+      "sha256": "f577c838bb77c0921a825cb461fbf0f60cf54fd9e30fa03609f13eae11cd88cc",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          42
+        ]
+      ],
+      "functionsUnderstood": "Locked transaction eligibility around retries and registration window closing",
+      "dependencies": [
+        "RegistrationsService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:00.033376+00:00"
+    },
+    {
+      "path": "apps/api/src/payments/webhook.spec.ts",
+      "lines": 459,
+      "sha256": "942af0c7c02386eaeb7e3b1c72af5b67230e8f9d71fed7e94b4d0c5d2322b4aa",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          145
+        ],
+        [
+          146,
+          300
+        ],
+        [
+          301,
+          459
+        ]
+      ],
+      "functionsUnderstood": "Provider signature, payment identity/capture, webhook recovery, fallback gateway resources, configured secrets using mocks",
+      "dependencies": [
+        "PaymentsService",
+        "RazorpayProvider",
+        "AppConfigService"
+      ],
+      "findings": [
+        "PAY-A03"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:23.717133+00:00"
+    },
+    {
+      "path": "apps/api/src/referral/referral.service.spec.ts",
+      "lines": 203,
+      "sha256": "7375db1e54b3f74edd8c15388566c049f916925a1a3d8955c91ecf4124645a70",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          203
+        ]
+      ],
+      "functionsUnderstood": "Mocked referral code, claim and multi-tier reporting management",
+      "dependencies": [
+        "ReferralService"
+      ],
+      "findings": [
+        "PET-B16"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:23.717329+00:00"
+    },
+    {
+      "path": "apps/api/src/store/store-marketplace.spec.ts",
+      "lines": 538,
+      "sha256": "1b117e6417eef57942d1882c5b4021c2a8b7c4cb5b3b6c7d88ed7f06a6877ce2",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          150
+        ],
+        [
+          151,
+          350
+        ],
+        [
+          351,
+          538
+        ]
+      ],
+      "functionsUnderstood": "Mocked catalog recommendations, filter/discount composition and CRUD, quote and purchase boundaries",
+      "dependencies": [
+        "StoreService",
+        "Prisma"
+      ],
+      "findings": [
+        "STORE-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T09:59:23.717705+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "lines": 76,
+      "sha256": "0a19ce1df8fbadf2de3fafdc3662d6816e781238851d1b2baf2b22da3ba95a0f",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          76
+        ]
+      ],
+      "functionsUnderstood": "Password and verified Firebase entrypoints, refresh, logout, self/me onboarding/preferences",
+      "dependencies": [
+        "AuthService",
+        "UserAuthGuard",
+        "ZodPipe"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.504747+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/auth.service.ts",
+      "lines": 372,
+      "sha256": "8cd88d061dfaad4d583388b0ba3522a4f2b229f6dd4fad34a5b93e29dd475bc2",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          200
+        ],
+        [
+          201,
+          372
+        ]
+      ],
+      "functionsUnderstood": "Password register/login throttle, Firebase identity path, streak/XP, signup and onboarding bonus, protected DOB/preferences",
+      "dependencies": [
+        "PrismaService",
+        "RedisService",
+        "FirebaseVerifier",
+        "WalletService",
+        "XpService",
+        "ReferralGraph"
+      ],
+      "findings": [
+        "AUTH-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505044+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/firebase-verifier.ts",
+      "lines": 67,
+      "sha256": "cc66718df4b71f99ca35263a0b5da6fa44e2472392d9825636295e3750ba1c19",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          67
+        ]
+      ],
+      "functionsUnderstood": "Firebase project initialization, signed ID verification and subject/provider projection",
+      "dependencies": [
+        "firebase-admin"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505152+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/firebase-auth.spec.ts",
+      "lines": 63,
+      "sha256": "b907bd2d84847f2a07acc49cbf40d2b62591e3fd4a1372f15bd9d91df1471191",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          63
+        ]
+      ],
+      "functionsUnderstood": "Firebase mocked email/phone identity join and configured gates",
+      "dependencies": [
+        "AuthService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505252+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/login-hardening.spec.ts",
+      "lines": 41,
+      "sha256": "25d36360c7542c75499e7f1017346555a82110ddcfb35ef6690e23f283b97d99",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          41
+        ]
+      ],
+      "functionsUnderstood": "Password timing and brute-force counter mocks using local cache",
+      "dependencies": [
+        "AuthService",
+        "RedisService",
+        "bcrypt"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505339+00:00"
+    },
+    {
+      "path": "apps/api/src/auth/onboarding.spec.ts",
+      "lines": 60,
+      "sha256": "39d0755e1aaa1a23c9582451c24eaabfb1a553fd592ed427ee215b2ec25631ed",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          60
+        ]
+      ],
+      "functionsUnderstood": "Onboarding idempotency, XP/streak preservation, date and study goal fixtures",
+      "dependencies": [
+        "AuthService",
+        "shared schemas"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505433+00:00"
+    },
+    {
+      "path": "apps/api/src/public.controller.ts",
+      "lines": 85,
+      "sha256": "9dd00492a3097fe850a4ea245e128274662e18310e121d2a4c6103cac62edd6c",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          85
+        ]
+      ],
+      "functionsUnderstood": "Webhook ingress, payment return, browser referral and result verification HTML endpoints",
+      "dependencies": [
+        "PaymentsService",
+        "ResultsService"
+      ],
+      "findings": [
+        "PET-B16"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505568+00:00"
+    },
+    {
+      "path": "apps/api/src/student.controller.ts",
+      "lines": 425,
+      "sha256": "dda182c4e6055124c69caffba4bfc124a46dfc4b56de3133405e472fb65a8b14",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          210
+        ],
+        [
+          211,
+          425
+        ]
+      ],
+      "functionsUnderstood": "Student routes for Store, attempts, registration, payments and rewards, support and privacy endpoints",
+      "dependencies": [
+        "StoreService",
+        "AttemptsService",
+        "RegistrationsService",
+        "GameCoinsService",
+        "ResultsService",
+        "NotificationsService",
+        "PrismaService"
+      ],
+      "findings": [
+        "PET-B15",
+        "PET-B23",
+        "ATTEMPT-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T10:00:08.505821+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-exports.controller.ts",
+      "lines": 465,
+      "sha256": "4731e0c8f829b818589fe3bc474275afc52e919a19c52db2a9c771d319f571b1",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          155
+        ],
+        [
+          156,
+          244
+        ],
+        [
+          245,
+          307
+        ],
+        [
+          308,
+          389
+        ],
+        [
+          390,
+          465
+        ]
+      ],
+      "functionsUnderstood": "Export job creation and processing, downloads, GDPR verification and processing, retention policy management",
+      "dependencies": [
+        "AdminGuard",
+        "Prisma",
+        "NoStore",
+        "AdminActionLog",
+        "Notification",
+        "UserTelemetryEvent"
+      ],
+      "findings": [
+        "PET-B23"
+      ],
+      "unresolvedQuestions": [
+        "No live object store or database test"
+      ],
+      "inspectedAt": "2026-12-08T10:01:17.773654+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/admin.controller.ts",
+      "lines": 454,
+      "sha256": "fdb2623e6e97c1ddebe475eb04a1f142d41762ac132bda7263dbbfbcaddca847",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          130
+        ],
+        [
+          131,
+          259
+        ],
+        [
+          260,
+          373
+        ],
+        [
+          374,
+          454
+        ]
+      ],
+      "functionsUnderstood": "Admin login, users, reporting, device and MFA management, email test and audit, role enforcement",
+      "dependencies": [
+        "AdminGuard",
+        "AdminAuthService",
+        "AdminService",
+        "Prisma",
+        "NotificationsService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "Runtime role matrix not exercised for this controller"
+      ],
+      "inspectedAt": "2026-12-08T10:01:17.773993+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/admin-ops.controller.ts",
+      "lines": 500,
+      "sha256": "1ac37a0ca364f5595bb5feba3699b6fec07857c708c5de6cf890b60de5efb96f",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          203
+        ],
+        [
+          204,
+          397
+        ],
+        [
+          398,
+          475
+        ],
+        [
+          476,
+          500
+        ]
+      ],
+      "functionsUnderstood": "Admin operations for analytics, notification delivery, engagement, referral, promotion, slots, and support",
+      "dependencies": [
+        "AdminGuard",
+        "Prisma",
+        "NotificationsService",
+        "ConfigService",
+        "MonitoringService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "Source observations only"
+      ],
+      "inspectedAt": "2026-12-08T10:01:17.774309+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/enterprise-operations.controller.ts",
+      "lines": 901,
+      "sha256": "a768762b680214b40d392f915bd4e76651113b7c61d2928fd44dfb18ca8190f4",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          180
+        ],
+        [
+          181,
+          360
+        ],
+        [
+          361,
+          549
+        ],
+        [
+          550,
+          691
+        ],
+        [
+          692,
+          901
+        ]
+      ],
+      "functionsUnderstood": "Runbooks, maintenance, alert rules evaluation, postmortems, subject telemetry, incident transitions and timeline",
+      "dependencies": [
+        "AdminGuard",
+        "Prisma",
+        "MonitoringService",
+        "MaintenanceEnforcer",
+        "AuditLogger"
+      ],
+      "findings": [
+        "PET-B23"
+      ],
+      "unresolvedQuestions": [
+        "Concurrent alert-rule evaluation and retention cleanup not runtime-tested"
+      ],
+      "inspectedAt": "2026-12-08T10:01:31.574299+00:00"
+    },
+    {
+      "path": "apps/api/src/admin/services/monitoring.service.ts",
+      "lines": 655,
+      "sha256": "f9fc923cb5e295664c91df47fa4131435e6279113ee9d449ee0225f09e663a0b",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          195
+        ],
+        [
+          196,
+          367
+        ],
+        [
+          368,
+          408
+        ],
+        [
+          409,
+          505
+        ],
+        [
+          506,
+          546
+        ],
+        [
+          547,
+          655
+        ]
+      ],
+      "functionsUnderstood": "Redacted request persistence, latency and error aggregation, dependency checks, revenue and adoption, retention cohorts, SLO, dashboards, realtime",
+      "dependencies": [
+        "Prisma",
+        "Redis",
+        "RequestLog",
+        "PetEvent"
+      ],
+      "findings": [
+        "PET-B24"
+      ],
+      "unresolvedQuestions": [
+        "Admin label needs cross-check"
+      ],
+      "inspectedAt": "2026-12-08T10:01:49.735347+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/duels.service.ts",
+      "lines": 372,
+      "sha256": "fd0366cf5f5c2e580cd43f9563c0fc98decd6f5580189ebff7f7ee42a235b570",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          186
+        ],
+        [
+          187,
+          372
+        ]
+      ],
+      "functionsUnderstood": "Duel authoring, questions, bot choice, match results, XP, rewards, history, ranking, friend challenges, admin bot controls",
+      "dependencies": [
+        "Prisma",
+        "AppConfig",
+        "XP",
+        "Notifications",
+        "Wallet",
+        "PaidDuels",
+        "Audit",
+        "duel-logic"
+      ],
+      "findings": [
+        "DUEL-A02",
+        "DUEL-A03"
+      ],
+      "unresolvedQuestions": [
+        "Gateway follow-up and worker sweep recovery being traced"
+      ],
+      "inspectedAt": "2026-12-08T10:01:49.735688+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/duels.gateway.ts",
+      "lines": 892,
+      "sha256": "3ae94b2734d98fc34727ba73ba3aeb9475a335c34f473c2d25d460878a4b9153",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          180
+        ],
+        [
+          181,
+          360
+        ],
+        [
+          361,
+          550
+        ],
+        [
+          551,
+          730
+        ],
+        [
+          731,
+          892
+        ]
+      ],
+      "functionsUnderstood": "Socket authentication, matchmaking, paid rooms and bots, questions, scoring, persistence, finish, reconnect, rematches and friend state",
+      "dependencies": [
+        "Tokens",
+        "DuelsService",
+        "PaidDuelsService",
+        "Prisma",
+        "AppConfig",
+        "Redis",
+        "Ledger",
+        "Socket.IO"
+      ],
+      "findings": [
+        "DUEL-A02",
+        "DUEL-A03",
+        "DUEL-A04",
+        "DUEL-A05"
+      ],
+      "unresolvedQuestions": [
+        "Client disclosures and wallet refund recovery need cross-system evidence"
+      ],
+      "inspectedAt": "2026-12-08T10:02:03.803351+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/duels.controller.ts",
+      "lines": 163,
+      "sha256": "a6238bb4f274d701feca8b15726e58743984146c0762c00a5f6ba5bc3d65352a",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          163
+        ]
+      ],
+      "functionsUnderstood": "Student profile history leaderboard challenge and paid room admission, admin offers and bot economy controls",
+      "dependencies": [
+        "AdminAuthGuard",
+        "UserAuthGuard",
+        "DuelsService",
+        "PaidDuelsService",
+        "shared Zod and permission contracts"
+      ],
+      "findings": [
+        "DUEL-A04"
+      ],
+      "unresolvedQuestions": [
+        "UI visibility not exercised"
+      ],
+      "inspectedAt": "2026-12-08T10:02:03.803539+00:00"
+    },
+    {
+      "path": "apps/api/src/tournaments/tournaments.controller.ts",
+      "lines": 76,
+      "sha256": "c1a4713e62a804ac9348658b713c49bb8c8ac8a7a1e48629860757c0177bdd5e",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          76
+        ]
+      ],
+      "functionsUnderstood": "Public card/list/detail routes and permissioned administrative create/edit/status/delete",
+      "dependencies": [
+        "TournamentsService",
+        "AdminAuthGuard",
+        "shared tournament schemas"
+      ],
+      "findings": [
+        "TOURN-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:26:18.493206+00:00"
+    },
+    {
+      "path": "apps/api/src/tournaments/tournaments.service.ts",
+      "lines": 459,
+      "sha256": "a22d40ba3d2c008220f22ce67f39997b1697e4b452a291b548f662c17dbd7491",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          145
+        ],
+        [
+          146,
+          306
+        ],
+        [
+          307,
+          459
+        ]
+      ],
+      "functionsUnderstood": "Lifecycle advance, transaction lock, prize funding, closure and refunds, public projection and admin lifecycle",
+      "dependencies": [
+        "Prisma",
+        "Redis",
+        "RegistrationsService",
+        "AttemptsService",
+        "ResultsService",
+        "NotificationsService",
+        "Ledger",
+        "Audit"
+      ],
+      "findings": [
+        "TOURN-A01",
+        "TOURN-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:26:18.493791+00:00"
+    },
+    {
+      "path": "apps/api/src/tournaments/start-safety.spec.ts",
+      "lines": 29,
+      "sha256": "15409f5ba5ad3ca194af95ee308cc2239e11e04e19a45f44c5be28ccd3abe0f1",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          29
+        ]
+      ],
+      "functionsUnderstood": "Mock checks for funded starts and minimum confirmed registrations",
+      "dependencies": [
+        "TournamentsService",
+        "Jest"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "No cancellation recovery check"
+      ],
+      "inspectedAt": "2026-12-08T13:26:18.493997+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261208160000_pet_ecosystem_redesign/migration.sql",
+      "lines": 89,
+      "sha256": "f4ab02c387da8144030c3ce4048941fa5d473cc84dc83117a566f503e77a0193",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          89
+        ]
+      ],
+      "functionsUnderstood": "Adds consent, tutorial version and event columns, creates PetState, PetDelivery, PetAttribution and PetExperimentAssignment",
+      "dependencies": [
+        "User",
+        "PetPreference",
+        "PetTutorialHistory",
+        "PetEvent"
+      ],
+      "findings": [
+        "PET-B25"
+      ],
+      "unresolvedQuestions": [
+        "Identify runtime readers and writers by Prisma accessor names"
+      ],
+      "inspectedAt": "2026-12-08T13:26:18.494227+00:00"
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "lines": 2558,
+      "sha256": "449d44cdcce4d188c175a27119f44fa8b7558473fac0323eff40f7c128c1abbb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          225
+        ],
+        [
+          226,
+          450
+        ],
+        [
+          451,
+          675
+        ],
+        [
+          676,
+          900
+        ],
+        [
+          901,
+          1125
+        ],
+        [
+          1126,
+          1350
+        ],
+        [
+          1351,
+          1575
+        ],
+        [
+          1576,
+          1800
+        ],
+        [
+          1801,
+          2025
+        ],
+        [
+          2026,
+          2250
+        ],
+        [
+          2251,
+          2558
+        ]
+      ],
+      "functionsUnderstood": "Current schema full read across identity, competitions, products and pricing, ledger, rewards, proctoring, Pet preferences, tutorials, events, redesign tables, and enterprise controls",
+      "dependencies": [
+        "PostgreSQL",
+        "Prisma",
+        "PetService",
+        "privacy export",
+        "workers"
+      ],
+      "findings": [
+        "PET-B23",
+        "PET-B25",
+        "PET-B26"
+      ],
+      "unresolvedQuestions": [
+        "Migration application and live query plans unverified"
+      ],
+      "inspectedAt": "2026-12-08T13:26:57.867324+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/duel-logic.ts",
+      "lines": 105,
+      "sha256": "160d961d639e319e839437aa9c38aab6f3e54b89d56fde7c0f1f6cbbad263773",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          105
+        ]
+      ],
+      "functionsUnderstood": "Answer speed point computation, Elo and tiers, seeded behavior, invite and fake opponent IDs",
+      "dependencies": [
+        "crypto",
+        "DuelsGateway",
+        "DuelsService"
+      ],
+      "findings": [
+        "DUEL-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:29:44.481632+00:00"
+    },
+    {
+      "path": "apps/api/src/duels/duel-logic.spec.ts",
+      "lines": 112,
+      "sha256": "411f8bd5bc0e20747ab7222541c6a75610184eb408b0af2de21737814b1acb53",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          112
+        ]
+      ],
+      "functionsUnderstood": "Deterministic scoring/Elo/tier/bot tests; mock-only balance cases",
+      "dependencies": [
+        "Jest",
+        "duel-logic"
+      ],
+      "findings": [
+        "DUEL-A04"
+      ],
+      "unresolvedQuestions": [
+        "Balance cases do not exercise actual persisted service"
+      ],
+      "inspectedAt": "2026-12-08T13:29:44.482028+00:00"
+    },
+    {
+      "path": "apps/api/src/results/results.service.ts",
+      "lines": 396,
+      "sha256": "3cece9fccfa4672fa4bb6ff27bf98735fbc0d625ddf87b667a40f500b842c20b",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          190
+        ],
+        [
+          191,
+          396
+        ]
+      ],
+      "functionsUnderstood": "Admin publication and corrections, appeals, prize reservation and wallet settlement, verified public results, student leaderboard",
+      "dependencies": [
+        "Prisma",
+        "Audit",
+        "ledger",
+        "Wallet",
+        "AppConfig",
+        "XP",
+        "Notifications",
+        "rankEntries"
+      ],
+      "findings": [
+        "RESULT-A01",
+        "RESULT-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:29:44.482791+00:00"
+    },
+    {
+      "path": "apps/api/src/results/reward-consistency.spec.ts",
+      "lines": 41,
+      "sha256": "0c19c85de0db8da06b6666339dc5216c7c84b5bdd7efa4fcbedaa2fbd31dce90",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          41
+        ]
+      ],
+      "functionsUnderstood": "Mock atomic prize claim and final state guard",
+      "dependencies": [
+        "Jest",
+        "ResultsService"
+      ],
+      "findings": [
+        "RESULT-A02"
+      ],
+      "unresolvedQuestions": [
+        "No real SQL concurrency or ledger balance verification"
+      ],
+      "inspectedAt": "2026-12-08T13:29:44.484252+00:00"
+    },
+    {
+      "path": "apps/api/src/attempts/scoring.ts",
+      "lines": 146,
+      "sha256": "9bbb4b8386d7563aeeff06108a8010841e258bf8c7ceb68191d1498a58249eba",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          146
+        ]
+      ],
+      "functionsUnderstood": "Frozen-paper scoring, partial credits, ranking and seeded shuffle",
+      "dependencies": [
+        "AttemptsService",
+        "ResultsService"
+      ],
+      "findings": [
+        "RESULT-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:29:44.484481+00:00"
+    },
+    {
+      "path": "apps/api/src/attempts/scoring.spec.ts",
+      "lines": 78,
+      "sha256": "5205183b9812e9264d3a42adc0c11baa5aa4f84b910c3bea0b4445f6d4de4271",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          78
+        ]
+      ],
+      "functionsUnderstood": "Single multi and numeric marks, scoring totals, deterministic shuffle and exact ties",
+      "dependencies": [
+        "Jest",
+        "scoring"
+      ],
+      "findings": [
+        "RESULT-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:29:44.484650+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011140000_bot_replay_seed/migration.sql",
+      "lines": 1,
+      "sha256": "3cb94892c9f3e2a232f4971a49f0456c583ff3956da381b06e857e5d9a314a4b",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          1
+        ]
+      ],
+      "functionsUnderstood": "Adds Duel bot seed",
+      "dependencies": [
+        "Duel"
+      ],
+      "findings": [
+        "DUEL-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.586527+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011191000_duel_room_cycle/migration.sql",
+      "lines": 1,
+      "sha256": "27c57f6ee8074388255a3adbef183741290fd2aaf0aa935b2870d077e84249a7",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          1
+        ]
+      ],
+      "functionsUnderstood": "Adds per-fill accounting cycle",
+      "dependencies": [
+        "DuelRoom",
+        "PaidDuelsService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.586721+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011180000_attempt_reinstate/migration.sql",
+      "lines": 2,
+      "sha256": "f58d38d772d9670dc844409b0ac1f451f7d293f68d66b85ea92b11f021557d47",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          2
+        ]
+      ],
+      "functionsUnderstood": "Adds the reinstate action enum",
+      "dependencies": [
+        "ProctorAction",
+        "ResultsService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.589139+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261117150000_learning_goals/migration.sql",
+      "lines": 2,
+      "sha256": "aa90f86df024c980c56a37c6389c885620f4d9bd232f2d2fb8a7654dc3e8c620",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          2
+        ]
+      ],
+      "functionsUnderstood": "Adds year and database-checked practice goal",
+      "dependencies": [
+        "User",
+        "AuthService",
+        "PetService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.591380+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261128190000_order_purchase_snapshot/migration.sql",
+      "lines": 2,
+      "sha256": "7674d59092405d97be6dfbd7b841b7a0180907780c55374f05caeb264d1ba394",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          2
+        ]
+      ],
+      "functionsUnderstood": "Adds frozen order snapshot for asynchronous capture",
+      "dependencies": [
+        "Order",
+        "PaymentsService"
+      ],
+      "findings": [
+        "PAY-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.591619+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261129160000_banner_placement/migration.sql",
+      "lines": 3,
+      "sha256": "9bb1f5db32bcb01da2dc3096e7636f0334a714445219dc451818b423fd4b7cbf",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          3
+        ]
+      ],
+      "functionsUnderstood": "Adds home carousel and event ad placements",
+      "dependencies": [
+        "Banner",
+        "Store",
+        "CMS"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.592155+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261018100000_attempt_began/migration.sql",
+      "lines": 4,
+      "sha256": "ec02b429b02f0ebb39ea5b591e000db0ebc7b2e55a70396eeb68c28ec0b0b658",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          4
+        ]
+      ],
+      "functionsUnderstood": "Backfills attempt start clock field",
+      "dependencies": [
+        "Attempt",
+        "AttemptsService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.592349+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011170000_proctor_consent_live_room/migration.sql",
+      "lines": 7,
+      "sha256": "4b8ba75aa3305f7d6c1d52790e83ff899c12b1207e7b78004ebad20010942b16",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "functionsUnderstood": "Adds per-session consent, preflight room, network and enforcement switches and per-test overrides",
+      "dependencies": [
+        "ProctorSession",
+        "Test",
+        "Tournament"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.592483+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261013120000_coin_purchases/migration.sql",
+      "lines": 7,
+      "sha256": "476ae46c4ad13c6e957b2e4fea18a7849c0204fef56d65c73702016854e020af",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          7
+        ]
+      ],
+      "functionsUnderstood": "Adds spend entry types and enables previously disabled wallet config",
+      "dependencies": [
+        "WalletTxnType",
+        "AppConfig"
+      ],
+      "findings": [
+        "PAY-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.592609+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261012100000_perf_indexes/migration.sql",
+      "lines": 11,
+      "sha256": "05985f3fdb94634fe576859fe38e178eb1d716f3c47046e78877857fd5a53e2d",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          11
+        ]
+      ],
+      "functionsUnderstood": "Adds lookup indexes for leaderboards, access, attempts, registration and tokens",
+      "dependencies": [
+        "User",
+        "SeriesTest",
+        "Registration",
+        "Attempt",
+        "RefreshToken"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.592735+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261114120000_paid_duel_bots/migration.sql",
+      "lines": 15,
+      "sha256": "4b577ab5cabf6579855364a0dd5f19172cc9bf6511835c4eb6589e9fd211f14d",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          15
+        ]
+      ],
+      "functionsUnderstood": "Adds paid bot balance, stats and foreign key",
+      "dependencies": [
+        "BotPersona",
+        "DuelRoom"
+      ],
+      "findings": [
+        "DUEL-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.592878+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011130000_integrity_event_ledger/migration.sql",
+      "lines": 16,
+      "sha256": "a51aa8d6196d28eb932e77c3594a87d6f21eafd9836380c493435bc468f70b0b",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          16
+        ]
+      ],
+      "functionsUnderstood": "Adds idempotency tuple indexes and integrity metadata",
+      "dependencies": [
+        "AttemptEvent"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.593005+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261010200434_audit_append_only/migration.sql",
+      "lines": 18,
+      "sha256": "3063d5aee07dc3d8f08d72f1ed70605f3f6ef35dbf182f571675987232ec604e",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          18
+        ]
+      ],
+      "functionsUnderstood": "Prevents mutations to audit and config history and prevents changes to tournament rule history",
+      "dependencies": [
+        "AuditEvent",
+        "ConfigChange",
+        "TournamentRuleChange"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.593131+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/migration_lock.toml",
+      "lines": 3,
+      "sha256": "99836963713b4f5b269ad49af0ed3d7b0b2e336115c2f92dc9ac683d139d0900",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          3
+        ]
+      ],
+      "functionsUnderstood": "Sets migration provider to PostgreSQL",
+      "dependencies": [
+        "Prisma"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:05.593255+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011160000_device_attestation/migration.sql",
+      "lines": 43,
+      "sha256": "885d5bf25cd2faf85599346c62531d4a6943fae5194d942d214a8215da2b2934",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          43
+        ]
+      ],
+      "functionsUnderstood": "Adds device attestation data, App Attest key ownership, banned device references and action types",
+      "dependencies": [
+        "ProctorSession",
+        "AttestedKey",
+        "BannedDevice"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.247091+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261115180000_referrals/migration.sql",
+      "lines": 44,
+      "sha256": "5082cd44e07818a88122273f04be3ec76f436eb2dfa4ca4cbbee37dfa826ace0",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          44
+        ]
+      ],
+      "functionsUnderstood": "Adds attribution tree and referral commissions accounting rows",
+      "dependencies": [
+        "User",
+        "ReferralCommission"
+      ],
+      "findings": [
+        "AUTH-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.247475+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261208130000_store_discount_events/migration.sql",
+      "lines": 58,
+      "sha256": "afa2357dfbd4e3a25a8eff6849f85dd7deba4b2551091670303c968081c71a7c",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          58
+        ]
+      ],
+      "functionsUnderstood": "Creates dated discounts and selected series with scheduling and priority indexes",
+      "dependencies": [
+        "StoreDiscountEvent",
+        "StoreDiscountEventItem",
+        "Exam",
+        "TestSeries"
+      ],
+      "findings": [
+        "STORE-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.248703+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261011190000_paid_duels/migration.sql",
+      "lines": 62,
+      "sha256": "19ccae8b1436519935ef180e7ae0d2c53fd4e34a256ac329d6645ec45e5c7094",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          62
+        ]
+      ],
+      "functionsUnderstood": "Creates duel offers, rooms, status and wallet accounting types and maximum prize constraints",
+      "dependencies": [
+        "DuelRoom",
+        "DuelOffer",
+        "Duel",
+        "WalletTxnType"
+      ],
+      "findings": [
+        "DUEL-A01",
+        "DUEL-A04"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.248936+00:00"
+    },
+    {
+      "path": "apps/api/prisma/migrations/20261208110000_store_marketplace/migration.sql",
+      "lines": 115,
+      "sha256": "85e424f0e01568009e47a290c9b2a539c43a82d7c5ceaa674432778cad9008cc",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          115
+        ]
+      ],
+      "functionsUnderstood": "Adds store carousel, collection, review, history and bookmarking, with published series backfill",
+      "dependencies": [
+        "BannerPlacement",
+        "TestSeries",
+        "User",
+        "SeriesBookmark",
+        "SeriesReview",
+        "SeriesView"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.253804+00:00"
+    },
+    {
+      "path": "packages/shared/src/format.ts",
+      "lines": 28,
+      "sha256": "ad1e4b89bedc311471ee01e5c64839ec245eb05b4a298ce391a8babb257295ad",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          28
+        ]
+      ],
+      "functionsUnderstood": "Prize table rollups, currency localization, language fallback and price rounding",
+      "dependencies": [
+        "PrizeTier",
+        "TournamentsService",
+        "ResultsService"
+      ],
+      "findings": [
+        "RESULT-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.256855+00:00"
+    },
+    {
+      "path": "packages/shared/src/enums.ts",
+      "lines": 180,
+      "sha256": "9ab15b53499e91c94694c05fdb6c3f24834347a8e89d78b20f64325cc50c81d7",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          180
+        ]
+      ],
+      "functionsUnderstood": "Shared states, tournament legal transitions, public status list, store and CMS codes",
+      "dependencies": [
+        "Tournament",
+        "Store",
+        "Admin",
+        "Prisma"
+      ],
+      "findings": [
+        "TOURN-A01",
+        "TOURN-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:30:30.257204+00:00"
+    },
+    {
+      "path": "apps/api/src/cms/cms.controller.ts",
+      "lines": 304,
+      "sha256": "c42598ddd499b0910ed98a8082dd3094de165656f5634195ac189214a5bde933",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          170
+        ],
+        [
+          171,
+          304
+        ]
+      ],
+      "functionsUnderstood": "Auth home feed, banner timing/placements and publication, feature sections, missions and media assets",
+      "dependencies": [
+        "Prisma",
+        "AppConfig",
+        "Storage",
+        "Tournaments",
+        "Results",
+        "Missions",
+        "Notifications",
+        "TTLCache"
+      ],
+      "findings": [
+        "PET-B15"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:31:27.518522+00:00"
+    },
+    {
+      "path": "apps/api/src/cms/event-ads.spec.ts",
+      "lines": 71,
+      "sha256": "845e00380a668a7ab59aae9329f8972b256fbbd79cff3eb416a108e3edda4ddb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          71
+        ]
+      ],
+      "functionsUnderstood": "Mock CMS publish rules, active event window and feed cache behavior",
+      "dependencies": [
+        "Jest",
+        "HomeController",
+        "AdminCmsController",
+        "bannerSchema"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "No actual UI or cadence test"
+      ],
+      "inspectedAt": "2026-12-08T13:31:27.518802+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/proctoring.service.ts",
+      "lines": 799,
+      "sha256": "d0f7d59ea9fe58c1ccc5c59b0fd31847781386a7c4cda823c3dd6749a521769b",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          200
+        ],
+        [
+          201,
+          400
+        ],
+        [
+          401,
+          595
+        ],
+        [
+          596,
+          799
+        ]
+      ],
+      "functionsUnderstood": "Preflight, checks and consent, flag intake and risk, admin actions/media access, attendance, connections and retention",
+      "dependencies": [
+        "Prisma",
+        "Redis",
+        "AppConfig",
+        "PrivateStorage",
+        "Tokens",
+        "LiveKit",
+        "Attestation",
+        "Results",
+        "Attempts",
+        "Notifications",
+        "Audit",
+        "Socket.IO"
+      ],
+      "findings": [
+        "PROCTOR-A01"
+      ],
+      "unresolvedQuestions": [
+        "Confirm storage remove semantics and evidence behavior"
+      ],
+      "inspectedAt": "2026-12-08T13:31:35.504241+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/proctoring.controller.ts",
+      "lines": 280,
+      "sha256": "6387a4649a739ec9021b9c6f9f2501912d2f90b37e40f422490b842be3533def",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          144
+        ],
+        [
+          145,
+          280
+        ]
+      ],
+      "functionsUnderstood": "Protected preflight, attestation, evidence, network check, signed evidence retrieval, admin actions, retention",
+      "dependencies": [
+        "AuthGuards",
+        "Permissions",
+        "LiveKit",
+        "ProctoringService",
+        "PrivateStorage",
+        "AnswerAnalysis"
+      ],
+      "findings": [
+        "PROCTOR-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:31:50.239811+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/proctoring.gateway.ts",
+      "lines": 101,
+      "sha256": "3744721fc188ea69bd22b070945764e325826231dfaecb88af905c25a48fa6eb",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          101
+        ]
+      ],
+      "functionsUnderstood": "Socket authentication, subject-owned student rooms, administrator watchers and bounded heartbeat",
+      "dependencies": [
+        "Tokens",
+        "Prisma",
+        "ProctoringService",
+        "ProctorBus",
+        "Socket.IO"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "No live reconnect/regression check"
+      ],
+      "inspectedAt": "2026-12-08T13:31:50.240069+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/livekit.service.ts",
+      "lines": 36,
+      "sha256": "e17fafd94fcb27ee629c8ff1fcbb1361bdb99af6b2f4721b910035fbd93b7ec1",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          36
+        ]
+      ],
+      "functionsUnderstood": "Live media JWT with publisher-only student and subscriber-only staff capability scoped to room",
+      "dependencies": [
+        "LiveKit",
+        "ProctoringService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "No external provider contact"
+      ],
+      "inspectedAt": "2026-12-08T13:31:50.240232+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/answer-analysis.service.ts",
+      "lines": 144,
+      "sha256": "411af9d8794998f59c93dd66b94ccdc404ee5e62cd068b0239f21fe419ea37d3",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          144
+        ]
+      ],
+      "functionsUnderstood": "Scheduled bounded cohort analysis, answer canonicalization, retry/sweep and flags in completed attempts",
+      "dependencies": [
+        "Prisma",
+        "Redis",
+        "AppConfig",
+        "TTLCache",
+        "ProctoringService",
+        "canonicalLabels",
+        "answer-patterns"
+      ],
+      "findings": [
+        "PROCTOR-A03"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:01.140526+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/answer-patterns.ts",
+      "lines": 149,
+      "sha256": "200286e33d9a00fd84ce70413d20a9a2f7b5ffd04ca77f895de7a3a415ce8a32",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          149
+        ]
+      ],
+      "functionsUnderstood": "Wrong answer indexing, fixed probability collusion score and timing heuristics",
+      "dependencies": [
+        "AnswerAnalysisService"
+      ],
+      "findings": [
+        "PROCTOR-A03"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:01.140811+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/canonical-answers.ts",
+      "lines": 12,
+      "sha256": "bb497918120e3c6447f58bd91c449c7b8eef94510040dc182e6b373db8c85536",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          12
+        ]
+      ],
+      "functionsUnderstood": "Hashes bilingual frozen option content for cross-shuffle comparisons",
+      "dependencies": [
+        "crypto",
+        "FrozenPaper",
+        "AnswerAnalysisService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:01.140951+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/cbor.ts",
+      "lines": 53,
+      "sha256": "ddf28a9a3de2ed42306421261522e5fd7e98e296a2c49feb93d496b20b928744",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          53
+        ]
+      ],
+      "functionsUnderstood": "Bounded decoder for supported Apple attestation CBOR constructs",
+      "dependencies": [
+        "AttestationService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:01.141096+00:00"
+    },
+    {
+      "path": "apps/api/src/common/storage.service.ts",
+      "lines": 139,
+      "sha256": "8e6e64ebe05e1f9a06dcb576218deeee351b04ff0409cab55a54a93c2c1703b5",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          139
+        ]
+      ],
+      "functionsUnderstood": "Local public media export with validation, private evidence storage, removal and short-lived signed access",
+      "dependencies": [
+        "filesystem",
+        "crypto",
+        "Proctoring",
+        "CMS"
+      ],
+      "findings": [
+        "PROCTOR-A02"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:40.588029+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/auto-submit.spec.ts",
+      "lines": 85,
+      "sha256": "8ccf4ecbe4c0eb87f3c9fc88aa63b130158d6ead826093d278cbfb9e815ac559",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          85
+        ]
+      ],
+      "functionsUnderstood": "Repeated switch/faces submission, feature toggle and low-trust cooldown coverage",
+      "dependencies": [
+        "Jest",
+        "ProctoringService",
+        "shared rules"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "Mocks terminate/warn and data store"
+      ],
+      "inspectedAt": "2026-12-08T13:32:40.588434+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/heartbeat.spec.ts",
+      "lines": 47,
+      "sha256": "da0ce0eb017da13a318178a187083f66ea35d63f17641568bf30ba28bfcabb67",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          47
+        ]
+      ],
+      "functionsUnderstood": "First device race, server-only flags blocked on student path",
+      "dependencies": [
+        "Jest",
+        "ProctoringService",
+        "shared validation"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:40.588682+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/features.spec.ts",
+      "lines": 28,
+      "sha256": "dda0bf73e9be74169509a2915c4636d719f98cc7ad7474514a6b4de881ce3c30",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          28
+        ]
+      ],
+      "functionsUnderstood": "Checks policy resolution for OFF, BASIC, AI and LIVE and config overrides",
+      "dependencies": [
+        "Jest",
+        "resolveFeatures"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:40.588812+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/answer-patterns.spec.ts",
+      "lines": 68,
+      "sha256": "dc7b2ac00239f17f35763abb76757723ddd3b517aa5bc101cea91bddc4c61e7d",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          68
+        ]
+      ],
+      "functionsUnderstood": "Exercises statistics, shared wrong answers, self exclusion and timing anomalies",
+      "dependencies": [
+        "Jest",
+        "answer-patterns"
+      ],
+      "findings": [
+        "PROCTOR-A03"
+      ],
+      "unresolvedQuestions": [
+        "No scaling or queue coverage"
+      ],
+      "inspectedAt": "2026-12-08T13:32:52.643959+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/canonical-answers.spec.ts",
+      "lines": 12,
+      "sha256": "8e4f8db149526dbe428087ed6da65321aa9a374e021019eb8c243d8b493c2c25",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          12
+        ]
+      ],
+      "functionsUnderstood": "Compares different shuffled options and unmapped choices",
+      "dependencies": [
+        "Jest",
+        "canonical-answers"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:52.644100+00:00"
+    },
+    {
+      "path": "apps/api/src/proctoring/reinstate.spec.ts",
+      "lines": 57,
+      "sha256": "2c0e64a60cfdba76e403a709e1a94d9f0581d501799d9144e093906912102936",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          57
+        ]
+      ],
+      "functionsUnderstood": "Admin reopening, time limits, score reset and access checks",
+      "dependencies": [
+        "Jest",
+        "ProctoringService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [
+        "No concurrent lifecycle coverage"
+      ],
+      "inspectedAt": "2026-12-08T13:32:52.644221+00:00"
+    },
+    {
+      "path": "apps/api/src/common/ttl-cache.ts",
+      "lines": 36,
+      "sha256": "cf8e4446c213ba0a59918c68b42dee6bdcd9858d57062e6d7cf516325d57a81b",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          36
+        ]
+      ],
+      "functionsUnderstood": "In-process promise single-flight cache, expiration, set and clear",
+      "dependencies": [
+        "HomeController",
+        "AnswerAnalysisService"
+      ],
+      "findings": [
+        "CACHE-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:52.644312+00:00"
+    },
+    {
+      "path": "apps/api/src/common/ttl-cache.spec.ts",
+      "lines": 41,
+      "sha256": "453072a953d4ff3ea153ed29616e30f23b8eea4f0b18a70cbac0d86be67cf9b8",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          41
+        ]
+      ],
+      "functionsUnderstood": "Parallel sharing, TTL reload, failure retry and cap behavior",
+      "dependencies": [
+        "Jest",
+        "TTLCache"
+      ],
+      "findings": [
+        "CACHE-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:32:52.644408+00:00"
+    },
+    {
+      "path": "apps/api/src/common/storage.spec.ts",
+      "lines": 18,
+      "sha256": "833abd8ba97ad9ae6dd7eebb0fca8318205379a8e446c8c5f20d7d6aa722a153",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          18
+        ]
+      ],
+      "functionsUnderstood": "Private evidence signature validation with modified key and malformed expiration checks",
+      "dependencies": [
+        "Jest",
+        "PrivateStorageService"
+      ],
+      "findings": [
+        "PROCTOR-A02"
+      ],
+      "unresolvedQuestions": [
+        "No purge retry coverage"
+      ],
+      "inspectedAt": "2026-12-08T13:32:52.644487+00:00"
+    },
+    {
+      "path": "apps/api/src/ai/ai.controller.ts",
+      "lines": 286,
+      "sha256": "2801d06f88372f795032c4c4d53bc565739cd815a7dbb4900ef1dc3752eab3ec",
+      "status": "partial",
+      "rangesRead": [
+        [
+          1,
+          143
+        ],
+        [
+          144,
+          273
+        ]
+      ],
+      "functionsUnderstood": "Permissioned question tooling and proctor summary, student question authorization and guided page endpoints",
+      "dependencies": [
+        "AdminAuthGuard",
+        "UserAuthGuard",
+        "Prisma",
+        "Audit",
+        "AiService",
+        "shared Zod"
+      ],
+      "findings": [
+        "PET-B27",
+        "AI-A01"
+      ],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:33:37.926340+00:00"
+    },
+    {
+      "path": "apps/api/src/ai/ai.module.ts",
+      "lines": 11,
+      "sha256": "95775c5a0f31194e19096e32e6665d826826ac59f0eed0963bfd9fed7ae40c19",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          11
+        ]
+      ],
+      "functionsUnderstood": "Registers admin/student AI controllers and AI provider",
+      "dependencies": [
+        "NestJS",
+        "AiService"
+      ],
+      "findings": [],
+      "unresolvedQuestions": [],
+      "inspectedAt": "2026-12-08T13:33:37.926730+00:00"
+    },
+    {
+      "path": "apps/api/src/ai/ai.service.ts",
+      "lines": 588,
+      "sha256": "3fc8657d7ef1ef3744023905da47b30d2a1b868034e653c16e629008afe44392",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          195
+        ],
+        [
+          196,
+          391
+        ],
+        [
+          392,
+          588
+        ]
+      ],
+      "functionsUnderstood": "Provider settings and calls, question/support content, scoring narratives, static and AI page guide",
+      "dependencies": [
+        "AppConfig",
+        "fetch",
+        "Coarena"
+      ],
+      "findings": [
+        "PET-B27",
+        "AI-A01"
+      ],
+      "unresolvedQuestions": [
+        "No live external provider contact"
+      ],
+      "inspectedAt": "2026-12-08T13:33:37.927350+00:00"
+    },
+    {
+      "path": "apps/api/src/ai/ai.controller.spec.ts",
+      "lines": 188,
+      "sha256": "0acbddf78ed1f82976a93d4ba107a828ebb832130797508d71578f6400b80e80",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          188
+        ]
+      ],
+      "functionsUnderstood": "Mocks question generation, validation, enhancement, proctor summary and student access",
+      "dependencies": [
+        "Jest",
+        "AiController",
+        "Prisma stubs"
+      ],
+      "findings": [
+        "AI-A01"
+      ],
+      "unresolvedQuestions": [
+        "Page-guide endpoint and answer policy schedule untested"
+      ],
+      "inspectedAt": "2026-12-08T13:33:37.927621+00:00"
+    },
+    {
+      "path": "apps/api/src/ai/ai.service.spec.ts",
+      "lines": 220,
+      "sha256": "1814b5bcf8aee45af65374c03e66362fd8a2d5af593700aabafb9177648520aa",
+      "status": "complete",
+      "rangesRead": [
+        [
+          1,
+          220
+        ]
+      ],
+      "functionsUnderstood": "Mocks listing/completion, errors, sanitation, question generation, explanation and hint",
+      "dependencies": [
+        "Jest",
+        "Mock fetch",
+        "AiService"
+      ],
+      "findings": [
+        "PET-B27"
+      ],
+      "unresolvedQuestions": [
+        "No page guide runtime feature tests"
+      ],
+      "inspectedAt": "2026-12-08T13:33:37.929895+00:00"
+    }
+  ]
+}

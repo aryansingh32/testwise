@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/ssc/mts/reasoning/calendar-clock/",
+  "exam": "ssc/mts",
+  "checked_at": "2026-11-17T14:20:40.055850+00:00",
+  "results": [
+    {
+      "id": "ssc28ca809a55d54a6",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "6c7ca15e2bc11dab2bd57c6dc9df079d352708109b6051cd697b008a99ef318f",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/mts/reasoning/calendar-clock/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    },
+    {
+      "id": "sscd76021aec67e0dd",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "b0ef7420508226377ca96b4735e4b33b97d169d0b03930832efc433f548efa4e",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/mts/reasoning/calendar-clock/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

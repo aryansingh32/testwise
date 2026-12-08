@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { History } from 'lucide-react';
+import { Eye, EyeOff, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Badge, Button, Card, CsvInput, DraftNumberInput, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, Select, Toggle } from '../components/ui';
@@ -33,7 +33,7 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
   'wallet.settings.redemptionsEnabled': { label: 'Allow reward redemptions' },
   'wallet.settings.upiPayoutsEnabled': { label: 'Allow UPI payouts', hint: 'Also needs “Allow cash rewards” in Money model. Earned coins only, adults only, always manually approved. Get legal advice first.' },
   'wallet.settings.maxRedemptionsPerDay': { label: 'Max redemptions per student per day' },
-  'wallet.settings.minAccountAgeDays': { label: 'Account must be this many days old to redeem' },
+  'wallet.settings.minRedemptionCoins': { label: 'Minimum coins for redemption', hint: 'Students must hold at least this many available coins before redeeming rewards (0 = no minimum).' },
   'wallet.settings.duelWinCoins': { label: 'Coins for winning a duel against a real student (0 = off)', hint: 'Never paid for bot duels. Update the duel FAQ if you turn this on.' },
   'wallet.settings.tournamentPrizesAsCoins': { label: 'Allow paying tournament prizes as coins' },
   'wallet.settings.autoApproveBelowCoins': { label: 'Auto-approve non-UPI redemptions up to this many coins (0 = off)' },
@@ -123,13 +123,17 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
   'payments.gateway.upiEnabled': { label: 'UPI' },
   'payments.gateway.cardsEnabled': { label: 'Cards' },
   'payments.gateway.netbankingEnabled': { label: 'Net banking' },
+  'payments.gateway.razorpayKeyId': { label: 'Razorpay Key ID', hint: 'From Razorpay Dashboard → Settings → API Keys. Leave blank to fall back to RAZORPAY_KEY_ID in server .env.' },
+  'payments.gateway.razorpayKeySecret': { label: 'Razorpay Key Secret', hint: 'From Razorpay Dashboard → Settings → API Keys. Keep secure. Leave blank to fall back to RAZORPAY_KEY_SECRET in server .env.' },
+  'payments.gateway.razorpayWebhookSecret': { label: 'Razorpay Webhook Secret', hint: 'Set in Razorpay Dashboard → Webhooks. Used to verify webhook signatures. Leave blank to fall back to RAZORPAY_WEBHOOK_SECRET in server .env.' },
   'policy.money.paidEntryEnabled': { label: 'Allow paid-entry tournaments', hint: 'Get legal advice first (Online Gaming Act 2025).' },
   'policy.money.cashRewardsEnabled': { label: 'Allow cash rewards' },
   'policy.money.entryFundedPrizesEnabled': { label: 'Allow prizes funded by entry fees' },
   'policy.age.adultAge': { label: 'Adult age' },
   'policy.age.minorPaidEntryAllowed': { label: 'Minors may pay entry fees' },
   'policy.age.minorRequiresGuardianConsent': { label: 'Minors need guardian consent' },
-  'policy.age.minorHideRealName': { label: 'Hide minors’ real names on leaderboards' },
+  'policy.age.minorHideRealName': { label: 'Hide minors\' real names on leaderboards' },
+  'policy.age.ageVerificationEnabled': { label: 'Age verification enabled', hint: 'When OFF (default), DOB is not collected and age-based restrictions are not enforced on exams/series. When ON, DOB is required and age rules apply.' },
   'app.status.maintenance': { label: 'Maintenance mode', hint: 'Students see the message below instead of the app.' },
   'app.status.maintenanceMessageEn': { label: 'Maintenance message (English)' },
   'app.status.maintenanceMessageHi': { label: 'Maintenance message (Hindi)' },
@@ -219,6 +223,68 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
 const humanize = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 const isPlainObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const PET_MANAGED_KEYS = new Set(['pet.published', 'pet.draft']);
+const SECRET_FIELDS = new Set(['razorpayKeySecret', 'razorpayWebhookSecret']);
+const SECRET_MASK = '••••••••';
+
+function SecretInput({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: string;
+  disabled: boolean;
+  onChange: (next: string) => void;
+}) {
+  const [revealed, setRevealed] = useState(false);
+  const isSentinel = value === SECRET_MASK;
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2">
+        <Input
+          type={revealed ? 'text' : 'password'}
+          autoComplete="new-password"
+          value={value}
+          disabled={disabled}
+          placeholder={isSentinel ? 'Stored secret on server' : 'Enter secret key'}
+          onFocus={() => {
+            if (isSentinel && !disabled) {
+              // Keep masked until user edits or clicks Replace
+            }
+          }}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (isSentinel && raw.startsWith(SECRET_MASK)) {
+              onChange(raw.slice(SECRET_MASK.length));
+            } else {
+              onChange(raw);
+            }
+          }}
+          className="flex-1 font-mono"
+        />
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={() => setRevealed((r) => !r)}
+          aria-label={revealed ? 'Hide secret' : 'Reveal secret'}
+        >
+          {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
+        </Button>
+        {!disabled && isSentinel && (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}>
+            Rotate
+          </Button>
+        )}
+      </div>
+      {isSentinel && (
+        <p className="text-[11px] text-emerald-700 dark:text-[#8ee5c0]">
+          Configured on server (unchanged unless rotated).
+        </p>
+      )}
+    </div>
+  );
+}
 
 function NumberCsvInput({
   values,
@@ -532,6 +598,13 @@ function ConfigCard({ entry, hash, initiallyExpanded }: { entry: ConfigEntry; ha
                     value={meta.percent ? Math.round(v * 1000) / 10 : v}
                     onCommit={(num) => setField(meta.percent ? num / 100 : num)}
                   />
+                </Field>
+              );
+            }
+            if (SECRET_FIELDS.has(field)) {
+              return (
+                <Field key={field} label={label} hint={meta.hint}>
+                  <SecretInput value={String(v ?? '')} disabled={!writable} onChange={setField} />
                 </Field>
               );
             }

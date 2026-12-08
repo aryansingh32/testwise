@@ -1,0 +1,2048 @@
+{
+  "generatedAt": "2026-11-28T16:32:41.520Z",
+  "fixtureOnly": true,
+  "complete": true,
+  "results": [
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today ",
+      "pageText": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic →\n\nPractice tests\nMock tests for your exam\n\nLive contests\nTake a test with everyone and see your rank\n\nQuiz battle\nAnswer faster than another student\n\nFix mistakes\nRevise questions you got wrong\n\nPage guide\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joini",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joining.\n\nRead the scoring and tie-break rules for each event.\n\nUse the results to find topics to practise next.\nGot it ✓\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "My Tests\nContests\nTest series\nResults\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "pageText": "My Tests\nContests\nTest series\nResults\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/store",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Practice tests\nPick a test series for your exam\n\n\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nChoose the exam, chapter and topic you want to improve.\n\nRead the",
+      "pageText": "Practice tests\nPick a test series for your exam\n\n\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nChoose the exam, chapter and topic you want to improve.\n\nRead the test instructions before starting the timer.\n\nCheck the explanation and revisit questions you got wrong.\nGot it ✓\nAll\nFree\nPaid\nUnder ₹99\n₹100–₹499\n₹500+\nAll\n0 series available\n\nSomething went wrong\nFixture data not found\nTry again\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/profile",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\n3\nDay streak\n\n165\nXP\n\n—\nTests taken\nYour progress\n\nPerformance\n\n\nWallet\n\n\nPayments & receipts\n\nSettings\n\nApp langu",
+      "pageText": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\n3\nDay streak\n\n165\nXP\n\n—\nTests taken\nYour progress\n\nPerformance\n\n\nWallet\n\n\nPayments & receipts\n\nSettings\n\nApp language\nEN\nहि\n\nNotification settings\n\n\nSettings\n\n\nPrivacy & data\n\nHelp\n\nHelp & support\n\n\nSign out\nVersion 0.1.0\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/analysis",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/analysis",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPerformance\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nPerformance\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/mistakes",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/mistakes",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMistakes notebook\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nMistakes notebook\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/mistakes",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/notification-settings",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/notification-settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNotification settings\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nNotification settings\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notification-settings",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/notifications",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/notifications",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNotifications\n\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nNotifications\n\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/notifications",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSettings\nDisplay name\n\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\nहिन्दी",
+      "pageText": "\nSettings\nDisplay name\n\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\nहिन्दी",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/privacy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after ch",
+      "pageText": "\nPrivacy & data\n\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\nDelete my account\nOur team deletes your account after checking for pending refunds or rewards. Payment and result records are kept anonymously as required by law.\nRequest account deletion",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joini",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck eligibility, timing and entry conditions before joining.\n\nRead the scoring and tie-break rules for each event.\n\nUse the results to find topics to practise next.\nGot it ✓\nContests\nQuiz battle\nRankings\nQuestions from\nAll subjects\n\nFind a match\n\nChallenge a friend\nJoin\nRecent duels\nNo duels yet. Find a match to get started!\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/duels/history",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels/play",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/duels/play",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "pageText": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/duels/challenge/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/duels/play",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "pageText": "AM\nIR\nKS\nDP\nRV\nFinding a match\nConnection lost. Reconnecting…\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/check",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/exam/check",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBefore you start\nThis test is proctored. You will be asked for permission once, here. Nothing is turned on before you agree.\nSystem check\n\nDevice security\nVerified with Google/A",
+      "pageText": "\nBefore you start\nThis test is proctored. You will be asked for permission once, here. Nothing is turned on before you agree.\nSystem check\n\nDevice security\nVerified with Google/Apple when you tap Start.\nWhat we ask for, and why\n\nDevice security: we verify with Google/Apple that this is an unmodified phone running the official app. This blocks rooted phones, emulators and remote-control tools.\nNo audio is stored. Photos are kept only when something is flagged, for a limited time.\nRules\n\nTake the test alone, in a quiet place. Keep your face in view.\n\nNo phones, books, notes, earphones, other devices or other apps.\n\nDo not leave this app, share your screen elsewhere or use remote-control tools.\n\nZero tolerance: the FIRST violation (leaving the app or tab, a screenshot attempt, covering the camera, another person on camera) submits your test automatically and is reported to the admin with a photo.\n\nAnything else suspicious is flagged to a proctor straight away. A person reviews it before any action is taken; confirmed cheating leads to disqualification.\n\nI have read and accept these permissions and rules, and I will take this test honestly.\nBrowser test: stay on this tab in full screen. Switching tabs or windows, leaving full screen, taking a screenshot or covering the camera submits your test immediately.\nAgree & start test\nCancel",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/proctor/netcheck",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/exam/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/orders",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/orders",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nPayments & receipts\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nPayments & receipts\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/orders",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/orders/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/orders/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/orders/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/result/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/result/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture/result",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\n\nSomething went wrong\nFixture data not found\nTry again\nFrequently asked ques",
+      "pageText": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\n\nSomething went wrong\nFixture data not found\nTry again\nFrequently asked questions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/new",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "pageText": "\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tournament/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tournament/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tournament/fixture/results",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tournament/fixture/results",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments/fixture/results",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nWallet\nAvailable Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\nPAGE GUIDE\n\nStart h",
+      "pageText": "\nWallet\nAvailable Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck your balance and transaction history before spending coins.\n\nRead the eligibility and redemption rules for each reward.\n\nContact support with the transaction reference if something looks wrong.\nGot it ✓\n\nEarn coins by learning, winning duels, and referring friends. Redeem anytime!\n\nHow Coins work\n\n\nTop up\n\nRedeem\n\nMy redemptions\n\nReferral Hub\n\nRefer & Earn (3 Tiers)\nHave an invite code? Add it here, or continue without one.\nTier A: 3%\nTier B: 2%\nTier C: 1%\nReferral Hub\nCoin history\nAll\nEarned\nSpent\n\nNo coin activity yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/transactions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/guide",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/guide",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHow Coins work\n\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and qu",
+      "pageText": "\nHow Coins work\n\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and quiz battles.\n\nStep 2\nHow do I earn them free?\nOpen the app every day and tap “Claim” to get free Coins. Keep a streak going, finish daily missions, level up, and win contests or quiz battles to earn more.\n\nStep 3\nHow do I get more?\nTap “Top up” and pay with UPI or card to buy Coins. Ask a parent first if you need help paying. Coins you buy can be spent in the app but cannot be taken out as cash.\nTop up\n\nStep 4\nWhere can I use them?\nUse Coins to join live contests, play quiz battles and unlock practice test series. If you do not have enough, the app will tell you before anything is taken.\n\nStep 5\nHow do I take them out?\nOpen “Rewards” to swap your Coins for vouchers and gifts. Your Coins are on hold until the reward is delivered, and come back if it cannot be delivered.\nRedeem\nGood to know\nYour balance shows how many you bought and how many you earned. Never share your login or OTP with anyone. If something looks wrong, write to us from Profile → Help.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/redemptions",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/redemptions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMy redemptions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nMy redemptions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/redemptions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/referral",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/referral",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRefer & Earn\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nRefer & Earn\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/referral/stats",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/reward/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/reward/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nSomething went wrong\nThis reward is no longer available.\nTry again",
+      "pageText": "\n\nSomething went wrong\nThis reward is no longer available.\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/rewards",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/rewards",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRedeem\n\n\n600\n· 100 earned\n\nNo rewards available right now.",
+      "pageText": "\nRedeem\n\n\n600\n· 100 earned\n\nNo rewards available right now.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/topup",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/topup",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBuy Coins\nBalance: 600 Coins\n\n\n1,000\nPractice pack\n₹100\nCoins are added after payment succeeds. Purchased coins cannot be withdrawn as cash or transferred. Unspent top-ups can ",
+      "pageText": "\nBuy Coins\nBalance: 600 Coins\n\n\n1,000\nPractice pack\n₹100\nCoins are added after payment succeeds. Purchased coins cannot be withdrawn as cash or transferred. Unspent top-ups can be refunded through support.\nChoose a pack",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/packs",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/intro",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/login",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/login",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nWelcome back\nSign in to continue your streak\nEmail\n\nPassword\n\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "pageText": "\n\nWelcome back\nSign in to continue your streak\nEmail\n\nPassword\n\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "confirmation-interaction",
+      "assertions": [],
+      "crashed": false,
+      "blank": false,
+      "exceptions": [],
+      "overflow": false
+    },
+    {
+      "app": "mobile",
+      "path": "/register",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/register",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\n\nCreate your account\nIt takes less than a minute\nFull name\n\nEmail\n\nPassword\n\nAt least 8 characters\nHave an invite code?\n\nOptional. Programme rules apply.\nCreate account\nAlre",
+      "pageText": "\n\nCreate your account\nIt takes less than a minute\nFull name\n\nEmail\n\nPassword\n\nAt least 8 characters\nHave an invite code?\n\nOptional. Programme rules apply.\nCreate account\nAlready have an account?\nSign in",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/phone",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/phone",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nThis sign-in option isn’t available yet.\nSign in",
+      "pageText": "\nThis sign-in option isn’t available yet.\nSign in",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/exam/fixture",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/missing-page",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/missing-page",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nThis page could not be found\nBack",
+      "pageText": "\nThis page could not be found\nBack",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/onboarding",
+      "mode": "onboarding",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/onboarding",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Step 1 of 6\n\nChoose your language\nYou can change this anytime in Settings.\n\nEnglish\nQuestions and app in English\n\n\nहिन्दी\nप्रश्न और ऐप हिन्दी में\n\nContinue",
+      "pageText": "Step 1 of 6\n\nChoose your language\nYou can change this anytime in Settings.\n\nEnglish\nQuestions and app in English\n\n\nहिन्दी\nप्रश्न और ऐप हिन्दी में\n\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "hi",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n600\n\n\nनमस्ते Study 👋\nआज आप क्या करना चाहेंगे?\n\n165 XP\nआज की प्रगति\nलेवल 2\nआज 12 / 25 प्रश्न\nआज (भारतीय समय) जमा किए गए टेस्ट के उत्तर दिए हुए प्रश्न गिने जाते है",
+      "pageText": "\nTestwise\n\n\n600\n\n\nनमस्ते Study 👋\nआज आप क्या करना चाहेंगे?\n\n165 XP\nआज की प्रगति\nलेवल 2\nआज 12 / 25 प्रश्न\nआज (भारतीय समय) जमा किए गए टेस्ट के उत्तर दिए हुए प्रश्न गिने जाते हैं।\nअगले लेवल के लिए 135 XP\nविषय का अभ्यास करें →\n\nअभ्यास टेस्ट\nआपकी परीक्षा के मॉक टेस्ट\n\nलाइव प्रतियोगिता\nसबके साथ टेस्ट दें और अपनी रैंक देखें\n\nक्विज़ मुकाबला\nदूसरे छात्र से तेज़ जवाब दें\n\nगलतियाँ सुधारें\nगलत हुए सवाल फिर से पढ़ें\n\nपेज गाइड देखें\n\nहोम\n\nप्रतियोगिता\n\nमेरे टेस्ट\n\nअभ्यास\n\nप्रोफ़ाइल",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today ",
+      "pageText": "\nTestwise\n\n\n600\n\n\nHi Study 👋\nWhat would you like to do today?\n\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic →\n\nPractice tests\nMock tests for your exam\n\nLive contests\nTake a test with everyone and see your rank\n\nQuiz battle\nAnswer faster than another student\n\nFix mistakes\nRevise questions you got wrong\n\nPage guide\n\nHome\n\nCompete\n\nMy Tests\n\nPractice\n\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "broken",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "outage",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nFrequently asked questions",
+      "pageText": "\nHelp & support\nContact us\n\nsupport@testwise.app\nMon–Sat, 10 AM – 7 PM IST\nMy requests\n\nNew request\nFrequently asked questions",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Good evening, Audit\n\nHere is what is happening on Testwise today.\n\nRefresh\n\nFixture data not found\n\nNeeds your attention\n\nYou are all caught up. Nothing is waiting on you.\n\nAdd a question\nUpload questions\nCreate a test\nPlan a tournament\nSend a notification\n\nWRITING A TEST NOW\n\n—\n\nstudents in a test right now\n\nSTUDENTS\n\n—\n\n0 joined this week\n\nQUESTIONS READY TO USE\n\n0\n\n0 in total\n\nTESTS & SERIES LIVE\n\n—\n\npublished tests · series\n\nOPEN TOURNAMENTS\n\n0\n\n0 registrations · 0 drafts\n\nREVENUE\n\n—\n\n0 paid orders in 24 hours\n\nQuestion library by exam\nManage\n\nNo approved questions yet. Add one or upload a sheet to get started.\n\nUpcoming tournaments\nAll\n\nNothing scheduled. Plan a tournament to keep students engaged.\n\nQuestion review status\nReview queue\n\n0\n\nDRAFTS\n\n0\n\nIN REVIEW\n\n0\n\nAPPROVED\n\n0\n\nREJECTED\n\n0\n\nRETIRED",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/dashboard",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Questions\n\nEvery question in English and Hindi. New and imported questions start as Draft and need review before use.\n\nGenerate with AI\nBulk upload\nNew question\nAll statuses\nDRAFT\nIN REVIEW\nAPPROVED\nREJECTED\nRETIRED\nAll exams\nAll subjects\nAny difficulty\nEASY\nMEDIUM\nHARD\nMissing Hindi only\nNo questions match these filters.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/questions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Questions\nNew question\n\nFill English first; Hindi is optional but recommended.\n\nClassification\nType\nMCQ – single answer\nMCQ – multiple answers\nNumeric answer\nDifficulty\nEASY\nMEDIUM\nHARD\nExam\n—\nOptional for class-wise questions\nClass\n—\nClass 1\nClass 2\nClass 3\nClass 4\nClass 5\nClass 6\nClass 7\nClass 8\nClass 9\nClass 10\nClass 11\nClass 12\nSubject\nSelect…\nTopic\n—\nref_id\nYour own unique ID\nTags\nComma separated\nQuestion\nEnhance with AI\n\nUse $...$ for maths, e.g. $x^2 + \\frac{1}{2}$\n\nEnglish\nहिन्दी (Hindi)\nQuestion image\nOptions\n\nTick the one correct option.\n\nA\nB\nC\nD\nAdd option\nMarks\nNegative marks\nSolution (optional)\nEnglish\nहिन्दी (Hindi)\nSolution image\nSource\nLicence / copyright\nCreate draft\nStudent preview\nEnglish\nहिन्दी\n\nQuestion text…\n\nA\nB\nC\nD",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions/import",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions/import",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Bulk upload questions\n\nDownload the template, fill one question per row, then upload. Nothing is saved until you confirm the preview.\n\n1. Get the template\n\nThe Excel template has dropdowns for exam, subject, difficulty and type, plus an Instructions sheet explaining every column.\n\nExcel (.xlsx)\nCSV\n\nSubjects must exist first (Exams & subjects). New topics are created automatically.\n\n2. Upload\nQuestion sheet\n.xlsx or .csv, up to 5,000 rows\nImages (optional)\n.zip with files named in question_image / solution_image\nCheck file\nUpload history\nNo uploads yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/questions/import",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/questions/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/questions/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Questions\nEdit question\n\nFill English first; Hindi is optional but recommended.\n\nClassification\nType\nMCQ – single answer\nMCQ – multiple answers\nNumeric answer\nDifficulty\nEASY\nMEDIUM\nHARD\nExam\n—\nOptional for class-wise questions\nClass\n—\nClass 1\nClass 2\nClass 3\nClass 4\nClass 5\nClass 6\nClass 7\nClass 8\nClass 9\nClass 10\nClass 11\nClass 12\nSubject\nSelect…\nTopic\n—\nref_id\nYour own unique ID\nTags\nComma separated\nQuestion\nEnhance with AI\n\nUse $...$ for maths, e.g. $x^2 + \\frac{1}{2}$\n\nEnglish\nहिन्दी (Hindi)\nQuestion image\nOptions\n\nTick the one correct option.\n\nA\nB\nC\nD\nAdd option\nMarks\nNegative marks\nSolution (optional)\nEnglish\nहिन्दी (Hindi)\nSolution image\nSource\nLicence / copyright\nSave changes\nStudent preview\nEnglish\nहिन्दी\n\nQuestion text…\n\nA\nB\nC\nD",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/questions/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/taxonomy",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/taxonomy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Exams & subjects\n\nThe taxonomy used by questions, bulk upload, tournaments and the app's exam picker.\n\nExams & classes\nExam\nSubjects & topics\nSubject",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tournaments\n\nCreate, schedule and run Test Wars. Registration opens and closes automatically at the configured times.\n\nNew tournament\nAll statuses\nDRAFT\nSCHEDULED\nREG OPEN\nREG CLOSED\nLIVE\nIN REVIEW\nFINAL\nCLOSED\nCANCELLED\n\nFixture data not found\n\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tournaments\nNew tournament\n\nSaved as a draft. Publish when ready.\n\nBasics\nTitle (English)\nशीर्षक (Hindi)\nSlug\nPublic link; cannot change after publishing\nFormat\nMass Test War\nKnockout\nLeague\nDuel series\nExam\nAll / none\nSubject (optional)\nMixed\nTest paper\n— Not attached yet —\nPublished tests only. Required before going live. Students get this paper with the timer below.\nDescription (English)\nविवरण (Hindi)\nSchedule & capacity\nRegistration opens\nRegistration closes\nTest window starts\nTest window ends\nDuration (minutes)\nQuestions\nMax participants\nMin participants\nBelow this the event is cancelled\nEntry & rewards\nEntry\nFree\nPaid\nEntry fee (₹)\nPlatform fee %\nReward type\nNONE\nSCHOLARSHIP\nVOUCHER\nMERCHANDISE\nCASH\nMIXED\nPrizes funded by\nPlatform\nSponsor\nEntry fees\nSponsor name\n\nPaid entry, cash prizes and entry-funded prizes stay blocked at publish time until enabled in Settings → Money model.\n\nPrize table\nFrom rank\nTo rank\nCash each (₹)\nReward (English)\nपुरस्कार (Hindi)\nAdd tier\nWho can join\nEveryone\nSchool students\nExam aspirants\nMinimum age (optional)\nMaximum age (optional)\n\nWho can join: Open to every student, any class, any exam.\n\nRules, scoring & refunds (shown on the public transparency page)\nRules (English)\nनियम (Hindi)\nScoring & tie-breaks (English)\nअंकन (Hindi)\nCancellation & refunds (English)\nरद्दीकरण और रिफंड (Hindi)\nProctoring\nProctoring mode\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\n\nNo monitoring beyond the server timer.\n\nAppearance\nCard colour\nFeature on Home\nCreate draft\nSummary\nEntry\nFree\nWinners\n1 Rank\nCash prize pool\n₹0\nFunding\nPlatform",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tournaments\nTournament\n\nSaved as a draft. Publish when ready.\n\nBasics\nTitle (English)\nशीर्षक (Hindi)\nSlug\nPublic link; cannot change after publishing\nFormat\nMass Test War\nKnockout\nLeague\nDuel series\nExam\nAll / none\nSubject (optional)\nMixed\nTest paper\n— Not attached yet —\nPublished tests only. Required before going live. Students get this paper with the timer below.\nDescription (English)\nविवरण (Hindi)\nSchedule & capacity\nRegistration opens\nRegistration closes\nTest window starts\nTest window ends\nDuration (minutes)\nQuestions\nMax participants\nMin participants\nBelow this the event is cancelled\nEntry & rewards\nEntry\nFree\nPaid\nEntry fee (₹)\nPlatform fee %\nReward type\nNONE\nSCHOLARSHIP\nVOUCHER\nMERCHANDISE\nCASH\nMIXED\nPrizes funded by\nPlatform\nSponsor\nEntry fees\nSponsor name\n\nPaid entry, cash prizes and entry-funded prizes stay blocked at publish time until enabled in Settings → Money model.\n\nPrize table\nFrom rank\nTo rank\nCash each (₹)\nReward (English)\nपुरस्कार (Hindi)\nAdd tier\nWho can join\nEveryone\nSchool students\nExam aspirants\nMinimum age (optional)\nMaximum age (optional)\n\nWho can join: Open to every student, any class, any exam.\n\nRules, scoring & refunds (shown on the public transparency page)\nRules (English)\nनियम (Hindi)\nScoring & tie-breaks (English)\nअंकन (Hindi)\nCancellation & refunds (English)\nरद्दीकरण और रिफंड (Hindi)\nProctoring\nProctoring mode\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\n\nNo monitoring beyond the server timer.\n\nAppearance\nCard colour\nFeature on Home\nSave changes\nSummary\nEntry\nFree\nWinners\n1 Rank\nCash prize pool\n₹0\nFunding\nPlatform",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tournaments/fixture/results",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tournaments/fixture/results",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Loading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/results/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tests",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tests\n\nPapers built from approved questions. Use them in test series (practice) or attach them to tournaments.\n\nNew test\nAll statuses\nDRAFT\nPUBLISHED\nARCHIVED\nAll kinds\nMOCK\nSECTIONAL\nPRACTICE\nPREVIOUS YEAR\nTOURNAMENT\n\nFixture data not found\n\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tests/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tests\nNew test\n\n0 questions · 0 marks · 30 min\n\nDetails\nTitle (English)\nशीर्षक (Hindi)\nKind\nMOCK\nSECTIONAL\nPRACTICE\nPREVIOUS YEAR\nTOURNAMENT\nExam\nAny\nDuration (minutes)\nProctoring (practice attempts)\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\nNo monitoring beyond the server timer.\nAttempts allowed (practice)\nAnswer key\nOn submit\nAfter test window\nAfter final results\nNever\nSolutions show as soon as the student submits.\nShuffle questions per student\nShuffle options per student\nAllow EN/HI switch during test\nInstructions (English)\nनिर्देश (Hindi)\nAdd questions\n\nNo questions in section 1 yet.\n\nAdd section\nCreate draft",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/tests/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Tests\nTest\n\n0 questions · 0 marks · 30 min\n\nDetails\nTitle (English)\nशीर्षक (Hindi)\nKind\nMOCK\nSECTIONAL\nPRACTICE\nPREVIOUS YEAR\nTOURNAMENT\nExam\nAny\nDuration (minutes)\nProctoring (practice attempts)\nOff\nSimple proctoring\nAI proctoring\nLive proctoring\nNo monitoring beyond the server timer.\nAttempts allowed (practice)\nAnswer key\nOn submit\nAfter test window\nAfter final results\nNever\nSolutions show as soon as the student submits.\nShuffle questions per student\nShuffle options per student\nAllow EN/HI switch during test\nInstructions (English)\nनिर्देश (Hindi)\nAdd questions\n\nNo questions in section 1 yet.\n\nAdd section\nSave changes",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/store",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Test series & coupons\n\nWhat students can buy or unlock in the Store. Prices, validity, contents and discounts are all set here.\n\nNew series\nTest series\nCoupons\nNo test series yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/store/series/new",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store/series/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Store\nNew test series\nListing\nTitle (English)\nशीर्षक (Hindi)\nSlug\nExam\nAll\nDescription (English)\nविवरण (Hindi)\nBadge (English)\nबैज (Hindi)\nCard colour\nCard Image URL (optional cover image)\nFeatured\nSort\nPrice & access\nPrice (₹, 0 = free)\nMRP (₹, shown struck-through)\nValidity (days)\nHighlights\nAdd\n\nBullet points shown on the series page.\n\nTests in this series\n+ Add a published test…\n\nAdd published tests. Mark one as a free preview so students can try before buying.\n\nCreate draft",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/store/series/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Store\nListing\nTitle (English)\nशीर्षक (Hindi)\nSlug\nExam\nAll\nDescription (English)\nविवरण (Hindi)\nBadge (English)\nबैज (Hindi)\nCard colour\nCard Image URL (optional cover image)\nFeatured\nSort\nPrice & access\nPrice (₹, 0 = free)\nMRP (₹, shown struck-through)\nValidity (days)\nHighlights\nAdd\n\nBullet points shown on the series page.\n\nTests in this series\n+ Add a published test…\n\nAdd published tests. Mark one as a free preview so students can try before buying.\n\nSave changes",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/store/series/fixture",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tests",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/finance",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/finance",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Finance\n\nEvery rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited.\n\nOverview\nOrders\nRefunds\nLedger\nWebhooks\n\nLoading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/summary",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/finance/orders/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/finance/orders/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Loading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/finance/orders/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/wallet",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Wallet & rewards\n\nCoins students top up or earn, and the rewards they redeem them for. Purchased coins can never be paid out to UPI; only earned coins can.\n\nWallet settings\n\nPENDING REQUESTS\n\n—\n\nPURCHASED COINS\n\n—\n\nEARNED COINS\n\n—\n\nON HOLD\n\n—\n\nCOIN LIABILITY\n\n—\n\nTOP-UPS\n\n—\n\nRedemptions\nRewards\nCoin Packs\nStudent Wallets\n3-Tier Referrals\nPENDING\nAPPROVED\nFULFILLED\nREJECTED\nFAILED\nCANCELLED\nAll reward types\nMerchandise\nVouchers\nUPI payout\nOther\nApproved merch → shipping CSV\n\nFixture data not found\n\nNo pending redemptions.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/wallet/redemptions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/wallet/overview",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/proctoring",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/proctoring",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Proctoring\n\nLive monitoring of proctored tests. The system flags suspicious activity with proof and warns students automatically; blocking an account is always your decision.\n\nOFFLINE\nRules & thresholds\n\nACTIVE SESSIONS\n\n—\n\nOPEN FLAGS\n\n—\n\nCRITICAL (OPEN)\n\n—\n\nLIVE VIDEO\n\n—\n\nLive monitor\nFlags queue\nBanned devices\nAll exams (mixed)\nPractice tests (all)\nTaking now\nFinished\nEnded by proctor\nAny trust\nLow trust\nNeeds review\nTrusted\nWall (all on one screen)\nCards\nFull screen\n0 students · lowest trust first · trust is visible to admins only\n\nFixture data not found\n\nNo students are taking a proctored test right now.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/proctor/sessions",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/proctor/overview",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/support",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Support & FAQs\n\nStudent tickets (including result appeals, payment issues and deletion requests) and the FAQ shown in the app.\n\nTickets\nFAQs\nAll statuses\nOPEN\nANSWERED\nCLOSED\nAll categories\nGENERAL\nPAYMENT\nRESULT APPEAL\nTECHNICAL\nACCOUNT\nDATA DELETION\nNo tickets.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/support/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/support/tickets/fixture",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support/tickets/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Loading…",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/support/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/notifications",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/notifications",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nNew notification\nSend to\nSpecific students (one or many)\nEveryone registered for a tournament\nStudents following an exam\nA segment (school/exam, class, inactivity)\nAll students\nCategory\nTournaments\n1v1 Duels\nResults & rewards\nPayments (always delivered)\nLearning\nAccount & security (always delivered)\nSupport\nOffers & new events\nStudents can mute some categories in the app\nStudents (0)\nUpload CSV\nEmails or student IDs, one per line or comma separated. You can also upload a CSV.\nTitle (English)\nशीर्षक (Hindi)\nMessage (English)\nसंदेश (Hindi)\nOpens in app (optional)\n/tournament/<slug>, /series/<slug>, /duels, /store, /tests, /orders, /support or a https:// link\nPush to phone\nShow in app inbox\nSchedule\nCheck audience\nSend now\nPhone preview\nT\nTestwise · now\n\nTitle\n\nMessage\n\nStudents see the language they chose in the app. Promotional pushes wait until quiet hours end (Settings → Notification timing).",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/announcements",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/announcements",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Notifications\n\nPush notifications (phone notification bar) and the in-app inbox. Automatic events use editable templates; custom messages go to one student, a list, a tournament, an exam, a segment or everyone.\n\nCompose\nCampaigns\nTemplates\nDeliveries\nPush Setup\nNew notification\nSend to\nSpecific students (one or many)\nEveryone registered for a tournament\nStudents following an exam\nA segment (school/exam, class, inactivity)\nAll students\nCategory\nTournaments\n1v1 Duels\nResults & rewards\nPayments (always delivered)\nLearning\nAccount & security (always delivered)\nSupport\nOffers & new events\nStudents can mute some categories in the app\nStudents (0)\nUpload CSV\nEmails or student IDs, one per line or comma separated. You can also upload a CSV.\nTitle (English)\nशीर्षक (Hindi)\nMessage (English)\nसंदेश (Hindi)\nOpens in app (optional)\n/tournament/<slug>, /series/<slug>, /duels, /store, /tests, /orders, /support or a https:// link\nPush to phone\nShow in app inbox\nSchedule\nCheck audience\nSend now\nPhone preview\nT\nTestwise · now\n\nTitle\n\nMessage\n\nStudents see the language they chose in the app. Promotional pushes wait until quiet hours end (Settings → Notification timing).",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/taxonomy",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/duels",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/duels",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Duels & bots\n\nCreate coin duels (escrowed & settled by server) and run free 1v1 duels with live matchmaking. Bots can join free duels and paid coin duels (when live students are missing), controlled by admin frequency, balance, intelligence, and win/loss targets.\n\nCoin duel rules\nDuel rules\nBot behaviour\nCoin duels\nFree duels & bots\n\nCOINS IN ESCROW\n\n0\n\nPLATFORM FEES KEPT\n\n0\n\nDUELS IN PLAY\n\n0\n\nPLAYERS WAITING\n\n0\n\nCoin duels\nCreate coin duels\n\nEach batch makes identical 1v1 rooms (e.g. 20 rooms, entry 50 coins, prize 75 or 100). Entries are held in escrow by the server, the winner is paid from the server’s own result, and a draw, no-show or cancelled room refunds both players. Turn the whole feature on, and choose which coins may pay entry, in Settings → Paid coin duels. Every movement is in the coin ledger.\n\nFixture data not found\n\nNo coin duels yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/duels/bot-config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/paid-duels",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/duels/stats",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/duels",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/duels/bots",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/cms",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/cms",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Home screen\n\nControl the carousel and the order of sections students see on Home.\n\nCarousel banners\nBanner\nSection order\nSave order",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/cms/banners",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/admin/cms/sections",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/users",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/users",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Students\n\nSearch accounts, view history and suspend or reinstate with a recorded reason.\n\nNo students found.",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/users",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/settings",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Settings\n\nEvery switch here changes the live app without a release. Each save is versioned and recorded in the audit log.\n\nLogin methods\nSENT TO APP\nv0\n\nWhich sign-in options students see in the app.\n\nEmail & password\nContinue with Google\n\nNeeds the Firebase project to be connected; until then students see \"not available yet\".\n\nMobile OTP\n\nNo SMS provider chosen yet. Keep off until one is configured.\n\nSave\nReset to defaults\nPayment gateway\nv0\n\nActive gateway for entry fees and store purchases. MOCK until legal sign-off.\n\nActive gateway\nMOCK\nRAZORPAY\nPAYTM\nA gateway can be selected only after its keys are set on the server. Keep MOCK until legal sign-off.\nUPI\nCards\nNet banking\nSave\nReset to defaults\nMoney model\nSENT TO APP\nv0\n\nGlobal switches for paid entry and cash rewards. Tournament settings cannot exceed these.\n\nAllow paid-entry tournaments\n\nGet legal advice first (Online Gaming Act 2025).\n\nAllow cash rewards\nAllow prizes funded by entry fees\nSave\nReset to defaults\nAge policy\nSENT TO APP\nv0\n\nRules applied to under-18 accounts.\n\nAdult age\nMinors may pay entry fees\nMinors need guardian consent\nHide minors’ real names on leaderboards\nSave\nReset to defaults\nApp status\nSENT TO APP\nv0\n\nMaintenance mode and forced updates.\n\nMaintenance mode\n\nStudents see the message below instead of the app.\n\nMaintenance message (English)\nMaintenance message (Hindi)\nMinimum app version\nOlder apps are asked to update.\nSave\nReset to defaults\nFeature flags\nSENT TO APP\nv0\n\nTurn whole app modules on or off without an app update.\n\nTournaments\nDuels\nStore\nShow Leaderboards on Home & Arena\n\nWhen disabled, a high-converting Spotlight of Offers, Quizzes, Series & Tournaments is shown instead.\n\nDaily Missions\nHindi Content\nSave\nReset to defaults\nDuel bots\nv0\n\nBot opponents for free practice and paid coin duels. Appearance frequency, intelligence, win/loss targets, and bot balances are controlled from the admin panel.\n\nUse bots when no opponent is found\nWait before bot joins (seconds)\nBot knows the answer key\n\nOn: answers correctly at the accuracy below. Off: guesses only.\n\nMatch bot skill to player rating\nAccuracy – easy questions\npercent\nAccuracy – medium questions\npercent\nAccuracy – hard questions\npercent\nFastest answer (seconds)\nSlowest answer (seconds)\nChance of skipping a question\npercent\nAllow bots in paid coin duels\n\nWhen on, bots fill seats in paid duels only when live users are missing\n\nPaid duels: wait before bot joins (seconds)\nHow long a student waits in a paid room before a bot can join\nPaid duels: bot appearance frequency\npercent\nChance of bot joining when wait time passes (0% = never, 100% = always)\nPaid duels: accuracy – easy questions\npercent\nPaid duels: accuracy – medium questions\npercent\nPaid duels: accuracy – hard questions\npercent\nPaid duels: fastest answer (seconds)\nPaid duels: slowest answer (seconds)\nPaid duels: chance of skipping\npercent\nPaid duels: match bot skill to player rating\nPaid duels: win/loss control mode\nAUTO_TARGET\nFORCE_HUMAN_WIN\nFORCE_BOT_WIN\nSKILL_ONLY\nAUTO_TARGET: aims for target win rate; FORCE_HUMAN_WIN: guarantees student victory; FORCE_BOT_WIN: bot wins; SKILL_ONLY: pure skill\nPaid duels: target bot win rate\npercent\nFraction of matches bots win (e.g. 40% bot wins / 60% human wins)\nPaid duels: max consecutive bot wins\nBot will yield to prevent frustrating student loss streaks\nPaid duels: default starting balance for bots (coins)\nSave\nReset to defaults\nExam integrity\nSENT TO APP\nv0\n\nTiming grace and app-switch handling during tests. The timer always runs on the server.\n\nGrace period after time ends (seconds)\nAnswers sent during this window still count (covers slow networks).\nAutosave interval (seconds)\nWarn students when they leave the app during a test\nAuto-submit after this many app switches (0 = never)\nApp switches are always logged for review.\nRequire camera preview during exams\n\nStudents must consent and grant camera permission. The current app does not transmit or save video, run face detection, or show a live feed to admins.\n\nBlock screenshots while taking exams\n\nSupported on Android and iOS. This does not detect all third-party screen recording, mirroring, or external cameras.\n\nMonitor microphone level during exams\n\nStudents must grant microphone permission. Only coarse loudness events are sent; raw audio and transcripts are not stored.\n\nBackground-noise threshold (dBFS)\nLower values are more sensitive. This is a review signal and cannot identify speech or cheating.\nSave\nReset to defaults\nResults & leaderboards\nSENT TO APP\nv0\n\nHow results are scored, shown and finalised.\n\nMultiple-answer scoring\nALL_OR_NOTHING\nPARTIAL\nPartial: proportional marks when only correct options are picked.\nShow live leaderboard while a tournament runs\nLeaderboard rows shown to students\nPublish provisional results automatically when the window closes\nAppeal window (hours) after provisional results\nShorten names of under-18 students on leaderboards\nSave\nReset to defaults\nPayment rules\nv0\n\nCheckout expiry, refunds and approvals.\n\nCheckout expires after (minutes)\nUnpaid seats are released after this.\nGateway fee % (for the ledger)\nTwo approvers needed above (paise)\n50000 = ₹500\nStudents may cancel paid entries (auto-refund) while registration is open\nWaitlist when free tournaments are full\nSave\nReset to defaults\nXP & leaderboard points\nSENT TO APP\nv0\n\nPoints students earn. The Home leaderboard ranks by XP.\n\nXP per completed test\nXP per correct answer\nXP for joining a tournament\nBonus XP for a top-10 finish\nXP for opening the app each day\nLeaderboard size on Home\nSave\nReset to defaults\nDaily missions\nSENT TO APP\nv0\n\nGoals shown on Home that reset every day (IST). XP is awarded once per mission per day.\n\nId\tType\tTarget\tXp\tTitle En\tTitle Hi\tActive\t\n\t\nCOMPLETE_TESTS\nCORRECT_ANSWERS\nJOIN_TOURNAMENT\nDAILY_LOGIN\n\t\t\t\t\t\n\tRemove\n\t\nCOMPLETE_TESTS\nCORRECT_ANSWERS\nJOIN_TOURNAMENT\nDAILY_LOGIN\n\t\t\t\t\t\n\tRemove\n\t\nCOMPLETE_TESTS\nCORRECT_ANSWERS\nJOIN_TOURNAMENT\nDAILY_LOGIN\n\t\t\t\t\t\n\tRemove\nAdd row\nSave\nReset to defaults\nTerms and privacy links\nSENT TO APP\nv0\n\nPublic HTTPS pages containing the approved terms and privacy policy. Configure before public launch.\n\nTerms Url\nPrivacy Url\nSave\nReset to defaults\nSupport contact\nSENT TO APP\nv0\n\nShown in Help & support.\n\nSupport email\nSupport hours (English)\nSupport hours (Hindi)\nStudents can raise tickets in the app\nSave\nReset to defaults\nDuel rules\nSENT TO APP\nv0\n\nHow 1v1 duels are played, rated and rewarded. Duels are free to play.\n\nQuestions per duel\nSeconds per question\nPoints for a correct answer\nMax speed bonus points\nStarting rating for new players\nRating change speed (Elo K)\nMatchmaking rating range (±)\nRange widens per second of waiting\nXP for a win\nXP for a draw\nXP for a loss\nGive XP in duels against bots\nRematch window (seconds)\nName\tName Hi\tMin Rating\tColor\t\n\t\t\t\tRemove\n\t\t\t\tRemove\n\t\t\t\tRemove\n\t\t\t\tRemove\n\t\t\t\tRemove\nAdd row\nSave\nReset to defaults\nNotification timing\nv0\n\nAutomatic reminders and alerts. Text for every notification is edited in Notifications → Templates.\n\nStart reminders (minutes before; comma separated)\n\"Window closing\" reminder (minutes before end, 0 = off)\n\"Last call\" before registration closes (minutes, 0 = off)\n\"Join fast\" alert when seats are this % full (0 = off)\nAlert followers of an exam about new tournaments\nStreak reminder hour, IST (-1 = off)\nWarn before series access expires (days, 0 = off)\nQuiet hours start (IST hour) — promotions wait\nQuiet hours end (IST hour)\nMax promotional pushes per student per day\nSave\nReset to defaults\nWallet & rewards\nSENT TO APP\nv0\n\nCoins students buy (top-ups) or earn (prizes, duels, admin grants) and redeem for rewards. Purchased coins can never be cashed out to UPI: only earned coins can, and only when cash rewards are allowed in the Money model.\n\nWallet on\n\nShows the wallet, top-ups and rewards in the app.\n\nCoin name (English)\nCoin name (Hindi)\nValue of 1 coin (paise)\nUsed for accounting (coin liability) and margins. Changing it later revalues outstanding coins.\nTop-up: Coins per ₹1 (Rupee)\nConversion rate when students purchase coin packs from top-up screen.\nWithdrawal: Coin value in paise (₹1 = 100 paise)\ne.g. 10 paise means 10 coins = ₹1 when students cash out to UPI.\nAllow coin top-ups\nMax top-up per student per day (paise)\nAllow under-18 accounts to top up\nAllow reward redemptions\nAllow UPI payouts\n\nAlso needs “Allow cash rewards” in Money model. Earned coins only, adults only, always manually approved. Get legal advice first.\n\nMax redemptions per student per day\nAccount must be this many days old to redeem\nCoins for winning a duel against a real student (0 = off)\nNever paid for bot duels. Update the duel FAQ if you turn this on.\nAllow paying tournament prizes as coins\nAuto-approve non-UPI redemptions up to this many coins (0 = off)\nSave\nReset to defaults\nMulti-tier Referral Program\nSENT TO APP\nv0\n\n3-tier referral commissions (Tier A: direct, Tier B: secondary, Tier C: tertiary) earned on friends' withdrawal/redemption amounts.\n\nMulti-tier referral program active\n\nEnables 3-tier withdrawal commissions and student invite codes.\n\nTier A commission % (Direct friends)\nPercentage earned when a direct friend redeems / withdraws cash (default 3%).\nTier B commission % (Level 2 network)\nPercentage earned when a friend of friend redeems / withdraws cash (default 2%).\nTier C commission % (Level 3 network)\nPercentage earned when a level 3 friend redeems / withdraws cash (default 1%).\nWelcome bonus coins for new student using invite code\nReferrer bonus coins when a friend joins with their code\nMinimum withdrawal amount to trigger commissions (paise)\n1000 paise = ₹10\nSave\nReset to defaults\nCRM Dynamic Page Copy\nSENT TO APP\nv0\n\nManage app text and banners page by page from the Admin CRM.\n\nHome\nWallet\nReferral\nStore\nSave\nReset to defaults\nPaid coin duels\nSENT TO APP\nv0\n\nAdmin-created 1v1 rooms with a coin entry fee and a coin prize. Coins are an in-app currency; the server holds every entry in escrow and settles it, so the app never decides who wins or who is paid. Off by default.\n\nCoin duels on\n\nMaster switch for admin-created coin duels. Needs the wallet to be enabled too.\n\nWhich coins can pay the entry fee\nEARNED_ONLY\nEARNED_FIRST\nANY\nEARNED_ONLY: only coins students earned by playing and learning (no real money flows into prizes). ANY: bought coins can also pay entries; get legal advice first (India: Online Gaming Act 2025). Under-18 accounts are always EARNED_ONLY, whatever you pick.\nAllow under-18 students (earned coins only, guardian consent required)\nRefund a waiting player after (minutes)\nBoth players must connect within (seconds) or the duel is cancelled and refunded\nCoin duels a student can hold at once\nMax coin duels per student per day\nMax coins a student can stake per day\nSave\nReset to defaults\nCoin rewards (gamification)\nSENT TO APP\nv0\n\nWays students earn coins by learning and playing: daily check-in, streak milestones, level-ups and completed missions. Every grant is computed and capped on the server, written to the coin ledger once (idempotent), and funded from the platform promo budget.\n\nCoin rewards on\n\nDaily check-in, streak milestones, level-ups and missions pay coins. Every grant is server-computed, written once to the ledger and capped per day.\n\nDaily check-in coins for day 1…7 of a streak\nDays\tCoins\t\n\t\tRemove\n\t\tRemove\n\t\tRemove\nAdd row\nLevel-up coins per level (level 5 pays 5× this)\nMaximum coins for a single level-up\nCoins for each completed daily mission\nXP for level 2 (each next level needs this much more)\nMost coins a student can earn from rewards per day\nSave\nReset to defaults\nProctoring\nSENT TO APP\nv0\n\nCamera, microphone and device checks for tournaments/tests set to AI or LIVE proctoring. Automatic actions only warn or end the attempt; blocking an account is always a human decision.\n\nProctoring on\n\nOff = every proctored test runs unproctored.\n\nConsent version\nChange this when you change what is monitored; every student must accept again.\nAllow under-18s in camera/mic proctored tests\n\nOff by default (DPDP Act: no behavioural monitoring of children). Enable only with legal advice and verified guardian consent.\n\nRequire the mobile app (block web & Expo Go)\nAllow Web Proctoring\nStrict Mode\n0\t1\t2\t3\t4\t5\t6\t7\t8\t9\t\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\n\t\t\t\t\t\t\t\t\t\tRemove\nAdd row\nFace check every (seconds)\nSend a snapshot to the monitor wall every (seconds)\nFlag “face not visible” after (seconds)\nHead turned more than (degrees) counts as looking away\nFlag looking away after (seconds)\nDetect speech and spoken answers\nSpeech language\nen-IN\nhi-IN\nFlag talking after this many words\nBackground noise level that counts as loud (0–10)\nFlag loud noise after (seconds)\nAudio clip attached to speech flags (seconds, 0 = none)\nBlock rooted / jailbroken phones\nBlock emulators\nBlock when USB debugging is on (otherwise warn)\nBlock unknown accessibility services (otherwise warn)\n\nRemote-control apps use accessibility services, but so do password managers and assistive tools.\n\nBlock when headphones are connected (otherwise warn)\nFlag\tCount\tMin Confidence\t\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\t\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\t\tRemove\nAdd row\nFlag a student for review when trust falls below (0–100)\nTrust starts at 100 and drops with each flag. Admin-only; students never see it.\nMaster switch: phone / object detection\n\nOff = no exam can use it, whatever its own settings say.\n\nObject detection confidence needed to flag (0.3–0.95)\nLower catches more phones but flags more innocent objects.\nMaster switch: screen sharing to proctors (Android)\n\nWhile sharing, the black-screen protection is lifted so the proctor can see the screen.\n\nFlags that disqualify instantly (for exams that enable it)\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nEnds the test at once and queues a disqualification that a reviewer can reverse. Start with PHONE_DETECTED and MULTIPLE_FACES only after testing false-positive rates.\nMinimum detector confidence for instant disqualification (0.5–1)\nConnection check: minimum download speed (Mbps)\nConnection check: maximum delay (ms)\nRequire Play Integrity / App Attest\n\nStudents must prove the official, unmodified app is running on a genuine, certified phone. Needs the server keys and the fields below; without them every proctored start is blocked unless “fail open” is on.\n\nRequire STRONG integrity (hardware-backed, recently patched)\n\nStricter than “device integrity”. Blocks older phones that are not rooted; raise only if you accept that.\n\nBlock when Google reports a screen-capture, remote-control or overlay app running\nAndroid package name\nMust match the app build, e.g. app.testwise.student.\nAndroid signing-certificate SHA-256 digests (base64url)\nFrom Play Console → App integrity. Rejects re-signed copies of the app.\niOS App ID (TEAMID.bundleId)\nNeeded to verify App Attest.\nGoogle Cloud project number\nThe project linked to the app in Play Console; used by the app to request integrity tokens.\nRe-verify the phone every (minutes, 0 = only at start)\nLet students start when verification is unreachable (flags it for review)\n\nOff = a Google/Apple/server outage blocks proctored tests. On = outage weakens the check.\n\nCollusion: minimum identical wrong answers\nCollusion: share of the smaller wrong-answer set that must match (0.3–1)\nAnswer speed: seconds under which an answer counts as implausibly fast\nHeartbeat every (seconds)\nFlag lost connection after (seconds)\nMinimum gap between automatic warnings of the same kind (seconds)\nEnd the test automatically at this risk score (0 = never)\nEnd the test automatically on any critical flag\n\nAccounts are never blocked automatically.\n\nAllow live camera/voice viewing (LIVE mode)\nDelete snapshots and clips after (days)\nKeep evidence of confirmed flags for (days)\nFlag\tSeverity\tPoints\tAuto Warn\tEnabled\t\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\n\nFace not visible\nMore than one person\nLooking away from screen\nCamera covered or dark\nTalking detected\nAnswer spoken aloud\nLoud background noise\nLeft the test app\nSplit screen / floating window\nScreenshot taken\nScreen being recorded or shared\nScreen mirrored to another display\nRemote-access risk reported\nUnknown accessibility service on\nRooted / jailbroken device\nEmulator\nUSB debugging on\nHeadphones / earpiece connected\nCamera / mic permission removed\nSame account on two devices\nMonitoring connection lost\nDevice/app integrity check failed\nApp modified or not from the store\nOverlay / touch-obscuring window\nPhone visible in camera\nBook / notes / extra device visible\nCamera stream stopped\nScreen sharing stopped\nUnstable connection\nLow trust score — needs review\nAnswer pattern matches another student\nUnnatural answer timing\nAnswers faster than humanly plausible\nProctor observation\n\t\nLOW\nMEDIUM\nHIGH\nCRITICAL\n\t\t\n\t\n\tRemove\nAdd row\nPackage Id\tName\tCategory\t\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\n\t\t\tRemove\nAdd row\nPackage Id\t\n\tRemove\n\tRemove\n\tRemove\n\tRemove\n\tRemove\nAdd row\nPattern\tNote\t\n\t\tRemove\n\t\tRemove\n\t\tRemove\n\t\tRemove\n\t\tRemove\nAdd row\nSave\nReset to defaults\nAI Model & Assistant\nv0\n\nCoarena Model API configuration for question generation, hints, and explanations.\n\nAI features enabled\n\nMaster toggle for Coarena Model API features.\n\nModel ID\ngemini-3-8-flash\ndeepseek-v4-1-flash-1017\ngpt-6-1-sol\ngpt-6-astra\ngemini-4-carbon\nModel from https://coarena.ai/api/v1/models\nProvider mode\ncoarena\nopenai\nanthropic\nTemperature (0.0 to 1.0)\nLower is more deterministic/factual.\nMax output tokens\nAllow student hints during practice\nAllow student AI doubt explanation\nSave\nReset to defaults",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/admins",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/admins",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Admins & roles\n\nLeast-privilege roles. Disabling an admin signs them out everywhere.\n\nAdd admin\nADMIN\tROLE\tSTATUS\tLAST SIGN-IN\t\nWhat each role can do\n\nSUPER ADMIN\n\ndashboard.view, content.read, content.write, content.review, tournament.read, tournament.write, cms.write, users.read, users.write, config.read, config.write, audit.read, admins.manage, store.write, finance.read, finance.write, results.write, support.read, support.write, notify.send, wallet.read, wallet.write, proctor.view, proctor.act\n\nOPERATIONS\n\ndashboard.view, content.read, tournament.read, tournament.write, cms.write, users.read, config.read, audit.read, store.write, results.write, support.read, support.write, notify.send, finance.read, wallet.read, proctor.view\n\nCONTENT\n\ndashboard.view, content.read, content.write, content.review, tournament.read, store.write\n\nFINANCE\n\ndashboard.view, tournament.read, users.read, audit.read, finance.read, finance.write, support.read, wallet.read, wallet.write\n\nFRAUD\n\ndashboard.view, tournament.read, users.read, users.write, audit.read, results.write, support.read, wallet.read, proctor.view, proctor.act\n\nSUPPORT\n\ndashboard.view, tournament.read, users.read, support.read, support.write, finance.read, wallet.read",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/admins",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/audit",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/audit",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Audit log\n\nAppend-only record of every admin, system and sign-up action. The database rejects edits and deletions.\n\nAll entities\nQuestion\nImportBatch\nTournament\nBanner\nHomeSection\nAppConfig\nUser\nAdminUser\nExam\nSubject\nTopic\n\nFixture data not found\n\nTry again\nWHEN\tWHO\tACTION\tENTITY\t",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/audit",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "admin",
+      "path": "/missing-page",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/missing-page",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Page not found\n\nCheck the address or choose a page from the menu.",
+      "apiCalls": []
+    },
+    {
+      "app": "admin",
+      "path": "/questions",
+      "mode": "admin-denied",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/questions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nTestwise\nAccess required\n\nYour role does not have permission to view this page. Choose an available page from the menu or ask your administrator.",
+      "pageText": "Access required\n\nYour role does not have permission to view this page. Choose an available page from the menu or ask your administrator.",
+      "apiCalls": []
+    },
+    {
+      "app": "admin",
+      "path": "/",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "T\n\nTestwise Admin\n\nCONTROL CENTER\n\nEmail\nPassword\nSign in\n\nTemporary sign-in. Two-factor login arrives with Firebase.",
+      "pageText": "T\n\nTestwise Admin\n\nCONTROL CENTER\n\nEmail\nPassword\nSign in\n\nTemporary sign-in. Two-factor login arrives with Firebase.",
+      "apiCalls": []
+    }
+  ]
+}

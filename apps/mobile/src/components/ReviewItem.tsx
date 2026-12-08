@@ -3,6 +3,7 @@ import type { QuestionReview } from '@testwise/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { resolveMediaUrl } from '../lib/api';
 import { useLocalized } from '../lib/format';
 import { formatMath } from '../lib/math';
 import { palette } from '../theme/tokens';
@@ -49,7 +50,7 @@ export function ReviewItem({ q, n }: { q: QuestionReview; n: number }) {
       </Pressable>
       {open && (
         <View style={{ gap: 8 }}>
-          {q.imageUrl && <Image source={{ uri: q.imageUrl }} style={{ width: '100%', height: 180, borderRadius: 10 }} resizeMode="contain" />}
+          {resolveMediaUrl(q.imageUrl) && <Image source={{ uri: resolveMediaUrl(q.imageUrl)! }} style={{ width: '100%', height: 180, borderRadius: 10 }} resizeMode="contain" />}
           {q.options.map((o, i) => {
             const isCorrect = q.correctLabels?.includes(o.label);
             const picked = q.selectedLabels.includes(o.label);

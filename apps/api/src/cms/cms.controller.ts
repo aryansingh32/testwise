@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { StorageService } from '../common/storage.service';
-import type { Banner, User } from '@prisma/client';
+import { Prisma, type Banner, type User } from '@prisma/client';
 import {
   bannerSchema,
   homeSectionUpdateSchema,
@@ -28,11 +28,16 @@ const toBannerDto = (b: Banner): BannerDto => ({
   id: b.id, tagEn: b.tagEn, tagHi: b.tagHi, titleEn: b.titleEn, titleHi: b.titleHi,
   subtitleEn: b.subtitleEn, subtitleHi: b.subtitleHi, ctaEn: b.ctaEn, ctaHi: b.ctaHi,
   color: b.color, imageUrl: b.imageUrl, linkType: b.linkType, linkTarget: b.linkTarget,
+  videoUrl: b.videoUrl, placement: b.placement,
+  interactiveOverlay: (b.interactiveOverlay as BannerDto['interactiveOverlay']) ?? undefined,
+  sortOrder: b.sortOrder, active: b.active,
+  startsAt: b.startsAt?.toISOString() ?? null,
+  endsAt: b.endsAt?.toISOString() ?? null,
 });
 
 function bannerData(b: BannerInput, previous?: Pick<Banner, 'placement' | 'active'>) {
   const placement = b.placement ?? previous?.placement ?? 'HOME_CAROUSEL';
-  const active = b.active ?? previous?.active ?? placement === 'HOME_CAROUSEL';
+  const active = b.active ?? previous?.active ?? (placement === 'HOME_CAROUSEL' || placement === 'HERO_CAROUSEL' || placement === 'STORE_CAROUSEL');
   const startsAt = b.startsAt ? new Date(b.startsAt) : null;
   const endsAt = b.endsAt ? new Date(b.endsAt) : null;
   if (placement === 'EVENT_AD') {
@@ -49,7 +54,17 @@ function bannerData(b: BannerInput, previous?: Pick<Banner, 'placement' | 'activ
       throw new BadRequestException('An event ad can open a tournament or a web page.');
     }
   }
-  return { ...b, placement, active, startsAt, endsAt };
+  const { interactiveOverlay, ...rest } = b;
+  return {
+    ...rest,
+    placement,
+    active,
+    startsAt,
+    endsAt,
+    ...(interactiveOverlay !== undefined
+      ? { interactiveOverlay: interactiveOverlay === null ? Prisma.DbNull : (interactiveOverlay as Prisma.InputJsonValue) }
+      : {}),
+  };
 }
 
 @Controller('v1/home')
@@ -122,7 +137,7 @@ export class HomeController {
       const end = banner.linkType === 'TOURNAMENT' ? endBySlug.get(banner.linkTarget ?? '') : banner.endsAt.getTime();
       if (end === undefined) return [];
       const activeForMs = Math.min(end, banner.endsAt.getTime()) - now;
-      return activeForMs > 0 ? [{ ...toBannerDto(banner), activeForMs }] : [];
+      return activeForMs > 0 ? [{ ...toBannerDto(banner), activeForMs, placement: 'EVENT_AD' as const }] : [];
     });
   }
 
@@ -188,7 +203,8 @@ export class HomeController {
     ]);
     return {
       learning: { answeredToday, testsCompleted, dailyGoalQuestions: user.dailyGoalQuestions ?? 25 },
-      banners: banners.filter((banner) => banner.placement !== 'EVENT_AD').map(toBannerDto),
+      banners: banners.filter((banner) => banner.placement === 'HOME_CAROUSEL').map(toBannerDto),
+      heroCarousel: banners.filter((banner) => banner.placement === 'HERO_CAROUSEL').map(toBannerDto),
       eventAds,
       sections: sections
         .filter((s) => !hidden.has(s.key as HomeSectionKey))
@@ -221,6 +237,15 @@ export class AdminCmsController {
   async bannerImage(@UploadedFile() file?: { originalname: string; buffer: Buffer }) {
     if (!file) throw new BadRequestException('Attach an image as "file"');
     return { url: await this.storage.saveImage(file.originalname, file.buffer, 'banners') };
+  }
+
+  /** Promo video for a carousel slide (shown in HeroCarousel on web/mobile). */
+  @Post('banners/video')
+  @RequirePermission(Permission.CMS_WRITE)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 50 * 1024 * 1024 } }))
+  async bannerVideo(@UploadedFile() file?: { originalname: string; buffer: Buffer }) {
+    if (!file) throw new BadRequestException('Attach a video as "file"');
+    return { url: await this.storage.saveVideo(file.originalname, file.buffer, 'banners/videos') };
   }
 
   @Get('banners')

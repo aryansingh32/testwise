@@ -4,69 +4,99 @@ import { effectiveEdgeRatios, SEQUENCE_BOUNDS } from './bounds';
 
 export function visible(rect: Rect | null, width: number, height: number, topInset = 0, allowEdgeUi = false): rect is Rect {
   if (!rect) return false;
+  const leftReserve = Math.max(0, rect.clipLeft ?? 0);
+  const maxRight = Math.min(width, rect.clipRight ?? width);
+  if (maxRight <= leftReserve) return false;
+  const overlapLeft = Math.max(rect.x, leftReserve);
+  const overlapRight = Math.min(rect.x + rect.width, maxRight);
+  const visibleWidth = overlapRight - overlapLeft;
+
   if (allowEdgeUi) {
+    const topReserve = Math.max(0, rect.clipTop ?? 0);
+    const maxBottom = Math.min(height, rect.clipBottom ?? height);
+    if (maxBottom <= topReserve) return false;
+    const overlapTop = Math.max(rect.y, topReserve);
+    const overlapBottom = Math.min(rect.y + rect.height, maxBottom);
     return (
-      rect.x >= 0 &&
-      rect.x + rect.width <= width + 2 &&
-      rect.y + rect.height > 0 &&
-      rect.y < height &&
-      Math.min(rect.y + rect.height, height) - Math.max(rect.y, 0) >= Math.min(rect.height, 24)
+      visibleWidth >= Math.min(rect.width, 24) &&
+      overlapBottom - overlapTop >= Math.min(rect.height, 24)
     );
   }
+
   const bottomReserve = width < 768 ? 56 : 12;
   const topReserve = Math.max(4, topInset, rect.clipTop ?? 0);
   const maxBottom = Math.min(height - bottomReserve, rect.clipBottom ?? height);
-  // Require top edge to sit inside (or within 4px of) scroll container so elements tucked under headers trigger auto-scroll.
+  if (maxBottom <= topReserve) return false;
+  // Require top edge to sit inside (or within 4px of) scroll container so elements tucked under headers trigger scroll prompt.
   if ((rect.clipTop ?? 0) > 0 && rect.y < (rect.clipTop ?? 0) - 4) return false;
+
   const minVisibleHeight = Math.min(rect.height, 44);
+  const minVisibleWidth = Math.min(rect.width, Math.max(32, Math.min(rect.width * 0.5, 120)));
   const overlapTop = Math.max(rect.y, topReserve);
   const overlapBottom = Math.min(rect.y + rect.height, maxBottom);
   return (
-    rect.x >= 0 &&
-    rect.x + rect.width <= width + 2 &&
+    visibleWidth >= minVisibleWidth &&
     overlapBottom - overlapTop >= minVisibleHeight &&
     rect.y < maxBottom &&
     rect.y + rect.height > topReserve
   );
 }
 
-export function dockPosition(width: number, height: number, size: number, left = false, bottom = 0) {
-  const leftMargin = width >= 768 ? 120 : 8;
+export function dockPosition(
+  width: number,
+  height: number,
+  size: number,
+  left = false,
+  bottom = 0,
+  hasNavRail = false,
+) {
+  const leftMargin = hasNavRail && width >= 768 ? 120 : 8;
   const bottomMargin = width < 768 ? 80 : 20;
   return { x: left ? leftMargin : width - size - 8, y: Math.max(12, height - bottom - bottomMargin - size) };
 }
 
-/** Flush screen-edge coordinate for Corner_Peeking so Twi grips the bezel cleanly without transparent gap. */
-export function rightEdgePeekX(width: number, size: number, leftDock = false) {
-  const { right, left } = effectiveEdgeRatios('Corner_Peeking');
-  if (leftDock) {
-    return -left * size + 2;
-  }
-  return width - right * size + 2;
+export function isLeftPeekZone(zone: PetPeekZone): boolean {
+  return zone === 'upper-left' || zone === 'middle-left';
 }
 
-/** Safe screen-edge slide destination for Corner_Hiding using real left opaque padding. */
-export function hidingSlideTargetX(width: number, size: number, leftDock = false) {
-  const { left, right } = effectiveEdgeRatios('Corner_Hiding');
-  if (leftDock) {
-    return -right * size - 6;
+/** Flush screen-edge coordinate for Corner_Peeking so Twi grips the bezel cleanly without transparent gap. */
+export function rightEdgePeekX(width: number, size: number, leftEdge = false, leftRailOffset = 0) {
+  if (leftEdge) {
+    const { left } = effectiveEdgeRatios('Corner_Peeking', true);
+    return Math.round(leftRailOffset - left * size - 2);
   }
-  return width - left * size + 6;
+  const { right } = effectiveEdgeRatios('Corner_Peeking', false);
+  return Math.round(width - right * size + 2);
+}
+
+/** Safe screen-edge slide destination for Corner_Hiding using real opaque padding. */
+export function hidingSlideTargetX(width: number, size: number, leftEdge = false, leftRailOffset = 0) {
+  if (leftEdge) {
+    const { right } = effectiveEdgeRatios('Corner_Hiding', true);
+    return Math.round(leftRailOffset - right * size - 6);
+  }
+  const { left } = effectiveEdgeRatios('Corner_Hiding', false);
+  return Math.round(width - left * size + 6);
 }
 
 /** Pre-hide alignment coordinate along the viewport edge before stepping behind the curtain. */
-export function hidingStartX(width: number, size: number, leftDock = false) {
-  const { right, left } = effectiveEdgeRatios('Corner_Hiding');
-  if (leftDock) return -left * size + 4;
-  return width - right * size + 2;
+export function hidingStartX(width: number, size: number, leftEdge = false, leftRailOffset = 0) {
+  if (leftEdge) {
+    const { left } = effectiveEdgeRatios('Corner_Hiding', true);
+    return Math.round(leftRailOffset - left * size - 2);
+  }
+  const { right } = effectiveEdgeRatios('Corner_Hiding', false);
+  return Math.round(width - right * size + 2);
 }
 
-/** Safe vertical positions along the right viewport edge across upper/middle/lower zones. */
+/** Safe vertical positions along left or right viewport edges across all 5 peek zones. */
 export function peekZoneY(zone: PetPeekZone, height: number, size: number, topInset = 0, bottomInset = 0) {
-  const minTop = Math.max(topInset + (height >= 640 ? 220 : 108), height >= 640 ? 220 : 108);
+  const minTop = Math.max(topInset + (height >= 640 ? 180 : 96), height >= 640 ? 180 : 96);
   const lower = Math.max(minTop, height - bottomInset - 80 - size);
-  if (zone === 'upper-right') return minTop;
-  if (zone === 'middle-right') return Math.max(minTop, Math.min(lower - 12, Math.round((height - size) * 0.43)));
+  if (zone === 'upper-right' || zone === 'upper-left') return minTop;
+  if (zone === 'middle-right' || zone === 'middle-left') {
+    return Math.max(minTop, Math.min(lower - 12, Math.round((height - size) * 0.43)));
+  }
   return lower;
 }
 
@@ -84,11 +114,12 @@ export function beside(
   topInset = 0,
   bottomInset = 0,
   isNavAnchor = false,
+  hasNavRail = false,
 ) {
   const gap = 10;
   const mobile = width < 768;
   const minVisible = mobile ? 48 : size;
-  const minLeftEdge = mobile ? 8 - (size - 52) : isNavAnchor ? 0 : 120;
+  const minLeftEdge = mobile ? 8 - (size - 52) : isNavAnchor ? 0 : hasNavRail ? 120 : 8;
   const bottomLimit = height - bottomInset - (mobile ? 84 : 24) - size;
   const minTop = Math.max(8, topInset + 4);
 

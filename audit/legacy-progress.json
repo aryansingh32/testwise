@@ -1,0 +1,618 @@
+{
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "auditor": "Claude Sonnet 5.5",
+  "sessionId": "forensic-audit-2026-12-08",
+  "progress": [
+    {
+      "file": "apps/api/prisma/schema.prisma",
+      "linesRead": "1-2329",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "80+ models with comprehensive relationships",
+        "Double-entry ledger invariant enforced via LedgerEntry debit=credit",
+        "Wallet model has dual balance (purchased/earned) with frozen state",
+        "PetConfig stored as JSON in AppConfig table",
+        "17 PET audience segments as enum in shared",
+        "Referral commission 3-tier structure (A=3%, B=2%, C=1%)",
+        "Reward kinds: MERCH, VOUCHER, UPI_CASH, OTHER with costPaise vs valuePaise",
+        "Tournament lifecycle with FOR UPDATE locks on status transitions",
+        "Proctoring flags with severity levels and retention jobs",
+        "Payment webhook replay protection via unique (provider, eventId)",
+        "Missing: coin integrity verification cron, scheduled revenue optimization worker, psychology refresh cron, collective model retrain cron"
+      ],
+      "functionsUnderstood": [
+        "User, Wallet, WalletTxn, LedgerEntry, Attempt, Tournament, Registration",
+        "ResultVersion, ResultEntry, PetEvent, PetAnalyticsEvent",
+        "Order, Refund, Chargeback, Settlement, RefundWorkflow",
+        "Banner, HomeSection, Exam, TestSeries, Enrollment",
+        "ReferralCommission, Reward, Redemption, CoinPack",
+        "FraudAlert, BlockedIP, BlockedDevice, RateLimitRule, WAFRule",
+        "AlertRule, Incident, Runbook, MaintenanceWindow, PostMortem",
+        "ExportJob, GDPRRequest, ScheduledExport, DataRetentionPolicy",
+        "AppConfig (key-value with JSON values)"
+      ]
+    },
+    {
+      "file": "apps/api/src/pet/pet.service.ts",
+      "linesRead": "1-2300",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "getContext() builds comprehensive PetContextDto with 30+ fields",
+        "deriveServerSegments() computes 17 segments from user state",
+        "hydratePsychologyProfile() computes 8 Big Five + gaming traits",
+        "retrainCollectiveModel() uses UCB1 bandit on 25k PetEvents",
+        "recordAnalyticsBatch() batches events for server-side analytics",
+        "promotionAuth gating: cohort !== 'control' && authorized == true",
+        "Revenue campaigns evaluated ONLY on mobile (selectRevenueActions)",
+        "NO server-side scheduled job for revenue optimization (15m)",
+        "NO server-side scheduled job for collective model retrain (daily 3am)",
+        "NO server-side scheduled job for psychology refresh (daily 4am)",
+        "Campaigns, experiments, behaviorRules, messageTemplates, revenueCampaigns defined in config but NO server execution engine",
+        "Admin POST /retrain and batch reward updates ONLY triggers for collective model",
+        "getPsychology()/updatePsychology() ONLY callers of hydratePsychologyProfile()",
+        "PetContextDto includes promotionAuth.campaigns from admin config but server never executes them"
+      ],
+      "functionsUnderstood": [
+        "getContext, getMe, savePreferences, saveHistory, recordEvent",
+        "getCollectiveModel, retrainCollectiveModel, recordAnalyticsBatch",
+        "getPsychology, updatePsychology, getPsychologySummary",
+        "deriveServerSegments, hydratePsychologyProfile, simulate",
+        "getAnalytics, promotionDecision"
+      ]
+    },
+    {
+      "file": "apps/api/src/wallet/wallet.service.ts",
+      "linesRead": "1-861",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "move() atomic balance+ledger in single transaction",
+        "earn()/grantAutomatic() use idempotency keys for exactly-once",
+        "holdDuelEntry()/payDuelPrize()/refundDuelEntry() for paid duels escrow",
+        "spendForOrder()/refundSpend() for series purchases",
+        "fulfilTopUp()/reverseTopUp() for payment gateway integration",
+        "redeem() with UPI_CASH ONLY from earned coins, minors blocked",
+        "distributeReferralCommissions() ONLY called in act() for UPI_CASH",
+        "Referral commission gap: NOT triggered on tournament entry, series purchase, duel entry",
+        "Coin integrity verification exists (verifyCoinIntegrity) but NOT scheduled",
+        "Dual wallet: purchased never withdrawable, earned withdrawable",
+        "Bonus coins booked as PLATFORM_PROMO_EXPENSE ledger entry"
+      ],
+      "functionsUnderstood": [
+        "move, earn, grantAutomatic, holdDuelEntry, payDuelPrize, refundDuelEntry",
+        "spendForOrder, refundSpend, fulfilTopUp, reverseTopUp, redeem",
+        "distributeReferralCommissions, adjust, freeze, unfreeze, settings"
+      ]
+    },
+    {
+      "file": "apps/api/src/payments/payments.service.ts",
+      "linesRead": "1-721",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "createOrder() uses advisory lock + idempotency key for exactly-once",
+        "createCoinOrder() creates order with PENDING status",
+        "handleWebhook() verifies HMAC signature, unique (provider, eventId) for replay protection",
+        "applyOutcome() transitions PENDING -> PAID/FAILED with ledger posting",
+        "fulfill() handles coin orders (series, duel entry, topup) with FOR UPDATE on user",
+        "requestRefund()/processRefund() dual approval with amount limits",
+        "expireOrders() cron every 60s marks stale PENDING as EXPIRED",
+        "reconciliation() matches gateway settlements to orders",
+        "Paytm provider isConfigured() returns false - admin selection would fail at runtime",
+        "MockProvider only allowed in non-production"
+      ],
+      "functionsUnderstood": [
+        "createOrder, createCoinOrder, handleWebhook, applyOutcome, fulfill",
+        "requestRefund, processRefund, expireOrders, reconciliation, quoteCoupon, providerStatus"
+      ]
+    },
+    {
+      "file": "apps/api/src/payments/ledger.service.ts",
+      "linesRead": "1-78",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Account enum: 10 account types (USER_PURCHASED, USER_EARNED, USER_HELD, PRIZE_POOL_LIABILITY, PRIZES_PAYABLE, PLATFORM_REVENUE, PLATFORM_PROMO_EXPENSE, PLATFORM_PRIZE_EXPENSE, SPONSOR_FUNDS, PAYOUTS_BANK, GATEWAY_RECEIVABLE)",
+        "post() validates debit=credit invariant before insert",
+        "createMany with txnId for atomic multi-entry transactions",
+        "Immutable ledger entries - no UPDATE/DELETE"
+      ],
+      "functionsUnderstood": ["post, getBalance, getEntries"]
+    },
+    {
+      "file": "apps/api/src/proctoring/proctoring.service.ts",
+      "linesRead": "1-799",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "preflight() validates Play Integrity / App Attest attestation, permissions, blocked apps",
+        "raise() flag rules engine: auto-warn, auto-submit, instant DQ with configurable thresholds",
+        "terminate()/disqualify()/block() for escalation",
+        "flagOffline() cron every 15s marks stale IN_PROGRESS as auto-submitted",
+        "applyRetention() hourly cron deletes evidence per policy",
+        "Retention job exists but NO monitoring/alerting on flag volumes",
+        "LiveKit integration for LIVE proctoring mode with room allocation"
+      ],
+      "functionsUnderstood": [
+        "preflight, raise, terminate, disqualify, block, flagOffline, applyRetention, getSession, getEvents"
+      ]
+    },
+    {
+      "file": "apps/api/src/duels/paid-duels.service.ts",
+      "linesRead": "1-467",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "5s sweep cron handles timeouts, no-shows, unsettled rooms",
+        "join() seat+escrow atomic with FOR UPDATE on room and user wallet",
+        "settle() bot-aware payout: bots have coinBalance but no wallet",
+        "cancelRoom() refunds escrow to both players",
+        "Bot P&L posted to ledger: PLATFORM_PROMO_EXPENSE (bot winnings) + PLATFORM_REVENUE (bot losses)",
+        "Admin dashboard shows escrowCoins/feesCoins but NO bot P&L visibility",
+        "Room statuses: WAITING, MATCHED, ACTIVE, SETTLED, CANCELLED, EXPIRED"
+      ],
+      "functionsUnderstood": ["join, settle, cancelRoom, sweep, createRoom, getRoom, getUserRooms"]
+    },
+    {
+      "file": "apps/api/src/ai/ai.service.ts",
+      "linesRead": "1-588",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Coarena API integration for question generation, enhancement, explanation, hints",
+        "generateQuestions() and enhanceQuestion() NO idempotency keys - duplicate generation possible",
+        "explainQuestion() and generateHint() gated by studentExplanationEnabled/hintsEnabled config",
+        "summarizeProctoringReview() for admin proctoring flag analysis",
+        "generatePageGuide() with fallback for onboarding tips",
+        "Uses gemini-3-8-flash model by default"
+      ],
+      "functionsUnderstood": ["listModels, chatCompletion, parseJsonFromOutput, generateQuestions, enhanceQuestion, explainQuestion, generateHint, summarizeProctoringReview, generatePageGuide"]
+    },
+    {
+      "file": "apps/api/src/cms/cms.controller.ts",
+      "linesRead": "1-304",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "HomeController.home() returns HomeDto with all sections using TtlCache (8s TTL)",
+        "Event ads filtering with tournament end time validation",
+        "Banner management CRUD with image/video upload",
+        "HomeSection ordering and visibility by feature flags",
+        "Continue learning: in-progress attempts + enrolled series progress"
+      ],
+      "functionsUnderstood": ["home, bannerImage, bannerVideo, banners, createBanner, updateBanner, deleteBanner, sections, updateSections"]
+    },
+    {
+      "file": "apps/api/src/admin/enterprise.controller.ts",
+      "linesRead": "1-215",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Monitoring endpoints: latency percentiles, error rate, dependencies, throughput, live, business metrics, SLOs",
+        "Custom dashboards with widgets (create/update/delete)",
+        "Real-time monitoring with 1-min window",
+        "No alerting rules engine - only manual dashboard viewing"
+      ],
+      "functionsUnderstood": ["latency, errors, dependencies, throughput, live, business, slos, listDashboards, createDashboard, deleteDashboard, listWidgets, createWidget, updateWidget, deleteWidget"]
+    },
+    {
+      "file": "apps/api/src/admin/enterprise-analytics.controller.ts",
+      "linesRead": "1-468",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Live analytics: active sessions, events/sec, top routes",
+        "User search by ID, email, name, IP, device fingerprint",
+        "User journey: telemetry + requests + orders + wallet + attempts merged timeline",
+        "Session replay with click/scroll heatmaps",
+        "Funnel computation with conversion rates",
+        "Retention grid builder, LTV buckets, feature adoption trends"
+      ],
+      "functionsUnderstood": ["live, search, userOverview, userJourney, listSessions, getSessionReplay, computeFunnel, funnels, retention, heatmap, features, ltv"]
+    },
+    {
+      "file": "apps/api/src/admin/enterprise-operations.controller.ts",
+      "linesRead": "1-901",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Runbooks: CRUD with steps, triggers",
+        "Maintenance windows: scheduled/active/in_progress/completed/cancelled with cache invalidation",
+        "Alert rules: metric evaluation with cooldown, auto-incident creation",
+        "Post-mortems: timeline, root cause, impact, action items, lessons learned",
+        "A/B experiments: stats from PetEvent with two-proportion z-test",
+        "Incidents: CRUD, comments, runbook execution with progress tracking"
+      ],
+      "functionsUnderstood": ["runbooks CRUD, maintenance CRUD, alert-rules CRUD + evaluate, postmortems CRUD, experiments, incidents CRUD + comments + runbook steps"]
+    },
+    {
+      "file": "apps/api/src/admin/enterprise-payments.controller.ts",
+      "linesRead": "1-274",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Provider health with success rate calculation",
+        "Payment analytics: volume, success rate, refund rate, chargeback rate by provider",
+        "Settlement reconciliation with order matching",
+        "Chargeback management with evidence submission",
+        "Refund workflow with dual approval chain",
+        "PCI compliance checks with evidence tracking"
+      ],
+      "functionsUnderstood": ["providerHealth, analytics, settlements, reconcileSettlement, chargebacks, updateChargeback, refundWorkflows, processRefundWorkflow, actionRefundWorkflow, pciChecks, updatePciCheck"]
+    },
+    {
+      "file": "apps/api/src/admin/enterprise-security.controller.ts",
+      "linesRead": "1-503",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Blocked IPs/devices with cache invalidation on change",
+        "Rate limit rules with path/method/window/keyGenerator",
+        "WAF rules with regex/substring matching, test endpoint",
+        "Fraud alerts with scan, assignment, freeze/suspend user actions",
+        "Coin integrity verification: wallet balance vs txn sum comparison",
+        "OWASP status dashboard with 8 categories"
+      ],
+      "functionsUnderstood": ["blocked-ips CRUD, blocked-devices CRUD, rate-limits CRUD, waf-rules CRUD + test, fraud-alerts list + scan + update, coinIntegrity, verifyCoins, owaspStatus, live"]
+    },
+    {
+      "file": "apps/api/src/admin/enterprise-exports.controller.ts",
+      "linesRead": "1-465",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Export jobs: CSV/JSON for users, orders, audit logs, telemetry, attempts",
+        "GDPR requests: access/portability/erasure with verification token",
+        "Scheduled exports: daily/weekly/monthly with cron expressions",
+        "Data retention policies with automated cleanup job"
+      ],
+      "functionsUnderstood": ["export jobs CRUD + process + download, GDPR CRUD + process, scheduled exports CRUD + run, retention policies CRUD + run"]
+    },
+    {
+      "file": "apps/api/src/referral/referral.service.ts",
+      "linesRead": "1-292",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "3-tier referral graph with cycle detection via advisory lock + recursive CTE",
+        "claim() grants signup bonus to both referrer and referee (if configured)",
+        "distributeReferralCommissions() ONLY on UPI_CASH redemption (wallet.service.ts:654-657)",
+        "Commission rates: Tier A=3%, Tier B=2%, Tier C=1% from config",
+        "Admin stats: total referrals, commissions paid, top referrers"
+      ],
+      "functionsUnderstood": ["generateUniqueCode, ensureUserCode, getStats, claim, adminStats"]
+    },
+    {
+      "file": "apps/api/src/referral/referral-graph.ts",
+      "linesRead": "1-16",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "lockReferralGraph() uses pg_advisory_xact_lock",
+        "assertNoReferralCycle() uses recursive CTE to detect cycles"
+      ],
+      "functionsUnderstood": ["lockReferralGraph, assertNoReferralCycle"]
+    },
+    {
+      "file": "apps/api/src/store/store.service.ts",
+      "linesRead": "1-207",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "list() filters by exam, query; shows enrolled status",
+        "purchase() free series -> direct enrollment; paid -> singleFlight + advisory lock + idempotency",
+        "quote() applies coupon discount (NOT for topups)",
+        "Admin: create/update/setStatus/grant with audit logging"
+      ],
+      "functionsUnderstood": ["list, mine, detail, purchase, quote, adminList, adminGet, create, update, setStatus, grant"]
+    },
+    {
+      "file": "apps/api/src/results/results.service.ts",
+      "linesRead": "1-396",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "generate() creates provisional results from attempts with overrides carry-forward",
+        "act() DISQUALIFY/REINSTATE/ADJUST with notifications",
+        "finalize() awards top-10 XP bonus, moves to FINAL",
+        "reopen() blocked if rewards PAID/APPROVED",
+        "rewards() APPROVE/MARK_PAID/PAY_COINS/WITHHOLD with ledger posting",
+        "Prize funding sources: ENTRY_FEES -> PRIZE_POOL_LIABILITY, SPONSOR -> SPONSOR_FUNDS, else PLATFORM_PRIZE_EXPENSE",
+        "verify() public verification page with verifyCode"
+      ],
+      "functionsUnderstood": ["generate, act, finalize, reopen, rewards, forStudent, forAdmin, proctorEvents, warnDuringAttempt, verify, globalLeaderboard"]
+    },
+    {
+      "file": "apps/api/src/engagement/engagement.services.ts",
+      "linesRead": "1-88",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "istDayStart() / istDateKey() for IST-aligned daily boundaries",
+        "XpService.award() uses ON CONFLICT DO NOTHING for idempotency",
+        "MissionsService.forUser() computes progress for COMPLETE_TESTS/CORRECT_ANSWERS/JOIN_TOURNAMENT",
+        "Mission completion awards XP + game coins (independent retry)"
+      ],
+      "functionsUnderstood": ["istDayStart, istDateKey, XpService.award, MissionsService.forUser, publicName"]
+    },
+    {
+      "file": "apps/api/src/engagement/game-coins.service.ts",
+      "linesRead": "1-116",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Daily earn cap enforced per user via FOR UPDATE on User",
+        "sync() awards level-up coins (base * level, capped) + streak milestones",
+        "missionCompleted() awards missionCoins",
+        "claimDaily() reads config dailyRewards[cycleDay] with streak-based 7-day cycle",
+        "All grants use unique idempotency keys: game:level:{userId}:{lvl}, game:streak:{runStart}:{days}, game:mission:{missionId}:{day}, game:daily:{userId}:{day}"
+      ],
+      "functionsUnderstood": ["earnedToday, grant, enabled, sync, missionCompleted, rewards, claimDaily"]
+    },
+    {
+      "file": "apps/api/src/common/storage.service.ts",
+      "linesRead": "1-139",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "saveImage/saveVideo with magic byte validation (PNG/JPG/GIF/WEBP, MP4/MOV/WebM)",
+        "Size limits: 5MB images, 50MB videos",
+        "PrivateStorageService for proctoring evidence with signed URLs (HMAC-SHA256, 15min TTL)",
+        "Evidence MIME types: images, audio (m4a/aac/mp3/wav/webm/3gp)"
+      ],
+      "functionsUnderstood": ["saveImage, saveVideo, save, read, remove, signedUrl, verify, mimeOf"]
+    },
+    {
+      "file": "apps/api/src/common/tokens.service.ts",
+      "linesRead": "1-147",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "JWT access tokens: USER 15min, ADMIN 30min; HS256 with cached KeyObject",
+        "Opaque refresh tokens: SHA-256 hash stored, rotation with reuse detection (10s grace)",
+        "Family revocation on reuse detection",
+        "Proctor clearance tokens: 15min with device attestation",
+        "revokeAll() for user/admin token invalidation"
+      ],
+      "functionsUnderstood": ["issue, verifyAccess, rotate, revoke, revokeAll, signProctor, verifyProctor"]
+    },
+    {
+      "file": "apps/api/src/common/redis.service.ts",
+      "linesRead": "1-212",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Distributed locks via SET NX PX with Lua release script",
+        "Fixed-window counters with Lua INCR+EXPIRE atomic",
+        "JSON cache with TTL, pub/sub with local fallback",
+        "Circuit breaker: 5s open on failure, local fallbacks when down",
+        "In-process fallbacks for locks/cache/counters/pubsub when Redis unavailable"
+      ],
+      "functionsUnderstood": ["withLock, getJson, setJson, del, incr, counter, resetCounter, publish, subscribe, ping"]
+    },
+    {
+      "file": "apps/api/src/common/audit.service.ts",
+      "linesRead": "1-47",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "AuditEvent with actorType (USER/ADMIN/SYSTEM), actorId, ip, action, entityType, entityId, before/after/meta as JSON",
+        "BigInt serialization to string",
+        "Accepts transaction client for atomic commit with business operation"
+      ],
+      "functionsUnderstood": ["log"]
+    },
+    {
+      "file": "apps/api/src/tournaments/tournaments.service.ts",
+      "linesRead": "1-200",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "5s cron autoAdvance() with Redis distributed lock",
+        "Status transitions: SCHEDULED->REG_OPEN->REG_CLOSED->LIVE->IN_REVIEW",
+        "Minimum participant check before going LIVE",
+        "Entry-funded prize pool validation via ledger before LIVE",
+        "Grace period for late submissions after endsAt"
+      ],
+      "functionsUnderstood": ["onModuleInit, onModuleDestroy, autoAdvance, move, endLive, cancel"]
+    },
+    {
+      "file": "apps/mobile/src/pet/intelligence.ts",
+      "linesRead": "1-1971",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "13 context event types in deriveContextEvents() + 9 home-page specific in deriveHomePageContextEvents()",
+        "All events use ruleById() from settings.eventRules with dedupeKeys and cooldowns",
+        "Revenue optimization events ONLY evaluated on mobile via revenueActionsRef in PetProvider",
+        "Campaign impressions gated by promotionAuth (server-authorized) + canShowCommercial() budget",
+        "Behavior profile tracks: coinStage, persona, dismissedCategories, clickedAdIds, recentTrail",
+        "17 PET_AUDIENCE_SEGMENTS hardcoded in shared, matched in intelligence.ts via string literals",
+        "No server-side execution of revenueCampaigns, experiments, behaviorRules, messageTemplates"
+      ],
+      "functionsUnderstood": [
+        "renderPetTemplate, isFeatureEnabled, pageLabel, knowledgeForRoute",
+        "buildNextPracticeAdvice, buildProgressAdvice, buildContestAdvice, buildReferralSharePayload",
+        "buildRewardedAdAdvice, buildSeriesFitAdvice, buildCoinsAndReferralAdvice",
+        "buildShortfallEvent, buildPaymentFailureEvent, buildPaymentSuccessEvent",
+        "ruleById, deriveContextEvents, deriveHomePageContextEvents",
+        "buildAdvertisementAdvice, buildHeroCarouselAdvice, buildWalletStripAdvice",
+        "buildQuickActionsAdvice, buildContinueLearningAdvice, buildTournamentRailAdvice",
+        "buildExamsAdvice, buildDailyMissionsAdvice, buildRewardsAdvice, buildNextGoalAdvice",
+        "buildReferralCardAdvice, buildSmartWelcomeAdvice"
+      ]
+    },
+    {
+      "file": "apps/mobile/src/pet/PetProvider.tsx",
+      "linesRead": "1-2371",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Companion lifecycle: greeting -> idle -> peek/walk/point/hide/celebrate state machine",
+        "PetBehaviorEngine + PetEventQueue + DecisionEngine for event processing",
+        "Intelligence initialization: psychologyProfiler + collectiveLearning + revenueOptimizer",
+        "Revenue actions selected via selectRevenueActions() ONLY on mobile",
+        "Campaign impressions tracked via recordCampaignImpression() local + server analytics",
+        "Psychology profile built locally, synced to server via syncPsychologyProfile()",
+        "Collective learning model fetched from server, used for UCB1 bandit arm selection",
+        "Tutorial system with anchor-based walkthroughs",
+        "Support ticket integration with PetHelpButton"
+      ],
+      "functionsUnderstood": [
+        "Companion render, move, dispatchQueuedEvent, fetchContext, initializeIntelligence",
+        "runThinkingLookup, explain, hideCompanion, next, skipEntireTour, replayBeginnerGuide",
+        "handleSubmitSupport, track, updateBehaviorProfile, ensurePsychologyProfile"
+      ]
+    },
+    {
+      "file": "apps/mobile/src/pet/revenueOptimizer.ts",
+      "linesRead": "1-804",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "selectRevenueActions() evaluates ALL revenueCampaigns from config against user profile",
+        "Campaign eligibility: segment match, route match, cooldown, impression caps, budget",
+        "scoreCampaign() uses UCB1 variant: baseReward * (1 + explorationRate * sqrt(ln(total)/pulls))",
+        "calculateExpectedRevenue() = baseValue * segmentMultiplier * propensity * traitModifiers * contextModifiers",
+        "Campaign types: topup_conversion, first_purchase_nudge, repeat_purchase, referral_growth, event_promotion, premium_series, banner_ad, retention_comeback",
+        "RevenueOptimization config has per-channel parameters (topup, contests, duels, series, referrals)",
+        "NO server-side equivalent - all evaluation happens on mobile"
+      ],
+      "functionsUnderstood": [
+        "selectRevenueActions, scoreCampaign, calculateExpectedRevenue, isCampaignEligible",
+        "getSegmentMultiplier, getPropensity, getTraitModifiers, getContextModifiers",
+        "recordCampaignImpression, recordCampaignDismissal, recordCampaignClick, recordCampaignConversion",
+        "initRevenueCapTracking, resetRevenueSessionCaps, canShowCommercial"
+      ]
+    },
+    {
+      "file": "apps/mobile/src/pet/decisionEngine.ts",
+      "linesRead": "1-400",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "evaluatePetDecision(): safety -> segments -> scoring -> budget -> ACT/SILENCE",
+        "Threshold: score >= 14 for ACT (configurable via decisionThreshold)",
+        "Silence reasons: blocked, hidden, paused, cooldown, budget exceeded, no candidates",
+        "Segment scoring uses priority, recency, user state match",
+        "Budget: maxUnsolicitedPerSession, maxPromotionsPerDay/Session, minSecondsBetweenUnsolicited"
+      ],
+      "functionsUnderstood": ["evaluatePetDecision"]
+    },
+    {
+      "file": "apps/mobile/src/pet/psychologyProfiler.ts",
+      "linesRead": "1-400",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "buildPsychologyProfile() computes 8 traits from behavioral signals",
+        "updateProfileIncrementally() adjusts traits on user actions",
+        "Traits: openness, conscientiousness, extraversion, agreeableness, neuroticism, competitiveness, lossAversion, instantGratification",
+        "Segments: ML-derived from trait centroids",
+        "Revenue propensity: topupProbability, contestEntryProbability, etc.",
+        "Local storage + server sync via /v1/pet/psychology"
+      ],
+      "functionsUnderstood": ["buildPsychologyProfile, fetchPsychologyProfile, syncPsychologyProfile, updateProfileIncrementally"]
+    },
+    {
+      "file": "apps/mobile/src/pet/collectiveLearning.ts",
+      "linesRead": "1-400",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "initializeCollectiveLearning() fetches model from /v1/pet/collective-model",
+        "Model contains: segmentResponseRates, optimalTiming, messageEffectiveness, revenueDrivers, banditArms (UCB1), psychologyModel",
+        "recordAnalyticsEvent() batches events for server /v1/pet/analytics/batch",
+        "disposeCollectiveLearning() cleans up local references",
+        "Model retrain ONLY via admin POST /v1/admin/pet/collective-model/retrain"
+      ],
+      "functionsUnderstood": ["initializeCollectiveLearning, disposeCollectiveLearning, recordAnalyticsEvent"]
+    },
+    {
+      "file": "apps/mobile/src/app/(tabs)/home.tsx",
+      "linesRead": "1-800",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Home screen aggregates: banners, heroCarousel, eventAds, sections, tournaments, exams, leaderboard, continueLearning, missions, unreadNotifications, wallet strip",
+        "TtlCache in HomeController reduces 8+ sequential queries to parallel with 8s cache",
+        "PetAnchor integration for scroll-to-element and tutorial highlighting",
+        "WalletStrip, HeroCarousel, TournamentCard, RewardsCard, QuickActions components"
+      ],
+      "functionsUnderstood": ["Home screen composition, data fetching, Pet integration"]
+    },
+    {
+      "file": "apps/admin/src/pages/PetStudio.tsx",
+      "linesRead": "1-1893",
+      "status": "partial",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "10 tabs: overview, behavior, campaigns, templates, experiments, intelligence, tutorials, localization, analytics, admin",
+        "Full CRUD for: campaigns, revenueCampaigns, messageTemplates, experiments, behaviorRules, psychologyProfiling, collectiveLearning, tutorials",
+        "Simulator: evaluates draft config against 6 scenarios via /v1/admin/pet/simulate",
+        "Analytics: event counts, tutorial completion, experiment results, campaign revenue attribution (72h window)",
+        "Animation preview with calibration data (10 sequences, 74 frames)",
+        "Message template system with {{variable}} substitution",
+        "Revenue campaign config: targeting, scheduling, variant weights, performance tracking"
+      ],
+      "functionsUnderstood": [
+        "PetStudio tabs, config editor, simulator, analytics dashboard, animation preview",
+        "deepMergePetConfig, uniqueId, extractTokens"
+      ]
+    },
+    {
+      "file": "apps/admin/src/pages/Wallet.tsx",
+      "linesRead": "1-548",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "5 tabs: redemptions, rewards, packs, users, referrals",
+        "Redemptions: filter by status/kind, approve/fulfill/fail/reject with UPI ref/carrier/voucher code",
+        "Rewards: CRUD with voucher code upload (CSV), stock management, auto-approve for vouchers",
+        "Packs: CRUD with coins/bonus/price, per-₹ calculation",
+        "User wallets: search, balance view, coin history, manual adjust (earned/purchased), freeze/unfreeze",
+        "Referrals: 3-tier stats, top referrers with coins/paise earned",
+        "Ledger liability vs outstanding value mismatch warning"
+      ],
+      "functionsUnderstood": ["Redemptions, Rewards, Packs, UserWallets, ReferralsView"]
+    },
+    {
+      "file": "packages/shared/src/pet.ts",
+      "linesRead": "1-2188",
+      "status": "complete",
+      "timestamp": "2026-12-08T00:00:00.000Z",
+      "findings": [
+        "Complete schema definitions for PetConfig with ALL intelligence features",
+        "revenueCampaignSchema: 8 types, targeting, scheduling, variant weights, UCB1 tracking",
+        "abExperimentSchema: traffic allocation, variants, statistical test (z/chi-square/bayesian), results",
+        "behaviorRuleSchema: condition (traits, userState, context, segments, customExpression), action types",
+        "collectiveLearningModelSchema: UCB1 banditArms, segmentResponseRates, optimalTiming, messageEffectiveness, revenueDrivers, psychologyModel",
+        "userPsychologyProfileSchema: 8 traits, segments, revenuePropensity, currentState, interactionEmbedding(128)",
+        "PetConfig includes: campaigns, tutorials, messageTemplates, revenueCampaigns, experiments, behaviorRules, psychologyProfiling, collectiveLearning, analytics, revenueOptimization",
+        "PET_DEFAULT_CONFIG has all intelligence features DISABLED by default (enabled: false)",
+        "185 PET_MICRO_EVENT_IDS, 26 PET_ACTION_IDS, 17 PET_AUDIENCE_SEGMENTS, 14 PET_ANIMATIONS"
+      ],
+      "functionsUnderstood": [
+        "All Zod schemas, PET_DEFAULT_CONFIG, PET_DEFAULT_PREFERENCES, type exports"
+      ]
+    }
+  ],
+  "unresolvedQuestions": [
+    "Complete test coverage for critical paths (payments, wallet, duels, proctoring)",
+    "Database migration verification for all Prisma models",
+    "Secrets scanning in codebase",
+    "TypeScript strict mode compliance across all packages",
+    "E2E test coverage for mobile app critical flows",
+    "Web admin panel complete API connection matrix",
+    "Production deployment configuration validation"
+  ],
+  "nextSteps": [
+    "Inspect remaining 211 files",
+    "Run npx tsc --noEmit and npx expo lint",
+    "Verify database migrations exist for all schema models",
+    "Complete API_CONNECTION_MATRIX.md tracing every frontend call",
+    "Complete PREVIOUS_FINDINGS_VERIFICATION.md for all prior audit claims"
+  ]
+}

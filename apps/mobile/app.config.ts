@@ -45,6 +45,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ),
       // Native Google sign-in; the iOS URL scheme is only known once the Google provider is enabled in Firebase.
       ['@react-native-google-signin/google-signin', scheme ? { iosUrlScheme: scheme } : {}],
+      // Required by expo-audio
+      'expo-asset',
     ],
     ios: {
       ...config.ios,

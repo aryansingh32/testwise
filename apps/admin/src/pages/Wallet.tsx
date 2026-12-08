@@ -302,7 +302,10 @@ function VoucherCodes({ reward, onClose }: { reward: AdminReward; onClose: () =>
   const qc = useQueryClient();
   const [text, setText] = useState('');
   const counts = useQuery({ queryKey: ['codes', reward.id], queryFn: () => api<{ free: number; used: number; expired: number }>(`/v1/admin/wallet/rewards/${reward.id}/codes`) });
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !/^code\b/i.test(l));
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l, idx) => Boolean(l) && !(idx === 0 && /^code(?:\s*[,\t]|$)/i.test(l)));
   const invalidDates: number[] = [];
   const parsed = lines
     .map((l, idx) => {

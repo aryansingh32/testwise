@@ -1,25 +1,49 @@
 import {
+  Activity,
+  AlertTriangle,
   Banknote,
+  BarChart2,
+  CheckCircle,
   ClipboardList,
-  LifeBuoy,
-  Megaphone,
-  ShoppingBag,
+  Clock,
+  CreditCard,
+  Database,
+  DollarSign,
+  Download,
+  FileText,
   FileUp,
   FolderTree,
   Gauge,
+  Globe,
   History,
   Image,
+  LifeBuoy,
+  Lock,
   LogOut,
+  Megaphone,
   Menu,
-  X,
+  MessageSquare,
+  Monitor,
+  MoreVertical,
+  Network,
+  PieChart,
+  Search,
   ScrollText,
+  Server,
   Settings,
+  Shield,
   ShieldCheck,
+  ShoppingBag,
   Swords,
+  Target,
+  TrendingUp,
   Trophy,
   Users,
   Wallet,
   ScanEye,
+  Wifi,
+  X,
+  Zap,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
@@ -27,12 +51,37 @@ import { can, getSession, logout } from '../lib/api';
 import { cx } from './ui';
 import { setAppearance, useAppearance, type AppearanceMode } from '../lib/appearance';
 
-const NAV: { group: string; items: { to: string; label: string; icon: typeof Gauge; perm: string }[] }[] = [
-  { group: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: Gauge, perm: 'dashboard.view' }] },
+const NAV: { group: string; items: { to: string; label: string; icon: typeof Gauge; perm: string; exact?: boolean }[] }[] = [
+  { group: 'Overview', items: [{ to: '/', label: 'Dashboard', icon: Gauge, perm: 'dashboard.view', exact: true }] },
+  {
+    group: 'Intelligence & Analytics',
+    items: [
+      { to: '/security', label: 'Security Dashboard', icon: Shield, perm: 'security.read' },
+      { to: '/users/intelligence', label: 'User Intelligence', icon: Users, perm: 'analytics.read' },
+      { to: '/monitoring', label: 'API Monitoring', icon: Monitor, perm: 'monitoring.read' },
+      { to: '/business', label: 'Business Intelligence', icon: BarChart2, perm: 'analytics.read' },
+    ],
+  },
+  {
+    group: 'Incident Response',
+    items: [
+      { to: '/incidents', label: 'Incident Response', icon: AlertTriangle, perm: 'incidents.read' },
+      { to: '/runbooks', label: 'Runbooks', icon: FileText, perm: 'incidents.read' },
+      { to: '/maintenance', label: 'Maintenance Windows', icon: Clock, perm: 'incidents.read' },
+      { to: '/alerts', label: 'Alert Rules', icon: Zap, perm: 'incidents.read' },
+    ],
+  },
+  {
+    group: 'Data & Compliance',
+    items: [
+      { to: '/exports', label: 'Data Export', icon: Download, perm: 'exports.read' },
+      { to: '/gdpr', label: 'GDPR/CCPA Requests', icon: Lock, perm: 'exports.read' },
+    ],
+  },
   {
     group: 'Content',
     items: [
-      { to: '/questions', label: 'Questions', icon: ScrollText, perm: 'content.read' },
+      { to: '/questions', label: 'Questions', icon: ScrollText, perm: 'content.read', exact: true },
       { to: '/questions/import', label: 'Bulk upload', icon: FileUp, perm: 'content.write' },
       { to: '/taxonomy', label: 'Exams & subjects', icon: FolderTree, perm: 'content.read' },
       { to: '/tests', label: 'Tests', icon: ClipboardList, perm: 'content.read' },
@@ -48,21 +97,22 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
     ],
   },
   {
-    group: 'App',
+    group: 'App & Growth',
     items: [
       { to: '/cms', label: 'Home screen', icon: Image, perm: 'tournament.read' },
-      { to: '/users', label: 'Students', icon: Users, perm: 'users.read' },
+      { to: '/users', label: 'Students', icon: Users, perm: 'users.read', exact: true },
       { to: '/support', label: 'Support & FAQs', icon: LifeBuoy, perm: 'support.read' },
       { to: '/notifications', label: 'Notifications', icon: Megaphone, perm: 'support.read' },
-      { to: '/pet-studio', label: 'Pet Studio', icon: Image, perm: 'config.read' },
+      { to: '/pet-studio', label: 'Pet Studio', icon: Zap, perm: 'config.read' },
       { to: '/settings', label: 'Settings', icon: Settings, perm: 'config.read' },
     ],
   },
   {
-    group: 'Money',
+    group: 'Money & Payments',
     items: [
       { to: '/finance', label: 'Finance', icon: Banknote, perm: 'finance.read' },
       { to: '/wallet', label: 'Wallet & rewards', icon: Wallet, perm: 'wallet.read' },
+      { to: '/payments', label: 'Payment Operations', icon: CreditCard, perm: 'payments.read' },
     ],
   },
   {
@@ -73,6 +123,16 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
     ],
   },
 ];
+
+function isNavItemActive(pathname: string, to: string, exact?: boolean): boolean {
+  if (exact) {
+    if (to === '/questions' && pathname.startsWith('/questions/') && pathname !== '/questions/import') {
+      return true;
+    }
+    return pathname === to;
+  }
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 /** The API remains authoritative; this also prevents loading forbidden pages through deep links. */
 const PAGE_PERMISSIONS: [RegExp, string][] = [
@@ -92,6 +152,19 @@ const PAGE_PERMISSIONS: [RegExp, string][] = [
   [/^\/wallet(\/|$)/, 'wallet.read'],
   [/^\/admins(\/|$)/, 'admins.manage'],
   [/^\/audit(\/|$)/, 'audit.read'],
+  // Enterprise pages
+  [/^\/security(\/|$)/, 'security.read'],
+  [/^\/users\/intelligence(\/|$)/, 'analytics.read'],
+  [/^\/monitoring(\/|$)/, 'monitoring.read'],
+  [/^\/business(\/|$)/, 'analytics.read'],
+  [/^\/incidents(\/|$)/, 'incidents.read'],
+  [/^\/runbooks(\/|$)/, 'incidents.read'],
+  [/^\/maintenance(\/|$)/, 'incidents.read'],
+  [/^\/alerts(\/|$)/, 'incidents.read'],
+  [/^\/exports(\/|$)/, 'exports.read'],
+  [/^\/gdpr(\/|$)/, 'exports.read'],
+  [/^\/payments(\/|$)/, 'payments.read'],
+  [/^\/payments\/.*/, 'payments.read'],
 ];
 
 function PageAccess() {
@@ -104,6 +177,7 @@ function PageAccess() {
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const admin = getSession()?.admin;
   const appearance = useAppearance();
+  const { pathname } = useLocation();
   return (
     <>
         <div className="flex items-center gap-2 px-5 py-5">
@@ -120,23 +194,27 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             return (
               <div key={g.group} className="mt-4">
                 <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">{g.group}</p>
-                {items.map((i) => (
-                  <NavLink
-                    key={i.to}
-                    onClick={onNavigate}
-                    to={i.to}
-                    end={i.to === '/' || i.to === '/questions' || i.to === '/tests'}
-                    className={({ isActive }) =>
-                      cx(
-                        'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-amber-400',
-                        isActive && !i.to.includes('#') ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white',
-                      )
-                    }
-                  >
-                    <i.icon size={16} />
-                    {i.label}
-                  </NavLink>
-                ))}
+                {items.map((i) => {
+                  const active = isNavItemActive(pathname, i.to, i.exact);
+                  return (
+                    <NavLink
+                      key={i.to}
+                      onClick={onNavigate}
+                      to={i.to}
+                      end={i.exact}
+                      aria-current={active ? 'page' : undefined}
+                      className={cx(
+                        'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-amber-400',
+                        active
+                          ? 'bg-white/15 font-semibold text-white shadow-sm'
+                          : 'text-gray-300 hover:bg-white/5 hover:text-white',
+                      )}
+                    >
+                      <i.icon size={16} className="shrink-0" />
+                      {i.label}
+                    </NavLink>
+                  );
+                })}
               </div>
             );
           })}
@@ -163,20 +241,45 @@ export function Layout() {
   const { pathname } = useLocation();
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
   const drawerOpenRef = useRef(false);
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (open) {
       drawerOpenRef.current = true;
-      closeBtnRef.current?.focus();
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const drawerEl = drawerRef.current;
+      const selector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const focusable = () => Array.from(drawerEl?.querySelectorAll<HTMLElement>(selector) ?? []).filter((item) => item.getClientRects().length > 0);
+      (closeBtnRef.current ?? focusable()[0] ?? drawerEl)?.focus();
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
           e.preventDefault();
           setOpen(false);
+          return;
+        }
+        if (e.key === 'Tab') {
+          const items = focusable();
+          const first = items[0];
+          const last = items.at(-1);
+          if (!first) {
+            e.preventDefault();
+            drawerEl?.focus();
+          } else if (e.shiftKey && (document.activeElement === first || document.activeElement === drawerEl)) {
+            e.preventDefault();
+            last?.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
         }
       };
       document.addEventListener('keydown', onKey);
-      return () => document.removeEventListener('keydown', onKey);
+      return () => {
+        document.removeEventListener('keydown', onKey);
+        document.body.style.overflow = prevOverflow;
+      };
     }
     if (drawerOpenRef.current) {
       drawerOpenRef.current = false;
@@ -209,10 +312,12 @@ export function Layout() {
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
           <aside
+            ref={drawerRef}
             id="mobile-nav-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
+            tabIndex={-1}
             className="tw-motion-drawer absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-ink pt-2 text-gray-300"
           >
             <button

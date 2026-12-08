@@ -1,0 +1,31 @@
+{
+  "chapter_url": "/jee/main/physics/mechanical-properties-of-fluids/",
+  "exam": "jee/main",
+  "checked_at": "2026-11-17T14:12:25.300894+00:00",
+  "results": [
+    {
+      "id": "b63b8bef-49ab-4537-bca4-92c4f0237415",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 21,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 30,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "42af0288e4cbb0c96fb70cf483cf56cb51d29e111b777ce71e318637a3993d71",
+      "control": false,
+      "batch": 5,
+      "chunk_url": "https://pyqbox.com/jee/main/physics/mechanical-properties-of-fluids/q5.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/main/physics/mechanical-properties-of-fluids/two-soap-bubbles-coalesce-to-form-a-single-bubble-if-v-b63b8bef/"
+    }
+  ]
+}

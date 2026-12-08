@@ -6,11 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { CoinDuels } from '../../components/CoinDuels';
 import { DuelHub, DuelLeagues } from '../../components/DuelHub';
-import { PetHelpButton } from '../../pet/PetProvider';
+import { PetHelpButton, usePetPage } from '../../pet/PetProvider';
 import { PetAnchor } from '../../pet/anchors';
+import { usePetScrollContainer } from '../../pet/scroll';
 import { TournamentCard } from '../../components/TournamentCard';
 import { useWindowClass } from '../../components/WebShell';
-import { AppText, Chip, ErrorState, Loading, Screen, StateView, arena } from '../../components/ui';
+import { AppText, Button, Chip, ErrorState, Loading, Screen, StateView, arena } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
@@ -19,19 +20,33 @@ import { palette } from '../../theme/tokens';
 type Tab = 'tournaments' | 'duels' | 'coin' | 'leagues';
 type Group = 'live' | 'upcoming' | 'past';
 
+function resolveArenaTab(rawTab: string | undefined, tournamentsOn: boolean, duelsOn: boolean, coinOn: boolean): Tab {
+  if (rawTab === 'coin' && coinOn) return 'coin';
+  if (rawTab === 'duels' && duelsOn) return 'duels';
+  if (rawTab === 'leagues' && duelsOn) return 'leagues';
+  if (rawTab === 'tournaments' && tournamentsOn) return 'tournaments';
+  if (tournamentsOn) return 'tournaments';
+  if (duelsOn) return 'duels';
+  if (coinOn) return 'coin';
+  return 'tournaments';
+}
+
 export default function Arena() {
   const columns = useWindowClass() === 'expanded' ? 2 : 1;
   const { t } = useTranslation();
   const L = useLocalized();
   const { config } = useSession();
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('arena-tournaments', 0);
   const params = useLocalSearchParams<{ exam?: string; tab?: string }>();
-  const [tab, setTab] = useState<Tab>(params.tab === 'duels' ? 'duels' : 'tournaments');
+  const flags = config?.['features.flags'];
+  const paidAllowed = config?.['policy.money'].paidEntryEnabled;
+  const tournamentsOn = flags?.tournaments !== false;
+  const duelsOn = flags?.duels !== false;
+  const coinDuelsOn = !!config?.['duels.paid']?.enabled && !!config?.['wallet.settings']?.enabled && duelsOn;
+  const [tab, setTab] = useState<Tab>(() => resolveArenaTab(params.tab, tournamentsOn, duelsOn, coinDuelsOn));
   const [group, setGroup] = useState<Group>('upcoming');
   const [examId, setExamId] = useState<string | undefined>(params.exam);
   const [entry, setEntry] = useState<'FREE' | 'PAID' | undefined>();
-  const flags = config?.['features.flags'];
-  const paidAllowed = config?.['policy.money'].paidEntryEnabled;
-  const coinDuelsOn = !!config?.['duels.paid']?.enabled && !!config?.['wallet.settings']?.enabled && flags?.duels !== false;
 
   useEffect(() => {
     // Deep-link parameters can change while this tab remains mounted.
@@ -39,10 +54,25 @@ export default function Arena() {
     if (params.exam) setExamId(params.exam);
   }, [params.exam]);
   useEffect(() => {
-    // Synchronize an incoming deep link with the selected tab.
+    // Synchronize incoming deep links (or resetting back to /arena) with the selected tab.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (params.tab === 'duels' || params.tab === 'leagues' || params.tab === 'coin') setTab(params.tab);
-  }, [params.tab]);
+    setTab(resolveArenaTab(params.tab, tournamentsOn, duelsOn, coinDuelsOn));
+  }, [params.tab, tournamentsOn, duelsOn, coinDuelsOn]);
+
+  usePetPage({
+    route: '/arena',
+    pageKey: 'arena',
+    subTab: tab,
+    scrollKey:
+      tab === 'tournaments'
+        ? 'arena-tournaments'
+        : tab === 'duels'
+          ? 'arena-duels'
+          : tab === 'coin'
+            ? 'arena-coin'
+            : 'arena-leagues',
+    dark: true,
+  });
 
   const exams = useQuery({ queryKey: ['catalog-exams'], queryFn: () => api<ExamDto[]>('/v1/catalog/exams', { auth: false }) });
   const query = new URLSearchParams({ group, ...(examId && { examId }), ...(entry && { entryMode: entry }) }).toString();
@@ -64,13 +94,15 @@ export default function Arena() {
   const topHeader = (
     <View>
       <View style={styles.header}>
-        <AppText variant="page" theme={arena} accessibilityRole="header">{t('arena.title')}</AppText>
-        <AppText size={14} theme={arena} muted>{t('arena.subtitle')}</AppText>
-        <PetAnchor id="arena.overview"><PetHelpButton dark /></PetAnchor>
+        <PetAnchor id="arena.overview" route="/arena" label={t('arena.title')} style={styles.headerLeft}>
+          <AppText variant="page" theme={arena} accessibilityRole="header" numberOfLines={1}>{t('arena.title')}</AppText>
+          <AppText size={13} theme={arena} muted numberOfLines={1}>{t('arena.subtitle')}</AppText>
+        </PetAnchor>
+        <PetHelpButton dark label />
       </View>
 
       {tabs.filter((x) => x.show).length > 1 && (
-        <PetAnchor id="arena.tabs" style={styles.segment}>
+        <PetAnchor id="arena.tabs" route="/arena" style={styles.segment}>
           <View style={{ flexDirection: 'row', flex: 1 }} accessibilityRole="tablist">
             {tabs.filter((x) => x.show).map((x) => (
               <Pressable key={x.key} onPress={() => setTab(x.key)} style={({ pressed }) => [styles.segBtn, tab === x.key && styles.segOn, pressed && { opacity: 0.75 }]} accessibilityRole="tab" accessibilityState={{ selected: tab === x.key }} aria-selected={tab === x.key}>
@@ -87,13 +119,13 @@ export default function Arena() {
     <View style={{ marginBottom: 4 }}>
       {topHeader}
       {/* Row 1: when. Row 2: which exam (and free/paid). Scrolls with the page so filters never stay stuck over cards. */}
-      <PetAnchor id="arena.groups" style={styles.groups}>
+      <PetAnchor id="arena.groups" route="/arena" subTab="tournaments" style={styles.groups}>
         {(['live', 'upcoming', 'past'] as Group[]).map((g) => (
           <Chip key={g} theme={arena} label={t(`tournament.${g}`)} active={group === g} onPress={() => setGroup(g)} />
         ))}
       </PetAnchor>
       {(!!exams.data?.length || paidAllowed) && (
-        <PetAnchor id="arena.filters">
+        <PetAnchor id="arena.filters" route="/arena" subTab="tournaments">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
             <Chip theme={arena} label={t('arena.allExams')} active={!examId && !entry} onPress={() => { setExamId(undefined); setEntry(undefined); }} />
             {exams.data?.map((e) => (
@@ -115,6 +147,9 @@ export default function Arena() {
     <Screen theme={arena}>
       {tab === 'tournaments' && (
         <FlatList
+          ref={bindScrollRef}
+          onScroll={onPetScroll}
+          scrollEventThrottle={32}
           key={`tournament-columns-${columns}`}
           numColumns={columns}
           columnWrapperStyle={columns > 1 ? styles.tournamentRow : undefined}
@@ -124,21 +159,47 @@ export default function Arena() {
           contentContainerStyle={{ paddingBottom: 40, gap: 16, flexGrow: 1, maxWidth: 1100, width: '100%', alignSelf: 'center' }}
           refreshControl={<RefreshControl refreshing={list.isRefetching} onRefresh={list.refetch} tintColor="#FFFFFF" />}
           renderItem={({ item, index }) => {
-            const card = (
-              <View style={columns > 1 ? styles.tournamentCell : styles.tournamentSingle}>
+            const cellStyle = columns > 1 ? styles.tournamentCell : styles.tournamentSingle;
+            return index === 0 ? (
+              <PetAnchor
+                id="arena.list"
+                route="/arena"
+                subTab="tournaments"
+                funnel="contest"
+                label={L(item.titleEn, item.titleHi) ?? item.titleEn}
+                style={cellStyle}
+              >
+                <TournamentCard t={item} />
+              </PetAnchor>
+            ) : (
+              <View style={cellStyle}>
                 <TournamentCard t={item} />
               </View>
             );
-            return index === 0 ? <PetAnchor id="arena.list" style={columns > 1 ? styles.tournamentCell : undefined}>{card}</PetAnchor> : card;
           }}
           ListEmptyComponent={
-            <PetAnchor id="arena.list" style={{ paddingHorizontal: 20 }}>
+            <PetAnchor id="arena.list" route="/arena" subTab="tournaments" style={{ paddingHorizontal: 20 }}>
               {list.isLoading ? (
                 <Loading theme={arena} />
               ) : list.error ? (
                 <ErrorState theme={arena} error={list.error} onRetry={list.refetch} />
               ) : (
-                <StateView theme={arena} icon="trophy-outline" title={t('arena.empty')} action={examId || entry ? t('store.clearFilters') : undefined} onAction={() => { setExamId(undefined); setEntry(undefined); }} />
+                <View style={{ alignItems: 'center' }}>
+                  <StateView theme={arena} icon="trophy-outline" title={t('arena.empty')} />
+                  {(examId || entry) && (
+                    <PetAnchor id="arena.clearFilters" route="/arena" subTab="tournaments" label={t('store.clearFilters')}>
+                      <Button
+                        title={t('store.clearFilters')}
+                        size="md"
+                        onPress={() => {
+                          setExamId(undefined);
+                          setEntry(undefined);
+                        }}
+                        style={{ marginTop: -12, paddingHorizontal: 24 }}
+                      />
+                    </PetAnchor>
+                  )}
+                </View>
               )}
             </PetAnchor>
           }
@@ -153,7 +214,8 @@ export default function Arena() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16, gap: 4 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'nowrap', gap: 12, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14 },
+  headerLeft: { flex: 1, minWidth: 0, gap: 2 },
   segment: { flexDirection: 'row', marginHorizontal: 20, padding: 4, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.07)' },
   segBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 10 },
   tournamentRow: { gap: 16, paddingHorizontal: 20 },

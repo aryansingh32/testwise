@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { Prisma, type DuelOffer, type DuelRoom } from '@prisma/client';
 import type { AdminPaidDuelOfferDto, Eligibility, PaidDuelJoinResultDto, PaidDuelOfferDto, PaidDuelOfferInput, PaidDuelOfferUpdate } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
@@ -9,10 +9,16 @@ import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { istDayStart } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
+import { Account, LedgerService } from '../payments/ledger.service';
 import { WalletService } from '../wallet/wallet.service';
 
 type Tx = Prisma.TransactionClient;
 const IN_PLAY = ['WAITING', 'MATCHED', 'ACTIVE'] as const;
+
+export type PaidRoomCancelledListener = (
+  userId: string,
+  payload: { duelId: string | null; roomId: string; message: string },
+) => void;
 
 /**
  * Admin-created 1v1 coin duels. The server is the only authority on money and results:
@@ -24,6 +30,7 @@ const IN_PLAY = ['WAITING', 'MATCHED', 'ACTIVE'] as const;
 @Injectable()
 export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('PaidDuels');
+  private readonly roomCancelledListeners: PaidRoomCancelledListener[] = [];
   private timer?: NodeJS.Timeout;
 
   constructor(
@@ -33,7 +40,14 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly redis: RedisService,
+    @Optional() private readonly ledger?: LedgerService,
   ) {}
+
+  private async coinValuePaise(): Promise<number> {
+    const ws = await this.wallet.settings().catch(() => null)
+      ?? await this.config.get('wallet.settings').catch(() => null);
+    return Math.max(1, Number((ws as { coinValuePaise?: number } | null)?.coinValuePaise ?? 10));
+  }
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'test' || process.env.DUELS_ENGINE_ENABLED === 'false') return;
@@ -42,6 +56,24 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy() {
     if (this.timer) clearInterval(this.timer);
+  }
+
+  onRoomCancelled(cb: PaidRoomCancelledListener): () => void {
+    this.roomCancelledListeners.push(cb);
+    return () => {
+      const idx = this.roomCancelledListeners.indexOf(cb);
+      if (idx >= 0) this.roomCancelledListeners.splice(idx, 1);
+    };
+  }
+
+  private notifyRoomCancelled(userId: string, payload: { duelId: string | null; roomId: string; message: string }) {
+    for (const cb of [...this.roomCancelledListeners]) {
+      try {
+        cb(userId, payload);
+      } catch (e) {
+        this.logger.warn(`roomCancelled listener failed: ${(e as Error).message}`);
+      }
+    }
   }
 
   policy() {
@@ -202,6 +234,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       ? (winner === 'A' ? room.playerAId : winner === 'B' ? room.botPersonaId : null)
       : (winner === 'A' ? room.playerAId : winner === 'B' ? room.playerBId : null);
 
+    const coinValuePaise = await this.coinValuePaise();
     const claimed = await this.prisma.$transaction(async (tx) => {
       const c = await tx.duelRoom.updateMany({
         where: { id: room.id, status: { in: ['MATCHED', 'ACTIVE'] } },
@@ -224,7 +257,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
             });
           }
         } else if (winner === 'B') {
-          // Bot won
+          // Bot won: release both human & bot escrow cleanly so DUEL_ESCROW never stays stranded
           await tx.botPersona.update({
             where: { id: room.botPersonaId! },
             data: {
@@ -233,6 +266,18 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
               paidDormant: false,
             },
           });
+          const entryPaise = room.entryCoins * coinValuePaise;
+          if (entryPaise > 0 && this.ledger) {
+            await this.ledger.post(
+              [
+                { account: Account.DUEL_ESCROW, debit: entryPaise * 2 },
+                { account: Account.PLATFORM_PROMO_EXPENSE, credit: entryPaise },
+                { account: Account.PLATFORM_REVENUE, credit: entryPaise },
+              ],
+              { memo: `bot duel win ${room.id} (cycle ${room.cycle})` },
+              tx,
+            );
+          }
         } else {
           // Draw: refund human and bot
           await this.wallet.refundDuelEntry(tx, room.playerAId!, room.id, room.cycle, 'Draw: duel entry refunded');
@@ -243,6 +288,17 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
               paidDormant: false,
             },
           });
+          const entryPaise = room.entryCoins * coinValuePaise;
+          if (entryPaise > 0 && this.ledger) {
+            await this.ledger.post(
+              [
+                { account: Account.DUEL_ESCROW, debit: entryPaise },
+                { account: Account.PLATFORM_PROMO_EXPENSE, credit: entryPaise },
+              ],
+              { memo: `bot duel draw refund ${room.id} (cycle ${room.cycle})` },
+              tx,
+            );
+          }
         }
       } else {
         // Human vs Human
@@ -267,19 +323,40 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
   async cancelRoom(roomId: string, reason: string, actor?: AuditActor) {
     const room = await this.prisma.duelRoom.findUnique({ where: { id: roomId } });
     if (!room) throw new NotFoundException('Room not found');
-    const result = await this.prisma.$transaction(async (tx) => {
+    const coinValuePaise = await this.coinValuePaise();
+    const cancelledRoom = await this.prisma.$transaction(async (tx) => {
+      const fresh = await tx.duelRoom.findUnique({ where: { id: roomId } });
+      if (!fresh) return null;
       const c = await tx.duelRoom.updateMany({ where: { id: roomId, status: { in: ['OPEN', 'WAITING', 'MATCHED', 'ACTIVE'] } }, data: { status: 'CANCELLED', settledAt: new Date(), waitingUntil: null, readyBy: null } });
       if (!c.count) return null;
-      for (const uid of [room.playerAId, room.playerBId]) if (uid) await this.wallet.refundDuelEntry(tx, uid, roomId, room.cycle, `Duel cancelled: ${reason}`);
-      if (room.botPersonaId) {
-        await tx.botPersona.update({ where: { id: room.botPersonaId }, data: { coinBalance: { increment: room.entryCoins } } }).catch(() => undefined);
+      for (const uid of [fresh.playerAId, fresh.playerBId]) if (uid) await this.wallet.refundDuelEntry(tx, uid, roomId, fresh.cycle, `Duel cancelled: ${reason}`);
+      if (fresh.botPersonaId) {
+        await tx.botPersona.update({ where: { id: fresh.botPersonaId }, data: { coinBalance: { increment: fresh.entryCoins }, paidDormant: false } });
+        const entryPaise = fresh.entryCoins * coinValuePaise;
+        if (entryPaise > 0 && this.ledger) {
+          await this.ledger.post(
+            [
+              { account: Account.DUEL_ESCROW, debit: entryPaise },
+              { account: Account.PLATFORM_PROMO_EXPENSE, credit: entryPaise },
+            ],
+            { memo: `bot duel cancel refund ${roomId} (cycle ${fresh.cycle})` },
+            tx,
+          );
+        }
       }
-      if (room.duelId) await tx.duel.updateMany({ where: { id: room.duelId, status: { in: ['WAITING', 'ACTIVE'] } }, data: { status: 'CANCELLED', finishedAt: new Date() } });
-      return true;
+      if (fresh.duelId) await tx.duel.updateMany({ where: { id: fresh.duelId, status: { in: ['WAITING', 'ACTIVE'] } }, data: { status: 'CANCELLED', finishedAt: new Date() } });
+      return fresh;
     });
-    if (result && actor) await this.audit.log(actor, { action: 'paidduel.room_cancel', entityType: 'DuelRoom', entityId: roomId, meta: { reason } });
-    if (result) for (const uid of [room.playerAId, room.playerBId]) if (uid) await this.notifications.event('COINS_CREDITED', uid, { coins: room.entryCoins, reason: { en: 'Your duel entry was refunded.', hi: 'आपकी मुकाबला एंट्री वापस कर दी गई।' } }, { link: '/wallet' }).catch(() => undefined);
-    return { ok: !!result };
+    if (cancelledRoom && actor) await this.audit.log(actor, { action: 'paidduel.room_cancel', entityType: 'DuelRoom', entityId: roomId, meta: { reason } });
+    if (cancelledRoom) {
+      const message = `Duel cancelled: ${reason}`;
+      for (const uid of [cancelledRoom.playerAId, cancelledRoom.playerBId]) {
+        if (!uid) continue;
+        await this.notifications?.event?.('COINS_CREDITED', uid, { coins: cancelledRoom.entryCoins, reason: { en: 'Your duel entry was refunded.', hi: 'आपकी मुकाबला एंट्री वापस कर दी गई।' } }, { link: '/wallet' })?.catch(() => undefined);
+        this.notifyRoomCancelled(uid, { duelId: cancelledRoom.duelId ?? null, roomId, message });
+      }
+    }
+    return { ok: !!cancelledRoom };
   }
 
   /** Refund timeouts: a lone player who waited too long, a matched pair where someone never showed, an abandoned duel. */
@@ -287,10 +364,20 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     const now = new Date();
     const lapsed = await this.prisma.duelRoom.findMany({ where: { status: 'WAITING', waitingUntil: { lt: now } }, take: 200 });
     for (const r of lapsed) {
-      await this.prisma.$transaction(async (tx) => {
-        const c = await tx.duelRoom.updateMany({ where: { id: r.id, cycle: r.cycle, status: 'WAITING', playerBId: null }, data: { status: 'OPEN', playerAId: null, waitingUntil: null } });
-        if (c.count && r.playerAId) await this.wallet.refundDuelEntry(tx, r.playerAId, r.id, r.cycle, 'No opponent joined in time');
-      }).catch((e) => this.logger.error(e));
+      try {
+        const reopened = await this.prisma.$transaction(async (tx) => {
+          const c = await tx.duelRoom.updateMany({ where: { id: r.id, cycle: r.cycle, status: 'WAITING', playerBId: null, botPersonaId: null }, data: { status: 'OPEN', playerAId: null, waitingUntil: null } });
+          if (!c.count) return false;
+          if (r.playerAId) await this.wallet.refundDuelEntry(tx, r.playerAId, r.id, r.cycle, 'No opponent joined in time');
+          return true;
+        });
+        if (reopened && r.playerAId) {
+          await this.notifications?.event?.('COINS_CREDITED', r.playerAId, { coins: r.entryCoins, reason: { en: 'No opponent joined in time. Your duel entry was refunded.', hi: 'समय पर प्रतिद्वंद्वी नहीं मिला। आपकी मुकाबला एंट्री वापस कर दी गई।' } }, { link: '/wallet' })?.catch(() => undefined);
+          this.notifyRoomCancelled(r.playerAId, { duelId: r.duelId ?? null, roomId: r.id, message: 'No opponent joined in time' });
+        }
+      } catch (e) {
+        this.logger.error(e);
+      }
     }
     const noShow = await this.prisma.duelRoom.findMany({ where: { status: 'MATCHED', readyBy: { lt: now } }, take: 200 });
     for (const r of noShow) await this.cancelRoom(r.id, 'a player did not come online in time').catch((e) => this.logger.error(e));

@@ -9,6 +9,9 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { MonitoringService } from './admin/services';
+import { requestMonitor } from './admin/request-monitor';
+import { TelemetryService } from './telemetry/telemetry.service';
 import { AppModule } from './app.module';
 import { RedisIoAdapter } from './common/redis-io.adapter';
 import { lifecycle } from './common/lifecycle';
@@ -34,12 +37,16 @@ async function bootstrap() {
   // `simple` = Node's flat querystring: `?q[]=a&q[b]=c` stays plain strings instead of becoming arrays/objects that reach the database layer.
   app.set('query parser', 'simple');
   app.use(requestId);
+  app.use(requestMonitor(app.get(MonitoringService), app.get(TelemetryService)));
   // While draining, ask clients to drop their keep-alive connection after this response so the server can close promptly.
   app.use((_req: unknown, res: { setHeader(k: string, v: string): void }, next: () => void) => {
     if (lifecycle.draining) res.setHeader('Connection', 'close');
     next();
   });
-  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    hsts: process.env.NODE_ENV === 'production',
+  }));
   const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const devLanOrigin = /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+)(:\d+)?$/;
   const corsOrigin =
@@ -49,7 +56,7 @@ async function bootstrap() {
           if (!origin || !origins.length || origins.includes(origin) || devLanOrigin.test(origin)) cb(null, true);
           else cb(null, false);
         };
-  app.enableCors({ origin: corsOrigin, credentials: false, exposedHeaders: ['x-request-id', 'retry-after'] });
+  app.enableCors({ origin: corsOrigin, credentials: true, exposedHeaders: ['x-request-id', 'retry-after', 'x-visitor-id'] });
   app.useWebSocketAdapter(new RedisIoAdapter(app));
   app.useStaticAssets(UPLOAD_DIR, { prefix: '/uploads/', maxAge: '7d', index: false });
   const port = Number(process.env.PORT ?? 4000);

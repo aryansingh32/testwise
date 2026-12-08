@@ -1,5 +1,6 @@
 import { PetAnchor } from '../../pet/anchors';
-import { PetHelpButton } from '../../pet/PetProvider';
+import { PetHelpButton, usePetAvailable, usePetPage } from '../../pet/PetProvider';
+import { usePetScrollContainer } from '../../pet/scroll';
 import { Ionicons } from '@expo/vector-icons';
 import type { ExamDto } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -39,6 +40,9 @@ export default function Profile() {
   const { t } = useTranslation();
   const L = useLocalized();
   const { user, language, setLanguage, logout, config } = useSession();
+  const petAvailable = usePetAvailable();
+  usePetPage({ route: '/profile', pageKey: 'profile', scrollKey: 'profile' });
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('profile', 0);
   const exams = useQuery({ queryKey: ['catalog-exams'], queryFn: () => api<ExamDto[]>('/v1/catalog/exams', { auth: false }) });
   const analytics = useQuery({ queryKey: ['analytics'], queryFn: () => api<{ testsTaken: number }>('/v1/me/analytics') });
   if (!user) return null;
@@ -46,19 +50,26 @@ export default function Profile() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
-        <View style={styles.hero}>
-          <Avatar name={user.displayName} size={72} ring={0} />
-          <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-            <AppText weight="extrabold" size={20} color="#FFFFFF" accessibilityRole="header">{user.displayName}</AppText>
-            <AppText size={13} color="rgba(255,255,255,0.7)">
-              {user.audience === 'SCHOOL' ? t('profile.audienceSchool', { n: user.classLevel }) : t('profile.audienceExam')}
-            </AppText>
-            <AppText size={12} color="rgba(255,255,255,0.7)" numberOfLines={1}>{user.email}</AppText>
+      <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+        <PetAnchor id="profile.hero" route="/profile" label={user.displayName}>
+          <View style={styles.hero}>
+            <Avatar name={user.displayName} size={64} ring={0} />
+            <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+              <AppText weight="extrabold" size={20} color="#FFFFFF" numberOfLines={1} accessibilityRole="header">{user.displayName}</AppText>
+              <AppText size={13} color="rgba(255,255,255,0.7)" numberOfLines={1}>
+                {user.audience === 'SCHOOL' ? t('profile.audienceSchool', { n: user.classLevel }) : t('profile.audienceExam')}
+              </AppText>
+              <AppText size={12} color="rgba(255,255,255,0.7)" numberOfLines={1}>{user.email}</AppText>
+            </View>
+            {petAvailable && (
+              <PetAnchor id="profile.overview" route="/profile" label={t('pet.pageGuideButton')} style={{ alignSelf: 'flex-start' }}>
+                <PetHelpButton dark />
+              </PetAnchor>
+            )}
           </View>
-        </View>
+        </PetAnchor>
 
-        <PetAnchor id="profile.overview" style={styles.stats}>
+        <View style={styles.stats}>
           {[
             { k: t('profile.streak'), v: String(user.streakDays), icon: 'flame' as const },
             { k: 'XP', v: String(user.xp), icon: 'flash' as const },
@@ -70,11 +81,10 @@ export default function Profile() {
               <AppText size={11} muted style={styles.statLabel}>{s.k}</AppText>
             </Card>
           ))}
-        </PetAnchor>
-        <View style={{ marginTop: 8 }}><PetHelpButton /></View>
+        </View>
 
         {mine.length > 0 && (
-          <View style={{ marginTop: 28 }}>
+          <PetAnchor id="profile.exams" route="/profile" label={t('profile.targetExams')} style={{ marginTop: 28 }}>
             <AppText weight="bold" size={13} muted style={{ marginBottom: 10 }}>{t('profile.targetExams')}</AppText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {mine.map((e) => (
@@ -83,26 +93,30 @@ export default function Profile() {
                 </View>
               ))}
             </View>
-          </View>
+          </PetAnchor>
         )}
 
-        <PetAnchor id="profile.analytics"><Group title={t('profile.sectionProgress')}>
-          <Row icon="analytics-outline" label={t('analysis.title')} onPress={() => router.push('/analysis')} />
+        <Group title={t('profile.sectionProgress')}>
+          <PetAnchor id="profile.analytics" route="/profile" label={t('analysis.title')}>
+            <Row icon="analytics-outline" label={t('analysis.title')} onPress={() => router.push('/analysis')} />
+          </PetAnchor>
           {config?.['wallet.settings']?.enabled && (
-            <PetAnchor id="profile.wallet">
+            <PetAnchor id="profile.wallet" route="/profile" label={t('wallet.title')} funnel="topup">
               <Row icon="wallet-outline" label={t('wallet.title')} onPress={() => router.push('/wallet')} />
             </PetAnchor>
           )}
           {config?.['wallet.settings']?.enabled && config?.['wallet.settings']?.automaticCoinGrantsEnabled && config?.['referral.settings']?.enabled && (
-            <PetAnchor id="profile.referral">
+            <PetAnchor id="profile.referral" route="/profile" label={t('wallet.referralTitle')} funnel="referral">
               <Row icon="people-outline" label={t('wallet.referralTitle')} onPress={() => router.push('/wallet/referral' as never)} />
             </PetAnchor>
           )}
-          <Row icon="receipt-outline" label={t('orders.title')} onPress={() => router.push('/orders')} />
-        </Group></PetAnchor>
+          <PetAnchor id="profile.orders" route="/profile" label={t('orders.title')}>
+            <Row icon="receipt-outline" label={t('orders.title')} onPress={() => router.push('/orders')} />
+          </PetAnchor>
+        </Group>
 
         <Group title={t('profile.sectionSettings')}>
-          <PetAnchor id="profile.language">
+          <PetAnchor id="profile.language" route="/profile" label={t('profile.language')}>
             <Row
               icon="language"
               label={t('profile.language')}
@@ -122,19 +136,27 @@ export default function Profile() {
               }
             />
           </PetAnchor>
-          <Row icon="notifications-outline" label={t('push.settings')} onPress={() => router.push('/notification-settings')} />
-          <Row icon="settings-outline" label={t('profile.settings')} onPress={() => router.push('/settings')} />
-          <Row icon="shield-checkmark-outline" label={t('profile.privacy')} onPress={() => router.push('/privacy')} />
+          <PetAnchor id="profile.notifications" route="/profile" label={t('push.settings')}>
+            <Row icon="notifications-outline" label={t('push.settings')} onPress={() => router.push('/notification-settings')} />
+          </PetAnchor>
+          <PetAnchor id="profile.settings" route="/profile" label={t('profile.settings')}>
+            <Row icon="settings-outline" label={t('profile.settings')} onPress={() => router.push('/settings')} />
+          </PetAnchor>
+          <PetAnchor id="profile.privacy" route="/profile" label={t('profile.privacy')}>
+            <Row icon="shield-checkmark-outline" label={t('profile.privacy')} onPress={() => router.push('/privacy')} />
+          </PetAnchor>
         </Group>
 
-        <PetAnchor id="profile.help">
-          <Group title={t('profile.sectionHelp')}>
+        <Group title={t('profile.sectionHelp')}>
+          <PetAnchor id="profile.help" route="/profile" label={t('profile.help')}>
             <Row icon="help-circle-outline" label={t('profile.help')} onPress={() => router.push('/support')} />
-          </Group>
-        </PetAnchor>
+          </PetAnchor>
+        </Group>
 
         <Card style={{ marginTop: 16, paddingVertical: 4 }}>
-          <Row icon="log-out-outline" label={t('profile.logout')} onPress={logout} danger right={<View />} />
+          <PetAnchor id="profile.logout" route="/profile" label={t('profile.logout')}>
+            <Row icon="log-out-outline" label={t('profile.logout')} onPress={logout} danger right={<View />} />
+          </PetAnchor>
         </Card>
         <AppText size={11} muted style={{ textAlign: 'center', marginTop: 20 }}>{t('profile.version', { v: Constants.expoConfig?.version })}</AppText>
       </ScrollView>

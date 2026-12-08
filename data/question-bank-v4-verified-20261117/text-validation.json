@@ -1,0 +1,569 @@
+[
+  {
+    "file": "gate-cse-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-cse-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-cse-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-cse-004.csv",
+    "total": 450,
+    "valid": 450,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-da-001.csv",
+    "total": 173,
+    "valid": 173,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-ec-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "gate-ec-002.csv",
+    "total": 390,
+    "valid": 390,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "iat-001.csv",
+    "total": 355,
+    "valid": 355,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-advanced-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-advanced-002.csv",
+    "total": 741,
+    "valid": 741,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-006.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-007.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-008.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-009.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-010.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-011.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "jee-main-012.csv",
+    "total": 991,
+    "valid": 991,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "neet-006.csv",
+    "total": 510,
+    "valid": 510,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "next-paper-1-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "next-paper-1-002.csv",
+    "total": 862,
+    "valid": 862,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-006.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-007.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-008.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-009.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-010.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-011.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cgl-012.csv",
+    "total": 748,
+    "valid": 748,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-006.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-007.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-008.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-009.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-chsl-010.csv",
+    "total": 134,
+    "valid": 134,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-006.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-007.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-008.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-009.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-cpo-010.csv",
+    "total": 596,
+    "valid": 596,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-gd-004.csv",
+    "total": 949,
+    "valid": 949,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-mts-005.csv",
+    "total": 771,
+    "valid": 771,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-001.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-002.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-003.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-004.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-005.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-006.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-007.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-008.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-009.csv",
+    "total": 1000,
+    "valid": 1000,
+    "errors": [],
+    "newTopics": []
+  },
+  {
+    "file": "ssc-steno-010.csv",
+    "total": 362,
+    "valid": 362,
+    "errors": [],
+    "newTopics": []
+  }
+]

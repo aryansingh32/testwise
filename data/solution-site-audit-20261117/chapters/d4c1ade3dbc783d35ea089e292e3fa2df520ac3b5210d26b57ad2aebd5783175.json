@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/ssc/steno/general-awareness/sports/",
+  "exam": "ssc/steno",
+  "checked_at": "2026-11-17T14:22:19.982567+00:00",
+  "results": [
+    {
+      "id": "sscdc1060a04e35eba",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "96bcb387c8f39c023cd6c52b5808631760c346a470f03ac1906763af38983282",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/sports/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    },
+    {
+      "id": "ssc169c110623ec480",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "0f6e804864303c55d4e17e65092edf0346c11253bf086d9a55717611c7f6ebb7",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/sports/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

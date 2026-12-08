@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-11-29T05:31:05.487Z",
+  "fixtureOnly": true,
+  "scope": "mobile:/onboarding,mobile:/join,mobile:/wallet,mobile:/wallet/referral,mobile:/wallet/topup,mobile:/wallet/redemptions,admin:/audit",
+  "complete": true,
+  "results": [
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nWallet\nAvailable Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\nPAGE GUIDE\n\nStart h",
+      "pageText": "\nWallet\nAvailable Coins\n\n\n600\n≈ ₹60\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\nPAGE GUIDE\n\nStart here\nMake progress one step at a time.\n\nCheck your balance and transaction history before spending coins.\n\nRead the eligibility and redemption rules for each reward.\n\nContact support with the transaction reference if something looks wrong.\nGot it ✓\n\nEarn coins by learning, winning duels, and referring friends. Redeem anytime!\n\nHow Coins work\n\n\nTop up\n\nRedeem\n\nMy redemptions\n\nReferral Hub\n\nRefer & Earn (3 Tiers)\nHave an invite code? Add it here, or continue without one.\nTier A: 3%\nTier B: 2%\nTier C: 1%\nReferral Hub\nCoin history\nAll\nEarned\nSpent\n\nNo coin activity yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/transactions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/redemptions",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/redemptions",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nMy redemptions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nMy redemptions\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/redemptions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/referral",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/referral",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nRefer & Earn\n\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\nRefer & Earn\n\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/referral/stats",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/topup",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/topup",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\nBuy Coins\nBalance: 600 Coins\n\n\n1,000\nPractice pack\n₹100\nCoins are added after payment succeeds. Purchased coins cannot be withdrawn as cash or transferred. Unspent top-ups can ",
+      "pageText": "\nBuy Coins\nBalance: 600 Coins\n\n\n1,000\nPractice pack\n₹100\nCoins are added after payment succeeds. Purchased coins cannot be withdrawn as cash or transferred. Unspent top-ups can be refunded through support.\nChoose a pack",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/packs",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/join",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/join",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "You’re invited to Testwise\nPractise, compete with peers and see your progress.\nReview the code in the next steps. Rewards depend on the current programme rules.\nContinue",
+      "pageText": "You’re invited to Testwise\nPractise, compete with peers and see your progress.\nReview the code in the next steps. Rewards depend on the current programme rules.\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\nहिन्दी\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\nअ\nA\nLearn in your language\nPractise in English or हिन्दी and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/onboarding",
+      "mode": "onboarding",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/onboarding",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can change your preferences later.\n\nEnglish\nहिन्दी\n\nI’m in school\nClass 6 – 12, board exams and olympiads\n",
+      "pageText": "Step 1 of 3\n\nWhat describes you best?\nChoose your starting point. You can change your preferences later.\n\nEnglish\nहिन्दी\n\nI’m in school\nClass 6 – 12, board exams and olympiads\n\n\nI’m preparing for an exam\nSSC, Banking, JEE, NEET, UPSC and more\n\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/onboarding",
+      "mode": "optional-exam-and-referral",
+      "width": 390,
+      "assertions": [],
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": []
+    },
+    {
+      "app": "admin",
+      "path": "/audit",
+      "mode": "admin",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/audit",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Skip to main content\nT\n\nTestwise\n\nCONTROL CENTER\n\nOVERVIEW\n\nDashboard\n\nCONTENT\n\nQuestions\nBulk upload\nExams & subjects\nTests\nTest series & coupons\n\nCOMPETITION\n\nTournaments\nDuels &",
+      "pageText": "Audit log\n\nAppend-only record of every admin, system and sign-up action. The database rejects edits and deletions.\n\nAll entities\nServer errors\nRedemption\nOrder\nResultVersion\nProctorSession\nQuestion\nImportBatch\nTournament\nBanner\nHomeSection\nAppConfig\nUser\nAdminUser\nExam\nSubject\nTopic\n\nFixture data not found\n\nTry again\nWHEN\tWHO\tACTION\tENTITY\t",
+      "apiCalls": [
+        {
+          "path": "/v1/admin/audit",
+          "method": "GET"
+        }
+      ]
+    }
+  ]
+}

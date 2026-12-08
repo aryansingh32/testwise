@@ -1,0 +1,61 @@
+{
+  "source": "/home/unknown/Desktop/projects/testwise/all_questions_clean_v4.csv",
+  "source_sha256": "d8089106fd42e805e987dbcaa8ece1e5f8dfba2057f99800965b40503de4bdeb",
+  "started_at": "2026-11-17T14:04:29.856023+00:00",
+  "source_rows": 83272,
+  "missing_rows": 47910,
+  "chapters_planned": 623,
+  "scripts": {
+    "v4": "ff1686e184cd2fdf68d127dbdd46f42ca2acafbb67e02c52ec83e125555718e3",
+    "turbo": "8f4dd25c0700307fd1a44e1143fe4f914c8373da463b7916d54e6ab06ab864bd"
+  },
+  "mode": "full",
+  "finished_at": "2026-11-17T14:23:02.605323+00:00",
+  "audited_missing_rows": 47910,
+  "audited_controls": 11,
+  "live_status_totals": {
+    "site_answer_key_only": 46106,
+    "site_placeholder": 1804
+  },
+  "by_exam": {
+    "gate/cse": {
+      "site_answer_key_only": 4056
+    },
+    "gate/da": {
+      "site_answer_key_only": 325
+    },
+    "gate/ec": {
+      "site_answer_key_only": 4327
+    },
+    "jee/advanced": {
+      "site_placeholder": 1795
+    },
+    "jee/main": {
+      "site_placeholder": 9
+    },
+    "ssc/cgl": {
+      "site_answer_key_only": 6657
+    },
+    "ssc/chsl": {
+      "site_answer_key_only": 7775
+    },
+    "ssc/cpo": {
+      "site_answer_key_only": 7991
+    },
+    "ssc/gd": {
+      "site_answer_key_only": 3250
+    },
+    "ssc/mts": {
+      "site_answer_key_only": 3899
+    },
+    "ssc/steno": {
+      "site_answer_key_only": 7826
+    }
+  },
+  "control_statuses": {
+    "site_explanation_present": 11
+  },
+  "available_now_missing_in_csv": 0,
+  "parser_misses": 0,
+  "fresh_http_requests": 1301
+}

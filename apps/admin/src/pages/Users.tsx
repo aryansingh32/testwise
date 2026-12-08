@@ -3,12 +3,53 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { formatRupees } from '@testwise/shared';
 import { Badge, Button, Empty, ErrorBox, Field, fmtDate, Modal, PageHeader, Pager, QueryNotice, SearchBar, statusTone, Table, Textarea } from '../components/ui';
-import { api, can } from '../lib/api';
+import {
+  api,
+  can,
+  formatDurationHms,
+  type PageDwellStat,
+  type PetAttributionRecord,
+  type PetDeliveryRecord,
+  type PetPsychologyProfile,
+  type PetUserSummary,
+  type TopClickedElement,
+} from '../lib/api';
 
 interface UserRow {
   id: string; email: string | null; displayName: string; audience: string | null; classLevel: number | null;
   language: string; status: string; authProvider: string; onboardedAt: string | null; createdAt: string; streakDays: number;
   deletedAt?: string | null;
+}
+
+interface TelemetryOverview {
+  ipsSeen: string[];
+  visitorIds: string[];
+  deviceFingerprints: string[];
+  sessions: { id: string; sessionId: string; ip: string; visitorId: string; deviceFingerprint: string | null; lastRoute: string; pageViews: number; clickCount: number; lastSeenAt: string }[];
+  telemetryStats: { totalClicks: number; totalPageViews: number; totalActiveMs?: number };
+  pageDwellStats?: PageDwellStat[];
+  topClickedElements?: TopClickedElement[];
+  petDeliveries?: PetDeliveryRecord[];
+  petAttributions?: PetAttributionRecord[];
+  psychologyProfile?: PetPsychologyProfile | null;
+  financialStats: {
+    paidOrdersCount: number;
+    totalSpentPaise: number;
+    recentWalletTxns: { id: string; type: string; purchasedDelta: number; earnedDelta: number; heldDelta: number; memo: string; createdAt: string }[];
+    redemptions: { id: string; status: string; coinsSpent: number; rewardTitleEn?: string; createdAt: string }[];
+  };
+  fraudAlerts: { id: string; type: string; severity: string; status: string; description: string; createdAt: string }[];
+  user?: { wallet?: { purchased: number; earned: number; held: number; frozen?: boolean } | null };
+}
+
+interface JourneyEvent {
+  id: string;
+  eventType: string;
+  route: string;
+  element?: string;
+  timestamp: number;
+  ip: string;
+  riskScore: number;
 }
 
 export function UsersPage() {
@@ -67,6 +108,8 @@ export function UsersPage() {
 function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
+  const canAnalytics = can('analytics.read');
+
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ['user', id],
     queryFn: () => api<UserRow & {
@@ -76,8 +119,26 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
       orders: { id: string; receiptNo: string; descriptionEn: string; amountPaise: number; status: string; createdAt: string }[];
       enrollments: { id: string; source: string; expiresAt: string; revokedAt: string | null; series: { titleEn: string } }[];
       tickets: { id: string; subject: string; category: string; status: string }[];
+      totalActiveMs?: number;
+      pageDwellStats?: PageDwellStat[];
+      topClickedElements?: TopClickedElement[];
+      psychologyProfile?: PetPsychologyProfile | null;
+      petSummary?: PetUserSummary | null;
     }>(`/v1/admin/users/${id}`),
   });
+
+  const overviewQuery = useQuery({
+    queryKey: ['user-telemetry-overview', id],
+    queryFn: () => api<TelemetryOverview>(`/v1/admin/enterprise/analytics/user/${encodeURIComponent(id)}/overview`),
+    enabled: canAnalytics,
+  });
+
+  const journeyQuery = useQuery({
+    queryKey: ['user-telemetry-journey', id],
+    queryFn: () => api<JourneyEvent[]>(`/v1/admin/enterprise/analytics/user/${encodeURIComponent(id)}/journey?limit=25`),
+    enabled: canAnalytics,
+  });
+
   const setStatus = useMutation({
     mutationFn: (status: 'ACTIVE' | 'SUSPENDED') => api(`/v1/admin/users/${id}/status`, { method: 'PATCH', json: { status, reason } }),
     onSuccess: () => {
@@ -86,6 +147,24 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
       void qc.invalidateQueries({ queryKey: ['users'] });
     },
   });
+
+  const ov = overviewQuery.data;
+  const totalActiveMs = data?.totalActiveMs ?? ov?.telemetryStats?.totalActiveMs ?? 0;
+  const pageDwellStats = (data?.pageDwellStats?.length ? data.pageDwellStats : ov?.pageDwellStats) ?? [];
+  const topClickedElements = (data?.topClickedElements?.length ? data.topClickedElements : ov?.topClickedElements) ?? [];
+  const psychologyProfile = data?.psychologyProfile ?? ov?.psychologyProfile ?? null;
+  const petSummary = data?.petSummary ?? null;
+  const petDeliveries = ov?.petDeliveries ?? petSummary?.recentDeliveries ?? [];
+  const petAttributions = ov?.petAttributions ?? petSummary?.recentAttributions ?? [];
+  const petDeliveriesCount = petSummary?.deliveriesCount ?? petSummary?.shownCount ?? petDeliveries.length;
+  const petClicksCount =
+    petSummary?.clicksCount ?? petDeliveries.filter((d) => Boolean(d.clickedAt) || d.status === 'click').length;
+  const petConversionsCount = petSummary?.attributionsCount ?? petSummary?.conversionsCount ?? petAttributions.length;
+  const petAttributedRevenuePaise =
+    petSummary?.attributedRevenuePaise ??
+    petSummary?.cashRevenuePaise ??
+    petAttributions.reduce((sum, a) => sum + (a.revenuePaise ?? a.cashPaise ?? a.amountPaise ?? 0), 0);
+
   return (
     <Modal open onClose={onClose} title={data?.displayName ?? 'Student'} wide>
       {error || isLoading ? (
@@ -101,7 +180,232 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
             <Info k="Streak" v={`${data.streakDays} days`} />
           </div>
           <div><p className="mb-1 text-xs font-semibold text-gray-500">Target exams</p><p className="break-words">{data.exams.map((e) => e.exam.nameEn).join(', ') || '—'}</p></div>
-          <div className="grid gap-3 sm:grid-cols-3"><Info k="XP" v={String(data.xp)} /><Info k="Tests taken" v={String(data.attempts.filter((a) => a.status !== 'IN_PROGRESS').length)} /><Info k="Orders" v={String(data.orders.length)} /></div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Info k="XP" v={String(data.xp)} />
+            <Info k="Tests taken" v={String(data.attempts.filter((a) => a.status !== 'IN_PROGRESS').length)} />
+            <Info k="Orders" v={String(data.orders.length)} />
+            <Info k="Total Active Time on App" v={formatDurationHms(totalActiveMs)} />
+          </div>
+
+          <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                App Engagement, Dwell &amp; Pet Intelligence
+              </p>
+              <div className="flex flex-wrap gap-2 text-xs tabular-nums">
+                <Badge tone="blue">{formatDurationHms(totalActiveMs)} active</Badge>
+                <Badge tone="indigo">{pageDwellStats.length} routes</Badge>
+                <Badge tone="gray">{topClickedElements.length} top elements</Badge>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#142039]">
+                <p className="mb-1.5 text-xs font-semibold text-gray-500">Pet Psychology Segment &amp; Confidence</p>
+                {psychologyProfile ? (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone="indigo">{psychologyProfile.segment}</Badge>
+                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                        {psychologyProfile.persona}
+                      </span>
+                    </div>
+                    <p className="font-mono text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                      Confidence: {(psychologyProfile.confidence * 100).toFixed(0)}% · {psychologyProfile.sampleCount} samples
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-xs text-gray-500">No psychology profile recorded yet.</p>
+                )}
+              </div>
+
+              <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#142039]">
+                <p className="mb-1.5 text-xs font-semibold text-gray-500">Pet Delivery &amp; Attribution Summary</p>
+                <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
+                  <div>
+                    <span className="text-gray-500">Deliveries:</span>{' '}
+                    <span className="font-mono font-semibold">{petDeliveriesCount}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Clicks:</span>{' '}
+                    <span className="font-mono font-semibold">{petClicksCount}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Conversions:</span>{' '}
+                    <span className="font-mono font-semibold">{petConversionsCount}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Revenue:</span>{' '}
+                    <span className="font-mono font-semibold text-emerald-700 dark:text-[#8ee5c0]">
+                      {formatRupees(petAttributedRevenuePaise)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-gray-500">
+                Per-Page Time Spent ({pageDwellStats.length})
+              </p>
+              {!pageDwellStats.length ? (
+                <p className="text-xs text-gray-500">No per-page dwell recorded yet.</p>
+              ) : (
+                <Table head={['Route', 'Visits', 'Active Time', 'Max Scroll', 'Clicks']}>
+                  {pageDwellStats.slice(0, 8).map((row) => (
+                    <tr key={row.route}>
+                      <td className="px-3 py-2 font-mono text-xs font-semibold">{row.route}</td>
+                      <td className="px-3 py-2 font-mono tabular-nums">
+                        {(row.visitCount ?? row.visits ?? 0).toLocaleString('en-IN')}
+                      </td>
+                      <td className="px-3 py-2 font-mono font-semibold tabular-nums">
+                        {formatDurationHms(row.totalActiveMs)}
+                      </td>
+                      <td className="px-3 py-2 font-mono tabular-nums">
+                        {Math.round(row.maxScrollDepth ?? 0)}%
+                      </td>
+                      <td className="px-3 py-2 font-mono tabular-nums">
+                        {(row.clickCount ?? 0).toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </Table>
+              )}
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-gray-500">
+                Top Clicked Elements ({topClickedElements.length})
+              </p>
+              {!topClickedElements.length ? (
+                <p className="text-xs text-gray-500">No clicked elements recorded yet.</p>
+              ) : (
+                <Table head={['Element', 'Route', 'Tag', 'Clicks']}>
+                  {topClickedElements.slice(0, 8).map((el, idx) => (
+                    <tr key={`${el.route ?? ''}:${el.elementId}:${idx}`}>
+                      <td className="px-3 py-2 text-xs font-semibold">{el.label || el.elementId}</td>
+                      <td className="max-w-[160px] truncate px-3 py-2 font-mono text-xs">{el.route || '—'}</td>
+                      <td className="px-3 py-2">
+                        <Badge tone="gray">{el.elementTag || 'control'}</Badge>
+                      </td>
+                      <td className="px-3 py-2 font-mono font-semibold tabular-nums">
+                        {(el.clicks ?? el.clickCount ?? 0).toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </Table>
+              )}
+            </div>
+          </div>
+
+          {canAnalytics && ov && (
+            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  Device, Network &amp; Telemetry Intelligence
+                </p>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <Badge tone="blue">{ov.telemetryStats.totalPageViews} views</Badge>
+                  <Badge tone="indigo">{ov.telemetryStats.totalClicks} clicks</Badge>
+                  <Badge tone={ov.fraudAlerts.length > 0 ? 'red' : 'green'}>
+                    {ov.fraudAlerts.length} fraud alert{ov.fraudAlerts.length === 1 ? '' : 's'}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg bg-white p-3 dark:bg-[#142039]">
+                  <p className="text-xs font-semibold text-gray-500">IPs Seen ({ov.ipsSeen.length})</p>
+                  <div className="mt-1 flex flex-wrap gap-1 font-mono text-[11px]">
+                    {ov.ipsSeen.length ? ov.ipsSeen.map((ip) => (
+                      <span key={ip} className="rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">{ip}</span>
+                    )) : <span className="text-gray-500">None</span>}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-white p-3 dark:bg-[#142039]">
+                  <p className="text-xs font-semibold text-gray-500">Cookie Visitor IDs ({ov.visitorIds.length})</p>
+                  <div className="mt-1 space-y-0.5 font-mono text-[11px]">
+                    {ov.visitorIds.length ? ov.visitorIds.slice(0, 5).map((vid) => (
+                      <p key={vid} className="truncate">{vid}</p>
+                    )) : <span className="text-gray-500">None</span>}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-white p-3 dark:bg-[#142039]">
+                  <p className="text-xs font-semibold text-gray-500">Device Fingerprints ({ov.deviceFingerprints.length})</p>
+                  <div className="mt-1 space-y-0.5 font-mono text-[11px]">
+                    {ov.deviceFingerprints.length ? ov.deviceFingerprints.slice(0, 5).map((fp) => (
+                      <p key={fp} className="truncate">{fp}</p>
+                    )) : <span className="text-gray-500">None</span>}
+                  </div>
+                </div>
+              </div>
+
+              {ov.user?.wallet && (
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <Info k="Purchased coins" v={String(ov.user.wallet.purchased)} />
+                  <Info k="Earned coins" v={String(ov.user.wallet.earned)} />
+                  <Info k="Held coins" v={String(ov.user.wallet.held)} />
+                  <Info k="Total spent" v={formatRupees(ov.financialStats.totalSpentPaise)} />
+                </div>
+              )}
+
+              <div>
+                <p className="mb-1 text-xs font-semibold text-gray-500">Recent Wallet Transactions ({ov.financialStats.recentWalletTxns.length})</p>
+                {ov.financialStats.recentWalletTxns.length ? (
+                  <div className="max-h-32 overflow-y-auto space-y-1 text-xs">
+                    {ov.financialStats.recentWalletTxns.slice(0, 8).map((t) => (
+                      <p key={t.id} className="font-mono">
+                        {fmtDate(t.createdAt)} · {t.type} · P:{t.purchasedDelta >= 0 ? `+${t.purchasedDelta}` : t.purchasedDelta} / E:{t.earnedDelta >= 0 ? `+${t.earnedDelta}` : t.earnedDelta} · {t.memo}
+                      </p>
+                    ))}
+                  </div>
+                ) : <p className="text-xs text-gray-500">No wallet transactions</p>}
+              </div>
+
+              <div>
+                <p className="mb-1 text-xs font-semibold text-gray-500">Redemptions ({ov.financialStats.redemptions.length})</p>
+                {ov.financialStats.redemptions.length ? (
+                  <div className="space-y-1 text-xs">
+                    {ov.financialStats.redemptions.slice(0, 5).map((r) => (
+                      <p key={r.id}>
+                        {fmtDate(r.createdAt)} · {r.rewardTitleEn ?? r.id.slice(0, 10)} · {r.coinsSpent} coins · <Badge tone={r.status === 'FULFILLED' ? 'green' : r.status === 'REJECTED' || r.status === 'FAILED' ? 'red' : 'amber'}>{r.status}</Badge>
+                      </p>
+                    ))}
+                  </div>
+                ) : <p className="text-xs text-gray-500">No redemptions</p>}
+              </div>
+
+              {ov.fraudAlerts.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-semibold text-rose-700 dark:text-[#ffb4bd]">Fraud Alerts</p>
+                  <div className="space-y-1 text-xs">
+                    {ov.fraudAlerts.map((fa) => (
+                      <p key={fa.id} className="flex flex-wrap items-center gap-2">
+                        <Badge tone={fa.severity === 'critical' || fa.severity === 'high' ? 'red' : 'amber'}>{fa.severity}</Badge>
+                        <span className="font-semibold">{fa.type}</span>
+                        <span>({fa.status})</span>
+                        <span className="text-gray-600">{fa.description}</span>
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {journeyQuery.data && journeyQuery.data.length > 0 && (
+                <div>
+                  <p className="mb-1 text-xs font-semibold text-gray-500">Recent Clicks &amp; Routes</p>
+                  <div className="max-h-36 overflow-y-auto space-y-1 font-mono text-[11px]">
+                    {journeyQuery.data.slice(0, 12).map((ev) => (
+                      <p key={ev.id} className="truncate">
+                        {new Date(ev.timestamp).toLocaleTimeString()} · [{ev.eventType}] {ev.route} {ev.element ? `(${ev.element})` : ''} · {ev.ip}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div>
             <p className="mb-1 text-xs font-semibold text-gray-500">Recent attempts</p>
             {data.attempts.length ? data.attempts.slice(0, 8).map((a) => (
@@ -161,5 +465,5 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
 }
 
 function Info({ k, v }: { k: string; v: string }) {
-  return <div className="min-w-0 rounded-xl bg-gray-50 p-3"><p className="text-xs text-gray-500">{k}</p><p className="break-all font-semibold">{v}</p></div>;
+  return <div className="min-w-0 rounded-xl bg-gray-50 p-3 dark:bg-slate-800/60"><p className="text-xs text-gray-500">{k}</p><p className="break-all font-semibold tabular-nums">{v}</p></div>;
 }

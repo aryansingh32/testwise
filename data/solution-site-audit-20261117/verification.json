@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "source_sha256": "d8089106fd42e805e987dbcaa8ece1e5f8dfba2057f99800965b40503de4bdeb",
+  "source_missing_rows": 47910,
+  "audited_missing_rows": 47910,
+  "positive_controls": 11,
+  "positive_controls_with_explanations": 11,
+  "verified_cached_responses": 1332,
+  "verified_site_rows": 47910,
+  "unverified_rows": 0,
+  "available_now_missing_in_csv": 0,
+  "availability_flag_corrections": 1795,
+  "v4_placeholder_flag_false_positives": 1795,
+  "statuses": {
+    "site_answer_key_only": 46106,
+    "site_placeholder": 1804
+  }
+}

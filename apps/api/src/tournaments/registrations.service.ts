@@ -31,8 +31,8 @@ export class RegistrationsService {
     const exams = el.examIds?.length ? (await this.prisma.userExam.findMany({ where: { userId: user.id }, select: { examId: true } })).map((e) => e.examId) : [];
     const audienceIssue = audienceReason(el, user, exams);
     if (audienceIssue) return audienceIssue;
-    if (el.requiresVerifiedEmail) {
-      return { en: 'Requires a verified email, which arrives with the new sign-in system.', hi: 'सत्यापित ईमेल आवश्यक है, जो नए साइन-इन सिस्टम के साथ आएगा।' };
+    if (el.requiresVerifiedEmail && (!user.email || (!user.firebaseUid && user.authProvider === 'PASSWORD'))) {
+      return { en: 'Requires a verified email address on your account.', hi: 'आपके खाते पर सत्यापित ईमेल पता आवश्यक है।' };
     }
     const minor = isMinor(user, age.adultAge);
     if (t.entryMode === 'PAID' && minor && !age.minorPaidEntryAllowed) {
@@ -103,7 +103,7 @@ export class RegistrationsService {
     const { waitlistEnabled } = await this.config.get('payments.policy');
     const xpCfg = await this.config.get('gamification.xp');
 
-    const result = await this.payments.singleFlight(input.idempotencyKey, () => this.prisma.$transaction(async (tx) => {
+    const result = await this.payments.singleFlight(JSON.stringify([userId, 'TOURNAMENT_ENTRY', t.id, input.idempotencyKey]), () => this.prisma.$transaction(async (tx) => {
       // Lock the tournament row so concurrent registrations cannot oversell seats.
       const tournamentId = t.id;
       await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${tournamentId} FOR UPDATE`;
@@ -145,6 +145,14 @@ export class RegistrationsService {
       }
 
       if (full) throw new ConflictException('This tournament is full');
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.idempotencyKey}, 0))`;
+      const priorOrder = await tx.order.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
+      if (priorOrder) {
+        if (priorOrder.userId !== userId || priorOrder.kind !== 'TOURNAMENT_ENTRY') {
+          throw new ConflictException('This checkout key was already used for another purchase.');
+        }
+        throw new ConflictException('This checkout expired or was already used. Start a new checkout.');
+      }
       const reg = await tx.registration.upsert({
         where: { tournamentId_userId: { tournamentId: t.id, userId } },
         create: { tournamentId: t.id, userId, status: 'PENDING_PAYMENT' },
@@ -175,8 +183,12 @@ export class RegistrationsService {
       if (!allowStudentCancelPaidEntry) throw new ForbiddenException('Paid registrations cannot be cancelled by students; contact support');
       await this.payments.requestRefund(reg.order.id, undefined, 'Cancelled by student before registration closed', { type: 'SYSTEM' }, true);
     } else {
-      if (reg.order?.status === 'CREATED') await this.prisma.order.update({ where: { id: reg.order.id }, data: { status: 'CANCELLED', failureReason: 'Registration cancelled' } });
-      await this.prisma.registration.update({ where: { id: reg.id }, data: { status: 'CANCELLED', cancelReason: 'Cancelled by student' } });
+      await this.prisma.$transaction(async (tx) => {
+        if (reg.order?.status === 'CREATED') {
+          await tx.order.update({ where: { id: reg.order.id }, data: { status: 'CANCELLED', failureReason: 'Registration cancelled' } });
+        }
+        await tx.registration.update({ where: { id: reg.id }, data: { status: 'CANCELLED', cancelReason: 'Cancelled by student' } });
+      });
     }
     await this.audit.log({ type: 'USER', id: userId }, { action: 'registration.cancel', entityType: 'Tournament', entityId: t.id });
     await this.notifications.event('TOURNAMENT_REGISTRATION_CANCELLED', userId, { tournament: { en: t.titleEn, hi: t.titleHi } }, { link: `/tournament/${t.slug}` });

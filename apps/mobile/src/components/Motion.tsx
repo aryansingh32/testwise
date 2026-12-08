@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, type StyleProp, type ViewStyle } from 'react-native';
+import { useAnimatedValue } from '../lib/animated';
 
 export const motion = {
   feedback: 140,
@@ -68,7 +69,7 @@ export function MotionCue({ trigger, entrance = false, duration = motion.change,
   children: ReactNode;
 }) {
   const reduced = useReducedMotion();
-  const [progress] = useState(() => new Animated.Value(1));
+  const progress = useAnimatedValue(1);
   const previous = useRef<{ trigger: typeof trigger } | null>(null);
 
   useEffect(() => {

@@ -1,0 +1,610 @@
+[
+  {
+    "ref_id": "PYQBOX-gate-cse_engineering-mathematics_36",
+    "question_hi": "$3^{51} \\;mod \\;5$ का मान _____ है",
+    "options": [],
+    "solution_en": "",
+    "solution_hi": "",
+    "status": "needs_context",
+    "proposed_labels": [],
+    "proposed_numeric": null,
+    "exact_answer": "",
+    "review_notes": [
+      "The mathematical expression represented by the token __TW_MATH_0__ is missing."
+    ],
+    "structural_review_issues": [
+      "solver_needs_context",
+      "source_key_disagrees_with_independent_solution"
+    ],
+    "source_ref_id": "PYQBOX-gate-cse_engineering-mathematics_36",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+    "question_hi": "$\\lim\\limits_{t \\to +\\infty} \\sqrt{t^2 + t} - t =$ _____ (दशमलव के एक स्थान तक पूर्णांकित करें)",
+    "options": [],
+    "solution_en": "",
+    "solution_hi": "",
+    "status": "needs_context",
+    "proposed_labels": [],
+    "proposed_numeric": null,
+    "exact_answer": "",
+    "review_notes": [
+      "The mathematical expression represented by the token __TW_MATH_0__ is missing."
+    ],
+    "structural_review_issues": [
+      "solver_needs_context",
+      "source_key_disagrees_with_independent_solution"
+    ],
+    "source_ref_id": "PYQBOX-gate-da_calculus--optimization_7",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+    "question_hi": "यदि 137+276=435 है, तो 731+672 का मान कितना होगा?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "534"
+      },
+      {
+        "label": "B",
+        "text_hi": "1403"
+      },
+      {
+        "label": "C",
+        "text_hi": "1623"
+      },
+      {
+        "label": "D",
+        "text_hi": "1513"
+      }
+    ],
+    "solution_en": "Let the base of the number system be $b$.\nGiven that $137_b + 276_b = 435_b$.\nLooking at the least significant digits (units position):\n$7 + 6 = 13$.\nSince $13 = 1 \\cdot b + 5$, we have:\n$b = 13 - 5 = 8$.\n\nLet us verify for base 8:\n$137_8 = 1 \\times 8^2 + 3 \\times 8^1 + 7 \\times 8^0 = 64 + 24 + 7 = 95_{10}$\n$276_8 = 2 \\times 8^2 + 7 \\times 8^1 + 6 \\times 8^0 = 128 + 56 + 6 = 190_{10}$\n$95 + 190 = 285_{10}$\n$435_8 = 4 \\times 8^2 + 3 \\times 8^1 + 5 \\times 8^0 = 256 + 24 + 5 = 285_{10}$.\nThis confirms the base is 8 (octal).\n\nNow, calculate $731_8 + 672_8$ in base 8:\n- Units digit: $1 + 2 = 3$\n- Eights digit: $3 + 7 = 10 = 1 \\times 8 + 2$ (digit 2, carry 1)\n- Sixty-fours digit: $1 \\text{ (carry)} + 7 + 6 = 14 = 1 \\times 8 + 6$ (digit 6, carry 1)\n- Most significant digit: $1$\n\nThus, $731_8 + 672_8 = 1623_8$.\nTherefore, the correct option is C.",
+    "solution_hi": "माना कि संख्या प्रणाली का आधार $b$ है।\nदिया गया है कि $137_b + 276_b = 435_b$ है।\nइकाई के अंकों को जोड़ने पर:\n$7 + 6 = 13$\nचूँकि आधार $b$ में $13 = 1 \\cdot b + 5$ है, अतः:\n$b = 13 - 5 = 8$.\n\nआधार 8 के लिए सत्यापन करते हैं:\n$137_8 = 1 \\times 8^2 + 3 \\times 8^1 + 7 \\times 8^0 = 64 + 24 + 7 = 95_{10}$\n$276_8 = 2 \\times 8^2 + 7 \\times 8^1 + 6 \\times 8^0 = 128 + 56 + 6 = 190_{10}$\n$95 + 190 = 285_{10}$\n$435_8 = 4 \\times 8^2 + 3 \\times 8^1 + 5 \\times 8^0 = 256 + 24 + 5 = 285_{10}$.\nअतः आधार निश्चित रूप से 8 (अष्टक प्रणाली) है।\n\nअब आधार 8 में $731_8 + 672_8$ का योग करते हैं:\n- इकाई का अंक: $1 + 2 = 3$\n- आठवें स्थान का अंक: $3 + 7 = 10 = 1 \\times 8 + 2$ (अंक 2, हासिल 1)\n- चौंसठवें स्थान का अंक: $1 \\text{ (हासिल)} + 7 + 6 = 14 = 1 \\times 8 + 6$ (अंक 6, हासिल 1)\n- अगला अंक: $1$\n\nअतः, $731_8 + 672_8 = 1623_8$.\nइसलिए सही विकल्प C है।",
+    "status": "solved",
+    "proposed_labels": [
+      "C"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "1623",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-gate-ec_gate-ec-2010_60",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-iat_2025_math_q6",
+    "question_hi": "$x = 1$ पर $\\frac{d}{dx} \\left(\\frac{x}{x+1}\\right)^8$ का मूल्यांकन कीजिए। इसका मान क्या है?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "4"
+      },
+      {
+        "label": "B",
+        "text_hi": "8"
+      },
+      {
+        "label": "C",
+        "text_hi": "16"
+      },
+      {
+        "label": "D",
+        "text_hi": "2"
+      }
+    ],
+    "solution_en": "",
+    "solution_hi": "",
+    "status": "needs_context",
+    "proposed_labels": [],
+    "proposed_numeric": null,
+    "exact_answer": "",
+    "review_notes": [
+      "Mathematical expressions represented by tokens __TW_MATH_0__ and __TW_MATH_1__ are missing."
+    ],
+    "structural_review_issues": [
+      "solver_needs_context",
+      "source_key_disagrees_with_independent_solution"
+    ],
+    "source_ref_id": "PYQBOX-iat_2025_math_q6",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-adv2-2009-P1-M-Q16",
+    "question_hi": "Λ में आव्यूहों की संख्या है",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "12"
+      },
+      {
+        "label": "B",
+        "text_hi": "6"
+      },
+      {
+        "label": "C",
+        "text_hi": "9"
+      },
+      {
+        "label": "D",
+        "text_hi": "3"
+      }
+    ],
+    "solution_en": "",
+    "solution_hi": "",
+    "status": "needs_context",
+    "proposed_labels": [],
+    "proposed_numeric": null,
+    "exact_answer": "",
+    "review_notes": [
+      "The passage/context defining the set of matrices Λ is missing."
+    ],
+    "structural_review_issues": [
+      "solver_needs_context",
+      "source_key_disagrees_with_independent_solution"
+    ],
+    "source_ref_id": "PYQBOX-adv2-2009-P1-M-Q16",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+    "question_hi": "जल में विलेय प्रोटीन है:",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "फाइब्रिन"
+      },
+      {
+        "label": "B",
+        "text_hi": "एल्ब्यूमिन"
+      },
+      {
+        "label": "C",
+        "text_hi": "मायोसिन"
+      },
+      {
+        "label": "D",
+        "text_hi": "कोलेजन"
+      }
+    ],
+    "solution_en": "Proteins are broadly classified into two categories on the basis of their molecular shape:\n1. Fibrous proteins: Polypeptide chains run parallel and are held together by hydrogen and disulphide bonds. These are insoluble in water. Examples include keratin, myosin, collagen, and fibrin.\n2. Globular proteins: Polypeptide chains coil around to give a spherical shape. These are soluble in water. Examples include insulin and albumins.\n\nHence, albumin is a water-soluble protein, and the correct option is B.",
+    "solution_hi": "प्रोटीन को उनकी आण्विक संरचना और आकृति के आधार पर मुख्य रूप से दो श्रेणियों में वर्गीकृत किया जाता है:\n1. रेशेदार (रेशामय) प्रोटीन: इनमें पॉलीपेप्टाइड शृंखलाएं समानांतर होती हैं तथा हाइड्रोजन एवं डाइसल्फाइड आबंधों द्वारा बंधी होती हैं। ये जल में अविलेय (अघुलनशील) होते हैं। उदाहरण: किरेटिन, मायोसिन, कोलेजन तथा फाइब्रिन।\n2. गोलिकाकार (कणिकामय) प्रोटीन: इनमें पॉलीपेप्टाइड शृंखलाएं मुड़कर गोलाकार आकृति धारण कर लेती हैं। ये जल में विलेय (घुलनशील) होते हैं। उदाहरण: इंसुलिन और एल्ब्यूमिन।\n\nअतः, एल्ब्यूमिन जल में विलेय प्रोटीन है, और सही विकल्प B है।",
+    "status": "solved",
+    "proposed_labels": [
+      "B"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "Albumin",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-d6855824-826a-4462-9285-1023603190bd",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+    "question_hi": "निम्नलिखित में से कौन-सा पादप उभयलिंगाश्रयी (monoecious) है?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "मार्केन्शिया (Marchantia)"
+      },
+      {
+        "label": "B",
+        "text_hi": "पाइनस (Pinus)"
+      },
+      {
+        "label": "C",
+        "text_hi": "साइकस (Cycas)"
+      },
+      {
+        "label": "D",
+        "text_hi": "पपीता (Papaya)"
+      }
+    ],
+    "solution_en": "Pinus is a monoecious gymnosperm because both male (microsporangiate) and female (megasporangiate) cones are present on the same tree. In contrast, Cycas, Marchantia, and Papaya are dioecious plants, having male and female reproductive organs on separate individuals.",
+    "solution_hi": "पाइनस (Pinus) एक उभयलिंगाश्रयी (monoecious) अनावृतबीजी (जिम्नोस्पर्म) है क्योंकि नर और मादा शंकु दोनों एक ही वृक्ष पर पाए जाते हैं। इसके विपरीत, साइकस, मार्केन्शिया और पपीता एकलिंगाश्रयी (dioecious) पादप हैं, जिनमें नर और मादा जनन अंग अलग-अलग पादपों पर होते हैं।",
+    "status": "solved",
+    "proposed_labels": [
+      "B"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "B",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f",
+    "question_hi": "2 वर्ष के एक बच्चे को विकास में विफलता (failure to thrive) और लगातार मेटाबोलिक एसिडोसिस के मूल्यांकन के लिए बाल रोग इनपेशेंट सेवा में भर्ती कराया जाता है। सीरम रसायन विश्लेषण से पता चलता है: सोडियम (Na+) 140 mEq/L, पोटैशियम (K+) 3.0 mEq/L, क्लोराइड (Cl-) 112 mEq/L, बाइकार्बोनेट (HCO3-) 16 mEq/L, कैल्शियम 8.8 mg/dL, और फॉस्फेट 3.2 mg/dL। शिरापरक रक्त गैस (venous blood gas) pH 7.22 दर्शाती है।\n\nपोटैशियम को सम्मिलित करने वाले पारंपरिक सूत्र [एनायन गैप = (Na+ + K+) - (Cl- + HCO3-)] का उपयोग करते हुए, निम्नलिखित में से कौन-सा mEq/L में परिकलित सीरम एनायन गैप का मान दर्शाता है?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "9 mEq/L"
+      },
+      {
+        "label": "B",
+        "text_hi": "15 mEq/L"
+      },
+      {
+        "label": "C",
+        "text_hi": "22 mEq/L"
+      },
+      {
+        "label": "D",
+        "text_hi": "25 mEq/L"
+      }
+    ],
+    "solution_en": "Using the provided formula for serum anion gap incorporating potassium:\n\nAnion Gap = (Na+ + K+) - (Cl- + HCO3-)\n\nSubstitute the given values:\nNa+ = 140 mEq/L\nK+ = 3.0 mEq/L\nCl- = 112 mEq/L\nHCO3- = 16 mEq/L\n\nAnion Gap = (140 + 3.0) - (112 + 16)\nAnion Gap = 143 - 128 = 15 mEq/L.",
+    "solution_hi": "पोटैशियम को शामिल करते हुए सीरम एनायन गैप के दिए गए सूत्र का उपयोग करने पर:\n\nएनायन गैप = (Na+ + K+) - (Cl- + HCO3-)\n\nदिए गए मान रखने पर:\nNa+ = 140 mEq/L\nK+ = 3.0 mEq/L\nCl- = 112 mEq/L\nHCO3- = 16 mEq/L\n\nएनायन गैप = (140 + 3.0) - (112 + 16)\nएनायन गैप = 143 - 128 = 15 mEq/L.",
+    "status": "solved",
+    "proposed_labels": [
+      "B"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "B",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-sscebac4a2747e1c04",
+    "question_hi": "मिल्क ऑफ मैग्नीशिया का pH मान ______ होता है।",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "12"
+      },
+      {
+        "label": "B",
+        "text_hi": "8"
+      },
+      {
+        "label": "C",
+        "text_hi": "10"
+      },
+      {
+        "label": "D",
+        "text_hi": "14"
+      }
+    ],
+    "solution_en": "Milk of magnesia is a suspension of magnesium hydroxide, Mg(OH)2, in water. It is a mild base commonly used as an antacid, having a standard pH of approximately 10.",
+    "solution_hi": "मिल्क ऑफ मैग्नीशिया जल में मैग्नीशियम हाइड्रॉक्साइड, Mg(OH)2, का एक निलंबन है। यह एक दुर्बल क्षार है जिसका उपयोग आमतौर पर प्रतिअम्ल (antacid) के रूप में किया जाता है, और इसका मानक pH मान लगभग 10 होता है।",
+    "status": "solved",
+    "proposed_labels": [
+      "C"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "C",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-sscebac4a2747e1c04",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-ssc04ef63f82264c93",
+    "question_hi": "कॉपर (तांबे) की परमाणु संख्या क्या है?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "23"
+      },
+      {
+        "label": "B",
+        "text_hi": "25"
+      },
+      {
+        "label": "C",
+        "text_hi": "28"
+      },
+      {
+        "label": "D",
+        "text_hi": "29"
+      }
+    ],
+    "solution_en": "Copper (symbol Cu) is a transition metal located in group 11 and period 4 of the periodic table, with an atomic number of 29.",
+    "solution_hi": "कॉपर (प्रतीक Cu) आवर्त सारणी के समूह 11 और आवर्त 4 में स्थित एक संक्रमण धातु है, जिसकी परमाणु संख्या 29 है।",
+    "status": "solved",
+    "proposed_labels": [
+      "D"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "D",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-ssc04ef63f82264c93",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-ssc471fa412983cbea",
+    "question_hi": "238 और 832 का महत्तम समापवर्तक (HCF) ज्ञात कीजिए।",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "16"
+      },
+      {
+        "label": "B",
+        "text_hi": "8"
+      },
+      {
+        "label": "C",
+        "text_hi": "2"
+      },
+      {
+        "label": "D",
+        "text_hi": "14"
+      }
+    ],
+    "solution_en": "To find the HCF of 238 and 832, we find their prime factorizations:\n238 = 2 × 7 × 17\n832 = 2^6 × 13 = 64 × 13\n\nThe only common prime factor is 2.\nTherefore, HCF(238, 832) = 2.",
+    "solution_hi": "238 और 832 का HCF ज्ञात करने के लिए अभाज्य गुणनखंड करते हैं:\n238 = 2 × 7 × 17\n832 = 2^6 × 13 = 64 × 13\n\nदोनों में उभयनिष्ठ अभाज्य गुणनखंड केवल 2 है।\nअतः HCF(238, 832) = 2 है।",
+    "status": "solved",
+    "proposed_labels": [
+      "C"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "C",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-ssc471fa412983cbea",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-sscaefd5f84cba27ec",
+    "question_hi": "मान ज्ञात कीजिए: 32 ÷ 8 × 3 - 3 × 3",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "3"
+      },
+      {
+        "label": "B",
+        "text_hi": "2"
+      },
+      {
+        "label": "C",
+        "text_hi": "6"
+      },
+      {
+        "label": "D",
+        "text_hi": "5"
+      }
+    ],
+    "solution_en": "Using the order of operations (BODMAS/PEMDAS):\n1. Division: 32 ÷ 8 = 4\n2. Multiplications from left to right:\n   4 × 3 = 12\n   3 × 3 = 9\n3. Subtraction: 12 - 9 = 3.",
+    "solution_hi": "संक्रियाओं के क्रम (BODMAS) का उपयोग करते हुए:\n1. भाग: 32 ÷ 8 = 4\n2. बाएं से दाएं गुणा:\n   4 × 3 = 12\n   3 × 3 = 9\n3. घटाना: 12 - 9 = 3.",
+    "status": "solved",
+    "proposed_labels": [
+      "A"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "A",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-sscaefd5f84cba27ec",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-sscffb32d328b00b24",
+    "question_hi": "सोने का रासायनिक प्रतीक क्या है?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "Hg"
+      },
+      {
+        "label": "B",
+        "text_hi": "Ag"
+      },
+      {
+        "label": "C",
+        "text_hi": "Au"
+      },
+      {
+        "label": "D",
+        "text_hi": "Mg"
+      }
+    ],
+    "solution_en": "The chemical symbol for gold is Au, which comes from the Latin word 'Aurum', meaning 'shining dawn'. Hg is the symbol for mercury, Ag for silver, and Mg for magnesium.",
+    "solution_hi": "सोने का रासायनिक प्रतीक Au है, जो लैटिन शब्द 'ऑरम' (Aurum) से लिया गया है, जिसका अर्थ 'चमकता हुआ सवेरा' होता है। Hg पारा (मरकरी) का, Ag चांदी का, और Mg मैग्नीशियम का प्रतीक है।",
+    "status": "solved",
+    "proposed_labels": [
+      "C"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "C",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-sscffb32d328b00b24",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+    "question_hi": "B A F E J I P O $-^{?}$ U",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "V"
+      },
+      {
+        "label": "B",
+        "text_hi": "T"
+      },
+      {
+        "label": "C",
+        "text_hi": "S"
+      },
+      {
+        "label": "D",
+        "text_hi": "Q"
+      }
+    ],
+    "solution_en": "The sequence can be broken into pairs of letters: (B, A), (F, E), (J, I), (P, O), (__TW_MATH_0__, U).\nObserving the second letter of each pair: A, E, I, O, U, which is the sequence of English vowels.\nIn each pair, the first letter is the letter immediately following the second letter in the English alphabet:\n- B is 1 after A\n- F is 1 after E\n- J is 1 after I\n- P is 1 after O\nTherefore, the letter preceding U must be the letter immediately following U, which is V.\nThus, __TW_MATH_0__ = V.",
+    "solution_hi": "इस श्रृंखला को अक्षरों के युग्मों में देखा जा सकता है: (B, A), (F, E), (J, I), (P, O), (__TW_MATH_0__, U)।\nप्रत्येक युग्म के दूसरे अक्षर को देखने पर: A, E, I, O, U, जो कि अंग्रेजी स्वरों (vowels) का क्रम है।\nप्रत्येक युग्म में, पहला अक्षर वर्णमाला में दूसरे अक्षर के ठीक बाद आने वाला अक्षर है:\n- A के बाद B आता है\n- E के बाद F आता है\n- I के बाद J आता है\n- O के बाद P आता है\nअतः, U के साथ वाले युग्म का पहला अक्षर U के ठीक बाद आने वाला अक्षर होना चाहिए, जो कि V है।\nइस प्रकार, __TW_MATH_0__ = V है।",
+    "status": "solved",
+    "proposed_labels": [
+      "A"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "A",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-ssc5ec2ce2c982b79d",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-gate-cse_compiler-design_23",
+    "question_hi": "निम्नलिखित में से कौन-सा/से बॉटम-अप पार्सर (Bottom-Up Parser) है/हैं?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "शिफ्ट-रिड्यूस पार्सर (Shift-reduce Parser)"
+      },
+      {
+        "label": "B",
+        "text_hi": "प्रेडिक्टिव पार्सर (Predictive Parser)"
+      },
+      {
+        "label": "C",
+        "text_hi": "LL(1) पार्सर (LL(1) Parser)"
+      },
+      {
+        "label": "D",
+        "text_hi": "LR पार्सर (LR Parser)"
+      }
+    ],
+    "solution_en": "Bottom-up parsing constructs a parse tree for an input string beginning at the input leaves and working up towards the root. Examples of bottom-up parsers include Shift-Reduce parsers and LR family parsers (such as LR(0), SLR(1), LALR(1), and CLR(1)).\nIn contrast, LL(1) parsers and Predictive parsers are top-down parsers.\nTherefore, the correct options are A and D.",
+    "solution_hi": "बॉटम-अप पार्सिंग इनपुट पत्तियों (leaves) से शुरू होकर रूट (root) की ओर पार्स ट्री का निर्माण करती है। बॉटम-अप पार्सर के उदाहरणों में शिफ्ट-रिड्यूस (Shift-Reduce) पार्सर और LR परिवार के पार्सर (जैसे LR(0), SLR(1), LALR(1), और CLR(1)) शामिल हैं।\nइसके विपरीत, LL(1) पार्सर और प्रेडिक्टिव (Predictive) पार्सर टॉप-डाउन पार्सर हैं।\nअतः सही विकल्प A और D हैं।",
+    "status": "solved",
+    "proposed_labels": [
+      "A",
+      "D"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "A, D",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-gate-cse_compiler-design_23",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+    "question_hi": "सिग्नल $x(t)=\\frac{sin(4\\pi t)}{4\\pi t}$ की ऊर्जा ________ है।",
+    "options": [],
+    "solution_en": "The given signal is __TW_MATH_0__, representing $x(t) = \\frac{\\sin(4\\pi t)}{4\\pi t} = \\text{sinc}(4t)$.\nBy Parseval's theorem, the total energy $E$ of a signal is:\n$$E = \\int_{-\\infty}^{\\infty} |x(t)|^2 dt = \\int_{-\\infty}^{\\infty} |X(f)|^2 df$$\nTaking the Fourier transform of $x(t) = \\text{sinc}(4t)$:\n$$X(f) = \\frac{1}{4} \\text{rect}\\left(\\frac{f}{4}\\right)$$\nThis represents a rectangular function of amplitude $\\frac{1}{4}$ over the frequency interval $-2 \\le f \\le 2$ (width = 4 Hz).\nNow, computing the energy:\n$$E = \\int_{-2}^{2} \\left(\\frac{1}{4}\\right)^2 df = \\frac{1}{16} \\times (2 - (-2)) = \\frac{4}{16} = 0.25$$",
+    "solution_hi": "दिया गया सिग्नल __TW_MATH_0__ है, जो $x(t) = \\frac{\\sin(4\\pi t)}{4\\pi t} = \\text{sinc}(4t)$ को दर्शाता है।\nपार्सवल प्रमेय (Parseval's theorem) के अनुसार, किसी सिग्नल की कुल ऊर्जा $E$ निम्न प्रकार दी जाती है:\n$$E = \\int_{-\\infty}^{\\infty} |x(t)|^2 dt = \\int_{-\\infty}^{\\infty} |X(f)|^2 df$$\n$x(t) = \\text{sinc}(4t)$ का फूरियर रूपांतरण (Fourier transform) लेने पर:\n$$X(f) = \\frac{1}{4} \\text{rect}\\left(\\frac{f}{4}\\right)$$\nयह आवृत्ति अंतराल $-2 \\le f \\le 2$ (चौड़ाई = 4 Hz) पर $\\frac{1}{4}$ आयाम का एक आयताकार फलन (rectangular function) है।\nअब, ऊर्जा की गणना करने पर:\n$$E = \\int_{-2}^{2} \\left(\\frac{1}{4}\\right)^2 df = \\frac{1}{16} \\times (2 - (-2)) = \\frac{4}{16} = 0.25$$",
+    "status": "solved",
+    "proposed_labels": [],
+    "proposed_numeric": 0.25,
+    "exact_answer": "0.25",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-gate-ec_gate-ec-2016-set-2_10",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-ssc2d17c11ddc132ee",
+    "question_hi": "गलत वर्तनी वाले शब्द का चयन कीजिए।",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "sense"
+      },
+      {
+        "label": "B",
+        "text_hi": "strech"
+      },
+      {
+        "label": "C",
+        "text_hi": "swallow"
+      },
+      {
+        "label": "D",
+        "text_hi": "survey"
+      }
+    ],
+    "solution_en": "The incorrectly spelt word is 'strech'. The correct spelling is 'stretch', which means to make something longer or wider by pulling it.",
+    "solution_hi": "गलत वर्तनी वाला शब्द 'strech' है। इसकी सही वर्तनी 'stretch' है, जिसका अर्थ खींचना या विस्तार करना होता है।",
+    "status": "solved",
+    "proposed_labels": [
+      "B"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "B",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-ssc2d17c11ddc132ee",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  },
+  {
+    "ref_id": "PYQBOX-gate-cse_digital-logic_182",
+    "question_hi": "दिए गए परिपथ का आउटपुट Y क्या है?",
+    "options": [
+      {
+        "label": "A",
+        "text_hi": "1"
+      },
+      {
+        "label": "B",
+        "text_hi": "0"
+      },
+      {
+        "label": "C",
+        "text_hi": "X"
+      },
+      {
+        "label": "D",
+        "text_hi": "X'"
+      }
+    ],
+    "solution_en": "Analyzing the circuit containing three XOR gates:\n1. First XOR gate has inputs 0 and $X$:\n$$\\text{Output}_1 = 0 \\oplus X = X$$\n2. Second XOR gate takes $\\text{Output}_1$ and input $X$:\n$$\\text{Output}_2 = X \\oplus X = 0$$\n3. Third XOR gate takes $\\text{Output}_2$ and input $X$:\n$$Y = 0 \\oplus X = X$$\nTherefore, the output $Y$ is equal to $X$.",
+    "solution_hi": "तीन XOR गेटों वाले परिपथ का विश्लेषण करने पर:\n1. पहले XOR गेट के इनपुट 0 और $X$ हैं:\n$$\\text{Output}_1 = 0 \\oplus X = X$$\n2. दूसरा XOR गेट $\\text{Output}_1$ और इनपुट $X$ लेता है:\n$$\\text{Output}_2 = X \\oplus X = 0$$\n3. तीसरा XOR गेट $\\text{Output}_2$ और इनपुट $X$ लेता है:\n$$Y = 0 \\oplus X = X$$\nअतः, परिपथ का आउटपुट $Y = X$ है।",
+    "status": "solved",
+    "proposed_labels": [
+      "C"
+    ],
+    "proposed_numeric": null,
+    "exact_answer": "C",
+    "review_notes": [],
+    "structural_review_issues": [],
+    "source_ref_id": "PYQBOX-gate-cse_digital-logic_182",
+    "review_status": "UNREVIEWED_DRAFT",
+    "source_key_unchanged": true,
+    "model": "gemini-3-8-flash"
+  }
+]

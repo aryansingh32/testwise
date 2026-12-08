@@ -1,0 +1,483 @@
+{
+  "source": "all_questions_clean_v4.csv",
+  "sourceSha256": "d8089106fd42e805e987dbcaa8ece1e5f8dfba2057f99800965b40503de4bdeb",
+  "total": 83272,
+  "readyEnglish": 76335,
+  "assetsPending": 4782,
+  "heldForReview": 2155,
+  "hindiAvailable": 0,
+  "missingSolutions": 47910,
+  "uniqueImageUrls": 10181,
+  "duplicateGroups": 36,
+  "conflictingDuplicateGroups": 0,
+  "reviewReasons": {
+    "question_multiple_images_need_layout": 543,
+    "duplicate_option_text": 66,
+    "option_images_need_layout": 1086,
+    "solution_multiple_images_need_layout": 25,
+    "source_suspicious_solution_discrepancy": 6,
+    "figure_reference_without_asset": 39,
+    "field_length_limit": 20,
+    "source_short_prompt_warning": 514,
+    "empty_prompt": 10,
+    "source_official_key_disputed": 2,
+    "numeric_answer_requires_review": 10,
+    "source_short_prompt": 83,
+    "exact_duplicate": 37,
+    "source_figure_mentioned_no_image": 11,
+    "incomplete_four_option_source": 16,
+    "unsupported_image_url": 1,
+    "source_figure_referenced_but_missing_image": 36,
+    "invalid_text_character": 8
+  },
+  "notes": {
+    "hindi_missing": 83272,
+    "licence_unverified": 83272,
+    "practice_scoring": 83272,
+    "unbalanced_dollar_delimiter": 93,
+    "solution_missing": 47910,
+    "fine_topic_missing": 56419,
+    "source_repeated_stem_warning": 2825,
+    "short_prompt_manual_check": 340,
+    "solution_flag_inconsistent": 1795,
+    "difficulty_defaulted": 59654,
+    "source_url_missing": 49083,
+    "taxonomy_review_required": 15140,
+    "paper_missing": 1863
+  },
+  "normalizations": {
+    "numeric_ui_suffix_removed": 5459,
+    "inline_image_marker_removed": 4881,
+    "solution_placeholder_removed": 1804,
+    "inline_image_reference_recovered": 1
+  },
+  "exams": {
+    "jee-main": 14436,
+    "jee-advanced": 2418,
+    "neet": 6284,
+    "iat": 480,
+    "ssc-cgl": 11951,
+    "ssc-chsl": 9190,
+    "ssc-cpo": 9649,
+    "ssc-gd": 3951,
+    "ssc-mts": 4781,
+    "ssc-steno": 9561,
+    "next-paper-1": 1863,
+    "gate-cse": 4056,
+    "gate-da": 325,
+    "gate-ec": 4327
+  },
+  "subjects": {
+    "physics": 7803,
+    "chemistry": 7049,
+    "mathematics": 5587,
+    "biology": 3179,
+    "reasoning": 10075,
+    "general-awareness": 12634,
+    "quantitative-aptitude": 10585,
+    "english": 15789,
+    "cardiovascular-system": 191,
+    "central-nervous-system-neurology": 151,
+    "clinical-approach-multi-system-medicine": 37,
+    "clinical-immunology-rheumatology": 224,
+    "dermatology-venereology": 43,
+    "emergency-medicine-toxicology": 48,
+    "endocrinology-metabolism": 135,
+    "fluid-electrolyte-acid-base-disorders": 191,
+    "gastrointestinal-hepatobiliary": 170,
+    "hematology-medical-oncology": 244,
+    "infectious-diseases-tropical-medicine": 135,
+    "nephrology-renal-medicine": 93,
+    "psychiatry-behavioral-health": 57,
+    "respiratory-system-pulmonology": 144,
+    "algorithms": 277,
+    "c-programming": 228,
+    "compiler-design": 192,
+    "computer-network": 374,
+    "computer-organization": 355,
+    "data-structures": 299,
+    "database-management-system": 291,
+    "digital-logic": 327,
+    "discrete-mathematics": 448,
+    "engineering-mathematics": 466,
+    "general-aptitude": 302,
+    "operating-system": 380,
+    "software-engg": 104,
+    "theory-of-computation": 292,
+    "web-technology-only-for-isro-cse": 26,
+    "artificial-intelligence": 15,
+    "calculus-optimization": 14,
+    "database-management-warehousing": 22,
+    "gate-da-mixed": 130,
+    "linear-algebra": 19,
+    "machine-learning": 28,
+    "probability-statistics": 36,
+    "programming-in-python": 11,
+    "analog-circuits": 250,
+    "communication-systems": 263,
+    "control-systems": 210,
+    "digital-circuits": 200,
+    "electromagnetics": 202,
+    "electronic-devices": 195,
+    "gate-ec-mixed": 2307,
+    "network-theory": 207,
+    "signals-and-systems": 238
+  },
+  "questionTypes": {
+    "MCQ_SINGLE": 76898,
+    "NUMERIC": 5460,
+    "MCQ_MULTI": 914
+  },
+  "numericAnswerModes": {
+    "scalar": 4609,
+    "unsupported": 10,
+    "closed_interval": 841
+  },
+  "chapters": 487,
+  "missingFineTopics": 56419,
+  "genericSubtopics": 6746,
+  "sourcePapers": 784,
+  "sourceYearRange": [
+    1994,
+    2026
+  ],
+  "batches": [
+    {
+      "file": "bulk/gate-cse-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/gate-cse-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/gate-cse-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/gate-cse-004.csv",
+      "rows": 465
+    },
+    {
+      "file": "bulk/gate-da-001.csv",
+      "rows": 286
+    },
+    {
+      "file": "bulk/gate-ec-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/gate-ec-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/gate-ec-003.csv",
+      "rows": 532
+    },
+    {
+      "file": "bulk/iat-001.csv",
+      "rows": 355
+    },
+    {
+      "file": "bulk/jee-advanced-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-advanced-002.csv",
+      "rows": 741
+    },
+    {
+      "file": "bulk/jee-main-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-006.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-007.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-008.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-009.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-010.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-011.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-012.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/jee-main-013.csv",
+      "rows": 8
+    },
+    {
+      "file": "bulk/neet-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/neet-006.csv",
+      "rows": 512
+    },
+    {
+      "file": "bulk/next-paper-1-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/next-paper-1-002.csv",
+      "rows": 862
+    },
+    {
+      "file": "bulk/ssc-cgl-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-006.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-007.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-008.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-009.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-010.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-011.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cgl-012.csv",
+      "rows": 748
+    },
+    {
+      "file": "bulk/ssc-chsl-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-006.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-007.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-008.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-009.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-chsl-010.csv",
+      "rows": 134
+    },
+    {
+      "file": "bulk/ssc-cpo-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-006.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-007.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-008.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-009.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-cpo-010.csv",
+      "rows": 596
+    },
+    {
+      "file": "bulk/ssc-gd-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-gd-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-gd-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-gd-004.csv",
+      "rows": 949
+    },
+    {
+      "file": "bulk/ssc-mts-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-mts-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-mts-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-mts-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-mts-005.csv",
+      "rows": 771
+    },
+    {
+      "file": "bulk/ssc-steno-001.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-002.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-003.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-004.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-005.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-006.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-007.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-008.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-009.csv",
+      "rows": 1000
+    },
+    {
+      "file": "bulk/ssc-steno-010.csv",
+      "rows": 376
+    }
+  ],
+  "verifiedImages": 10068,
+  "invalidImages": 113,
+  "packagedImageQuestions": 4677,
+  "totalPackagedQuestions": 81012,
+  "remainingAssetQuestions": 105
+}

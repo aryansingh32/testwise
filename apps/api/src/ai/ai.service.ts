@@ -1,4 +1,5 @@
-import { Injectable, Logger, BadRequestException, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
+import { CONFIG_REGISTRY } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 
 export interface CoarenaModel {
@@ -45,14 +46,27 @@ export class AiService {
     return (process.env.COARENA_ANTHROPIC_BASE_URL || 'https://coarena.ai/api').replace(/\/+$/, '');
   }
 
-  private async getModel(): Promise<string> {
+  private async getSettings() {
+    const defaults = {
+      ...CONFIG_REGISTRY['ai.settings'].default,
+      model: process.env.COARENA_MODEL || CONFIG_REGISTRY['ai.settings'].default.model,
+    };
     try {
       const cfg = await this.config.get('ai.settings');
-      if (cfg?.model) return cfg.model;
+      if (!cfg) return defaults;
+      return {
+        ...defaults,
+        ...cfg,
+        model: cfg.model || defaults.model,
+      };
     } catch {
-      // Fallback
+      return defaults;
     }
-    return process.env.COARENA_MODEL || 'gemini-3-8-flash';
+  }
+
+  private async getModel(): Promise<string> {
+    const cfg = await this.getSettings();
+    return cfg.model || process.env.COARENA_MODEL || 'gemini-3-8-flash';
   }
 
   /**
@@ -87,12 +101,16 @@ export class AiService {
     maxTokens?: number;
     json?: boolean;
   }): Promise<string> {
-    const model = params.model || (await this.getModel());
+    const cfg = await this.getSettings();
+    if (!cfg.enabled) {
+      throw new ForbiddenException('AI features are currently disabled');
+    }
+    const model = params.model || cfg.model || process.env.COARENA_MODEL || 'gemini-3-8-flash';
     const body: Record<string, unknown> = {
       model,
       messages: params.messages,
-      temperature: params.temperature ?? 0.3,
-      max_tokens: params.maxTokens ?? 4096,
+      temperature: params.temperature ?? cfg.temperature ?? 0.3,
+      max_tokens: Math.min(params.maxTokens ?? cfg.maxTokens ?? 4096, cfg.maxTokens ?? 16384),
     };
     if (params.json) {
       body.response_format = { type: 'json_object' };
@@ -232,24 +250,30 @@ Output JSON format:
     const questions = parsed.questions || [];
 
     // Sanitize and ensure defaults
-    return questions.map((q) => ({
-      textEn: q.textEn,
-      textHi: q.textHi || null,
-      type: (q.type as GeneratedQuestionItem['type']) || type,
-      difficulty: (q.difficulty as GeneratedQuestionItem['difficulty']) || difficulty,
-      options: (q.options || []).map((o, idx) => ({
-        label: (['A', 'B', 'C', 'D', 'E', 'F'][idx] as 'A' | 'B' | 'C' | 'D') || 'A',
-        textEn: o.textEn || '',
-        textHi: o.textHi || null,
-      })),
-      correctLabels: q.correctLabels || ['A'],
-      correctNumeric: q.correctNumeric ?? null,
-      solutionEn: q.solutionEn || null,
-      solutionHi: q.solutionHi || null,
-      marks: q.marks ?? 1,
-      negativeMarks: q.negativeMarks ?? 0,
-      tags: Array.isArray(q.tags) ? q.tags : [],
-    }));
+    return questions.map((q) => {
+      const resolvedType = (q.type as GeneratedQuestionItem['type']) || type;
+      const isNumeric = resolvedType === 'NUMERIC';
+      return {
+        textEn: q.textEn,
+        textHi: q.textHi || null,
+        type: resolvedType,
+        difficulty: (q.difficulty as GeneratedQuestionItem['difficulty']) || difficulty,
+        options: isNumeric
+          ? []
+          : (q.options || []).map((o, idx) => ({
+              label: (['A', 'B', 'C', 'D', 'E', 'F'][idx] as 'A' | 'B' | 'C' | 'D') || 'A',
+              textEn: o.textEn || '',
+              textHi: o.textHi || null,
+            })),
+        correctLabels: isNumeric ? [] : q.correctLabels || ['A'],
+        correctNumeric: isNumeric ? q.correctNumeric ?? null : null,
+        solutionEn: q.solutionEn || null,
+        solutionHi: q.solutionHi || null,
+        marks: q.marks ?? 1,
+        negativeMarks: q.negativeMarks ?? 0,
+        tags: Array.isArray(q.tags) ? q.tags : [],
+      };
+    });
   }
 
   /**
@@ -328,6 +352,10 @@ Output JSON format:
     stepByStep: string[];
     commonMistake?: string;
   }> {
+    const cfg = await this.getSettings();
+    if (!cfg.enabled || !cfg.studentExplanationEnabled) {
+      throw new ForbiddenException('AI question explanations are currently disabled');
+    }
     const lang = params.language || 'EN';
     const isCorrect = params.selectedLabel ? params.correctLabels.includes(params.selectedLabel) : undefined;
 
@@ -387,6 +415,10 @@ Output JSON format:
     options?: { label: string; text: string }[];
     language?: 'EN' | 'HI';
   }): Promise<{ hint: string; keyFormulaOrConcept?: string }> {
+    const cfg = await this.getSettings();
+    if (!cfg.enabled || !cfg.studentHintsEnabled) {
+      throw new ForbiddenException('AI hints are currently disabled');
+    }
     const lang = params.language || 'EN';
 
     const systemPrompt = `You are a Socratic coach in Testwise.

@@ -1,0 +1,40 @@
+======================================================================
+PYQBox Data Quality Control & Academic Audit Summary
+Generated: 2026-11-17 18:38:41
+======================================================================
+Total Validated Clean Questions : 60,134
+Total Flagged for Manual Review : 5
+Total Extraction Errors Logged  : 5
+----------------------------------------------------------------------
+Question Types:
+  - Multiple Choice (MCQs)      : 58,298
+  - Numerical / Integer Questions: 1,554
+----------------------------------------------------------------------
+Figures & Image Preservation:
+  - Questions with Extracted Imgs: 2,418
+  - Solutions with Extracted Imgs: 0
+  - Figure Mentioned, No Img Found: 36
+----------------------------------------------------------------------
+Academic Integrity & Verification:
+  - 'No Solution Available' Count: 46111
+  - Suspicious Explanations / Key Disputes: 0
+  - Short Prompts (< 25 chars)   : 509
+  - Duplicate / Repeated Stems   : 2816
+======================================================================
+
+[!] Questions with 'No Solution Available':
+  - ID: ssc12d89776dad9b74 | Paper: SSC CGL 2025 | 14 Sep Shift 1
+  - ID: ssc1935a01d4566c2d | Paper: SSC CGL 2025 | 14 Sep Shift 1
+  - ID: ssc36e929d3bccd28f | Paper: SSC CGL 2025 | 12 Sep Shift 3
+  - ID: ssc41724f3321c6a3d | Paper: SSC CGL 2025 | 14 Sep Shift 1
+  - ID: ssc421385ecbd0d352 | Paper: SSC CGL 2025 | 13 Sep Shift 2
+  - ID: ssc76b52c4b69d2820 | Paper: SSC CGL 2025 | 13 Sep Shift 2
+  - ID: ssc940b801df6c78d9 | Paper: SSC CGL 2025 | 12 Sep Shift 2
+  - ID: ssca5bd7ddf2aff99b | Paper: SSC CGL 2025 | 13 Sep Shift 2
+  - ID: sscbde7f717f4e4cfb | Paper: SSC CGL 2025 | 12 Sep Shift 2
+  - ID: sscc8378b50a076a4b | Paper: SSC CGL 2025 | 13 Sep Shift 2
+  - ID: sscc896136e132e48d | Paper: SSC CGL 2025 | 13 Sep Shift 2
+  - ID: sscd16f04482beb433 | Paper: SSC CGL 2025 | 13 Sep Shift 2
+  - ID: ssc33b0f01c17d5f2b | Paper: SSC CGL 2024 | 10 Sep Shift 1
+  - ID: ssc3dad0307e1ce070 | Paper: SSC CGL 2024 | 11 Sep Shift 2
+  - ID: ssc42e09c69af984ea | Paper: SSC CGL 2024 | 9 Sep Shift 2

@@ -350,6 +350,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
+    minWidth: 0,
     minHeight: 52,
     gap: 10,
     backgroundColor: light.surfaceAlt,
@@ -357,6 +358,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: light.border,
     paddingHorizontal: 14,
+    overflow: 'hidden',
   },
   card: {
     backgroundColor: '#FFFFFF',

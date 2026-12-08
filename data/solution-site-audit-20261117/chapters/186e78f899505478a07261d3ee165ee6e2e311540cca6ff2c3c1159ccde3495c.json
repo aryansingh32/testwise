@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/ssc/steno/general-awareness/schemes-government/",
+  "exam": "ssc/steno",
+  "checked_at": "2026-11-17T14:22:15.698397+00:00",
+  "results": [
+    {
+      "id": "sscb5ae1dde6b7a332",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "aa434e8094d2231236636324e9ee5ee2ba232533b9cd0b1cabc09cf38f40b100",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/schemes-government/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    },
+    {
+      "id": "sscbccb2a3a106f6ee",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "866ac7240bdb4a4231eb1cf7e584ecf1cb7ea8742093c73a72c97b6290dbf226",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/schemes-government/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

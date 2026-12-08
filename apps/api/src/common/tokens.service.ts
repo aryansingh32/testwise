@@ -90,7 +90,7 @@ export class TokensService {
   async verifyAccess(owner: TokenOwner, token: string): Promise<AccessPayload> {
     try {
       const payload = await this.jwt.verifyAsync<AccessPayload>(token, { secret: this.verifyKey(owner), algorithms: ['HS256'] });
-      if (payload.typ !== (owner === 'USER' ? 'user' : 'admin')) throw new Error('wrong token type');
+      if (typeof payload.sub !== 'string' || !payload.sub || payload.typ !== (owner === 'USER' ? 'user' : 'admin')) throw new Error('wrong token type');
       return payload;
     } catch {
       throw new UnauthorizedException('Invalid or expired token');

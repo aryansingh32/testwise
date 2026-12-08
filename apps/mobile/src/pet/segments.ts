@@ -8,15 +8,16 @@ export interface SegmentEvaluation {
 
 /**
  * Deterministic, explainable audience segmentation computed strictly from verified
- * backend context, user preferences, and local interaction telemetry.
+ * backend context, user preferences, and consented local interaction telemetry.
  */
 export function evaluateSegments(
   ctx: PetContextDto | null,
   profile: PetBehaviorProfile | null,
-  prefs?: Pick<PetPreferences, 'promotionsDisabled'> | null,
+  prefs?: Partial<Pick<PetPreferences, 'promotionsDisabled' | 'hidden' | 'personalizationConsent'>> | null,
 ): SegmentEvaluation {
   const segments: PetSegmentId[] = [];
   const reasons: Partial<Record<PetSegmentId, string>> = {};
+  const personalized = prefs?.personalizationConsent !== false;
 
   const add = (id: PetSegmentId, reason: string) => {
     if (!reasons[id]) {
@@ -30,10 +31,13 @@ export function evaluateSegments(
   }
   if (!ctx) return { segments, reasons };
 
-  const accountAgeDays = ctx.user.accountAgeDays ?? (ctx.learning.testsCompleted === 0 && ctx.user.xp < 50 ? 1 : 7);
+  const accountAgeDays =
+    typeof ctx.user.accountAgeDays === 'number' && Number.isFinite(ctx.user.accountAgeDays)
+      ? ctx.user.accountAgeDays
+      : null;
   const paidOrders = ctx.commerce?.paidOrdersCount ?? 0;
 
-  if (accountAgeDays <= 3) {
+  if (accountAgeDays !== null && accountAgeDays <= 3) {
     add('newly_registered', `Account age ${accountAgeDays}d <= 3d`);
   }
   if (ctx.learning.testsCompleted < 2) {
@@ -61,10 +65,11 @@ export function evaluateSegments(
     add('exam_specific', `${ctx.user.examNames.length} exam target(s) configured`);
   }
 
-  const storeVisits = profile?.routeVisits['/store'] ?? 0;
+  const storeVisits = personalized ? (profile?.routeVisits['/store'] ?? 0) + (profile?.routeVisits['/series/:slug'] ?? 0) : 0;
   if (
     storeVisits > 0 ||
-    (ctx.commerce?.recommendedSeries?.length ?? 0) > 0 && (ctx.learning.testsCompleted >= 1 || profile?.persona === 'scholar')
+    ((ctx.commerce?.recommendedSeries?.length ?? 0) > 0 &&
+      (ctx.learning.testsCompleted >= 1 || (personalized && profile?.persona === 'scholar')))
   ) {
     add('premium_interested', 'Store interest or eligible exam series match');
   }
@@ -75,7 +80,14 @@ export function evaluateSegments(
     add('existing_customer', `${paidOrders} confirmed paid orders`);
   }
 
-  if ((profile?.topupVisits ?? 0) > 0 || (profile?.coinStage ?? 0) >= 1) {
+  const canMinorTopUp = !(ctx.user.isMinor && ctx.user.minorTopUpAllowed === false);
+  if (
+    personalized &&
+    ctx.wallet.enabled &&
+    ctx.wallet.topUpEnabled &&
+    canMinorTopUp &&
+    ((profile?.topupVisits ?? 0) > 0 || (profile?.coinStage ?? 0) >= 1)
+  ) {
     add('topup_explorer', 'Visited coin/top-up surfaces');
   }
 
@@ -93,11 +105,21 @@ export function evaluateSegments(
 
   if (
     ctx.competitions.upcomingRegistered.length > 0 ||
-    (profile?.routeVisits['/arena'] ?? 0) > 0 ||
-    profile?.persona === 'competitor'
+    (personalized && ((profile?.routeVisits['/arena'] ?? 0) > 0 || profile?.persona === 'competitor'))
   ) {
     add('event_interested', 'Arena engagement or upcoming registration');
   }
 
   return { segments, reasons };
+}
+
+/** Checks whether the user's active segments satisfy a rule's target segment filter. */
+export function matchesTargetSegments(
+  activeSegments: readonly PetSegmentId[],
+  targetSegments?: readonly PetSegmentId[] | null,
+): boolean {
+  if (!targetSegments || targetSegments.length === 0) return true;
+  if (activeSegments.length === 0) return false;
+  const activeSet = new Set<PetSegmentId>(activeSegments);
+  return targetSegments.some((seg) => activeSet.has(seg));
 }

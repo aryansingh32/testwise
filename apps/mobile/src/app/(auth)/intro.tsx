@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, FlatList, Platform, Pressable, StyleSheet, View, type ViewToken } from 'react-native';
+import { useAnimatedValue } from '../../lib/animated';
 import { Glow, Reveal, Sparkle, useReducedMotion } from '../../components/Depth';
 import { useAppWidth } from '../../components/WebShell';
 import { AppText, Avatar, Button, Screen, arena } from '../../components/ui';
@@ -65,7 +66,7 @@ export default function Intro() {
   const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const list = useRef<FlatList>(null);
-  const [scrollX] = useState(() => new Animated.Value(0));
+  const scrollX = useAnimatedValue(0);
   const onViewable = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
     if (viewableItems[0]?.index != null) setIndex(viewableItems[0].index);
   }, []);

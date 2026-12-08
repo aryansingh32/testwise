@@ -1,0 +1,19 @@
+﻿ref_id,exam,subject,type,review_status,issues,source_correct,proposed_labels,proposed_numeric,exact_answer,review_notes,source_solution_present,diagram_used
+PYQBOX-gate-cse_engineering-mathematics_36,gate-cse,engineering-mathematics,NUMERIC,DRAFT_REQUIRES_HUMAN_REVIEW,,2,,2,2,,False,False
+PYQBOX-gate-da_calculus--optimization_7,gate-da,calculus-optimization,NUMERIC,DRAFT_REQUIRES_HUMAN_REVIEW,,0.5,,0.5,0.5,,False,False
+PYQBOX-gate-ec_gate-ec-2010_60,gate-ec,gate-ec-mixed,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,C,C,,1623,,False,False
+PYQBOX-iat_2025_math_q6,iat,mathematics,MCQ_SINGLE,BLOCKED_SOURCE_REVIEW,source_key_disagrees_with_independent_solution,B,,,1/64,"Calculated value of the derivative at x = 1 is 1/64 (or 2^(-6)), but the available options are 4, 8, 16, 2. No choice is valid.",True,False
+PYQBOX-adv2-2009-P1-M-Q16,jee-advanced,mathematics,MCQ_SINGLE,BLOCKED_SOURCE_REVIEW,solver_needs_context|source_key_disagrees_with_independent_solution,A,,,,Missing the passage/paragraph definition for the set of matrices \Lambda from JEE Advanced 2009 Paper 1.,False,False
+PYQBOX-d6855824-826a-4462-9285-1023603190bd,jee-main,chemistry,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,B,B,,Albumin,,True,False
+PYQBOX-ca50c375-beb1-4131-82dd-e32d75eed092,neet,biology,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,B,B,,B,,True,False
+PYQBOX-863c8dc3-3cae-4e4b-a152-7e2a5a6f390f,next-paper-1,fluid-electrolyte-acid-base-disorders,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,B,B,,B,,True,False
+PYQBOX-sscebac4a2747e1c04,ssc-cgl,general-awareness,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,C,C,,C,,False,False
+PYQBOX-ssc04ef63f82264c93,ssc-chsl,general-awareness,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,D,D,,D,,False,False
+PYQBOX-ssc471fa412983cbea,ssc-cpo,quantitative-aptitude,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,C,C,,C,,False,False
+PYQBOX-sscaefd5f84cba27ec,ssc-gd,quantitative-aptitude,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,A,A,,A,,False,False
+PYQBOX-sscffb32d328b00b24,ssc-mts,general-awareness,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,C,C,,C,,False,False
+PYQBOX-ssc5ec2ce2c982b79d,ssc-steno,reasoning,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,A,A,,A,,False,False
+PYQBOX-gate-cse_compiler-design_23,gate-cse,compiler-design,MCQ_MULTI,DRAFT_REQUIRES_HUMAN_REVIEW,,"A,D","A,D",,"A, D",,False,False
+PYQBOX-gate-ec_gate-ec-2016-set-2_10,gate-ec,gate-ec-mixed,NUMERIC,DRAFT_REQUIRES_HUMAN_REVIEW,,0.25,,0.25,0.25,,False,False
+PYQBOX-ssc2d17c11ddc132ee,ssc-cgl,english,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,B,B,,B,,False,False
+PYQBOX-gate-cse_digital-logic_182,gate-cse,digital-logic,MCQ_SINGLE,DRAFT_REQUIRES_HUMAN_REVIEW,,C,C,,C,,False,True

@@ -1,0 +1,135 @@
+{
+  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "commit": "4669230",
+  "branch": "main",
+  "totalFiles": 298,
+  "inspectedFiles": 87,
+  "modules": {
+    "api": {
+      "path": "apps/api",
+      "files": 142,
+      "inspected": 45,
+      "status": "partial",
+      "submodules": {
+        "prisma": { "files": 1, "inspected": 1, "status": "complete", "lines": 2329 },
+        "pet": { "files": 4, "inspected": 3, "status": "partial", "lines": 3500 },
+        "wallet": { "files": 3, "inspected": 2, "status": "partial", "lines": 2000 },
+        "payments": { "files": 5, "inspected": 3, "status": "partial", "lines": 2500 },
+        "proctoring": { "files": 3, "inspected": 1, "status": "partial", "lines": 1200 },
+        "duels": { "files": 4, "inspected": 2, "status": "partial", "lines": 1500 },
+        "ai": { "files": 3, "inspected": 2, "status": "partial", "lines": 1000 },
+        "cms": { "files": 2, "inspected": 1, "status": "partial", "lines": 500 },
+        "admin": { "files": 11, "inspected": 6, "status": "partial", "lines": 8000 },
+        "referral": { "files": 2, "inspected": 2, "status": "complete", "lines": 500 },
+        "store": { "files": 2, "inspected": 1, "status": "partial", "lines": 500 },
+        "results": { "files": 2, "inspected": 1, "status": "partial", "lines": 800 },
+        "engagement": { "files": 3, "inspected": 2, "status": "partial", "lines": 600 },
+        "common": { "files": 8, "inspected": 5, "status": "partial", "lines": 1200 },
+        "tournaments": { "files": 3, "inspected": 1, "status": "partial", "lines": 800 },
+        "attempts": { "files": 3, "inspected": 0, "status": "uninspected", "lines": 800 },
+        "notifications": { "files": 2, "inspected": 0, "status": "uninspected", "lines": 400 },
+        "auth": { "files": 4, "inspected": 0, "status": "uninspected", "lines": 600 },
+        "public": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 200 },
+        "telemetry": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 300 },
+        "student": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 300 }
+      }
+    },
+    "mobile": {
+      "path": "apps/mobile",
+      "files": 85,
+      "inspected": 20,
+      "status": "partial",
+      "submodules": {
+        "pet": { "files": 8, "inspected": 6, "status": "partial", "lines": 6000 },
+        "screens": { "files": 25, "inspected": 2, "status": "partial", "lines": 4000 },
+        "components": { "files": 15, "inspected": 3, "status": "partial", "lines": 3000 },
+        "lib": { "files": 8, "inspected": 2, "status": "partial", "lines": 800 },
+        "theme": { "files": 3, "inspected": 0, "status": "uninspected", "lines": 400 }
+      }
+    },
+    "admin": {
+      "path": "apps/admin",
+      "files": 45,
+      "inspected": 15,
+      "status": "partial",
+      "submodules": {
+        "pages": { "files": 18, "inspected": 6, "status": "partial", "lines": 8000 },
+        "components": { "files": 15, "inspected": 3, "status": "partial", "lines": 2000 },
+        "lib": { "files": 5, "inspected": 2, "status": "partial", "lines": 600 }
+      }
+    },
+    "shared": {
+      "path": "packages/shared",
+      "files": 12,
+      "inspected": 5,
+      "status": "partial",
+      "submodules": {
+        "pet": { "files": 1, "inspected": 1, "status": "complete", "lines": 2188 },
+        "wallet": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 400 },
+        "schemas": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 500 },
+        "config": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 300 },
+        "api": { "files": 1, "inspected": 0, "status": "uninspected", "lines": 200 }
+      }
+    },
+    "web": {
+      "path": "apps/web",
+      "files": 14,
+      "inspected": 2,
+      "status": "partial",
+      "submodules": {
+        "pages": { "files": 8, "inspected": 1, "status": "partial", "lines": 1000 },
+        "components": { "files": 6, "inspected": 1, "status": "partial", "lines": 800 }
+      }
+    }
+  },
+  "files": [
+    { "path": "apps/api/prisma/schema.prisma", "lines": 2329, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/pet/pet.service.ts", "lines": 2300, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/pet/pet.controller.ts", "lines": 200, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/wallet/wallet.service.ts", "lines": 861, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/payments/payments.service.ts", "lines": 721, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/payments/ledger.service.ts", "lines": 78, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/payments/providers.ts", "lines": 320, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/proctoring/proctoring.service.ts", "lines": 799, "module": "api", "inspected": true, "status": "partial" },
+    { "path": "apps/api/src/duels/paid-duels.service.ts", "lines": 467, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/duels/duels.gateway.ts", "lines": 500, "module": "api", "inspected": true, "status": "partial" },
+    { "path": "apps/api/src/ai/ai.service.ts", "lines": 588, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/ai/ai.controller.ts", "lines": 273, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/cms/cms.controller.ts", "lines": 304, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/admin/admin.controller.ts", "lines": 800, "module": "api", "inspected": true, "status": "partial" },
+    { "path": "apps/api/src/admin/admin-ops.controller.ts", "lines": 800, "module": "api", "inspected": true, "status": "partial" },
+    { "path": "apps/api/src/admin/enterprise.controller.ts", "lines": 215, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/admin/enterprise-analytics.controller.ts", "lines": 468, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/admin/enterprise-operations.controller.ts", "lines": 901, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/admin/enterprise-payments.controller.ts", "lines": 274, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/admin/enterprise-security.controller.ts", "lines": 503, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/admin/enterprise-exports.controller.ts", "lines": 465, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/referral/referral.service.ts", "lines": 292, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/referral/referral-graph.ts", "lines": 16, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/store/store.service.ts", "lines": 207, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/results/results.service.ts", "lines": 396, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/engagement/engagement.services.ts", "lines": 88, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/engagement/game-coins.service.ts", "lines": 116, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/common/storage.service.ts", "lines": 139, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/common/tokens.service.ts", "lines": 147, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/common/redis.service.ts", "lines": 212, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/common/audit.service.ts", "lines": 47, "module": "api", "inspected": true, "status": "complete" },
+    { "path": "apps/api/src/tournaments/tournaments.service.ts", "lines": 800, "module": "api", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/pet/intelligence.ts", "lines": 1971, "module": "mobile", "inspected": true, "status": "complete" },
+    { "path": "apps/mobile/src/pet/PetProvider.tsx", "lines": 2837, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/pet/revenueOptimizer.ts", "lines": 804, "module": "mobile", "inspected": true, "status": "complete" },
+    { "path": "apps/mobile/src/pet/decisionEngine.ts", "lines": 400, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/pet/psychologyProfiler.ts", "lines": 400, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/pet/collectiveLearning.ts", "lines": 400, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/pet/behavior.ts", "lines": 300, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/pet/tracker.ts", "lines": 300, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/mobile/src/app/(tabs)/home.tsx", "lines": 800, "module": "mobile", "inspected": true, "status": "partial" },
+    { "path": "apps/admin/src/pages/PetStudio.tsx", "lines": 1893, "module": "admin", "inspected": true, "status": "partial" },
+    { "path": "apps/admin/src/pages/Wallet.tsx", "lines": 548, "module": "admin", "inspected": true, "status": "complete" },
+    { "path": "apps/admin/src/pages/Settings.tsx", "lines": 400, "module": "admin", "inspected": true, "status": "partial" },
+    { "path": "apps/admin/src/pages/Tournaments.tsx", "lines": 500, "module": "admin", "inspected": true, "status": "partial" },
+    { "path": "apps/admin/src/pages/QuestionEditor.tsx", "lines": 400, "module": "admin", "inspected": true, "status": "partial" },
+    { "path": "apps/admin/src/pages/Cms.tsx", "lines": 400, "module": "admin", "inspected": true, "status": "partial" },
+    { "path": "packages/shared/src/pet.ts", "lines": 2188, "module": "shared", "inspected": true, "status": "complete" }
+  ]
+}

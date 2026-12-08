@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Header } from '../components/Header';
 import { PetAnchor } from '../pet/anchors';
-import { PetHelpButton } from '../pet/PetProvider';
+import { PetHelpButton, usePetPage } from '../pet/PetProvider';
+import { usePetScrollContainer } from '../pet/scroll';
 import { AppText, Card, ErrorState, Loading, Screen, StateView } from '../components/ui';
 import { api } from '../lib/api';
 import { useLocalized } from '../lib/format';
@@ -24,13 +25,14 @@ const accColor = (a: number) => (a >= 75 ? palette.green : a >= 50 ? palette.amb
 export default function Analysis() {
   const { t } = useTranslation();
   const L = useLocalized();
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('analysis', 0);
+  usePetPage({ route: '/analysis', pageKey: 'analysis', scrollKey: 'analysis' });
   const { data, error, isLoading, refetch } = useQuery({ queryKey: ['analytics'], queryFn: () => api<Analytics>('/v1/me/analytics') });
   return (
     <Screen>
-      <Header title={t('analysis.title')} fallback="/profile" petAnchorId="analysis.overview" />
+      <Header title={t('analysis.title')} fallback="/profile" petAnchorId="analysis.overview" right={<PetHelpButton />} />
       {isLoading ? <Loading /> : error || !data ? <ErrorState error={error} onRetry={refetch} /> : (
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
-          <PetHelpButton />
+        <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
           <PetAnchor id="analysis.summary">
           <View style={{ flexDirection: 'row', gap: 12 }}>
             {[
@@ -46,16 +48,18 @@ export default function Analysis() {
           </View>
           </PetAnchor>
 
-          <Pressable accessibilityRole="button" onPress={() => router.push('/mistakes')}>
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={styles.icon}><Ionicons name="bookmarks" size={20} color="#FFFFFF" /></View>
-              <View style={{ flex: 1 }}>
-                <AppText weight="bold" size={15}>{t('analysis.mistakes')}</AppText>
-                <AppText size={12} muted>{t('analysis.mistakesBody')}</AppText>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
-            </Card>
-          </Pressable>
+          <PetAnchor id="analysis.mistakesCta">
+            <Pressable accessibilityRole="button" onPress={() => router.push('/mistakes')}>
+              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <View style={styles.icon}><Ionicons name="bookmarks" size={20} color="#FFFFFF" /></View>
+                <View style={{ flex: 1 }}>
+                  <AppText weight="bold" size={15}>{t('analysis.mistakes')}</AppText>
+                  <AppText size={12} muted>{t('analysis.mistakesBody')}</AppText>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color="#D1D5DB" />
+              </Card>
+            </Pressable>
+          </PetAnchor>
 
           {data.testsTaken === 0 ? (
             <StateView icon="analytics-outline" title={t('analysis.empty')} />

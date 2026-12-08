@@ -21,7 +21,7 @@
 	}
 
 	# HTTP API: two stateless replicas, least-connections, drained automatically when /health says 503.
-	@api path /v1/* /health /verify/* /uploads/*
+	@api path /v1/* /health /verify/* /uploads/* /payment-return /join
 	handle @api {
 		reverse_proxy 127.0.0.1:4001 127.0.0.1:4002 {
 			lb_policy least_conn

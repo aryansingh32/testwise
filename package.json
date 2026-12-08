@@ -11,9 +11,24 @@
     "db:seed": "pnpm --filter @testwise/api seed",
     "typecheck": "pnpm -r typecheck",
     "load-test:api": "node apps/api/scripts/load-test.mjs",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "audit:fix": "pnpm audit --fix",
+    "audit:ci": "pnpm audit --prod --audit-level=high"
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn": "^7.1.0",
+      "websocket-driver": "^0.8.0",
+      "decode-uri-component": "^0.5.1",
+      "zod": "^4.6.6",
+      "effect": "^3.22.1",
+      "engine.io": "^6.6.12",
+      "minimatch": "^11.0.10",
+      "fast-uri": "^3.1.9",
+      "node-forge": "^1.4.4"
+    }
   }
 }

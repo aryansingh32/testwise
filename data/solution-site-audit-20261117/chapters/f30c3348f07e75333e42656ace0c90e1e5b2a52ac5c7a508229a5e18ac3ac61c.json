@@ -1,0 +1,127 @@
+{
+  "chapter_url": "/jee/advanced/chemistry/s-block-elements/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:10:50.860880+00:00",
+  "results": [
+    {
+      "id": "adv2-2011-P1-C-Q18",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 5",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "7b1e8ba8bbc734d77e46649008c59598401d0e83dc54cae45dd7fed6c00100e4",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/reaction-of-br-2-with-na-2-co-3-in-aqueous-solution-adv2-201/"
+    },
+    {
+      "id": "adv2-2009-P1-C-Q9",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct options: A, B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "8e2bee140487568f5073bcba2b93772c9afed2c06274a9e5d4ea7ad5a56ef5b9",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/the-compound-s-formed-upon-combustion-of-sodium-metal-adv2-200/"
+    },
+    {
+      "id": "adv2-2008-P1-C-Q4",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "4d220be7d253d1744f53a24630e476fd5b7a34bb5636118d7321032bac88bee8",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/aqueous-solution-of-na-2s-2o-3-on-reaction-with-cl-2-adv2-200/"
+    },
+    {
+      "id": "adv2-2007-P2-C-Q10",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "f24e951ca7d890110dcf3765e2c1fa4c892e536c8ce88f12743e0dcec640da41",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/statement-1-alkali-metals-dissolve-in-liquid-ammonia-adv2-200/"
+    },
+    {
+      "id": "adv2-2006-P1-C-Q3",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: A",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "7ddff065335887a56db605cd06beeb631af5d569a74bb612ed631b037ac93dc2",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/chemistry/s-block-elements/mgso-4-on-reaction-with-nh-4-oh-and-na-2-hpo-4-forms-a-adv2-200/"
+    }
+  ]
+}

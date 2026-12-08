@@ -1,0 +1,33 @@
+{
+  "chapter_url": "/jee/main/physics/mathematics-in-physics/",
+  "exam": "jee/main",
+  "checked_at": "2026-11-17T14:12:25.024758+00:00",
+  "results": [
+    {
+      "id": "518e7a9b-0c70-4653-abb0-c769947fb736",
+      "site_status": "site_explanation_present",
+      "raw_solution_text_length": 2320,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 2296,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": true,
+      "turbo_substantive_solution": true,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "8115d39329f8a3eafc38155224a833da3f9129e86243d6b246ea1162c7bede57",
+      "recovered_solution_v4": "The average length is calculated by summing the individual measurements and dividing by the number of measurements: \n Average length $= \\frac{20.00 + 19.75 + 17.01 + 18.25}{4} = \\frac{75.01}{4} = 18.7525 \\mathrm{~cm}$ . \n Next, the deviation of each measurement from the average length (absolute error) is determined: \n $|20.00 - 18.7525| = 1.2475 \\mathrm{~cm}$ $|19.75 - 18.7525| = 0.9975 \\mathrm{~cm}$ $|17.01 - 18.7525| = 1.7425 \\mathrm{~cm}$ $|18.25 - 18.7525| = 0.5025 \\mathrm{~cm}$ \n The mean absolute error is found by averaging these absolute errors: \n Mean absolute error $= \\frac{1.2475 + 0.9975 + 1.7425 + 0.5025}{4} = \\frac{4.49}{4} = 1.1225 \\mathrm{~cm}$ . \n Finally, the relative error is computed by dividing the mean absolute error by the average length: \n Relative error $= \\frac{1.1225}{18.7525} \\approx 0.06$ .",
+      "recovered_solution_turbo": "The average length is calculated by summing the individual measurements and dividing by the number of measurements: \n Average length $= \\frac{20.00 + 19.75 + 17.01 + 18.25}{4} = \\frac{75.01}{4} = 18.7525 \\mathrm{~cm}$ . \n Next, the deviation of each measurement from the average length (absolute error) is determined: \n $|20.00 - 18.7525| = 1.2475 \\mathrm{~cm}$ $|19.75 - 18.7525| = 0.9975 \\mathrm{~cm}$ $|17.01 - 18.7525| = 1.7425 \\mathrm{~cm}$ $|18.25 - 18.7525| = 0.5025 \\mathrm{~cm}$ \n The mean absolute error is found by averaging these absolute errors: \n Mean absolute error $= \\frac{1.2475 + 0.9975 + 1.7425 + 0.5025}{4} = \\frac{4.49}{4} = 1.1225 \\mathrm{~cm}$ . \n Finally, the relative error is computed by dividing the mean absolute error by the average length: \n Relative error $= \\frac{1.1225}{18.7525} \\approx 0.06$ .",
+      "control": true,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/main/physics/mathematics-in-physics/q0.json",
+      "source_solution_missing": false,
+      "source_share_url": "https://pyqbox.com/jee/main/physics/mathematics-in-physics/four-persons-measure-the-length-of-a-rod-as-20-00-cm-518e7a9b/"
+    }
+  ]
+}

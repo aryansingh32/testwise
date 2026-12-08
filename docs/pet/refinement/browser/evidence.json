@@ -1,0 +1,1186 @@
+{
+  "fixture": true,
+  "states": [
+    {
+      "width": 320,
+      "trace": [
+        {
+          "state": "pet-state-GREETING",
+          "time": 2049.39999999851
+        },
+        {
+          "state": "pet-state-JUMPING",
+          "time": 5046.79999999702
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "width": 320,
+      "performance": {
+        "lcp": 2176,
+        "cls": 0.1418202835648148,
+        "inp": null,
+        "shifts": [
+          {
+            "at": 1019,
+            "value": 0.008888888888888889,
+            "sources": [
+              {
+                "html": "<body>\n    <!-- Use static rendering with Expo Router to support running without JavaScript. -->\n    <noscript>\n      You need to enable JavaScript to run this app.\n    </noscript>\n    <!-- The root e",
+                "previous": [
+                  8,
+                  8,
+                  304,
+                  892
+                ],
+                "current": [
+                  0,
+                  0,
+                  320,
+                  900
+                ]
+              }
+            ]
+          },
+          {
+            "at": 1817.8999999985099,
+            "value": 0.13021201388888887,
+            "sources": [
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; align-items: center; gap: 10px;\"><div class=\"css-g5y9jx r-1awozwy r-m0idy1 r-1q9bdsx r-eu3ka r-1777fci r-1aockid\"><div dir=\"auto\" class=\"css-146c3p1",
+                "previous": [
+                  20,
+                  16,
+                  119.71875,
+                  40
+                ],
+                "current": [
+                  20,
+                  12,
+                  136.5625,
+                  40
+                ]
+              },
+              {
+                "html": "<div class=\"css-g5y9jx\" style=\"flex-direction: row; gap: 8px;\"><div class=\"css-g5y9jx\" data-testid=\"pet-anchor-home.coins\"><div class=\"css-g5y9jx r-1awozwy r-1skz2e0 r-16uyjmq r-18u37iz\"><button aria-",
+                "previous": [
+                  150.5,
+                  12,
+                  149.5,
+                  48
+                ],
+                "current": [
+                  20,
+                  60,
+                  151.90625,
+                  48
+                ]
+              },
+              {
+                "html": "<div aria-label=\"Loading…\" role=\"progressbar\" class=\"css-g5y9jx r-1awozwy r-uaa2di r-1777fci r-1qrrd7t r-cxgwc0\" style=\"flex: 1 1 0%;\"><div role=\"progressbar\" aria-valuemax=\"1\" aria-valuemin=\"0\" class",
+                "previous": [
+                  0,
+                  72,
+                  320,
+                  754
+                ],
+                "current": [
+                  0,
+                  120,
+                  320,
+                  706
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  74.328125,
+                  869.5,
+                  43.328125,
+                  17
+                ],
+                "current": [
+                  68.125,
+                  869.5,
+                  55.734375,
+                  17
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"label\" class=\"css-146c3p1 r-dnmrzs r-1udh08x r-1udbk01 r-3s2u2q r-1iln25a\" style=\"font-family: PlusJakartaSans_700Bold; font-size: 12px; color: rgb(107, 114, 128); lin",
+                "previous": [
+                  138.015625,
+                  869.5,
+                  43.953125,
+                  17
+                ],
+                "current": [
+                  134.90625,
+                  869.5,
+                  50.1875,
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "at": 2070.10000000149,
+            "value": 0.0003844270833333333,
+            "sources": [
+              {
+                "html": "<button aria-label=\"How coins work\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-1fuqb1j r-1777fci r-1pl7oy7 r-rwqe4o\" type=\"button\"><div dir=\"auto\" class=\"css-146c3p1 ",
+                "previous": [
+                  67.90625,
+                  60,
+                  48,
+                  48
+                ],
+                "current": [
+                  85.0625,
+                  60,
+                  48,
+                  48
+                ]
+              },
+              {
+                "html": "<button aria-label=\"Notifications\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-1w914xz r-1fuqb1j r-h3s6tt r-1777fci r-rwqe4o\" type=\"button\"><div dir=\"auto\" class=\"css-",
+                "previous": [
+                  123.90625,
+                  60,
+                  48,
+                  48
+                ],
+                "current": [
+                  141.0625,
+                  60,
+                  48,
+                  48
+                ]
+              }
+            ]
+          },
+          {
+            "at": 2112.6999999955297,
+            "value": 0.0023349537037037037,
+            "sources": [
+              {
+                "html": "<button aria-label=\"Quiz battle. Answer faster than another student\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1w914xz r-1il36b r-1867qdf r-rs99b7 r-ojf8lh r-1aiv68t r-nsbfu8 ",
+                "previous": [
+                  20,
+                  721,
+                  130.9375,
+                  105
+                ],
+                "current": [
+                  20,
+                  743,
+                  130.9375,
+                  83
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"body\" class=\"css-146c3p1\" style=\"font-family: PlusJakartaSans_400Regular; font-size: 14px; color: rgb(107, 114, 128); line-height: 22px;\">Answer faster than another st",
+                "previous": [
+                  37,
+                  822,
+                  96.9375,
+                  4
+                ],
+                "current": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "html": "<button aria-label=\"Fix mistakes. Revise questions you got wrong\" role=\"button\" tabindex=\"0\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1w914xz r-1il36b r-1867qdf r-rs99b7 r-ojf8lh r-1aiv68t r-nsbfu8 r-1",
+                "previous": [
+                  159.0625,
+                  721,
+                  130.9375,
+                  105
+                ],
+                "current": [
+                  159.0625,
+                  743,
+                  130.9375,
+                  83
+                ]
+              },
+              {
+                "html": "<div dir=\"auto\" data-typography=\"body\" class=\"css-146c3p1\" style=\"font-family: PlusJakartaSans_400Regular; font-size: 14px; color: rgb(107, 114, 128); line-height: 22px;\">Revise questions you got wron",
+                "previous": [
+                  176.0625,
+                  822,
+                  98,
+                  4
+                ],
+                "current": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "resources": 106
+    },
+    {
+      "width": 320,
+      "spotlight": true
+    }
+  ],
+  "errors": [],
+  "console": [
+    {
+      "type": "warning",
+      "args": [
+        "[expo-notifications] Listening to push token changes is not yet fully supported on web. Adding a listener will have no effect."
+      ],
+      "stack": {
+        "callFrames": [
+          {
+            "functionName": "addListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 3493,
+            "columnNumber": 219
+          },
+          {
+            "functionName": "_e.addPushTokenListener",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 3509,
+            "columnNumber": 174
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 3498,
+            "columnNumber": 1327
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 3494,
+            "columnNumber": 2209
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 3490,
+            "columnNumber": 4002
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 3376,
+            "columnNumber": 1040
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 858,
+            "columnNumber": 2725
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 1563
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 25,
+            "columnNumber": 182
+          },
+          {
+            "functionName": "f",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 2067
+          },
+          {
+            "functionName": "a",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 1491
+          },
+          {
+            "functionName": "i",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 1,
+            "columnNumber": 585
+          },
+          {
+            "functionName": "get",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 24,
+            "columnNumber": 110
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 24,
+            "columnNumber": 2431
+          },
+          {
+            "functionName": "loadRoute",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 763,
+            "columnNumber": 2785
+          },
+          {
+            "functionName": "R",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 763,
+            "columnNumber": 6857
+          },
+          {
+            "functionName": "s",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 763,
+            "columnNumber": 3805
+          },
+          {
+            "functionName": "e.getRoutes",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 763,
+            "columnNumber": 133
+          },
+          {
+            "functionName": "n",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 762,
+            "columnNumber": 276
+          },
+          {
+            "functionName": "e.useStore",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 557,
+            "columnNumber": 325
+          },
+          {
+            "functionName": "T",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 820,
+            "columnNumber": 2057
+          },
+          {
+            "functionName": "co",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 53708
+          },
+          {
+            "functionName": "ri",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 76686
+          },
+          {
+            "functionName": "ki",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 86947
+          },
+          {
+            "functionName": "Pc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 122026
+          },
+          {
+            "functionName": "zc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 121998
+          },
+          {
+            "functionName": "Cc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 121863
+          },
+          {
+            "functionName": "fc",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 117418
+          },
+          {
+            "functionName": "rf",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 162,
+            "columnNumber": 129394
+          },
+          {
+            "functionName": "q",
+            "scriptId": "6",
+            "url": "http://127.0.0.1:45535/_expo/static/js/web/entry-3df065337c1fcc9ce2fd4dad7ea0ea33.js",
+            "lineNumber": 174,
+            "columnNumber": 1530
+          }
+        ]
+      }
+    }
+  ],
+  "recording": [
+    {
+      "file": "00000.jpg",
+      "timestamp": 1796062078.119378
+    },
+    {
+      "file": "00001.jpg",
+      "timestamp": 1796062078.884507
+    },
+    {
+      "file": "00002.jpg",
+      "timestamp": 1796062078.966908
+    },
+    {
+      "file": "00003.jpg",
+      "timestamp": 1796062079.020174
+    },
+    {
+      "file": "00004.jpg",
+      "timestamp": 1796062079.072146
+    },
+    {
+      "file": "00005.jpg",
+      "timestamp": 1796062079.11861
+    },
+    {
+      "file": "00006.jpg",
+      "timestamp": 1796062079.177355
+    },
+    {
+      "file": "00007.jpg",
+      "timestamp": 1796062079.279718
+    },
+    {
+      "file": "00008.jpg",
+      "timestamp": 1796062079.32727
+    },
+    {
+      "file": "00009.jpg",
+      "timestamp": 1796062079.375897
+    },
+    {
+      "file": "00010.jpg",
+      "timestamp": 1796062080.818837
+    },
+    {
+      "file": "00011.jpg",
+      "timestamp": 1796062081.187672
+    },
+    {
+      "file": "00012.jpg",
+      "timestamp": 1796062081.551954
+    },
+    {
+      "file": "00013.jpg",
+      "timestamp": 1796062082.157207
+    },
+    {
+      "file": "00014.jpg",
+      "timestamp": 1796062082.234493
+    },
+    {
+      "file": "00015.jpg",
+      "timestamp": 1796062082.2703
+    },
+    {
+      "file": "00016.jpg",
+      "timestamp": 1796062082.327588
+    },
+    {
+      "file": "00017.jpg",
+      "timestamp": 1796062082.37255
+    },
+    {
+      "file": "00018.jpg",
+      "timestamp": 1796062082.421872
+    },
+    {
+      "file": "00019.jpg",
+      "timestamp": 1796062082.474875
+    },
+    {
+      "file": "00020.jpg",
+      "timestamp": 1796062082.524192
+    },
+    {
+      "file": "00021.jpg",
+      "timestamp": 1796062082.570641
+    },
+    {
+      "file": "00022.jpg",
+      "timestamp": 1796062082.674931
+    },
+    {
+      "file": "00023.jpg",
+      "timestamp": 1796062082.728377
+    },
+    {
+      "file": "00024.jpg",
+      "timestamp": 1796062082.793217
+    },
+    {
+      "file": "00025.jpg",
+      "timestamp": 1796062082.891806
+    },
+    {
+      "file": "00026.jpg",
+      "timestamp": 1796062083.010428
+    },
+    {
+      "file": "00027.jpg",
+      "timestamp": 1796062083.07382
+    },
+    {
+      "file": "00028.jpg",
+      "timestamp": 1796062083.146126
+    },
+    {
+      "file": "00029.jpg",
+      "timestamp": 1796062083.260213
+    },
+    {
+      "file": "00030.jpg",
+      "timestamp": 1796062083.286489
+    },
+    {
+      "file": "00031.jpg",
+      "timestamp": 1796062083.340968
+    },
+    {
+      "file": "00032.jpg",
+      "timestamp": 1796062083.387452
+    },
+    {
+      "file": "00033.jpg",
+      "timestamp": 1796062083.436625
+    },
+    {
+      "file": "00034.jpg",
+      "timestamp": 1796062083.489784
+    },
+    {
+      "file": "00035.jpg",
+      "timestamp": 1796062083.537714
+    },
+    {
+      "file": "00036.jpg",
+      "timestamp": 1796062083.586286
+    },
+    {
+      "file": "00037.jpg",
+      "timestamp": 1796062083.637159
+    },
+    {
+      "file": "00038.jpg",
+      "timestamp": 1796062083.691771
+    },
+    {
+      "file": "00039.jpg",
+      "timestamp": 1796062083.737291
+    },
+    {
+      "file": "00040.jpg",
+      "timestamp": 1796062083.794388
+    },
+    {
+      "file": "00041.jpg",
+      "timestamp": 1796062083.840174
+    },
+    {
+      "file": "00042.jpg",
+      "timestamp": 1796062083.896916
+    },
+    {
+      "file": "00043.jpg",
+      "timestamp": 1796062083.937266
+    },
+    {
+      "file": "00044.jpg",
+      "timestamp": 1796062083.988968
+    },
+    {
+      "file": "00045.jpg",
+      "timestamp": 1796062084.056668
+    },
+    {
+      "file": "00046.jpg",
+      "timestamp": 1796062084.19138
+    },
+    {
+      "file": "00047.jpg",
+      "timestamp": 1796062084.296514
+    },
+    {
+      "file": "00048.jpg",
+      "timestamp": 1796062084.322847
+    },
+    {
+      "file": "00049.jpg",
+      "timestamp": 1796062084.389104
+    },
+    {
+      "file": "00050.jpg",
+      "timestamp": 1796062084.437663
+    },
+    {
+      "file": "00051.jpg",
+      "timestamp": 1796062084.491387
+    },
+    {
+      "file": "00052.jpg",
+      "timestamp": 1796062084.54464
+    },
+    {
+      "file": "00053.jpg",
+      "timestamp": 1796062084.586253
+    },
+    {
+      "file": "00054.jpg",
+      "timestamp": 1796062084.637487
+    },
+    {
+      "file": "00055.jpg",
+      "timestamp": 1796062084.686942
+    },
+    {
+      "file": "00056.jpg",
+      "timestamp": 1796062084.735034
+    },
+    {
+      "file": "00057.jpg",
+      "timestamp": 1796062084.809239
+    },
+    {
+      "file": "00058.jpg",
+      "timestamp": 1796062084.853825
+    },
+    {
+      "file": "00059.jpg",
+      "timestamp": 1796062084.901705
+    },
+    {
+      "file": "00060.jpg",
+      "timestamp": 1796062084.953301
+    },
+    {
+      "file": "00061.jpg",
+      "timestamp": 1796062085.002868
+    },
+    {
+      "file": "00062.jpg",
+      "timestamp": 1796062085.053641
+    },
+    {
+      "file": "00063.jpg",
+      "timestamp": 1796062085.101714
+    },
+    {
+      "file": "00064.jpg",
+      "timestamp": 1796062085.165138
+    },
+    {
+      "file": "00065.jpg",
+      "timestamp": 1796062085.219088
+    },
+    {
+      "file": "00066.jpg",
+      "timestamp": 1796062085.261889
+    },
+    {
+      "file": "00067.jpg",
+      "timestamp": 1796062085.305381
+    },
+    {
+      "file": "00068.jpg",
+      "timestamp": 1796062085.353515
+    },
+    {
+      "file": "00069.jpg",
+      "timestamp": 1796062085.403425
+    },
+    {
+      "file": "00070.jpg",
+      "timestamp": 1796062085.453275
+    },
+    {
+      "file": "00071.jpg",
+      "timestamp": 1796062085.506235
+    },
+    {
+      "file": "00072.jpg",
+      "timestamp": 1796062085.55364
+    },
+    {
+      "file": "00073.jpg",
+      "timestamp": 1796062085.607276
+    },
+    {
+      "file": "00074.jpg",
+      "timestamp": 1796062085.652841
+    },
+    {
+      "file": "00075.jpg",
+      "timestamp": 1796062085.725029
+    },
+    {
+      "file": "00076.jpg",
+      "timestamp": 1796062085.975523
+    },
+    {
+      "file": "00077.jpg",
+      "timestamp": 1796062086.071748
+    },
+    {
+      "file": "00078.jpg",
+      "timestamp": 1796062086.124625
+    },
+    {
+      "file": "00079.jpg",
+      "timestamp": 1796062086.193918
+    },
+    {
+      "file": "00080.jpg",
+      "timestamp": 1796062086.237868
+    },
+    {
+      "file": "00081.jpg",
+      "timestamp": 1796062086.307879
+    },
+    {
+      "file": "00082.jpg",
+      "timestamp": 1796062086.357928
+    },
+    {
+      "file": "00083.jpg",
+      "timestamp": 1796062086.402245
+    },
+    {
+      "file": "00084.jpg",
+      "timestamp": 1796062086.452943
+    },
+    {
+      "file": "00085.jpg",
+      "timestamp": 1796062086.503908
+    },
+    {
+      "file": "00086.jpg",
+      "timestamp": 1796062086.555804
+    },
+    {
+      "file": "00087.jpg",
+      "timestamp": 1796062086.60535
+    },
+    {
+      "file": "00088.jpg",
+      "timestamp": 1796062086.654351
+    },
+    {
+      "file": "00089.jpg",
+      "timestamp": 1796062086.702116
+    },
+    {
+      "file": "00090.jpg",
+      "timestamp": 1796062086.754347
+    },
+    {
+      "file": "00091.jpg",
+      "timestamp": 1796062086.802281
+    },
+    {
+      "file": "00092.jpg",
+      "timestamp": 1796062086.852182
+    },
+    {
+      "file": "00093.jpg",
+      "timestamp": 1796062086.914759
+    },
+    {
+      "file": "00094.jpg",
+      "timestamp": 1796062086.954681
+    },
+    {
+      "file": "00095.jpg",
+      "timestamp": 1796062087.012218
+    },
+    {
+      "file": "00096.jpg",
+      "timestamp": 1796062087.062536
+    },
+    {
+      "file": "00097.jpg",
+      "timestamp": 1796062087.104181
+    },
+    {
+      "file": "00098.jpg",
+      "timestamp": 1796062087.15569
+    },
+    {
+      "file": "00099.jpg",
+      "timestamp": 1796062087.254887
+    },
+    {
+      "file": "00100.jpg",
+      "timestamp": 1796062087.47338
+    },
+    {
+      "file": "00101.jpg",
+      "timestamp": 1796062087.577536
+    },
+    {
+      "file": "00102.jpg",
+      "timestamp": 1796062087.63659
+    },
+    {
+      "file": "00103.jpg",
+      "timestamp": 1796062087.691814
+    },
+    {
+      "file": "00104.jpg",
+      "timestamp": 1796062087.741202
+    },
+    {
+      "file": "00105.jpg",
+      "timestamp": 1796062087.786561
+    },
+    {
+      "file": "00106.jpg",
+      "timestamp": 1796062087.838458
+    },
+    {
+      "file": "00107.jpg",
+      "timestamp": 1796062087.887963
+    },
+    {
+      "file": "00108.jpg",
+      "timestamp": 1796062087.937588
+    },
+    {
+      "file": "00109.jpg",
+      "timestamp": 1796062087.989935
+    },
+    {
+      "file": "00110.jpg",
+      "timestamp": 1796062088.037297
+    },
+    {
+      "file": "00111.jpg",
+      "timestamp": 1796062088.085735
+    },
+    {
+      "file": "00112.jpg",
+      "timestamp": 1796062088.14985
+    },
+    {
+      "file": "00113.jpg",
+      "timestamp": 1796062088.191131
+    },
+    {
+      "file": "00114.jpg",
+      "timestamp": 1796062088.23895
+    },
+    {
+      "file": "00115.jpg",
+      "timestamp": 1796062088.291568
+    },
+    {
+      "file": "00116.jpg",
+      "timestamp": 1796062088.339685
+    },
+    {
+      "file": "00117.jpg",
+      "timestamp": 1796062088.641184
+    },
+    {
+      "file": "00118.jpg",
+      "timestamp": 1796062088.715233
+    },
+    {
+      "file": "00119.jpg",
+      "timestamp": 1796062088.837062
+    },
+    {
+      "file": "00120.jpg",
+      "timestamp": 1796062089.070641
+    },
+    {
+      "file": "00121.jpg",
+      "timestamp": 1796062089.14024
+    },
+    {
+      "file": "00122.jpg",
+      "timestamp": 1796062089.187575
+    },
+    {
+      "file": "00123.jpg",
+      "timestamp": 1796062089.236877
+    },
+    {
+      "file": "00124.jpg",
+      "timestamp": 1796062089.289768
+    },
+    {
+      "file": "00125.jpg",
+      "timestamp": 1796062089.337964
+    },
+    {
+      "file": "00126.jpg",
+      "timestamp": 1796062089.386046
+    },
+    {
+      "file": "00127.jpg",
+      "timestamp": 1796062089.438825
+    },
+    {
+      "file": "00128.jpg",
+      "timestamp": 1796062089.48697
+    },
+    {
+      "file": "00129.jpg",
+      "timestamp": 1796062089.536317
+    },
+    {
+      "file": "00130.jpg",
+      "timestamp": 1796062089.586863
+    },
+    {
+      "file": "00131.jpg",
+      "timestamp": 1796062089.63993
+    },
+    {
+      "file": "00132.jpg",
+      "timestamp": 1796062089.687636
+    },
+    {
+      "file": "00133.jpg",
+      "timestamp": 1796062089.737385
+    },
+    {
+      "file": "00134.jpg",
+      "timestamp": 1796062089.789259
+    },
+    {
+      "file": "00135.jpg",
+      "timestamp": 1796062089.843341
+    },
+    {
+      "file": "00136.jpg",
+      "timestamp": 1796062089.898732
+    },
+    {
+      "file": "00137.jpg",
+      "timestamp": 1796062089.941504
+    },
+    {
+      "file": "00138.jpg",
+      "timestamp": 1796062090.030423
+    },
+    {
+      "file": "00139.jpg",
+      "timestamp": 1796062090.074029
+    },
+    {
+      "file": "00140.jpg",
+      "timestamp": 1796062090.140207
+    },
+    {
+      "file": "00141.jpg",
+      "timestamp": 1796062090.19177
+    },
+    {
+      "file": "00142.jpg",
+      "timestamp": 1796062090.289658
+    },
+    {
+      "file": "00143.jpg",
+      "timestamp": 1796062090.44932
+    },
+    {
+      "file": "00144.jpg",
+      "timestamp": 1796062090.509263
+    },
+    {
+      "file": "00145.jpg",
+      "timestamp": 1796062090.557547
+    },
+    {
+      "file": "00146.jpg",
+      "timestamp": 1796062090.610832
+    },
+    {
+      "file": "00147.jpg",
+      "timestamp": 1796062090.669107
+    },
+    {
+      "file": "00148.jpg",
+      "timestamp": 1796062090.703785
+    },
+    {
+      "file": "00149.jpg",
+      "timestamp": 1796062090.754461
+    },
+    {
+      "file": "00150.jpg",
+      "timestamp": 1796062090.804857
+    },
+    {
+      "file": "00151.jpg",
+      "timestamp": 1796062090.853136
+    },
+    {
+      "file": "00152.jpg",
+      "timestamp": 1796062090.903079
+    },
+    {
+      "file": "00153.jpg",
+      "timestamp": 1796062090.951408
+    },
+    {
+      "file": "00154.jpg",
+      "timestamp": 1796062091.005106
+    },
+    {
+      "file": "00155.jpg",
+      "timestamp": 1796062091.054152
+    }
+  ]
+}

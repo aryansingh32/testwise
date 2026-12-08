@@ -1,0 +1,29 @@
+{
+  "chapter_url": "/gate/cse/operating-system/intermediate-code-generation/",
+  "exam": "gate/cse",
+  "checked_at": "2026-11-17T14:06:49.252607+00:00",
+  "results": [
+    {
+      "id": "gate-cse_operating-system_162",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "cb9c6955c6eb6b45273e1a596c1d21eba6b2efd25fc06827bb616e2adf9861b2",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/gate/cse/operating-system/intermediate-code-generation/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/gate/cse/operating-system/intermediate-code-generation/which-one-of-the-following-is-false-gate-cse/"
+    }
+  ]
+}

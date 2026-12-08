@@ -1,0 +1,1373 @@
+{
+  "fixtureOnly": true,
+  "complete": true,
+  "validation": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "webExport": "passed",
+    "typographyDetector": [],
+    "nativeDeviceTested": false
+  },
+  "results": [
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf601\nTestwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\nHi Study \ud83d\udc4b\nWhat would you like to do today?\n\uf316\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today ",
+      "pageText": "\uf601\nTestwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\nHi Study \ud83d\udc4b\nWhat would you like to do today?\n\uf316\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic \u2192\n\uf1a5\nPractice tests\nMock tests for your exam\n\uf601\nLive contests\nTake a test with everyone and see your rank\n\uf316\nQuiz battle\nAnswer faster than another student\n\uf514\nFix mistakes\nRevise questions you got wrong\n\uf1c1\nPage guide\n\uf382\nHome\n\uf602\nCompete\n\uf2b4\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\uf1c1\nPage guide\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\nTest War\nFree\nMathematics \u2014 weekly practice challenge\n",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\uf1c1\nPage guide\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\nTest War\nFree\nMathematics \u2014 weekly practice challenge\n25 Qs \u00b7 30 min\n128 / 500 joined\n\uf5de\n32d 17h 09m\n\uf383\nHome\n\uf601\nCompete\n\uf2b4\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "My Tests\nContests\nTest series\nResults\n\uf602\nYou haven't joined a contest yet.\nBrowse\n\uf383\nHome\n\uf602\nCompete\n\uf2b3\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "pageText": "My Tests\nContests\nTest series\nResults\n\uf602\nYou haven't joined a contest yet.\nBrowse\n\uf383\nHome\n\uf602\nCompete\n\uf2b3\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/store",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Practice tests\nPick a test series for your exam\n\uf1c1\nPage guide\n\uf55f\n\uf48b\nFilters\n1 series available\nPractice\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\nClass 10 \u00b7 12 tests\nFre",
+      "pageText": "Practice tests\nPick a test series for your exam\n\uf1c1\nPage guide\n\uf55f\n\uf48b\nFilters\n1 series available\nPractice\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\nClass 10 \u00b7 12 tests\nFree\n\uf134\n\uf383\nHome\n\uf602\nCompete\n\uf2b4\nMy Tests\n\uf15e\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/profile",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\uf313\n3\nDay streak\n\uf316\n165\nXP\n\uf2b3\n12\nTests taken\nYour progress\n\uf11c\nPerformance\n\uf23b\n\uf626\nWallet\n\uf23b\n\uf50f\nPayments & receipts\n\uf23b\nSettings\n\uf3a9\nApp lang",
+      "pageText": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\uf313\n3\nDay streak\n\uf316\n165\nXP\n\uf2b3\n12\nTests taken\nYour progress\n\uf11c\nPerformance\n\uf23b\n\uf626\nWallet\n\uf23b\n\uf50f\nPayments & receipts\n\uf23b\nSettings\n\uf3a9\nApp language\nEN\n\u0939\u093f\n\uf47f\nNotification settings\n\uf23b\n\uf56c\nSettings\n\uf23b\n\uf579\nPrivacy & data\n\uf23b\nHelp\n\uf37e\nHelp & support\n\uf23b\n\uf3d1\nSign out\nVersion 0.1.0\n\uf383\nHome\n\uf602\nCompete\n\uf2b4\nMy Tests\n\uf15f\nPractice\n\uf4a5\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/analysis",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/analysis",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nPerformance\n12\nTests taken\n78%\nAvg. accuracy\n300\nQuestions\n\uf1ab\nMistakes notebook\nRevise questions you got wrong\n\uf23b\nBy subject\nMathematics\n78% (78/100)\nRecent scores\n65\n78",
+      "pageText": "\uf229\nPerformance\n12\nTests taken\n78%\nAvg. accuracy\n300\nQuestions\n\uf1ab\nMistakes notebook\nRevise questions you got wrong\n\uf23b\nBy subject\nMathematics\n78% (78/100)\nRecent scores\n65\n78",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nSettings\nDisplay name\n\uf4ac\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940",
+      "pageText": "\uf229\nSettings\nDisplay name\n\uf4ac\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/privacy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nPrivacy & data\n\uf2ba\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\uf5f6\nDelete my account\nOur team deletes your account after ch",
+      "pageText": "\uf229\nPrivacy & data\n\uf2ba\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\uf5f6\nDelete my account\nOur team deletes your account after checking for pending refunds or rewards. Payment and result records are kept anonymously as required by law.\nRequest account deletion",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/result/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/result/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf114\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\uf114\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture/result",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\n1 test \u00b7 90 days access\nReview core concepts and practise at your own pace.\nTests in this series\n\uf2b3\nAlgebra: equations and ",
+      "pageText": "\uf229\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\n1 test \u00b7 90 days access\nReview core concepts and practise at your own pace.\nTests in this series\n\uf2b3\nAlgebra: equations and expressions\n25 questions \u00b7 100 marks \u00b7 30 minutes\nFree preview\n1/3 attempts\nLast score 75/100\nSolutions \u203a\nRetake",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHelp & support\nContact us\n\uf434\nsupport@testwise.app\nMon\u2013Sat, 10 AM \u2013 7 PM IST\nMy requests\n\uf103\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my an",
+      "pageText": "\uf229\nHelp & support\nContact us\n\uf434\nsupport@testwise.app\nMon\u2013Sat, 10 AM \u2013 7 PM IST\nMy requests\n\uf103\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my answers?\n\uf103",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/new",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "pageText": "\uf229\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/fixture",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHelp with reviewing a practice test\nGeneral \u00b7 Open\nWhere can I see my completed test?\n29 Nov, 3:30 pm\nSupport team\nOpen My Tests, then select History to review your answers.\n29 N",
+      "pageText": "\uf229\nHelp with reviewing a practice test\nGeneral \u00b7 Open\nWhere can I see my completed test?\n29 Nov, 3:30 pm\nSupport team\nOpen My Tests, then select History to review your answers.\n29 Nov, 3:31 pm\n\uf565",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nWallet\nAvailable Coins\n\uf316\n\uf316\n600\n\u2248 \u20b960\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\uf58c\nPAGE GUIDE\n\uf24a\nStart h",
+      "pageText": "\uf229\nWallet\nAvailable Coins\n\uf316\n\uf316\n600\n\u2248 \u20b960\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\uf58c\nPAGE GUIDE\n\uf24a\nStart here\nMake progress one step at a time.\n\uf21d\nCheck your balance and transaction history before spending coins.\n\uf21d\nRead the eligibility and redemption rules for each reward.\n\uf21d\nContact support with the transaction reference if something looks wrong.\nGot it \u2713\n\uf398\nEarn coins by learning, winning duels, and referring friends. Redeem anytime!\n\uf37d\nHow Coins work\n\uf23b\n\uf105\nTop up\n\uf338\nRedeem\n\uf15c\nMy redemptions\n\uf4a3\nReferral Hub\n\uf49f\nRefer & Earn (3 Tiers)\nHave an invite code? Add it here, or continue without one.\nTier A: 3%\nTier B: 2%\nTier C: 1%\nReferral Hub\nCoin history\nAll\nEarned\nSpent\n\uf5b4\nNo coin activity yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/transactions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/guide",
+      "mode": "student",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/wallet/guide",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHow Coins work\n\uf37d\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and qu",
+      "pageText": "\uf229\nHow Coins work\n\uf37d\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and quiz battles.\n\uf337\nStep 2\nHow do I earn them free?\nOpen the app every day and tap \u201cClaim\u201d to get free Coins. Keep a streak going, finish daily missions, level up, and win contests or quiz battles to earn more.\n\uf104\nStep 3\nHow do I get more?\nTap \u201cTop up\u201d and pay with UPI or card to buy Coins. Ask a parent first if you need help paying. Coins you buy can be spent in the app but cannot be taken out as cash.\nTop up\n\uf601\nStep 4\nWhere can I use them?\nUse Coins to join live contests, play quiz battles and unlock practice test series. If you do not have enough, the app will tell you before anything is taken.\n\uf205\nStep 5\nHow do I take them out?\nOpen \u201cRewards\u201d to swap your Coins for vouchers and gifts. Your Coins are on hold until the reward is delivered, and come back if it cannot be delivered.\nRedeem\nGood to know\nYour balance shows how many you bought and how many you earned. Never share your login or OTP with anyone. If something looks wrong, write to us from Profile \u2192 Help.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\nHi Study \ud83d\udc4b\nWhat would you like to do today?\n\uf316\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (I",
+      "pageText": "Testwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\nHi Study \ud83d\udc4b\nWhat would you like to do today?\n\uf316\n165 XP\nYour daily progress\nLevel 2\n12 / 25 questions today\nCounts answered questions in tests submitted today (IST).\n135 XP to the next level\nPractise a topic \u2192\n\uf1a5\nPractice tests\nMock tests for your exam\n\uf601\nLive contests\nTake a test with everyone and see your rank\n\uf316\nQuiz battle\nAnswer faster than another student\n\uf514\nFix mistakes\nRevise questions you got wrong\n\uf1c1\nPage guide\n\uf382\nHome\n\uf602\nCompete\n\uf2b4\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Compete\nLive contests and quiz battles with other students\n\uf1c1\nPage guide\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\nTest War\nFree\nMathematics \u2014 weekly practice challenge\n",
+      "pageText": "Compete\nLive contests and quiz battles with other students\n\uf1c1\nPage guide\nContests\nQuiz battle\nRankings\nLive\nUpcoming\nCompleted\nTest War\nFree\nMathematics \u2014 weekly practice challenge\n25 Qs \u00b7 30 min\n128 / 500 joined\n\uf5de\n32d 17h 09m\n\uf383\nHome\n\uf601\nCompete\n\uf2b4\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "My Tests\nContests\nTest series\nResults\n\uf602\nYou haven't joined a contest yet.\nBrowse\n\uf383\nHome\n\uf602\nCompete\n\uf2b3\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "pageText": "My Tests\nContests\nTest series\nResults\n\uf602\nYou haven't joined a contest yet.\nBrowse\n\uf383\nHome\n\uf602\nCompete\n\uf2b3\nMy Tests\n\uf15f\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/store",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Practice tests\nPick a test series for your exam\n\uf1c1\nPage guide\n\uf55f\n\uf48b\nFilters\n1 series available\nPractice\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\nClass 10 \u00b7 12 tests\nFre",
+      "pageText": "Practice tests\nPick a test series for your exam\n\uf1c1\nPage guide\n\uf55f\n\uf48b\nFilters\n1 series available\nPractice\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\nClass 10 \u00b7 12 tests\nFree\n\uf134\n\uf383\nHome\n\uf602\nCompete\n\uf2b4\nMy Tests\n\uf15e\nPractice\n\uf4ac\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/profile",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\uf313\n3\nDay streak\n\uf316\n165\nXP\n\uf2b3\n12\nTests taken\nYour progress\n\uf11c\nPerformance\n\uf23b\n\uf626\nWallet\n\uf23b\n\uf50f\nPayments & receipts\n\uf23b\nSettings\n\uf3a9\nApp lang",
+      "pageText": "SS\nStudy Student\nExam aspirant\nstudent@example.invalid\n\uf313\n3\nDay streak\n\uf316\n165\nXP\n\uf2b3\n12\nTests taken\nYour progress\n\uf11c\nPerformance\n\uf23b\n\uf626\nWallet\n\uf23b\n\uf50f\nPayments & receipts\n\uf23b\nSettings\n\uf3a9\nApp language\nEN\n\u0939\u093f\n\uf47f\nNotification settings\n\uf23b\n\uf56c\nSettings\n\uf23b\n\uf579\nPrivacy & data\n\uf23b\nHelp\n\uf37e\nHelp & support\n\uf23b\n\uf3d1\nSign out\nVersion 0.1.0\n\uf383\nHome\n\uf602\nCompete\n\uf2b4\nMy Tests\n\uf15f\nPractice\n\uf4a5\nProfile",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/analysis",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/analysis",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nPerformance\n12\nTests taken\n78%\nAvg. accuracy\n300\nQuestions\n\uf1ab\nMistakes notebook\nRevise questions you got wrong\n\uf23b\nBy subject\nMathematics\n78% (78/100)\nRecent scores\n65\n78",
+      "pageText": "\uf229\nPerformance\n12\nTests taken\n78%\nAvg. accuracy\n300\nQuestions\n\uf1ab\nMistakes notebook\nRevise questions you got wrong\n\uf23b\nBy subject\nMathematics\n78% (78/100)\nRecent scores\n65\n78",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nSettings\nDisplay name\n\uf4ac\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940",
+      "pageText": "\uf229\nSettings\nDisplay name\n\uf4ac\nDaily Practice Habit\n10\n25\n50\nSave\nApp language\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/privacy",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/privacy",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nPrivacy & data\n\uf2ba\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\uf5f6\nDelete my account\nOur team deletes your account after ch",
+      "pageText": "\uf229\nPrivacy & data\n\uf2ba\nDownload my data\nGet a copy of your profile, registrations, test attempts and payments.\nExport my data\n\uf5f6\nDelete my account\nOur team deletes your account after checking for pending refunds or rewards. Payment and result records are kept anonymously as required by law.\nRequest account deletion",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/result/fixture",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/result/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf114\nSomething went wrong\nFixture data not found\nTry again",
+      "pageText": "\uf114\nSomething went wrong\nFixture data not found\nTry again",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/attempts/fixture/result",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\n1 test \u00b7 90 days access\nReview core concepts and practise at your own pace.\nTests in this series\n\uf2b3\nAlgebra: equations and ",
+      "pageText": "\uf229\n\uf21d\nEnrolled\nMathematics: foundations and problem solving\n1 test \u00b7 90 days access\nReview core concepts and practise at your own pace.\nTests in this series\n\uf2b3\nAlgebra: equations and expressions\n25 questions \u00b7 100 marks \u00b7 30 minutes\nFree preview\n1/3 attempts\nLast score 75/100\nSolutions \u203a\nRetake",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHelp & support\nContact us\n\uf434\nsupport@testwise.app\nMon\u2013Sat, 10 AM \u2013 7 PM IST\nMy requests\n\uf103\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my an",
+      "pageText": "\uf229\nHelp & support\nContact us\n\uf434\nsupport@testwise.app\nMon\u2013Sat, 10 AM \u2013 7 PM IST\nMy requests\n\uf103\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my answers?\n\uf103",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/new",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support/new",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "pageText": "\uf229\nNew request\nTopic\nGeneral\nPayment\nResult appeal\nTechnical issue\nAccount\nSubject\nDescribe the issue\nSend",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/fixture",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/support/fixture",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHelp with reviewing a practice test\nGeneral \u00b7 Open\nWhere can I see my completed test?\n29 Nov, 3:30 pm\nSupport team\nOpen My Tests, then select History to review your answers.\n29 N",
+      "pageText": "\uf229\nHelp with reviewing a practice test\nGeneral \u00b7 Open\nWhere can I see my completed test?\n29 Nov, 3:30 pm\nSupport team\nOpen My Tests, then select History to review your answers.\n29 Nov, 3:31 pm\n\uf565",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/wallet",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nWallet\nAvailable Coins\n\uf316\n\uf316\n600\n\u2248 \u20b960\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\uf58c\nPAGE GUIDE\n\uf24a\nStart h",
+      "pageText": "\uf229\nWallet\nAvailable Coins\n\uf316\n\uf316\n600\n\u2248 \u20b960\nPurchased\n500\nEarned\n100\nOn hold\n0\nPurchased coins work for merchandise and vouchers. Only earned coins can go to UPI.\n\uf58c\nPAGE GUIDE\n\uf24a\nStart here\nMake progress one step at a time.\n\uf21d\nCheck your balance and transaction history before spending coins.\n\uf21d\nRead the eligibility and redemption rules for each reward.\n\uf21d\nContact support with the transaction reference if something looks wrong.\nGot it \u2713\n\uf398\nEarn coins by learning, winning duels, and referring friends. Redeem anytime!\n\uf37d\nHow Coins work\n\uf23b\n\uf105\nTop up\n\uf338\nRedeem\n\uf15c\nMy redemptions\n\uf4a3\nReferral Hub\n\uf49f\nRefer & Earn (3 Tiers)\nHave an invite code? Add it here, or continue without one.\nTier A: 3%\nTier B: 2%\nTier C: 1%\nReferral Hub\nCoin history\nAll\nEarned\nSpent\n\uf5b4\nNo coin activity yet.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/transactions",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet/guide",
+      "mode": "student",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/wallet/guide",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHow Coins work\n\uf37d\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and qu",
+      "pageText": "\uf229\nHow Coins work\n\uf37d\nStep 1\nWhat are Coins?\nCoins are the points you use inside Testwise. Think of them like game tokens: you collect them, and you spend them to join contests and quiz battles.\n\uf337\nStep 2\nHow do I earn them free?\nOpen the app every day and tap \u201cClaim\u201d to get free Coins. Keep a streak going, finish daily missions, level up, and win contests or quiz battles to earn more.\n\uf104\nStep 3\nHow do I get more?\nTap \u201cTop up\u201d and pay with UPI or card to buy Coins. Ask a parent first if you need help paying. Coins you buy can be spent in the app but cannot be taken out as cash.\nTop up\n\uf601\nStep 4\nWhere can I use them?\nUse Coins to join live contests, play quiz battles and unlock practice test series. If you do not have enough, the app will tell you before anything is taken.\n\uf205\nStep 5\nHow do I take them out?\nOpen \u201cRewards\u201d to swap your Coins for vouchers and gifts. Your Coins are on hold until the reward is delivered, and come back if it cannot be delivered.\nRedeem\nGood to know\nYour balance shows how many you bought and how many you earned. Never share your login or OTP with anyone. If something looks wrong, write to us from Profile \u2192 Help.",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf601\nTestwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\n\u0928\u092e\u0938\u094d\u0924\u0947 Study \ud83d\udc4b\n\u0906\u091c \u0906\u092a \u0915\u094d\u092f\u093e \u0915\u0930\u0928\u093e \u091a\u093e\u0939\u0947\u0902\u0917\u0947?\n\uf316\n165 XP\n\u0906\u091c \u0915\u0940 \u092a\u094d\u0930\u0917\u0924\u093f\n\u0932\u0947\u0935\u0932 2\n\u0906\u091c 12 / 25 \u092a\u094d\u0930\u0936\u094d\u0928\n\u0906\u091c (\u092d\u093e\u0930\u0924\u0940\u092f \u0938\u092e\u092f) \u091c\u092e\u093e \u0915\u093f\u090f \u0917\u090f \u091f\u0947\u0938\u094d\u091f \u0915\u0947 \u0909\u0924\u094d\u0924\u0930 \u0926\u093f\u090f \u0939\u0941\u090f \u092a\u094d\u0930\u0936\u094d\u0928 \u0917\u093f\u0928\u0947 \u091c\u093e\u0924\u0947 \u0939\u0948",
+      "pageText": "\uf601\nTestwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\n\u0928\u092e\u0938\u094d\u0924\u0947 Study \ud83d\udc4b\n\u0906\u091c \u0906\u092a \u0915\u094d\u092f\u093e \u0915\u0930\u0928\u093e \u091a\u093e\u0939\u0947\u0902\u0917\u0947?\n\uf316\n165 XP\n\u0906\u091c \u0915\u0940 \u092a\u094d\u0930\u0917\u0924\u093f\n\u0932\u0947\u0935\u0932 2\n\u0906\u091c 12 / 25 \u092a\u094d\u0930\u0936\u094d\u0928\n\u0906\u091c (\u092d\u093e\u0930\u0924\u0940\u092f \u0938\u092e\u092f) \u091c\u092e\u093e \u0915\u093f\u090f \u0917\u090f \u091f\u0947\u0938\u094d\u091f \u0915\u0947 \u0909\u0924\u094d\u0924\u0930 \u0926\u093f\u090f \u0939\u0941\u090f \u092a\u094d\u0930\u0936\u094d\u0928 \u0917\u093f\u0928\u0947 \u091c\u093e\u0924\u0947 \u0939\u0948\u0902\u0964\n\u0905\u0917\u0932\u0947 \u0932\u0947\u0935\u0932 \u0915\u0947 \u0932\u093f\u090f 135 XP\n\u0935\u093f\u0937\u092f \u0915\u093e \u0905\u092d\u094d\u092f\u093e\u0938 \u0915\u0930\u0947\u0902 \u2192\n\uf1a5\n\u0905\u092d\u094d\u092f\u093e\u0938 \u091f\u0947\u0938\u094d\u091f\n\u0906\u092a\u0915\u0940 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0915\u0947 \u092e\u0949\u0915 \u091f\u0947\u0938\u094d\u091f\n\uf601\n\u0932\u093e\u0907\u0935 \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\u0938\u092c\u0915\u0947 \u0938\u093e\u0925 \u091f\u0947\u0938\u094d\u091f \u0926\u0947\u0902 \u0914\u0930 \u0905\u092a\u0928\u0940 \u0930\u0948\u0902\u0915 \u0926\u0947\u0916\u0947\u0902\n\uf316\n\u0915\u094d\u0935\u093f\u091c\u093c \u092e\u0941\u0915\u093e\u092c\u0932\u093e\n\u0926\u0942\u0938\u0930\u0947 \u091b\u093e\u0924\u094d\u0930 \u0938\u0947 \u0924\u0947\u091c\u093c \u091c\u0935\u093e\u092c \u0926\u0947\u0902\n\uf514\n\u0917\u0932\u0924\u093f\u092f\u093e\u0901 \u0938\u0941\u0927\u093e\u0930\u0947\u0902\n\u0917\u0932\u0924 \u0939\u0941\u090f \u0938\u0935\u093e\u0932 \u092b\u093f\u0930 \u0938\u0947 \u092a\u0922\u093c\u0947\u0902\n\uf1c1\n\u092a\u0947\u091c \u0917\u093e\u0907\u0921 \u0926\u0947\u0916\u0947\u0902\n\uf382\n\u0939\u094b\u092e\n\uf602\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b4\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15f\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4ac\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/arena",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\u0926\u0942\u0938\u0930\u0947 \u091b\u093e\u0924\u094d\u0930\u094b\u0902 \u0915\u0947 \u0938\u093e\u0925 \u0932\u093e\u0907\u0935 \u091f\u0947\u0938\u094d\u091f \u0914\u0930 \u0915\u094d\u0935\u093f\u091c\u093c \u092e\u0941\u0915\u093e\u092c\u0932\u0947\n\uf1c1\n\u092a\u0947\u091c \u0917\u093e\u0907\u0921 \u0926\u0947\u0916\u0947\u0902\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\u090f\u0901\n\u0915\u094d\u0935\u093f\u091c\u093c \u092e\u0941\u0915\u093e\u092c\u0932\u093e\n\u0930\u0948\u0902\u0915\u093f\u0902\u0917\n\u0932\u093e\u0907\u0935\n\u0906\u0917\u093e\u092e\u0940\n\u092a\u0942\u0930\u094d\u0923\n\u091f\u0947\u0938\u094d\u091f \u0935\u0949\u0930\n\u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915\n\u0917\u0923\u093f\u0924 \u2014 \u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0905\u092d\u094d\u092f\u093e\u0938 \u092a\u094d\u0930\u0924",
+      "pageText": "\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\u0926\u0942\u0938\u0930\u0947 \u091b\u093e\u0924\u094d\u0930\u094b\u0902 \u0915\u0947 \u0938\u093e\u0925 \u0932\u093e\u0907\u0935 \u091f\u0947\u0938\u094d\u091f \u0914\u0930 \u0915\u094d\u0935\u093f\u091c\u093c \u092e\u0941\u0915\u093e\u092c\u0932\u0947\n\uf1c1\n\u092a\u0947\u091c \u0917\u093e\u0907\u0921 \u0926\u0947\u0916\u0947\u0902\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\u090f\u0901\n\u0915\u094d\u0935\u093f\u091c\u093c \u092e\u0941\u0915\u093e\u092c\u0932\u093e\n\u0930\u0948\u0902\u0915\u093f\u0902\u0917\n\u0932\u093e\u0907\u0935\n\u0906\u0917\u093e\u092e\u0940\n\u092a\u0942\u0930\u094d\u0923\n\u091f\u0947\u0938\u094d\u091f \u0935\u0949\u0930\n\u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915\n\u0917\u0923\u093f\u0924 \u2014 \u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0905\u092d\u094d\u092f\u093e\u0938 \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n25 \u092a\u094d\u0930\u0936\u094d\u0928 \u00b7 30 \u092e\u093f\u0928\u091f\n128 / 500 \u091c\u0941\u0921\u093c\u0947\n\uf5de\n32\u0926\u093f 17\u0918\u0902 09\u092e\u093f\n\uf383\n\u0939\u094b\u092e\n\uf601\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b4\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15f\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4ac\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/store",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/store",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\u0905\u092d\u094d\u092f\u093e\u0938 \u091f\u0947\u0938\u094d\u091f\n\u0905\u092a\u0928\u0940 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0915\u0947 \u0932\u093f\u090f \u091f\u0947\u0938\u094d\u091f \u0938\u0940\u0930\u0940\u091c\u093c \u091a\u0941\u0928\u0947\u0902\n\uf1c1\n\u092a\u0947\u091c \u0917\u093e\u0907\u0921 \u0926\u0947\u0916\u0947\u0902\n\uf55f\n\uf48b\n\u092b\u093c\u093f\u0932\u094d\u091f\u0930\n1 \u0938\u0940\u0930\u0940\u091c\u093c \u0909\u092a\u0932\u092c\u094d\u0927\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf21d\n\u0928\u093e\u092e\u093e\u0902\u0915\u093f\u0924\n\u0917\u0923\u093f\u0924: \u092c\u0941\u0928\u093f\u092f\u093e\u0926\u0940 \u0938\u093f\u0926\u094d\u0927\u093e\u0902\u0924 \u0914\u0930 \u0938\u092e\u0938\u094d\u092f\u093e \u0938\u092e\u093e\u0927\u093e\u0928\n\u0915\u0915\u094d\u0937\u093e 10 \u00b7 12 \u091f\u0947\u0938\u094d\u091f\n\u0928\u093f\u0903\u0936",
+      "pageText": "\u0905\u092d\u094d\u092f\u093e\u0938 \u091f\u0947\u0938\u094d\u091f\n\u0905\u092a\u0928\u0940 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0915\u0947 \u0932\u093f\u090f \u091f\u0947\u0938\u094d\u091f \u0938\u0940\u0930\u0940\u091c\u093c \u091a\u0941\u0928\u0947\u0902\n\uf1c1\n\u092a\u0947\u091c \u0917\u093e\u0907\u0921 \u0926\u0947\u0916\u0947\u0902\n\uf55f\n\uf48b\n\u092b\u093c\u093f\u0932\u094d\u091f\u0930\n1 \u0938\u0940\u0930\u0940\u091c\u093c \u0909\u092a\u0932\u092c\u094d\u0927\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf21d\n\u0928\u093e\u092e\u093e\u0902\u0915\u093f\u0924\n\u0917\u0923\u093f\u0924: \u092c\u0941\u0928\u093f\u092f\u093e\u0926\u0940 \u0938\u093f\u0926\u094d\u0927\u093e\u0902\u0924 \u0914\u0930 \u0938\u092e\u0938\u094d\u092f\u093e \u0938\u092e\u093e\u0927\u093e\u0928\n\u0915\u0915\u094d\u0937\u093e 10 \u00b7 12 \u091f\u0947\u0938\u094d\u091f\n\u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915\n\uf134\n\uf383\n\u0939\u094b\u092e\n\uf602\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b4\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15e\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4ac\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/tests",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\u090f\u0901\n\u091f\u0947\u0938\u094d\u091f \u0938\u0940\u0930\u0940\u091c\u093c\n\u092a\u0930\u093f\u0923\u093e\u092e\n\uf602\n\u0906\u092a\u0928\u0947 \u0905\u092d\u0940 \u0924\u0915 \u0915\u094b\u0908 \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e \u0928\u0939\u0940\u0902 \u091c\u0949\u0907\u0928 \u0915\u0940 \u0939\u0948\u0964\n\u0926\u0947\u0916\u0947\u0902\n\uf383\n\u0939\u094b\u092e\n\uf602\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b3\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15f\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4ac\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "pageText": "\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\u090f\u0901\n\u091f\u0947\u0938\u094d\u091f \u0938\u0940\u0930\u0940\u091c\u093c\n\u092a\u0930\u093f\u0923\u093e\u092e\n\uf602\n\u0906\u092a\u0928\u0947 \u0905\u092d\u0940 \u0924\u0915 \u0915\u094b\u0908 \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e \u0928\u0939\u0940\u0902 \u091c\u0949\u0907\u0928 \u0915\u0940 \u0939\u0948\u0964\n\u0926\u0947\u0916\u0947\u0902\n\uf383\n\u0939\u094b\u092e\n\uf602\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b3\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15f\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4ac\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tournaments",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/profile",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "SS\nStudy Student\n\u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0905\u092d\u094d\u092f\u0930\u094d\u0925\u0940\nstudent@example.invalid\n\uf313\n3\n\u0926\u093f\u0928 \u0915\u0940 \u0938\u094d\u091f\u094d\u0930\u0940\u0915\n\uf316\n165\nXP\n\uf2b3\n12\n\u0926\u093f\u090f \u0917\u090f \u091f\u0947\u0938\u094d\u091f\n\u0906\u092a\u0915\u0940 \u092a\u094d\u0930\u0917\u0924\u093f\n\uf11c\n\u092a\u094d\u0930\u0926\u0930\u094d\u0936\u0928\n\uf23b\n\uf626\n\u0935\u0949\u0932\u0947\u091f\n\uf23b\n\uf50f\n\u092d\u0941\u0917\u0924\u093e\u0928 \u0914\u0930 \u0930\u0938\u0940\u0926\u0947\u0902\n\uf23b\n\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938\n\uf3a9\n\u0910\u092a \u0915\u0940 \u092d\u093e\u0937",
+      "pageText": "SS\nStudy Student\n\u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0905\u092d\u094d\u092f\u0930\u094d\u0925\u0940\nstudent@example.invalid\n\uf313\n3\n\u0926\u093f\u0928 \u0915\u0940 \u0938\u094d\u091f\u094d\u0930\u0940\u0915\n\uf316\n165\nXP\n\uf2b3\n12\n\u0926\u093f\u090f \u0917\u090f \u091f\u0947\u0938\u094d\u091f\n\u0906\u092a\u0915\u0940 \u092a\u094d\u0930\u0917\u0924\u093f\n\uf11c\n\u092a\u094d\u0930\u0926\u0930\u094d\u0936\u0928\n\uf23b\n\uf626\n\u0935\u0949\u0932\u0947\u091f\n\uf23b\n\uf50f\n\u092d\u0941\u0917\u0924\u093e\u0928 \u0914\u0930 \u0930\u0938\u0940\u0926\u0947\u0902\n\uf23b\n\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938\n\uf3a9\n\u0910\u092a \u0915\u0940 \u092d\u093e\u0937\u093e\nEN\n\u0939\u093f\n\uf47f\n\u0938\u0942\u091a\u0928\u093e \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938\n\uf23b\n\uf56c\n\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938\n\uf23b\n\uf579\n\u0917\u094b\u092a\u0928\u0940\u092f\u0924\u093e \u0914\u0930 \u0921\u0947\u091f\u093e\n\uf23b\n\u092e\u0926\u0926\n\uf37e\n\u0938\u0939\u093e\u092f\u0924\u093e\n\uf23b\n\uf3d1\n\u0938\u093e\u0907\u0928 \u0906\u0909\u091f\n\u0938\u0902\u0938\u094d\u0915\u0930\u0923 0.1.0\n\uf383\n\u0939\u094b\u092e\n\uf602\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b4\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15f\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4a5\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/analytics",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/settings",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\n\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938\n\u092a\u094d\u0930\u0926\u0930\u094d\u0936\u093f\u0924 \u0928\u093e\u092e\n\uf4ac\n\u0926\u0948\u0928\u093f\u0915 \u0905\u092d\u094d\u092f\u093e\u0938 \u0906\u0926\u0924\n10\n25\n50\n\u0938\u0947\u0935 \u0915\u0930\u0947\u0902\n\u0910\u092a \u0915\u0940 \u092d\u093e\u0937\u093e\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940",
+      "pageText": "\uf229\n\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938\n\u092a\u094d\u0930\u0926\u0930\u094d\u0936\u093f\u0924 \u0928\u093e\u092e\n\uf4ac\n\u0926\u0948\u0928\u093f\u0915 \u0905\u092d\u094d\u092f\u093e\u0938 \u0906\u0926\u0924\n10\n25\n50\n\u0938\u0947\u0935 \u0915\u0930\u0947\u0902\n\u0910\u092a \u0915\u0940 \u092d\u093e\u0937\u093e\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/series/fixture",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/series/fixture",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\n\uf21d\n\u0928\u093e\u092e\u093e\u0902\u0915\u093f\u0924\n\u0917\u0923\u093f\u0924: \u092c\u0941\u0928\u093f\u092f\u093e\u0926\u0940 \u0938\u093f\u0926\u094d\u0927\u093e\u0902\u0924 \u0914\u0930 \u0938\u092e\u0938\u094d\u092f\u093e \u0938\u092e\u093e\u0927\u093e\u0928\n1 \u091f\u0947\u0938\u094d\u091f \u00b7 90 \u0926\u093f\u0928 \u0915\u093e \u090f\u0915\u094d\u0938\u0947\u0938\nReview core concepts and practise at your own pace.\n\u0907\u0938 \u0938\u0940\u0930\u0940\u091c\u093c \u0915\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf2b3\n\u092c\u0940\u091c\u0917\u0923\u093f\u0924: \u0938\u092e\u0940\u0915\u0930\u0923 \u0914\u0930 \u0935\u094d\u092f\u0902\u091c\u0915\n",
+      "pageText": "\uf229\n\uf21d\n\u0928\u093e\u092e\u093e\u0902\u0915\u093f\u0924\n\u0917\u0923\u093f\u0924: \u092c\u0941\u0928\u093f\u092f\u093e\u0926\u0940 \u0938\u093f\u0926\u094d\u0927\u093e\u0902\u0924 \u0914\u0930 \u0938\u092e\u0938\u094d\u092f\u093e \u0938\u092e\u093e\u0927\u093e\u0928\n1 \u091f\u0947\u0938\u094d\u091f \u00b7 90 \u0926\u093f\u0928 \u0915\u093e \u090f\u0915\u094d\u0938\u0947\u0938\nReview core concepts and practise at your own pace.\n\u0907\u0938 \u0938\u0940\u0930\u0940\u091c\u093c \u0915\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf2b3\n\u092c\u0940\u091c\u0917\u0923\u093f\u0924: \u0938\u092e\u0940\u0915\u0930\u0923 \u0914\u0930 \u0935\u094d\u092f\u0902\u091c\u0915\n25 \u092a\u094d\u0930\u0936\u094d\u0928 \u00b7 100 \u0905\u0902\u0915 \u00b7 30 \u092e\u093f\u0928\u091f\n\u0928\u093f\u0903\u0936\u0941\u0932\u094d\u0915 \u091d\u0932\u0915\n1/3 \u092a\u094d\u0930\u092f\u093e\u0938\n\u092a\u093f\u091b\u0932\u093e \u0938\u094d\u0915\u094b\u0930 75/100\n\u0938\u092e\u093e\u0927\u093e\u0928 \u203a\n\u092b\u093f\u0930 \u0938\u0947 \u0926\u0947\u0902",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/store/series/fixture",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support/new",
+      "mode": "hi",
+      "width": 320,
+      "assertions": [],
+      "renderedPath": "/support/new",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\n\u0928\u092f\u093e \u0905\u0928\u0941\u0930\u094b\u0927\n\u0935\u093f\u0937\u092f\n\u0938\u093e\u092e\u093e\u0928\u094d\u092f\n\u092d\u0941\u0917\u0924\u093e\u0928\n\u092a\u0930\u093f\u0923\u093e\u092e \u0905\u092a\u0940\u0932\n\u0924\u0915\u0928\u0940\u0915\u0940 \u0938\u092e\u0938\u094d\u092f\u093e\n\u0916\u093e\u0924\u093e\n\u0936\u0940\u0930\u094d\u0937\u0915\n\u0938\u092e\u0938\u094d\u092f\u093e \u092c\u0924\u093e\u090f\u0901\n\u092d\u0947\u091c\u0947\u0902",
+      "pageText": "\uf229\n\u0928\u092f\u093e \u0905\u0928\u0941\u0930\u094b\u0927\n\u0935\u093f\u0937\u092f\n\u0938\u093e\u092e\u093e\u0928\u094d\u092f\n\u092d\u0941\u0917\u0924\u093e\u0928\n\u092a\u0930\u093f\u0923\u093e\u092e \u0905\u092a\u0940\u0932\n\u0924\u0915\u0928\u0940\u0915\u0940 \u0938\u092e\u0938\u094d\u092f\u093e\n\u0916\u093e\u0924\u093e\n\u0936\u0940\u0930\u094d\u0937\u0915\n\u0938\u092e\u0938\u094d\u092f\u093e \u092c\u0924\u093e\u090f\u0901\n\u092d\u0947\u091c\u0947\u0902",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/intro",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\n\u0905\nA\nLearn in your language\nPractise in English or \u0939\u093f\u0928\u094d\u0926\u0940 and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/login",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/login",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\n\uf601\nWelcome back\nSign in to continue your streak\nEmail\n\uf434\nPassword\n\uf3c8\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "pageText": "\uf229\n\uf601\nWelcome back\nSign in to continue your streak\nEmail\n\uf434\nPassword\n\uf3c8\nGet sign-in help\nSign in\nNew here?\nCreate an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\n\u0905\nA\nLearn in your language\nPractise in English or \u0939\u093f\u0928\u094d\u0926\u0940 and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/settings",
+      "mode": "guest",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\n\u0905\nA\nLearn in your language\nPractise in English or \u0939\u093f\u0928\u094d\u0926\u0940 and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/onboarding",
+      "mode": "onboarding",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/onboarding",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Step 1 of 3\n\uf283\nWhat describes you best?\nChoose your starting point. You can change your preferences later.\n\uf21d\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940\n\uf55c\nI\u2019m in school\nClass 6 \u2013 12, board exams and olympiads\n\uf2cc",
+      "pageText": "Step 1 of 3\n\uf283\nWhat describes you best?\nChoose your starting point. You can change your preferences later.\n\uf21d\nEnglish\n\u0939\u093f\u0928\u094d\u0926\u0940\n\uf55c\nI\u2019m in school\nClass 6 \u2013 12, board exams and olympiads\n\uf2cc\n\uf1b1\nI\u2019m preparing for an exam\nSSC, Banking, JEE, NEET, UPSC and more\n\uf2cc\nContinue",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/catalog/exams",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "hi",
+      "width": 1440,
+      "assertions": [],
+      "renderedPath": "/home",
+      "lang": "hi",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf601\nTestwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\n\u0928\u092e\u0938\u094d\u0924\u0947 Study \ud83d\udc4b\n\u0906\u091c \u0906\u092a \u0915\u094d\u092f\u093e \u0915\u0930\u0928\u093e \u091a\u093e\u0939\u0947\u0902\u0917\u0947?\n\uf316\n165 XP\n\u0906\u091c \u0915\u0940 \u092a\u094d\u0930\u0917\u0924\u093f\n\u0932\u0947\u0935\u0932 2\n\u0906\u091c 12 / 25 \u092a\u094d\u0930\u0936\u094d\u0928\n\u0906\u091c (\u092d\u093e\u0930\u0924\u0940\u092f \u0938\u092e\u092f) \u091c\u092e\u093e \u0915\u093f\u090f \u0917\u090f \u091f\u0947\u0938\u094d\u091f \u0915\u0947 \u0909\u0924\u094d\u0924\u0930 \u0926\u093f\u090f \u0939\u0941\u090f \u092a\u094d\u0930\u0936\u094d\u0928 \u0917\u093f\u0928\u0947 \u091c\u093e\u0924\u0947 \u0939\u0948",
+      "pageText": "\uf601\nTestwise\n\uf316\n\uf316\n600\n\uf37e\n\uf47f\n\u0928\u092e\u0938\u094d\u0924\u0947 Study \ud83d\udc4b\n\u0906\u091c \u0906\u092a \u0915\u094d\u092f\u093e \u0915\u0930\u0928\u093e \u091a\u093e\u0939\u0947\u0902\u0917\u0947?\n\uf316\n165 XP\n\u0906\u091c \u0915\u0940 \u092a\u094d\u0930\u0917\u0924\u093f\n\u0932\u0947\u0935\u0932 2\n\u0906\u091c 12 / 25 \u092a\u094d\u0930\u0936\u094d\u0928\n\u0906\u091c (\u092d\u093e\u0930\u0924\u0940\u092f \u0938\u092e\u092f) \u091c\u092e\u093e \u0915\u093f\u090f \u0917\u090f \u091f\u0947\u0938\u094d\u091f \u0915\u0947 \u0909\u0924\u094d\u0924\u0930 \u0926\u093f\u090f \u0939\u0941\u090f \u092a\u094d\u0930\u0936\u094d\u0928 \u0917\u093f\u0928\u0947 \u091c\u093e\u0924\u0947 \u0939\u0948\u0902\u0964\n\u0905\u0917\u0932\u0947 \u0932\u0947\u0935\u0932 \u0915\u0947 \u0932\u093f\u090f 135 XP\n\u0935\u093f\u0937\u092f \u0915\u093e \u0905\u092d\u094d\u092f\u093e\u0938 \u0915\u0930\u0947\u0902 \u2192\n\uf1a5\n\u0905\u092d\u094d\u092f\u093e\u0938 \u091f\u0947\u0938\u094d\u091f\n\u0906\u092a\u0915\u0940 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0915\u0947 \u092e\u0949\u0915 \u091f\u0947\u0938\u094d\u091f\n\uf601\n\u0932\u093e\u0907\u0935 \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\u0938\u092c\u0915\u0947 \u0938\u093e\u0925 \u091f\u0947\u0938\u094d\u091f \u0926\u0947\u0902 \u0914\u0930 \u0905\u092a\u0928\u0940 \u0930\u0948\u0902\u0915 \u0926\u0947\u0916\u0947\u0902\n\uf316\n\u0915\u094d\u0935\u093f\u091c\u093c \u092e\u0941\u0915\u093e\u092c\u0932\u093e\n\u0926\u0942\u0938\u0930\u0947 \u091b\u093e\u0924\u094d\u0930 \u0938\u0947 \u0924\u0947\u091c\u093c \u091c\u0935\u093e\u092c \u0926\u0947\u0902\n\uf514\n\u0917\u0932\u0924\u093f\u092f\u093e\u0901 \u0938\u0941\u0927\u093e\u0930\u0947\u0902\n\u0917\u0932\u0924 \u0939\u0941\u090f \u0938\u0935\u093e\u0932 \u092b\u093f\u0930 \u0938\u0947 \u092a\u0922\u093c\u0947\u0902\n\uf1c1\n\u092a\u0947\u091c \u0917\u093e\u0907\u0921 \u0926\u0947\u0916\u0947\u0902\n\uf382\n\u0939\u094b\u092e\n\uf602\n\u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\n\uf2b4\n\u092e\u0947\u0930\u0947 \u091f\u0947\u0938\u094d\u091f\n\uf15f\n\u0905\u092d\u094d\u092f\u093e\u0938\n\uf4ac\n\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/home",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/wallet/rewards",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/home",
+      "mode": "broken",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/intro",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is pub",
+      "pageText": "Testwise\n\uf3a9\n\u0939\u093f\u0928\u094d\u0926\u0940\nY\nCK\nRD\nIS\nVS\nEnter the Arena\nJoin Test Wars with thousands of students and see where you really stand.\n\uf578\nFair and transparent\nEvery rule, prize and result is published. No guessing, ever.\n\u0905\nA\nLearn in your language\nPractise in English or \u0939\u093f\u0928\u094d\u0926\u0940 and switch anytime.\nContinue\nI already have an account",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "/support",
+      "mode": "outage",
+      "width": 390,
+      "assertions": [],
+      "renderedPath": "/support",
+      "lang": "en",
+      "overflow": false,
+      "blank": false,
+      "crashed": false,
+      "exceptions": [],
+      "text": "\uf229\nHelp & support\nContact us\n\uf434\nsupport@testwise.app\nMon\u2013Sat, 10 AM \u2013 7 PM IST\nMy requests\n\uf103\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my an",
+      "pageText": "\uf229\nHelp & support\nContact us\n\uf434\nsupport@testwise.app\nMon\u2013Sat, 10 AM \u2013 7 PM IST\nMy requests\n\uf103\nNew request\nNo requests yet.\nFrequently asked questions\nPRACTICE\nWhere can I review my answers?\n\uf103",
+      "apiCalls": [
+        {
+          "path": "/v1/app/config",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/support/faqs",
+          "method": "GET"
+        },
+        {
+          "path": "/v1/me/tickets",
+          "method": "GET"
+        }
+      ]
+    },
+    {
+      "app": "mobile",
+      "path": "polish-interactions",
+      "mode": "interaction",
+      "assertions": [],
+      "crashed": false,
+      "blank": false,
+      "exceptions": [],
+      "overflow": false
+    }
+  ]
+}

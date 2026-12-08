@@ -1,0 +1,55 @@
+{
+  "chapter_url": "/jee/advanced/physics/experimental-physics/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:11:56.960749+00:00",
+  "results": [
+    {
+      "id": "adv2-2019-P2-P-Q14",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Answer: 1.38",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "4c83d1665fb41eb5a8a5c85768954dc8f7463a5c42c667a31fe5ba5b487e2074",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/experimental-physics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/experimental-physics/an-optical-bench-has-1-5-m-long-scale-having-four-adv2-201/"
+    },
+    {
+      "id": "adv2-2016-P2-P-Q8",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "935d4feb987f80418413f0b7658f66e62b8d8d27f80475944a5a75ad8dc8b13d",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/experimental-physics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/experimental-physics/in-an-experiment-to-determine-the-acceleration-due-to-adv2-201/"
+    }
+  ]
+}

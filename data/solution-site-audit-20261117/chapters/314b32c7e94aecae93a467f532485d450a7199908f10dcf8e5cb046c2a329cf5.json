@@ -1,0 +1,79 @@
+{
+  "chapter_url": "/jee/advanced/physics/electromagnetic-waves/",
+  "exam": "jee/advanced",
+  "checked_at": "2026-11-17T14:11:58.319164+00:00",
+  "results": [
+    {
+      "id": "adv2-2018-P1-P-Q15",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "31bb04f6d9c182ed996db58b3a4f3f5401800de9a60bae3446fd1cb84b19be27",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/electromagnetic-waves/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/electromagnetic-waves/in-electromagnetic-theory-the-electric-and-magnetic-adv2-201/"
+    },
+    {
+      "id": "adv2-2015-P2-P-Q10",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct options: A, C",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "c9681016d25bfa2ca813ca1b4a3aa7acb4982077ca6e8ed22d3b94d8be0c56ba",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/electromagnetic-waves/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/electromagnetic-waves/in-terms-of-potential-difference-v-electric-current-i-adv2-201/"
+    },
+    {
+      "id": "adv2-2013-P1-P-Q8",
+      "site_status": "site_placeholder",
+      "raw_solution_text_length": 23,
+      "solution_node_classes": [
+        "soln"
+      ],
+      "solution_images": [],
+      "answer_text": "Correct option: B",
+      "residual_reveal_length": 32,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "TRUE",
+      "turbo_has_solution_flag": "TRUE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "8c371c547e22f238b92c3ed7caf5895f6ca99618a8a7546aff17fb254c43f466",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/jee/advanced/physics/electromagnetic-waves/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": "https://pyqbox.com/jee/advanced/physics/electromagnetic-waves/a-pulse-of-light-of-duration-100-ns-is-absorbed-adv2-201/"
+    }
+  ]
+}

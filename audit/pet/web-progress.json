@@ -1,0 +1,5016 @@
+{
+  "scope": "Expo routes and web adapters, Pet-integrated shared components",
+  "files": {
+    "package.json": {
+      "path": "package.json",
+      "lineCount": 34,
+      "sha256": "a31bdacdfa638bb5389c49c0e08e5b2f49745f58e700dbfcdc6c50920f5a3042",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.834857+00:00",
+          "rangesRead": [
+            [
+              1,
+              34
+            ]
+          ],
+          "functionsUnderstood": [
+            "workspace scripts"
+          ],
+          "dependencies": [
+            "pnpm workspace"
+          ],
+          "observations": "Student package has only dev mobile script. No separately registered student web build."
+        }
+      ],
+      "status": "complete"
+    },
+    "pnpm-workspace.yaml": {
+      "path": "pnpm-workspace.yaml",
+      "lineCount": 43,
+      "sha256": "f9fb6f4b90308fafee06bd41d3ae8b2d1120c634fbdd9c6ee2c891bfedddc347",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835031+00:00",
+          "rangesRead": [
+            [
+              1,
+              43
+            ]
+          ],
+          "functionsUnderstood": [
+            "workspace discovery",
+            "dependency overrides"
+          ],
+          "dependencies": [
+            "apps/*",
+            "packages/*"
+          ],
+          "observations": "All package roots live beneath apps or packages. Root uses dependency overrides."
+        }
+      ],
+      "status": "complete"
+    },
+    "webrun.sh": {
+      "path": "webrun.sh",
+      "lineCount": 149,
+      "sha256": "1d7baec828f5fba5b0d0de30aaad8e9cf64d927596995d97a1bcd624d0549489",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835177+00:00",
+          "rangesRead": [
+            [
+              1,
+              149
+            ]
+          ],
+          "functionsUnderstood": [
+            "probe",
+            "cleanup",
+            "start_service",
+            "failed_service"
+          ],
+          "dependencies": [
+            "pnpm",
+            "Docker Compose",
+            "localhost service probes"
+          ],
+          "observations": "Web launcher starts @testwise/mobile web. Its API health probe is local but Expo does not receive the local API URL from the script."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/package.json": {
+      "path": "apps/mobile/package.json",
+      "lineCount": 73,
+      "sha256": "a1b89f2ffcb68391572bfe2371eead070b7c98d4fb231bb917b1e5ee555b0d88",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835319+00:00",
+          "rangesRead": [
+            [
+              1,
+              73
+            ]
+          ],
+          "functionsUnderstood": [
+            "Expo Router entry",
+            "web script",
+            "typecheck",
+            "lint",
+            "API test"
+          ],
+          "dependencies": [
+            "expo-router",
+            "react-dom",
+            "react-native-web",
+            "Expo",
+            "TanStack Query"
+          ],
+          "observations": "The same Expo package builds native and browser clients."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/app.json": {
+      "path": "apps/mobile/app.json",
+      "lineCount": 126,
+      "sha256": "3727921a554a2e5a129353af3bffff026240f704f5d29e4d3559224c106d475b",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835438+00:00",
+          "rangesRead": [
+            [
+              1,
+              126
+            ]
+          ],
+          "functionsUnderstood": [
+            "Expo platform configuration"
+          ],
+          "dependencies": [
+            "Metro",
+            "Expo plugins"
+          ],
+          "observations": "Browser uses one Metro output. App extra resolves to configured remote API unless overridden."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/app.config.ts": {
+      "path": "apps/mobile/app.config.ts",
+      "lineCount": 68,
+      "sha256": "dddf0306c81859086ab8f04dade3c42995e4aba6e3b407a72a42ff053565a94b",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835568+00:00",
+          "rangesRead": [
+            [
+              1,
+              68
+            ]
+          ],
+          "functionsUnderstood": [
+            "googleWebClientId",
+            "iosUrlScheme",
+            "dynamic Expo config"
+          ],
+          "dependencies": [
+            "fs",
+            "expo/config"
+          ],
+          "observations": "EXPO_PUBLIC_API_URL controls browser API target. Production-profile URL check is applied at config evaluation."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/tsconfig.json": {
+      "path": "apps/mobile/tsconfig.json",
+      "lineCount": 21,
+      "sha256": "7f706db2f6435d06481dd7c53724810e64a1d5679c804497b8130ae0e2bf8d7a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835725+00:00",
+          "rangesRead": [
+            [
+              1,
+              21
+            ]
+          ],
+          "functionsUnderstood": [
+            "TypeScript file inclusion"
+          ],
+          "dependencies": [
+            "expo/tsconfig.base"
+          ],
+          "observations": "Covers route and web variants, excludes dynamic Expo config."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/eslint.config.js": {
+      "path": "apps/mobile/eslint.config.js",
+      "lineCount": 10,
+      "sha256": "6ea734f0e3f5b7c3c5720b3c467695516b14935724a78386b8534abc2959da12",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.835864+00:00",
+          "rangesRead": [
+            [
+              1,
+              10
+            ]
+          ],
+          "functionsUnderstood": [
+            "flat Expo lint configuration"
+          ],
+          "dependencies": [
+            "eslint",
+            "eslint-config-expo"
+          ],
+          "observations": "Ignores dist but not dist-readiness in this configuration."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/+html.tsx": {
+      "path": "apps/mobile/src/app/+html.tsx",
+      "lineCount": 35,
+      "sha256": "8a3f5a968300f690277957fb1752afd9fbb43268af5f2453adc33c9a1ed13aca",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.836009+00:00",
+          "rangesRead": [
+            [
+              1,
+              35
+            ]
+          ],
+          "functionsUnderstood": [
+            "Root HTML"
+          ],
+          "dependencies": [
+            "GLOBAL_CSS",
+            "expo-router/html"
+          ],
+          "observations": "Browser layout metadata, manifest/favicon, CSS, followed by Expo children. No element mapping in this file."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/+not-found.tsx": {
+      "path": "apps/mobile/src/app/+not-found.tsx",
+      "lineCount": 10,
+      "sha256": "2f655f223b85645afe973d2c9cba750da6baeaf8af6c384f5760b29c65527a33",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.836167+00:00",
+          "rangesRead": [
+            [
+              1,
+              10
+            ]
+          ],
+          "functionsUnderstood": [
+            "NotFound"
+          ],
+          "dependencies": [
+            "expo-router",
+            "i18n",
+            "Screen",
+            "StateView",
+            "session"
+          ],
+          "observations": "Only recovery action redirects based on user/onboarded status, no Pet-specific handlers."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/index.tsx": {
+      "path": "apps/mobile/src/app/index.tsx",
+      "lineCount": 9,
+      "sha256": "36d5c3d786c34152d93d4c019d13409419d2ba4f85a221acef0593302988dc84",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.836328+00:00",
+          "rangesRead": [
+            [
+              1,
+              9
+            ]
+          ],
+          "functionsUnderstood": [
+            "Index"
+          ],
+          "dependencies": [
+            "expo-router",
+            "session"
+          ],
+          "observations": "Routing-only launch path chooses intro, onboarding or home."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/_layout.tsx": {
+      "path": "apps/mobile/src/app/_layout.tsx",
+      "lineCount": 222,
+      "sha256": "ee4838e2b96cb5186a49a760169bbe36870b0f72ee0771501a3033fefeb69b21",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.836541+00:00",
+          "rangesRead": [
+            [
+              1,
+              222
+            ]
+          ],
+          "functionsUnderstood": [
+            "versionLess",
+            "PushBridge",
+            "TelemetryBridge",
+            "Gate",
+            "ErrorBoundary",
+            "SessionStack",
+            "RootLayout"
+          ],
+          "dependencies": [
+            "PetProvider",
+            "WebShell",
+            "QueryClientProvider",
+            "SessionProvider",
+            "useSession",
+            "STUDENT_ROUTES",
+            "telemetry",
+            "push"
+          ],
+          "observations": "Student browser and native mount the same Pet provider after gate. Maintenance, session failure and forced-update states branch before provider. Browser skips forced minimum version."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/WebShell.tsx": {
+      "path": "apps/mobile/src/components/WebShell.tsx",
+      "lineCount": 46,
+      "sha256": "61ff8817ceba0d4738486f136daf2e9fb5e981dd18bfecafffbe358b2a75805c",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.836746+00:00",
+          "rangesRead": [
+            [
+              1,
+              46
+            ]
+          ],
+          "functionsUnderstood": [
+            "useWindowClass",
+            "useAppWidth",
+            "WebShell"
+          ],
+          "dependencies": [
+            "GLOBAL_CSS",
+            "react-native"
+          ],
+          "observations": "Browser body has a centered clipped 1180px column, native passes through."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/theme/web.ts": {
+      "path": "apps/mobile/src/theme/web.ts",
+      "lineCount": 32,
+      "sha256": "ff0f75bd1c3d7ec438b1dfd95ed1a212e07979c558f125cbce7e992d549ef3ba",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.836962+00:00",
+          "rangesRead": [
+            [
+              1,
+              32
+            ]
+          ],
+          "functionsUnderstood": [
+            "GLOBAL_CSS"
+          ],
+          "dependencies": [
+            "browser CSS",
+            "standard page/card/test IDs"
+          ],
+          "observations": "CSS contains reduced-motion and scroll-snap styles. No event bridges."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/routes.ts": {
+      "path": "apps/mobile/src/lib/routes.ts",
+      "lineCount": 2,
+      "sha256": "66272fd10390fd58ff9ef69ee987ba3b56399569353ecc9cb33ad7ebe29dcef5",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:32.906758+00:00",
+          "rangesRead": [
+            [
+              1,
+              2
+            ]
+          ],
+          "functionsUnderstood": [
+            "STUDENT_ROUTES"
+          ],
+          "dependencies": [
+            "Expo Router protected stack"
+          ],
+          "observations": "Source list of signed-in routes. Join is not listed and is a separate file-system route."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/public/manifest.webmanifest": {
+      "path": "apps/mobile/public/manifest.webmanifest",
+      "lineCount": 14,
+      "sha256": "35d5b8606b66c6a9a5fc9a22459c1118a4265ca4b716cba67df866aca2936cd6",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:35.097919+00:00",
+          "rangesRead": [
+            [
+              1,
+              14
+            ]
+          ],
+          "functionsUnderstood": [
+            "PWA manifest"
+          ],
+          "dependencies": [
+            "Expo web public assets"
+          ],
+          "observations": "Install metadata and icons only."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/modules/device-integrity/src/DeviceIntegrityModule.web.ts": {
+      "path": "apps/mobile/modules/device-integrity/src/DeviceIntegrityModule.web.ts",
+      "lineCount": 8,
+      "sha256": "29b2d373e67f3cc9a2ebcb74462ee0d013ee150bacff18e025c4b2a045a51705",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:35.098060+00:00",
+          "rangesRead": [
+            [
+              1,
+              8
+            ]
+          ],
+          "functionsUnderstood": [
+            "DeviceIntegrityModule"
+          ],
+          "dependencies": [
+            "Expo web native module stub"
+          ],
+          "observations": "No Pet calls. Web integrity module exports a stub."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/live.web.ts": {
+      "path": "apps/mobile/src/lib/proctor/live.web.ts",
+      "lineCount": 89,
+      "sha256": "f7476be9b68bee006d78721f0fe92a4d7479f5964944375dfd32cb24ad93cf61",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:35.098154+00:00",
+          "rangesRead": [
+            [
+              1,
+              89
+            ]
+          ],
+          "functionsUnderstood": [
+            "onLiveEvent",
+            "isLive",
+            "enable",
+            "connectLive",
+            "rejoinLive",
+            "resumeSource",
+            "isScreenSharing",
+            "disconnectLive"
+          ],
+          "dependencies": [
+            "livekit-client",
+            "api"
+          ],
+          "observations": "Browser LiveKit requests proctor live token, attaches room lifecycle/media tracks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/useProctoring.web.ts": {
+      "path": "apps/mobile/src/lib/proctor/useProctoring.web.ts",
+      "lineCount": 364,
+      "sha256": "d0f5ce1d7c1018609cc3141d1cc573d0803758d997440877eb88aadcc763d925",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:24:35.098368+00:00",
+          "rangesRead": [
+            [
+              1,
+              364
+            ]
+          ],
+          "functionsUnderstood": [
+            "useProctoring",
+            "frame",
+            "post",
+            "flag",
+            "resumeStream",
+            "useSessionSafe"
+          ],
+          "dependencies": [
+            "shared proctor policy",
+            "LiveKit",
+            "DOM",
+            "Socket.IO",
+            "webMedia",
+            "API",
+            "session"
+          ],
+          "observations": "Web exam records focus/fullscreen/keyboard/media signals and uses proctor API and socket callbacks. No Pet recommendation requests."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(auth)/_layout.tsx": {
+      "path": "apps/mobile/src/app/(auth)/_layout.tsx",
+      "lineCount": 8,
+      "sha256": "5b225e5b02427c7b2340e521c8f1b865cdd09482fe95ea1134cb502893d08549",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.885516+00:00",
+          "rangesRead": [
+            [
+              1,
+              8
+            ]
+          ],
+          "functionsUnderstood": [
+            "AuthLayout"
+          ],
+          "dependencies": [
+            "expo-router",
+            "session"
+          ],
+          "observations": "Redirects signed-in users; public child screens share no dedicated Pet event scope."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(auth)/login.tsx": {
+      "path": "apps/mobile/src/app/(auth)/login.tsx",
+      "lineCount": 5,
+      "sha256": "3768687a158f539abd145fc709e5efcd23a8f727f6120e51c114771d6164100a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.885742+00:00",
+          "rangesRead": [
+            [
+              1,
+              5
+            ]
+          ],
+          "functionsUnderstood": [
+            "Login"
+          ],
+          "dependencies": [
+            "AuthForm"
+          ],
+          "observations": "Delegates form and interactions to AuthForm login."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(auth)/register.tsx": {
+      "path": "apps/mobile/src/app/(auth)/register.tsx",
+      "lineCount": 5,
+      "sha256": "8d8520257303f347c3eac85f0500c94316e9e0ad1cab3893ea55870b0021a228",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.885825+00:00",
+          "rangesRead": [
+            [
+              1,
+              5
+            ]
+          ],
+          "functionsUnderstood": [
+            "Register"
+          ],
+          "dependencies": [
+            "AuthForm"
+          ],
+          "observations": "Delegates form and interactions to AuthForm register."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(auth)/phone.tsx": {
+      "path": "apps/mobile/src/app/(auth)/phone.tsx",
+      "lineCount": 92,
+      "sha256": "6e12a9c366ef59a0ae8ae313c9f3a91e23be15a0d1600903394703c334eb6a17",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.885919+00:00",
+          "rangesRead": [
+            [
+              1,
+              92
+            ]
+          ],
+          "functionsUnderstood": [
+            "PhoneSignIn",
+            "e164",
+            "send",
+            "verify"
+          ],
+          "dependencies": [
+            "Firebase native phone auth",
+            "SessionProvider",
+            "ui",
+            "expo-router"
+          ],
+          "observations": "Browser renders unavailable/back; native phone send/verification is separate from Pet events."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(auth)/intro.tsx": {
+      "path": "apps/mobile/src/app/(auth)/intro.tsx",
+      "lineCount": 173,
+      "sha256": "eb0974ffbb56e5041613666d5f39d16719d8656ee4d082243aeb61d6d116e98d",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.886044+00:00",
+          "rangesRead": [
+            [
+              1,
+              173
+            ]
+          ],
+          "functionsUnderstood": [
+            "Hero",
+            "Intro",
+            "onViewable",
+            "goNext"
+          ],
+          "dependencies": [
+            "WebShell",
+            "session",
+            "animated",
+            "Depth",
+            "expo-router"
+          ],
+          "observations": "Language, slide swipes, next, register and sign-in controls have no explicit Pet actions."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/join.tsx": {
+      "path": "apps/mobile/src/app/join.tsx",
+      "lineCount": 29,
+      "sha256": "e9bc655422684d0b82cdc97102233324cfb8b4f10dc579867da55770fba5ea29",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.886119+00:00",
+          "rangesRead": [
+            [
+              1,
+              29
+            ]
+          ],
+          "functionsUnderstood": [
+            "Join",
+            "continueWithCode"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "storage",
+            "session",
+            "expo-router"
+          ],
+          "observations": "Referral landing marks title, persists validated code only; continue navigates normally and sends no Pet event."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(tabs)/_layout.tsx": {
+      "path": "apps/mobile/src/app/(tabs)/_layout.tsx",
+      "lineCount": 58,
+      "sha256": "bc50a234773909753f1f8c6e0bff1dcf9e30535253ec512a3026e99222277abb",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.886197+00:00",
+          "rangesRead": [
+            [
+              1,
+              58
+            ]
+          ],
+          "functionsUnderstood": [
+            "icon",
+            "TabsLayout"
+          ],
+          "dependencies": [
+            "AnimatedTabBar",
+            "features.flags",
+            "session"
+          ],
+          "observations": "Home, Arena, Tests, Store, Profile. Config can hide arena or store controls. At 768 both browser and native use a rail."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/AnimatedTabBar.tsx": {
+      "path": "apps/mobile/src/components/AnimatedTabBar.tsx",
+      "lineCount": 153,
+      "sha256": "66c1c556761719e152fcd0e7f8a08810fbe4a505f682b42110f948d15628079c",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.886363+00:00",
+          "rangesRead": [
+            [
+              1,
+              153
+            ]
+          ],
+          "functionsUnderstood": [
+            "AnimatedTabBar",
+            "renderTab",
+            "TabButton"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "expo-router Nav state",
+            "motion"
+          ],
+          "observations": "Every visible tab and tab container has an anchor, route changes use navigator events. Long press has no distinct Pet action."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/Header.tsx": {
+      "path": "apps/mobile/src/components/Header.tsx",
+      "lineCount": 51,
+      "sha256": "915afafd0975de699f53507e244cab41c0c432f8028aacde4e8cd71862817d14",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.886490+00:00",
+          "rangesRead": [
+            [
+              1,
+              51
+            ]
+          ],
+          "functionsUnderstood": [
+            "Header",
+            "DetailState"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "expo-router",
+            "ui"
+          ],
+          "observations": "Shared header anchors title only and does ordinary back/fallback; loading and error states use generic title anchor."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/AuthForm.tsx": {
+      "path": "apps/mobile/src/components/AuthForm.tsx",
+      "lineCount": 183,
+      "sha256": "a3ca45c3f66edb0b83b06d4fff3a2f31051140cca4e2bb9c3431e49ca6d1d357",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:25:37.886663+00:00",
+          "rangesRead": [
+            [
+              1,
+              183
+            ]
+          ],
+          "functionsUnderstood": [
+            "AuthForm",
+            "submit",
+            "google"
+          ],
+          "dependencies": [
+            "session",
+            "Firebase auth",
+            "storage",
+            "shared validators",
+            "legal config"
+          ],
+          "observations": "Email/password authentication is common. Google and phone are filtered out on web. Text, submission, retry and terms controls lack explicit Pet hooks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/analysis.tsx": {
+      "path": "apps/mobile/src/app/analysis.tsx",
+      "lineCount": 108,
+      "sha256": "ec24b72a7125cda14ebe3adbbfb0ae159cbb37647aa23e09ffe214b3f7a29005",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.330298+00:00",
+          "rangesRead": [
+            [
+              1,
+              108
+            ]
+          ],
+          "functionsUnderstood": [
+            "Analysis",
+            "accColor"
+          ],
+          "dependencies": [
+            "Header",
+            "PetHelpButton",
+            "PetAnchor",
+            "TanStack Query",
+            "api"
+          ],
+          "observations": "Overview and metric group anchors, subject/trend groups conditionally present. Mistakes CTA uses normal routing."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/mistakes.tsx": {
+      "path": "apps/mobile/src/app/mistakes.tsx",
+      "lineCount": 28,
+      "sha256": "29c2b7b6481fb90d8a58bdedab3dbd3c033be9bb4cfc5869027b15841f6a9e09",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.330471+00:00",
+          "rangesRead": [
+            [
+              1,
+              28
+            ]
+          ],
+          "functionsUnderstood": [
+            "Mistakes"
+          ],
+          "dependencies": [
+            "Header",
+            "PetHelpButton",
+            "ReviewItem",
+            "api"
+          ],
+          "observations": "Pet help and title only. List receives answer-review data; cards remain ordinary review interactions."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/notifications.tsx": {
+      "path": "apps/mobile/src/app/notifications.tsx",
+      "lineCount": 72,
+      "sha256": "6b23bb68af6efee15cc2b5a17e6db99b3088948e734fe701b0bd9d4675799989",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.330605+00:00",
+          "rangesRead": [
+            [
+              1,
+              72
+            ]
+          ],
+          "functionsUnderstood": [
+            "Notifications"
+          ],
+          "dependencies": [
+            "Header",
+            "TanStack Query",
+            "api",
+            "openLink"
+          ],
+          "observations": "Title target only; category filters and row navigation are local. Inbox POST invalidates home but leaves notification list cached."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/notification-settings.tsx": {
+      "path": "apps/mobile/src/app/notification-settings.tsx",
+      "lineCount": 71,
+      "sha256": "e0b4888a3c3388a817f6ba11eb5f0a2d313e16f643b5b579da984d8ab5fa64ab",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.330730+00:00",
+          "rangesRead": [
+            [
+              1,
+              71
+            ]
+          ],
+          "functionsUnderstood": [
+            "NotificationSettings",
+            "toggle"
+          ],
+          "dependencies": [
+            "Header",
+            "api",
+            "native push",
+            "TanStack Query"
+          ],
+          "observations": "Title target only. Category toggles optimistically patch account settings, permission controls are native."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/privacy.tsx": {
+      "path": "apps/mobile/src/app/privacy.tsx",
+      "lineCount": 80,
+      "sha256": "9ee5509d9ad15081b98cdbdc04aceba3836d34ba56a8c92b5bbe41f1160718f6",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.330849+00:00",
+          "rangesRead": [
+            [
+              1,
+              80
+            ]
+          ],
+          "functionsUnderstood": [
+            "Privacy",
+            "exportData",
+            "requestDelete"
+          ],
+          "dependencies": [
+            "Header",
+            "api",
+            "browser Blob",
+            "native Share",
+            "Alert"
+          ],
+          "observations": "Title target only. Export download/native share and deletion support-ticket flow are independent."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/support/index.tsx": {
+      "path": "apps/mobile/src/app/support/index.tsx",
+      "lineCount": 89,
+      "sha256": "97efa3ba057e01bcda09731b0f1bd42e66f11be8f0c6d9a7d7e1198c7aa0a7c2",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.330986+00:00",
+          "rangesRead": [
+            [
+              1,
+              89
+            ]
+          ],
+          "functionsUnderstood": [
+            "Support",
+            "Faq"
+          ],
+          "dependencies": [
+            "Header",
+            "PetAnchor",
+            "config",
+            "api"
+          ],
+          "observations": "Title and FAQ heading targets. Contact, FAQ expansion, selection and new ticket actions have no direct Pet hooks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/support/[id].tsx": {
+      "path": "apps/mobile/src/app/support/[id].tsx",
+      "lineCount": 73,
+      "sha256": "ee433d2b4c5601da012f8dd7b943197d1b5a90b47d7caeb4f53bad5eeb57ee1d",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.331112+00:00",
+          "rangesRead": [
+            [
+              1,
+              73
+            ]
+          ],
+          "functionsUnderstood": [
+            "Ticket",
+            "send"
+          ],
+          "dependencies": [
+            "Header",
+            "DetailState",
+            "API",
+            "TanStack Query"
+          ],
+          "observations": "Title target after successful load. Replies via API and refetch; plain composer."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/support/new.tsx": {
+      "path": "apps/mobile/src/app/support/new.tsx",
+      "lineCount": 68,
+      "sha256": "8a77cb05c69df2ddc0be54c8bdbe11d5466e768cc4b58e85166b25775a69b6da",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.331224+00:00",
+          "rangesRead": [
+            [
+              1,
+              68
+            ]
+          ],
+          "functionsUnderstood": [
+            "NewTicket",
+            "send"
+          ],
+          "dependencies": [
+            "Header",
+            "API",
+            "TanStack Query"
+          ],
+          "observations": "Title target. Category, subject/body, validation and submission have no explicit Pet hooks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/orders/[id].tsx": {
+      "path": "apps/mobile/src/app/orders/[id].tsx",
+      "lineCount": 64,
+      "sha256": "0624027f7914bec231a4481c91ef1ed2f8785f7f33cf1f7f2cf76684aa2fceba",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.331341+00:00",
+          "rangesRead": [
+            [
+              1,
+              64
+            ]
+          ],
+          "functionsUnderstood": [
+            "OrderReceipt",
+            "Row",
+            "color",
+            "fmtAmt"
+          ],
+          "dependencies": [
+            "Header",
+            "DetailState",
+            "API",
+            "Wallet",
+            "Share"
+          ],
+          "observations": "Receipt uses generic title anchor; sharing and support actions have no dedicated tags."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/orders/index.tsx": {
+      "path": "apps/mobile/src/app/orders/index.tsx",
+      "lineCount": 52,
+      "sha256": "7503d9f7527881f896c171c81c11f0d277ef16abaddf846c1456fd9caaabda27",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.331442+00:00",
+          "rangesRead": [
+            [
+              1,
+              52
+            ]
+          ],
+          "functionsUnderstood": [
+            "Orders",
+            "orderColor"
+          ],
+          "dependencies": [
+            "Header",
+            "PetHelpButton",
+            "API",
+            "Wallet"
+          ],
+          "observations": "List has help and title target; rows navigate to detail with no per-row Pet target."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/student.controller.ts": {
+      "path": "apps/api/src/student.controller.ts",
+      "lineCount": 425,
+      "sha256": "dda182c4e6055124c69caffba4bfc124a46dfc4b56de3133405e472fb65a8b14",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.331698+00:00",
+          "rangesRead": [
+            [
+              1,
+              85
+            ],
+            [
+              180,
+              425
+            ]
+          ],
+          "functionsUnderstood": [
+            "StudentController and SupportController route adapters",
+            "faqs",
+            "tickets",
+            "ticket",
+            "create",
+            "reply",
+            "export",
+            "deleteRequest"
+          ],
+          "dependencies": [
+            "UserAuthGuard",
+            "ZodPipe",
+            "service delegation",
+            "Prisma",
+            "AuditService"
+          ],
+          "observations": "Basic route auth/data paths traced for analytics, mistakes, orders, inbox, support and privacy. Remaining controller source pending."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.840975+00:00",
+          "rangesRead": [
+            [
+              86,
+              179
+            ]
+          ],
+          "functionsUnderstood": [
+            "seriesDetail",
+            "recordSeriesView",
+            "toggleSeriesBookmark",
+            "seriesReviews",
+            "submitSeriesReview",
+            "quote",
+            "purchase",
+            "mySeries",
+            "startPractice",
+            "paper",
+            "begin",
+            "save",
+            "event",
+            "submit"
+          ],
+          "dependencies": [
+            "StoreService",
+            "AttemptsService",
+            "checkoutSchema",
+            "saveAnswersSchema",
+            "attemptEventSchema",
+            "student auth"
+          ],
+          "observations": "Complete route adapter inspection. Checkout body no displayed quote/precondition. Save/begin/user-owned attempts are delegated."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/notifications/notifications.controller.ts": {
+      "path": "apps/api/src/notifications/notifications.controller.ts",
+      "lineCount": 192,
+      "sha256": "f7ec05bd6db3287757be407c14baa60c41e33f24d01ae483fbe9ea1ea0d5bfd5",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.331930+00:00",
+          "rangesRead": [
+            [
+              1,
+              192
+            ]
+          ],
+          "functionsUnderstood": [
+            "MeNotificationsController",
+            "AdminNotificationsController"
+          ],
+          "dependencies": [
+            "UserAuthGuard",
+            "AdminAuthGuard",
+            "notifications schemas",
+            "CampaignsService",
+            "Prisma"
+          ],
+          "observations": "Auth and route validators traced for settings, push opened, native devices, admin campaign and monitoring."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/attempts/attempts.service.ts": {
+      "path": "apps/api/src/attempts/attempts.service.ts",
+      "lineCount": 703,
+      "sha256": "e7c381854d9b9503a3f00ecef41d402d0b78602630e499caaa17bae7c52044e0",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.332398+00:00",
+          "rangesRead": [
+            [
+              640,
+              703
+            ]
+          ],
+          "functionsUnderstood": [
+            "analytics",
+            "mistakes"
+          ],
+          "dependencies": [
+            "Prisma Attempt and AttemptAnswer",
+            "keyRelease"
+          ],
+          "observations": "Analytics aggregates finished attempts, mistakes restricts released keys."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.447108+00:00",
+          "rangesRead": [
+            [
+              1,
+              703
+            ]
+          ],
+          "functionsUnderstood": [
+            "loadTestTree",
+            "freezePaper",
+            "paperDto",
+            "buildPaperDto",
+            "begin",
+            "practiceAccess",
+            "create",
+            "effectiveMode",
+            "clearance",
+            "openSession",
+            "startPractice",
+            "startTournament",
+            "paperOf",
+            "ownedOpen",
+            "saveAnswers",
+            "logEvent",
+            "submit",
+            "autoSubmitDue",
+            "closeTournament",
+            "keyRelease",
+            "result",
+            "testCards",
+            "history",
+            "analytics",
+            "mistakes"
+          ],
+          "dependencies": [
+            "prisma Attempt/Test/AttemptAnswer/AttemptEvent/ProctorSession",
+            "config",
+            "redis locks and cache",
+            "tokens",
+            "scoring",
+            "XP",
+            "notifications"
+          ],
+          "observations": "Per-account authorization and answer-key suppression. Proctor creation and attempt publication are distinct mutations. Autosave and submit share attempt lock only for individual operations and submit controller swallows autosave errors."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/notifications/notifications.service.ts": {
+      "path": "apps/api/src/notifications/notifications.service.ts",
+      "lineCount": 244,
+      "sha256": "d56f4d9eafa32070328b214eb4d8981e12fac5ae91944cf6cc87e85fd2c785dc",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.332598+00:00",
+          "rangesRead": [
+            [
+              173,
+              244
+            ]
+          ],
+          "functionsUnderstood": [
+            "inbox",
+            "unreadCount",
+            "markAllRead",
+            "markOpened",
+            "preferences",
+            "setPreferences",
+            "registerDevice",
+            "unregisterDevice"
+          ],
+          "dependencies": [
+            "Prisma Notification",
+            "NotificationRead",
+            "NotificationSetting",
+            "PushDevice"
+          ],
+          "observations": "Pet-adjacent inbox and preferences use user-bound DB rows and return DTOs."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T13:32:06.422984+00:00",
+          "rangesRead": [
+            [
+              1,
+              174
+            ]
+          ],
+          "functionsUnderstood": [
+            "invalidateTemplates",
+            "template",
+            "render",
+            "event",
+            "eventToUsers",
+            "eventToTournament",
+            "writeForUsers",
+            "writeBroadcast",
+            "deliverAt",
+            "visibleWhere"
+          ],
+          "dependencies": [
+            "Notification and notificationTemplate models",
+            "PushOutbox",
+            "shared category/templates"
+          ],
+          "observations": "Admin and domain messages written into inbox; per-user, tournament and broadcast visibility feed Pet context."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/payments/payments.service.ts": {
+      "path": "apps/api/src/payments/payments.service.ts",
+      "lineCount": 721,
+      "sha256": "a57e15e22b079a93d7acb3ae84d28cfc08b9a4c0e75cbbd0106a9fe23be14de9",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:28:50.333079+00:00",
+          "rangesRead": [
+            [
+              266,
+              298
+            ]
+          ],
+          "functionsUnderstood": [
+            "checkout DTO tail",
+            "myOrders",
+            "myOrder"
+          ],
+          "dependencies": [
+            "Prisma Order",
+            "payments provider",
+            "applyOutcome"
+          ],
+          "observations": "Order list filters user. Detail checks ownership before gateway reconciliation. More method lines pending."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.842437+00:00",
+          "rangesRead": [
+            [
+              140,
+              158
+            ],
+            [
+              206,
+              257
+            ],
+            [
+              296,
+              316
+            ],
+            [
+              494,
+              554
+            ]
+          ],
+          "functionsUnderstood": [
+            "singleFlight",
+            "createCoinOrder",
+            "myOrder tail",
+            "fulfill",
+            "requestRefund start"
+          ],
+          "dependencies": [
+            "WalletService",
+            "LedgerService",
+            "notification events",
+            "Prisma transactions"
+          ],
+          "observations": "Process key is exact string lookup. Coin charge and enrollment happen inside transaction. Order polling uses ownership and mapped result."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T10:02:04.487620+00:00",
+          "rangesRead": [
+            [
+              24,
+              66
+            ]
+          ],
+          "functionsUnderstood": [
+            "toOrderDto",
+            "receiptNo",
+            "PaymentsService constructor"
+          ],
+          "dependencies": [
+            "Prisma DTO mapping",
+            "providers",
+            "config and wallet"
+          ],
+          "observations": "Paid order API DTO omits purchaseSnapshot used by server fulfilment."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/mobile/src/app/(tabs)/tests.tsx": {
+      "path": "apps/mobile/src/app/(tabs)/tests.tsx",
+      "lineCount": 134,
+      "sha256": "dccd71d5f670a49031fdba6e751542ef316f025f4a155dff0f82d7d9a3a206b2",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.195494+00:00",
+          "rangesRead": [
+            [
+              1,
+              134
+            ]
+          ],
+          "functionsUnderstood": [
+            "MyTests",
+            "TournamentRow"
+          ],
+          "dependencies": [
+            "PetHelpButton",
+            "PetAnchor",
+            "SeriesCard",
+            "TanStack Query",
+            "API"
+          ],
+          "observations": "Tests title and tab strip target. Tournament/series/history subtab state local. No per-item Pet target except child component capabilities."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(tabs)/profile.tsx": {
+      "path": "apps/mobile/src/app/(tabs)/profile.tsx",
+      "lineCount": 156,
+      "sha256": "b7f1a86b8b13059e6d72d073a15dd2bc98a333cc8c4e52f738cd729e2edeee7e",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.195651+00:00",
+          "rangesRead": [
+            [
+              1,
+              156
+            ]
+          ],
+          "functionsUnderstood": [
+            "Profile",
+            "Row",
+            "Group"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "PetHelpButton",
+            "session",
+            "analytics",
+            "catalog",
+            "router"
+          ],
+          "observations": "Anchors progress group, wallet, referral, language, support and metrics. Orders, settings, privacy, logout use ordinary controls. Wallet/referral anchor presence follows feature configuration."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(tabs)/arena.tsx": {
+      "path": "apps/mobile/src/app/(tabs)/arena.tsx",
+      "lineCount": 166,
+      "sha256": "4a9eabb501a1f33414926bc89180bdcee32b5741af619fc12cd1c237a1b600f8",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.195782+00:00",
+          "rangesRead": [
+            [
+              1,
+              166
+            ]
+          ],
+          "functionsUnderstood": [
+            "Arena",
+            "topHeader",
+            "tournamentFiltersHeader"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "PetHelpButton",
+            "DuelHub",
+            "DuelLeagues",
+            "CoinDuels",
+            "TournamentCard",
+            "API"
+          ],
+          "observations": "Group and filters container anchors, first visible tournament/empty state share arena.list. Tab queries state separate, no native/direct event per filter."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/settings.tsx": {
+      "path": "apps/mobile/src/app/settings.tsx",
+      "lineCount": 211,
+      "sha256": "37573152ded8e6fe8ba76a10d81956bf9121460f4a1d8a2563353ce09403607e",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.195910+00:00",
+          "rangesRead": [
+            [
+              1,
+              211
+            ]
+          ],
+          "functionsUnderstood": [
+            "parseDobInfo",
+            "Settings",
+            "save",
+            "changeLanguage"
+          ],
+          "dependencies": [
+            "Header",
+            "API",
+            "session",
+            "TanStack Query"
+          ],
+          "observations": "Title anchor. Name/goal/DOB/guardian/language controls update user state and clear relevant caches independently."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/result/[attemptId].tsx": {
+      "path": "apps/mobile/src/app/result/[attemptId].tsx",
+      "lineCount": 117,
+      "sha256": "4277c2754c053d48e6305875de1b9b5d6cf2c0e0c2957e74648cc6e29f73b75a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.196013+00:00",
+          "rangesRead": [
+            [
+              1,
+              117
+            ]
+          ],
+          "functionsUnderstood": [
+            "Result"
+          ],
+          "dependencies": [
+            "PetHelpButton",
+            "PetAnchor",
+            "API",
+            "ReviewItem"
+          ],
+          "observations": "Score and section groups, notice, leaderboard, review header and finish anchors. No per-question anchors in route. Answer visibility response-driven."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/duels/index.tsx": {
+      "path": "apps/mobile/src/app/duels/index.tsx",
+      "lineCount": 6,
+      "sha256": "26db3564ec15388ed3586d4a2030382bb47c84c39e465ffccf8374da3a8a4ff9",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.196081+00:00",
+          "rangesRead": [
+            [
+              1,
+              6
+            ]
+          ],
+          "functionsUnderstood": [
+            "DuelsIndex"
+          ],
+          "dependencies": [
+            "expo-router"
+          ],
+          "observations": "Immediate redirect to Arena Duels tab has no screen to highlight."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/duels/challenge/[id].tsx": {
+      "path": "apps/mobile/src/app/duels/challenge/[id].tsx",
+      "lineCount": 7,
+      "sha256": "4a56fb7dca39a9c980fc154617c4999f395d4423e218c8f12bde03d6060003b4",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.196139+00:00",
+          "rangesRead": [
+            [
+              1,
+              7
+            ]
+          ],
+          "functionsUnderstood": [
+            "ChallengeLink"
+          ],
+          "dependencies": [
+            "expo-router"
+          ],
+          "observations": "Immediate redirect into protected play route as host."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/tournament/[slug]/index.tsx": {
+      "path": "apps/mobile/src/app/tournament/[slug]/index.tsx",
+      "lineCount": 242,
+      "sha256": "320bb5ad0a2be1c65c3122829a711a7bcfbd8400dce07d3c246b0f0d0a2335b3",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.196277+00:00",
+          "rangesRead": [
+            [
+              1,
+              242
+            ]
+          ],
+          "functionsUnderstood": [
+            "Block",
+            "Expandable",
+            "KV",
+            "TournamentDetail",
+            "Detail"
+          ],
+          "dependencies": [
+            "PetHelpButton",
+            "PetAnchor",
+            "TournamentActions",
+            "TournamentCard clock",
+            "API"
+          ],
+          "observations": "Hero, prizes and composite footer anchors. Back/share/description/schedule/eligibility/rules/scoring/refund/change details are ordinary elements."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/tournament/[slug]/results.tsx": {
+      "path": "apps/mobile/src/app/tournament/[slug]/results.tsx",
+      "lineCount": 143,
+      "sha256": "fa0e2b4e76370ab5ecc592abe1dd60bf2c372bcc0c15c477e22d0f1d014078db",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.196392+00:00",
+          "rangesRead": [
+            [
+              1,
+              143
+            ]
+          ],
+          "functionsUnderstood": [
+            "TournamentResults",
+            "Row"
+          ],
+          "dependencies": [
+            "Header",
+            "API",
+            "MotionCue",
+            "media URL",
+            "router"
+          ],
+          "observations": "Ranking title anchor only, reward timeline, personal card, review/appeal/verification/refresh and leaderboard rows are ordinary controls."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/pet/anchors.tsx": {
+      "path": "apps/mobile/src/pet/anchors.tsx",
+      "lineCount": 200,
+      "sha256": "194cf79e486cc11352e4109cca86beedf8ec5f70c133188492335461e6ab8812",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:30:35.196489+00:00",
+          "rangesRead": [
+            [
+              1,
+              200
+            ]
+          ],
+          "functionsUnderstood": [
+            "PetAnchorRegistry",
+            "PetAnchor",
+            "usePetAnchors"
+          ],
+          "dependencies": [
+            "React Native View",
+            "DOM listeners",
+            "React context"
+          ],
+          "observations": "Spatial registry and wrapper event emitters track broad/nested targets."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/guide.tsx": {
+      "path": "apps/mobile/src/app/wallet/guide.tsx",
+      "lineCount": 65,
+      "sha256": "2820c9bda4631fa6feff1c4ba64c66a4dd9ebba251f08f8a3346018d1269d663",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.228892+00:00",
+          "rangesRead": [
+            [
+              1,
+              65
+            ]
+          ],
+          "functionsUnderstood": [
+            "CoinGuide"
+          ],
+          "dependencies": [
+            "Header",
+            "PetAnchor",
+            "PetHelpButton",
+            "CoinTools",
+            "session settings"
+          ],
+          "observations": "Default tutorial asks for coins.overview, but implemented IDs are coins.title, coins.step.N, coins.earnWays, coins.safety. Optional controls shift numeric IDs."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/index.tsx": {
+      "path": "apps/mobile/src/app/wallet/index.tsx",
+      "lineCount": 178,
+      "sha256": "cc19a643bba2aa4a7efe56a3a8f836867cc744737e3557ed22820ddda957c23d",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.229088+00:00",
+          "rangesRead": [
+            [
+              1,
+              178
+            ]
+          ],
+          "functionsUnderstood": [
+            "WalletHome",
+            "refresh",
+            "Action"
+          ],
+          "dependencies": [
+            "Wallet",
+            "CoinTools",
+            "RewardsCard",
+            "PetAnchor",
+            "PetHelpButton",
+            "infinite query"
+          ],
+          "observations": "Wallet balance, help, action strip and referral banner have anchors. Actions are multiplexed and filters, transaction rows, pagination, wallet help/notice use ordinary actions."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/rewards.tsx": {
+      "path": "apps/mobile/src/app/wallet/rewards.tsx",
+      "lineCount": 96,
+      "sha256": "34e3a8353d6a3736d3fb6499ef6d2149988e1e1b3072b8b8c9b38c5ae7a43157",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.229203+00:00",
+          "rangesRead": [
+            [
+              1,
+              96
+            ]
+          ],
+          "functionsUnderstood": [
+            "Rewards"
+          ],
+          "dependencies": [
+            "Wallet hooks",
+            "PetAnchor",
+            "PetHelpButton",
+            "Header",
+            "Expo router"
+          ],
+          "observations": "Title/help/balance/filter/empty and interactive reward card targets. Children navigate to a protected claim route which suppresses overlay."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/redemptions.tsx": {
+      "path": "apps/mobile/src/app/wallet/redemptions.tsx",
+      "lineCount": 106,
+      "sha256": "e3623d67e7a19a30c4b8caf350edd4c62372ee93411665197dbcb9d909608cc7",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.229319+00:00",
+          "rangesRead": [
+            [
+              1,
+              106
+            ]
+          ],
+          "functionsUnderstood": [
+            "Redemptions",
+            "RedemptionCard",
+            "cancel",
+            "confirmCancel",
+            "copy"
+          ],
+          "dependencies": [
+            "Header",
+            "API",
+            "clipboard",
+            "TanStack Query"
+          ],
+          "observations": "Title anchor. Voucher text, copy, cancellation, payout and tracking use ordinary controls."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/topup.tsx": {
+      "path": "apps/mobile/src/app/wallet/topup.tsx",
+      "lineCount": 181,
+      "sha256": "87b1477045d0386f714ef05bc619d12ab1eb7ad16fab097a02d9a0b2fe881e2c",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.229448+00:00",
+          "rangesRead": [
+            [
+              1,
+              181
+            ]
+          ],
+          "functionsUnderstood": [
+            "TopUp",
+            "buy",
+            "done"
+          ],
+          "dependencies": [
+            "CheckoutSheet",
+            "PetHelpButton",
+            "PetAnchor",
+            "wallet hooks",
+            "API",
+            "Pet intent bus"
+          ],
+          "observations": "Topup help is visible on protected route and calls guarded no-op. Declared returnTo only accepts detail families. Confirmed paid topup emits payment_succeeded."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/reward/[id].tsx": {
+      "path": "apps/mobile/src/app/wallet/reward/[id].tsx",
+      "lineCount": 189,
+      "sha256": "99a619da0037c51e12b4609dbdd043ed7c06fab55c450dff2d5f154924c66554",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.229629+00:00",
+          "rangesRead": [
+            [
+              1,
+              189
+            ]
+          ],
+          "functionsUnderstood": [
+            "RewardDetail",
+            "setA",
+            "validate",
+            "redeem",
+            "Row"
+          ],
+          "dependencies": [
+            "wallet/reward hooks",
+            "shared validation",
+            "API",
+            "Header"
+          ],
+          "observations": "Protected claim page uses generic heading. Variant, payout/address input, DOB CTA and redemption tied to authoritative server."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/wallet/referral.tsx": {
+      "path": "apps/mobile/src/app/wallet/referral.tsx",
+      "lineCount": 396,
+      "sha256": "97c6c35f84b15ca1debe1116d58bb2c20dcab4e0767eed7c69a2b84ef4ee20f4",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:32:40.229817+00:00",
+          "rangesRead": [
+            [
+              1,
+              396
+            ]
+          ],
+          "functionsUnderstood": [
+            "ReferralHub",
+            "claim mutation",
+            "copyCode",
+            "shareCode"
+          ],
+          "dependencies": [
+            "API",
+            "clipboard",
+            "Share",
+            "storage",
+            "PetHelpButton",
+            "PetAnchor",
+            "query cache"
+          ],
+          "observations": "Anchors cover title/hero/tiers/claim/how/commissions/earnings. Copy and share invoke platform APIs without distinct Pet event; claim invalidates referral-stats and wallet."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/duels/play.tsx": {
+      "path": "apps/mobile/src/app/duels/play.tsx",
+      "lineCount": 409,
+      "sha256": "6483b4f9558e23a79039f9a256e7ec55712b92d828b8e943eefefb15ae88c4de",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:33:42.542981+00:00",
+          "rangesRead": [
+            [
+              1,
+              409
+            ]
+          ],
+          "functionsUnderstood": [
+            "DuelPlay",
+            "PlayerBadge",
+            "MatchSearchMark",
+            "onConnect",
+            "answer"
+          ],
+          "dependencies": [
+            "duelSocket",
+            "API",
+            "router",
+            "PetAnchor",
+            "session",
+            "query cache"
+          ],
+          "observations": "Queue/challenge/search/forfeit/unmount state, intro, answer/reveal and results through socket. Protected route hides overlay even after match and option anchors still emit interactions."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/onboarding.tsx": {
+      "path": "apps/mobile/src/app/onboarding.tsx",
+      "lineCount": 574,
+      "sha256": "769290ef16345cfa01e469b0564436bea440ccdff535ecb026baf6ad32930ce4",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:33:42.543300+00:00",
+          "rangesRead": [
+            [
+              1,
+              574
+            ]
+          ],
+          "functionsUnderstood": [
+            "Onboarding",
+            "parseDobInfo",
+            "ProgressBar",
+            "Option",
+            "Chip",
+            "next",
+            "changeLanguage",
+            "toggleExam"
+          ],
+          "dependencies": [
+            "SessionProvider",
+            "API catalog",
+            "storage",
+            "PetAnchor",
+            "responsive/theme"
+          ],
+          "observations": "Title-only anchor. Other controls local and save on finish. School exam choices are selectable but deliberately sent as an empty examIds array, leaving no downstream exam personalization from those selections."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/exam/check.tsx": {
+      "path": "apps/mobile/src/app/exam/check.tsx",
+      "lineCount": 344,
+      "sha256": "59ffa148ed7dd1a5f84b6e894bd7e144b91aff770ff5c28e7165c9e9386a621b",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:34:13.940451+00:00",
+          "rangesRead": [
+            [
+              1,
+              344
+            ]
+          ],
+          "functionsUnderstood": [
+            "DeviceCheck",
+            "probeNet",
+            "allowCamera",
+            "allowMic",
+            "run"
+          ],
+          "dependencies": [
+            "shared proctor policy",
+            "Expo permissions",
+            "web browser media",
+            "LiveKit",
+            "API",
+            "session"
+          ],
+          "observations": "Protected preflight screen has no Pet integration. Browser permission flow uses DOM/webMedia, native obtains camera/mic and ML. Starts authoritative test/tournament attempt before navigating."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/exam/[attemptId].tsx": {
+      "path": "apps/mobile/src/app/exam/[attemptId].tsx",
+      "lineCount": 849,
+      "sha256": "4f11000705d13949ec793b8a9fdb55ea2be7595769cd4fe746445275fd4d0252",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:34:13.940927+00:00",
+          "rangesRead": [
+            [
+              1,
+              849
+            ]
+          ],
+          "functionsUnderstood": [
+            "ExamPlayer",
+            "Instructions",
+            "Player",
+            "NoticeModal",
+            "LangToggle",
+            "postIntegrityEvent",
+            "flush",
+            "update",
+            "submit",
+            "leaveQuestion",
+            "goTo"
+          ],
+          "dependencies": [
+            "proctor platform hook",
+            "API",
+            "storage",
+            "Expo camera/audio/capture",
+            "session",
+            "navigation",
+            "notifications"
+          ],
+          "observations": "Protected live exam has no direct Pet controls/answer anchors; DetailState offers generic title on load or error. User/queries refresh after submit and results become available. In-flight flush dirty tracking race."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(tabs)/home.tsx": {
+      "path": "apps/mobile/src/app/(tabs)/home.tsx",
+      "lineCount": 893,
+      "sha256": "813037dee9e52c4f9d1feb609355509aec5b1689c4aa953d33293a95fe8b5309",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:34:51.954831+00:00",
+          "rangesRead": [
+            [
+              1,
+              893
+            ]
+          ],
+          "functionsUnderstood": [
+            "Banners",
+            "EventAds",
+            "TournamentsRail",
+            "Exams",
+            "QuickAction",
+            "QuickActions",
+            "ContinueCard",
+            "LearningProgress",
+            "CoinPill",
+            "HomeGoal",
+            "Section",
+            "Home"
+          ],
+          "dependencies": [
+            "HomeDto",
+            "CMS and wallet config",
+            "API",
+            "PetAnchor",
+            "PetHelpButton",
+            "HeroCarousel",
+            "WalletStrip",
+            "PushPrompt",
+            "RewardsCard",
+            "TournamentCard",
+            "local banner playback storage"
+          ],
+          "observations": "Home polls CMS-backed DTO every 30 seconds. Conditional anchors cover greeting, overview, top notifications and wallet, actions, progress, rewards, tours, ads, tournaments, exams and missions. Ordinary banner controls register wrapper interactions as ad clicks. home.coins anchor ownership changes when wallet loads; top bar loses direct target once WalletStrip renders."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/(tabs)/store.tsx": {
+      "path": "apps/mobile/src/app/(tabs)/store.tsx",
+      "lineCount": 784,
+      "sha256": "ae2bf152547c8e41f2604793b63216637c8bc1b97337234d1902a3907323b9f9",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:35:28.147630+00:00",
+          "rangesRead": [
+            [
+              1,
+              784
+            ]
+          ],
+          "functionsUnderstood": [
+            "Store",
+            "StoreSkeleton",
+            "sanitizePricing",
+            "sanitizeSort",
+            "hasFilterSelection",
+            "applyViewAll",
+            "handleSelectDiscountEvent",
+            "handleToggleBookmark",
+            "recordSearchTerm",
+            "clearRecentSearches",
+            "clearAllFilters",
+            "onRefresh"
+          ],
+          "dependencies": [
+            "Store marketplace and browse APIs",
+            "store components",
+            "SeriesCard",
+            "storage",
+            "route params",
+            "PetAnchor",
+            "WebShell"
+          ],
+          "observations": "Marketplace orchestrates banners, exam categories, discount events, shelves and Browse all. Browse results/header/passive search filter state are separate from companion. Store CTA route params merge onto stale filters. FilterBottomSheet uses ordinary handlers and shows no Pet UI."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/app/series/[slug].tsx": {
+      "path": "apps/mobile/src/app/series/[slug].tsx",
+      "lineCount": 1152,
+      "sha256": "cd165b18af869a58e1bc4b1c060e19befac46e3a2c5897665348f95545835c4f",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:35:28.148142+00:00",
+          "rangesRead": [
+            [
+              1,
+              210
+            ]
+          ],
+          "functionsUnderstood": [
+            "SeriesDetail initial queries and promotions",
+            "refreshAll",
+            "applyCoupon",
+            "handleBuyTap",
+            "executePurchase",
+            "toggleBookmark start"
+          ],
+          "dependencies": [
+            "Wallet",
+            "shared SeriesDetailDto",
+            "store API",
+            "Pet intent",
+            "Checkout disclosure"
+          ],
+          "observations": "Query and views/discount expiration. PET shortfall signal emitted before user opens purchase confirmation. Purchase calls endpoint with new idempotency key per call."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T07:35:59.144648+00:00",
+          "rangesRead": [
+            [
+              211,
+              1152
+            ]
+          ],
+          "functionsUnderstood": [
+            "toggleBookmark completion",
+            "handleSubmitReview",
+            "jumpToTests",
+            "detail UI",
+            "checkout confirmation",
+            "unlock dialog"
+          ],
+          "dependencies": [
+            "Pet anchors and help",
+            "TestCard",
+            "review and coupon endpoints",
+            "discount event renderer",
+            "wallet state"
+          ],
+          "observations": "Bookmark, featured discounts, coupons and reviews are domain-only controls. Tests and footer have anchors. Purchase opens native/browser modal, then either calls authoritative API or routes to topup with series return. No modal-specific Pet action anchor."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/TournamentActions.tsx": {
+      "path": "apps/mobile/src/components/TournamentActions.tsx",
+      "lineCount": 142,
+      "sha256": "5136c1bf0a63264b9ea0c7f407bc74bd0061255ca2c5afc2e48cd7e370a31846",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.791915+00:00",
+          "rangesRead": [
+            [
+              1,
+              142
+            ]
+          ],
+          "functionsUnderstood": [
+            "TournamentActions",
+            "refresh",
+            "run",
+            "register",
+            "cancel",
+            "start"
+          ],
+          "dependencies": [
+            "Student tournament endpoints",
+            "CheckoutSheet",
+            "usePurchaseError",
+            "Proctor routing"
+          ],
+          "observations": "Shared parent footer anchor conflates registration/start/result/cancel buttons. Shortfall intent can be emitted through Wallet error adapter."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/TestCard.tsx": {
+      "path": "apps/mobile/src/components/TestCard.tsx",
+      "lineCount": 77,
+      "sha256": "727a9827db20ded42a9b2de196bdb58aa8e3f5b7d1b77ab0852590a33c228ee9",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.792064+00:00",
+          "rangesRead": [
+            [
+              1,
+              77
+            ]
+          ],
+          "functionsUnderstood": [
+            "TestCard",
+            "start"
+          ],
+          "dependencies": [
+            "API",
+            "routeToDeviceCheck",
+            "TanStack Query"
+          ],
+          "observations": "Series parent wraps each card. Start and review use distinct routes but shared anchor labels both as series views."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/DuelHub.tsx": {
+      "path": "apps/mobile/src/components/DuelHub.tsx",
+      "lineCount": 156,
+      "sha256": "02d1057a35fd4faa44bdd5c72e1e6482c2046db511c89f8dfdae9d7534d23365",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.792200+00:00",
+          "rangesRead": [
+            [
+              1,
+              156
+            ]
+          ],
+          "functionsUnderstood": [
+            "DuelHub",
+            "challenge",
+            "outcomeColor",
+            "DuelLeagues"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "API duels",
+            "catalog",
+            "public config",
+            "navigation"
+          ],
+          "observations": "Duel rating/exams/find/challenge/join anchors and league tier wrapper. Histories and leader rows have no Pet event; private invite requires socket join later."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/CoinDuels.tsx": {
+      "path": "apps/mobile/src/components/CoinDuels.tsx",
+      "lineCount": 151,
+      "sha256": "b383fffcf2736bb6f61e9ca2ac9352f103748fccddab4b8725b2e133ba207110",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.792321+00:00",
+          "rangesRead": [
+            [
+              1,
+              151
+            ]
+          ],
+          "functionsUnderstood": [
+            "OfferCard",
+            "CoinDuels",
+            "join"
+          ],
+          "dependencies": [
+            "API paid-duel rooms",
+            "wallet",
+            "config",
+            "PetAnchor",
+            "PetIntent"
+          ],
+          "observations": "Only group and balance anchors. Shortfall signal uses earned-only balance in relevant config, but downstream builder overwrites with aggregate wallet balance."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/Wallet.tsx": {
+      "path": "apps/mobile/src/components/Wallet.tsx",
+      "lineCount": 181,
+      "sha256": "443ef638cec2cd60ad99b55954898f3bfbc144e23d35a8905c0efded3ac71545",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.792438+00:00",
+          "rangesRead": [
+            [
+              1,
+              181
+            ]
+          ],
+          "functionsUnderstood": [
+            "useWallet",
+            "useRewards",
+            "useCoinName",
+            "fmtCoins",
+            "usePurchaseError",
+            "useCoinPrice",
+            "BalanceCard",
+            "Split",
+            "TxnRow"
+          ],
+          "dependencies": [
+            "API wallet/rewards",
+            "config",
+            "PetIntent",
+            "Alert"
+          ],
+          "observations": "Structured intent only on matching server text and positive price. Purchase error offers top-up, not a per-op funded-bucket solution."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/Checkout.tsx": {
+      "path": "apps/mobile/src/components/Checkout.tsx",
+      "lineCount": 400,
+      "sha256": "0d0e55d9b0e7b8e9e87b932a1c59e996a68eaf5ae6f529356b36b7f6acd0c002",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.792609+00:00",
+          "rangesRead": [
+            [
+              1,
+              400
+            ]
+          ],
+          "functionsUnderstood": [
+            "loadRazorpayScript",
+            "CheckoutSheet",
+            "markPaid",
+            "poll",
+            "mock",
+            "payWithRazorpayWeb",
+            "openHostedCheckout",
+            "checkStatus",
+            "Row"
+          ],
+          "dependencies": [
+            "Razorpay browser checkout",
+            "native WebView",
+            "API",
+            "PetIntent"
+          ],
+          "observations": "Payment failure emits on hosted polling only, repeatedly until order unmount/state changes. Explicit manual and mock statuses display error without Pet signal. Paid callback verifies paid status plus order ID before parent updates."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/wallet/wallet.service.ts": {
+      "path": "apps/api/src/wallet/wallet.service.ts",
+      "lineCount": 861,
+      "sha256": "51e2ebcbe5000e82f812db4791c8f7fb6c5e35d45050c310d4d3aa0a46de747a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.793016+00:00",
+          "rangesRead": [
+            [
+              173,
+              219
+            ]
+          ],
+          "functionsUnderstood": [
+            "holdDuelEntry",
+            "refundDuelEntry partial"
+          ],
+          "dependencies": [
+            "WalletTxns",
+            "Ledger",
+            "Prisma"
+          ],
+          "observations": "Earned-only entries debit earned bucket exclusively; refunds reverse exact original split."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T10:02:04.485497+00:00",
+          "rangesRead": [
+            [
+              80,
+              135
+            ],
+            [
+              306,
+              364
+            ],
+            [
+              427,
+              630
+            ]
+          ],
+          "functionsUnderstood": [
+            "wallet",
+            "transactions",
+            "packs",
+            "assertCanTopUp",
+            "fulfilTopUp",
+            "rewardDto",
+            "rewards",
+            "toRedemptionDto",
+            "myRedemptions",
+            "redeem",
+            "cancel",
+            "close"
+          ],
+          "dependencies": [
+            "Prisma Wallet/WalletTxn/CoinPack/RewardItem/VoucherCode/Redemption",
+            "wallet/app policy",
+            "Ledger",
+            "Audit"
+          ],
+          "observations": "Pack visibility and top-up snapshots apply grants flag. Redemption validates payout/age/stock/balance and performs transactional rechecks. Cancel is user-owned and pending-only."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.271839+00:00",
+          "rangesRead": [
+            [
+              170,
+              308
+            ]
+          ],
+          "functionsUnderstood": [
+            "holdDuelEntry",
+            "refundDuelEntry",
+            "payDuelPrize",
+            "duelEntriesToday",
+            "spendForOrder",
+            "spendSplit",
+            "refundSpend"
+          ],
+          "dependencies": [
+            "Prisma WalletTxn",
+            "Ledger",
+            "config"
+          ],
+          "observations": "Room cycle idempotency keys enforce exact ledger transactions; payment/refund use current coin denomination."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/src/duels/paid-duels.service.ts": {
+      "path": "apps/api/src/duels/paid-duels.service.ts",
+      "lineCount": 467,
+      "sha256": "82161ec06a0e43cb8b42a97af38832c4d2d53e603ff2d38ba636d6dbfee4fb71",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T07:36:58.793260+00:00",
+          "rangesRead": [
+            [
+              117,
+              169
+            ]
+          ],
+          "functionsUnderstood": [
+            "join",
+            "takeSeat partial"
+          ],
+          "dependencies": [
+            "age policy",
+            "Prisma",
+            "wallet escrow"
+          ],
+          "observations": "Authoritative paid duel debit source forced earned only for minors/unverified DOB or inherited from config."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.270156+00:00",
+          "rangesRead": [
+            [
+              1,
+              467
+            ]
+          ],
+          "functionsUnderstood": [
+            "coinValuePaise",
+            "onModuleInit and Destroy",
+            "onRoomCancelled",
+            "notifyRoomCancelled",
+            "policy",
+            "requireOn",
+            "eligibility",
+            "offers",
+            "join",
+            "takeSeat",
+            "leave",
+            "markActive",
+            "roomForDuel",
+            "matchedRoomFor",
+            "matchedRooms",
+            "settle",
+            "cancelRoom",
+            "sweep",
+            "createOffer",
+            "updateOffer",
+            "adminOffers"
+          ],
+          "dependencies": [
+            "Prisma DuelOffer/DuelRoom/Duel/BotPersona/User",
+            "config",
+            "wallet",
+            "ledger",
+            "audits",
+            "notification",
+            "Redis",
+            "age policy"
+          ],
+          "observations": "Server authority for validated entry/prize and minors; settled bot wins credit admin bankroll and platform revenue. Current denomination globally read when releasing escrow."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/WalletStrip.tsx": {
+      "path": "apps/mobile/src/components/WalletStrip.tsx",
+      "lineCount": 321,
+      "sha256": "ef1a1a6c7cb6ab562bdfcfc346af3c323fd886a6a275ee8a15dceeb74b6c971a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:56:51.436400+00:00",
+          "rangesRead": [
+            [
+              1,
+              321
+            ]
+          ],
+          "functionsUnderstood": [
+            "WalletStrip",
+            "SplitColumn",
+            "FooterAction"
+          ],
+          "dependencies": [
+            "wallet query",
+            "session config",
+            "PetAnchor",
+            "MotionCue",
+            "web data attributes"
+          ],
+          "observations": "Conditional top-up/rewards/referral; anchor pins Wallet CTA as home.coins only after load; referral button has separate anchor; top-up and rewards are ordinary children inside outer group."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/ReviewItem.tsx": {
+      "path": "apps/mobile/src/components/ReviewItem.tsx",
+      "lineCount": 81,
+      "sha256": "478ae2aff8982f44439f3f37b2815998b541bd1d9c7848277f518e5c85918946",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:56:51.436597+00:00",
+          "rangesRead": [
+            [
+              1,
+              81
+            ]
+          ],
+          "functionsUnderstood": [
+            "ReviewItem",
+            "formatChoice"
+          ],
+          "dependencies": [
+            "shared QuestionReview",
+            "local state",
+            "media and math"
+          ],
+          "observations": "Answer/solution card expands locally. No companion event or API inside component. Parent controls key release."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/PushPrompt.tsx": {
+      "path": "apps/mobile/src/components/PushPrompt.tsx",
+      "lineCount": 39,
+      "sha256": "a6b582a9fc332003056d6b57e367f1e7e60522bd46af51b086fb9a4b1f902b89",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:56:51.436728+00:00",
+          "rangesRead": [
+            [
+              1,
+              39
+            ]
+          ],
+          "functionsUnderstood": [
+            "PushPrompt"
+          ],
+          "dependencies": [
+            "push permissions",
+            "local storage",
+            "shared Button"
+          ],
+          "observations": "Native first-time prompt; asks or stores dismissal. No typed Pet event. Parent home.push can exist as an empty wrapper when prompt hidden."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/store/ProductShelf.tsx": {
+      "path": "apps/mobile/src/components/store/ProductShelf.tsx",
+      "lineCount": 297,
+      "sha256": "5cf7a8dc080dafc169a3e27d6cca886e90db840f3a1294baad8c70346f4f621c",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:57:42.747087+00:00",
+          "rangesRead": [
+            [
+              1,
+              297
+            ]
+          ],
+          "functionsUnderstood": [
+            "ProductShelf",
+            "anchorIdForSection",
+            "renderContent",
+            "scrollCarouselBy"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "SeriesCard",
+            "StoreSectionFeedDto"
+          ],
+          "observations": "One anchor per shelf including arrows, View all and bookmark/cart actions; options/cards lack own Pet-specific targets. Offers exists only while nonempty."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/store/ExamCategoryStrip.tsx": {
+      "path": "apps/mobile/src/components/store/ExamCategoryStrip.tsx",
+      "lineCount": 245,
+      "sha256": "27c71ed9d771e7982e8ccd7fed026374532bdf906ce303f69bde450d2e9ee2ee",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:57:42.747356+00:00",
+          "rangesRead": [
+            [
+              1,
+              245
+            ]
+          ],
+          "functionsUnderstood": [
+            "ExamCategoryStrip",
+            "renderTile",
+            "safeAccent",
+            "tint"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "StoreCategoryTileDto",
+            "modal"
+          ],
+          "observations": "Single store.exams group anchor; selection launches browse by exam; longer list opened in modal with ordinary controls."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/store/MarketplaceBannerCarousel.tsx": {
+      "path": "apps/mobile/src/components/store/MarketplaceBannerCarousel.tsx",
+      "lineCount": 288,
+      "sha256": "bd19943675d55eed3ca382d5e3c210ea4089bb887e823b67ca6eb756380a437f",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:57:42.747572+00:00",
+          "rangesRead": [
+            [
+              1,
+              288
+            ]
+          ],
+          "functionsUnderstood": [
+            "MarketplaceBannerCarousel",
+            "safeHex",
+            "isDarkColor",
+            "openBannerTarget",
+            "goTo"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "BannerDto",
+            "media resolver",
+            "router"
+          ],
+          "observations": "One store.carousel anchor covers all banner slides and arrows/dots; companion reports all as ad_clicked without item ID. Link-less slides still render button with no-op."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/store/MarketplaceHeader.tsx": {
+      "path": "apps/mobile/src/components/store/MarketplaceHeader.tsx",
+      "lineCount": 445,
+      "sha256": "9789cc71fcb00b7457c606e3abfabbc42fdd76e541f1d7863d59506070a4ca37",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:57:42.747819+00:00",
+          "rangesRead": [
+            [
+              1,
+              445
+            ]
+          ],
+          "functionsUnderstood": [
+            "MarketplaceHeader"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "PetHelpButton",
+            "parent callbacks",
+            "wallet formatting"
+          ],
+          "observations": "Anchors title/help, saved toggle, wallet CTA and combined search/filter widget. Search suggestions outside anchor. Wallet navigates to wallet but counted as topup_clicked."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/store/DiscountEventBanner.tsx": {
+      "path": "apps/mobile/src/components/store/DiscountEventBanner.tsx",
+      "lineCount": 510,
+      "sha256": "ca394bad19b026039946fa8623ef6145c0ec8c50b8ae637feab950dc8788642d",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:57:42.748128+00:00",
+          "rangesRead": [
+            [
+              1,
+              510
+            ]
+          ],
+          "functionsUnderstood": [
+            "isLiveDiscountEvent",
+            "safeEventAccent",
+            "eventHexTint",
+            "useExpiryClock",
+            "useDiscountEventCopy",
+            "EventCountdownChip",
+            "DiscountEventBanner",
+            "scrollBy",
+            "renderCard"
+          ],
+          "dependencies": [
+            "shared event DTO",
+            "PetAnchor",
+            "wallet currency",
+            "local countdown"
+          ],
+          "observations": "Store.events wraps event slides and arrows. Selection callback receives event ID but Store discards ID and applies generic discounted filters."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/HeroCarousel.tsx": {
+      "path": "apps/mobile/src/components/HeroCarousel.tsx",
+      "lineCount": 601,
+      "sha256": "072b31f7b4971a40b225e5da59fdcbc3cd159118964334caf4b329d06d87f686",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:57:42.748520+00:00",
+          "rangesRead": [
+            [
+              1,
+              601
+            ]
+          ],
+          "functionsUnderstood": [
+            "HeroCarousel",
+            "isLightHex",
+            "pauseAllVideoRefs",
+            "togglePlayback",
+            "goTo",
+            "open",
+            "handleVideoPlay",
+            "handleVideoPause",
+            "CountdownOverlay",
+            "CtaOverlay",
+            "ProgressOverlay"
+          ],
+          "dependencies": [
+            "PetAnchor",
+            "Expo Video",
+            "BannerDto",
+            "browser DOM scroll/visibility",
+            "router/storage"
+          ],
+          "observations": "One home.hero_carousel anchor for playback controls, dots, media, banner CTA and read-only overlays. No Banner ID sent by component to Pet."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/store/store.service.ts": {
+      "path": "apps/api/src/store/store.service.ts",
+      "lineCount": 1721,
+      "sha256": "f2a69d5d8bd92aea268b88d00fabd41a3574ff68c3e4f39b8bb481be760dabb5",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.841919+00:00",
+          "rangesRead": [
+            [
+              206,
+              317
+            ],
+            [
+              523,
+              560
+            ],
+            [
+              578,
+              717
+            ],
+            [
+              1128,
+              1165
+            ],
+            [
+              1173,
+              1273
+            ],
+            [
+              1295,
+              1443
+            ]
+          ],
+          "functionsUnderstood": [
+            "loadActiveDiscountEvents",
+            "toDiscountEventDto",
+            "resolveEventCandidatePrice",
+            "resolveSeriesDiscount",
+            "browse",
+            "marketplace tail",
+            "detail",
+            "recordView",
+            "toggleBookmark",
+            "submitReview",
+            "purchase",
+            "quote"
+          ],
+          "dependencies": [
+            "Prisma published catalog",
+            "active events/series",
+            "enrollment",
+            "wallet",
+            "PaymentsService",
+            "money types"
+          ],
+          "observations": "Browse discounts generic, scope-specific event identity ignored. Purchase recomputes event/coupon and records authoritative order; reviewed key is JSON array of strings. Remaining service sections pending."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/src/pet/pet.controller.ts": {
+      "path": "apps/api/src/pet/pet.controller.ts",
+      "lineCount": 201,
+      "sha256": "04523e181205d872fe3dd6b0b940144100581e2050a172a0061c148b07967c99",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.842608+00:00",
+          "rangesRead": [
+            [
+              1,
+              139
+            ]
+          ],
+          "functionsUnderstood": [
+            "event schemas",
+            "PetController routes up to psychology GET"
+          ],
+          "dependencies": [
+            "UserAuthGuard",
+            "ZodPipe",
+            "PetService"
+          ],
+          "observations": "Simple event submission validates name and format then records without view eligibility. Other Pet controller lines reviewed in backend audit."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/src/pet/pet.service.ts": {
+      "path": "apps/api/src/pet/pet.service.ts",
+      "lineCount": 2300,
+      "sha256": "1633f5e8bb8dda07dfa58b4d0c9113bbbb2d3fe6bbb41ed6e3b02167162505e7",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.843287+00:00",
+          "rangesRead": [
+            [
+              605,
+              652
+            ]
+          ],
+          "functionsUnderstood": [
+            "saveHistory tail",
+            "recordEvent",
+            "getContext intro"
+          ],
+          "dependencies": [
+            "Prisma PetTutorialHistory and PetEvent"
+          ],
+          "observations": "recordEvent dedupe keyed per user/event/key/time and stores user-linked route and metadata. Direct write consults no config."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.892324+00:00",
+          "rangesRead": [
+            [
+              1038,
+              1070
+            ],
+            [
+              1372,
+              1393
+            ]
+          ],
+          "functionsUnderstood": [
+            "getContext economics fields",
+            "dailyRewards and rewardedAds sections"
+          ],
+          "dependencies": [
+            "Wallet/settings",
+            "daily claim row",
+            "referral"
+          ],
+          "observations": "Pet daily claim omits daily cap check and remaining balance; campaign metadata unaffected."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.317993+00:00",
+          "rangesRead": [
+            [
+              941,
+              973
+            ]
+          ],
+          "functionsUnderstood": [
+            "getContext compound wallet availability and rewards recommendations"
+          ],
+          "dependencies": [
+            "Prisma wallet/reward context"
+          ],
+          "observations": "Ranks next reward using aggregate coin balance and ignores spend category eligibility."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T10:02:04.487109+00:00",
+          "rangesRead": [
+            [
+              760,
+              873
+            ],
+            [
+              1010,
+              1052
+            ],
+            [
+              1185,
+              1247
+            ],
+            [
+              1269,
+              1300
+            ],
+            [
+              1335,
+              1377
+            ]
+          ],
+          "functionsUnderstood": [
+            "getContext raw data reads and commerce/learning/notification assembly"
+          ],
+          "dependencies": [
+            "Prisma Banner/TestSeries/CoinPack/Tournament/Offer/Order/Wallet/WalletTxn",
+            "attempts and notifications"
+          ],
+          "observations": "Pet advice omits policy-adjusted pack defaults and does not use storefront effective computed discount pricing."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/prisma/schema.prisma": {
+      "path": "apps/api/prisma/schema.prisma",
+      "lineCount": 2558,
+      "sha256": "449d44cdcce4d188c175a27119f44fa8b7558473fac0323eff40f7c128c1abbb",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:49.422247+00:00",
+          "rangesRead": [
+            [
+              1948,
+              1975
+            ],
+            [
+              2464,
+              2552
+            ]
+          ],
+          "functionsUnderstood": [
+            "PetEvent",
+            "VisitorSession",
+            "UserTelemetryEvent",
+            "UserPsychologyProfile",
+            "CollectiveLearningModel"
+          ],
+          "dependencies": [
+            "User",
+            "Pet analytics and enterprise telemetry"
+          ],
+          "observations": "Independent first-party data models for Pet signals, psychology and general telemetry."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/mobile/src/pet/promotionPolicy.ts": {
+      "path": "apps/mobile/src/pet/promotionPolicy.ts",
+      "lineCount": 147,
+      "sha256": "073b06e7890399d3b34b15b93bd6ffb6340db9afac5409c4bcd11990832b484b",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.844086+00:00",
+          "rangesRead": [
+            [
+              26,
+              78
+            ]
+          ],
+          "functionsUnderstood": [
+            "PromotionGateState",
+            "promotionDecision partial"
+          ],
+          "dependencies": [
+            "PetMicroEvent",
+            "Pet context",
+            "protected/age logic"
+          ],
+          "observations": "Explicit intent returns before general campaign eligibility rules and does not know earned-only funding."
+        },
+        {
+          "inspectedAtUtc": "2026-12-08T13:32:06.424263+00:00",
+          "rangesRead": [
+            [
+              1,
+              147
+            ]
+          ],
+          "functionsUnderstood": [
+            "commercialRules",
+            "promotionDecision",
+            "canShowCommercial"
+          ],
+          "dependencies": [
+            "PetContextDto",
+            "PetMicroEvent",
+            "local behavior profile"
+          ],
+          "observations": "notification_arrived omitted from commercial set and always passes early noncommercial branch even when derived from PROMOTIONS inbox category."
+        }
+      ],
+      "status": "complete"
+    },
+    "packages/shared/src/schemas-m3.ts": {
+      "path": "packages/shared/src/schemas-m3.ts",
+      "lineCount": 385,
+      "sha256": "6f7e2d435f1260f733b4d6ea624fa4c3a6cdcc77ceafd35466df52143189dacd",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T09:58:42.844323+00:00",
+          "rangesRead": [
+            [
+              238,
+              256
+            ]
+          ],
+          "functionsUnderstood": [
+            "coupon tail",
+            "checkoutSchema",
+            "razorpayVerify schema start"
+          ],
+          "dependencies": [
+            "zod"
+          ],
+          "observations": "Checkout client may send coupon string and idempotency key only."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/mobile/src/components/RewardsCard.tsx": {
+      "path": "apps/mobile/src/components/RewardsCard.tsx",
+      "lineCount": 231,
+      "sha256": "085cc3e8940bd3d349b629cb9bc9e701de76acc3f201e7cb785e33a6d6dc7ffc",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.890522+00:00",
+          "rangesRead": [
+            [
+              1,
+              231
+            ]
+          ],
+          "functionsUnderstood": [
+            "RewardsCard",
+            "claim"
+          ],
+          "dependencies": [
+            "coin rewards API",
+            "wallet session settings",
+            "query cache and accessibility"
+          ],
+          "observations": "Daily grant controls use API and update query plus wallet. No explicit Pet claim event; updates Pet indirectly via wallet cache and its own context."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/CoinTools.tsx": {
+      "path": "apps/mobile/src/components/CoinTools.tsx",
+      "lineCount": 139,
+      "sha256": "9d0f2258c71530f955ad8b54d24e2a73496056f7427b249df687506fbb622311",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.890691+00:00",
+          "rangesRead": [
+            [
+              1,
+              139
+            ]
+          ],
+          "functionsUnderstood": [
+            "useCoinRate",
+            "NextGoal",
+            "CoinConverter",
+            "EarnWays"
+          ],
+          "dependencies": [
+            "reward/wallet hooks",
+            "config",
+            "router"
+          ],
+          "observations": "Goal uses available total for all items; converter export has no callsite in mobile source; conditional earn info from live config."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/TournamentCard.tsx": {
+      "path": "apps/mobile/src/components/TournamentCard.tsx",
+      "lineCount": 134,
+      "sha256": "df776a4d852fbf655335c37a60fd806ad582717ee9cab5e51b9893b1dc15b2b2",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.890806+00:00",
+          "rangesRead": [
+            [
+              1,
+              134
+            ]
+          ],
+          "functionsUnderstood": [
+            "useTournamentClock",
+            "TournamentCard"
+          ],
+          "dependencies": [
+            "countdown format",
+            "query cache",
+            "TournamentCardDto",
+            "wallet"
+          ],
+          "observations": "Parent supplies anchor scope. This card navigates on press; refresh timers invalidate all tournament/public home queries at transition."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/store/FilterBottomSheet.tsx": {
+      "path": "apps/mobile/src/components/store/FilterBottomSheet.tsx",
+      "lineCount": 368,
+      "sha256": "de10bcca382f87a717a0d897e3e089069596d2df3658aad6451e6dc04a6861ec",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.890956+00:00",
+          "rangesRead": [
+            [
+              1,
+              368
+            ]
+          ],
+          "functionsUnderstood": [
+            "FilterBottomSheet",
+            "update"
+          ],
+          "dependencies": [
+            "Store DTO facets",
+            "local draft",
+            "Modal",
+            "Chip",
+            "Button"
+          ],
+          "observations": "Seven sort options; pricing/saved/exam/subject/test type/difficulty/min tests. Apply/reset/close ordinary controls. No Pet instrumentation or targets."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/SeriesCard.tsx": {
+      "path": "apps/mobile/src/components/SeriesCard.tsx",
+      "lineCount": 811,
+      "sha256": "659b4347a10c9561e139fc235b1b871e595a60b148c23f6ac6572f5ebb1e8685",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.891194+00:00",
+          "rangesRead": [
+            [
+              1,
+              811
+            ]
+          ],
+          "functionsUnderstood": [
+            "SeriesCard",
+            "stableColor",
+            "hexTint",
+            "kindTranslationKey",
+            "difficultyTranslationKey",
+            "renderEventPill",
+            "renderBookmarkButton",
+            "renderPriceFooter",
+            "openDetail"
+          ],
+          "dependencies": [
+            "series DTO",
+            "event expiry/display",
+            "wallet",
+            "router"
+          ],
+          "observations": "All five variants share detail and bookmark behaviors; no Pet hooks in the card. Event visibility expires independently of effective DTO price."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/ui.tsx": {
+      "path": "apps/mobile/src/components/ui.tsx",
+      "lineCount": 378,
+      "sha256": "a769b0ac8542109fb19a1ff6be15fd4a9fba4bb16597544780a3ba99fb86cc3a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.891377+00:00",
+          "rangesRead": [
+            [
+              1,
+              378
+            ]
+          ],
+          "functionsUnderstood": [
+            "AppText",
+            "useFont",
+            "fontFamily",
+            "Screen",
+            "Button",
+            "Input",
+            "Card",
+            "Chip",
+            "Pill",
+            "SectionHeader",
+            "Avatar",
+            "StateView",
+            "ErrorState",
+            "Loading"
+          ],
+          "dependencies": [
+            "React Native",
+            "theme",
+            "SafeAreaView",
+            "i18n"
+          ],
+          "observations": "UI primitives pass callback and accessibility state. No global Pet capture here."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/wallet/wallet.controller.ts": {
+      "path": "apps/api/src/wallet/wallet.controller.ts",
+      "lineCount": 307,
+      "sha256": "07e6ba5edd5265844b33912140af12db0332d87ce130db42d83c676c63e5e86e",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.891546+00:00",
+          "rangesRead": [
+            [
+              1,
+              170
+            ]
+          ],
+          "functionsUnderstood": [
+            "WalletController and admin wallet route start"
+          ],
+          "dependencies": [
+            "UserAuthGuard",
+            "ZodPipe",
+            "WalletService",
+            "PaymentsService",
+            "Prisma"
+          ],
+          "observations": "Wallet endpoints authenticated. Top-up verifies user/frozen/pack/age and snapshots price/coins via server pack."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/src/engagement/game-coins.service.ts": {
+      "path": "apps/api/src/engagement/game-coins.service.ts",
+      "lineCount": 116,
+      "sha256": "c99db2ab703f6adc35f5ceca5c501d961cb3442b5b52fa3b2d69c8a8dce3748a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.891653+00:00",
+          "rangesRead": [
+            [
+              1,
+              116
+            ]
+          ],
+          "functionsUnderstood": [
+            "earnedToday",
+            "grant",
+            "enabled",
+            "sync",
+            "missionCompleted",
+            "rewards",
+            "claimDaily"
+          ],
+          "dependencies": [
+            "WalletTxns",
+            "config",
+            "notifications",
+            "transactional user locks"
+          ],
+          "observations": "Claim enforces per-user daily cap and active account. Rewards GET can write historical grants via sync and displays claimable without exhausted-cap test."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/referral/referral.controller.ts": {
+      "path": "apps/api/src/referral/referral.controller.ts",
+      "lineCount": 37,
+      "sha256": "748fcc3fc52fd4455d3fe64492264f137994cecc85b40fd792b24563792464bf",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:00:05.891717+00:00",
+          "rangesRead": [
+            [
+              1,
+              37
+            ]
+          ],
+          "functionsUnderstood": [
+            "ReferralController",
+            "stats",
+            "claim",
+            "adminStats"
+          ],
+          "dependencies": [
+            "UserAuthGuard",
+            "AdminAuthGuard",
+            "ZodPipe",
+            "ReferralService"
+          ],
+          "observations": "Student referral route inputs verified and context operations delegated. Admin report requires wallet read."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/cms/cms.controller.ts": {
+      "path": "apps/api/src/cms/cms.controller.ts",
+      "lineCount": 304,
+      "sha256": "c42598ddd499b0910ed98a8082dd3094de165656f5634195ac189214a5bde933",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.316106+00:00",
+          "rangesRead": [
+            [
+              1,
+              304
+            ]
+          ],
+          "functionsUnderstood": [
+            "toBannerDto",
+            "bannerData",
+            "HomeController",
+            "continueLearning",
+            "eventAds",
+            "home",
+            "AdminCmsController CRUD/upload"
+          ],
+          "dependencies": [
+            "Prisma",
+            "TTL cache",
+            "UserAuthGuard",
+            "AdminAuthGuard",
+            "CMS schema",
+            "notifications/missions/results"
+          ],
+          "observations": "CMS placement/date gates feed Home, event ads match tournament availability, user progress and exam preference bound to current user."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/tournaments/tournaments.controller.ts": {
+      "path": "apps/api/src/tournaments/tournaments.controller.ts",
+      "lineCount": 76,
+      "sha256": "c1a4713e62a804ac9348658b713c49bb8c8ac8a7a1e48629860757c0177bdd5e",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.316447+00:00",
+          "rangesRead": [
+            [
+              1,
+              76
+            ]
+          ],
+          "functionsUnderstood": [
+            "list",
+            "detail",
+            "get",
+            "create",
+            "update",
+            "duplicate",
+            "transition",
+            "remove"
+          ],
+          "dependencies": [
+            "TournamentsService",
+            "AdminAuthGuard",
+            "permissions",
+            "ZodPipe"
+          ],
+          "observations": "Public list/detail and permission-gated authoring, duplicated or transitioned tournaments."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/duels/duels.controller.ts": {
+      "path": "apps/api/src/duels/duels.controller.ts",
+      "lineCount": 163,
+      "sha256": "a6238bb4f274d701feca8b15726e58743984146c0762c00a5f6ba5bc3d65352a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.316659+00:00",
+          "rangesRead": [
+            [
+              1,
+              163
+            ]
+          ],
+          "functionsUnderstood": [
+            "profile/history/leaderboard adapters",
+            "paidOffers",
+            "joinPaid",
+            "leavePaid",
+            "challenge",
+            "admin bot and paid duel controls"
+          ],
+          "dependencies": [
+            "DuelsService",
+            "PaidDuelsService",
+            "controller guards",
+            "ZodPipe"
+          ],
+          "observations": "Authenticated student endpoints use request user identity; admin mutable offers/bots require tournament or config write permissions."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/referral/referral.service.ts": {
+      "path": "apps/api/src/referral/referral.service.ts",
+      "lineCount": 292,
+      "sha256": "beeb62bc09d48c7b924bcfa0ab1d3f1a84e5075775b6e8ab1a4e425b2e96afe5",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.316895+00:00",
+          "rangesRead": [
+            [
+              1,
+              292
+            ]
+          ],
+          "functionsUnderstood": [
+            "generateUniqueCode",
+            "ensureUserCode",
+            "getStats",
+            "claim",
+            "adminStats"
+          ],
+          "dependencies": [
+            "Prisma user network",
+            "ReferralCommission",
+            "config",
+            "wallet grants",
+            "notification",
+            "graph helper"
+          ],
+          "observations": "Stats exposes public canonical ref URL. claim associates user under lock regardless of feature setting, bonuses require enable/settings."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/referral/referral-graph.ts": {
+      "path": "apps/api/src/referral/referral-graph.ts",
+      "lineCount": 16,
+      "sha256": "be7d01ac1b689c0efa14cbea3e9c6bd9e3f936f3bb1e4cdeb93656410034da91",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.317050+00:00",
+          "rangesRead": [
+            [
+              1,
+              16
+            ]
+          ],
+          "functionsUnderstood": [
+            "lockReferralGraph",
+            "assertNoReferralCycle"
+          ],
+          "dependencies": [
+            "Prisma transaction",
+            "advisory lock",
+            "recursive CTE"
+          ],
+          "observations": "Checks self/cycles in existing graph under shared lock before relationship writes."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/public.controller.ts": {
+      "path": "apps/api/src/public.controller.ts",
+      "lineCount": 85,
+      "sha256": "9dd00492a3097fe850a4ea245e128274662e18310e121d2a4c6103cac62edd6c",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.317205+00:00",
+          "rangesRead": [
+            [
+              1,
+              85
+            ]
+          ],
+          "functionsUnderstood": [
+            "esc",
+            "webhook",
+            "paymentReturn",
+            "joinPage",
+            "verifyJson",
+            "verifyPage"
+          ],
+          "dependencies": [
+            "PaymentsService",
+            "ResultsService",
+            "Express response"
+          ],
+          "observations": "Separate public HTML pages outside Expo. Join uses ref query and emits app deep link."
+        }
+      ],
+      "status": "complete"
+    },
+    "deploy/oracle/Caddyfile": {
+      "path": "deploy/oracle/Caddyfile",
+      "lineCount": 63,
+      "sha256": "bcc26f27852686ccd320c4e88d90705332ed056aac8ce5b172c338c136b7b33b",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:01:06.317318+00:00",
+          "rangesRead": [
+            [
+              1,
+              63
+            ]
+          ],
+          "functionsUnderstood": [
+            "API and WebSocket routing",
+            "admin SPA fallback",
+            "cache/header rules"
+          ],
+          "dependencies": [
+            "Caddy",
+            "localhost replicas",
+            "worker",
+            "LiveKit",
+            "/srv/admin"
+          ],
+          "observations": "Source deployment routes /join, payment-return and verify to API and rest to admin SPA. Student Expo frontend fixture/dev Surface is separate."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/tournaments/registrations.service.ts": {
+      "path": "apps/api/src/tournaments/registrations.service.ts",
+      "lineCount": 259,
+      "sha256": "3cc15fc64800cd3dc9eb449f63e359ac6159de5a6491f14f4c9d562bc4b42205",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:02:04.485761+00:00",
+          "rangesRead": [
+            [
+              1,
+              259
+            ]
+          ],
+          "functionsUnderstood": [
+            "eligibility",
+            "load",
+            "state",
+            "register",
+            "cancel",
+            "promoteWaitlist",
+            "cancelAll",
+            "mine"
+          ],
+          "dependencies": [
+            "Prisma Tournament/Registration/Order/Attempt/ResultEntry",
+            "Config",
+            "PaymentsService",
+            "Audit",
+            "XP/Notifications"
+          ],
+          "observations": "Public/private data separated. Registration transaction locks tournament and uses current pricing; cancellation and list ownership bound to current user."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/tournaments/tournaments.service.ts": {
+      "path": "apps/api/src/tournaments/tournaments.service.ts",
+      "lineCount": 459,
+      "sha256": "a22d40ba3d2c008220f22ce67f39997b1697e4b452a291b548f662c17dbd7491",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:02:04.486034+00:00",
+          "rangesRead": [
+            [
+              196,
+              279
+            ]
+          ],
+          "functionsUnderstood": [
+            "cancel",
+            "listPublic",
+            "detailPublic",
+            "listAdmin",
+            "getAdmin"
+          ],
+          "dependencies": [
+            "Prisma Tournament",
+            "status taxonomy",
+            "registered count",
+            "notification and financial effects on cancel"
+          ],
+          "observations": "Public result list/status/detail traces completed; remaining source pending."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/src/results/results.service.ts": {
+      "path": "apps/api/src/results/results.service.ts",
+      "lineCount": 396,
+      "sha256": "3cece9fccfa4672fa4bb6ff27bf98735fbc0d625ddf87b667a40f500b842c20b",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T10:02:04.486392+00:00",
+          "rangesRead": [
+            [
+              246,
+              323
+            ]
+          ],
+          "functionsUnderstood": [
+            "forStudent",
+            "forAdmin partial"
+          ],
+          "dependencies": [
+            "Prisma Tournament",
+            "ResultVersion/Entry",
+            "Attempt",
+            "result policy"
+          ],
+          "observations": "Student DTO supplies optional provisional/final/live rank, reward, appeal and verification conditions."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/mobile/src/components/CoinIcon.tsx": {
+      "path": "apps/mobile/src/components/CoinIcon.tsx",
+      "lineCount": 114,
+      "sha256": "f026a746674d763b05f844a5b01a687ed2b37086e1611cd7265c81c176542ea2",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979205+00:00",
+          "rangesRead": [
+            [
+              1,
+              114
+            ]
+          ],
+          "functionsUnderstood": [
+            "CoinIcon"
+          ],
+          "dependencies": [
+            "Ionicons",
+            "React Native View"
+          ],
+          "observations": "Static accessible wallet emblem without press or Pet event."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/Depth.tsx": {
+      "path": "apps/mobile/src/components/Depth.tsx",
+      "lineCount": 62,
+      "sha256": "ce0abd1f5a31ebe38461f1258cbc0d895753adb4bdb809d0b4bea79dcad886c3",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979335+00:00",
+          "rangesRead": [
+            [
+              1,
+              62
+            ]
+          ],
+          "functionsUnderstood": [
+            "Reveal",
+            "Glow",
+            "Sparkle"
+          ],
+          "dependencies": [
+            "Motion",
+            "animated",
+            "React Native"
+          ],
+          "observations": "Optional reduced-motion-aware onboarding entrance and pointer-transparent decorative layers."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/components/Motion.tsx": {
+      "path": "apps/mobile/src/components/Motion.tsx",
+      "lineCount": 92,
+      "sha256": "1716fd2143954497bd863a852df5d0c73fa39268926fd0e3609443879815e31d",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979430+00:00",
+          "rangesRead": [
+            [
+              1,
+              92
+            ]
+          ],
+          "functionsUnderstood": [
+            "subscribe",
+            "useReducedMotion",
+            "MotionCue"
+          ],
+          "dependencies": [
+            "AccessibilityInfo",
+            "matchMedia",
+            "animated"
+          ],
+          "observations": "Web reads matchMedia; native starts allowed and asynchronously refreshes; shared Pet and app animation preference."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/alert.tsx": {
+      "path": "apps/mobile/src/lib/alert.tsx",
+      "lineCount": 59,
+      "sha256": "8aa837d9d1aaf9357b2ded91cd93ac1ee982538b33df2ef559c26d100a1b9d46",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979517+00:00",
+          "rangesRead": [
+            [
+              1,
+              59
+            ]
+          ],
+          "functionsUnderstood": [
+            "Alert.alert",
+            "finishDialog",
+            "AlertHost"
+          ],
+          "dependencies": [
+            "NativeAlert",
+            "React useSyncExternalStore",
+            "Motion",
+            "ui"
+          ],
+          "observations": "Native platform dialog and browser queued dialog invoke caller closures; dialog controls don't register Pet actions."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/animated.ts": {
+      "path": "apps/mobile/src/lib/animated.ts",
+      "lineCount": 19,
+      "sha256": "cd808b4b32dbe36f1059ee1741d958574b57eb7666d2c4a5d1ee7abbde2fc8a1",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979588+00:00",
+          "rangesRead": [
+            [
+              1,
+              19
+            ]
+          ],
+          "functionsUnderstood": [
+            "useAnimatedValue",
+            "useAnimatedValueXY"
+          ],
+          "dependencies": [
+            "React state",
+            "React Native Animated"
+          ],
+          "observations": "Stable per-mount Animated values used in visual and Pet motion."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/duelSocket.ts": {
+      "path": "apps/mobile/src/lib/duelSocket.ts",
+      "lineCount": 30,
+      "sha256": "1930689d60c5cec5906a27e570cbbc185c98b6b883bc0e1964e784627a5ebd15",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979648+00:00",
+          "rangesRead": [
+            [
+              1,
+              30
+            ]
+          ],
+          "functionsUnderstood": [
+            "duelSocket",
+            "closeDuelSocket",
+            "emitAck"
+          ],
+          "dependencies": [
+            "socket.io-client",
+            "API freshAccessToken"
+          ],
+          "observations": "Shared singleton with reconnect auth callback and 8-second acknowledgements; no Pet emit inside wrapper."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/firebaseAuth.ts": {
+      "path": "apps/mobile/src/lib/firebaseAuth.ts",
+      "lineCount": 69,
+      "sha256": "7e81d444e7761961cb247809648f5cff55f11e7e3bf10c67ecf97df952c48f2a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979728+00:00",
+          "rangesRead": [
+            [
+              1,
+              69
+            ]
+          ],
+          "functionsUnderstood": [
+            "authModule",
+            "googleIdToken",
+            "sendPhoneCode",
+            "confirmPhoneCode",
+            "firebaseSignOut"
+          ],
+          "dependencies": [
+            "Expo Constants",
+            "platform",
+            "Firebase native SDK",
+            "GoogleSignin"
+          ],
+          "observations": "Mobile-only provider auth returns Firebase tokens for app auth flow; no Pet account identity until parent session authenticates."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/format.ts": {
+      "path": "apps/mobile/src/lib/format.ts",
+      "lineCount": 76,
+      "sha256": "59f59ffba1da2bde37e6d896ef7795df0cd06d124f6d6d0aa8b147bb63aa1ae7",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979803+00:00",
+          "rangesRead": [
+            [
+              1,
+              76
+            ]
+          ],
+          "functionsUnderstood": [
+            "useLocalized",
+            "useNow",
+            "useCountdown",
+            "formatDateTime",
+            "compact",
+            "newKey",
+            "formatDuration"
+          ],
+          "dependencies": [
+            "shared pickLang",
+            "session",
+            "i18next"
+          ],
+          "observations": "Language selection, timers and UUID generation for checkout, reward, tournament and other mutations."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/links.ts": {
+      "path": "apps/mobile/src/lib/links.ts",
+      "lineCount": 9,
+      "sha256": "fa991e1a51850bb4ad2adab8ca863835f92431f82623fab78eec3e4d3ab31407",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979862+00:00",
+          "rangesRead": [
+            [
+              1,
+              9
+            ]
+          ],
+          "functionsUnderstood": [
+            "openLink"
+          ],
+          "dependencies": [
+            "Expo router",
+            "React Native Linking"
+          ],
+          "observations": "Opens server-provided in-app paths or web URLs; push and banner transitions have no direct Pet conversion event."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/math.ts": {
+      "path": "apps/mobile/src/lib/math.ts",
+      "lineCount": 42,
+      "sha256": "c7fdc9b3b176253804c50aca3c9bc6b287977faccd35134a15fd95ac8f0941a1",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.979937+00:00",
+          "rangesRead": [
+            [
+              1,
+              42
+            ]
+          ],
+          "functionsUnderstood": [
+            "script",
+            "convert",
+            "formatMath"
+          ],
+          "dependencies": [
+            "Unicode LaTeX translation tables"
+          ],
+          "observations": "Pure exam question formatting used by content and review controls."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/attest.ts": {
+      "path": "apps/mobile/src/lib/proctor/attest.ts",
+      "lineCount": 86,
+      "sha256": "ec82d0d5f2ad755bf90e8dbaed23f07e52e2b6c8b447f4fdce07545b1f64d343",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980011+00:00",
+          "rangesRead": [
+            [
+              1,
+              86
+            ]
+          ],
+          "functionsUnderstood": [
+            "fetchChallenge",
+            "androidToken",
+            "iosEvidence",
+            "confirmAttestedKey",
+            "forgetAttestedKey",
+            "attest"
+          ],
+          "dependencies": [
+            "API",
+            "storage",
+            "@expo/app-integrity"
+          ],
+          "observations": "Native-only evidence from Android integrity/iOS App Attest; browser brings no native attestation."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/flags.ts": {
+      "path": "apps/mobile/src/lib/proctor/flags.ts",
+      "lineCount": 30,
+      "sha256": "393e98657dc75cc74829735c60a8b1be58744b868d3247a2d50fab5e38fef0e8",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980080+00:00",
+          "rangesRead": [
+            [
+              1,
+              30
+            ]
+          ],
+          "functionsUnderstood": [
+            "sendFlag",
+            "sendSnapshot",
+            "upload"
+          ],
+          "dependencies": [
+            "API",
+            "freshAccessToken",
+            "FormData"
+          ],
+          "observations": "POSTs source signals/evidence with attempt ID; ownership is a server boundary."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/identity.ts": {
+      "path": "apps/mobile/src/lib/proctor/identity.ts",
+      "lineCount": 24,
+      "sha256": "90d5a5e0cb081cb93746944b3770bee589a85a6eca21d374dfffd7afb3eaa990",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980135+00:00",
+          "rangesRead": [
+            [
+              1,
+              24
+            ]
+          ],
+          "functionsUnderstood": [
+            "randomId",
+            "installId"
+          ],
+          "dependencies": [
+            "storage",
+            "crypto"
+          ],
+          "observations": "Per-install random identifier with stored/cache read path; concurrent first calls can each pass empty get."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/live.ts": {
+      "path": "apps/mobile/src/lib/proctor/live.ts",
+      "lineCount": 93,
+      "sha256": "b4b86f8518ba00e6044ae42125f2c6a689e88ab447cc8930049703006c0ee709",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980207+00:00",
+          "rangesRead": [
+            [
+              1,
+              93
+            ]
+          ],
+          "functionsUnderstood": [
+            "onLiveEvent",
+            "isLive",
+            "sdk",
+            "enable",
+            "connectLive",
+            "rejoinLive",
+            "resumeSource",
+            "isScreenSharing",
+            "disconnectLive"
+          ],
+          "dependencies": [
+            "API",
+            "LiveKit",
+            "@livekit/react-native"
+          ],
+          "observations": "Native room and media controls publish only requested sources; fullscreen Pet remains governed by route policy."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/netcheck.ts": {
+      "path": "apps/mobile/src/lib/proctor/netcheck.ts",
+      "lineCount": 30,
+      "sha256": "b0ba7116a79a88aa92eed004cef8b7e18e0751490cd5978be1b0126b05380941",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980266+00:00",
+          "rangesRead": [
+            [
+              1,
+              30
+            ]
+          ],
+          "functionsUnderstood": [
+            "timed",
+            "measureNetwork"
+          ],
+          "dependencies": [
+            "API_URL",
+            "freshAccessToken",
+            "fetch"
+          ],
+          "observations": "Eight serial network tests from authenticated device check; no abort timer defined in this helper."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/report.ts": {
+      "path": "apps/mobile/src/lib/proctor/report.ts",
+      "lineCount": 59,
+      "sha256": "c87eecd022edaa3625cffd5f3e645bcc29bdf72e47680941a93f9e0e7b030fff",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980330+00:00",
+          "rangesRead": [
+            [
+              1,
+              59
+            ]
+          ],
+          "functionsUnderstood": [
+            "nativeIntegrity",
+            "collectDevice",
+            "collectIntegrity"
+          ],
+          "dependencies": [
+            "Expo Device",
+            "Constants",
+            "installId",
+            "native DeviceIntegrity",
+            "shared app allowlist"
+          ],
+          "observations": "Collects self-reported environment; no native reports in browser; backend needs genuine attestation independently."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/startProctored.ts": {
+      "path": "apps/mobile/src/lib/proctor/startProctored.ts",
+      "lineCount": 11,
+      "sha256": "fff933d1a79fbcf5cbc86ab29df9bfc26673e2013955179e45b8e516e1626f80",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980389+00:00",
+          "rangesRead": [
+            [
+              1,
+              11
+            ]
+          ],
+          "functionsUnderstood": [
+            "routeToDeviceCheck"
+          ],
+          "dependencies": [
+            "Expo router",
+            "ApiError"
+          ],
+          "observations": "Structured PROCTOR_CHECK_REQUIRED redirects user to device check with target and feature descriptors."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/useProctoring.ts": {
+      "path": "apps/mobile/src/lib/proctor/useProctoring.ts",
+      "lineCount": 354,
+      "sha256": "1940b54b61bff1274a755242585e718dba3d52200dbbba642e2d4135658d8b9a",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980555+00:00",
+          "rangesRead": [
+            [
+              1,
+              354
+            ]
+          ],
+          "functionsUnderstood": [
+            "useProctoring",
+            "flag",
+            "checkIntegrity",
+            "reattest",
+            "resumeStream",
+            "heartbeat",
+            "camera tick",
+            "speech listener"
+          ],
+          "dependencies": [
+            "native screen capture",
+            "LiveKit",
+            "ML Kit FaceDetection/ImageLabeling",
+            "socket.io",
+            "API",
+            "session"
+          ],
+          "observations": "Separates exam/proctor streaming and administrative state from Pet; in-flight effect closures and changing callbacks can outlive route."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/proctor/webMedia.ts": {
+      "path": "apps/mobile/src/lib/proctor/webMedia.ts",
+      "lineCount": 58,
+      "sha256": "9b63e9de8f35096ac6c97a30b99ae060c75b52468a22b0bcf19b34c22b9b3abb",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980647+00:00",
+          "rangesRead": [
+            [
+              1,
+              58
+            ]
+          ],
+          "functionsUnderstood": [
+            "loadFaceDetector",
+            "webPermissionsAndFace"
+          ],
+          "dependencies": [
+            "navigator mediaDevices",
+            "browser FaceDetector",
+            "static CDN MediaPipe"
+          ],
+          "observations": "Browser acquires permissions and checks one frame; when detector absent returns nominal faces=1 and requires distinction from measured positive result."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/push.ts": {
+      "path": "apps/mobile/src/lib/push.ts",
+      "lineCount": 120,
+      "sha256": "1c2316051334f32e1936726cc414bf7a00ad6e2898b5a478fd0435bc39b646ed",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980736+00:00",
+          "rangesRead": [
+            [
+              1,
+              120
+            ]
+          ],
+          "functionsUnderstood": [
+            "ensureChannels",
+            "permissionStatus",
+            "wasAsked",
+            "sendToken",
+            "registerForPush",
+            "unregisterPush",
+            "handleResponse",
+            "startPushListeners",
+            "scheduleLocal",
+            "cancelLocal"
+          ],
+          "dependencies": [
+            "Expo Notifications",
+            "API",
+            "storage",
+            "openLink"
+          ],
+          "observations": "Native only; push opened signal goes to Notifications, no Pet tap/notification origin context."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/storage.ts": {
+      "path": "apps/mobile/src/lib/storage.ts",
+      "lineCount": 39,
+      "sha256": "d980b027a9897bd63386ea08fa1a18a4ad32c5a3dda80c2426a192f3b04d04ce",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980799+00:00",
+          "rangesRead": [
+            [
+              1,
+              39
+            ]
+          ],
+          "functionsUnderstood": [
+            "readWebPreference",
+            "storage.get",
+            "storage.set",
+            "storage.remove"
+          ],
+          "dependencies": [
+            "localStorage",
+            "Expo SecureStore"
+          ],
+          "observations": "Web stores generic data in localStorage; consumers determine which tokens and Pet state use this wrapper."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/lib/telemetry.ts": {
+      "path": "apps/mobile/src/lib/telemetry.ts",
+      "lineCount": 412,
+      "sha256": "7508af9d6b596a82be520b4d20139c4438e0bd0bdd03a2218307c34aad66b142",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.980932+00:00",
+          "rangesRead": [
+            [
+              1,
+              412
+            ]
+          ],
+          "functionsUnderstood": [
+            "createTelemetrySessionId",
+            "getSessionIdSync",
+            "getViewportDimensions",
+            "getDeviceFingerprint",
+            "normalizeRoute",
+            "enqueue",
+            "flushTelemetry",
+            "isSensitiveInput",
+            "extractSafeClickTarget",
+            "handleWebClick",
+            "handleWebScroll",
+            "trackTelemetryRoute",
+            "startTelemetry",
+            "stopTelemetry"
+          ],
+          "dependencies": [
+            "api",
+            "storage",
+            "React Native AppState and Dimensions",
+            "browser document"
+          ],
+          "observations": "Web click/scroll capture is separate enterprise telemetry and broad, while native does heartbeat/navigation only; click fallback admits rendered content. Event records not scoped to auth generation at enqueue."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/pet/scroll.ts": {
+      "path": "apps/mobile/src/pet/scroll.ts",
+      "lineCount": 170,
+      "sha256": "4c5af2ad08bd75e4cc8794657855ed0c50d6da5bcd9e0c10b6ad148d5ccb88a0",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.981039+00:00",
+          "rangesRead": [
+            [
+              1,
+              170
+            ]
+          ],
+          "functionsUnderstood": [
+            "notifyPetScrollActivity",
+            "subscribePetScrollActivity",
+            "registerPetScrollContainer",
+            "updatePetScrollOffset",
+            "getRegisteredPetScrollContainers",
+            "measureNativeClipBounds",
+            "scrollNativeContainerByDelta",
+            "usePetScrollContainer"
+          ],
+          "dependencies": [
+            "React refs",
+            "platform/native scroll handles"
+          ],
+          "observations": "No screen or provider imports registry. Published tutorial native scroll fallback therefore remains disconnected."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/mobile/src/theme/tokens.ts": {
+      "path": "apps/mobile/src/theme/tokens.ts",
+      "lineCount": 109,
+      "sha256": "eb1a57d307f0d0484f939114f5b6fac5a05f84363590b163fac7f6ac177332de",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:07.981130+00:00",
+          "rangesRead": [
+            [
+              1,
+              109
+            ]
+          ],
+          "functionsUnderstood": [
+            "palette",
+            "semanticColor",
+            "light",
+            "arena",
+            "radius",
+            "space",
+            "fonts",
+            "typography",
+            "ringColors"
+          ],
+          "dependencies": [
+            "No runtime imports"
+          ],
+          "observations": "Shared static student surfaces/design tokens; no Pet event/identity owner."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/telemetry/telemetry.controller.ts": {
+      "path": "apps/api/src/telemetry/telemetry.controller.ts",
+      "lineCount": 45,
+      "sha256": "48def63f2a8f4f5164a9d9ed01afbf76a66420715a1a375e6c9d799c900e436d",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:49.420897+00:00",
+          "rangesRead": [
+            [
+              1,
+              45
+            ]
+          ],
+          "functionsUnderstood": [
+            "TelemetryController.ingest"
+          ],
+          "dependencies": [
+            "TelemetryService",
+            "TokensService",
+            "ZodPipe",
+            "shared userTelemetryBatchSchema",
+            "throttler"
+          ],
+          "observations": "Bearer auth optional; event batch can attach event contents under current request user or visitor."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/telemetry/telemetry.service.ts": {
+      "path": "apps/api/src/telemetry/telemetry.service.ts",
+      "lineCount": 329,
+      "sha256": "be1be549550253e03b327ae2a8b941724dd62eb1789ddcb5e574477c09142da7",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:27:49.421184+00:00",
+          "rangesRead": [
+            [
+              1,
+              329
+            ]
+          ],
+          "functionsUnderstood": [
+            "normalizeIp",
+            "extractVisitorId",
+            "ensureVisitorCookie",
+            "ingestBatch",
+            "recordHttpActivity",
+            "checkDeviceSharing",
+            "ensureFraudAlert",
+            "runFraudScan"
+          ],
+          "dependencies": [
+            "Prisma UserTelemetryEvent/VisitorSession/FraudAlert/Redemption/Order",
+            "Redis"
+          ],
+          "observations": "Server stores supplied click text; aggregate fingerprints are not actually unique to a device, and newest authenticated transport binds pending event data."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/admin/enterprise-analytics.controller.ts": {
+      "path": "apps/api/src/admin/enterprise-analytics.controller.ts",
+      "lineCount": 468,
+      "sha256": "56b2111b61541df061fc9ea2a23df6da7f2c4ae30be1ab85000182193ad0b2dc",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:28:20.736728+00:00",
+          "rangesRead": [
+            [
+              155,
+              182
+            ],
+            [
+              238,
+              315
+            ]
+          ],
+          "functionsUnderstood": [
+            "userJourney",
+            "listSessions",
+            "getSessionReplay",
+            "computeFunnel"
+          ],
+          "dependencies": [
+            "Prisma VisitorSession and UserTelemetryEvent"
+          ],
+          "observations": "Returns clicked display text through journey and replay projections."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/api/src/attempts/scoring.ts": {
+      "path": "apps/api/src/attempts/scoring.ts",
+      "lineCount": 146,
+      "sha256": "9bbb4b8386d7563aeeff06108a8010841e258bf8c7ceb68191d1498a58249eba",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.447515+00:00",
+          "rangesRead": [
+            [
+              1,
+              146
+            ]
+          ],
+          "functionsUnderstood": [
+            "scoreQuestion",
+            "scorePaper",
+            "seededShuffle",
+            "rankEntries"
+          ],
+          "dependencies": [
+            "Pure frozen paper and score domain types"
+          ],
+          "observations": "Supports numeric tolerance, MCQ all-or-nothing/partial, rank eligibility, stable tied ranks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/attempts/answer-consistency.spec.ts": {
+      "path": "apps/api/src/attempts/answer-consistency.spec.ts",
+      "lineCount": 64,
+      "sha256": "b91a259600e28a41d94c7eecb157719c86645b4acb44f60cd4c50c7007f545d1",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.447717+00:00",
+          "rangesRead": [
+            [
+              1,
+              64
+            ]
+          ],
+          "functionsUnderstood": [
+            "fixture and five autosave/submit unit cases"
+          ],
+          "dependencies": [
+            "AttemptsService",
+            "Jest Prisma stubs"
+          ],
+          "observations": "Tests post-lock gating and concurrent submit idempotency but no actual PostgreSQL or client boundary."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/attempts/begin.spec.ts": {
+      "path": "apps/api/src/attempts/begin.spec.ts",
+      "lineCount": 50,
+      "sha256": "fa4a4a00bf87990b149dee189d5b86ca73bf960aea4d4d54c7c07e6ec5cfaa06",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.447877+00:00",
+          "rangesRead": [
+            [
+              1,
+              50
+            ]
+          ],
+          "functionsUnderstood": [
+            "make",
+            "row and four begin cases"
+          ],
+          "dependencies": [
+            "AttemptsService",
+            "mocked Prisma/timer dependencies"
+          ],
+          "observations": "Tests duration, idempotency, tournament end and rejection of wrong owner/closed attempts."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/attempts/policy-snapshot.spec.ts": {
+      "path": "apps/api/src/attempts/policy-snapshot.spec.ts",
+      "lineCount": 41,
+      "sha256": "dd5c03218f981b44a448c9016f01b1353bfca119b3c156497b188b098af632b0",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.448013+00:00",
+          "rangesRead": [
+            [
+              1,
+              41
+            ]
+          ],
+          "functionsUnderstood": [
+            "Three score policy snapshot cases"
+          ],
+          "dependencies": [
+            "AttemptsService",
+            "scoring",
+            "mocked Prisma"
+          ],
+          "observations": "Tests frozen scoring policy for new attempts, fallback for legacy attempts, and review marks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/attempts/scoring.spec.ts": {
+      "path": "apps/api/src/attempts/scoring.spec.ts",
+      "lineCount": 78,
+      "sha256": "5205183b9812e9264d3a42adc0c11baa5aa4f84b910c3bea0b4445f6d4de4271",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.448160+00:00",
+          "rangesRead": [
+            [
+              1,
+              78
+            ]
+          ],
+          "functionsUnderstood": [
+            "Question/paper/rank/shuffle cases"
+          ],
+          "dependencies": [
+            "scoring pure functions"
+          ],
+          "observations": "Verifies expected outcome calculations and ranking controls."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/auth/auth.controller.ts": {
+      "path": "apps/api/src/auth/auth.controller.ts",
+      "lineCount": 76,
+      "sha256": "0a19ce1df8fbadf2de3fafdc3662d6816e781238851d1b2baf2b22da3ba95a0f",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:29:42.448293+00:00",
+          "rangesRead": [
+            [
+              1,
+              76
+            ]
+          ],
+          "functionsUnderstood": [
+            "AuthController register/login/refresh/logout/firebase",
+            "MeController me/onboard/preferences"
+          ],
+          "dependencies": [
+            "AuthService",
+            "ZodPipe",
+            "shared schemas",
+            "UserAuthGuard"
+          ],
+          "observations": "Public credentials endpoints authenticate by body, protected me endpoints resolve server user, then return session DTO."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/notifications/campaigns.service.ts": {
+      "path": "apps/api/src/notifications/campaigns.service.ts",
+      "lineCount": 160,
+      "sha256": "1531c55c7486596e54e9625db0f694e0d7764776b8f241ae8720d2ca63cb08cb",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:32:06.423295+00:00",
+          "rangesRead": [
+            [
+              1,
+              160
+            ]
+          ],
+          "functionsUnderstood": [
+            "resolveUsers",
+            "audienceUserIds",
+            "preview",
+            "filterFor",
+            "create",
+            "dispatch",
+            "cancel",
+            "list",
+            "get"
+          ],
+          "dependencies": [
+            "Prisma notificationCampaign",
+            "user",
+            "registration",
+            "userExam",
+            "pushDevice",
+            "notificationRead",
+            "pushOutbox",
+            "NotificationsService",
+            "AuditService"
+          ],
+          "observations": "Separate campaigns reach Pet transitively through inbox; an inbox PROMOTIONS message is presented by Pet as a generic notification."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/auth/auth.service.ts": {
+      "path": "apps/api/src/auth/auth.service.ts",
+      "lineCount": 372,
+      "sha256": "8cd88d061dfaad4d583388b0ba3522a4f2b229f6dd4fad34a5b93e29dd475bc2",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:32:06.423649+00:00",
+          "rangesRead": [
+            [
+              1,
+              372
+            ]
+          ],
+          "functionsUnderstood": [
+            "generateReferralCode",
+            "requireMethod",
+            "session",
+            "register",
+            "login",
+            "refresh",
+            "logout",
+            "firebase",
+            "me",
+            "touchStreak",
+            "applyStreak",
+            "parseDateOfBirth",
+            "assertMinorGuardianConsent",
+            "onboard",
+            "updatePreferences"
+          ],
+          "dependencies": [
+            "Prisma User/UserExam",
+            "referral graph",
+            "bcrypt",
+            "FirebaseVerifier",
+            "Config/Audit/XP/Wallet/Token/Redis"
+          ],
+          "observations": "Maps authenticated identity and demographic context to MeDto. Onboarding persists only submitted exam IDs. Referral signup association goes through multiple differing paths."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/auth/firebase-verifier.ts": {
+      "path": "apps/api/src/auth/firebase-verifier.ts",
+      "lineCount": 67,
+      "sha256": "cc66718df4b71f99ca35263a0b5da6fa44e2472392d9825636295e3750ba1c19",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:32:06.423879+00:00",
+          "rangesRead": [
+            [
+              1,
+              67
+            ]
+          ],
+          "functionsUnderstood": [
+            "projectId",
+            "isConfigured",
+            "client",
+            "verify"
+          ],
+          "dependencies": [
+            "firebase-admin auth and apps",
+            "server environment"
+          ],
+          "observations": "Verifies credential for configured Firebase project and only supplies signed provider/email/phone fields to AuthService. Read source without invoking verifier."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/auth/user-mapper.ts": {
+      "path": "apps/api/src/auth/user-mapper.ts",
+      "lineCount": 40,
+      "sha256": "aa2c2afc68718f9047917dee48f9d917f8924e167c8aa3a34785d92cd5e718be",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:32:06.424041+00:00",
+          "rangesRead": [
+            [
+              1,
+              40
+            ]
+          ],
+          "functionsUnderstood": [
+            "ageOn",
+            "isMinor",
+            "toMeDto"
+          ],
+          "dependencies": [
+            "Prisma User and shared MeDto"
+          ],
+          "observations": "Maps account and exam context. Minor definition defaults school accounts without DOB to minor, wallet imposes additional independent checks."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/duels/duels.gateway.ts": {
+      "path": "apps/api/src/duels/duels.gateway.ts",
+      "lineCount": 892,
+      "sha256": "3ae94b2734d98fc34727ba73ba3aeb9475a335c34f473c2d25d460878a4b9153",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.262631+00:00",
+          "rangesRead": [
+            [
+              1,
+              892
+            ]
+          ],
+          "functionsUnderstood": [
+            "onModuleInit",
+            "afterInit",
+            "handleConnection",
+            "handleDisconnect",
+            "joinQueue",
+            "leaveQueue",
+            "startPaidRooms",
+            "fillPaidRoomsWithBots",
+            "matchmake",
+            "startHumanDuel",
+            "startBotDuel",
+            "start",
+            "dto",
+            "questionDto",
+            "ask",
+            "answer",
+            "record",
+            "resolve",
+            "forfeit",
+            "finish",
+            "sendState",
+            "requestRematch",
+            "declineRematch",
+            "waitChallenge",
+            "joinChallenge",
+            "startFriend"
+          ],
+          "dependencies": [
+            "TokensService",
+            "Prisma Duel/DuelRoom/DuelAnswer/BotPersona/User",
+            "Redis",
+            "ledger",
+            "duel-logic",
+            "PaidDuelsService",
+            "Notifications",
+            "admin config"
+          ],
+          "observations": "Player identity fixed to socket handshake. Bot join rerolls each matchmaking tick, paid outcome controls alter accuracy and timing, and client contract hides bot identity."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/api/src/duels/duels.service.ts": {
+      "path": "apps/api/src/duels/duels.service.ts",
+      "lineCount": 372,
+      "sha256": "fd0366cf5f5c2e580cd43f9563c0fc98decd6f5580189ebff7f7ee42a235b570",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.264176+00:00",
+          "rangesRead": [
+            [
+              1,
+              372
+            ]
+          ],
+          "functionsUnderstood": [
+            "settings",
+            "ensureEnabled",
+            "displayName",
+            "pickQuestions",
+            "randomPersona",
+            "finish",
+            "profile",
+            "history",
+            "leaderboard",
+            "createChallenge",
+            "joinChallenge",
+            "stats",
+            "recent",
+            "personas",
+            "savePersona",
+            "topUpBot",
+            "topUpAllBots",
+            "deletePersona",
+            "botConfig",
+            "updateBotConfig"
+          ],
+          "dependencies": [
+            "Prisma",
+            "config",
+            "XP",
+            "wallet",
+            "notifications",
+            "AuditService",
+            "paid-duels service"
+          ],
+          "observations": "Authorized Duel result pays escrow separately through settle; bot identity visible in admin and absent in student DuelHistory DTO. Friend challenge size claim uses read then unconditional update."
+        }
+      ],
+      "status": "complete"
+    },
+    "apps/admin/src/components/PaidBotControls.tsx": {
+      "path": "apps/admin/src/components/PaidBotControls.tsx",
+      "lineCount": 655,
+      "sha256": "10f89152d7d60a8a18e152abf693cf5553067aa898455356f37f78ef2329c233",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.273488+00:00",
+          "rangesRead": [
+            [
+              256,
+              318
+            ],
+            [
+              368,
+              393
+            ]
+          ],
+          "functionsUnderstood": [
+            "Appearance frequency control and win/loss target mode"
+          ],
+          "dependencies": [
+            "Admin app config duels.bots"
+          ],
+          "observations": "Labels actual consumer controls including appearance probability and force modes."
+        }
+      ],
+      "status": "partial"
+    },
+    "apps/admin/src/pages/Settings.tsx": {
+      "path": "apps/admin/src/pages/Settings.tsx",
+      "lineCount": 754,
+      "sha256": "67da26f110ff0e893b4d8df1a2f8be41a07f400f57035f1cb08e80cc5b87bfad",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.274219+00:00",
+          "rangesRead": [
+            [
+              203,
+              217
+            ]
+          ],
+          "functionsUnderstood": [
+            "Paid bot settings labels"
+          ],
+          "dependencies": [
+            "duels.bots admin config"
+          ],
+          "observations": "Generic settings offers advertised mode assurances stronger than runtime behavior."
+        }
+      ],
+      "status": "partial"
+    },
+    "packages/shared/src/types-m3.ts": {
+      "path": "packages/shared/src/types-m3.ts",
+      "lineCount": 549,
+      "sha256": "91fb807f2a4e5c4551f2115a6eedd44a71c5d8911ebf9e5ebb82fd88691d71b9",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:33:38.279179+00:00",
+          "rangesRead": [
+            [
+              472,
+              492
+            ]
+          ],
+          "functionsUnderstood": [
+            "DuelPlayerDto",
+            "DuelQuestionDto"
+          ],
+          "dependencies": [
+            "Shared TS consumers",
+            "Expo player",
+            "Gateway"
+          ],
+          "observations": "Student opponent DTO intentionally omits distinction between human and bot."
+        }
+      ],
+      "status": "partial"
+    },
+    "scripts/readiness/browser-audit.mjs": {
+      "path": "scripts/readiness/browser-audit.mjs",
+      "lineCount": 599,
+      "sha256": "bef7d19e9431cd9291a3b7a925cbdc8f9be41436f6085d26764aa73347a65d7e",
+      "batches": [
+        {
+          "inspectedAtUtc": "2026-12-08T13:34:15.387792+00:00",
+          "rangesRead": [
+            [
+              1,
+              155
+            ],
+            [
+              156,
+              308
+            ],
+            [
+              309,
+              447
+            ],
+            [
+              448,
+              599
+            ]
+          ],
+          "functionsUnderstood": [
+            "staticServer",
+            "CDP",
+            "injected browser fixture fetch and performance observers",
+            "check",
+            "clickText",
+            "mobile/admin viewport sweep",
+            "optional onboarding/payment/session/settings/proctor/wallet/event/motion interactions",
+            "result/checkpoint output"
+          ],
+          "dependencies": [
+            "Node child process/http/fs/path",
+            "Chrome CDP",
+            "workspace WS",
+            "compiled shared CONFIG_REGISTRY",
+            "existing Expo and Admin exports"
+          ],
+          "observations": "General readiness browser harness mocks API and WebSockets, default bundles are prebuilt, and no Pet-specific endpoint or Studio path is asserted. Run completion proves only harness scope and can reuse results in resume mode."
+        }
+      ],
+      "status": "complete"
+    }
+  },
+  "totals": {
+    "complete": 139,
+    "partial": 14
+  }
+}

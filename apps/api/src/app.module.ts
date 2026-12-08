@@ -1,6 +1,13 @@
+import { EnterpriseAnalyticsController } from './admin/enterprise-analytics.controller';
+import { EnterpriseExportsController } from './admin/enterprise-exports.controller';
+import { EnterpriseOperationsController } from './admin/enterprise-operations.controller';
+import { EnterprisePaymentsController } from './admin/enterprise-payments.controller';
+import { EnterpriseSecurityController } from './admin/enterprise-security.controller';
+import { EnterpriseMonitoringController } from './admin/enterprise.controller';
+import { SecurityEnforcerMiddleware } from './admin/security-enforcer.middleware';
 import { PetController, AdminPetController } from './pet/pet.controller';
 import { PetService } from './pet/pet.service';
-import { Controller, Get, Global, Module, Res } from '@nestjs/common';
+import { Controller, Get, Global, type MiddlewareConsumer, Module, type NestModule, Res } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { monitorEventLoopDelay } from 'perf_hooks';
@@ -13,6 +20,7 @@ import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis'
 import Redis from 'ioredis';
 import { AdminAuthController, AdminController } from './admin/admin.controller';
 import { AdminFinanceController, AdminResultsController, AdminStoreController, AdminSupportController, AdminTestsController } from './admin/admin-ops.controller';
+import { MonitoringService } from './admin/services';
 import { AttemptsService } from './attempts/attempts.service';
 import { MissionsService, XpService } from './engagement/engagement.services';
 import { NotificationsService } from './notifications/notifications.service';
@@ -44,6 +52,8 @@ import { PrismaService } from './common/prisma.service';
 import { RedisService } from './common/redis.service';
 import { PrivateStorageService, StorageService } from './common/storage.service';
 import { TokensService } from './common/tokens.service';
+import { TelemetryController } from './telemetry/telemetry.controller';
+import { TelemetryService } from './telemetry/telemetry.service';
 import { ImportService } from './questions/import.service';
 import { AdminQuestionsController } from './questions/questions.controller';
 import { QuestionsService } from './questions/questions.service';
@@ -94,8 +104,8 @@ class HealthController {
 @Global()
 @Module({
   imports: [JwtModule.register({})],
-  providers: [PrismaService, RedisService, AuditService, TokensService, StorageService, PrivateStorageService, AppConfigService, UserAuthGuard, AdminAuthGuard, XpService, NotificationsService, MissionsService, LedgerService, WalletService, GameCoinsService],
-  exports: [PrismaService, RedisService, AuditService, TokensService, StorageService, PrivateStorageService, AppConfigService, UserAuthGuard, AdminAuthGuard, JwtModule, XpService, NotificationsService, MissionsService, LedgerService, WalletService, GameCoinsService],
+  providers: [PrismaService, RedisService, AuditService, TokensService, StorageService, PrivateStorageService, AppConfigService, UserAuthGuard, AdminAuthGuard, XpService, NotificationsService, MissionsService, LedgerService, WalletService, GameCoinsService, TelemetryService, SecurityEnforcerMiddleware],
+  exports: [PrismaService, RedisService, AuditService, TokensService, StorageService, PrivateStorageService, AppConfigService, UserAuthGuard, AdminAuthGuard, JwtModule, XpService, NotificationsService, MissionsService, LedgerService, WalletService, GameCoinsService, TelemetryService, SecurityEnforcerMiddleware],
 })
 class CoreModule {}
 
@@ -136,7 +146,27 @@ class WalletModule {}
 @Module({ controllers: [AuthController, MeController], providers: [AuthService, FirebaseVerifier] })
 class IdentityModule {}
 
-@Module({ controllers: [AdminAuthController, AdminController, AdminConfigController, PublicConfigController] })
+@Module({
+  imports: [CompetitionModule],
+  controllers: [
+    EnterpriseOperationsController,
+    EnterpriseMonitoringController,
+    EnterpriseSecurityController,
+    EnterpriseAnalyticsController,
+    EnterpriseExportsController,
+    EnterprisePaymentsController,
+    AdminAuthController,
+    AdminController,
+    AdminConfigController,
+    PublicConfigController,
+  ],
+  providers: [
+    MonitoringService,
+  ],
+  exports: [
+    MonitoringService,
+  ],
+})
 class AdminModule {}
 
 @Module({ controllers: [CatalogController, AdminTaxonomyController, AdminQuestionsController], providers: [QuestionsService, ImportService] })
@@ -155,7 +185,7 @@ class CmsModule {}
       // Shared counters across instances when Redis is configured.
       ...(process.env.REDIS_URL && {
         storage: new ResilientThrottlerStorage(
-          new ThrottlerStorageRedisService(new Redis(process.env.REDIS_URL, { keyPrefix: 'throttle:', maxRetriesPerRequest: 1, commandTimeout: 500, connectTimeout: 2000, retryStrategy: (times) => Math.min(times * 200, 2000) })),
+          new ThrottlerStorageRedisService(new Redis(process.env.REDIS_URL, { keyPrefix: 'throttle:', maxRetriesPerRequest: 1, commandTimeout: 1000, connectTimeout: 2000, enableReadyCheck: false, lazyConnect: true, retryStrategy: (times) => Math.min(times * 200, 2000) })),
         ),
       }),
     }),
@@ -172,7 +202,11 @@ class CmsModule {}
     CmsModule,
     AiModule,
   ],
-  controllers: [HealthController, PetController, AdminPetController],
+  controllers: [HealthController, PetController, AdminPetController, TelemetryController],
   providers: [PetService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(SecurityEnforcerMiddleware).forRoutes('*');
+  }
+}

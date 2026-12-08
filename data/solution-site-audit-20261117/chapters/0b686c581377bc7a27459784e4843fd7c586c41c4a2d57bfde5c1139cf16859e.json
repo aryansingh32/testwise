@@ -1,0 +1,51 @@
+{
+  "chapter_url": "/ssc/steno/general-awareness/economics/",
+  "exam": "ssc/steno",
+  "checked_at": "2026-11-17T14:22:06.393745+00:00",
+  "results": [
+    {
+      "id": "ssc12c2671d9047dd1",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "87ed66de154d28ab48cc271c218ec91f5a744047ca77a6d6cbd5d59a8ba9c407",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/economics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    },
+    {
+      "id": "ssc5d44f069a985f0e",
+      "site_status": "site_answer_key_only",
+      "raw_solution_text_length": 0,
+      "solution_node_classes": [],
+      "solution_images": [],
+      "answer_text": "Correct option: D",
+      "residual_reveal_length": 0,
+      "external_solution_links": [],
+      "v4_has_solution_flag": "FALSE",
+      "turbo_has_solution_flag": "FALSE",
+      "v4_substantive_solution": false,
+      "turbo_substantive_solution": false,
+      "v4_parse_error": null,
+      "turbo_parse_error": null,
+      "card_sha256": "7362b06935b12e1188ddb2f0e48103563219bad0ead55c959a3bff0763e2c0d5",
+      "control": false,
+      "batch": 0,
+      "chunk_url": "https://pyqbox.com/ssc/steno/general-awareness/economics/q0.json",
+      "source_solution_missing": true,
+      "source_share_url": ""
+    }
+  ]
+}

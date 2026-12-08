@@ -47,6 +47,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
   readonly mock: MockProvider;
   private readonly providers: Record<ProviderName, PaymentProvider>;
+  private razorpayConfig?: { keyId: string; keySecret: string; webhookSecret: string };
 
   constructor(
     private readonly prisma: PrismaService,
@@ -65,7 +66,12 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     this.config.registerValidator('payments.gateway', (v) => {
-      const name = (v as { provider: ProviderName }).provider;
+      const cfg = v as { provider: ProviderName; razorpayKeyId?: string; razorpayKeySecret?: string; razorpayWebhookSecret?: string };
+      if (cfg.provider === 'RAZORPAY') {
+        const p = new RazorpayProvider({ keyId: cfg.razorpayKeyId ?? '', keySecret: cfg.razorpayKeySecret ?? '', webhookSecret: cfg.razorpayWebhookSecret ?? '' });
+        return p.isConfigured() ? null : 'RAZORPAY is not configured on the server (missing API keys or webhook secret).';
+      }
+      const name = cfg.provider;
       return this.providers[name]?.isConfigured() ? null : `${name} is not configured on the server (missing API keys or integration).`;
     });
     if (process.env.NODE_ENV === 'test') return;
@@ -82,12 +88,29 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     return p;
   }
 
-  providerStatus() {
-    return (Object.keys(this.providers) as ProviderName[]).map((n) => ({ name: n, configured: this.providers[n].isConfigured() }));
+  private async razorpayProvider(): Promise<RazorpayProvider> {
+    const gw = await this.config.get('payments.gateway');
+    this.razorpayConfig = { keyId: gw.razorpayKeyId ?? '', keySecret: gw.razorpayKeySecret ?? '', webhookSecret: gw.razorpayWebhookSecret ?? '' };
+    const rp = new RazorpayProvider(this.razorpayConfig);
+    this.providers.RAZORPAY = rp;
+    return rp;
+  }
+
+  async providerStatus() {
+    const rp = await this.razorpayProvider();
+    return (Object.keys(this.providers) as ProviderName[]).map((n) => ({
+      name: n,
+      configured: (n === 'RAZORPAY' ? rp : this.providers[n]).isConfigured(),
+    }));
   }
 
   private async activeProvider() {
     const gw = await this.config.get('payments.gateway');
+    if (gw.provider === 'RAZORPAY') {
+      const rp = await this.razorpayProvider();
+      if (!rp.isConfigured()) throw new ServiceUnavailableException('Payments are unavailable: RAZORPAY is not configured');
+      return rp;
+    }
     const p = this.providers[gw.provider];
     if (!p.isConfigured()) throw new ServiceUnavailableException(`Payments are unavailable: ${gw.provider} is not configured`);
     return p;
@@ -139,7 +162,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.idempotencyKey}, 0))`;
     const existing = await tx.order.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
     if (existing) {
-      if (existing.userId !== input.userId || existing.refId !== input.refId) throw new ConflictException('Idempotency key reused for a different purchase');
+      if (existing.userId !== input.userId || existing.refId !== input.refId || existing.kind !== input.kind) throw new ConflictException('Idempotency key reused for a different purchase');
       return existing;
     }
     const { discountPaise, coupon } = await this.quoteCoupon(input.couponCode, input.kind, input.amountPaise);
@@ -157,7 +180,13 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       providerOrderId = created.providerOrderId;
       checkoutUrl = created.checkoutUrl;
     }
-    if (coupon) await tx.coupon.update({ where: { id: coupon.id }, data: { usedCount: { increment: 1 } } });
+    if (coupon) {
+      const claimed = await tx.coupon.updateMany({
+        where: { id: coupon.id, ...(coupon.maxUses != null ? { usedCount: { lt: coupon.maxUses } } : {}) },
+        data: { usedCount: { increment: 1 } },
+      });
+      if (!claimed.count) throw new ConflictException('This coupon has been fully used');
+    }
     return tx.order.create({
       data: {
         receiptNo: rno, userId: input.userId, kind: input.kind, refId: input.refId, descriptionEn: input.descriptionEn,
@@ -181,14 +210,20 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.idempotencyKey}, 0))`;
     const existing = await tx.order.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
     if (existing) {
-      if (existing.userId !== input.userId || existing.refId !== input.refId) throw new ConflictException('Idempotency key reused for a different purchase');
+      if (existing.userId !== input.userId || existing.refId !== input.refId || existing.kind !== input.kind) throw new ConflictException('Idempotency key reused for a different purchase');
       return existing;
     }
     const { discountPaise, coupon } = await this.quoteCoupon(input.couponCode, input.kind, input.amountPaise);
     const { coinValuePaise } = await this.wallet.settings();
     const coins = paiseToCoins(input.amountPaise - discountPaise, coinValuePaise);
     const payablePaise = coins * coinValuePaise;
-    if (coupon) await tx.coupon.update({ where: { id: coupon.id }, data: { usedCount: { increment: 1 } } });
+    if (coupon) {
+      const claimed = await tx.coupon.updateMany({
+        where: { id: coupon.id, ...(coupon.maxUses != null ? { usedCount: { lt: coupon.maxUses } } : {}) },
+        data: { usedCount: { increment: 1 } },
+      });
+      if (!claimed.count) throw new ConflictException('This coupon has been fully used');
+    }
     const order = await tx.order.create({
       data: {
         receiptNo: receiptNo(), userId: input.userId, kind: input.kind, refId: input.refId, descriptionEn: input.descriptionEn,
@@ -225,7 +260,11 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   async checkout(order: Order): Promise<CheckoutDto> {
     const full = await this.prisma.order.findUniqueOrThrow({ where: { id: order.id }, include: orderInclude });
     const isRzp = full.provider === 'RAZORPAY';
-    const rzpKey = isRzp ? (this.providers.RAZORPAY as RazorpayProvider).keyId : null;
+    let rzpKey: string | null = null;
+    if (isRzp) {
+      const gw = await this.config.get('payments.gateway');
+      rzpKey = gw.razorpayKeyId?.trim() || (await this.razorpayProvider()).keyId || null;
+    }
     return {
       order: toOrderDto(full),
       provider: (full.provider === 'NONE' ? 'MOCK' : full.provider) as CheckoutDto['provider'],
@@ -248,13 +287,17 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     if (!o || o.userId !== userId) throw new NotFoundException('Order not found');
     // The app polls this while the payment page is open. If the webhook has not landed yet (or never will), ask the gateway directly.
     if (o.status === 'CREATED' && o.providerOrderId) {
-      const p = this.providers[o.provider as ProviderName];
+      const p = o.provider === 'RAZORPAY' ? await this.razorpayProvider() : this.providers[o.provider as ProviderName];
       if (p?.fetchStatus) {
         try {
           const st = await p.fetchStatus(o.providerOrderId);
           if (st.paid) {
-            await this.applyOutcome(p.name, { eventId: `poll:${o.providerOrderId}`, type: 'PAYMENT_CAPTURED', providerOrderId: o.providerOrderId, providerPaymentId: st.paymentId, amountPaise: st.amountPaise });
-            o = await this.prisma.order.findUniqueOrThrow({ where: { id }, include: orderInclude });
+            if (Number.isSafeInteger(st.amountPaise)) {
+              await this.applyOutcome(p.name, { eventId: `poll:${o.providerOrderId}`, type: 'PAYMENT_CAPTURED', providerOrderId: o.providerOrderId, providerPaymentId: st.paymentId, amountPaise: st.amountPaise });
+              o = await this.prisma.order.findUniqueOrThrow({ where: { id }, include: orderInclude });
+            } else {
+              this.logger.warn(`Status check for order ${id} reported paid without a valid integer amountPaise`);
+            }
           }
         } catch (e) {
           this.logger.warn(`Status check for order ${id} failed: ${(e as Error).message}`);
@@ -267,7 +310,10 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   // ------------------------------------------------------------- Webhooks
 
   async handleWebhook(providerName: string, rawBody: Buffer, headers: Record<string, string | string[] | undefined>) {
-    const provider = this.provider(providerName.toUpperCase());
+    let provider = this.provider(providerName.toUpperCase());
+    if (providerName.toUpperCase() === 'RAZORPAY') {
+      provider = await this.razorpayProvider();
+    }
     const signatureValid = provider.verifySignature(rawBody, headers);
     // Never persist unsigned requests: a forged event id would otherwise shadow the genuine event (unique provider+eventId) and drop real payments.
     if (!signatureValid) {
@@ -298,17 +344,21 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
         data: { provider: provider.name, eventId: outcome.eventId, type: outcome.type, signatureValid, payload: body as Prisma.InputJsonValue },
       });
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return { ok: true, duplicate: true };
-      throw e;
+      if (!(e instanceof Prisma.PrismaClientKnownRequestError) || e.code !== 'P2002') throw e;
+      event = await this.prisma.paymentEvent.findUniqueOrThrow({ where: { provider_eventId: { provider: provider.name, eventId: outcome.eventId } } });
+      if (event.processedAt) return { ok: true, duplicate: true };
+      // A persisted event is not an acknowledgement until its idempotent outcome committed.
+      // Replay the original authenticated payload, not a replacement using the same event id.
+      outcome = provider.parseWebhook(event.payload, event.eventId);
     }
     try {
       const orderId = await this.applyOutcome(provider.name, outcome);
-      await this.prisma.paymentEvent.update({ where: { id: event.id }, data: { processedAt: new Date(), orderId } });
+      await this.prisma.paymentEvent.update({ where: { id: event.id }, data: { processedAt: new Date(), orderId, error: null } });
       return { ok: true };
     } catch (e) {
       await this.prisma.paymentEvent.update({ where: { id: event.id }, data: { error: (e as Error).message.slice(0, 500) } });
       this.logger.error(`Webhook ${event.id} failed: ${(e as Error).message}`);
-      return { ok: false };
+      throw new ServiceUnavailableException('Payment event could not be processed; retry delivery');
     }
   }
 
@@ -331,7 +381,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     }
 
     // PAYMENT_CAPTURED
-    if (o.amountPaise != null && o.amountPaise !== order.amountPaise) throw new Error(`Amount mismatch: got ${o.amountPaise}, expected ${order.amountPaise}`);
+    if (!Number.isSafeInteger(o.amountPaise) || o.amountPaise !== order.amountPaise) throw new Error(`Amount mismatch: got ${o.amountPaise}, expected ${order.amountPaise}`);
     if (order.status === 'PAID' || order.status === 'REFUNDED' || order.status === 'REFUND_PENDING') return order.id;
     const late = order.status === 'CANCELLED' || order.status === 'FAILED';
     await this.prisma.$transaction(async (tx) => {
@@ -356,12 +406,21 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   ) {
     const order = await this.prisma.order.findUnique({ where: { id: input.orderId }, include: orderInclude });
     if (!order || order.userId !== userId) throw new NotFoundException('Order not found');
+    if (order.provider !== 'RAZORPAY' || !order.providerOrderId || order.providerOrderId !== input.razorpayOrderId) {
+      throw new BadRequestException('Payment does not belong to this order');
+    }
     if (order.status === 'PAID') return toOrderDto(order);
 
-    const provider = this.providers.RAZORPAY as RazorpayProvider;
+    const provider = await this.razorpayProvider();
     const isValid = provider.verifyPaymentSignature(input.razorpayOrderId, input.razorpayPaymentId, input.razorpaySignature);
     if (!isValid) {
       throw new BadRequestException('Invalid payment signature');
+    }
+
+    // A checkout signature authenticates the identifiers, not capture or the charged amount.
+    const captured = await provider.fetchPayment(input.razorpayPaymentId);
+    if (captured.status !== 'captured' || captured.order_id !== order.providerOrderId || captured.currency !== 'INR' || captured.amount !== order.amountPaise) {
+      throw new BadRequestException('Payment has not been captured for this order and amount');
     }
 
     await this.applyOutcome('RAZORPAY', {
@@ -378,6 +437,9 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
 
   /** Development only: simulate the gateway sending a signed webhook for this order. */
   async mockPay(orderId: string, userId: string, outcome: 'success' | 'failure') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new ForbiddenException('Simulated checkout is disabled in production');
+    }
     const order = await this.prisma.order.findUnique({ where: { id: orderId } });
     if (!order || order.userId !== userId) throw new NotFoundException('Order not found');
     if (order.provider !== 'MOCK') throw new BadRequestException('This order does not use the mock gateway');
@@ -470,58 +532,73 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
    * Admin refunds above the configured threshold need a second, different approver.
    */
   async requestRefund(orderId: string, amountPaise: number | undefined, reason: string, actor: AuditActor, autoApprove = false) {
-    const order = await this.prisma.order.findUnique({ where: { id: orderId }, include: { refunds: true } });
-    if (!order) throw new NotFoundException('Order not found');
-    if (!['PAID', 'REFUND_PENDING'].includes(order.status)) throw new ConflictException(`Order is ${order.status.toLowerCase()}`);
-    const refunded = order.refunds.filter((r) => ['REQUESTED', 'APPROVED', 'PROCESSED'].includes(r.status)).reduce((s, r) => s + r.amountPaise, 0);
-    const amount = amountPaise ?? order.amountPaise - refunded;
-    if (amount <= 0 || amount + refunded > order.amountPaise) throw new BadRequestException('Refund exceeds the amount paid');
-    if (order.provider === 'COINS' && (amount !== order.amountPaise || refunded > 0)) throw new BadRequestException('Orders paid with coins can only be refunded in full');
-    if (order.kind === 'COIN_TOPUP') {
-      if (amount !== order.amountPaise || refunded > 0) throw new BadRequestException('Coin top-ups can only be refunded in full');
-      await this.wallet.assertTopUpRefundable(order);
-    }
-    const refund = await this.prisma.refund.create({
-      data: { orderId, amountPaise: amount, reason, requestedBy: actor.type === 'SYSTEM' ? 'SYSTEM' : actor.id ?? 'unknown' },
+    const { order, refund, amount } = await this.prisma.$transaction(async (tx) => {
+      // Reserve refundable funds under the order lock so simultaneous requests cannot exceed the capture.
+      await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+      const order = await tx.order.findUnique({ where: { id: orderId }, include: { refunds: true } });
+      if (!order) throw new NotFoundException('Order not found');
+      if (!['PAID', 'REFUND_PENDING'].includes(order.status)) throw new ConflictException(`Order is ${order.status.toLowerCase()}`);
+      const refunded = order.refunds.filter((r) => ['REQUESTED', 'APPROVED', 'PROCESSED'].includes(r.status)).reduce((s, r) => s + r.amountPaise, 0);
+      const amount = amountPaise ?? order.amountPaise - refunded;
+      if (!Number.isSafeInteger(amount) || amount <= 0 || amount + refunded > order.amountPaise) throw new BadRequestException('Refund exceeds the amount paid');
+      if (order.provider === 'COINS' && (amount !== order.amountPaise || refunded > 0)) throw new BadRequestException('Orders paid with coins can only be refunded in full');
+      if (order.kind === 'COIN_TOPUP') {
+        if (amount !== order.amountPaise || refunded > 0) throw new BadRequestException('Coin top-ups can only be refunded in full');
+        await this.wallet.holdTopUpForRefund(tx, order);
+      }
+      const refund = await tx.refund.create({
+        data: { orderId, amountPaise: amount, reason, requestedBy: actor.type === 'SYSTEM' ? 'SYSTEM' : actor.id ?? 'unknown' },
+      });
+      await tx.order.update({ where: { id: orderId }, data: { status: 'REFUND_PENDING' } });
+      await this.audit.log(actor, { action: 'refund.request', entityType: 'Refund', entityId: refund.id, meta: { orderId, amount, reason } }, tx);
+      return { order, refund, amount };
     });
-    await this.prisma.order.update({ where: { id: orderId }, data: { status: 'REFUND_PENDING' } });
-    await this.audit.log(actor, { action: 'refund.request', entityType: 'Refund', entityId: refund.id, meta: { orderId, amount, reason } });
     if (autoApprove) return this.processRefund(refund.id, actor);
     await this.notifications.event('REFUND_INITIATED', order.userId, { amount: formatRupees(amount), receipt: order.receiptNo }, { link: `/orders/${order.id}` });
     return refund;
   }
 
   async approveRefund(refundId: string, actor: AuditActor) {
-    const r = await this.prisma.refund.findUnique({ where: { id: refundId } });
-    if (!r) throw new NotFoundException('Refund not found');
-    if (!['REQUESTED', 'APPROVED'].includes(r.status)) throw new ConflictException(`Refund is ${r.status.toLowerCase()}`);
-    if (r.requestedBy === actor.id) throw new ForbiddenException('The requester cannot approve their own refund');
-    const { refundDualApprovalAbovePaise } = await this.config.get('payments.policy');
-    const needsTwo = r.amountPaise > refundDualApprovalAbovePaise;
-    if (r.status === 'REQUESTED') {
-      await this.prisma.refund.update({ where: { id: r.id }, data: { status: 'APPROVED', approvedById: actor.id } });
-      await this.audit.log(actor, { action: 'refund.approve', entityType: 'Refund', entityId: r.id, meta: { needsSecondApproval: needsTwo } });
-      if (needsTwo) return this.prisma.refund.findUniqueOrThrow({ where: { id: r.id } });
-    } else {
+    const { refund, shouldProcess } = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Refund" WHERE id = ${refundId} FOR UPDATE`;
+      const r = await tx.refund.findUnique({ where: { id: refundId } });
+      if (!r) throw new NotFoundException('Refund not found');
+      if (!['REQUESTED', 'APPROVED'].includes(r.status)) throw new ConflictException(`Refund is ${r.status.toLowerCase()}`);
+      if (r.requestedBy === actor.id) throw new ForbiddenException('The requester cannot approve their own refund');
+      const { refundDualApprovalAbovePaise } = await this.config.get('payments.policy');
+      const needsTwo = r.amountPaise > refundDualApprovalAbovePaise;
+      if (r.status === 'REQUESTED') {
+        const updated = await tx.refund.update({ where: { id: r.id }, data: { status: 'APPROVED', approvedById: actor.id } });
+        await this.audit.log(actor, { action: 'refund.approve', entityType: 'Refund', entityId: r.id, meta: { needsSecondApproval: needsTwo } }, tx);
+        return { refund: updated, shouldProcess: !needsTwo };
+      }
       if (!needsTwo) throw new ConflictException('Already approved');
       if (r.approvedById === actor.id) throw new ForbiddenException('A different admin must give the second approval');
-      await this.prisma.refund.update({ where: { id: r.id }, data: { secondApproverId: actor.id } });
-      await this.audit.log(actor, { action: 'refund.second_approval', entityType: 'Refund', entityId: r.id });
-    }
-    return this.processRefund(r.id, actor);
+      const updated = await tx.refund.update({ where: { id: r.id }, data: { secondApproverId: actor.id } });
+      await this.audit.log(actor, { action: 'refund.second_approval', entityType: 'Refund', entityId: r.id }, tx);
+      return { refund: updated, shouldProcess: true };
+    });
+    if (!shouldProcess) return refund;
+    return this.processRefund(refund.id, actor);
   }
 
   async rejectRefund(refundId: string, reason: string, actor: AuditActor) {
-    const r = await this.prisma.refund.findUnique({ where: { id: refundId }, include: { order: { include: { refunds: true } } } });
-    if (!r) throw new NotFoundException('Refund not found');
-    if (!['REQUESTED', 'APPROVED'].includes(r.status)) throw new ConflictException(`Refund is ${r.status.toLowerCase()}`);
-    await this.prisma.refund.update({ where: { id: r.id }, data: { status: 'REJECTED' } });
-    const stillPending = r.order.refunds.some((x) => x.id !== r.id && ['REQUESTED', 'APPROVED'].includes(x.status));
-    if (!stillPending && r.order.status === 'REFUND_PENDING') {
-      const processed = r.order.refunds.filter((x) => x.status === 'PROCESSED').reduce((s, x) => s + x.amountPaise, 0);
-      await this.prisma.order.update({ where: { id: r.orderId }, data: { status: processed >= r.order.amountPaise ? 'REFUNDED' : 'PAID' } });
-    }
-    await this.audit.log(actor, { action: 'refund.reject', entityType: 'Refund', entityId: r.id, meta: { reason } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Refund" WHERE id = ${refundId} FOR UPDATE`;
+      const r = await tx.refund.findUnique({ where: { id: refundId }, include: { order: { include: { refunds: true } } } });
+      if (!r) throw new NotFoundException('Refund not found');
+      if (!['REQUESTED', 'APPROVED'].includes(r.status)) throw new ConflictException(`Refund is ${r.status.toLowerCase()}`);
+      await tx.refund.update({ where: { id: r.id }, data: { status: 'REJECTED' } });
+      if (r.order.kind === 'COIN_TOPUP') {
+        await this.wallet.releaseTopUpRefundHold(tx, r.order);
+      }
+      const stillPending = r.order.refunds.some((x) => x.id !== r.id && ['REQUESTED', 'APPROVED'].includes(x.status));
+      if (!stillPending && r.order.status === 'REFUND_PENDING') {
+        const processed = r.order.refunds.filter((x) => x.status === 'PROCESSED').reduce((s, x) => s + x.amountPaise, 0);
+        await tx.order.update({ where: { id: r.orderId }, data: { status: processed >= r.order.amountPaise ? 'REFUNDED' : 'PAID' } });
+      }
+      await this.audit.log(actor, { action: 'refund.reject', entityType: 'Refund', entityId: r.id, meta: { reason } }, tx);
+    });
     return { ok: true };
   }
 
@@ -529,17 +606,32 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     const r = await this.prisma.refund.findUniqueOrThrow({ where: { id: refundId }, include: { order: { include: { refunds: true } } } });
     const order = r.order;
     if (r.status === 'PROCESSED') return r;
+    if (order.kind === 'COIN_TOPUP') {
+      await this.wallet.assertTopUpRefundable(order);
+    }
     let providerRefundId: string;
     try {
       if (order.provider === 'NONE') providerRefundId = 'no-payment';
       else if (order.provider === 'COINS') providerRefundId = 'coins';
-      else providerRefundId = (await this.provider(order.provider).refund({ providerPaymentId: order.providerPaymentId!, amountPaise: r.amountPaise, receiptNo: order.receiptNo })).providerRefundId;
+      else if (order.provider === 'RAZORPAY') {
+        const provider = await this.razorpayProvider();
+        providerRefundId = (await provider.refund({ providerPaymentId: order.providerPaymentId!, amountPaise: r.amountPaise, receiptNo: order.receiptNo })).providerRefundId;
+      } else {
+        providerRefundId = (await this.provider(order.provider).refund({ providerPaymentId: order.providerPaymentId!, amountPaise: r.amountPaise, receiptNo: order.receiptNo })).providerRefundId;
+      }
     } catch (e) {
-      await this.prisma.refund.update({ where: { id: r.id }, data: { status: 'FAILED' } });
-      await this.audit.log(actor, { action: 'refund.failed', entityType: 'Refund', entityId: r.id, meta: { error: (e as Error).message } });
+      await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Refund" WHERE id = ${r.id} FOR UPDATE`;
+        await tx.refund.update({ where: { id: r.id }, data: { status: 'FAILED' } });
+        if (order.kind === 'COIN_TOPUP') await this.wallet.releaseTopUpRefundHold(tx, order);
+        await this.audit.log(actor, { action: 'refund.failed', entityType: 'Refund', entityId: r.id, meta: { error: (e as Error).message } }, tx);
+      });
       throw new ServiceUnavailableException(`Refund failed: ${(e as Error).message}`);
     }
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Refund" WHERE id = ${r.id} FOR UPDATE`;
+      const fresh = await tx.refund.findUniqueOrThrow({ where: { id: r.id } });
+      if (fresh.status === 'PROCESSED') return fresh;
       await tx.refund.update({ where: { id: r.id }, data: { status: 'PROCESSED', providerRefundId, processedAt: new Date(), approvedById: r.approvedById ?? (actor.type === 'SYSTEM' ? 'SYSTEM' : actor.id) } });
       const processed = order.refunds.filter((x) => x.status === 'PROCESSED' && x.id !== r.id).reduce((s, x) => s + x.amountPaise, 0) + r.amountPaise;
       const full = processed >= order.amountPaise;
