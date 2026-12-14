@@ -13,7 +13,7 @@ services:
       pnpm --filter @testwise/shared build &&
       pnpm --filter @testwise/api run prisma:generate &&
       pnpm --filter @testwise/api build
-    startCommand: pnpm --filter @testwise/api run start:render
+    startCommand: cd apps/api && node --max-old-space-size=384 dist/main.js
     envVars:
       - key: NODE_VERSION
         value: 20.20.2

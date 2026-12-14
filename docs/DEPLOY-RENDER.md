@@ -19,9 +19,9 @@ Stack topology:
   ```
 - **Start Command**:
   ```bash
-  pnpm --filter @testwise/api run start:render
+  cd apps/api && node --max-old-space-size=384 dist/main.js
   ```
-  *(Runs `node --max-old-space-size=384 dist/main.js` inside `apps/api` to stay safely within Render's `512 MB` RAM limit.)*
+  *(Starts the compiled API directly with `cwd=apps/api` and a `384 MB` V8 heap ceiling inside Render's `512 MB` RAM limit, avoiding runtime Corepack/pnpm overhead.)*
 - **Health Check Path**: `/ping` *(lightweight `200 OK` without triggering Neon/Upstash usage)*
 
 ---
