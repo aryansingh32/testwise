@@ -29,9 +29,9 @@ function bearer(req: Request): string {
   return header.slice(7);
 }
 
-/** A suspension reaches every replica within this window; the row is otherwise re-read on every request (1 query of ~6ms CPU each). */
-const USER_CACHE_TTL_MS = 5_000;
-const USER_CACHE_MAX = 50_000;
+/** A suspension reaches every replica within this window via `user:invalidated` pub/sub and `revoked:user:` (30s TTL). */
+const USER_CACHE_TTL_MS = 15_000;
+const USER_CACHE_MAX = 3_000;
 
 @Injectable()
 export class UserAuthGuard implements CanActivate, OnModuleInit {
@@ -81,7 +81,19 @@ export class UserAuthGuard implements CanActivate, OnModuleInit {
       this.userCache.delete(payload.sub);
       throw new ForbiddenException('Account suspended');
     }
-    if (this.userCache.size >= USER_CACHE_MAX) this.userCache.clear();
+    if (this.userCache.size >= USER_CACHE_MAX) {
+      for (const [k, v] of this.userCache) {
+        if (v.exp <= now) this.userCache.delete(k);
+      }
+      if (this.userCache.size >= USER_CACHE_MAX) {
+        const toDrop = Math.max(1, Math.floor(USER_CACHE_MAX * 0.25));
+        let dropped = 0;
+        for (const k of this.userCache.keys()) {
+          this.userCache.delete(k);
+          if (++dropped >= toDrop) break;
+        }
+      }
+    }
     this.userCache.set(payload.sub, { user, exp: now + USER_CACHE_TTL_MS });
     req.user = user;
     return true;

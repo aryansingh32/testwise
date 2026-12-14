@@ -21,9 +21,11 @@ import {
 } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { AttemptsService } from '../attempts/attempts.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { RedisService } from '../common/redis.service';
 import { PrismaService } from '../common/prisma.service';
+import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ResultsService } from '../results/results.service';
 import { Account } from '../payments/ledger.service';
@@ -31,6 +33,10 @@ import { RegistrationsService } from './registrations.service';
 
 const cardInclude = {
   exam: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+  subject: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+  chapter: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+  topic: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+  sponsor: { select: { id: true, slug: true, name: true, logoUrl: true } },
   _count: { select: { registrations: { where: { status: 'CONFIRMED' } } } },
 } satisfies Prisma.TournamentInclude;
 
@@ -86,13 +92,23 @@ export function toCard(t: CardRow): TournamentCardDto {
     proctorMode: t.proctorMode,
     proctorOptions: (t.proctorOptions as Record<string, boolean>) ?? {},
     exam: t.exam,
+    ...(t.subject ? { subject: t.subject } : {}),
+    ...(t.chapter ? { chapter: t.chapter } : {}),
+    ...(t.topic ? { topic: t.topic } : {}),
+    eventCategory: t.eventCategory,
+    fundingSource: t.fundingSource,
+    sponsorName: t.sponsor?.name ?? t.sponsorName ?? null,
+    sponsor: t.sponsor ? { id: t.sponsor.id, slug: t.sponsor.slug, nameEn: t.sponsor.name, nameHi: null, logoUrl: t.sponsor.logoUrl } : null,
+    institutionName: t.institutionName ?? null,
+    isTeamEvent: t.isTeamEvent,
+    seasonId: t.seasonId ?? null,
   };
 }
 
 @Injectable()
 export class TournamentsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TournamentsService.name);
-  private timer?: NodeJS.Timeout;
+  private scheduler?: AdaptiveScheduler;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -107,38 +123,65 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'test') return;
-    const run = () => void this.redis.withLock('job:tournament-lifecycle', 120_000, () => this.autoAdvance()).catch((e) => this.logger.error(e));
-    this.timer = setInterval(run, 5_000);
-    run();
+    this.scheduler = new AdaptiveScheduler({
+      name: 'tournament-lifecycle',
+      baseIntervalMs: 5_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 5_000,
+      lockName: 'job:tournament-lifecycle',
+      lockTtlMs: 120_000,
+      wakeKey: 'tournament-lifecycle',
+      redis: this.redis,
+      run: () => this.autoAdvance(),
+    });
+    this.scheduler.start();
   }
 
   onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.scheduler?.stop();
   }
 
   /**
-   * Time-based lifecycle, run every 5 seconds (students watch a countdown hit zero, so keep the lag short):
-   * open/close registration, go live (or cancel below the minimum), close the window and start review.
+   * Time-based lifecycle: checks due transitions and schedules the next wakeup right when the nearest
+   * countdown hits zero (preserving short lag while avoiding 5s idle polling).
    */
-  async autoAdvance() {
+  async autoAdvance(): Promise<ScheduleHint> {
     const now = new Date();
     const system: AuditActor = { type: 'SYSTEM' };
-    const due = await this.prisma.tournament.findMany({
-      where: {
-        OR: [
-          { status: 'SCHEDULED', registrationOpensAt: { lte: now } },
-          { status: 'REG_OPEN', registrationClosesAt: { lte: now } },
-          { status: 'REG_CLOSED', startsAt: { lte: now } },
-          { status: 'LIVE', endsAt: { lte: now } },
-        ],
-      },
+    // Fetch active lifecycle tournaments once and compute both due transitions and next wakeup deadline.
+    const candidates = await this.prisma.tournament.findMany({
+      where: { status: { in: ['SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE'] } },
     });
-    for (const t of due) {
+    if (!candidates.length) return { active: false };
+    let graceMs = 0;
+    if (candidates.some((t) => t.status === 'LIVE')) {
+      const { gracePeriodSeconds } = await this.config.get('exam.integrity');
+      graceMs = gracePeriodSeconds * 1000;
+    }
+    const nowMs = now.getTime();
+    let changed = false;
+    let nearestMs = Infinity;
+    for (const t of candidates) {
+      const targetAt =
+        t.status === 'SCHEDULED'
+          ? t.registrationOpensAt.getTime()
+          : t.status === 'REG_OPEN'
+            ? t.registrationClosesAt.getTime()
+            : t.status === 'REG_CLOSED'
+              ? t.startsAt.getTime()
+              : t.endsAt.getTime() + graceMs;
+      if (targetAt > nowMs) {
+        const diff = targetAt - nowMs;
+        if (diff < nearestMs) nearestMs = diff;
+        continue;
+      }
       try {
         if (t.status === 'SCHEDULED') {
           await this.move(t.id, 'SCHEDULED', t.registrationClosesAt > now ? 'REG_OPEN' : 'REG_CLOSED', system);
+          changed = true;
         } else if (t.status === 'REG_OPEN') {
           await this.move(t.id, 'REG_OPEN', 'REG_CLOSED', system);
+          changed = true;
         } else if (t.status === 'REG_CLOSED') {
           const confirmed = await this.prisma.registration.count({ where: { tournamentId: t.id, status: 'CONFIRMED' } });
           if (confirmed < t.minParticipants) {
@@ -148,14 +191,22 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
           } else {
             await this.move(t.id, 'REG_CLOSED', 'LIVE', system);
           }
+          changed = true;
         } else if (t.status === 'LIVE') {
-          const { gracePeriodSeconds } = await this.config.get('exam.integrity');
-          if (now.getTime() >= t.endsAt.getTime() + gracePeriodSeconds * 1000) await this.endLive(t.id, system);
+          await this.endLive(t.id, system);
+          changed = true;
         }
       } catch (e) {
         this.logger.error(`autoAdvance ${t.slug}: ${(e as Error).message}`);
+        nearestMs = Math.min(nearestMs, 15_000);
       }
     }
+    if (changed) return { active: true, nextDelayMs: 5_000 };
+    if (!Number.isFinite(nearestMs)) return { active: false };
+    return {
+      active: nearestMs <= 30_000,
+      nextDelayMs: Math.max(1_000, Math.min(1_800_000, nearestMs)),
+    };
   }
 
   private async move(id: string, from: TournamentStatus, to: TournamentStatus, actor: AuditActor, meta?: Record<string, unknown>) {
@@ -208,21 +259,80 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
 
   // ------------------------------------------------------------- Student-facing
 
-  async listPublic(params: { group?: string; examId?: string; entryMode?: string; featured?: boolean; take?: number }) {
+  async listPublic(params: {
+    group?: string;
+    examId?: string;
+    subjectId?: string;
+    chapterId?: string;
+    topicId?: string;
+    eventCategory?: string;
+    fundingSource?: string;
+    entryMode?: string;
+    featured?: boolean;
+    take?: number;
+    userId?: string | null;
+  }) {
+    const now = new Date();
+    const soonCutoff = new Date(now.getTime() + 48 * 3600_000);
     const statuses =
-      params.group === 'live' ? LIVE_GROUP : params.group === 'upcoming' ? UPCOMING_GROUP : params.group === 'past' ? PAST_GROUP : PUBLIC_TOURNAMENT_STATUSES;
+      params.group === 'live'
+        ? LIVE_GROUP
+        : params.group === 'starting_soon' || params.group === 'upcoming'
+          ? UPCOMING_GROUP
+          : params.group === 'past'
+            ? PAST_GROUP
+            : PUBLIC_TOURNAMENT_STATUSES;
+
+    const where: Prisma.TournamentWhereInput = {
+      status: { in: statuses },
+      ...(params.examId && { examId: params.examId }),
+      ...(params.subjectId && { subjectId: params.subjectId }),
+      ...(params.chapterId && { chapterId: params.chapterId }),
+      ...(params.topicId && { topicId: params.topicId }),
+      ...(params.eventCategory && { eventCategory: params.eventCategory as Tournament['eventCategory'] }),
+      ...(params.fundingSource === 'PLATFORM' || params.fundingSource === 'SPONSOR' || params.fundingSource === 'ENTRY_FEES'
+        ? { fundingSource: params.fundingSource }
+        : {}),
+      ...(params.entryMode === 'FREE' || params.entryMode === 'PAID' ? { entryMode: params.entryMode } : {}),
+      ...(params.featured && { featured: true }),
+      ...(params.group === 'starting_soon' && { startsAt: { gte: now, lte: soonCutoff } }),
+      ...(params.group === 'registered' && params.userId
+        ? { registrations: { some: { userId: params.userId, status: 'CONFIRMED' } } }
+        : {}),
+    };
+
     const rows = await this.prisma.tournament.findMany({
-      where: {
-        status: { in: statuses },
-        ...(params.examId && { examId: params.examId }),
-        ...(params.entryMode === 'FREE' || params.entryMode === 'PAID' ? { entryMode: params.entryMode } : {}),
-        ...(params.featured && { featured: true }),
-      },
+      where,
       include: cardInclude,
       orderBy: params.group === 'past' ? { startsAt: 'desc' } : [{ featured: 'desc' }, { startsAt: 'asc' }],
       take: Math.min(params.take ?? 50, 100),
     });
-    return rows.map(toCard);
+
+    if (!params.userId || !rows.length) return rows.map(toCard);
+
+    const tIds = rows.map((r) => r.id);
+    const [regs, attempts] = await Promise.all([
+      this.prisma.registration.findMany({
+        where: { userId: params.userId, tournamentId: { in: tIds }, status: 'CONFIRMED' },
+        select: { tournamentId: true },
+      }),
+      this.prisma.attempt.findMany({
+        where: { userId: params.userId, tournamentId: { in: tIds } },
+        orderBy: { startedAt: 'desc' },
+        select: { id: true, tournamentId: true, status: true },
+      }),
+    ]);
+    const regSet = new Set(regs.map((r) => r.tournamentId));
+    const attByT = new Map<string, { id: string; status: string }>();
+    for (const a of attempts) {
+      if (a.tournamentId && !attByT.has(a.tournamentId)) attByT.set(a.tournamentId, { id: a.id, status: a.status });
+    }
+    return rows.map((r) => ({
+      ...toCard(r),
+      isRegistered: regSet.has(r.id),
+      myAttemptStatus: attByT.get(r.id)?.status ?? null,
+      myAttemptId: attByT.get(r.id)?.id ?? null,
+    }));
   }
 
   async detailPublic(slug: string): Promise<TournamentDetailDto> {
@@ -301,14 +411,20 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private data(input: TournamentInput) {
+    const { maxTeamSize: _mt, creatorUserId: _cu, ...rest } = input;
     return {
-      ...input,
+      ...rest,
       registrationOpensAt: new Date(input.registrationOpensAt),
       registrationClosesAt: new Date(input.registrationClosesAt),
       startsAt: new Date(input.startsAt),
       endsAt: new Date(input.endsAt),
       examId: input.examId || null,
       subjectId: input.subjectId || null,
+      chapterId: input.chapterId || null,
+      topicId: input.topicId || null,
+      sponsorId: input.sponsorId || null,
+      seasonId: input.seasonId || null,
+      institutionName: input.institutionName || null,
       testId: input.testId || null,
       prizeTiers: input.prizeTiers as unknown as Prisma.InputJsonValue,
       eligibility: input.eligibility as unknown as Prisma.InputJsonValue,
@@ -324,11 +440,14 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
 
   async create(input: TournamentInput, actor: AuditActor) {
     await this.assertTest(input.testId);
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       const t = await tx.tournament.create({ data: { ...this.data(input), createdById: actor.id } }).catch((e) => this.conflict(e));
       await this.audit.log(actor, { action: 'tournament.create', entityType: 'Tournament', entityId: t.id, after: t }, tx);
       return t;
     });
+    wakeBackgroundJob('tournament-lifecycle', this.redis);
+    wakeBackgroundJob('notification-scheduler', this.redis);
+    return created;
   }
 
   async duplicate(id: string, actor: AuditActor) {
@@ -356,7 +475,7 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
 
   async update(id: string, input: TournamentInput, change: { summaryEn?: string; summaryHi?: string | null }, actor: AuditActor) {
     await this.assertTest(input.testId);
-    return this.prisma.$transaction(async (tx) => {
+    const updated = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${id} FOR UPDATE`;
       const before = await tx.tournament.findUnique({ where: { id }, include: { _count: { select: { registrations: { where: { status: { not: 'CANCELLED' } } } } } } });
       if (!before) throw new NotFoundException('Tournament not found');
@@ -393,6 +512,9 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       }
       return after;
     });
+    wakeBackgroundJob('tournament-lifecycle', this.redis);
+    wakeBackgroundJob('notification-scheduler', this.redis);
+    return updated;
   }
 
   async transition(id: string, to: TournamentStatus, reason: string | undefined, actor: AuditActor) {
@@ -443,6 +565,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       return u;
     });
     if (to === 'SCHEDULED') await this.autoAdvance();
+    wakeBackgroundJob('tournament-lifecycle', this.redis);
+    wakeBackgroundJob('notification-scheduler', this.redis);
     return this.prisma.tournament.findUnique({ where: { id: updated.id } });
   }
 

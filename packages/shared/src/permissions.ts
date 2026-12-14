@@ -38,6 +38,10 @@ export const Permission = {
   EXPORTS_WRITE: 'exports.write',
   PAYMENTS_READ: 'payments.read',
   PAYMENTS_WRITE: 'payments.write',
+  COMPETE_WRITE: 'compete.write',
+  LEGAL_READ: 'legal.read',
+  LEGAL_WRITE: 'legal.write',
+  LEGAL_APPROVE: 'legal.approve',
 } as const;
 export type Permission = (typeof Permission)[keyof typeof Permission];
 
@@ -50,9 +54,12 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     'content.read',
     'tournament.read',
     'tournament.write',
+    'compete.write',
     'cms.write',
     'users.read',
     'config.read',
+    'legal.read',
+    'legal.write',
     'audit.read',
     'store.write',
     'results.write',
@@ -68,11 +75,11 @@ export const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
     'security.read',
   ],
   CONTENT: ['dashboard.view', 'content.read', 'content.write', 'content.review', 'tournament.read', 'store.write'],
-  FINANCE: ['dashboard.view', 'tournament.read', 'users.read', 'audit.read', 'finance.read', 'finance.write', 'support.read', 'wallet.read', 'wallet.write', 'payments.read', 'payments.write'],
+  FINANCE: ['dashboard.view', 'tournament.read', 'users.read', 'audit.read', 'finance.read', 'finance.write', 'legal.read', 'support.read', 'wallet.read', 'wallet.write', 'payments.read', 'payments.write'],
   FRAUD: ['dashboard.view', 'tournament.read', 'users.read', 'users.write', 'audit.read', 'results.write', 'support.read', 'wallet.read', 'proctor.view', 'proctor.act', 'security.read', 'security.write', 'analytics.read', 'exports.read'],
-  SUPPORT: ['dashboard.view', 'tournament.read', 'users.read', 'support.read', 'support.write', 'finance.read', 'wallet.read'],
-  SECURITY: ['dashboard.view', 'security.read', 'security.write', 'analytics.read', 'exports.read', 'incidents.read', 'monitoring.read', 'users.read', 'audit.read'],
-  INCIDENT_COMMANDER: ['dashboard.view', 'incidents.read', 'incidents.write', 'monitoring.read', 'monitoring.write', 'analytics.read', 'security.read', 'exports.read'],
+  SUPPORT: ['dashboard.view', 'tournament.read', 'users.read', 'legal.read', 'support.read', 'support.write', 'finance.read', 'wallet.read'],
+  SECURITY: ['dashboard.view', 'config.read', 'legal.read', 'legal.write', 'legal.approve', 'security.read', 'security.write', 'analytics.read', 'exports.read', 'incidents.read', 'monitoring.read', 'users.read', 'audit.read'],
+  INCIDENT_COMMANDER: ['dashboard.view', 'legal.read', 'incidents.read', 'incidents.write', 'monitoring.read', 'monitoring.write', 'analytics.read', 'security.read', 'exports.read'],
   DATA_OFFICER: ['dashboard.view', 'exports.read', 'exports.write', 'analytics.read', 'audit.read', 'users.read'],
 };
 

@@ -1,7 +1,25 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { EventEmitter } from 'events';
-import Redis from 'ioredis';
+import Redis, { type RedisOptions } from 'ioredis';
 import { randomUUID } from 'crypto';
+
+/**
+ * Shared ioredis options: fail fast when Redis is down so callers fall back instead of hanging,
+ * while allowing enough handshake budget for TLS (`rediss://`, e.g. Upstash) and keeping idle sockets alive.
+ */
+export function buildRedisOptions(url: string, overrides: RedisOptions = {}): RedisOptions {
+  const isTls = url.trim().toLowerCase().startsWith('rediss://');
+  return {
+    maxRetriesPerRequest: 1,
+    commandTimeout: isTls ? 3000 : 2000,
+    connectTimeout: isTls ? 5000 : 2000,
+    keepAlive: 10_000,
+    enableReadyCheck: false,
+    lazyConnect: true,
+    retryStrategy: (times: number) => Math.min(times * 200, 2000),
+    ...overrides,
+  };
+}
 
 // A single Redis operation prevents a process crash between INCR and EXPIRE from permanently locking an account.
 const INCREMENT_COUNTER = `local n = redis.call("incr", KEYS[1]); if n == 1 or redis.call("ttl", KEYS[1]) < 0 then redis.call("expire", KEYS[1], ARGV[1]); end; return n`;
@@ -56,12 +74,11 @@ export class RedisService implements OnModuleDestroy {
       this.sub = null;
       return;
     }
-    // Fail fast when Redis is slow or gone: a command rejects after 2s instead of queueing for many seconds, and the
+    // Fail fast when Redis is slow or gone: a command rejects quickly instead of queueing for many seconds, and the
     // circuit breaker below then skips Redis entirely for a few seconds so requests are not each made to wait.
     // Disable initial INFO ready-check & defer socket connect until first use so synchronous Nest route wiring doesn't trip commandTimeout at boot.
-    const opts = { maxRetriesPerRequest: 1, commandTimeout: 2000, connectTimeout: 2000, enableReadyCheck: false, lazyConnect: true, retryStrategy: (times: number) => Math.min(times * 200, 2000) };
-    this.client = new Redis(url, opts);
-    this.sub = new Redis(url, opts);
+    this.client = new Redis(url, buildRedisOptions(url));
+    this.sub = new Redis(url, buildRedisOptions(url, { commandTimeout: undefined, maxRetriesPerRequest: null }));
     this.client.on('error', (e) => this.logger.error(`client: ${e.message}`));
     this.sub.on('error', (e) => this.logger.error(`subscriber: ${e.message}`));
     this.sub.on('ready', () => {
@@ -90,7 +107,11 @@ export class RedisService implements OnModuleDestroy {
   /** Separate connections for adapters that need their own pub/sub pair (Socket.IO). */
   duplicatePair(): [Redis, Redis] | null {
     if (!this.client) return null;
-    return [this.client.duplicate(), this.client.duplicate()];
+    const pub = this.client.duplicate();
+    const sub = this.client.duplicate({ commandTimeout: undefined, maxRetriesPerRequest: null });
+    pub.on('error', (e) => this.logger.error(`socket.io pub: ${e.message}`));
+    sub.on('error', (e) => this.logger.error(`socket.io sub: ${e.message}`));
+    return [pub, sub];
   }
 
   // ------------------------------------------------------------- Locks

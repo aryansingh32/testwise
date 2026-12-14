@@ -6,9 +6,9 @@ import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 
-const CACHE_SECONDS = 30;
-/** In-process layer over Redis: config is read many times per request (Redis GET + JSON.parse + zod each time). */
-const LOCAL_TTL_MS = 2_000;
+const CACHE_SECONDS = 300;
+/** In-process layer over Redis (invalidated via config:changed pub/sub on admin edits). */
+const LOCAL_TTL_MS = 30_000;
 
 /** Server-side detection tuning that must not be readable from the app (it would tell a cheater exactly where the lines are). */
 const SERVER_ONLY: Partial<Record<ConfigKey, string[]>> = {

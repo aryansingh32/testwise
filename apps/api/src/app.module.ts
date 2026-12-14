@@ -7,7 +7,7 @@ import { EnterpriseMonitoringController } from './admin/enterprise.controller';
 import { SecurityEnforcerMiddleware } from './admin/security-enforcer.middleware';
 import { PetController, AdminPetController } from './pet/pet.controller';
 import { PetService } from './pet/pet.service';
-import { Controller, Get, Global, type MiddlewareConsumer, Module, type NestModule, Res } from '@nestjs/common';
+import { Controller, Get, Global, type MiddlewareConsumer, Module, type NestModule, type OnModuleDestroy, Res } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { monitorEventLoopDelay } from 'perf_hooks';
@@ -28,10 +28,16 @@ import { PushWorker } from './notifications/push.worker';
 import { CampaignsService } from './notifications/campaigns.service';
 import { NotificationScheduler } from './notifications/scheduler.service';
 import { AdminNotificationsController, MeNotificationsController } from './notifications/notifications.controller';
+import { CompeteAdminController } from './duels/compete-admin.controller';
+import { CompeteAdminService } from './duels/compete-admin.service';
+import { CompeteController } from './duels/compete.controller';
+import { CompetePolicyService } from './duels/compete-policy.service';
+import { CompeteService } from './duels/compete.service';
 import { DuelsService } from './duels/duels.service';
 import { DuelsGateway } from './duels/duels.gateway';
 import { AdminDuelsController, AdminPaidDuelsController, DuelsController } from './duels/duels.controller';
 import { PaidDuelsService } from './duels/paid-duels.service';
+import { QuestionSelectionService } from './duels/question-selection.service';
 import { LedgerService } from './payments/ledger.service';
 import { PaymentsService } from './payments/payments.service';
 import { PublicController } from './public.controller';
@@ -49,14 +55,18 @@ import { AdminCmsController, HomeController } from './cms/cms.controller';
 import { AdminAuthGuard, UserAuthGuard } from './common/auth.guards';
 import { AuditService } from './common/audit.service';
 import { PrismaService } from './common/prisma.service';
-import { RedisService } from './common/redis.service';
+import { buildRedisOptions, RedisService } from './common/redis.service';
+import { runtimeMetrics } from './common/runtime-metrics';
 import { PrivateStorageService, StorageService } from './common/storage.service';
 import { TokensService } from './common/tokens.service';
 import { TelemetryController } from './telemetry/telemetry.controller';
 import { TelemetryService } from './telemetry/telemetry.service';
+import { ImportJobsController } from './questions/import-jobs.controller';
+import { ImportJobsService } from './questions/import-jobs.service';
 import { ImportService } from './questions/import.service';
 import { AdminQuestionsController } from './questions/questions.controller';
 import { QuestionsService } from './questions/questions.service';
+import { PracticeModule } from './practice/practice.module';
 import { AdminTournamentsController, TournamentsController } from './tournaments/tournaments.controller';
 import { TournamentsService } from './tournaments/tournaments.service';
 import { AdminWalletController, WalletController } from './wallet/wallet.controller';
@@ -72,6 +82,7 @@ import { AdminProctorController, ProctorController } from './proctoring/proctori
 import { ProctoringGateway } from './proctoring/proctoring.gateway';
 import { ProctorBus, ProctoringService } from './proctoring/proctoring.service';
 import { AiModule } from './ai/ai.module';
+import { PingController } from './ping.controller';
 
 // Event-loop delay since the last /health read: the earliest sign a replica is CPU-saturated (and what a load balancer or autoscaler should watch).
 const loopDelay = monitorEventLoopDelay({ resolution: 20 });
@@ -82,6 +93,7 @@ class HealthController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
+    private readonly storage: StorageService,
   ) {}
 
   /** 503 when the database is unreachable (so a load balancer stops routing here); Redis trouble is reported as `degraded`. */
@@ -91,13 +103,25 @@ class HealthController {
     const eventLoopLagMs = { p50: Math.round(loopDelay.percentile(50) / 1e6), p99: Math.round(loopDelay.percentile(99) / 1e6), max: Math.round(loopDelay.max / 1e6) };
     loopDelay.reset();
     const [db, redis] = await Promise.all([
-      // A load balancer needs a prompt verdict: an unreachable database must read as DOWN within ~1.5s, not after Prisma's own timeouts.
-      Promise.race([this.prisma.$queryRaw`SELECT 1`.then(() => true, () => false), new Promise<boolean>((r) => setTimeout(() => r(false), 1500))]),
+      // A load balancer needs a prompt verdict: an unreachable database must read as DOWN promptly, not after Prisma's own timeouts.
+      Promise.race([this.prisma.$queryRaw`SELECT 1`.then(() => true, () => false), new Promise<boolean>((r) => setTimeout(() => r(false), 2500))]),
       this.redis.ping().then((r) => r, () => 'DOWN'),
     ]);
     // Draining (SIGTERM received): tell the load balancer to stop sending traffic while in-flight requests finish.
     if (!db || lifecycle.draining) res.status(503);
-    return { ok: db && !lifecycle.draining, status: lifecycle.draining ? 'draining' : !db ? 'down' : redis === 'DOWN' ? 'degraded' : 'ok', db, redis, duelsEngineEnabled: process.env.DUELS_ENGINE_ENABLED !== 'false', eventLoopLagMs, time: new Date().toISOString() };
+    const snap = runtimeMetrics.snapshot();
+    return {
+      ok: db && !lifecycle.draining,
+      status: lifecycle.draining ? 'draining' : !db ? 'down' : redis === 'DOWN' ? 'degraded' : 'ok',
+      db,
+      redis,
+      storage: this.storage.isExternalEnabled() ? 's3' : 'local',
+      duelsEngineEnabled: process.env.DUELS_ENGINE_ENABLED !== 'false',
+      uptimeSec: snap.uptimeSec,
+      memory: { rssMb: snap.memory.rssMb, heapUsedMb: snap.memory.heapUsedMb },
+      eventLoopLagMs,
+      time: new Date().toISOString(),
+    };
   }
 }
 
@@ -116,10 +140,10 @@ class CoreModule {}
 })
 class NotificationsModule {}
 
-/** 1v1 duels: matchmaking, live engine (Socket.IO /duels), ratings and bots. */
+/** 1v1 duels & Compete hub: matchmaking, live engine (Socket.IO /duels), ratings, policies, seasons, and bots. */
 @Module({
-  providers: [DuelsService, DuelsGateway, PaidDuelsService],
-  controllers: [DuelsController, AdminDuelsController, AdminPaidDuelsController],
+  providers: [DuelsService, DuelsGateway, PaidDuelsService, QuestionSelectionService, CompetePolicyService, CompeteService, CompeteAdminService],
+  controllers: [DuelsController, AdminDuelsController, AdminPaidDuelsController, CompeteController, CompeteAdminController],
 })
 class DuelsModule {}
 
@@ -169,7 +193,11 @@ class IdentityModule {}
 })
 class AdminModule {}
 
-@Module({ controllers: [CatalogController, AdminTaxonomyController, AdminQuestionsController], providers: [QuestionsService, ImportService] })
+@Module({
+  controllers: [CatalogController, AdminTaxonomyController, AdminQuestionsController, ImportJobsController],
+  providers: [QuestionsService, ImportService, ImportJobsService],
+  exports: [QuestionsService, ImportService, ImportJobsService],
+})
 class ContentModule {}
 
 @Module({ imports: [CompetitionModule], controllers: [TournamentsController, AdminTournamentsController], providers: [TournamentsService], exports: [TournamentsService] })
@@ -178,15 +206,23 @@ class TournamentsModule {}
 @Module({ imports: [TournamentsModule, CompetitionModule], controllers: [HomeController, AdminCmsController] })
 class CmsModule {}
 
+const throttlerRedis = process.env.REDIS_URL
+  ? new Redis(process.env.REDIS_URL, buildRedisOptions(process.env.REDIS_URL, {
+      keyPrefix: 'throttle:',
+      ...(!process.env.REDIS_URL.trim().toLowerCase().startsWith('rediss://') && { commandTimeout: 1000 }),
+    }))
+  : null;
+if (throttlerRedis) {
+  throttlerRedis.on('error', () => undefined); // ResilientThrottlerStorage handles errors and logs rate-limited alerts
+}
+
 @Module({
   imports: [
     ThrottlerModule.forRoot({
       throttlers: [{ ttl: 60_000, limit: 300 }],
       // Shared counters across instances when Redis is configured.
-      ...(process.env.REDIS_URL && {
-        storage: new ResilientThrottlerStorage(
-          new ThrottlerStorageRedisService(new Redis(process.env.REDIS_URL, { keyPrefix: 'throttle:', maxRetriesPerRequest: 1, commandTimeout: 1000, connectTimeout: 2000, enableReadyCheck: false, lazyConnect: true, retryStrategy: (times) => Math.min(times * 200, 2000) })),
-        ),
+      ...(throttlerRedis && {
+        storage: new ResilientThrottlerStorage(new ThrottlerStorageRedisService(throttlerRedis)),
       }),
     }),
     CoreModule,
@@ -198,15 +234,22 @@ class CmsModule {}
     IdentityModule,
     AdminModule,
     ContentModule,
+    PracticeModule,
     TournamentsModule,
     CmsModule,
     AiModule,
   ],
-  controllers: [HealthController, PetController, AdminPetController, TelemetryController],
+  controllers: [HealthController, PingController, PetController, AdminPetController, TelemetryController],
   providers: [PetService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })
-export class AppModule implements NestModule {
+export class AppModule implements NestModule, OnModuleDestroy {
   configure(consumer: MiddlewareConsumer) {
     consumer.apply(SecurityEnforcerMiddleware).forRoutes('*');
+  }
+
+  async onModuleDestroy() {
+    if (throttlerRedis) {
+      await throttlerRedis.quit().catch(() => throttlerRedis.disconnect(false));
+    }
   }
 }

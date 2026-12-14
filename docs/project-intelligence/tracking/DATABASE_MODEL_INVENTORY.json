@@ -1,0 +1,1814 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.623735+00:00",
+  "schema_file": "apps/api/prisma/schema.prisma",
+  "schema_lines": 3217,
+  "summary": {
+    "models_count": 128,
+    "enums_count": 67,
+    "total_fields_and_relations": 1860,
+    "unreferenced_runtime_models": [
+      "NotificationChannel",
+      "PaymentProvider",
+      "DataSubjectRequest"
+    ],
+    "migrations_count": 30
+  },
+  "models": [
+    {
+      "name": "User",
+      "schema_lines": "33-111",
+      "field_count": 71,
+      "unique_constraints": 0,
+      "indexes": 4,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserExam",
+      "schema_lines": "113-120",
+      "field_count": 4,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "RefreshToken",
+      "schema_lines": "128-144",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AdminUser",
+      "schema_lines": "158-170",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Exam",
+      "schema_lines": "179-203",
+      "field_count": 22,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Subject",
+      "schema_lines": "205-222",
+      "field_count": 15,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ExamSubject",
+      "schema_lines": "224-239",
+      "field_count": 9,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Chapter",
+      "schema_lines": "241-262",
+      "field_count": 16,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Topic",
+      "schema_lines": "264-285",
+      "field_count": 16,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Subtopic",
+      "schema_lines": "287-305",
+      "field_count": 13,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ExamSyllabusNode",
+      "schema_lines": "314-342",
+      "field_count": 22,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionPassage",
+      "schema_lines": "469-487",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Question",
+      "schema_lines": "489-580",
+      "field_count": 78,
+      "unique_constraints": 0,
+      "indexes": 10,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionOption",
+      "schema_lines": "582-596",
+      "field_count": 10,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionVersion",
+      "schema_lines": "599-612",
+      "field_count": 9,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionClassification",
+      "schema_lines": "614-644",
+      "field_count": 24,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionSource",
+      "schema_lines": "646-672",
+      "field_count": 20,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionAsset",
+      "schema_lines": "674-701",
+      "field_count": 20,
+      "unique_constraints": 0,
+      "indexes": 4,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionTranslation",
+      "schema_lines": "703-727",
+      "field_count": 19,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionRelation",
+      "schema_lines": "729-744",
+      "field_count": 9,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionErrorReport",
+      "schema_lines": "746-765",
+      "field_count": 13,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ImportBatch",
+      "schema_lines": "773-788",
+      "field_count": 12,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ImportJob",
+      "schema_lines": "790-815",
+      "field_count": 21,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "QuestionStaging",
+      "schema_lines": "817-839",
+      "field_count": 16,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserTopicMastery",
+      "schema_lines": "843-877",
+      "field_count": 26,
+      "unique_constraints": 1,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PracticeSession",
+      "schema_lines": "879-916",
+      "field_count": 32,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PracticeAnswer",
+      "schema_lines": "918-939",
+      "field_count": 15,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserQuestionBookmark",
+      "schema_lines": "941-954",
+      "field_count": 8,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Tournament",
+      "schema_lines": "998-1054",
+      "field_count": 52,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "TournamentRuleChange",
+      "schema_lines": "1057-1066",
+      "field_count": 7,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Registration",
+      "schema_lines": "1075-1093",
+      "field_count": 12,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Banner",
+      "schema_lines": "1112-1135",
+      "field_count": 22,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "HomeSection",
+      "schema_lines": "1137-1143",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AppConfig",
+      "schema_lines": "1147-1153",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ConfigChange",
+      "schema_lines": "1155-1165",
+      "field_count": 7,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AuditEvent",
+      "schema_lines": "1174-1189",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Test",
+      "schema_lines": "1214-1242",
+      "field_count": 26,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "TestSection",
+      "schema_lines": "1244-1253",
+      "field_count": 7,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "TestQuestion",
+      "schema_lines": "1255-1269",
+      "field_count": 10,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Attempt",
+      "schema_lines": "1277-1313",
+      "field_count": 26,
+      "unique_constraints": 1,
+      "indexes": 4,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AttemptAnswer",
+      "schema_lines": "1315-1332",
+      "field_count": 13,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AttemptEvent",
+      "schema_lines": "1335-1359",
+      "field_count": 15,
+      "unique_constraints": 2,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "TestSeries",
+      "schema_lines": "1369-1403",
+      "field_count": 31,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "SeriesReview",
+      "schema_lines": "1405-1421",
+      "field_count": 11,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "SeriesBookmark",
+      "schema_lines": "1423-1433",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "SeriesView",
+      "schema_lines": "1435-1445",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "StoreSection",
+      "schema_lines": "1447-1457",
+      "field_count": 9,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "StoreCollection",
+      "schema_lines": "1459-1485",
+      "field_count": 22,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "StoreCollectionItem",
+      "schema_lines": "1487-1496",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "StoreDiscountEvent",
+      "schema_lines": "1498-1527",
+      "field_count": 24,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "StoreDiscountEventItem",
+      "schema_lines": "1529-1538",
+      "field_count": 4,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "SeriesTest",
+      "schema_lines": "1540-1551",
+      "field_count": 6,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Enrollment",
+      "schema_lines": "1559-1575",
+      "field_count": 12,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Coupon",
+      "schema_lines": "1577-1590",
+      "field_count": 12,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Order",
+      "schema_lines": "1609-1642",
+      "field_count": 27,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PaymentEvent",
+      "schema_lines": "1645-1660",
+      "field_count": 11,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Refund",
+      "schema_lines": "1670-1687",
+      "field_count": 12,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "LedgerEntry",
+      "schema_lines": "1690-1705",
+      "field_count": 9,
+      "unique_constraints": 0,
+      "indexes": 4,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ResultVersion",
+      "schema_lines": "1715-1729",
+      "field_count": 10,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ResultEntry",
+      "schema_lines": "1739-1764",
+      "field_count": 20,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "XpEvent",
+      "schema_lines": "1768-1780",
+      "field_count": 7,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Notification",
+      "schema_lines": "1782-1810",
+      "field_count": 19,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "NotificationRead",
+      "schema_lines": "1812-1822",
+      "field_count": 6,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Faq",
+      "schema_lines": "1824-1833",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "SupportTicket",
+      "schema_lines": "1850-1866",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "TicketMessage",
+      "schema_lines": "1868-1877",
+      "field_count": 7,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PushDevice",
+      "schema_lines": "1886-1902",
+      "field_count": 12,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "NotificationTemplate",
+      "schema_lines": "1905-1916",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "NotificationSetting",
+      "schema_lines": "1919-1927",
+      "field_count": 4,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PushOutbox",
+      "schema_lines": "1937-1959",
+      "field_count": 18,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PushDelivery",
+      "schema_lines": "1968-1983",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "NotificationCampaign",
+      "schema_lines": "1993-2016",
+      "field_count": 19,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ReminderLog",
+      "schema_lines": "2019-2022",
+      "field_count": 2,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "BotPersona",
+      "schema_lines": "2026-2042",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Duel",
+      "schema_lines": "2058-2091",
+      "field_count": 26,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "DuelAnswer",
+      "schema_lines": "2093-2107",
+      "field_count": 10,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Wallet",
+      "schema_lines": "2113-2126",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "WalletTxn",
+      "schema_lines": "2147-2168",
+      "field_count": 16,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "CoinPack",
+      "schema_lines": "2170-2183",
+      "field_count": 12,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "RewardItem",
+      "schema_lines": "2192-2222",
+      "field_count": 25,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "VoucherCode",
+      "schema_lines": "2224-2237",
+      "field_count": 8,
+      "unique_constraints": 1,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Redemption",
+      "schema_lines": "2248-2279",
+      "field_count": 26,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ProctorSession",
+      "schema_lines": "2309-2355",
+      "field_count": 36,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ProctorFlag",
+      "schema_lines": "2357-2385",
+      "field_count": 20,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ProctorAction",
+      "schema_lines": "2401-2416",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ProctorSnapshot",
+      "schema_lines": "2418-2429",
+      "field_count": 6,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AttestedKey",
+      "schema_lines": "2432-2444",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "BannedDevice",
+      "schema_lines": "2447-2458",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "DuelOffer",
+      "schema_lines": "2480-2499",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "DuelRoom",
+      "schema_lines": "2501-2533",
+      "field_count": 20,
+      "unique_constraints": 1,
+      "indexes": 5,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ReferralCommission",
+      "schema_lines": "2535-2551",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetPreference",
+      "schema_lines": "2553-2564",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetTutorialHistory",
+      "schema_lines": "2566-2574",
+      "field_count": 6,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetEvent",
+      "schema_lines": "2576-2597",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 6,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetState",
+      "schema_lines": "2599-2611",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetDelivery",
+      "schema_lines": "2613-2633",
+      "field_count": 15,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetAttribution",
+      "schema_lines": "2635-2656",
+      "field_count": 16,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PetExperimentAssignment",
+      "schema_lines": "2658-2667",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Incident",
+      "schema_lines": "2704-2728",
+      "field_count": 20,
+      "unique_constraints": 0,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Runbook",
+      "schema_lines": "2730-2740",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PostMortem",
+      "schema_lines": "2742-2758",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "MaintenanceWindow",
+      "schema_lines": "2760-2774",
+      "field_count": 12,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "AlertRule",
+      "schema_lines": "2776-2792",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "NotificationChannel",
+      "schema_lines": "2794-2800",
+      "field_count": 5,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": false
+    },
+    {
+      "name": "BlockedIP",
+      "schema_lines": "2802-2812",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "BlockedDevice",
+      "schema_lines": "2814-2825",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "RateLimitRule",
+      "schema_lines": "2827-2839",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "WAFRule",
+      "schema_lines": "2841-2853",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "FraudAlert",
+      "schema_lines": "2855-2868",
+      "field_count": 10,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ExportJob",
+      "schema_lines": "2870-2888",
+      "field_count": 15,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "GDPRRequest",
+      "schema_lines": "2890-2904",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "ScheduledExport",
+      "schema_lines": "2906-2922",
+      "field_count": 14,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "DataRetentionPolicy",
+      "schema_lines": "2924-2934",
+      "field_count": 8,
+      "unique_constraints": 1,
+      "indexes": 0,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PaymentProvider",
+      "schema_lines": "2936-2946",
+      "field_count": 9,
+      "unique_constraints": 0,
+      "indexes": 0,
+      "referenced_in_runtime_api": false
+    },
+    {
+      "name": "Settlement",
+      "schema_lines": "2948-2964",
+      "field_count": 13,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "Chargeback",
+      "schema_lines": "2966-2985",
+      "field_count": 16,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "RefundWorkflow",
+      "schema_lines": "2987-3006",
+      "field_count": 16,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "PCIComplianceCheck",
+      "schema_lines": "3008-3018",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "CustomDashboard",
+      "schema_lines": "3020-3030",
+      "field_count": 8,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "RequestLog",
+      "schema_lines": "3032-3054",
+      "field_count": 15,
+      "unique_constraints": 0,
+      "indexes": 6,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "DashboardWidget",
+      "schema_lines": "3056-3067",
+      "field_count": 9,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "DataSubjectRequest",
+      "schema_lines": "3069-3083",
+      "field_count": 11,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": false
+    },
+    {
+      "name": "VisitorSession",
+      "schema_lines": "3085-3113",
+      "field_count": 21,
+      "unique_constraints": 0,
+      "indexes": 5,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserRouteStat",
+      "schema_lines": "3115-3130",
+      "field_count": 10,
+      "unique_constraints": 1,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserElementStat",
+      "schema_lines": "3132-3148",
+      "field_count": 10,
+      "unique_constraints": 1,
+      "indexes": 3,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserTelemetryEvent",
+      "schema_lines": "3150-3181",
+      "field_count": 23,
+      "unique_constraints": 0,
+      "indexes": 6,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "UserPsychologyProfile",
+      "schema_lines": "3183-3203",
+      "field_count": 16,
+      "unique_constraints": 0,
+      "indexes": 2,
+      "referenced_in_runtime_api": true
+    },
+    {
+      "name": "CollectiveLearningModel",
+      "schema_lines": "3205-3217",
+      "field_count": 9,
+      "unique_constraints": 0,
+      "indexes": 1,
+      "referenced_in_runtime_api": true
+    }
+  ],
+  "enums": [
+    {
+      "name": "Language",
+      "schema_lines": "12-15",
+      "values": [
+        "EN",
+        "HI"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "Audience",
+      "schema_lines": "17-20",
+      "values": [
+        "SCHOOL",
+        "EXAM"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "AuthProvider",
+      "schema_lines": "22-26",
+      "values": [
+        "PASSWORD",
+        "GOOGLE",
+        "PHONE"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "UserStatus",
+      "schema_lines": "28-31",
+      "values": [
+        "ACTIVE",
+        "SUSPENDED"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "TokenOwner",
+      "schema_lines": "122-125",
+      "values": [
+        "USER",
+        "ADMIN"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "AdminRole",
+      "schema_lines": "146-156",
+      "values": [
+        "SUPER_ADMIN",
+        "OPERATIONS",
+        "CONTENT",
+        "FINANCE",
+        "FRAUD",
+        "SUPPORT",
+        "SECURITY",
+        "INCIDENT_COMMANDER",
+        "DATA_OFFICER"
+      ],
+      "value_count": 9
+    },
+    {
+      "name": "ExamCategory",
+      "schema_lines": "174-177",
+      "values": [
+        "SCHOOL",
+        "COMPETITIVE"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "SyllabusNodeType",
+      "schema_lines": "307-312",
+      "values": [
+        "SUBJECT",
+        "CHAPTER",
+        "TOPIC",
+        "SUBTOPIC"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "QuestionType",
+      "schema_lines": "346-350",
+      "values": [
+        "MCQ_SINGLE",
+        "MCQ_MULTI",
+        "NUMERIC"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "Difficulty",
+      "schema_lines": "352-356",
+      "values": [
+        "EASY",
+        "MEDIUM",
+        "HARD"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "QuestionStatus",
+      "schema_lines": "358-364",
+      "values": [
+        "DRAFT",
+        "IN_REVIEW",
+        "APPROVED",
+        "REJECTED",
+        "RETIRED"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "ClassificationMethod",
+      "schema_lines": "366-371",
+      "values": [
+        "SOURCE_METADATA",
+        "RULE",
+        "AI",
+        "HUMAN"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "ClassificationStatus",
+      "schema_lines": "373-377",
+      "values": [
+        "PENDING",
+        "VERIFIED",
+        "REJECTED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "AssetKind",
+      "schema_lines": "379-384",
+      "values": [
+        "QUESTION",
+        "SOLUTION",
+        "OPTION",
+        "PASSAGE"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "AssetStatus",
+      "schema_lines": "386-390",
+      "values": [
+        "VERIFIED",
+        "PENDING",
+        "FAILED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "TranslationStatus",
+      "schema_lines": "392-399",
+      "values": [
+        "MISSING",
+        "AI_DRAFT",
+        "IN_REVIEW",
+        "REVIEWED",
+        "APPROVED",
+        "REJECTED"
+      ],
+      "value_count": 6
+    },
+    {
+      "name": "LicenceStatus",
+      "schema_lines": "401-407",
+      "values": [
+        "UNVERIFIED",
+        "PENDING_REVIEW",
+        "CLEARED",
+        "RESTRICTED",
+        "OWNED"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "ImportJobStatus",
+      "schema_lines": "409-419",
+      "values": [
+        "PENDING",
+        "STAGING",
+        "VALIDATING",
+        "CLASSIFYING",
+        "IMPORTING",
+        "COMPLETED",
+        "FAILED",
+        "PAUSED",
+        "ROLLED_BACK"
+      ],
+      "value_count": 9
+    },
+    {
+      "name": "PracticeMode",
+      "schema_lines": "421-431",
+      "values": [
+        "LEARN",
+        "PRACTICE",
+        "EXAM",
+        "SPEED",
+        "PYQ",
+        "ADAPTIVE",
+        "MISTAKE",
+        "REVISION",
+        "CUSTOM"
+      ],
+      "value_count": 9
+    },
+    {
+      "name": "PracticeSessionStatus",
+      "schema_lines": "433-437",
+      "values": [
+        "IN_PROGRESS",
+        "COMPLETED",
+        "ABANDONED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "MasteryLevel",
+      "schema_lines": "439-445",
+      "values": [
+        "NOT_STARTED",
+        "LEARNING",
+        "NEEDS_REVISION",
+        "PROFICIENT",
+        "MASTERED"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "MistakeCategory",
+      "schema_lines": "447-453",
+      "values": [
+        "CONCEPTUAL",
+        "CALCULATION",
+        "MISREADING",
+        "GUESS",
+        "TIME_PRESSURE"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "QuestionRelationType",
+      "schema_lines": "455-460",
+      "values": [
+        "SIMILAR",
+        "PREREQUISITE",
+        "SAME_CONCEPT_DIFFERENT_PATTERN",
+        "PROGRESSIVE"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "ErrorReportStatus",
+      "schema_lines": "462-467",
+      "values": [
+        "OPEN",
+        "TRIAGED",
+        "FIXED",
+        "DISMISSED"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "ImportStatus",
+      "schema_lines": "767-771",
+      "values": [
+        "VALIDATED",
+        "IMPORTED",
+        "ROLLED_BACK"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "TournamentStatus",
+      "schema_lines": "958-969",
+      "values": [
+        "DRAFT",
+        "SCHEDULED",
+        "REG_OPEN",
+        "REG_CLOSED",
+        "LIVE",
+        "IN_REVIEW",
+        "FINAL",
+        "REWARDS_APPROVED",
+        "CLOSED",
+        "CANCELLED"
+      ],
+      "value_count": 10
+    },
+    {
+      "name": "TournamentFormat",
+      "schema_lines": "971-976",
+      "values": [
+        "MASS",
+        "KNOCKOUT",
+        "LEAGUE",
+        "DUEL"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "EntryMode",
+      "schema_lines": "978-981",
+      "values": [
+        "FREE",
+        "PAID"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "RewardType",
+      "schema_lines": "983-990",
+      "values": [
+        "NONE",
+        "CASH",
+        "VOUCHER",
+        "SCHOLARSHIP",
+        "MERCHANDISE",
+        "MIXED"
+      ],
+      "value_count": 6
+    },
+    {
+      "name": "FundingSource",
+      "schema_lines": "992-996",
+      "values": [
+        "PLATFORM",
+        "SPONSOR",
+        "ENTRY_FEES"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "RegistrationStatus",
+      "schema_lines": "1068-1073",
+      "values": [
+        "PENDING_PAYMENT",
+        "CONFIRMED",
+        "WAITLISTED",
+        "CANCELLED"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "BannerLinkType",
+      "schema_lines": "1097-1103",
+      "values": [
+        "NONE",
+        "TOURNAMENT",
+        "EXAM",
+        "SERIES",
+        "URL"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "BannerPlacement",
+      "schema_lines": "1105-1110",
+      "values": [
+        "HOME_CAROUSEL",
+        "EVENT_AD",
+        "HERO_CAROUSEL",
+        "STORE_CAROUSEL"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "ActorType",
+      "schema_lines": "1167-1171",
+      "values": [
+        "ADMIN",
+        "USER",
+        "SYSTEM"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "TestStatus",
+      "schema_lines": "1193-1197",
+      "values": [
+        "DRAFT",
+        "PUBLISHED",
+        "ARCHIVED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "TestKind",
+      "schema_lines": "1199-1205",
+      "values": [
+        "MOCK",
+        "SECTIONAL",
+        "PRACTICE",
+        "PREVIOUS_YEAR",
+        "TOURNAMENT"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "AnswerKeyPolicy",
+      "schema_lines": "1207-1212",
+      "values": [
+        "ON_SUBMIT",
+        "AFTER_WINDOW",
+        "AFTER_FINAL",
+        "NEVER"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "AttemptStatus",
+      "schema_lines": "1271-1275",
+      "values": [
+        "IN_PROGRESS",
+        "SUBMITTED",
+        "AUTO_SUBMITTED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "SeriesStatus",
+      "schema_lines": "1363-1367",
+      "values": [
+        "DRAFT",
+        "PUBLISHED",
+        "ARCHIVED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "EnrollmentSource",
+      "schema_lines": "1553-1557",
+      "values": [
+        "PURCHASE",
+        "FREE",
+        "ADMIN_GRANT"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "OrderKind",
+      "schema_lines": "1594-1598",
+      "values": [
+        "TOURNAMENT_ENTRY",
+        "SERIES_PURCHASE",
+        "COIN_TOPUP"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "OrderStatus",
+      "schema_lines": "1600-1607",
+      "values": [
+        "CREATED",
+        "PAID",
+        "FAILED",
+        "CANCELLED",
+        "REFUND_PENDING",
+        "REFUNDED"
+      ],
+      "value_count": 6
+    },
+    {
+      "name": "RefundStatus",
+      "schema_lines": "1662-1668",
+      "values": [
+        "REQUESTED",
+        "APPROVED",
+        "REJECTED",
+        "PROCESSED",
+        "FAILED"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "ResultStatus",
+      "schema_lines": "1709-1713",
+      "values": [
+        "PROVISIONAL",
+        "FINAL",
+        "SUPERSEDED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "RewardStatus",
+      "schema_lines": "1731-1737",
+      "values": [
+        "NONE",
+        "ELIGIBLE",
+        "APPROVED",
+        "PAID",
+        "WITHHELD"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "TicketStatus",
+      "schema_lines": "1835-1839",
+      "values": [
+        "OPEN",
+        "ANSWERED",
+        "CLOSED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "TicketCategory",
+      "schema_lines": "1841-1848",
+      "values": [
+        "GENERAL",
+        "PAYMENT",
+        "RESULT_APPEAL",
+        "TECHNICAL",
+        "ACCOUNT",
+        "DATA_DELETION"
+      ],
+      "value_count": 6
+    },
+    {
+      "name": "PushProvider",
+      "schema_lines": "1881-1884",
+      "values": [
+        "FCM",
+        "APNS"
+      ],
+      "value_count": 2
+    },
+    {
+      "name": "OutboxStatus",
+      "schema_lines": "1929-1934",
+      "values": [
+        "PENDING",
+        "PROCESSING",
+        "DONE",
+        "FAILED"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "DeliveryStatus",
+      "schema_lines": "1961-1966",
+      "values": [
+        "SENT",
+        "FAILED",
+        "INVALID_TOKEN",
+        "SKIPPED"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "CampaignStatus",
+      "schema_lines": "1985-1991",
+      "values": [
+        "SCHEDULED",
+        "SENDING",
+        "SENT",
+        "CANCELLED",
+        "FAILED"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "DuelStatus",
+      "schema_lines": "2044-2050",
+      "values": [
+        "WAITING",
+        "ACTIVE",
+        "FINISHED",
+        "CANCELLED",
+        "ABANDONED"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "DuelMode",
+      "schema_lines": "2052-2056",
+      "values": [
+        "RANKED",
+        "FRIEND",
+        "PAID"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "WalletTxnType",
+      "schema_lines": "2128-2144",
+      "values": [
+        "TOPUP",
+        "TOPUP_REFUND",
+        "EARN_PRIZE",
+        "EARN_DUEL",
+        "ADMIN_CREDIT",
+        "ADMIN_DEBIT",
+        "REDEEM_HOLD",
+        "REDEEM_RELEASE",
+        "REDEEM_SETTLE",
+        "DUEL_ENTRY",
+        "DUEL_REFUND",
+        "DUEL_PRIZE",
+        "GAME_REWARD",
+        "SPEND",
+        "SPEND_REFUND"
+      ],
+      "value_count": 15
+    },
+    {
+      "name": "RewardKind",
+      "schema_lines": "2185-2190",
+      "values": [
+        "MERCH",
+        "VOUCHER",
+        "UPI_CASH",
+        "OTHER"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "RedemptionStatus",
+      "schema_lines": "2239-2246",
+      "values": [
+        "PENDING",
+        "APPROVED",
+        "FULFILLED",
+        "REJECTED",
+        "CANCELLED",
+        "FAILED"
+      ],
+      "value_count": 6
+    },
+    {
+      "name": "ProctorMode",
+      "schema_lines": "2283-2288",
+      "values": [
+        "OFF",
+        "BASIC",
+        "AI",
+        "LIVE"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "ProctorSessionStatus",
+      "schema_lines": "2290-2294",
+      "values": [
+        "ACTIVE",
+        "ENDED",
+        "TERMINATED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "FlagSeverity",
+      "schema_lines": "2296-2301",
+      "values": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "FlagStatus",
+      "schema_lines": "2303-2307",
+      "values": [
+        "OPEN",
+        "CONFIRMED",
+        "DISMISSED"
+      ],
+      "value_count": 3
+    },
+    {
+      "name": "ProctorActionType",
+      "schema_lines": "2387-2399",
+      "values": [
+        "WARN",
+        "TERMINATE",
+        "BLOCK",
+        "LIVE_VIEW",
+        "LIVE_END",
+        "FLAG_CONFIRMED",
+        "FLAG_DISMISSED",
+        "NOTE",
+        "DISQUALIFY",
+        "DEVICE_BAN",
+        "REINSTATE"
+      ],
+      "value_count": 11
+    },
+    {
+      "name": "DuelOfferStatus",
+      "schema_lines": "2462-2467",
+      "values": [
+        "DRAFT",
+        "LIVE",
+        "PAUSED",
+        "CLOSED"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "DuelRoomStatus",
+      "schema_lines": "2469-2476",
+      "values": [
+        "OPEN",
+        "WAITING",
+        "MATCHED",
+        "ACTIVE",
+        "FINISHED",
+        "CANCELLED"
+      ],
+      "value_count": 6
+    },
+    {
+      "name": "IncidentSeverity",
+      "schema_lines": "2671-2676",
+      "values": [
+        "SEV1",
+        "SEV2",
+        "SEV3",
+        "SEV4"
+      ],
+      "value_count": 4
+    },
+    {
+      "name": "IncidentStatus",
+      "schema_lines": "2678-2684",
+      "values": [
+        "open",
+        "investigating",
+        "mitigating",
+        "resolved",
+        "closed"
+      ],
+      "value_count": 5
+    },
+    {
+      "name": "IncidentType",
+      "schema_lines": "2686-2694",
+      "values": [
+        "outage",
+        "degradation",
+        "security",
+        "data",
+        "performance",
+        "payment",
+        "fraud"
+      ],
+      "value_count": 7
+    },
+    {
+      "name": "IncidentSource",
+      "schema_lines": "2696-2702",
+      "values": [
+        "alert",
+        "manual",
+        "monitoring",
+        "user_report",
+        "external"
+      ],
+      "value_count": 5
+    }
+  ]
+}

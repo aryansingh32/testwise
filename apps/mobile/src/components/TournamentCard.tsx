@@ -5,7 +5,8 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, Image, StyleSheet, View } from 'react-native';
+import { resolveMediaUrl } from '../lib/api';
 import { compact, useCountdown, useLocalized } from '../lib/format';
 import { palette, radius } from '../theme/tokens';
 import { AppText, Pill } from './ui';
@@ -47,8 +48,20 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
   const L = useLocalized();
   const clock = useTournamentClock(t);
   const coinPrice = useCoinPrice();
-  const fill = t.maxParticipants ? Math.min(1, t.participantCount / t.maxParticipants) : 0;
+  const maxP = Math.max(1, Number(t.maxParticipants) || 0);
+  const joinedP = Math.max(0, Number(t.participantCount) || 0);
+  const fill = maxP > 0 && Number.isFinite(joinedP / maxP) ? Math.min(1, joinedP / maxP) : 0;
+  const remainingSeats = Math.max(0, maxP - joinedP);
+  const bannerUri = resolveMediaUrl(t.bannerImageUrl);
   const reward = t.prizePoolPaise > 0 ? formatRupees(t.prizePoolPaise) : L(t.topRewardEn, t.topRewardHi);
+  const actionLabel =
+    t.status === 'LIVE'
+      ? (t.isRegistered ? tr('compete.joinNow') : tr('compete.viewDetails'))
+      : t.isRegistered
+        ? tr('compete.registered')
+        : ['FINAL', 'CLOSED', 'REWARDS_APPROVED', 'CANCELLED'].includes(t.status)
+          ? tr('compete.viewResults')
+          : tr('tournament.register');
 
   return (
     <Pressable
@@ -56,8 +69,16 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
       onPress={() => router.push({ pathname: '/tournament/[slug]', params: { slug: t.slug } })}
       style={({ pressed }) => [{ width, opacity: pressed ? 0.92 : 1 }]}
     >
-      <LinearGradient colors={[t.bannerColor, '#0B1530']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
-        <View style={styles.glow} />
+      <LinearGradient colors={[t.bannerColor || '#1E3A8A', '#0B1530']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
+        {bannerUri ? (
+          <Image
+            source={{ uri: bannerUri }}
+            style={styles.bannerImg}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.glow} />
+        )}
         <View style={styles.row}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', flex: 1, gap: 6 }}>
             {t.status === 'LIVE' ? (
@@ -66,17 +87,21 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
               <Pill label={tr(`tournament.formats.${t.format}`)} color="rgba(255,255,255,0.18)" />
             )}
             {t.exam && <Pill label={L(t.exam.nameEn, t.exam.nameHi) ?? ''} color="rgba(255,255,255,0.12)" />}
+            {t.subject && <Pill label={L(t.subject.nameEn, t.subject.nameHi) ?? ''} color="rgba(255,255,255,0.12)" />}
+            {t.sponsorName && <Pill label={t.sponsorName} color="rgba(245,158,11,0.22)" textColor="#FDE68A" />}
+            {t.isRegistered && <Pill label={tr('compete.registered')} color="rgba(16,185,129,0.25)" textColor="#6EE7B7" />}
           </View>
           <AppText weight="extrabold" size={12} color={t.entryMode === 'FREE' ? '#6EE7B7' : '#FCD34D'}>
             {t.entryMode === 'FREE' ? tr('common.free') : coinPrice(t.entryFeePaise)}
           </AppText>
         </View>
 
-        <AppText variant="section" color="#FFFFFF" numberOfLines={2} style={{ marginTop: 12 }}>
+        <AppText variant="card" color="#FFFFFF" numberOfLines={2} style={{ marginTop: 10 }}>
           {L(t.titleEn, t.titleHi)}
         </AppText>
-        <AppText size={12} color="rgba(255,255,255,0.7)" style={{ marginTop: 4 }}>
+        <AppText size={12} color="rgba(255,255,255,0.72)" style={{ marginTop: 3 }}>
           {tr('tournament.questions', { count: t.questionCount })} · {tr('tournament.minutes', { count: t.durationMinutes })}
+          {remainingSeats > 0 ? ` · ${tr('tournament.seatsLeft', { seats: compact(remainingSeats) })}` : ''}
         </AppText>
 
         {reward && (
@@ -88,22 +113,27 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
           </View>
         )}
 
-        <View style={{ marginTop: 'auto' }}>
+        <View style={{ marginTop: 'auto', paddingTop: 10 }}>
           <View style={styles.bar}>
             <View style={[styles.barFill, { width: `${Math.max(fill * 100, 2)}%` }]} />
           </View>
           <View style={[styles.row, { marginTop: 8 }]}>
-            <AppText size={11} color="rgba(255,255,255,0.7)">
-              {tr('tournament.registered', { joined: compact(t.participantCount), max: compact(t.maxParticipants) })}
+            <AppText size={11} color="rgba(255,255,255,0.72)">
+              {tr('tournament.registered', { joined: compact(joinedP), max: compact(maxP) })}
             </AppText>
-            {clock.active && (
-              <View style={styles.clock}>
-                <Ionicons name="time-outline" size={12} color="#FFFFFF" />
-                <AppText weight="bold" size={11} color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
-                  {clock.value}
-                </AppText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {clock.active && (
+                <View style={styles.clock}>
+                  <Ionicons name="time-outline" size={12} color="#FFFFFF" />
+                  <AppText weight="bold" size={11} color="#FFFFFF" style={{ fontVariant: ['tabular-nums'] }}>
+                    {clock.value}
+                  </AppText>
+                </View>
+              )}
+              <View style={styles.ctaChip}>
+                <AppText weight="bold" size={11} color={palette.ink}>{actionLabel}</AppText>
               </View>
-            )}
+            </View>
           </View>
         </View>
       </LinearGradient>
@@ -112,23 +142,25 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.md, padding: 18, minHeight: 210, overflow: 'hidden' },
-  glow: { position: 'absolute', width: 180, height: 180, borderRadius: 90, right: -60, top: -60, backgroundColor: 'rgba(255,255,255,0.08)' },
+  card: { borderRadius: radius.md, padding: 16, minHeight: 196, overflow: 'hidden' },
+  bannerImg: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.16 },
+  glow: { position: 'absolute', width: 160, height: 160, borderRadius: 80, right: -50, top: -50, backgroundColor: 'rgba(255,255,255,0.07)' },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   reward: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 12,
-    marginBottom: 14,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    marginTop: 10,
+    marginBottom: 8,
+    backgroundColor: 'rgba(0,0,0,0.28)',
     alignSelf: 'flex-start',
     maxWidth: '100%',
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 10,
   },
-  bar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' },
+  bar: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 3, backgroundColor: palette.amber },
   clock: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  ctaChip: { backgroundColor: palette.amber, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
 });

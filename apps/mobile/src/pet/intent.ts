@@ -6,6 +6,7 @@ export type PetCoinShortfallIntent = {
   titleHi?: string | null;
   verifiedPriceCoins: number;
   availableCoins: number;
+  earnedOnly?: boolean;
   returnTo: string;
   timestamp: number;
 };

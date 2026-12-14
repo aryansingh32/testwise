@@ -5,8 +5,11 @@ import {
   ForbiddenException,
   Get,
   NotFoundException,
+  Optional,
   Param,
   Post,
+  Query,
+  ServiceUnavailableException,
   UseGuards,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
@@ -28,6 +31,7 @@ import type { AuditActor } from '../common/audit.service';
 import { AuditService } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 import { ZodPipe } from '../common/zod.pipe';
+import { AiEnrichmentService } from './ai-enrichment.service';
 import { AiService } from './ai.service';
 
 const proctoringSummarySchema = z.object({
@@ -65,6 +69,42 @@ export const studentPageGuideSchema = z.object({
   language: z.enum(['EN', 'HI']).default('EN'),
 });
 
+export const classifyBatchSchema = z.object({
+  questionIds: z.array(z.string().trim().min(1)).min(1).max(100),
+  dryRun: z.boolean().default(false),
+});
+
+export const solutionsBatchSchema = z.object({
+  questionIds: z.array(z.string().trim().min(1)).min(1).max(50),
+  dryRun: z.boolean().default(false),
+});
+
+export const translateBatchSchema = z.object({
+  questionIds: z.array(z.string().trim().min(1)).max(100).optional(),
+  priorityExam: z.string().trim().min(1).max(80).optional().nullable(),
+  limit: z.number().int().min(1).max(100).default(20),
+  dryRun: z.boolean().default(false),
+});
+
+export const translationQueueQuerySchema = z.object({
+  priorityExam: z.string().trim().min(1).max(80).optional(),
+  status: z.enum(['MISSING', 'AI_DRAFT', 'IN_REVIEW', 'REVIEWED', 'APPROVED', 'REJECTED']).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+export const reviewTranslationSchema = z.object({
+  action: z.enum(['APPROVE', 'REJECT']),
+  note: z.string().trim().max(1000).optional().nullable(),
+});
+
+export const linkRelationsSchema = z
+  .object({
+    maxLinks: z.number().int().min(1).max(10).default(5),
+    dryRun: z.boolean().default(false),
+  })
+  .default({ maxLinks: 5, dryRun: false });
+
 @Controller('v1/admin/ai')
 @UseGuards(AdminAuthGuard)
 export class AdminAiController {
@@ -72,7 +112,15 @@ export class AdminAiController {
     private readonly ai: AiService,
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly enrichment?: AiEnrichmentService,
   ) {}
+
+  private getEnrichment(): AiEnrichmentService {
+    if (!this.enrichment) {
+      throw new ServiceUnavailableException('AI enrichment service is unavailable');
+    }
+    return this.enrichment;
+  }
 
   @Get('models')
   @RequirePermission(Permission.CONTENT_READ)
@@ -152,6 +200,119 @@ export class AdminAiController {
       flags: body.flags,
       trustScore: body.trustScore,
     });
+  }
+
+  @Post('classify-batch')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  async classifyBatch(
+    @Body(new ZodPipe(classifyBatchSchema)) body: z.infer<typeof classifyBatchSchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    const result = await this.getEnrichment().classifyBatch(body.questionIds, body.dryRun);
+    await this.audit.log(actor, {
+      action: 'ai.classify_batch',
+      entityType: 'QuestionClassification',
+      meta: {
+        total: result.total,
+        succeeded: result.succeeded,
+        failed: result.failed,
+        dryRun: body.dryRun,
+      },
+    });
+    return result;
+  }
+
+  @Post('solutions-batch')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  async solutionsBatch(
+    @Body(new ZodPipe(solutionsBatchSchema)) body: z.infer<typeof solutionsBatchSchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    const result = await this.getEnrichment().generateSolutionsBatch(body.questionIds, body.dryRun);
+    await this.audit.log(actor, {
+      action: 'ai.solutions_batch',
+      entityType: 'Question',
+      meta: {
+        total: result.total,
+        succeeded: result.succeeded,
+        disputed: result.disputed,
+        failed: result.failed,
+        dryRun: body.dryRun,
+      },
+    });
+    return result;
+  }
+
+  @Post('translate-batch')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  async translateBatch(
+    @Body(new ZodPipe(translateBatchSchema)) body: z.infer<typeof translateBatchSchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    const result = await this.getEnrichment().translateBatch({
+      questionIds: body.questionIds,
+      priorityExam: body.priorityExam,
+      limit: body.limit,
+      dryRun: body.dryRun,
+    });
+    await this.audit.log(actor, {
+      action: 'ai.translate_batch',
+      entityType: 'QuestionTranslation',
+      meta: {
+        priorityExam: body.priorityExam ?? null,
+        total: result.total,
+        succeeded: result.succeeded,
+        failed: result.failed,
+        dryRun: body.dryRun,
+      },
+    });
+    return result;
+  }
+
+  @Get('translations')
+  @RequirePermission(Permission.CONTENT_READ)
+  async getTranslationQueue(
+    @Query(new ZodPipe(translationQueueQuerySchema)) query: z.infer<typeof translationQueueQuerySchema>,
+  ) {
+    return this.getEnrichment().getTranslationQueue({
+      priorityExam: query.priorityExam,
+      status: query.status,
+      page: query.page,
+      pageSize: query.pageSize,
+    });
+  }
+
+  @Post('translations/:id/review')
+  @RequirePermission(Permission.CONTENT_REVIEW)
+  async reviewTranslation(
+    @Param('id') id: string,
+    @Body(new ZodPipe(reviewTranslationSchema)) body: z.infer<typeof reviewTranslationSchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.getEnrichment().reviewTranslation(id, body, actor);
+  }
+
+  @Post('link-relations/:id')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  async linkRelations(
+    @Param('id') id: string,
+    @Body(new ZodPipe(linkRelationsSchema)) body: z.infer<typeof linkRelationsSchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    const result = await this.getEnrichment().linkSimilarQuestions(id, {
+      maxLinks: body.maxLinks,
+      dryRun: body.dryRun,
+    });
+    await this.audit.log(actor, {
+      action: 'ai.link_relations',
+      entityType: 'QuestionRelation',
+      entityId: id,
+      meta: {
+        createdCount: result.createdCount,
+        dryRun: body.dryRun,
+      },
+    });
+    return result;
   }
 }
 

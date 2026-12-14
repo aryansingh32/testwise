@@ -1,9 +1,11 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Optional, Param, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
 import type { TournamentStatus } from '@prisma/client';
 import { Permission, ruleChangeSchema, tournamentSchema, tournamentTransitionSchema, type TournamentInput } from '@testwise/shared';
+import type { Request } from 'express';
 import { z } from 'zod';
 import { AdminActor, AdminAuthGuard, RequirePermission } from '../common/auth.guards';
 import type { AuditActor } from '../common/audit.service';
+import { TokensService } from '../common/tokens.service';
 import { ZodPipe } from '../common/zod.pipe';
 import { TournamentsService } from './tournaments.service';
 
@@ -14,11 +16,44 @@ const updateSchema = z.object({
 
 @Controller('v1/tournaments')
 export class TournamentsController {
-  constructor(private readonly tournaments: TournamentsService) {}
+  constructor(
+    private readonly tournaments: TournamentsService,
+    @Optional() private readonly tokens?: TokensService,
+  ) {}
 
   @Get()
-  list(@Query('group') group?: string, @Query('examId') examId?: string, @Query('entryMode') entryMode?: string) {
-    return this.tournaments.listPublic({ group, examId, entryMode });
+  async list(
+    @Req() req: Request,
+    @Query('group') group?: string,
+    @Query('examId') examId?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('chapterId') chapterId?: string,
+    @Query('topicId') topicId?: string,
+    @Query('eventCategory') eventCategory?: string,
+    @Query('fundingSource') fundingSource?: string,
+    @Query('entryMode') entryMode?: string,
+  ) {
+    let userId: string | null = null;
+    const auth = req?.headers?.authorization;
+    if (auth?.startsWith('Bearer ') && this.tokens) {
+      try {
+        const p = await this.tokens.verifyAccess('USER', auth.slice(7));
+        userId = p.sub;
+      } catch {
+        userId = null;
+      }
+    }
+    return this.tournaments.listPublic({
+      group,
+      examId,
+      subjectId,
+      chapterId,
+      topicId,
+      eventCategory,
+      fundingSource,
+      entryMode,
+      userId,
+    });
   }
 
   @Get(':slug')

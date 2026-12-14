@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import type { Prisma, PushOutbox } from '@prisma/client';
 import { CATEGORY_INFO, type NotificationCategory } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { RedisService } from '../common/redis.service';
 import { PrismaService } from '../common/prisma.service';
 import { ApnsSender, FcmSender, type PushSender } from './push.providers';
@@ -13,7 +14,7 @@ const PAGE = 500;
 @Injectable()
 export class PushWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PushWorker.name);
-  private timer?: NodeJS.Timeout;
+  private scheduler?: AdaptiveScheduler;
   private running = false;
   readonly senders: Record<'FCM' | 'APNS', PushSender> = { FCM: new FcmSender(), APNS: new ApnsSender() };
 
@@ -25,28 +26,60 @@ export class PushWorker implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'test') return;
-    this.timer = setInterval(() => void this.redis.withLock('job:push', 30_000, () => this.tick()), 2000);
+    this.scheduler = new AdaptiveScheduler({
+      name: 'push-worker',
+      baseIntervalMs: 2_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 5_000,
+      lockName: 'job:push',
+      lockTtlMs: 30_000,
+      wakeKey: 'push',
+      redis: this.redis,
+      run: () => this.tick(),
+    });
+    this.scheduler.start();
   }
 
   onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.scheduler?.stop();
+  }
+
+  wake() {
+    this.scheduler?.wake();
   }
 
   status() {
     return (Object.values(this.senders) as PushSender[]).map((s) => ({ provider: s.name, configured: s.isConfigured(), hint: s.configHint() }));
   }
 
-  async tick() {
-    if (this.running) return;
+  async tick(): Promise<ScheduleHint> {
+    if (this.running) return { active: true };
     this.running = true;
     try {
-      const due = await this.prisma.pushOutbox.findMany({ where: { status: 'PENDING', nextAttemptAt: { lte: new Date() } }, orderBy: { createdAt: 'asc' }, take: 20 });
+      // Single indexed lookup handles due rows and earliest future retry together.
+      const pending = await this.prisma.pushOutbox.findMany({
+        where: { status: 'PENDING' },
+        orderBy: { nextAttemptAt: 'asc' },
+        take: 20,
+      });
+      if (!pending.length) return { active: false };
+      const nowMs = Date.now();
+      const due = pending
+        .filter((j) => j.nextAttemptAt.getTime() <= nowMs)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+      if (!due.length) {
+        const delayMs = Math.max(2_000, pending[0].nextAttemptAt.getTime() - nowMs);
+        return { active: false, nextDelayMs: Math.min(1_800_000, delayMs) };
+      }
       for (const job of due) {
         const claimed = await this.prisma.pushOutbox.updateMany({ where: { id: job.id, status: 'PENDING' }, data: { status: 'PROCESSING', attempts: { increment: 1 } } });
         if (claimed.count) await this.process(job);
       }
+      if (due.length >= 20) return { active: true, nextDelayMs: 500 };
+      return { active: true };
     } catch (e) {
       this.logger.error(e);
+      return { active: false };
     } finally {
       this.running = false;
     }

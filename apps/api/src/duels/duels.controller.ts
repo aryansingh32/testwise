@@ -1,7 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { User } from '@prisma/client';
-import { botPersonaSchema, paidDuelOfferSchema, paidDuelOfferUpdateSchema, Permission } from '@testwise/shared';
+import {
+  botPersonaSchema,
+  friendChallengeCreateSchema,
+  paidDuelOfferSchema,
+  paidDuelOfferUpdateSchema,
+  Permission,
+  type FriendChallengeCreateInput,
+} from '@testwise/shared';
 import { z } from 'zod';
 import { AdminActor, AdminAuthGuard, CurrentUser, RequirePermission, UserAuthGuard } from '../common/auth.guards';
 import type { AuditActor } from '../common/audit.service';
@@ -9,7 +16,10 @@ import { ZodPipe } from '../common/zod.pipe';
 import { DuelsService } from './duels.service';
 import { PaidDuelsService } from './paid-duels.service';
 
-const challengeSchema = z.object({ examId: z.string().optional().nullable() });
+const challengeSchema = z.union([
+  z.object({ examId: z.string().optional().nullable() }),
+  friendChallengeCreateSchema,
+]);
 
 @Controller('v1/duels')
 @UseGuards(UserAuthGuard)
@@ -25,13 +35,25 @@ export class DuelsController {
   }
 
   @Get('history')
-  history(@CurrentUser() u: User) {
-    return this.duels.history(u.id);
+  history(
+    @CurrentUser() u: User,
+    @Query('examId') examId?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('topicId') topicId?: string,
+    @Query('mode') mode?: string,
+  ) {
+    return this.duels.history(u.id, {
+      examId: examId || null,
+      subjectId: subjectId || null,
+      topicId: topicId || null,
+      mode: mode || null,
+    });
   }
 
   @Get('leaderboard')
-  leaderboard(@CurrentUser() u: User) {
-    return this.duels.leaderboard(u.id);
+  leaderboard(@CurrentUser() u: User, @Query('limit') limit?: string) {
+    const parsedLimit = limit ? Math.min(200, Math.max(10, Number(limit) || 100)) : 100;
+    return this.duels.leaderboard(u.id, parsedLimit);
   }
 
   /** Coin duels an admin has opened. Amounts and eligibility come from the server; the app only picks one. */
@@ -54,8 +76,11 @@ export class DuelsController {
   }
 
   @Post('challenge')
-  challenge(@CurrentUser() u: User, @Body(new ZodPipe(challengeSchema)) body: { examId?: string | null }) {
-    return this.duels.createChallenge(u.id, body.examId ?? null);
+  challenge(
+    @CurrentUser() u: User,
+    @Body(new ZodPipe(challengeSchema)) body: { examId?: string | null } & Partial<FriendChallengeCreateInput>,
+  ) {
+    return this.duels.createChallenge(u.id, body);
   }
 }
 

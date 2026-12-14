@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: testwise-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /ping
+    buildCommand: >-
+      corepack enable &&
+      corepack prepare pnpm@12.6.0 --activate &&
+      pnpm install --frozen-lockfile --prod=false &&
+      pnpm --filter @testwise/shared build &&
+      pnpm --filter @testwise/api run prisma:generate &&
+      pnpm --filter @testwise/api build
+    startCommand: pnpm --filter @testwise/api run start:render
+    envVars:
+      - key: NODE_VERSION
+        value: 20.20.2
+      - key: NODE_ENV
+        value: production
+      - key: DUELS_ENGINE_ENABLED
+        value: "true"
+      - key: SHUTDOWN_DELAY_MS
+        value: "0"
+      - key: SHUTDOWN_TIMEOUT_MS
+        value: "15000"
+      - key: TIGRIS_STORAGE_ENDPOINT
+        value: https://t3.storage.dev
+      - key: TIGRIS_STORAGE_BUCKET
+        value: testwise
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_USER_SECRET
+        sync: false
+      - key: JWT_ADMIN_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: TIGRIS_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: TIGRIS_STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: DEVICE_HASH_SALT
+        sync: false

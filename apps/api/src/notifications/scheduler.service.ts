@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { Prisma } from '@prisma/client';
 import type { Eligibility } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { RedisService } from '../common/redis.service';
 import { PrismaService } from '../common/prisma.service';
 import { istDateKey } from '../engagement/engagement.services';
@@ -28,8 +29,10 @@ export function durationVar(minutes: number) {
 @Injectable()
 export class NotificationScheduler implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(NotificationScheduler.name);
-  private timer?: NodeJS.Timeout;
+  private scheduler?: AdaptiveScheduler;
   private running = false;
+  private lastStreakDay: string | null = null;
+  private lastExpiringCheckAt = 0;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -41,13 +44,22 @@ export class NotificationScheduler implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'test') return;
-    const run = () => void this.redis.withLock('job:notification-scheduler', 120_000, () => this.tick());
-    this.timer = setInterval(run, 30_000);
-    setTimeout(run, 5000);
+    this.scheduler = new AdaptiveScheduler({
+      name: 'notification-scheduler',
+      baseIntervalMs: 60_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 10_000,
+      lockName: 'job:notification-scheduler',
+      lockTtlMs: 120_000,
+      wakeKey: 'notification-scheduler',
+      redis: this.redis,
+      run: () => this.tick(),
+    });
+    this.scheduler.start();
   }
 
   onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.scheduler?.stop();
   }
 
   /** Claim a reminder key; returns false if it was already sent. */
@@ -61,22 +73,34 @@ export class NotificationScheduler implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async tick() {
-    if (this.running) return;
+  async tick(): Promise<ScheduleHint> {
+    if (this.running) return { active: true };
     this.running = true;
     try {
       const s = await this.config.get('notifications.schedule');
       this.notifications.quietHours = { start: s.quietHoursStartIst, end: s.quietHoursEndIst };
-      await this.campaignsDue();
-      await this.startReminders(s.tournamentStartReminders);
-      if (s.tournamentEndingReminderMinutes > 0) await this.endingReminders(s.tournamentEndingReminderMinutes);
-      if (s.registrationClosingReminderMinutes > 0) await this.closingReminders(s.registrationClosingReminderMinutes);
-      if (s.seatsFillingPercent > 0) await this.seatsFilling(s.seatsFillingPercent);
-      if (s.newTournamentAlerts) await this.newTournaments();
+      // Preflight two indexed counts so idle ticks skip ~8 unnecessary reminder queries when nothing is scheduled.
+      const [scheduledCampaigns, activeTournaments] = await Promise.all([
+        this.prisma.notificationCampaign.count({ where: { status: 'SCHEDULED' } }),
+        this.prisma.tournament.count({ where: { status: { in: ['SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE'] } } }),
+      ]);
+      if (scheduledCampaigns > 0) await this.campaignsDue();
+      if (activeTournaments > 0) {
+        await this.startReminders(s.tournamentStartReminders);
+        if (s.tournamentEndingReminderMinutes > 0) await this.endingReminders(s.tournamentEndingReminderMinutes);
+        if (s.registrationClosingReminderMinutes > 0) await this.closingReminders(s.registrationClosingReminderMinutes);
+        if (s.seatsFillingPercent > 0) await this.seatsFilling(s.seatsFillingPercent);
+        if (s.newTournamentAlerts) await this.newTournaments();
+      }
       if (s.streakReminderHourIst >= 0) await this.streaks(s.streakReminderHourIst);
-      if (s.accessExpiringDays > 0) await this.expiring(s.accessExpiringDays);
+      if (s.accessExpiringDays > 0 && Date.now() - this.lastExpiringCheckAt >= 60 * 60_000) {
+        this.lastExpiringCheckAt = Date.now();
+        await this.expiring(s.accessExpiringDays);
+      }
+      return { active: scheduledCampaigns > 0 || activeTournaments > 0 };
     } catch (e) {
       this.logger.error(e);
+      return { active: false };
     } finally {
       this.running = false;
     }
@@ -182,6 +206,8 @@ export class NotificationScheduler implements OnModuleInit, OnModuleDestroy {
     const istHour = new Date(Date.now() + 330 * 60_000).getUTCHours();
     if (istHour !== hourIst) return;
     const day = istDateKey();
+    if (this.lastStreakDay === day) return;
+    this.lastStreakDay = day;
     if (!(await this.once(`streak:${day}`))) return;
     const todayUtc = new Date(new Date().toISOString().slice(0, 10));
     const users = await this.prisma.user.findMany({

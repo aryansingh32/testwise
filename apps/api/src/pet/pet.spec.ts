@@ -2009,4 +2009,122 @@ describe('pet ecosystem security, isolation, authoritative context, and attribut
     expect(hiddenCtx.intelligenceHints?.recommendations).toEqual([]);
     expect(hiddenCtx.intelligenceHints?.activeSignals?.topRoutes).toEqual([]);
   });
+
+  it('integrates UserTopicMastery weak topics, overdue spaced repetition, PracticeSession history, and /practice deep links in getContext', async () => {
+    const now = new Date();
+    const overdueDate = new Date(now.getTime() - 5 * 86_400_000);
+    const prisma = {
+      user: {
+        findUniqueOrThrow: jest.fn().mockResolvedValue({
+          id: 'u-prac',
+          displayName: 'Riya Patel',
+          language: 'EN',
+          audience: 'EXAM',
+          classLevel: null,
+          dateOfBirth: new Date('1999-05-10'),
+          guardianConsent: false,
+          onboardedAt: now,
+          referredById: null,
+          email: 'riya@example.com',
+          firebaseUid: 'fb-prac',
+          authProvider: 'GOOGLE',
+          xp: 350,
+          streakDays: 6,
+          dailyGoalQuestions: 20,
+          duelRating: 1250,
+          duelWins: 1,
+          duelLosses: 0,
+          duelDraws: 0,
+          duelStreak: 1,
+          referralCode: 'TWRIYA',
+          lastActiveOn: now,
+          totalActiveMs: BigInt(120_000),
+        }),
+        count: jest.fn().mockResolvedValue(0),
+      },
+      userExam: { findMany: jest.fn().mockResolvedValue([{ exam: { id: 'e1', nameEn: 'SSC CGL', nameHi: null } }]) },
+      attemptAnswer: { count: jest.fn().mockResolvedValue(3), findMany: jest.fn().mockResolvedValue([]) },
+      practiceAnswer: {
+        count: jest.fn().mockResolvedValue(9),
+        findMany: jest.fn().mockResolvedValue([{ questionId: 'pq-wrong-1' }]),
+      },
+      attempt: { findFirst: jest.fn().mockResolvedValue(null), count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]), groupBy: jest.fn().mockResolvedValue([]) },
+      practiceSession: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        count: jest.fn().mockResolvedValue(0),
+        findMany: jest.fn().mockResolvedValue([
+          { id: 'ps-2', titleEn: 'Trig Drill', titleHi: null, score: 8, maxScore: 10, correctCount: 8, answeredCount: 10, totalQuestions: 10, completedAt: now },
+          { id: 'ps-1', titleEn: 'Algebra Drill', titleHi: null, score: 5, maxScore: 10, correctCount: 5, answeredCount: 10, totalQuestions: 10, completedAt: new Date(now.getTime() - 86_400_000) },
+        ]),
+      },
+      userTopicMastery: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            examId: 'e1',
+            subjectId: 'sub-math',
+            chapterId: 'ch-alg',
+            topicId: 'top-quad',
+            masteryLevel: 'NEEDS_REVISION',
+            masteryScore: 44,
+            attemptedCount: 12,
+            correctCount: 5,
+            accuracy: 41.7,
+            nextReviewDueAt: overdueDate,
+            subject: { id: 'sub-math', nameEn: 'Mathematics', nameHi: 'गणित' },
+            chapter: { id: 'ch-alg', nameEn: 'Algebra', nameHi: 'बीजगणित' },
+            topic: { id: 'top-quad', nameEn: 'Quadratics', nameHi: 'द्विघात' },
+          },
+        ]),
+      },
+      enrollment: { findFirst: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]) },
+      tournament: { count: jest.fn().mockResolvedValue(0), findMany: jest.fn().mockResolvedValue([]) },
+      registration: { findMany: jest.fn().mockResolvedValue([]) },
+      banner: { findMany: jest.fn().mockResolvedValue([]) },
+      wallet: { findUnique: jest.fn().mockResolvedValue({ purchased: 50, earned: 20, held: 0, frozen: false, frozenReason: null }) },
+      coinPack: { findFirst: jest.fn().mockResolvedValue(null), findMany: jest.fn().mockResolvedValue([]) },
+      order: { findMany: jest.fn().mockResolvedValue([]) },
+      duelOffer: { findMany: jest.fn().mockResolvedValue([]) },
+      duel: { count: jest.fn().mockResolvedValue(0) },
+      redemption: { count: jest.fn().mockResolvedValue(0) },
+      referralCommission: { aggregate: jest.fn().mockResolvedValue({ _sum: { coinsAwarded: 0 } }) },
+      supportTicket: { findMany: jest.fn().mockResolvedValue([]) },
+      faq: { findMany: jest.fn().mockResolvedValue([]) },
+    };
+    const config = {
+      get: jest.fn(async (key: string) => {
+        if (key === 'gamification.coins') return { enabled: true, xpPerLevel: 100 };
+        if (key === 'wallet.settings') return { enabled: true, automaticCoinGrantsEnabled: true, topUpEnabled: true, redemptionsEnabled: true, coinValuePaise: 10 };
+        if (key === 'features.flags') return { store: true, tournaments: true, duels: true };
+        if (key === 'duels.settings') return { tiers: [{ name: 'Bronze', nameHi: 'कांस्य', minRating: 0, color: '#B45309' }] };
+        if (key === 'support.contact') return { ticketsEnabled: true, email: 'help@testwise.local', hoursEn: '9-6', hoursHi: '9-6' };
+        return {};
+      }),
+    };
+    const attempts = {
+      analytics: jest.fn().mockResolvedValue({ testsTaken: 0, averageAccuracy: 0, questionsAnswered: 0, subjects: [], trend: [] }),
+      mistakes: jest.fn().mockResolvedValue([]),
+    };
+    const svc = new PetService(
+      prisma as never,
+      config as never,
+      attempts as never,
+      { unreadCount: jest.fn().mockResolvedValue(0), inbox: jest.fn().mockResolvedValue([]) } as never,
+      { readOnlyForUser: jest.fn().mockResolvedValue([]) } as never,
+    );
+
+    const ctx = await svc.getContext('u-prac', '/home', 'sess-p1');
+    expect(ctx.user.answeredToday).toBe(12); // 3 attempt + 9 practice
+    expect(ctx.learning.weakTopics?.[0]).toMatchObject({ id: 'top-quad', nameEn: 'Quadratics', accuracy: 41.7 });
+    expect(ctx.learning.weakSubject?.id).toBe('sub-math');
+    expect(ctx.learning.recentAttempts).toHaveLength(2);
+    expect(ctx.learning.lastScorePercent).toBe(80);
+    expect(ctx.learning.isLatestPersonalBest).toBe(true);
+    expect(ctx.learning.mistakesCount).toBe(1);
+
+    const practiceRec = ctx.intelligenceHints?.recommendations.find((r) => r.funnel === 'practice');
+    expect(practiceRec).toBeDefined();
+    expect(practiceRec?.reasonCode).toBe('spaced_repetition_overdue');
+    expect(practiceRec?.route).toBe('/practice?mode=REVISION&topicId=top-quad');
+    expect(practiceRec?.titleEn).toContain('5d overdue');
+  });
 });

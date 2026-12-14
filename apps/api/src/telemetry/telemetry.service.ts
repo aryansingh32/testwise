@@ -5,6 +5,7 @@ import { randomUUID } from 'crypto';
 import type { Request, Response } from 'express';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
+import { TtlCache } from '../common/ttl-cache';
 import { istDateKey } from '../engagement/engagement.services';
 
 export const VISITOR_COOKIE = 'tw_vid';
@@ -109,7 +110,12 @@ export function extractVisitorId(req: Request): string | null {
     if (idx <= 0) continue;
     const key = part.slice(0, idx).trim();
     if (key === VISITOR_COOKIE) {
-      const val = decodeURIComponent(part.slice(idx + 1).trim());
+      let val = '';
+      try {
+        val = decodeURIComponent(part.slice(idx + 1).trim());
+      } catch {
+        continue;
+      }
       if (/^[a-zA-Z0-9_-]{8,120}$/.test(val)) return val;
     }
   }
@@ -134,19 +140,27 @@ export function ensureVisitorCookie(req: Request, res: Response): string {
 @Injectable()
 export class TelemetryService {
   private readonly logger = new Logger(TelemetryService.name);
+  private readonly consentCache = new TtlCache(300_000, 3_000);
+  private readonly httpSessionCache = new TtlCache(30_000, 3_000);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
   ) {}
 
+  invalidateConsent(userId: string) {
+    this.consentCache.delete(userId);
+  }
+
   private async hasTelemetryConsent(userId: string | null): Promise<boolean> {
     if (!userId || !this.prisma.petPreference?.findUnique) return true;
-    const pref = await this.prisma.petPreference.findUnique({
-      where: { userId },
-      select: { telemetryConsent: true },
+    return this.consentCache.get(userId, async () => {
+      const pref = await this.prisma.petPreference.findUnique({
+        where: { userId },
+        select: { telemetryConsent: true },
+      });
+      return pref?.telemetryConsent !== false;
     });
-    return pref?.telemetryConsent !== false;
   }
 
   async ingestBatch(params: {
@@ -511,37 +525,42 @@ export class TelemetryService {
     userAgent: string | null;
     deviceFingerprint?: string | null;
   }) {
-    if (!params.ip || params.route === '/health') return;
+    if (!params.ip || params.route === '/health' || params.route === '/ping') return;
     const vid = params.visitorId ?? `api_${params.userId ?? params.ip.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     const sessionId = `http_${vid}_${new Date().toISOString().slice(0, 10)}`;
 
     if (params.userId || params.visitorId) {
-      const consent = await this.hasTelemetryConsent(params.userId);
-      if (consent) {
-        await this.prisma.visitorSession.upsert({
-          where: { sessionId },
-          create: {
-            visitorId: vid,
-            sessionId,
-            userId: params.userId,
-            ip: params.ip,
-            userAgent: params.userAgent?.slice(0, 240) ?? null,
-            deviceFingerprint: params.deviceFingerprint?.slice(0, 160) ?? null,
-            firstRoute: params.route.slice(0, 300),
-            lastRoute: params.route.slice(0, 300),
-            pageViews: 0,
-            clickCount: 0,
-            source: 'http',
-            meta: { ips: [params.ip] } as Prisma.InputJsonValue,
-          },
-          update: {
-            ...(params.userId ? { userId: params.userId } : {}),
-            ip: params.ip,
-            source: 'http',
-            lastRoute: params.route.slice(0, 300),
-            lastSeenAt: new Date(),
-          },
-        }).catch(() => undefined);
+      const dedupeKey = `${sessionId}:${params.route.slice(0, 120)}`;
+      const recentHit = params.statusCode < 400 && this.httpSessionCache.hasLive(dedupeKey);
+      if (!recentHit) {
+        const consent = await this.hasTelemetryConsent(params.userId);
+        if (consent) {
+          this.httpSessionCache.set(dedupeKey, true);
+          await this.prisma.visitorSession.upsert({
+            where: { sessionId },
+            create: {
+              visitorId: vid,
+              sessionId,
+              userId: params.userId,
+              ip: params.ip,
+              userAgent: params.userAgent?.slice(0, 240) ?? null,
+              deviceFingerprint: params.deviceFingerprint?.slice(0, 160) ?? null,
+              firstRoute: params.route.slice(0, 300),
+              lastRoute: params.route.slice(0, 300),
+              pageViews: 0,
+              clickCount: 0,
+              source: 'http',
+              meta: { ips: [params.ip] } as Prisma.InputJsonValue,
+            },
+            update: {
+              ...(params.userId ? { userId: params.userId } : {}),
+              ip: params.ip,
+              source: 'http',
+              lastRoute: params.route.slice(0, 300),
+              lastSeenAt: new Date(),
+            },
+          }).catch(() => undefined);
+        }
       }
     }
 

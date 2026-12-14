@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { AudiencePicker, eligibilityToApi, type EligibilityForm } from '../components/AudiencePicker';
 import { Badge, Button, Card, Empty, ErrorBox, Field, Input, Modal, Select } from '../components/ui';
 import { api, can } from '../lib/api';
-import { useTaxonomy } from '../lib/hooks';
+import { useTaxonomy, useTaxonomyTree } from '../lib/hooks';
 
 const STATUS_TONE = { DRAFT: 'gray', LIVE: 'green', PAUSED: 'amber', CLOSED: 'red' } as const;
 const ROOM_TONE: Record<string, 'gray' | 'amber' | 'blue' | 'green' | 'red'> = { OPEN: 'gray', WAITING: 'amber', MATCHED: 'blue', ACTIVE: 'blue', FINISHED: 'green', CANCELLED: 'red' };
@@ -49,7 +49,12 @@ export function PaidDuelsPanel() {
                   <div className="min-w-[220px] flex-1">
                     <p className="font-bold">{o.titleEn} <Badge tone={STATUS_TONE[o.status]}>{o.status}</Badge></p>
                     <p className="text-xs text-gray-500">
-                      Entry <b>{o.entryCoins}</b> · Prize <b>{o.prizeCoins}</b> · Fee {o.feeCoins} · {o.questionCount} questions × {o.secondsPerQuestion}s{o.examName ? ` · ${o.examName.en}` : ''} · {describe(o)}
+                      Entry <b>{o.entryCoins}</b> · Prize <b>{o.prizeCoins}</b> · Fee {o.feeCoins} · {o.questionCount} questions × {o.secondsPerQuestion}s
+                      {o.examName ? ` · ${o.examName.en}` : ''}
+                      {o.subjectName ? ` · ${o.subjectName.en}` : ''}
+                      {o.topicName ? ` · ${o.topicName.en}` : ''}
+                      {o.difficulty ? ` · ${o.difficulty}` : ''}
+                      {o.language ? ` · ${o.language}` : ''} · {describe(o)}
                     </p>
                   </div>
                   <div className="text-xs text-gray-600">
@@ -99,13 +104,33 @@ function describe(o: AdminPaidDuelOfferDto) {
 function CreateModal({ onClose }: { onClose: () => void }) {
   const qc = useQueryClient();
   const { data: tax } = useTaxonomy();
-  const [f, setF] = useState({ titleEn: '', titleHi: '', examId: '', entryCoins: '50', prizeCoins: '100', rooms: '20', questionCount: '5', secondsPerQuestion: '20', status: 'LIVE' as 'LIVE' | 'DRAFT' });
+  const { data: tree } = useTaxonomyTree();
+  const [f, setF] = useState({
+    titleEn: '',
+    titleHi: '',
+    examId: '',
+    subjectId: '',
+    chapterId: '',
+    topicId: '',
+    difficulty: '' as '' | 'EASY' | 'MEDIUM' | 'HARD',
+    language: 'EN' as 'EN' | 'HI' | 'BILINGUAL',
+    entryCoins: '50',
+    prizeCoins: '100',
+    rooms: '20',
+    questionCount: '5',
+    secondsPerQuestion: '20',
+    status: 'LIVE' as 'LIVE' | 'DRAFT',
+  });
   const [el, setEl] = useState<EligibilityForm>({ audience: [], classLevels: [], examIds: [], minAge: '', maxAge: '' });
   const entry = Math.round(Number(f.entryCoins) || 0);
   const prize = Math.round(Number(f.prizeCoins) || 0);
   const rooms = Math.round(Number(f.rooms) || 0);
   const qCount = Math.round(Number(f.questionCount) || 0);
   const secs = Math.round(Number(f.secondsPerQuestion) || 0);
+  const selectedSubject = tree?.subjects.find((s) => s.id === f.subjectId);
+  const chapters = selectedSubject?.chapters ?? [];
+  const selectedChapter = chapters.find((c) => c.id === f.chapterId);
+  const topics = selectedChapter ? selectedChapter.topics : (selectedSubject?.topics ?? []);
   const offerValid =
     f.titleEn.trim().length >= 3 &&
     f.titleEn.trim().length <= 80 &&
@@ -119,12 +144,32 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     secs >= 5 &&
     secs <= 90;
   const m = useMutation({
-    mutationFn: () => api('/v1/admin/paid-duels', { method: 'POST', json: { titleEn: f.titleEn.trim(), titleHi: f.titleHi || null, examId: f.examId || null, entryCoins: entry, prizeCoins: prize, rooms, questionCount: qCount, secondsPerQuestion: secs, status: f.status, eligibility: eligibilityToApi(el) } }),
+    mutationFn: () =>
+      api('/v1/admin/paid-duels', {
+        method: 'POST',
+        json: {
+          titleEn: f.titleEn.trim(),
+          titleHi: f.titleHi || null,
+          examId: f.examId || null,
+          subjectId: f.subjectId || null,
+          chapterId: f.chapterId || null,
+          topicId: f.topicId || null,
+          difficulty: f.difficulty || null,
+          language: f.language,
+          entryCoins: entry,
+          prizeCoins: prize,
+          rooms,
+          questionCount: qCount,
+          secondsPerQuestion: secs,
+          status: f.status,
+          eligibility: eligibilityToApi(el),
+        },
+      }),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['paid-duels'] }); void qc.invalidateQueries({ queryKey: ['duel-stats'] }); onClose(); },
   });
   const set = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
   return (
-    <Modal open onClose={onClose} title="Create coin duels" wide>
+    <Modal open onClose={onClose} title="Create Stake Duel rooms" wide>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Title (English)"><Input maxLength={80} value={f.titleEn} onChange={(e) => set('titleEn', e.target.value)} placeholder="Quick 1v1 — Maths" /></Field>
         <Field label="शीर्षक (Hindi, optional)"><Input className="hindi" value={f.titleHi} onChange={(e) => set('titleHi', e.target.value)} /></Field>
@@ -139,11 +184,44 @@ function CreateModal({ onClose }: { onClose: () => void }) {
         <Field label="Number of duels (rooms, 1–200)" hint="Each room is one 1v1 match."><Input type="number" min={1} max={200} value={f.rooms} onChange={(e) => set('rooms', e.target.value)} /></Field>
         <Field label="Questions per duel (3–15)"><Input type="number" min={3} max={15} value={f.questionCount} onChange={(e) => set('questionCount', e.target.value)} /></Field>
         <Field label="Seconds per question (5–90)"><Input type="number" min={5} max={90} value={f.secondsPerQuestion} onChange={(e) => set('secondsPerQuestion', e.target.value)} /></Field>
-        <Field label="Question source">
+        <Field label="Exam scope">
           <Select value={f.examId} onChange={(e) => set('examId', e.target.value)}>
-            <option value="">Any exam / subject</option>
+            <option value="">Any exam</option>
             {tax?.exams.map((e) => <option key={e.id} value={e.id}>{e.nameEn}</option>)}
           </Select>
+        </Field>
+        <Field label="Subject (optional)">
+          <Select value={f.subjectId} onChange={(e) => setF({ ...f, subjectId: e.target.value, chapterId: '', topicId: '' })}>
+            <option value="">Mixed subjects</option>
+            {tree?.subjects.map((s) => <option key={s.id} value={s.id}>{s.nameEn}</option>)}
+          </Select>
+        </Field>
+        <Field label="Chapter (optional)">
+          <Select value={f.chapterId} disabled={!f.subjectId} onChange={(e) => setF({ ...f, chapterId: e.target.value, topicId: '' })}>
+            <option value="">All chapters</option>
+            {chapters.map((c) => <option key={c.id} value={c.id}>{c.nameEn}</option>)}
+          </Select>
+        </Field>
+        <Field label="Topic (optional)">
+          <Select value={f.topicId} disabled={!f.subjectId} onChange={(e) => set('topicId', e.target.value)}>
+            <option value="">All topics</option>
+            {topics.map((t) => <option key={t.id} value={t.id}>{t.nameEn}</option>)}
+          </Select>
+        </Field>
+        <Field label="Difficulty & Language">
+          <div className="grid grid-cols-2 gap-2">
+            <Select value={f.difficulty} onChange={(e) => set('difficulty', e.target.value)}>
+              <option value="">Mixed</option>
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HARD">Hard</option>
+            </Select>
+            <Select value={f.language} onChange={(e) => set('language', e.target.value)}>
+              <option value="EN">English</option>
+              <option value="HI">Hindi</option>
+              <option value="BILINGUAL">Bilingual</option>
+            </Select>
+          </div>
         </Field>
       </div>
       <div className="mt-4"><p className="mb-2 text-sm font-semibold">Who can join</p><AudiencePicker value={el} onChange={setEl} exams={tax?.exams ?? []} /></div>

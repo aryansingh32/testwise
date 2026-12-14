@@ -12,6 +12,12 @@
     "typecheck": "pnpm -r typecheck",
     "load-test:api": "node apps/api/scripts/load-test.mjs",
     "test": "pnpm -r test",
+    "questions:inventory": "pnpm --filter @testwise/api exec ts-node --transpile-only scripts/questions-cli.ts inventory",
+    "questions:validate": "pnpm --filter @testwise/api exec ts-node --transpile-only scripts/questions-cli.ts validate",
+    "questions:classify": "pnpm --filter @testwise/api exec ts-node --transpile-only scripts/questions-cli.ts classify",
+    "questions:import": "pnpm --filter @testwise/api exec ts-node --transpile-only scripts/questions-cli.ts import",
+    "questions:resume": "pnpm --filter @testwise/api exec ts-node --transpile-only scripts/questions-cli.ts resume",
+    "questions:verify": "pnpm --filter @testwise/api exec ts-node --transpile-only scripts/questions-cli.ts verify",
     "audit:fix": "pnpm audit --fix",
     "audit:ci": "pnpm audit --prod --audit-level=high"
   },
@@ -30,5 +36,9 @@
       "fast-uri": "^3.1.9",
       "node-forge": "^1.4.4"
     }
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
   }
 }

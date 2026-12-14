@@ -1,0 +1,88 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.661691+00:00",
+  "repository": "testwise",
+  "git_branch": "main",
+  "git_commit": "53842ab7435bac8efbe2941d131f30c79590c14a",
+  "applications": {
+    "count": 4,
+    "packages": [
+      "@testwise/shared",
+      "@testwise/api",
+      "@testwise/admin",
+      "@testwise/mobile"
+    ]
+  },
+  "source_coverage": {
+    "total_inventoried_files": 680,
+    "text_source_files": 628,
+    "total_text_lines": 330728,
+    "tool_read_files": 491,
+    "tool_read_lines": 167959,
+    "tool_read_line_pct": 50.78,
+    "combined_inspected_files": 496,
+    "combined_inspected_lines": 170312,
+    "combined_inspected_line_pct": 51.5,
+    "cited_in_docs_files": 427,
+    "cited_in_docs_file_pct": 67.99,
+    "uninspected_text_files": 124
+  },
+  "core_application_code_coverage": {
+    "text_source_files": 509,
+    "total_lines": 174416,
+    "inspected_files": 465,
+    "tool_read_lines": 164805,
+    "tool_read_line_pct": 94.49,
+    "combined_inspected_lines": 166049,
+    "combined_inspected_line_pct": 95.2
+  },
+  "surfaces": {
+    "mobile_route_files": 44,
+    "mobile_absent_routes": 2,
+    "admin_declared_routes": 47,
+    "runtime_rendered_chrome_views": 34,
+    "mobile_ui_components": 29,
+    "mobile_pet_modules": 21,
+    "admin_shared_components": 15,
+    "admin_page_modules": 35,
+    "admin_lib_hook_modules": 7,
+    "total_tracked_frontend_modules": 107,
+    "http_endpoints": 461,
+    "ws_events": 31,
+    "prisma_models": 128,
+    "prisma_enums": 67,
+    "admin_control_panels": 33,
+    "app_config_keys": 25,
+    "cataloged_features": 32
+  },
+  "documentation_artifacts": {
+    "markdown_files_current": 260,
+    "json_tracking_and_evidence_files": 14,
+    "screenshots_png": 34,
+    "test_logs": 11
+  },
+  "findings": {
+    "total_unique_finding_ids": 156,
+    "by_domain": {
+      "A11Y": 6,
+      "ADM": 32,
+      "API": 10,
+      "ARCH": 6,
+      "CMP": 13,
+      "DB": 12,
+      "FE": 6,
+      "FIN": 11,
+      "LRN": 9,
+      "PERF": 8,
+      "PET": 12,
+      "QB": 13,
+      "SEC": 10,
+      "UX": 8
+    }
+  },
+  "verification": {
+    "command_checks_executed": 11,
+    "command_checks_passed": 10,
+    "command_checks_failed": 1,
+    "unverified_boundaries_count": 4
+  }
+}

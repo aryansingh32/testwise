@@ -13,8 +13,10 @@ import { Prisma, type Order, type OrderKind } from '@prisma/client';
 import { formatRupees, paiseToCoins, type CheckoutDto, type OrderDto } from '@testwise/shared';
 import { createHash, randomBytes } from 'crypto';
 import { AppConfigService } from '../app-config/app-config.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { RedisService } from '../common/redis.service';
+import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { WalletService } from '../wallet/wallet.service';
 import { PrismaService } from '../common/prisma.service';
 import { XpService } from '../engagement/engagement.services';
@@ -44,7 +46,7 @@ function receiptNo() {
 @Injectable()
 export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PaymentsService.name);
-  private timer?: NodeJS.Timeout;
+  private scheduler?: AdaptiveScheduler;
   readonly mock: MockProvider;
   private readonly providers: Record<ProviderName, PaymentProvider>;
   private razorpayConfig?: { keyId: string; keySecret: string; webhookSecret: string };
@@ -75,11 +77,22 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       return this.providers[name]?.isConfigured() ? null : `${name} is not configured on the server (missing API keys or integration).`;
     });
     if (process.env.NODE_ENV === 'test') return;
-    this.timer = setInterval(() => void this.redis.withLock('job:expire-orders', 60_000, () => this.expireOrders()).catch((e) => this.logger.error(e)), 60_000);
+    this.scheduler = new AdaptiveScheduler({
+      name: 'expire-orders',
+      baseIntervalMs: 60_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 60_000,
+      lockName: 'job:expire-orders',
+      lockTtlMs: 60_000,
+      wakeKey: 'expire-orders',
+      redis: this.redis,
+      run: () => this.expireOrdersScheduled(),
+    });
+    this.scheduler.start();
   }
 
   onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.scheduler?.stop();
   }
 
   provider(name: string): PaymentProvider {
@@ -187,7 +200,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       });
       if (!claimed.count) throw new ConflictException('This coupon has been fully used');
     }
-    return tx.order.create({
+    const createdOrder = await tx.order.create({
       data: {
         receiptNo: rno, userId: input.userId, kind: input.kind, refId: input.refId, descriptionEn: input.descriptionEn,
         purchaseSnapshot: input.purchaseSnapshot,
@@ -196,6 +209,8 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
         expiresAt: new Date(Date.now() + orderExpiryMinutes * 60_000),
       },
     });
+    if (createdOrder.status === 'CREATED') wakeBackgroundJob('expire-orders', this.redis);
+    return createdOrder;
   }
 
   /**
@@ -678,17 +693,37 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
 
   // ------------------------------------------------------------- Housekeeping
 
+  private async expireSingleOrder(o: { id: string; kind: OrderKind; refId: string; userId: string; descriptionEn: string }) {
+    await this.prisma.$transaction(async (tx) => {
+      const res = await tx.order.updateMany({ where: { id: o.id, status: 'CREATED' }, data: { status: 'CANCELLED', failureReason: 'Checkout expired' } });
+      if (res.count) await this.notifications.event('CHECKOUT_EXPIRED', o.userId, { item: o.descriptionEn }, { link: `/orders/${o.id}`, tx });
+      if (res.count && o.kind === 'TOURNAMENT_ENTRY') {
+        await tx.registration.updateMany({ where: { id: o.refId, status: 'PENDING_PAYMENT' }, data: { status: 'CANCELLED', cancelReason: 'Checkout expired' } });
+      }
+    });
+  }
+
+  private async expireOrdersScheduled(): Promise<ScheduleHint> {
+    const openOrders = await this.prisma.order.findMany({
+      where: { status: 'CREATED' },
+      orderBy: { expiresAt: 'asc' },
+      take: 200,
+      select: { id: true, kind: true, refId: true, userId: true, descriptionEn: true, expiresAt: true },
+    });
+    if (!openOrders.length) return { active: false };
+    const nowMs = Date.now();
+    const due = openOrders.filter((o) => o.expiresAt.getTime() < nowMs);
+    for (const o of due) await this.expireSingleOrder(o);
+    if (due.length > 0) return { active: true };
+    return {
+      active: false,
+      nextDelayMs: Math.max(60_000, Math.min(1_800_000, openOrders[0].expiresAt.getTime() - nowMs + 1_000)),
+    };
+  }
+
   async expireOrders() {
     const due = await this.prisma.order.findMany({ where: { status: 'CREATED', expiresAt: { lt: new Date() } }, select: { id: true, kind: true, refId: true, userId: true, descriptionEn: true } });
-    for (const o of due) {
-      await this.prisma.$transaction(async (tx) => {
-        const res = await tx.order.updateMany({ where: { id: o.id, status: 'CREATED' }, data: { status: 'CANCELLED', failureReason: 'Checkout expired' } });
-        if (res.count) await this.notifications.event('CHECKOUT_EXPIRED', o.userId, { item: o.descriptionEn }, { link: `/orders/${o.id}`, tx });
-        if (res.count && o.kind === 'TOURNAMENT_ENTRY') {
-          await tx.registration.updateMany({ where: { id: o.refId, status: 'PENDING_PAYMENT' }, data: { status: 'CANCELLED', cancelReason: 'Checkout expired' } });
-        }
-      });
-    }
+    for (const o of due) await this.expireSingleOrder(o);
     return due.length;
   }
 

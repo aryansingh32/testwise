@@ -1,0 +1,1426 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.652114+00:00",
+  "total_findings": 156,
+  "by_domain": {
+    "A11Y": 6,
+    "ADM": 32,
+    "API": 10,
+    "ARCH": 6,
+    "CMP": 13,
+    "DB": 12,
+    "FE": 6,
+    "FIN": 11,
+    "LRN": 9,
+    "PERF": 8,
+    "PET": 12,
+    "QB": 13,
+    "SEC": 10,
+    "UX": 8
+  },
+  "findings": [
+    {
+      "id": "A11Y-001",
+      "domain": "A11Y",
+      "extracted_source_ref": "docs/project-intelligence/frontend/ACCESSIBILITY-AUDIT.md:46",
+      "canonical_doc": "frontend/ACCESSIBILITY-AUDIT.md",
+      "summary": "## Confirmed Accessibility Issues (`A11Y-001` .. `A11Y-006`)",
+      "detail_line": "### `A11Y-001` \u2014 Floating Pet Overlay Obscures Interactive Buttons & Text (`P1 Major`, `IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "A11Y-002",
+      "domain": "A11Y",
+      "extracted_source_ref": "docs/project-intelligence/frontend/ACCESSIBILITY-AUDIT.md:52",
+      "canonical_doc": "frontend/ACCESSIBILITY-AUDIT.md",
+      "summary": "### `A11Y-002` \u2014 QuestionEditor Touch/Click Targets Below WCAG 2.5.8 24\u00d724px Minimum (`P1 Major`, `IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "- **Admin Permission & UI Bugs (`ADM-001..008`, `SEC-009`, `API-009`):** `Layout.tsx:159,168` regex ordering blocks `INCIDENT_COMMANDER` on `/users/intelligence` (`ADM-001`); `Questions.tsx:1132` links to broken `?tab=errors` (`ADM-002`, `QB-002`); `RequestLog.responseBody` is always `null` breaking `topErrors` (`ADM-006`); `BusinessIntelligence` fires cross-permission calls (`ADM-007`); `POST /v1/admin/client-telemetry` has no `@RequirePermission` (`API-009`); `AdminCmsController` GETs require `TOURNAMENT_READ` (`API-009`, `SEC-009`); `Questions.tsx:1578` crashes to `ErrorBoundary` if `q.options` is undefined (`UX-004`); `QuestionEditor` has `14` controls `<44px` and `9` `<24px` (`A11Y-002`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "A11Y-003",
+      "domain": "A11Y",
+      "extracted_source_ref": "docs/project-intelligence/frontend/ACCESSIBILITY-AUDIT.md:56",
+      "canonical_doc": "frontend/ACCESSIBILITY-AUDIT.md",
+      "summary": "### `A11Y-003` \u2014 Sub-12px Micro Typography in Admin Console (`P2 Minor`, `IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "### `A11Y-003` \u2014 Sub-12px Micro Typography in Admin Console (`P2 Minor`, `IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "A11Y-004",
+      "domain": "A11Y",
+      "extracted_source_ref": "docs/project-intelligence/frontend/ACCESSIBILITY-AUDIT.md:60",
+      "canonical_doc": "frontend/ACCESSIBILITY-AUDIT.md",
+      "summary": "### `A11Y-004` \u2014 Student Web Sub-44px Header/Chip Hit Targets (`P2 Minor`, `IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "### `A11Y-004` \u2014 Student Web Sub-44px Header/Chip Hit Targets (`P2 Minor`, `IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "A11Y-005",
+      "domain": "A11Y",
+      "extracted_source_ref": "docs/project-intelligence/frontend/ACCESSIBILITY-AUDIT.md:64",
+      "canonical_doc": "frontend/ACCESSIBILITY-AUDIT.md",
+      "summary": "### `A11Y-005` \u2014 Mathematics Rendering Not Screen-Reader Semantic (`P2 Minor`, `IMPLEMENTED_SOURCE_VERIFIED`)",
+      "detail_line": "### `A11Y-005` \u2014 Mathematics Rendering Not Screen-Reader Semantic (`P2 Minor`, `IMPLEMENTED_SOURCE_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "A11Y-006",
+      "domain": "A11Y",
+      "extracted_source_ref": "docs/project-intelligence/frontend/ACCESSIBILITY-AUDIT.md:46",
+      "canonical_doc": "frontend/ACCESSIBILITY-AUDIT.md",
+      "summary": "## Confirmed Accessibility Issues (`A11Y-001` .. `A11Y-006`)",
+      "detail_line": "### `A11Y-006` \u2014 Keyboard Focus & Screen Reader Native Parity Unverified (`UNKNOWN`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-001",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/pages/USER-INTELLIGENCE.md:27",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "## 3. Permissions & Critical Route Guard Bug (`ADM-001`)",
+      "detail_line": "| **`ADM-001`** | User Intelligence Navigation | `Layout.tsx:159, 168` (`UserIntelligence.tsx`) | `EnterpriseAnalyticsController` (`ANALYTICS_READ`) | Regex `/^\\/users(\\/\\|$)/` (`users.read`) matches `/users/intelligence` before index 17 (`analytics.read`), blocking `INCIDENT_COMMANDER` on UI despite backend allowing it. | `BROKEN` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-002",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:187",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `GET` | `/v1/admin/questions/error-reports` | 361 | `CONTENT_READ` | `lib/question-bank.ts:941` (`QuestionQueues.tsx`) | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`",
+      "detail_line": "| **`ADM-002`** | Open Error Reports KPI Link | `Questions.tsx:1132` -> `QuestionQueues.tsx:86-89` | N/A (client URL `?tab=errors`) | `parseQueueTab` recognizes only `'duplicates' \\| 'reports'`, silently redirecting `?tab=errors` to `'verification'`. | `BROKEN` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-003",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-OVERVIEW.md:102",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `ADM-003` | `PRESENT_BUT_UNREACHABLE` | `HIGH` | `apps/admin/src/hooks/useWebSocket.ts:1-180` | Generic WS/SSE hooks exist but have zero callers. |",
+      "detail_line": "| **`ADM-003`** | Generic `useWebSocket` / SSE Hook | `apps/admin/src/hooks/useWebSocket.ts:1-180` | None | Zero callers anywhere in `apps/admin/src/` (Proctoring uses `socket.io-client`). | `PRESENT_BUT_UNREACHABLE` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-004",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-TO-RUNTIME-MATRIX.md:71",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| **`ADM-004`** | `PaidDuels.tsx` Route vs Component | `apps/admin/src/pages/PaidDuels.tsx:1-158` | `AdminPaidDuelsController` | Not declared in `main.tsx`; mou",
+      "detail_line": "| **`ADM-004`** | `PaidDuels.tsx` Route vs Component | `apps/admin/src/pages/PaidDuels.tsx:1-158` | `AdminPaidDuelsController` | Not declared in `main.tsx`; mounted as child tab inside `/duels` (`Duels.tsx:8, 90`). Fully functional there. | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-005",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:436",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseMonitoringController` | `GET` | `/v1/admin/enterprise/monitoring/dashboards` | 79 | `MONITORING_READ` (class) | `ApiMonitoring.tsx:211` | `STUB_OR_",
+      "detail_line": "| **`ADM-005`** | Custom Monitoring Dashboards & Widgets | `ApiMonitoring.tsx:308-344, 865-1086` | `EnterpriseMonitoringController` + `DashboardWidget` | Saves `type`, `query`, `position` to Postgres, but renders only raw literal `w.query` text with **no query execution engine**. `DELETE /dashboards/:id` and `PATCH /widgets/:id` lack UI controls. | `STUB_OR_PLACEHOLDER` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-006",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:430",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseMonitoringController` | `GET` | `/v1/admin/enterprise/monitoring/error-rate` | 32 | `MONITORING_READ` (class) | `ApiMonitoring.tsx:183` | `PARTIALL",
+      "detail_line": "| **`ADM-006`** | API Monitoring `Top Error Messages` | `ApiMonitoring.tsx:524-645` | `request-monitor.ts:31`; `monitoring.service.ts:107, 246-249` | `RequestLog.responseBody` is persisted as `null`, yet `getErrorRate` parses `log.responseBody.message`; table always empty. | `BROKEN` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-007",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:434",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseMonitoringController` | `GET` | `/v1/admin/enterprise/monitoring/business` | 68 | `MONITORING_READ` (class) | `BusinessIntelligence.tsx:143` | `PAR",
+      "detail_line": "| **`ADM-007`** | Business Intelligence Cross-Perm | `BusinessIntelligence.tsx:143, 169` | `EnterpriseMonitoringController` (`MONITORING_READ`), `AdminPetController` (`CONFIG_READ`) | Page requires `analytics.read`, causing `403 Forbidden` for `DATA_OFFICER` / `FRAUD` on Revenue/Users & Experiments, and `SECURITY` / `INCIDENT_COMMANDER` on Experiments. | `BROKEN` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-008",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:118",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `GET` | `/v1/admin/dashboard` | 148 | `DASHBOARD_VIEW` | `Dashboard.tsx:47` | `PARTIALLY_IMPLEMENTED` (`HIGH`, `ADM-008`: returns financial/ticket/flag counts",
+      "detail_line": "| **`ADM-008`** | Dashboard Payload Over-Exposure | `Dashboard.tsx:57-131` | `AdminController.dashboard` (`DASHBOARD_VIEW`) | Returns revenue, pending refunds, tickets & proctor flags to all 9 roles regardless of domain permissions. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-009",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/FEATURE-FLAGS-AND-CONFIGURATION.md:110",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "## 6. Confirmed Unconsumed Settings Summary (`ADM-009`)",
+      "detail_line": "| `payments.gateway` | `SettingsPage` (`SecretInput` masks key/webhook secrets as `'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'`) | Zod + `PaymentsService` `registerValidator` (`:68-76`) + `preserveMaskedSecrets` | No | `PaymentsService:68-108, 265`, `RazorpayProvider`, `MockProvider` | **`upiEnabled`, `cardsEnabled`, `netbankingEnabled`** have **zero** runtime consumers (`ADM-009`). `PaytmProvider` throws unimplemented (`providers.ts:303-320`). | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-010",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:281",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `AdminTournamentsController` | `POST` | `/v1/admin/tournaments` | 47 | `TOURNAMENT_WRITE` | `TournamentEditor.tsx:130` | `PARTIALLY_IMPLEMENTED` (`HIGH`, `ADM",
+      "detail_line": "| **`ADM-010`** | `TournamentEditor` `requiresVerifiedEmail` | `TournamentEditor.tsx:34, 52, 69, 87` & `AudiencePicker.tsx` | `AdminTournamentsController` | Tracked in state & DTO payload, **no UI toggle/checkbox exists** to enable or edit it. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-011",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-TO-RUNTIME-MATRIX.md:77",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| **`ADM-011`** | `Permission.ANALYTICS_WRITE` | `packages/shared/src/permissions.ts:30` | Zero `@RequirePermission(ANALYTICS_WRITE)` decorators | Defined and a",
+      "detail_line": "| **`ADM-011`** | `Permission.ANALYTICS_WRITE` | `packages/shared/src/permissions.ts:30` | Zero `@RequirePermission(ANALYTICS_WRITE)` decorators | Defined and assigned to `SUPER_ADMIN` (`ALL`), never checked by UI or API. | `CONFIGURED_BUT_NOT_CONSUMED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-012",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/pages/QUESTION-EDITOR.md:130",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "## 7. Confirmed Findings, Mismatches & Edge Cases (`ADM-012`)",
+      "detail_line": "| **`ADM-012`** | `QuestionEditor` Hindi Blocks & Edit Assets | `QuestionEditor.tsx:911-996, 2830` | `QuestionsService.syncExtendedRelations` | (a) `hiContentBlocks`/`hiSolutionBlocks` silently dropped if plain `textHi` is blank; (b) `assets[]` SHA-256 records sent only on initial create (`isNew`); (c) client Zod skips `adminQuestionExtrasSchema`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-013",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:245",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `AdminTestsController` | `POST` | `/v1/admin/tests/assemble` | 55 | `CONTENT_WRITE` | `TestEditor.tsx:310` | `PARTIALLY_IMPLEMENTED` (`HIGH`, `ADM-013`: does",
+      "detail_line": "| **`ADM-013`** | Test Paper Publication Gate Bypass | `TestEditor.tsx:307`; `TestsService.setStatus:115` | `Test` / `TestQuestion` (`status: PUBLISHED`) | `QuestionPicker` and `TestsService.setStatus('PUBLISHED')` check only `question.status === 'APPROVED'`, ignoring `publishEligible` (`contentVerified && licenceStatus in {CLEARED, OWNED}`). | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-014",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:231",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `POST` | `/v1/admin/ai/classify-batch` | 205 | `CONTENT_WRITE` | `lib/question-bank.ts:1005` (`QuestionEnrichment.tsx`) | `PARTIALLY_IMPLEMENTED` (`HIGH`, `AD",
+      "detail_line": "| `ai.settings` | `SettingsPage` | Zod + `AppConfig` | No | `AiService:41-47, 104-120`, `StudentAiController`, `AdminAiController` | **`provider` (`'coarena' \\| 'openai' \\| 'anthropic'`)** is **ignored** (`AiService` always calls Coarena OpenAI-compatible URL; `anthropicBaseUrl` is dead, `ADM-014`). `AiEnrichmentService.translateQuestionToHindi` also logs `process.env.COARENA_MODEL` instead of `ai.settings.model`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-015",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:263",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `AdminStoreController` | `PUT` | `/v1/admin/store/sections` | 189 | `STORE_WRITE` | `Store.tsx:302` | `PARTIALLY_IMPLEMENTED` (`HIGH`, `ADM-015`: `StoreServic",
+      "detail_line": "| **`ADM-015`** | Store `RECENTLY_VIEWED` & `subtitleHi` | `Store.tsx:482-497` | `StoreService.marketplace:884-886` | `RECENTLY_VIEWED` forces `layoutVariant: 'CAROUSEL'` and caps `maxItems <= 10`, overriding admin section settings; `StoreSection.subtitleHi` has no UI editor. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-016",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-CONTROL-INVENTORY.md:45",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `QuestionEnrichmentPage` (`QuestionEnrichment.tsx`) | `/questions/enrichment` | 3 tabs: `AI Enrichment` (batch classify, independent key-disputing solutions,",
+      "detail_line": "| `QuestionEnrichmentPage` (`QuestionEnrichment.tsx`) | `/questions/enrichment` | 3 tabs: `AI Enrichment` (batch classify, independent key-disputing solutions, ",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-017",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:339",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `AdminFinanceController` | `POST` | `/v1/admin/finance/orders/:id/refund` | 295 | `FINANCE_WRITE` | `Finance.tsx:291` | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`,",
+      "detail_line": "| **`ADM-017`** | Dual Disjoint Refund Models | `PaymentOperations.tsx:944-1032` vs `Finance.tsx:152-216` | `EnterprisePaymentsController` (`RefundWorkflow`) vs `AdminFinanceController` (`Refund`) | `RefundWorkflow` has no runtime producer, lacks dual-approver segregation, and sets `status='completed'` with fake `wf_ref_*` when `linkedOrder.status !== 'PAID'`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-018",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:345",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterprisePaymentsController` | `GET` | `/v1/admin/enterprise/payments/providers/health` | 31 | `PAYMENTS_READ` | `PaymentOperations.tsx:243` | `STUB_OR_PLAC",
+      "detail_line": "| **`ADM-018`** | Payment Ops Telemetry & Producers | `PaymentOperations.tsx:664-942` | `EnterprisePaymentsController:31-179` | `providers/health` hardcodes `45ms` latency & \u20b910L/\u20b91L limits (`MOCK`/`PAYTM` -> `bank_transfer`); `Settlement` & `Chargeback` have **no Razorpay webhook/sync producers** anywhere in `apps/api/src/`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-019",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-CONTROL-INVENTORY.md:67",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `WalletPage` (`Wallet.tsx`) | `/wallet` | 30s overview w/ liability drift warning, 5 tabs (`Redemptions` 20s poll + shipping CSV + UPI/Merch/Voucher action mo",
+      "detail_line": "| `wallet.settings` | `SettingsPage` | Zod + `AppConfig` | Yes | `WalletService`, `PaymentsService`, `ResultsService`, `DuelsService`, `ReferralService`, `GameCoinsService`, mobile Wallet/Store | **`topUpCoinsPerRupee`** & **`withdrawalCoinValuePaise`** have **zero** consumers (`coinValuePaise` used exclusively, `ADM-009`). Note: `automaticCoinGrantsEnabled` also gates CoinPack bonuses & Referral bonuses/commissions (`ADM-019`). | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-020",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-CONTROL-INVENTORY.md:79",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `SecurityDashboard` + `ThreatMap` | `/security` | 7 tabs (`Overview` + 30s live SVG map, `IP Blocks`, `Device Bans`, `Rate Limits`, `WAF Rules` + `Test WAF Sa",
+      "detail_line": "| **`ADM-020`** | Security Threat Map Coordinates | `SecurityDashboard.tsx:476-478` + `ThreatMap.tsx` | `EnterpriseSecurityController.live:476-489` | Hardcodes all IP bursts to Mumbai (`19.076, 72.8777`) and fraud alerts to Delhi (`28.6139, 77.209`); no GeoIP resolution. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-021",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:472",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseSecurityController` | `POST` | `/v1/admin/enterprise/security/rate-limits` | 127 | `SECURITY_WRITE` | `SecurityDashboard.tsx:1112` | `PARTIALLY_IMP",
+      "detail_line": "| **`ADM-021`** | Dynamic Rate Limit Scope Key | `SecurityDashboard.tsx:1141-1149` | `SecurityEnforcerMiddleware:190` | `'user'` & `'composite'` scopes fall back to IP matching (`device` or `ip` only). | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-022",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:476",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseSecurityController` | `POST` | `/v1/admin/enterprise/security/waf-rules` | 187 | `SECURITY_WRITE` | `SecurityDashboard.tsx:1215` | `PARTIALLY_IMPLE",
+      "detail_line": "| **`ADM-022`** | WAF `target`, `severity` & `action` | `SecurityDashboard.tsx:1184-1255` | `EnterpriseSecurityController:197` + `SecurityEnforcerMiddleware:174-182` | `target` & `severity` saved only inside `description` text; middleware matches against merged URI+UA+Body; `challenge` & `rate_limit` only log (`block` only actually blocks); 3s per-replica cache. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-023",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:492",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseOperationsController` | `GET` | `/v1/admin/enterprise/incidents/maintenance/active` | 233 | `INCIDENTS_READ` | `IncidentResponse.tsx:188` | `PARTIA",
+      "detail_line": "| **`ADM-023`** | Scheduled Maintenance Windows | `IncidentResponse.tsx:779-913` | `EnterpriseOperationsController` + `SecurityEnforcerMiddleware:143-157` | Active windows block public APIs (`503`), **but zero cron activates `'scheduled'` windows at `scheduledStart`**; `affectedServices` & `notificationSent` are informational only. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-024",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:496",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseOperationsController` | `POST` | `/v1/admin/enterprise/incidents/alert-rules` | 317 | `INCIDENTS_WRITE` | `IncidentResponse.tsx:1250` | `PARTIALLY_",
+      "detail_line": "| **`ADM-024`** | Alert Rules & Runbook Automation | `IncidentResponse.tsx:702-1000` | `EnterpriseOperationsController:173-474` | Zero cron evaluates `AlertRule` (`Evaluate Now` manual trigger only, ignores `windowMinutes`, never sends `notificationChannels`); `Runbook.autoExecute` & `triggerConditions` have no automation engine. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-025",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:511",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseExportsController` | `POST` | `/v1/admin/enterprise/exports/jobs/:id/process` | 102 | `EXPORTS_WRITE` | `DataExport.tsx:303,321` | `PARTIALLY_IMPLE",
+      "detail_line": "| **`ADM-025`** | Data Export Formats & Labels | `DataExport.tsx:122-130, 548-705` | `EnterpriseExportsController:47-55, 116-153` | `'financial'` (*\"Financial Ledger\"*) exports `Order` rows instead of `LedgerEntry`; `'full_backup'` (*\"Platform Snapshot\"*) exports 1 summary count row; CSV lacks formula escaping. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-026",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-TO-RUNTIME-MATRIX.md:89",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| **`ADM-026`** | Scheduled Export Cron & Destinations | `DataExport.tsx:822-915, 1237-1246` | `EnterpriseExportsController:366-390` | Zero background cron runs",
+      "detail_line": "| **`ADM-026`** | Scheduled Export Cron & Destinations | `DataExport.tsx:822-915, 1237-1246` | `EnterpriseExportsController:366-390` | Zero background cron runs `ScheduledExport`; manual `Run All Due Now` runs all enabled jobs ignoring `nextRun`, and always writes locally (ignores `s3`/`gcs` destination). | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-027",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-API-MATRIX.md:518",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `EnterpriseExportsController` | `POST` | `/v1/admin/enterprise/exports/scheduled` | 317 | `EXPORTS_WRITE` | `DataExport.tsx:379` | `PARTIALLY_IMPLEMENTED` (`H",
+      "detail_line": "| **`ADM-027`** | Data Retention Cron & Sub-Fields | `DataExport.tsx:917-987, 1322-1353` | `EnterpriseExportsController:398-464` | Zero background cron enforces retention; manual run covers only `RequestLog`, `UserTelemetryEvent`, and `ExportJob`, ignoring `archiveAfterDays` and `deleteAfterDays`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-028",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/pages/USERS.md:52",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "## 5. Confirmed Defects (`ADM-028`)",
+      "detail_line": "| **`ADM-028`** | Users / UserIntelligence Pet Metrics | `Users.tsx:163-166`; `UserIntelligence.tsx:1704, 2009` | `AdminController.getUser:403-414` + `PetAttribution` schema | UI checks `attributedRevenuePaise` / `revenuePaise` / `coinSpend` instead of `attributedGrossPaise`, `grossPaise`, and `coinAmount`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-029",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-CONTROL-INVENTORY.md:76",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `UserIntelligence` (`UserIntelligence.tsx`) | `/users/intelligence` | 8 tabs (`Overview` 30s, `Pages & Timing`, `User Search`, `User Journey` w/ CSV/JSON expo",
+      "detail_line": "| **`ADM-029`** | Session Replay Auto-Play | `UserIntelligence.tsx:224, 1592-1595` | `EnterpriseAnalyticsController.getSessionReplay` | `Step / Play` button toggles `replayPlaying`, **no `useEffect` timer advances cursor** automatically. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-030",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-TO-RUNTIME-MATRIX.md:93",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| **`ADM-030`** | User Overview Search Filters | `UserIntelligence.tsx:1853` | `EnterpriseAnalyticsController.userOverview:389-400` | UI calls `formatSearchFilt",
+      "detail_line": "| **`ADM-030`** | User Overview Search Filters | `UserIntelligence.tsx:1853` | `EnterpriseAnalyticsController.userOverview:389-400` | UI calls `formatSearchFilters(qRow.filters)`, while API returns `meta` without `filters`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-031",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-CONTROL-INVENTORY.md:35",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| `AuditPage` (`Audit.tsx`) | `/audit` | Entity dropdown (33 of ~55 entities), search `q`, Pager (30/pg), `Details` JSON modal, browser session telemetry panel",
+      "detail_line": "| **`ADM-031`** | Audit Log Entity Filter Dropdown | `Audit.tsx:22-56` | `AdminController.auditLog:471-510` | Omits 22 audited enterprise & store entity models from filter `<Select>`. | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ADM-032",
+      "domain": "ADM",
+      "extracted_source_ref": "docs/project-intelligence/admin/ADMIN-TO-RUNTIME-MATRIX.md:95",
+      "canonical_doc": "admin/ADMIN-TO-RUNTIME-MATRIX.md",
+      "summary": "| **`ADM-032`** | Backend-Only Admin Endpoints & Dead Service Methods | Multiple controllers (`ADMIN-API-MATRIX.md \u00a76`) | 14 admin HTTP routes + `MonitoringServ",
+      "detail_line": "| **`ADM-032`** | Backend-Only Admin Endpoints & Dead Service Methods | Multiple controllers (`ADMIN-API-MATRIX.md \u00a76`) | 14 admin HTTP routes + `MonitoringService` | **14** backend admin routes have zero Admin UI callers (`auth/me`, `taxonomy/topics`, `ai/models`, `ai/proctoring-summary`, `proctor/analysis/tournaments/:tournamentId`, `proctor/live/status`, `proctor/retention/run`, `wallet/packs/:id` DELETE, `wallet/transactions`, `notifications/jobs`, `monitoring/dashboards/:id` DELETE, `monitoring/widgets` GET, `monitoring/widgets/:id` PATCH, `incidents/runbooks/:id` PATCH), plus 2 dead service methods (`getLatencyByEndpoint`, `checkMetricThresholds` in `MonitoringService`). | `BACKEND_ONLY` / `PRESENT_BUT_UNREACHABLE` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-001",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/architecture/BACKEND-ARCHITECTURE.md:262",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "| Multi-Replica Sync Gaps (`API-001`, `API-002`, `API-003`) | `PARTIALLY_IMPLEMENTED` / `BROKEN` | HIGH | `paid-duels.service.ts:356`; `security-enforcer.middle",
+      "detail_line": "| Multi-Replica Sync Gaps (`API-001`, `API-002`, `API-003`) | `PARTIALLY_IMPLEMENTED` / `BROKEN` | HIGH | `paid-duels.service.ts:356`; `security-enforcer.middleware.ts:51-53`; `pet.service.ts:451-486` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-002",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/architecture/BACKEND-ARCHITECTURE.md:262",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "| Multi-Replica Sync Gaps (`API-001`, `API-002`, `API-003`) | `PARTIALLY_IMPLEMENTED` / `BROKEN` | HIGH | `paid-duels.service.ts:356`; `security-enforcer.middle",
+      "detail_line": "| Multi-Replica Sync Gaps (`API-001`, `API-002`, `API-003`) | `PARTIALLY_IMPLEMENTED` / `BROKEN` | HIGH | `paid-duels.service.ts:356`; `security-enforcer.middleware.ts:51-53`; `pet.service.ts:451-486` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-003",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/architecture/BACKEND-ARCHITECTURE.md:262",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "| Multi-Replica Sync Gaps (`API-001`, `API-002`, `API-003`) | `PARTIALLY_IMPLEMENTED` / `BROKEN` | HIGH | `paid-duels.service.ts:356`; `security-enforcer.middle",
+      "detail_line": "| Multi-Replica Sync Gaps (`API-001`, `API-002`, `API-003`) | `PARTIALLY_IMPLEMENTED` / `BROKEN` | HIGH | `paid-duels.service.ts:356`; `security-enforcer.middleware.ts:51-53`; `pet.service.ts:451-486` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-004",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/backend/AUTHENTICATION-AND-AUTHORIZATION.md:96",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "### WebSocket Auth Divergence (`API-004`)",
+      "detail_line": "- **Defect `API-004` (`PARTIALLY_IMPLEMENTED`):** Does not check `user.deletedAt` or Redis `revoked:user:*` (compare HTTP `UserAuthGuard`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-005",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/backend/BACKGROUND-WORKERS.md:103",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "## 4. Missing / Manual-Only Enterprise Tasks (`API-005`)",
+      "detail_line": "- **GDPR & Retention Gaps (`SEC-007`, `DB-002/003/010/012`):** Account deletion blanks only `User` table columns leaving PII in `Order`, `RequestLog`, `VisitorSession`, `ProctorSession`/`Snapshot`, `Redemption`, `SupportTicketMessage`; `DataRetentionPolicy`, `ScheduledExport`, `AlertRule`, and `Runbook.autoExecute` have **0** cron workers (`API-005`, `ADM-023..027`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-006",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/architecture/BACKEND-ARCHITECTURE.md:271",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "- **`API-006` (`PARTIALLY_IMPLEMENTED` unredacted first-request visitor correlation, HIGH confidence):** In `AppModule`, `requestMonitor` (`main.ts:40`) registe",
+      "detail_line": "- **`API-006` (`PARTIALLY_IMPLEMENTED` unredacted first-request visitor correlation, HIGH confidence):** In `AppModule`, `requestMonitor` (`main.ts:40`) registers its `finish` handler before `SecurityEnforcerMiddleware` runs `ensureVisitorCookie` (`security-enforcer.middleware.ts:96`), which writes `tw_vid` to `res.cookie` / `x-visitor-id` response header rather than mutating `req.headers`. In `request-monitor.ts:38`, `extractVisitorId(req)` reads `req.headers`, yielding `null` for `TelemetryService.recordHttpActivity` on a client's very first unauthenticated request.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-007",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/architecture/BACKEND-ARCHITECTURE.md:272",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "- **`API-007` (`PARTIALLY_IMPLEMENTED` route-template logging on middleware blocks, HIGH confidence):** `requestMonitor` (`admin/request-monitor.ts:27`) falls b",
+      "detail_line": "- **`API-007` (`PARTIALLY_IMPLEMENTED` route-template logging on middleware blocks, HIGH confidence):** `requestMonitor` (`admin/request-monitor.ts:27`) falls back to `req.route?.path ?? '[unmatched]'`. Requests short-circuited by `SecurityEnforcerMiddleware` (403 IP/device/WAF, 429 rate-limit, 503 maintenance) or `ThrottlerGuard` before controller dispatch record `path = '[unmatched]'` in `RequestLog` and `MonitoringService`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-008",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/architecture/REALTIME-ARCHITECTURE.md:141",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "- **`API-008` (`PRESENT_BUT_UNREACHABLE` / dead frontend code, HIGH confidence):** `apps/admin/src/hooks/useWebSocket.ts` (180 lines) exports `useWebSocket` (ra",
+      "detail_line": "| **`API` (10)** | `API-001` (`PaidDuelsService.cancelRoom` single-replica listeners), `API-002` (`SecurityEnforcerMiddleware` local cache invalidation only), `API-003` (`PetService` hourly retrain lacks Redis lock), `API-004` (`DuelsGateway` ignores `deletedAt`/Redis `revoked:user:*`), `API-005` (Enterprise crons absent), `API-006` (`requestMonitor` runs before `tw_vid` cookie generation), `API-007` (`[unmatched]` path logging on middleware blocks), `API-008` (Dead `useWebSocket.ts`), `API-009` (`client-telemetry` missing perm & CMS `TOURNAMENT_READ` quirk), `API-010` (3 Pet `403` disabled routes) | [BACKEND-ARCHITECTURE.md](../architecture/BACKEND-ARCHITECTURE.md), [BACKEND-OVERVIEW.md](../backend/BACKEND-OVERVIEW.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-009",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/backend/API-CALLER-MATRIX.md:29",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "| **TOTAL** | **461** | **100.0%** | **0 broken client-to-API path strings (`API-009` permissions quirk & `FE-001` missing `/practice` mobile route documented s",
+      "detail_line": "| **TOTAL** | **461** | **100.0%** | **0 broken client-to-API path strings (`API-009` permissions quirk & `FE-001` missing `/practice` mobile route documented separately)** |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "API-010",
+      "domain": "API",
+      "extracted_source_ref": "docs/project-intelligence/backend/AUTHENTICATION-AND-AUTHORIZATION.md:133",
+      "canonical_doc": "architecture/BACKEND-ARCHITECTURE.md",
+      "summary": "2. **`API-010` (Unconditional 403 Routes on `PetController`):** `GET /v1/pet/collective-model`, `GET /v1/pet/psychology`, and `PUT /v1/pet/psychology` (`pet.con",
+      "detail_line": "| `API` | Backend Pipeline, Multi-Replica & Socket Gateways | **10** | `API-001`..`API-010` | [BACKEND-ARCHITECTURE.md](../architecture/BACKEND-ARCHITECTURE.md), [API-CALLER-MATRIX.md](../backend/API-CALLER-MATRIX.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ARCH-001",
+      "domain": "ARCH",
+      "extracted_source_ref": "docs/project-intelligence/architecture/SHARED-PACKAGES.md:224",
+      "canonical_doc": "architecture/SHARED-PACKAGES.md",
+      "summary": "## 4. Duplicated & Divergent Contracts Across Apps (`ARCH-001`, `ARCH-002`, `ARCH-004`, `ARCH-006`)",
+      "detail_line": "| **`ARCH-004` Mobile Math Regex** | `apps/mobile/src/lib/math.ts:1-42` vs `content-blocks.ts:406-506` | Mobile replaces LaTeX with Unicode via regexes rather than consuming `parseMathSegments` / `ContentBlock[]`. | Cannot render structured tables, code blocks, passages, or complex formulas (`ARCH-001`). |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ARCH-002",
+      "domain": "ARCH",
+      "extracted_source_ref": "docs/project-intelligence/architecture/SHARED-PACKAGES.md:224",
+      "canonical_doc": "architecture/SHARED-PACKAGES.md",
+      "summary": "## 4. Duplicated & Divergent Contracts Across Apps (`ARCH-001`, `ARCH-002`, `ARCH-004`, `ARCH-006`)",
+      "detail_line": "| **`ARCH-002` Missing Pet Practice Route** | `apps/api/src/pet/pet.service.ts:2736-2828` vs `pet-registry.ts` & `apps/mobile/src/lib/routes.ts` | Backend recommends `/practice?...` routes absent from `PET_PAGE_REGISTRY` (40 entries) and mobile router. | Deep link hits `+not-found.tsx` (`BROKEN`). |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ARCH-003",
+      "domain": "ARCH",
+      "extracted_source_ref": "docs/project-intelligence/architecture/APPLICATION-ARCHITECTURE.md:38",
+      "canonical_doc": "architecture/SHARED-PACKAGES.md",
+      "summary": "| `apps/api/src/questions/questions.controller.ts` | 528 | 290\u2013528 | Question review & admin endpoints (RBAC check `ARCH-003`) |",
+      "detail_line": "| **`ARCH-003` RBAC Drift** | `apps/api/src/questions/questions.controller.ts:400,485` vs `permissions.ts:6-7` | Uses `Permission.CONTENT_WRITE` on review routes instead of `Permission.CONTENT_REVIEW`. | Incorrect role authorization on question review endpoints. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ARCH-004",
+      "domain": "ARCH",
+      "extracted_source_ref": "docs/project-intelligence/architecture/SHARED-PACKAGES.md:224",
+      "canonical_doc": "architecture/SHARED-PACKAGES.md",
+      "summary": "## 4. Duplicated & Divergent Contracts Across Apps (`ARCH-001`, `ARCH-002`, `ARCH-004`, `ARCH-006`)",
+      "detail_line": "| **`ARCH-004` HTML Allowlist Drift** | `apps/admin/src/components/MathText.tsx:6-27` vs `packages/shared/src/content-blocks.ts:280-301` | Admin `SAFE_HTML_ELEMENTS` permits `span` and omits `pre`; shared `SAFE_HTML_TAGS` permits `pre` and omits `span`. | `<pre>` stripped in Admin preview or `<span>` stripped on API ingest. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ARCH-005",
+      "domain": "ARCH",
+      "extracted_source_ref": "docs/project-intelligence/architecture/APPLICATION-ARCHITECTURE.md:299",
+      "canonical_doc": "architecture/SHARED-PACKAGES.md",
+      "summary": "| **`ARCH-005`** | `STUB_OR_PLACEHOLDER` / `CONFIGURED_BUT_NOT_CONSUMED` | `HIGH` | `PaytmProvider` throws unimplemented error (`providers.ts:303-320`); `crm.co",
+      "detail_line": "- Payment provider architecture notes `PaytmProvider` (`apps/api/src/payments/providers.ts:303-320`) remains a `STUB_OR_PLACEHOLDER` throwing `'Paytm integration is not available yet'` (`ARCH-005`), and `apps/api/package.json` includes unused `@prisma/adapter-pg` / `pg` dependencies.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "ARCH-006",
+      "domain": "ARCH",
+      "extracted_source_ref": "docs/project-intelligence/architecture/SHARED-PACKAGES.md:224",
+      "canonical_doc": "architecture/SHARED-PACKAGES.md",
+      "summary": "## 4. Duplicated & Divergent Contracts Across Apps (`ARCH-001`, `ARCH-002`, `ARCH-004`, `ARCH-006`)",
+      "detail_line": "| **`ARCH-006` Manifest Query Sync** | `packages/shared/src/proctoring.ts:170-187` vs `apps/mobile/modules/device-integrity/android/src/main/AndroidManifest.xml:4-30` | `DEFAULT_BLOCKED_APPS` (16 apps) must be manually mirrored in `<queries>` (which also adds 9 root/hook packages). | Admin additions to `blockedApps` fail Android 11+ visibility until a native rebuild. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-001",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/BOTS-AND-FAIRNESS.md:46",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "## 3. Bot Identity & Disclosure Audit (`CMP-001`)",
+      "detail_line": "| **`CMP-001`** | Undisclosed bot identity in free & paid duels (`pseudoId()`, no `isBot` in student API/UI) | Fairness / Trust | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-002",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/BOTS-AND-FAIRNESS.md:77",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "## 5. Paid Duel Outcome Manipulation (`targetOutcome`) & Answering Engine (`CMP-002`)",
+      "detail_line": "| **`CMP-002`** | Active paid-duel bot outcome rigging (`targetOutcome` answer flipping & speed warping) | Fairness / P&L | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-003",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/BOTS-AND-FAIRNESS.md:40",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`CMP-003`** | Code Misrepresentation | Gateway comment falsely claims `\"Bots only ever join free, no-reward ranked duels\"`, directly contradicted by `fillPa",
+      "detail_line": "| **`CMP-003`** | Code Misrepresentation | Gateway comment falsely claims `\"Bots only ever join free, no-reward ranked duels\"`, directly contradicted by `fillPaidRoomsWithBots` in the same file. | `duels.gateway.ts:445` vs `L280-415` | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-004",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/BOTS-AND-FAIRNESS.md:115",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "## 6. Impact on Rankings, Rewards & Platform P&L (`CMP-004`, `CMP-013`)",
+      "detail_line": "| **`CMP-004`** | Free bot duels update competitive Elo, streaks, XP, and public `v1/duels/leaderboard` | Competitive Integrity | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-005",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/PROCTORING-AND-ANTI-CHEAT.md:61",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "## 4. Behavioral Monitoring, Enforcement & `strictMode` Contradiction (`CMP-005`)",
+      "detail_line": "| **`CMP-005`** | `proctoring.policy.strictMode: true` default auto-terminates on first strict `DEVICE` flag despite UI copy claiming only repeated `APP_SWITCH`/`MULTIPLE_FACES` auto-submit | Proctoring Policy | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-006",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-DUELS-TOURNAMENTS-PROCTORING.md:72",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`TournamentsService`** (`1\u2013459`) | 5s `autoAdvance` (`L108-159`), `move` (`L172-177`), `endLive`, `cancel`, `update` (`MATERIAL_FIELDS`), `policyViolations`",
+      "detail_line": "| **`TournamentsService`** (`1\u2013459`) | 5s `autoAdvance` (`L108-159`), `move` (`L172-177`), `endLive`, `cancel`, `update` (`MATERIAL_FIELDS`), `policyViolations`",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-007",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-DUELS-TOURNAMENTS-PROCTORING.md:73",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`RegistrationsService`** (`1\u2013259`) | `eligibility`, `state`, `register`, `cancel`, `promoteWaitlist`, `cancelAll`, `mine` | Hard-locked to `payments.createC",
+      "detail_line": "| **`CMP-007`** | Tournament registrations hard-locked to `createCoinOrder`; gateway `CheckoutSheet` unreachable; editor labels `\u20b9` while client displays coins | Commerce / UX | `PARTIALLY_IMPLEMENTED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-008",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/COMPETITION-OVERVIEW.md:95",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`CMP-008`** | Duplicate background/app-switch auto-submit enforcement paths (`APP_BACKGROUND` vs `APP_SWITCH`) | Exam Integrity | `IMPLEMENTED_SOURCE_VERIFI",
+      "detail_line": "| **`CMP-008`** | Duplicate background/app-switch auto-submit enforcement paths (`APP_BACKGROUND` vs `APP_SWITCH`) | Exam Integrity | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-009",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-DUELS-TOURNAMENTS-PROCTORING.md:62",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`DuelsGateway`** (`1\u2013892`) | `/duels`; `afterInit`, `queue:join/leave`, `matchmake` (1s), `startPaidRooms`, `fillPaidRoomsWithBots` (`L280-415`), `start` (`",
+      "detail_line": "| **`CMP-009`** | Paid duel UI forfeit scores an instant loss (losing entry coins), whereas timeout abandonment refunds; zero anti-cheat on 1v1 duels | Fairness / Recovery | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-010",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-DUELS-TOURNAMENTS-PROCTORING.md:62",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`DuelsGateway`** (`1\u2013892`) | `/duels`; `afterInit`, `queue:join/leave`, `matchmake` (1s), `startPaidRooms`, `fillPaidRoomsWithBots` (`L280-415`), `start` (`",
+      "detail_line": "| **`CMP-010`** | Single-process memory state coupling in `DuelsGateway` requires dedicated single-worker routing | Scalability / HA | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-011",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-DUELS-TOURNAMENTS-PROCTORING.md:74",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`ResultsService`** (`1\u2013396`) | `generate`, `act`, `finalize`, `reopen` (`L162-180`), `rewards` (`L182-239`), `forStudent`, `forAdmin`, `proctorEvents`, `war",
+      "detail_line": "- **`reopen()` State Machine Bypass (`CMP-011`):** `ResultsService.reopen()` (`results.service.ts:162-180`) sets `Tournament.status` back from `FINAL` to `IN_REVIEW` directly inside a Prisma transaction, even though `TOURNAMENT_TRANSITIONS.FINAL` (`enums.ts:59-70`) only permits `['REWARDS_APPROVED', 'CLOSED']`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-012",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-DUELS-TOURNAMENTS-PROCTORING.md:83",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "| **`ProctorGateway`** (`1\u2013101`) | `/proctor`; `hb` heartbeat -> `{ reattestDue }`, admin `watch`, student `s:${sessionId}` | `live:start` / `live:stop` events",
+      "detail_line": "| **`CMP-012`** | Mobile `useProctoring` swallows `reattest` errors, ignores `reattestDue` on web, and streams `LIVE` video unconditionally from preflight rather than listening to `live:start`/`live:stop` | Proctoring Client | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "CMP-013",
+      "domain": "CMP",
+      "extracted_source_ref": "docs/project-intelligence/competitions/BOTS-AND-FAIRNESS.md:115",
+      "canonical_doc": "competitions/COMPETITION-OVERVIEW.md",
+      "summary": "## 6. Impact on Rankings, Rewards & Platform P&L (`CMP-004`, `CMP-013`)",
+      "detail_line": "| **`CMP-013`** | Paid bot win ledger credits `PLATFORM_REVENUE` with full `entryPaise` while mutating `BotPersona.coinBalance` by `prizeCoins`, and `adminOffers()` counts fees on bot/promo rooms | Financial Accounting | `IMPLEMENTED_SOURCE_VERIFIED` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-001",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:44",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "## 3. Master Integrity Findings (`DB-001` \u2013 `DB-012`)",
+      "detail_line": "### DB-001: Three Dead / Unreachable Schema Models (`PRESENT_BUT_UNREACHABLE`, Confidence: HIGH)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-002",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:56",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-002: `DataRetentionPolicy` & `ScheduledExport` Lack Automated Workers (`PARTIALLY_IMPLEMENTED`, Confidence: HIGH)",
+      "detail_line": "- **GDPR & Retention Gaps (`SEC-007`, `DB-002/003/010/012`):** Account deletion blanks only `User` table columns leaving PII in `Order`, `RequestLog`, `VisitorSession`, `ProctorSession`/`Snapshot`, `Redemption`, `SupportTicketMessage`; `DataRetentionPolicy`, `ScheduledExport`, `AlertRule`, and `Runbook.autoExecute` have **0** cron workers (`API-005`, `ADM-023..027`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-003",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:66",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-003: Account Deletion / GDPR Erasure Retains Secondary PII (`PARTIALLY_IMPLEMENTED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-004",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:75",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-004: Migration `20261206190000_enterprise_admin` Applied Out-of-Band (`IMPLEMENTED_SOURCE_VERIFIED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-005",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:81",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-005: Schema-vs-Postgres Structural Drifts (`IMPLEMENTED_AND_RUNTIME_VERIFIED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-006",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:94",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-006: Missing Foreign Keys & Polymorphic Orphan Risks (`PARTIALLY_IMPLEMENTED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-007",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:103",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-007: Postgres `NULL` Uniqueness Pitfall & Concurrency Protections (`IMPLEMENTED_SOURCE_VERIFIED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-008",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:114",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-008: String-Typed Enums & Integer Range Differences in Enterprise & Ledger (`IMPLEMENTED_SOURCE_VERIFIED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-009",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:120",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-009: `Question` Deletion Protection vs `PracticeSession` Array Dangling IDs (`PARTIALLY_IMPLEMENTED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-010",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:127",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-010: Unused `RefreshToken.replacedBy` & Unbounded Token Accumulation (`CONFIGURED_BUT_NOT_CONSUMED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-011",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:133",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "### DB-011: Dual Question Classification Storage (`IMPLEMENTED_SOURCE_VERIFIED`, Confidence: HIGH)",
+      "detail_line": "| **`DB` (12)** | `DB-001` (3 dead models: `NotificationChannel`, `PaymentProvider`, `DataSubjectRequest`), `DB-002` (Retention/ScheduledExport unscheduled), `DB-003` (GDPR partial erasure), `DB-004` (`20261206190000_enterprise_admin` out-of-band ledger), `DB-005` (`schema.prisma` vs PG triggers/FTS/CHECK drift), `DB-006` (40+ logical FKs w/o DB constraints), `DB-007` (PG `NULL!=NULL` uniqueness workarounds), `DB-008` (String enums/int bounds), `DB-009` (`PracticeSession` questionIds array dangling refs), `DB-010` (`RefreshToken.replacedBy` unused & unbounded growth), `DB-011` (Dual taxonomy storage on `Question`), `DB-012` (Telemetry vs `RequestLog` PII retention asymmetry) | [DATA-INTEGRITY.md](../database/DATA-INTEGRITY.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "DB-012",
+      "domain": "DB",
+      "extracted_source_ref": "docs/project-intelligence/database/DATA-INTEGRITY.md:44",
+      "canonical_doc": "database/DATA-INTEGRITY.md",
+      "summary": "## 3. Master Integrity Findings (`DB-001` \u2013 `DB-012`)",
+      "detail_line": "### DB-012: Telemetry vs RequestLog PII Storage Asymmetry (`IMPLEMENTED_SOURCE_VERIFIED`, Confidence: HIGH)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FE-001",
+      "domain": "FE",
+      "extracted_source_ref": "docs/project-intelligence/frontend/API-INTEGRATION.md:86",
+      "canonical_doc": "frontend/FRONTEND-OVERVIEW.md",
+      "summary": "## 5. Unwired Backend Modules (`BACKEND_ONLY` \u2014 `FE-001`)",
+      "detail_line": "| **Practice & Learning Roadmap** | *(None in `apps/mobile/src/app/`)* | *(None; helper utilities `apps/mobile/src/lib/animated.ts` & `apps/mobile/src/pet/rng.ts` are active across UI/Pet motion)* | Backend `/v1/practice/*` (`PracticeModule`, 14 endpoints); Pet hints still emit `/practice?...` (`FE-001`) | `NOT_IMPLEMENTED` / `BACKEND_ONLY` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FE-002",
+      "domain": "FE",
+      "extracted_source_ref": "docs/project-intelligence/frontend/COMPONENT-INVENTORY.md:48",
+      "canonical_doc": "frontend/FRONTEND-OVERVIEW.md",
+      "summary": "| `ReviewItem.tsx` | `ReviewItem` (`:15`) | Expandable question review card formatting question, single `imageUrl`, options, and plain `solutionEn/Hi` with `for",
+      "detail_line": "- **Legacy Mobile Question Renderer (`ARCH-004`, `QB-004`, `QB-005`, `FE-002`, `UX-007`):** `exam/[attemptId].tsx`, `ReviewItem.tsx`, and `duels/play.tsx` still use Unicode regex `formatMath()`, ignore `contentBlocks`, `solutionBlocks`, `solutionDetails`, `passage`, option images, and `solutionImageUrl` (`ReviewItem.tsx:53,64-69`), and `duels/play.tsx:281` omits `resolveMediaUrl()`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FE-003",
+      "domain": "FE",
+      "extracted_source_ref": "docs/project-intelligence/frontend/LOCALIZATION.md:52",
+      "canonical_doc": "frontend/FRONTEND-OVERVIEW.md",
+      "summary": "## 4. Defects Found (`FE-003`, `FE-004`, `FE-005`, `FE-006`)",
+      "detail_line": "### 4.2 Unconsumed Localization Controls & Hardcoded Strings (`FE-003`, `FE-004`, `FE-006`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FE-004",
+      "domain": "FE",
+      "extracted_source_ref": "docs/project-intelligence/frontend/LOCALIZATION.md:52",
+      "canonical_doc": "frontend/FRONTEND-OVERVIEW.md",
+      "summary": "## 4. Defects Found (`FE-003`, `FE-004`, `FE-005`, `FE-006`)",
+      "detail_line": "### 4.2 Unconsumed Localization Controls & Hardcoded Strings (`FE-003`, `FE-004`, `FE-006`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FE-005",
+      "domain": "FE",
+      "extracted_source_ref": "docs/project-intelligence/frontend/LOCALIZATION.md:52",
+      "canonical_doc": "frontend/FRONTEND-OVERVIEW.md",
+      "summary": "## 4. Defects Found (`FE-003`, `FE-004`, `FE-005`, `FE-006`)",
+      "detail_line": "### 4.1 Missing Translation Keys Called at Runtime (`BROKEN` \u2014 `FE-005`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FE-006",
+      "domain": "FE",
+      "extracted_source_ref": "docs/project-intelligence/frontend/LOCALIZATION.md:52",
+      "canonical_doc": "frontend/FRONTEND-OVERVIEW.md",
+      "summary": "## 4. Defects Found (`FE-003`, `FE-004`, `FE-005`, `FE-006`)",
+      "detail_line": "### 4.2 Unconsumed Localization Controls & Hardcoded Strings (`FE-003`, `FE-004`, `FE-006`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-001",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-MODEL-OVERVIEW.md:48",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "### Core Architectural Thesis (`FIN-001`)",
+      "detail_line": "- **Title:** Financial Findings (`FIN-001` to `FIN-011`), Regulatory Exposure & Operational Dependencies",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-002",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/COMPLETE-REVENUE-STREAMS.md:128",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "## 4. Reporting Discrepancy Warning (`FIN-002`)",
+      "detail_line": "| **FIN-002** | **HIGH** | `BROKEN` / `MISLEADING_METRICS` | **Business Intelligence Double-Counts Revenue & Subtracts Gross From Net:** `MonitoringService.getBusinessMetrics()` (`monitoring.service.ts:760-808`, rendered in `BusinessIntelligence.tsx`) sums `COIN_TOPUP` + `SERIES_PURCHASE` + `TOURNAMENT_ENTRY` gross `PAID` orders without deducting refunds (`totalOrderPaise`), treats `COIN_TOPUP` as revenue (it is `COIN_LIABILITY_PURCHASED`), and computes `duelRevenuePaise = Math.max(0, netRevenue - seriesRev - contestRev)`. `EnterpriseAnalyticsController.ltv()` (`L718-745`) sums both cash and coin `Order`s per user. | Executive BI dashboard and LTV charts massively overstate cash revenue (often 2x\u20133x) and misreport duel earnings vs. authoritative `AdminFinanceController.summary()` (`Finance.tsx`). |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-003",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-CONFIGURATION-MATRIX.md:83",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| `topUpCoinsPerRupee` | `int [1..10000]` | `10` | **Dead config (`FIN-003`):** Rendered in Admin Settings only; top-ups read `CoinPack` table rows | **`CONFIGU",
+      "detail_line": "| **FIN-003** | **MEDIUM-HIGH** | `CONFIGURED_BUT_NOT_CONSUMED` | **Dead Wallet Rate Settings in `AppConfig`:** `wallet.settings.topUpCoinsPerRupee` (`config.ts:380,400`) and `wallet.settings.withdrawalCoinValuePaise` (`config.ts:381,401`) are exposed & edited in `Settings.tsx:28-29`, but **zero backend or mobile files ever read them** (`rg` confirmed). Top-ups rely on `CoinPack` rows; spend/redemption valuation relies strictly on `coinValuePaise` & `RewardItem`. | Admins editing these two fields in Settings expect coin-rate changes that never take effect in checkout or UPI payouts. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-004",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/PAYMENT-ARCHITECTURE.md:91",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "## 4. Enterprise Payment Operations Tables (`FIN-004`)",
+      "detail_line": "| **FIN-004** | **HIGH** | `BROKEN` / `PARTIALLY_IMPLEMENTED` | **Enterprise `RefundWorkflow`, `Settlement`, `Chargeback` Disconnected & Bypassing Dual Approval:** `Settlement`, `Chargeback`, and `RefundWorkflow` tables (`schema.prisma:2948-3006`) have zero automated creation/webhook ingestion paths. Furthermore, `EnterprisePaymentsController.processRefundWorkflow()` (`enterprise-payments.controller.ts:195-220`) bypasses `Refund` dual approval (`autoApprove = true`) and fabricates `'wf_ref_' + id` status `'completed'` if `order.status !== 'PAID'`, without calling Razorpay or ledger reversals. | Creates phantom completed refund states without returning money, bypasses the `> \u20b9500` dual-approver control, and leaves chargeback losses unposted in `LedgerEntry`. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-005",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/REFERRAL-COMMISSIONS.md:45",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "## 3. Three Referral Attribution & Signup Bonus Paths (`FIN-005`)",
+      "detail_line": "| **FIN-005** | **MEDIUM** | `PARTIALLY_IMPLEMENTED` | **Three Divergent Referral Signup Paths:** `AuthService.register()` (`auth.service.ts:71-114`), `AuthService.onboard()` (`L255-294`), and `ReferralService.claim()` (`referral.service.ts:165-244`) each apply invite codes using different `idempotencyKey` prefixes (`ref-welcome:`, `ref-onboard-student:`, `ref-signup-user:`), and `register()` omits `lockReferralGraph`, `assertNoReferralCycle`, and referrer notifications. Additionally, commissions **only** fire on `UPI_CASH` fulfillment >= `minWithdrawalForCommissionPaise` (`wallet.service.ts:679`) and silently suppress when `automaticCoinGrantsEnabled === false`. | Inconsistent UX notifications across registration vs. manual claim; students earning coins solely for Test Series generate 0% recurring commission for referrers (contradicting generic marketing impressions if copy isn't clear). |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-006",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-RISKS-AND-DEPENDENCIES.md:32",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| **FIN-006** | **CRITICAL** | `NOT_IMPLEMENTED` | **Zero GST / TDS Tax Handling & Unimplemented Paytm Stub:** Search across entire monorepo confirmed **zero**",
+      "detail_line": "| **FIN-006** | **CRITICAL** | `NOT_IMPLEMENTED` | **Zero GST / TDS Tax Handling & Unimplemented Paytm Stub:** Search across entire monorepo confirmed **zero** tax calculation, GST invoice fields (GSTIN, SAC, CGST/SGST/IGST split), or Section 194BA TDS withholding on real-money payouts/cash prizes. `PaytmProvider` (`providers.ts:303-320`) is a non-functional stub (`isConfigured() => false`). | Deploying paid competitions, series, or UPI cash payouts in India without GST/TDS infrastructure exposes operators to statutory non-compliance; failover gateway switching to Paytm is impossible. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-007",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-RISKS-AND-DEPENDENCIES.md:33",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| **FIN-007** | **MEDIUM** | `PARTIALLY_IMPLEMENTED` | **Broken `SPONSOR_FUNDS` Accounting & Zero Commercial Ad Billing:** `results.service.ts:195,213` debits `",
+      "detail_line": "| **FIN-007** | **MEDIUM** | `PARTIALLY_IMPLEMENTED` | **Broken `SPONSOR_FUNDS` Accounting & Zero Commercial Ad Billing:** `results.service.ts:195,213` debits `Account.SPONSOR_FUNDS` when approving prizes on `FundingSource.SPONSOR` tournaments, yet **no endpoint or ledger entry ever credits `SPONSOR_FUNDS`**. Separately, `cms.controller.ts` `Banner` (`EVENT_AD` / carousels) has zero paid sponsorship billing, CPM/CPC pricing, or impression-revenue ledger links. | Any cash/coin prize payout on a `SPONSOR`-funded tournament leaves `SPONSOR_FUNDS` permanently negative/unreconciled in `Finance.tsx`. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-008",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-RISKS-AND-DEPENDENCIES.md:34",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| **FIN-008** | **MEDIUM** | `BROKEN` / `ASYMMETRIC` | **Paid Duel Bot-Win Ledger Distortion:** In `paid-duels.service.ts:273-277`, when a bot wins a `PAID` roo",
+      "detail_line": "| **FIN-008** | **MEDIUM** | `BROKEN` / `ASYMMETRIC` | **Paid Duel Bot-Win Ledger Distortion:** In `paid-duels.service.ts:273-277`, when a bot wins a `PAID` room, ledger credits `PLATFORM_PROMO_EXPENSE (entryPaise)` and `PLATFORM_REVENUE (entryPaise)` regardless of `prizeCoins` (which only updates `BotPersona.coinBalance += prizeCoins`). Contrast with human-win where `PLATFORM_REVENUE` only receives the rake `(2*entryCoins - prizeCoins) * cv`. | Overstates `PLATFORM_REVENUE` on bot-win rounds (recognizing 100% of human's entry fee as revenue rather than rake or net bot liability settlement) and fails to trace actual bot virtual coin liability changes cleanly. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-009",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-RISKS-AND-DEPENDENCIES.md:35",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| **FIN-009** | **HIGH** | `IMPLEMENTED_SOURCE_VERIFIED` | **Online Gaming Act & Minor Protection Dependency:** Real-money paid tournaments (`policy.money`), `U",
+      "detail_line": "| **FIN-009** | **HIGH** | `IMPLEMENTED_SOURCE_VERIFIED` | **Online Gaming Act & Minor Protection Dependency:** Real-money paid tournaments (`policy.money`), `UPI_CASH` cashouts (`wallet.settings.upiPayoutsEnabled`), and paid duels (`duels.paid.enabled`) are gated OFF by default in `config.ts`. Notice however that `wallet.settings.coinValuePaise` revalues existing liability dynamically **without posting ledger revaluation entries**, and admin manual coin adjustments (`WalletService.adjust`) require only single-admin `WALLET_WRITE` without dual approval! | Single compromised `WALLET_WRITE` admin can mint arbitrary `EARNED` coins -> convert to UPI/vouchers without dual approval (above \u20b9500 cashout still needs a 2nd admin to *fulfill* UPI, but `MERCH`/`VOUCHER` do not!). |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-010",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-RISKS-AND-DEPENDENCIES.md:36",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| **FIN-010** | **MEDIUM** | `NOT_IMPLEMENTED` | **Manual UPI Payouts Only:** There is zero RazorpayX / Cashfree Payouts API integration. Fulfilling `UPI_CASH`",
+      "detail_line": "| **FIN-010** | **MEDIUM** | `NOT_IMPLEMENTED` | **Manual UPI Payouts Only:** There is zero RazorpayX / Cashfree Payouts API integration. Fulfilling `UPI_CASH` (`wallet.service.ts:640-694`) requires an admin to pay externally and paste a manual `payoutRef`. Also, `GameCoinsService` daily earn cap (`walletTxn` sum of `type = 'GAME_REWARD'`) shares the same `GAME_REWARD` type with referral bonuses/commissions (`game-coins.service.ts:25`), causing referral payouts to consume a user's study check-in cap. | Manual payout ops overhead at scale + UTR typo risk; referrers receiving commissions cannot claim daily check-in coins on busy days. |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "FIN-011",
+      "domain": "FIN",
+      "extracted_source_ref": "docs/project-intelligence/business/BUSINESS-RISKS-AND-DEPENDENCIES.md:37",
+      "canonical_doc": "business/BUSINESS-RISKS-AND-DEPENDENCIES.md",
+      "summary": "| **FIN-011** | **LOW-MEDIUM** | `IMPLEMENTED_SOURCE_VERIFIED` | **Failed Gateway Refund Leaves `Order.status = 'REFUND_PENDING'`:** In `payments.service.ts:622",
+      "detail_line": "| **FIN-011** | **LOW-MEDIUM** | `IMPLEMENTED_SOURCE_VERIFIED` | **Failed Gateway Refund Leaves `Order.status = 'REFUND_PENDING'`:** In `payments.service.ts:622-630`, when `RazorpayProvider.refund()` throws, `Refund.status` becomes `'FAILED'` and `TopupRefundHold` coins are released back to `purchased`, but `Order.status` remains `'REFUND_PENDING'` (`L625`) instead of returning to `'PAID'`. | Blocked subsequent self/admin operations expecting `Order.status === 'PAID'`, though `requestRefund` itself accepts `['PAID', 'REFUND_PENDING']` (`L539`). |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-001",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-PRACTICE-ATTEMPTS-TESTS-RESULTS.md:41",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "## 2. `PracticeModule` (`apps/api/src/practice/`) \u2014 `BACKEND_ONLY` (`LRN-001`)",
+      "detail_line": "- **Status (`LRN-001`):** `BACKEND_ONLY` (`apps/mobile` makes zero calls to `/v1/practice/*`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-002",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/user-flows/PRACTICE-JOURNEYS.md:39",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "### 2.1 Current Student Reality on Mobile (`LRN-001`, `LRN-002`)",
+      "detail_line": "- **`LRN-002` (`BROKEN` Pet Links):** `PetService` generates `/practice?...` recommendations that hit `+not-found.tsx`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-003",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/learning/LEARNING-SYSTEM-OVERVIEW.md:108",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "| Learning Roadmaps (Steps / User Progress) | `NOT_IMPLEMENTED` (`LRN-003`) | `NOT_IMPLEMENTED` | None | [ROADMAP-ENGINE.md](./ROADMAP-ENGINE.md) |",
+      "detail_line": "| Official Syllabus Tree (`/v1/catalog/exams/:slug/syllabus`) | `IMPLEMENTED_SOURCE_VERIFIED` | `NOT_IMPLEMENTED` (`LRN-003`) | Catalog admin/DB | [ROADMAP-ENGINE.md](./ROADMAP-ENGINE.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-004",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/learning/EDUCATIONAL-AI.md:76",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "## 5. Known Limitations (`LRN-004`)",
+      "detail_line": "NoPractice -.->|\"Unconnected (LRN-001, LRN-004)\"| PracticeSvc",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-005",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/learning/LEARNING-ANALYTICS.md:68",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "## 4. Known Limitations & Discrepancies (`LRN-005`, `LRN-007`)",
+      "detail_line": "- **`LRN-005` (Dual Silos):** Mock `AttemptsService` never updates `UserTopicMastery`, empirical question stats, or `streakDays`; `HomeController`, `MissionsService`, `AttemptsService.analytics()`, and `AttemptsService.mistakes()` ignore `PracticeSession`/`PracticeAnswer`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-006",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/learning/XP-STREAKS-AND-ACHIEVEMENTS.md:93",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "## 5. Achievements & Badges Audit (`LRN-006`)",
+      "detail_line": "| Standalone Achievements / Badges System | `NOT_IMPLEMENTED` (`LRN-006`) | `NOT_IMPLEMENTED` (Pet cue only) | None | [XP-STREAKS-AND-ACHIEVEMENTS.md](./XP-STREAKS-AND-ACHIEVEMENTS.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-007",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/learning/LEARNING-ANALYTICS.md:68",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "## 4. Known Limitations & Discrepancies (`LRN-005`, `LRN-007`)",
+      "detail_line": "- **Related Findings:** `LRN-001` (`PracticeModule` `BACKEND_ONLY`), `LRN-005` (`AttemptsService` & `HomeController` / `MissionsService` disconnected from `PracticeSession`/`PracticeAnswer`/`UserTopicMastery`), `LRN-007` (FTS `LIMIT 500` pre-examId truncation, `EXAM`-mode premature DB fields, `examIntelligence` row double-count), `LRN-008` (`GET /v1/home` mission side effect).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-008",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/backend/modules/MODULES-PRACTICE-ATTEMPTS-TESTS-RESULTS.md:128",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "- **Related Findings:** `LRN-001` (`PracticeModule` `BACKEND_ONLY`), `LRN-005` (`AttemptsService` & `HomeController` / `MissionsService` disconnected from `Prac",
+      "detail_line": "- **Related Findings:** `LRN-001` (`PracticeModule` `BACKEND_ONLY`), `LRN-005` (`AttemptsService` & `HomeController` / `MissionsService` disconnected from `PracticeSession`/`PracticeAnswer`/`UserTopicMastery`), `LRN-007` (FTS `LIMIT 500` pre-examId truncation, `EXAM`-mode premature DB fields, `examIntelligence` row double-count), `LRN-008` (`GET /v1/home` mission side effect).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "LRN-009",
+      "domain": "LRN",
+      "extracted_source_ref": "docs/project-intelligence/learning/LEARNING-SYSTEM-OVERVIEW.md:15",
+      "canonical_doc": "learning/LEARNING-SYSTEM-OVERVIEW.md",
+      "summary": "This document establishes the authoritative system map of Testwise's learning architecture across `apps/api`, `apps/mobile`, `packages/shared`, and PostgreSQL (",
+      "detail_line": "| `LRN` | Practice Engine, Roadmaps, Mastery & Educational AI | **9** | `LRN-001`..`LRN-009` | [LEARNING-SYSTEM-OVERVIEW.md](../learning/LEARNING-SYSTEM-OVERVIEW.md), [MODULES-PRACTICE-ATTEMPTS-TESTS-RESULTS.md](../backend/modules/MODULES-PRACTICE-ATTEMPTS-TESTS-RESULTS.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-001",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/BACKEND-PERFORMANCE.md:45",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "### 3.1 Per-Request Write Amplification (`PERF-001`, Critical)",
+      "detail_line": "| `PERF-001` | **Critical** | `request-monitor.ts:20-47`, `telemetry.service.ts:503-546`, `monitoring.service.ts:102-108` | Every non-`/health` HTTP response triggers `monitoring.logRequest` (1 `INSERT RequestLog`) + `telemetry.recordHttpActivity` (`SELECT PetPreference` + `UPSERT VisitorSession`), multiplying DB write QPS 3x per request with no batching (`pending >= 100` cap). | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-002",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/BACKEND-PERFORMANCE.md:53",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "### 3.2 Payment Gateway Lock Hold (`PERF-002`, High)",
+      "detail_line": "| `PERF-002` | **High** | `payments.service.ts:156-199` | `PaymentsService.createOrder()` holds a Prisma transaction + `pg_advisory_xact_lock` across up to 2 external Razorpay HTTP requests (`10_000ms` timeout each), starving the 25-slot connection pool under gateway latency. | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-003",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/BACKEND-PERFORMANCE.md:58",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "### 3.3 Heavy Student Read Endpoints: `/v1/home` & `/v1/store/*` (`PERF-003`, High)",
+      "detail_line": "| `PERF-003` | **High** | `cms.controller.ts:86-106`, `store.service.ts:37-65,523-562,742-776`, `home.tsx:707-711` | `/v1/home` loads full `Attempt.paper` JSON blobs for `continueLearning` + ~9 queries every 30s (`home.tsx`); `/v1/store/browse` & `marketplace` load ALL `PUBLISHED` `TestSeries` with deep nested `tests -> questions -> subject` joins in Node memory on every request. | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-004",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/QUESTION-BANK-SCALABILITY.md:44",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "## 4. Confirmed Scalability & Correctness Bottlenecks (`PERF-004`)",
+      "detail_line": "| `PERF-004` | **High** | `practice.service.ts:170-265,771-820,1422-1440,2055-2101`, `intelligence.service.ts:538-924`, `catalog.controller.ts:85-133,341-368`, `questions.service.ts:302-317`, `duels.service.ts:57-68`, `tests.service.ts:215-236` | QB ~83k+ scaling hot spots: English-only FTS misses `textHi`; `exploreQuestions` raw subquery drops exam/difficulty/subtopic filters & caps `LIMIT 500`; `fetchBoundedCandidates` `maxSkip = 4000` sample bias; `EXAM` completion loops `270+` sequential SQL statements inside 1 tx; uncached `GROUPING SETS` & `examIntelligence` 12-query fan-out; `take: 2000/3000` JS shuffles. | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-005",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/REALTIME-SCALABILITY.md:46",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "## 4. Realtime & Worker Bottlenecks (`PERF-005`)",
+      "detail_line": "| `PERF-005` | **High** | `duels.gateway.ts:68-80,144,230-260`, `answer-analysis.service.ts:30-38,107-118`, `push.worker.ts:43-147` | Single-node `worker` lock-in: in-memory duel state prevents horizontal WebSocket scaling; 1s `matchmake()` polls `paid.matchedRooms()`; `peersOf` loads entire finished tournament `Attempt` + `paper` JSON into RAM (`max 3` map); `PushWorker` sends provider HTTP batches sequentially. | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-006",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/BACKEND-PERFORMANCE.md:68",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "### 3.4 Heavy Admin Monitoring & Analytics Queries (`PERF-006`, Medium)",
+      "detail_line": "| `PERF-006` | **Medium** | `monitoring.service.ts:112-330,698-858,911-942`, `ApiMonitoring.tsx:164-207`, `SecurityDashboard.tsx:172-176`, `ttl-cache.ts:18,29` | Uncached heavy analytics/monitoring queries (`getBusinessMetrics` ~20 parallel aggregations, `take: 50000` duels scan, full-table `RequestLog` counts); Admin UIs poll `/live` every 10s\u201330s; `TtlCache` runs O(1) full `.clear()` on capacity overflow triggering cold-cache thundering herds. | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-007",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/FRONTEND-PERFORMANCE.md:57",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "| `dist/assets/index-BbEGGH6f.js` | **767.83 kB** | 176.71 kB | Core app entry exceeds 500 kB Vite limit (`PERF-007`) |",
+      "detail_line": "| `PERF-007` | **Medium** | `apps/admin` bundle (`builds.log:232-236`), `apps/mobile/src/app/(tabs)/store.tsx:737-778` | Admin Vite bundle ships oversized chunks (`index-BbEGGH6f.js` `767.83 kB`, `LiveProctorVideo-BVdrxfFv.js` `613.82 kB`, `MathText-Bu5ZofRx.js` `268.92 kB`); mobile store catalog renders paginated cards inside non-virtualized `<ScrollView>` via `.map()`. | `IMPLEMENTED_SOURCE_VERIFIED` (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PERF-008",
+      "domain": "PERF",
+      "extracted_source_ref": "docs/project-intelligence/performance/MEASURED-BENCHMARKS.md:71",
+      "canonical_doc": "performance/PERFORMANCE-OVERVIEW.md",
+      "summary": "## 5. Audit of Repository Load-Test Scripts (`PERF-008`)",
+      "detail_line": "| `PERF-008` | **Medium** | `apps/api/scripts/{load-test-auth.mjs,load-test-comprehensive.mjs}`, `api-jest-real.log` | Existing auth & comprehensive load-test scripts target 5\u20136 non-existent routes (`/v1/tests`, `/v1/questions`, `/v1/duels/matchmaking/queue`, `/v1/pet/state`, `/v1/notifications`, `/v1/users/me`), producing invalid 404 benchmarks; real-DB Jest takes `348.014s` (`238s+` specs + `178s` AdmZip import specs). | `BROKEN` (load scripts) / `IMPLEMENTED_AND_RUNTIME_VERIFIED` (Jest) (`HIGH`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-001",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/LEARNING-RECOMMENDATIONS.md:44",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "### B. Critical Bug: Server Generates Broken `/practice` Deep Links (`PET-001`, `BROKEN`, `HIGH`)",
+      "detail_line": "| **Practice deep-link enrichment (`/practice?...`)** | Server -> Client (`pet.service.ts:2731-2831`) | Server rewrites `practice` rec routes to `/practice?...`, missing in mobile | `BROKEN` (`PET-001`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-002",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/COLLECTIVE-LEARNING.md:30",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 2. Why Student Endpoints Return `403 ForbiddenException` (`PET-002`)",
+      "detail_line": "| **Student psychology / collective-model APIs** | Server (`PetController` `GET /collective-model`, `GET/PUT /psychology`) | Explicitly throw `403 ForbiddenException` | `IMPLEMENTED_BUT_DISABLED` (`PET-002`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-003",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/PERSONALIZATION.md:32",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 2. Dual Disconnected Psychology Architectures (`PET-003`)",
+      "detail_line": "| **On-device psychology & local pattern helpers** | Client (`psychologyProfiler.ts`, `tracker.ts`, `collectiveLearning.ts`) | Local storage only; `computeLocalPatterns`/`mergeModels` unreachable dead code | `PARTIALLY_IMPLEMENTED` (`PET-003`, `PET-005`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-004",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/EXPERIMENTS-AND-CAMPAIGNS.md:40",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "### B. Multi-Variant `ABExperiment` (`PetExperimentAssignment`, `PET-004`)",
+      "detail_line": "| **On-device `revenueCampaigns` & `messageTemplates` optimization** | Client (`revenueOptimizer.ts`, `PetProvider.tsx`) | Receives redacted `[]` arrays from `pet.published`; falls back to `generateBaselineActions()` | `PARTIALLY_IMPLEMENTED` (`PET-004`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-005",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/COLLECTIVE-LEARNING.md:71",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 5. Dead Client ML Code & Unconsumed Flags (`PET-005`)",
+      "detail_line": "| **On-device psychology & local pattern helpers** | Client (`psychologyProfiler.ts`, `tracker.ts`, `collectiveLearning.ts`) | Local storage only; `computeLocalPatterns`/`mergeModels` unreachable dead code | `PARTIALLY_IMPLEMENTED` (`PET-003`, `PET-005`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-006",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/ACTION-INVENTORY.md:38",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "| **Referral & Ads** (4) | `SHOW_REFERRAL_PROGRAM`, `COPY_REFERRAL_CODE`, `SHARE_REFERRAL_LINK`, `SHOW_REWARDED_AD` | Routes `/wallet/referral`, copies referral",
+      "detail_line": "| **Rewarded video ads (`rewardedAds`)** | Server (`pet.service.ts:2551, 3058-3065`) | Hardcoded `available: false`, `SHOW_REWARDED_AD` campaigns dropped | `IMPLEMENTED_BUT_DISABLED` (`PET-006`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-007",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/COLLECTIVE-LEARNING.md:61",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 4. Retraining Triggers & Multi-Container Scheduling (`PET-007`)",
+      "detail_line": "| **Collective UCB Bandit model training** | API Process (`PetService.onModuleInit` 1h interval + Admin `POST /train`) | Runs across `api1`, `api2`, `worker` when `collectiveLearning.enabled` is true | `IMPLEMENTED_AND_TEST_VERIFIED` (`PET-007`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-008",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/PET-OVERVIEW.md:87",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "| `node scripts/pet/intelligence-check.mjs` | **FAIL** at L231 (`buildContestAdvice`) | Outdated fixture omits `eligible: true` required by `isContestEligible()",
+      "detail_line": "| `node scripts/pet/intelligence-check.mjs` | **FAIL** at L231 (`buildContestAdvice`) | Outdated fixture omits `eligible: true` required by `isContestEligible()` (`PET-008`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-009",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/LEARNING-RECOMMENDATIONS.md:57",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "### C. What the Mobile Client Actually Inspects (`intelligence.ts`, `PET-009`)",
+      "detail_line": "- **`PET-009` (`PARTIALLY_IMPLEMENTED`, `HIGH`):** Client study advice (`intelligence.ts`) ignores `weakTopics` and Roadmaps; server `testsCompleted` count differs between `getContext()` learning DTO and `rankServerRecommendations`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-010",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/ATTRIBUTION-AND-ANALYTICS.md:73",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 4. Confirmed Aggregation Bug & Limitations (`PET-010`)",
+      "detail_line": "- **`PET-010` (`BROKEN` / `PARTIALLY_IMPLEMENTED`, `MEDIUM`):** `decisionEngine.ts:381-391` conflates `usedToday` with `weeklyPromosShown`; Studio labels `40` registry entries as `\"44-route\"`; `(tabs)/store.tsx:228` uses `pageKey: 'practice'`; `PetProvider.tsx:2795` has dead `if (false)` block.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-011",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/AI-INTEGRATIONS.md:59",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 4. Student Generative AI Endpoints (`BACKEND_ONLY`, `PET-011`)",
+      "detail_line": "| **Student generative AI endpoints (`/v1/student/ai/*`)** | Server (`StudentAiController`, `AiService` -> Coarena) | Real LLM REST integration, **0 callers in `apps/mobile/src/`** | `BACKEND_ONLY` (`PET-011`) / `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "PET-012",
+      "domain": "PET",
+      "extracted_source_ref": "docs/project-intelligence/pet/COMMERCIAL-POLICIES.md:57",
+      "canonical_doc": "pet/PET-OVERVIEW.md",
+      "summary": "## 4. Objective Ethics, Privacy & Manipulative-Design Review (`PET-012`)",
+      "detail_line": "- **`PET-012` (`ETHICS_PRIVACY_NOTE`, `HIGH`):** Strong safety gates (minor/ticket/novice blocks, consent erasure) coexist with opt-out psychometric defaults (`personalizationConsent=true`, `lossAversion`, `instantGratification`, `'urgency'`/`'loss_aversion'` template categories).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-001",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:24",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **1. Practice Question Center (Browse / For You / 9 Modes / Bookmarks / Library)** | `v1/practice/*` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile UI: `NOT_IMP",
+      "detail_line": "| **1. Practice Question Center (Browse / For You / 9 Modes / Bookmarks / Library)** | `v1/practice/*` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile UI: `NOT_IMPLEMENTED`** (No `/practice` route in `apps/mobile/src/app/`) | **YES** (`PUBLISHED_QUESTION_WHERE`) | API returns full `contentBlocks`, `passage`, `solutionBlocks`, `solutionDetails`, `answerSpec` | **QB-001:** Backend + Pet links exist, zero mobile UI |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-002",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:31",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **8. Admin Question Explorer, Rich Editor & Bulk Jobs** | `AdminQuestionsController`, `ImportJobsController`, `AdminTaxonomyController` (`IMPLEMENTED_AND_RUNT",
+      "detail_line": "| **8. Admin Question Explorer, Rich Editor & Bulk Jobs** | `AdminQuestionsController`, `ImportJobsController`, `AdminTaxonomyController` (`IMPLEMENTED_AND_RUNTIME_VERIFIED`) | **Admin (`Questions`, `QuestionEditor`, `Taxonomy`, `Import`)** (`IMPLEMENTED_SOURCE_VERIFIED`) | Displays badge + gate toggle (`contentVerified`, `licenceStatus`) | Full KaTeX, HTML sanitizer, `<dialog>` lightbox, 6 block types, 7 `AnswerSpec` editors, `SolutionDetails` builder, 5-level tree | **QB-002, QB-009:** `/queues?tab=errors` broken link; editing existing questions skips `QuestionAsset` row creation (`QuestionEditor.tsx:954`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-003",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:26",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **3. Mock Tests (Test Series) & Scheduled Proctored Tests** | `AttemptsService` + `TestsService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile (`exam/[attemptI",
+      "detail_line": "| **3. Mock Tests (Test Series) & Scheduled Proctored Tests** | `AttemptsService` + `TestsService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile (`exam/[attemptId].tsx`, `series/[slug].tsx`)** (`LEGACY` renderer) | **NO** (`TestsService.setStatus` checks `status==='APPROVED'` only; `TestEditor` omits filter) | Backend freezes/grades full `contentBlocks`, `solutionDetails`, `AnswerSpec`; **Mobile ignores `contentBlocks`, `passage`, option images, `solutionDetails`** | **QB-003, QB-004, QB-007:** Gate bypass; legacy Unicode `formatMath`; `AttemptsService` never updates `Question` empirical stats |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-004",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:26",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **3. Mock Tests (Test Series) & Scheduled Proctored Tests** | `AttemptsService` + `TestsService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile (`exam/[attemptI",
+      "detail_line": "| **3. Mock Tests (Test Series) & Scheduled Proctored Tests** | `AttemptsService` + `TestsService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile (`exam/[attemptId].tsx`, `series/[slug].tsx`)** (`LEGACY` renderer) | **NO** (`TestsService.setStatus` checks `status==='APPROVED'` only; `TestEditor` omits filter) | Backend freezes/grades full `contentBlocks`, `solutionDetails`, `AnswerSpec`; **Mobile ignores `contentBlocks`, `passage`, option images, `solutionDetails`** | **QB-003, QB-004, QB-007:** Gate bypass; legacy Unicode `formatMath`; `AttemptsService` never updates `Question` empirical stats |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-005",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:28",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **5. Free Real-Time Duels (1v1 / Friend / Bot)** | `DuelsService` + `DuelsGateway` (`IMPLEMENTED_SOURCE_VERIFIED`) | **Mobile (`duels/play.tsx`)** (`LEGACY` +",
+      "detail_line": "| **5. Free Real-Time Duels (1v1 / Friend / Bot)** | `DuelsService` + `DuelsGateway` (`IMPLEMENTED_SOURCE_VERIFIED`) | **Mobile (`duels/play.tsx`)** (`LEGACY` + `BROKEN` media) | **PARTIAL** (Prefers `publishEligible: true`, falls back to any `APPROVED`) | `MCQ_SINGLE` only; `duels.service.ts` extracts `contentBlocks`, **dropped by `duels.gateway.ts:578-584`**, mobile renders `formatMath` + raw `q.imageUrl` **without `resolveMediaUrl()`** | **QB-003, QB-005:** Fallback to non-eligible; no `resolveMediaUrl` (`duels/play.tsx:281`); no passage filter |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-006",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/verification/HISTORICAL-REPORT-RECONCILIATION.md:35",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **`F-08` (AI Enrichment Pipeline)** | Marked `VERIFIED` (\"live LLM execution awaits API key\") | **Partially fixed** / **Incorrect (on DB impact)** | Pipeline",
+      "detail_line": "| **`QB` (13)** | `QB-001` (Practice `/v1/practice/*` `BACKEND_ONLY`), `QB-002` (Broken `?tab=errors` link), `QB-003` (Test/Duel `publishEligible` bypass), `QB-004` (Mobile omits rich `contentBlocks`/`solutionDetails`/`solutionImageUrl`), `QB-005` (`duels.gateway.ts` drops `contentBlocks` & `duels/play.tsx` omits `resolveMediaUrl`), `QB-006` (`3,294` legacy rows lack v5 backfill & AI rows `0`), `QB-007` (`AttemptsService.submit` never updates empirical question calibration), `QB-008` (Python vs TS `canonicalHash` divergence), `QB-009` (Editing questions skips `QuestionAsset` creation), `QB-010` (Hindi blocks stored only on `QuestionTranslation`, not `Question`), `QB-011` (v5 JSONL `MCQ_SINGLE`/schema requires `normalizeAnswerSpec`), `QB-012` (`StudentAiController` blocks standalone `PracticeSession`), `QB-013` (`KEY_DISPUTED` preserves stale `publishEligible: true`) | [QUESTION-BANK-INTEGRATION-MATRIX.md](../question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-007",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-ANALYTICS.md:31",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **Mock / Tournament Attempts Calibration Writeback** | `NOT_IMPLEMENTED` (**Divergence vs `PROGRESS.json` `F-12`**) | `HIGH` | `AttemptsService.submit` (`517-",
+      "detail_line": "| **3. Mock Tests (Test Series) & Scheduled Proctored Tests** | `AttemptsService` + `TestsService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Mobile (`exam/[attemptId].tsx`, `series/[slug].tsx`)** (`LEGACY` renderer) | **NO** (`TestsService.setStatus` checks `status==='APPROVED'` only; `TestEditor` omits filter) | Backend freezes/grades full `contentBlocks`, `solutionDetails`, `AnswerSpec`; **Mobile ignores `contentBlocks`, `passage`, option images, `solutionDetails`** | **QB-003, QB-004, QB-007:** Gate bypass; legacy Unicode `formatMath`; `AttemptsService` never updates `Question` empirical stats |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-008",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/CLASSIFICATION-AND-DEDUPLICATION.md:73",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "1. **Canonical Hash Algorithm Divergence Between Python and TypeScript (`QB-008`):**",
+      "detail_line": "- **Deduplication hash divergence:** `build_v5_bank.py:383-406` hashes case-sensitive NFC text and stores that verbatim into `ImportJobsService` (`import-jobs.service.ts:1347`), whereas `packages/shared/src/content-blocks.ts:746-782` lowercases, NFKC-normalizes, and strips HTML tags (`computeCanonicalHash`) \u2014 causing inconsistent duplicate detection between imported JSONL questions and admin-created/edited questions (**QB-008**).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-009",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:31",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **8. Admin Question Explorer, Rich Editor & Bulk Jobs** | `AdminQuestionsController`, `ImportJobsController`, `AdminTaxonomyController` (`IMPLEMENTED_AND_RUNT",
+      "detail_line": "| **8. Admin Question Explorer, Rich Editor & Bulk Jobs** | `AdminQuestionsController`, `ImportJobsController`, `AdminTaxonomyController` (`IMPLEMENTED_AND_RUNTIME_VERIFIED`) | **Admin (`Questions`, `QuestionEditor`, `Taxonomy`, `Import`)** (`IMPLEMENTED_SOURCE_VERIFIED`) | Displays badge + gate toggle (`contentVerified`, `licenceStatus`) | Full KaTeX, HTML sanitizer, `<dialog>` lightbox, 6 block types, 7 `AnswerSpec` editors, `SolutionDetails` builder, 5-level tree | **QB-002, QB-009:** `/queues?tab=errors` broken link; editing existing questions skips `QuestionAsset` row creation (`QuestionEditor.tsx:954`) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-010",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-SCHEMA.md:99",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "2. **Bilingual Rich-Block Asymmetry:** `QuestionPassage` has `contentBlocksHi` (`schema.prisma:477`), whereas `Question` stores Hindi rich blocks exclusively in",
+      "detail_line": "| **`QB` (13)** | `QB-001` (Practice `/v1/practice/*` `BACKEND_ONLY`), `QB-002` (Broken `?tab=errors` link), `QB-003` (Test/Duel `publishEligible` bypass), `QB-004` (Mobile omits rich `contentBlocks`/`solutionDetails`/`solutionImageUrl`), `QB-005` (`duels.gateway.ts` drops `contentBlocks` & `duels/play.tsx` omits `resolveMediaUrl`), `QB-006` (`3,294` legacy rows lack v5 backfill & AI rows `0`), `QB-007` (`AttemptsService.submit` never updates empirical question calibration), `QB-008` (Python vs TS `canonicalHash` divergence), `QB-009` (Editing questions skips `QuestionAsset` creation), `QB-010` (Hindi blocks stored only on `QuestionTranslation`, not `Question`), `QB-011` (v5 JSONL `MCQ_SINGLE`/schema requires `normalizeAnswerSpec`), `QB-012` (`StudentAiController` blocks standalone `PracticeSession`), `QB-013` (`KEY_DISPUTED` preserves stale `publishEligible: true`) | [QUESTION-BANK-INTEGRATION-MATRIX.md](../question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-011",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-FORMATS.md:99",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "1. **Schema Divergence Between v5 JSONL & Zod (`QB-011`):** Direct ingestion of `data/question-bank-v5/questions.jsonl` bypassing `normalizeAnswerSpec` would fa",
+      "detail_line": "| **`QB` (13)** | `QB-001` (Practice `/v1/practice/*` `BACKEND_ONLY`), `QB-002` (Broken `?tab=errors` link), `QB-003` (Test/Duel `publishEligible` bypass), `QB-004` (Mobile omits rich `contentBlocks`/`solutionDetails`/`solutionImageUrl`), `QB-005` (`duels.gateway.ts` drops `contentBlocks` & `duels/play.tsx` omits `resolveMediaUrl`), `QB-006` (`3,294` legacy rows lack v5 backfill & AI rows `0`), `QB-007` (`AttemptsService.submit` never updates empirical question calibration), `QB-008` (Python vs TS `canonicalHash` divergence), `QB-009` (Editing questions skips `QuestionAsset` creation), `QB-010` (Hindi blocks stored only on `QuestionTranslation`, not `Question`), `QB-011` (v5 JSONL `MCQ_SINGLE`/schema requires `normalizeAnswerSpec`), `QB-012` (`StudentAiController` blocks standalone `PracticeSession`), `QB-013` (`KEY_DISPUTED` preserves stale `publishEligible: true`) | [QUESTION-BANK-INTEGRATION-MATRIX.md](../question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-012",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/EXPLANATIONS-AND-TRANSLATIONS.md:78",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "2. **Practice-Only `StudentAiController` Block (`QB-012`):** Contrary to `PROGRESS.json` `F-20`, `StudentAiController.assertQuestionAccess` (`ai.controller.ts:3",
+      "detail_line": "| **`QB` (13)** | `QB-001` (Practice `/v1/practice/*` `BACKEND_ONLY`), `QB-002` (Broken `?tab=errors` link), `QB-003` (Test/Duel `publishEligible` bypass), `QB-004` (Mobile omits rich `contentBlocks`/`solutionDetails`/`solutionImageUrl`), `QB-005` (`duels.gateway.ts` drops `contentBlocks` & `duels/play.tsx` omits `resolveMediaUrl`), `QB-006` (`3,294` legacy rows lack v5 backfill & AI rows `0`), `QB-007` (`AttemptsService.submit` never updates empirical question calibration), `QB-008` (Python vs TS `canonicalHash` divergence), `QB-009` (Editing questions skips `QuestionAsset` creation), `QB-010` (Hindi blocks stored only on `QuestionTranslation`, not `Question`), `QB-011` (v5 JSONL `MCQ_SINGLE`/schema requires `normalizeAnswerSpec`), `QB-012` (`StudentAiController` blocks standalone `PracticeSession`), `QB-013` (`KEY_DISPUTED` preserves stale `publishEligible: true`) | [QUESTION-BANK-INTEGRATION-MATRIX.md](../question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md) |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "QB-013",
+      "domain": "QB",
+      "extracted_source_ref": "docs/project-intelligence/question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md:32",
+      "canonical_doc": "question-bank/QUESTION-BANK-INTEGRATION-MATRIX.md",
+      "summary": "| **9. Admin Queues (Verify, Duplicates, Reports) & AI Enrichment** | `QuestionsService` + `AiEnrichmentService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Admin (`Q",
+      "detail_line": "| **9. Admin Queues (Verify, Duplicates, Reports) & AI Enrichment** | `QuestionsService` + `AiEnrichmentService` (`IMPLEMENTED_AND_TEST_VERIFIED`) | **Admin (`QuestionQueues`, `QuestionEnrichment`, `QuestionAnalytics`)** (`IMPLEMENTED_SOURCE_VERIFIED`) | Enforces/updates `publishEligible` (except AI key-dispute bug) | Renders full `QuestionFullPreview` w/ side-by-side EN/HI & `SolutionDetails` | **QB-002, QB-013:** Key-dispute leaves `publishEligible: true`; `?tab=errors` lands on Verification tab |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-001",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:41",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-001` \u2014 Paid 1v1 Coin Duel Bot Outcome Steering",
+      "detail_line": "| `SEC-001` | **High** | Competition & Economy | Paid 1v1 coin duel bot outcome steering (`FORCE_HUMAN_WIN` / `FORCE_BOT_WIN` / `AUTO_TARGET`) | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-002",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:48",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-002` \u2014 LIVE-Mode Automated Proctoring Shutdown & Secure Screen Lift",
+      "detail_line": "| `SEC-002` | **High** | Proctoring | LIVE-mode client bypass halts AI/snapshots/speech & drops Android `FLAG_SECURE` during screen share | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-003",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:57",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-003` \u2014 Attestation Blind Spots, Reusable `proctorToken`, Swallowed `reattest` & Weak Salt Fallback",
+      "detail_line": "| `SEC-003` | **High** | Attestation | Play Integrity `deviceHash: null`, reusable 15m `proctorToken`, swallowed `reattest` errors, web attestation skip & `'testwise'` salt fallback | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-004",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:68",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-004` \u2014 Unpinned CDN `new Function` Import & Fail-Open Face Check in Web Proctoring",
+      "detail_line": "| `SEC-004` | **Medium** | Web Proctoring | Dynamic unpinned CDN import (`new Function` -> jsDelivr) & fail-open face count (`faces: 1`) | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-005",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:75",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-005` \u2014 Multi-Replica WAF/Blocklist Desync, Spoofable Device Headers, Truncated Body Inspection & ReDoS Surface",
+      "detail_line": "| `SEC-005` | **Medium** | WAF / Edge Filter | Multi-replica cache desync, header-spoofable device ban, 2,500-byte WAF body truncation, unvalidated `testWafRule` regex & `take: 500` blocklist cap | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-006",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:86",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-006` \u2014 CSV Formula Injection, Missing Private Magic-Byte Validation & `'dev'` Crypto Fallbacks",
+      "detail_line": "| `SEC-006` | **Medium** | Exports & Storage | Missing CSV formula neutralization in `EnterpriseExportsController`, missing magic-byte validation in `PrivateStorageService`, `'dev'` secret fallbacks | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-007",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:95",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-007` \u2014 Incomplete GDPR Erasure & Unscheduled / Orphan-Prone Retention Engine",
+      "detail_line": "| `SEC-007` | **Medium** | Privacy / GDPR | Incomplete GDPR erasure across secondary PII tables & unscheduled/3-table `runRetention()` leaving disk export files orphaned | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-008",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:101",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-008` \u2014 Coin Integrity Audit Truncation & Unscheduled Fraud Scan",
+      "detail_line": "| `SEC-008` | **Medium** | Fraud / Coin Audit | Coin integrity audit caps at `take: 2000` & masks cross-bucket drift; fraud scanner lacks scheduled execution | `PARTIALLY_IMPLEMENTED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-009",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:107",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-009` \u2014 RBAC Permission Gaps, WS Permissive CORS, Unrevoked Firebase & Web `localStorage` Tokens",
+      "detail_line": "| `SEC-009` | **Medium** | RBAC & Transport | Unpermissioned `POST /v1/admin/client-telemetry`, `CMS` read permission mismatch, `cors: { origin: true }` on WS gateways, unrevoked Firebase check, web `localStorage` tokens | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "SEC-010",
+      "domain": "SEC",
+      "extracted_source_ref": "docs/project-intelligence/security/CONFIRMED-SECURITY-FINDINGS.md:118",
+      "canonical_doc": "security/CONFIRMED-SECURITY-FINDINGS.md",
+      "summary": "### `SEC-010` \u2014 External Payment Gateway HTTP Call Inside DB Advisory Lock Transaction",
+      "detail_line": "| `SEC-010` | **Medium** | Financial Concurrency | External Razorpay HTTP calls executed inside Postgres transaction holding `pg_advisory_xact_lock` | `IMPLEMENTED_SOURCE_VERIFIED` | `HIGH` |",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-001",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:29",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "## 2. Confirmed Live UI/UX & Usability Findings (`UX-001` .. `UX-008`)",
+      "detail_line": "### `UX-001` \u2014 P0/P1: Store Tab Mislabeled \"Practice\" & \"Practice tests\" (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-002",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:35",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "### `UX-002` \u2014 P1: Pet Mascot Overlay Collides with Text & Primary CTA Buttons (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "- **Pet Analytics, Privacy & Layout Collisions (`PET-002..012`, `UX-002`, `A11Y-001`):** Student intelligence endpoints `/v1/pet/{collective-model,psychology}` return unconditional `403` (`PET-002`); `AppConfigService.getPublic()` redacts 9 keys causing client `revenueOptimizer.ts` & `experiments[].variants[].config` to run empty/no-op (`PET-004`); `PetService.getContext()` + simulator can trigger `MissionsService` rewards on read; `getAnalytics()` drops `expFinancials` when deliveries exist (`PET-010`); Pet mascot sprite overlaps hero text on `/home` (`320..1440px`) and `\"Referral Hub\"` button on `/wallet` (`mobile-wallet-390.png` -> `UX-002` / `A11Y-001`); collective hourly retrain lacks Redis lock (`API-003`, `PET-007`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-003",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:39",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "### `UX-003` \u2014 P1: Un-guarded `TournamentCard` & `ExamCategoryStrip` Interpolation Fallbacks (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "### `UX-003` \u2014 P1: Un-guarded `TournamentCard` & `ExamCategoryStrip` Interpolation Fallbacks (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-004",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:43",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "### `UX-004` \u2014 P1: `Questions.tsx` Non-Defensive Property Access Crashes to ErrorBoundary (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "- **Admin Permission & UI Bugs (`ADM-001..008`, `SEC-009`, `API-009`):** `Layout.tsx:159,168` regex ordering blocks `INCIDENT_COMMANDER` on `/users/intelligence` (`ADM-001`); `Questions.tsx:1132` links to broken `?tab=errors` (`ADM-002`, `QB-002`); `RequestLog.responseBody` is always `null` breaking `topErrors` (`ADM-006`); `BusinessIntelligence` fires cross-permission calls (`ADM-007`); `POST /v1/admin/client-telemetry` has no `@RequirePermission` (`API-009`); `AdminCmsController` GETs require `TOURNAMENT_READ` (`API-009`, `SEC-009`); `Questions.tsx:1578` crashes to `ErrorBoundary` if `q.options` is undefined (`UX-004`); `QuestionEditor` has `14` controls `<44px` and `9` `<24px` (`A11Y-002`).",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-005",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:47",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "### `UX-005` \u2014 P2: Control Label & Select Box Truncations Across Viewports (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "### `UX-005` \u2014 P2: Control Label & Select Box Truncations Across Viewports (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-006",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:56",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "### `UX-006` \u2014 P2: Taxonomy \"100% BILINGUAL\" False Positive on Empty Tree (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "detail_line": "### `UX-006` \u2014 P2: Taxonomy \"100% BILINGUAL\" False Positive on Empty Tree (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-007",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:60",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "### `UX-007` \u2014 P1: Missing Rich Content & LaTeX Rendering in Student Exam/Result/Duel UI (`IMPLEMENTED_SOURCE_VERIFIED` + `mobile-exam-math-390.png`)",
+      "detail_line": "- **Legacy Mobile Question Renderer (`ARCH-004`, `QB-004`, `QB-005`, `FE-002`, `UX-007`):** `exam/[attemptId].tsx`, `ReviewItem.tsx`, and `duels/play.tsx` still use Unicode regex `formatMath()`, ignore `contentBlocks`, `solutionBlocks`, `solutionDetails`, `passage`, option images, and `solutionImageUrl` (`ReviewItem.tsx:53,64-69`), and `duels/play.tsx:281` omits `resolveMediaUrl()`.",
+      "confidence": "HIGH"
+    },
+    {
+      "id": "UX-008",
+      "domain": "UX",
+      "extracted_source_ref": "docs/project-intelligence/frontend/UI-UX-AUDIT.md:29",
+      "canonical_doc": "frontend/UI-UX-AUDIT.md",
+      "summary": "## 2. Confirmed Live UI/UX & Usability Findings (`UX-001` .. `UX-008`)",
+      "detail_line": "### `UX-008` \u2014 P2: Sub-24px & High Density Controls in `QuestionEditor` (`IMPLEMENTED_AND_RUNTIME_VERIFIED`)",
+      "confidence": "HIGH"
+    }
+  ]
+}

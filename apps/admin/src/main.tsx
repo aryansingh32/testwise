@@ -33,6 +33,7 @@ import { ApiError, getSession, onSessionChange } from './lib/api';
 const PetStudioPage = lazy(() => import('./pages/PetStudio').then(module => ({default:module.PetStudioPage})));
 const AdminsPage = lazy(() => import('./pages/Admins').then((module) => ({ default: module.AdminsPage })));
 const DuelsPage = lazy(() => import('./pages/Duels').then((module) => ({ default: module.DuelsPage })));
+const CompeteAdminPage = lazy(() => import('./pages/CompeteAdmin').then((module) => ({ default: module.CompeteAdminPage })));
 const NotificationsPage = lazy(() => import('./pages/Notifications').then((module) => ({ default: module.NotificationsPage })));
 const FinancePage = lazy(() => import('./pages/Finance').then((module) => ({ default: module.FinancePage })));
 const OrderDetailPage = lazy(() => import('./pages/Finance').then((module) => ({ default: module.OrderDetailPage })));
@@ -49,6 +50,9 @@ const DashboardPage = lazy(() => import('./pages/Dashboard').then((module) => ({
 const ImportPage = lazy(() => import('./pages/Import').then((module) => ({ default: module.ImportPage })));
 const LoginPage = lazy(() => import('./pages/Login').then((module) => ({ default: module.LoginPage })));
 const QuestionEditorPage = lazy(() => import('./pages/QuestionEditor').then((module) => ({ default: module.QuestionEditorPage })));
+const QuestionQueuesPage = lazy(() => import('./pages/QuestionQueues').then((module) => ({ default: module.QuestionQueuesPage })));
+const QuestionEnrichmentPage = lazy(() => import('./pages/QuestionEnrichment').then((module) => ({ default: module.QuestionEnrichmentPage })));
+const QuestionAnalyticsPage = lazy(() => import('./pages/QuestionAnalytics').then((module) => ({ default: module.QuestionAnalyticsPage })));
 const QuestionsPage = lazy(() => import('./pages/Questions').then((module) => ({ default: module.QuestionsPage })));
 const SettingsPage = lazy(() => import('./pages/Settings').then((module) => ({ default: module.SettingsPage })));
 const TaxonomyPage = lazy(() => import('./pages/Taxonomy').then((module) => ({ default: module.TaxonomyPage })));
@@ -99,6 +103,9 @@ function App() {
         <Route path="questions" element={<QuestionsPage />} />
         <Route path="questions/new" element={<QuestionEditorPage />} />
         <Route path="questions/import" element={<ImportPage />} />
+        <Route path="questions/queues" element={<QuestionQueuesPage />} />
+        <Route path="questions/enrichment" element={<QuestionEnrichmentPage />} />
+        <Route path="questions/analytics" element={<QuestionAnalyticsPage />} />
         <Route path="questions/:id" element={<QuestionEditorPage />} />
         <Route path="taxonomy" element={<TaxonomyPage />} />
         <Route path="tournaments" element={<TournamentsPage />} />
@@ -120,6 +127,7 @@ function App() {
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="announcements" element={<NotificationsPage />} />
         <Route path="duels" element={<DuelsPage />} />
+        <Route path="compete" element={<CompeteAdminPage />} />
         <Route path="cms" element={<CmsPage />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="pet-studio" element={<PetStudioPage />} />

@@ -1,5 +1,21 @@
 /** Server-side scoring. Pure functions so they can be unit-tested and re-run for corrections. */
 
+import {
+  evaluateAnswerSpec,
+  type AnswerSpec,
+  type ContentBlock,
+  type QuestionPassageDto,
+  type SolutionDetails,
+} from '@testwise/shared';
+
+export interface PaperKeyOption {
+  label: string;
+  textEn: string;
+  textHi: string | null;
+  imageUrl?: string | null;
+  contentBlocks?: ContentBlock[] | null;
+}
+
 export interface PaperKeyQuestion {
   id: string;
   sectionId: string;
@@ -7,14 +23,23 @@ export interface PaperKeyQuestion {
   textEn: string;
   textHi: string | null;
   imageUrl: string | null;
-  options: { label: string; textEn: string; textHi: string | null }[];
+  contentBlocks?: ContentBlock[] | null;
+  passageId?: string | null;
+  passage?: QuestionPassageDto | null;
+  expectedTimeSec?: number | null;
+  options: PaperKeyOption[];
   marks: number;
   negativeMarks: number;
   correctLabels: string[];
   correctNumeric: number | null;
   numericTolerance: number | null;
+  answerSpec?: AnswerSpec | null;
   solutionEn: string | null;
   solutionHi: string | null;
+  solutionImageUrl?: string | null;
+  solutionBlocks?: ContentBlock[] | null;
+  solutionDetails?: SolutionDetails | null;
+  misconceptionTags?: string[];
 }
 
 export interface FrozenPaper {
@@ -41,23 +66,58 @@ export type MultiSelectScoring = 'ALL_OR_NOTHING' | 'PARTIAL';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** Remaps SINGLE/MULTI option labels inside an AnswerSpec after shuffling options into new display letters. */
+export function remapAnswerSpec(spec: AnswerSpec, oldToNew: ReadonlyMap<string, string>): AnswerSpec {
+  if (spec.kind === 'SINGLE') {
+    return { ...spec, correctLabel: oldToNew.get(spec.correctLabel) ?? spec.correctLabel };
+  }
+  if (spec.kind === 'MULTI') {
+    return { ...spec, correctLabels: spec.correctLabels.map((l) => oldToNew.get(l) ?? l) };
+  }
+  return spec;
+}
+
+/** Remaps option-letter keys in `whyOthersIncorrect` when options are shuffled. */
+export function remapSolutionDetails(details: SolutionDetails, oldToNew: ReadonlyMap<string, string>): SolutionDetails {
+  if (!details.whyOthersIncorrect) return details;
+  const remapped: Record<string, string> = {};
+  for (const [label, note] of Object.entries(details.whyOthersIncorrect)) {
+    if (note != null) remapped[oldToNew.get(label) ?? label] = note;
+  }
+  return { ...details, whyOthersIncorrect: remapped as SolutionDetails['whyOthersIncorrect'] };
+}
+
 export function scoreQuestion(q: PaperKeyQuestion, a: GivenAnswer | undefined, multi: MultiSelectScoring): QuestionScore {
+  if (q.answerSpec) {
+    const ev = evaluateAnswerSpec(
+      q.answerSpec,
+      { selectedLabels: a?.selectedLabels ?? [], numericValue: a?.numericValue ?? null },
+      multi,
+    );
+    if (!ev.attempted) return { questionId: q.id, attempted: false, isCorrect: null, marksAwarded: 0 };
+    if (ev.isCorrect) return { questionId: q.id, attempted: true, isCorrect: true, marksAwarded: q.marks };
+    if (ev.creditRatio > 0) {
+      return { questionId: q.id, attempted: true, isCorrect: false, marksAwarded: round2(q.marks * ev.creditRatio) };
+    }
+    return { questionId: q.id, attempted: true, isCorrect: false, marksAwarded: q.negativeMarks ? -q.negativeMarks : 0 };
+  }
+
   if (q.type === 'NUMERIC') {
     if (!a || a.numericValue == null || Number.isNaN(a.numericValue)) return { questionId: q.id, attempted: false, isCorrect: null, marksAwarded: 0 };
     const ok = q.correctNumeric != null && Math.abs(a.numericValue - q.correctNumeric) <= (q.numericTolerance ?? 0) + 1e-9;
-    return { questionId: q.id, attempted: true, isCorrect: ok, marksAwarded: ok ? q.marks : -q.negativeMarks };
+    return { questionId: q.id, attempted: true, isCorrect: ok, marksAwarded: ok ? q.marks : q.negativeMarks ? -q.negativeMarks : 0 };
   }
   const chosen = [...new Set(a?.selectedLabels ?? [])];
   if (!chosen.length) return { questionId: q.id, attempted: false, isCorrect: null, marksAwarded: 0 };
   const correct = new Set(q.correctLabels);
   if (q.type === 'MCQ_SINGLE') {
     const ok = chosen.length === 1 && correct.has(chosen[0]);
-    return { questionId: q.id, attempted: true, isCorrect: ok, marksAwarded: ok ? q.marks : -q.negativeMarks };
+    return { questionId: q.id, attempted: true, isCorrect: ok, marksAwarded: ok ? q.marks : q.negativeMarks ? -q.negativeMarks : 0 };
   }
   const anyWrong = chosen.some((l) => !correct.has(l));
   const allRight = !anyWrong && chosen.length === correct.size;
   if (allRight) return { questionId: q.id, attempted: true, isCorrect: true, marksAwarded: q.marks };
-  if (anyWrong || multi === 'ALL_OR_NOTHING') return { questionId: q.id, attempted: true, isCorrect: false, marksAwarded: -q.negativeMarks };
+  if (anyWrong || multi === 'ALL_OR_NOTHING') return { questionId: q.id, attempted: true, isCorrect: false, marksAwarded: q.negativeMarks ? -q.negativeMarks : 0 };
   // Partial: proportional credit for a correct subset with no wrong picks.
   return { questionId: q.id, attempted: true, isCorrect: false, marksAwarded: round2((q.marks * chosen.length) / correct.size) };
 }

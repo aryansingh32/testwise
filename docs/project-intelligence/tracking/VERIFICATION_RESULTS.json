@@ -1,0 +1,119 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.654825+00:00",
+  "summary": {
+    "command_checks_executed": 11,
+    "command_checks_passed": 10,
+    "command_checks_failed": 1,
+    "chrome_views_rendered": 34,
+    "impeccable_static_findings": 77
+  },
+  "command_checks": [
+    {
+      "check": "Monorepo Typecheck",
+      "command": "pnpm -r typecheck",
+      "environment": "Local Node; covers `shared`, `api`, `mobile`, `admin`",
+      "exit_code": 0,
+      "result": "All 4 workspace packages typechecked with 0 errors",
+      "log_file": "docs/project-intelligence/evidence/test-logs/typecheck.log"
+    },
+    {
+      "check": "Mobile ESLint",
+      "command": "pnpm --filter @testwise/mobile lint (expo lint)",
+      "environment": "Local Node; loads `.env` `EXPO_PUBLIC_API_URL`",
+      "exit_code": 0,
+      "result": "Passed with 0 errors or warnings (30s)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/mobile-lint.log"
+    },
+    {
+      "check": "Prisma Schema Validation",
+      "command": "pnpm --filter @testwise/api exec prisma validate",
+      "environment": "Local `.env`; validates `schema.prisma`",
+      "exit_code": 0,
+      "result": "Schema valid (6.10.1; upgrade prompt only)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/prisma-validate.log"
+    },
+    {
+      "check": "Shared Production Build",
+      "command": "pnpm --filter @testwise/shared build (tsc -p tsconfig.json)",
+      "environment": "Local Node",
+      "exit_code": 0,
+      "result": "Clean emit",
+      "log_file": "docs/project-intelligence/evidence/test-logs/builds.log"
+    },
+    {
+      "check": "API Production Build",
+      "command": "pnpm --filter @testwise/api build (nest build)",
+      "environment": "Local Node",
+      "exit_code": 0,
+      "result": "Clean NestJS dist compile",
+      "log_file": "docs/project-intelligence/evidence/test-logs/builds.log"
+    },
+    {
+      "check": "Admin SPA Production Build",
+      "command": "pnpm --filter @testwise/admin build (tsc -b && vite build)",
+      "environment": "Vite `7.3.8`; `2,114` modules",
+      "exit_code": 0,
+      "result": "Built in 48.36s (2 chunks >500 kB: LiveProctorVideo 613.82 kB, index 767.83 kB)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/builds.log"
+    },
+    {
+      "check": "API Jest Suite",
+      "command": "pnpm --filter @testwise/api test (jest --passWithNoTests)",
+      "environment": "`REDIS_URL` unset (in-process fallback); Prisma mocked on 34 specs",
+      "exit_code": 0,
+      "result": "53/53 suites, 407/407 tests passed, 0 skipped (348.014s)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/api-jest-real.log"
+    },
+    {
+      "check": "Mobile API Client Suite",
+      "command": "pnpm --filter @testwise/mobile test:api (node --test scripts/test-api-client.mjs)",
+      "environment": "Ephemeral localhost HTTP stub",
+      "exit_code": 0,
+      "result": "3/3 suites, 20/20 tests passed, 0 skipped (7.28s)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/mobile-test-api.log"
+    },
+    {
+      "check": "Readiness Route Gate Check",
+      "command": "node --test scripts/readiness/routes.test.mjs",
+      "environment": "Static source AST/file check",
+      "exit_code": 1,
+      "result": "1 pass, 1 fail (join missing from STUDENT_ROUTES in apps/mobile/src/lib/routes.ts)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/readiness-routes.log"
+    },
+    {
+      "check": "Pet Asset Build Tests",
+      "command": "PYTHONPATH=scripts/pet python3 -m unittest scripts/pet/test_build.py",
+      "environment": "Local Python 3",
+      "exit_code": 0,
+      "result": "2/2 tests passed (19.759s)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/py-pet-test.log"
+    },
+    {
+      "check": "Question Data v5 Tests",
+      "command": "PYTHONPATH=scripts/question-data python3 -m unittest discover -s scripts/question-data -p \"test_*.py\" -v",
+      "environment": "Local Python 3",
+      "exit_code": 0,
+      "result": "5/5 tests passed (1.998s)",
+      "log_file": "docs/project-intelligence/evidence/test-logs/py-qdata-test.log"
+    }
+  ],
+  "browser_ui_audit": {
+    "generated_at": "2026-12-11T16:02:59.025Z",
+    "screenshots_rendered": 34,
+    "overflow_x_failures": 0,
+    "uncaught_exceptions": 0,
+    "unlabeled_buttons": 0,
+    "source_file": "docs/project-intelligence/evidence/runtime-traces/browser-ui-audit.json"
+  },
+  "impeccable_static_detect": {
+    "target": "apps/admin/src",
+    "findings_count": 77,
+    "source_file": "docs/project-intelligence/evidence/impeccable-admin-detect.json"
+  },
+  "unverified_boundaries": [
+    "Oracle VM production host (161.118.171.193) \u2014 untouched per strict read-only rule",
+    "Physical Android/iOS native builds & devices (adb devices = 0)",
+    "External live third-party APIs (Razorpay cloud, Firebase Auth real tokens, Coarena LLM, LiveKit SFU)",
+    "Destructive / mutation stress tests against local database"
+  ]
+}

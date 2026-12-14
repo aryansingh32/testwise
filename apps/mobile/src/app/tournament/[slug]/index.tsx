@@ -81,7 +81,7 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
   const prevAttemptIdRef = useRef<string | null | undefined>(undefined);
   const coinPrice = useCoinPrice();
   const clock = useTournamentClock(d);
-  const fill = Math.min(1, d.participantCount / d.maxParticipants);
+  const fill = d.maxParticipants > 0 ? Math.min(1, Math.max(0, d.participantCount / d.maxParticipants)) : 0;
   const el = d.eligibility;
   const eligibility = [
     el.audience?.length ? el.audience.map((a) => (a === 'SCHOOL' ? t('tournament.eligibleSchool') : t('tournament.eligibleExam'))).join(' · ') : null,

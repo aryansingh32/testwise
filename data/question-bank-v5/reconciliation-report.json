@@ -1,0 +1,92 @@
+{
+  "version": "v5",
+  "sources": {
+    "primaryFile": "all_questions_clean_v4.csv",
+    "primarySha256": "d8089106fd42e805e987dbcaa8ece1e5f8dfba2057f99800965b40503de4bdeb",
+    "primaryRows": 83272,
+    "reviewFile": "questions_review_v4.csv",
+    "reviewSha256": "6b5be6f0ba39d6ba5a957a8a846f9880872853377ed9f42cf2718d4060bdcd3a",
+    "reviewRows": 5,
+    "totalSourceRecords": 83277,
+    "accountedSourceRecords": 83277,
+    "uniqueSourceIds": 83277,
+    "reconciledExact": true
+  },
+  "deduplication": {
+    "canonicalQuestionsTotal": 80914,
+    "mergedSourceRecordsDelta": 2363,
+    "withinExamDuplicateGroups": 2193,
+    "crossExamDuplicateGroups": 169,
+    "conflictingDuplicateGroups": 1
+  },
+  "dispositions": {
+    "READY_DRAFT": 80126,
+    "HELD": 788
+  },
+  "holdReasons": {
+    "source_short_prompt_warning": 509,
+    "source_short_prompt": 83,
+    "duplicate_option_text": 62,
+    "figure_reference_without_asset": 38,
+    "source_figure_referenced_but_missing_image": 33,
+    "solution_key_discrepancy_candidate": 23,
+    "field_length_limit:solution": 18,
+    "source_figure_mentioned_no_image": 11,
+    "incomplete_four_option_source": 11,
+    "source_suspicious_solution_discrepancy": 6,
+    "asset_failed:Image extension/content mismatch": 2,
+    "source_official_key_disputed": 2,
+    "duplicate_answer_conflict": 2,
+    "asset_failed:broken PNG file (bad header checksum in b'IDAT')": 1,
+    "asset_failed:Unsupported image URL": 1
+  },
+  "cleaningNotes": {
+    "removed_numeric_ui_suffix": 4923,
+    "removed_solution_placeholder": 1803,
+    "normalized_latex_delimiters": 27,
+    "removed_soft_hyphen_ufffe": 16,
+    "normalized_newlines": 12,
+    "fixed_stx_hyphen": 5,
+    "devanagari_ocr_fixed": 4,
+    "recovered_gate_nat_from_single_option_a": 3,
+    "fixed_escaped_backspace_beta": 1,
+    "fixed_replacement_char_endash": 1,
+    "fixed_escaped_bell_alpha": 1
+  },
+  "answerSpecKinds": {
+    "MCQ_SINGLE": 75147,
+    "NUMERIC_EXACT": 4453,
+    "MCQ_MULTI": 841,
+    "NUMERIC_RANGE": 464,
+    "NUMERIC_MULTI": 7,
+    "NUMERIC_DISJOINT": 2
+  },
+  "classifications": {
+    "total": 81948,
+    "byMethod": {
+      "SOURCE_METADATA": 68074,
+      "RULE": 13874
+    },
+    "byStatus": {
+      "VERIFIED": 73625,
+      "PENDING": 8323
+    },
+    "primaryUnclassifiedReview": 7482
+  },
+  "taxonomy": {
+    "exams": 14,
+    "subjects": 51,
+    "chapters": 477,
+    "examSubjects": 82,
+    "examSyllabusNodes": 1239
+  },
+  "recoveredQuestions": {
+    "withOptionImages": 1086,
+    "withMultiQuestionImages": 514,
+    "withMultiSolutionImages": 38,
+    "numericRange": 464,
+    "numericMulti": 7,
+    "numericDisjoint": 2,
+    "recoveredGateNatFromSingle": 3
+  }
+}

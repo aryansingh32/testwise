@@ -9,33 +9,63 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import type { Duel } from '@prisma/client';
+import type { Difficulty, Duel, DuelFormat, Language } from '@prisma/client';
 import type { DuelFinishedDto, DuelPlayerDto, DuelQuestionDto, DuelQuestionResultDto } from '@testwise/shared';
 import { randomUUID } from 'crypto';
 import type { Server, Socket } from 'socket.io';
 import { AppConfigService } from '../app-config/app-config.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
+import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { TokensService } from '../common/tokens.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Account, LedgerService } from '../payments/ledger.service';
+import { gradeQuestionAnswer } from '../practice/intelligence.service';
+import { CompetePolicyService } from './compete-policy.service';
+import { CompeteService } from './compete.service';
 import { answerPoints, botAnswer, pseudoId, seededRandom, tierFor } from './duel-logic';
 import { DuelsService, type DuelQuestion } from './duels.service';
 import { PaidDuelsService } from './paid-duels.service';
+import { QuestionSelectionService } from './question-selection.service';
 
 type Side = 'A' | 'B';
 interface Player {
-  userId: string | null; // null = bot
+  userId: string | null; // null = bot or ghost
   pid: string; // opaque id shown to the other player
   name: string;
   rating: number;
   color: string;
+  avatarUrl?: string | null;
+  frameColor?: string | null;
+  titleEn?: string | null;
+  titleHi?: string | null;
+  isProvisional?: boolean;
 }
 interface Answer {
   label: string | null;
+  numericValue?: number | null;
   timeMs: number;
   points: number;
   correct: boolean;
+}
+interface DuelScope {
+  subjectId?: string | null;
+  chapterId?: string | null;
+  topicId?: string | null;
+  subtopicId?: string | null;
+  difficulty?: Difficulty | null;
+  language?: Language | 'BILINGUAL' | null;
+  format?: DuelFormat | null;
+  ranked?: boolean;
+  questionCount?: number;
+  secondsPerQuestion?: number;
+  pointsCorrect?: number;
+  maxSpeedBonus?: number;
+  isGhost?: boolean;
+  ghostSourceDuelId?: string | null;
+  presetQuestions?: DuelQuestion[];
+  ghostAnswers?: Array<{ questionIndex: number; selectedLabels: string[]; numericValue: number | null; isCorrect: boolean; timeMs: number }>;
 }
 interface LiveDuel {
   duel: Duel;
@@ -50,12 +80,25 @@ interface LiveDuel {
   finishing: boolean;
   pendingRecords: Set<Promise<void>>;
   targetOutcome?: 'HUMAN_WIN' | 'BOT_WIN' | 'NATURAL';
+  pointsCorrect?: number;
+  maxSpeedBonus?: number;
+  ghostAnswers?: Array<{ questionIndex: number; selectedLabels: string[]; numericValue: number | null; isCorrect: boolean; timeMs: number }>;
 }
 interface QueueEntry {
   userId: string;
   examId: string | null;
+  subjectId: string | null;
+  chapterId: string | null;
+  topicId: string | null;
+  subtopicId: string | null;
+  difficulty: Difficulty | null;
+  language: Language;
+  format: DuelFormat;
+  questionCount: number | null;
   rating: number;
+  matchRating: number;
   joinedAt: number;
+  alternativesSent?: boolean;
 }
 
 const COLORS = ['#F97316', '#EC4899', '#8B5CF6', '#FACC15', '#22D3EE', '#10B981'];
@@ -69,13 +112,25 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   private readonly live = new Map<string, LiveDuel>();
   private readonly userDuel = new Map<string, string>();
   private readonly online = new Map<string, number>();
-  private readonly rematch = new Map<string, { players: Record<Side, Player>; mode: Duel['mode']; examId: string | null; requested: Set<Side>; until: number; botPersonaId: string | null; botRating: number | null }>();
+  private readonly rematch = new Map<
+    string,
+    {
+      players: Record<Side, Player>;
+      mode: Duel['mode'];
+      examId: string | null;
+      scope: DuelScope;
+      requested: Set<Side>;
+      until: number;
+      botPersonaId: string | null;
+      botRating: number | null;
+    }
+  >();
   private readonly hostWaiting = new Set<string>();
   private readonly paidAnnounced = new Set<string>();
   private readonly finishingDuels = new Set<string>();
   private readonly localStreaks = new Map<string, { count: number; until: number }>();
   private matching = false;
-  private ticker?: NodeJS.Timeout;
+  private matcher?: AdaptiveScheduler;
   private sweeper?: NodeJS.Timeout;
   private unsubRoomCancelled?: () => void;
 
@@ -88,6 +143,9 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     private readonly paid: PaidDuelsService,
     @Optional() private readonly redis?: RedisService,
     @Optional() private readonly ledger?: LedgerService,
+    @Optional() private readonly questionSelection?: QuestionSelectionService,
+    @Optional() private readonly competePolicy?: CompetePolicyService,
+    @Optional() private readonly competeService?: CompeteService,
   ) {}
 
   private paidBotStreakKey(userId: string) {
@@ -140,13 +198,26 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         this.emit(userId, 'paid:cancelled', payload);
       }
     });
-    if (process.env.NODE_ENV !== 'test') this.sweeper = setInterval(() => void sweep(), 5 * 60_000);
-    if (process.env.NODE_ENV !== 'test') this.ticker = setInterval(() => void this.matchmake(), 1000);
+    if (process.env.NODE_ENV !== 'test') {
+      // Keep stale crashed-instance sweep well above Neon's 5m autosuspend threshold when idle.
+      this.sweeper = setInterval(() => void sweep(), 30 * 60_000);
+      this.sweeper.unref?.();
+      this.matcher = new AdaptiveScheduler({
+        name: 'duels-matchmake',
+        baseIntervalMs: 1_000,
+        maxIdleIntervalMs: 1_800_000,
+        initialDelayMs: 5_000,
+        wakeKey: 'duels-matchmake',
+        redis: this.redis,
+        run: () => this.matchmake(),
+      });
+      this.matcher.start();
+    }
   }
 
   onModuleDestroy() {
     this.unsubRoomCancelled?.();
-    if (this.ticker) clearInterval(this.ticker);
+    this.matcher?.stop();
     if (this.sweeper) clearInterval(this.sweeper);
     for (const l of this.live.values()) l.timers.forEach(clearTimeout);
   }
@@ -183,7 +254,12 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const duelId = this.userDuel.get(userId);
     if (duelId) void this.sendState(userId, duelId);
     const paidRoom = await this.paid.matchedRoomFor(userId);
-    if (paidRoom) this.emit(userId, 'paid:matched', { roomId: paidRoom.id, duelId: paidRoom.duelId });
+    if (paidRoom) {
+      this.emit(userId, 'paid:matched', { roomId: paidRoom.id, duelId: paidRoom.duelId });
+      wakeBackgroundJob('duels-matchmake', this.redis);
+    } else if (typeof this.paid.waitingRoomFor === 'function' && (await this.paid.waitingRoomFor(userId))) {
+      wakeBackgroundJob('duels-matchmake', this.redis);
+    }
   }
 
   handleDisconnect(socket: Socket) {
@@ -194,6 +270,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       this.online.delete(userId);
       this.queue.delete(userId);
       this.hostWaiting.delete(userId);
+      void this.prisma.matchmakingQueueEntry?.deleteMany({ where: { userId } }).catch(() => undefined);
     } else this.online.set(userId, n);
   }
 
@@ -204,10 +281,24 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   // ------------------------------------------------------------- Matchmaking
 
   @SubscribeMessage('queue:join')
-  async joinQueue(@ConnectedSocket() socket: Socket, @MessageBody() body: { examId?: string | null }) {
+  async joinQueue(
+    @ConnectedSocket() socket: Socket,
+    @MessageBody()
+    body: {
+      examId?: string | null;
+      subjectId?: string | null;
+      chapterId?: string | null;
+      topicId?: string | null;
+      subtopicId?: string | null;
+      difficulty?: Difficulty | null;
+      language?: 'EN' | 'HI' | 'BILINGUAL' | null;
+      format?: DuelFormat | null;
+      questionCount?: number | null;
+    },
+  ) {
     const userId = socket.data.userId as string;
     try {
-      await this.duels.ensureEnabled();
+      await this.duels.ensureEnabled(userId);
     } catch (e) {
       return { ok: false, error: (e as Error).message };
     }
@@ -215,20 +306,151 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       this.sendState(userId, this.userDuel.get(userId)!);
       return { ok: true, resumed: true };
     }
-    const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { duelRating: true } });
-    this.queue.set(userId, { userId, examId: body?.examId ?? null, rating: u.duelRating, joinedAt: Date.now() });
+
+    const reqLang = body?.language ?? 'EN';
+    const prismaLang: Language = reqLang === 'HI' || reqLang === 'BILINGUAL' ? 'HI' : 'EN';
+    const format: DuelFormat = body?.format ?? (body?.topicId ? 'TOPIC_BATTLE' : body?.chapterId ? 'CHAPTER_BATTLE' : body?.subjectId ? 'SUBJECT_BATTLE' : body?.examId ? 'EXAM_BATTLE' : 'QUICK_BATTLE');
+
+    if (this.questionSelection) {
+      const avail = await this.questionSelection.getAvailability({
+        examId: body?.examId ?? null,
+        subjectId: body?.subjectId ?? null,
+        chapterId: body?.chapterId ?? null,
+        topicId: body?.topicId ?? null,
+        subtopicId: body?.subtopicId ?? null,
+        difficulty: body?.difficulty ?? null,
+        language: reqLang,
+        format,
+      });
+      const needed = body?.questionCount ?? avail.minRequired;
+      if (avail.eligibleCount < needed) {
+        return {
+          ok: false,
+          error: avail.shortfallReasonEn ?? 'Insufficient verified questions for these filters.',
+          availability: avail,
+        };
+      }
+    }
+
+    const [u, subjRating] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { duelRating: true } }),
+      body?.subjectId ? this.duels.subjectRatingFor(userId, body.subjectId) : Promise.resolve(null),
+    ]);
+    const matchRating = subjRating ?? u.duelRating;
+
+    const entry: QueueEntry = {
+      userId,
+      examId: body?.examId ?? null,
+      subjectId: body?.subjectId ?? null,
+      chapterId: body?.chapterId ?? null,
+      topicId: body?.topicId ?? null,
+      subtopicId: body?.subtopicId ?? null,
+      difficulty: body?.difficulty ?? null,
+      language: prismaLang,
+      format,
+      questionCount: body?.questionCount ?? null,
+      rating: u.duelRating,
+      matchRating,
+      joinedAt: Date.now(),
+    };
+    this.queue.set(userId, entry);
+    wakeBackgroundJob('duels-matchmake', this.redis);
+    void this.prisma.matchmakingQueueEntry
+      ?.upsert({
+        where: { userId },
+        create: {
+          userId,
+          examId: entry.examId,
+          subjectId: entry.subjectId,
+          chapterId: entry.chapterId,
+          topicId: entry.topicId,
+          subtopicId: entry.subtopicId,
+          difficulty: entry.difficulty,
+          language: entry.language,
+          format: entry.format,
+          rating: entry.rating,
+          subjectRating: entry.matchRating,
+          status: 'SEARCHING',
+        },
+        update: {
+          examId: entry.examId,
+          subjectId: entry.subjectId,
+          chapterId: entry.chapterId,
+          topicId: entry.topicId,
+          subtopicId: entry.subtopicId,
+          difficulty: entry.difficulty,
+          language: entry.language,
+          format: entry.format,
+          rating: entry.rating,
+          subjectRating: entry.matchRating,
+          joinedAt: new Date(entry.joinedAt),
+          status: 'SEARCHING',
+        },
+      })
+      .catch(() => undefined);
     return { ok: true };
   }
 
   @SubscribeMessage('queue:leave')
   leaveQueue(@ConnectedSocket() socket: Socket) {
-    this.queue.delete(socket.data.userId as string);
+    const userId = socket.data.userId as string;
+    this.queue.delete(userId);
+    void this.prisma.matchmakingQueueEntry?.deleteMany({ where: { userId } }).catch(() => undefined);
     return { ok: true };
   }
 
+  @SubscribeMessage('queue:start_ghost')
+  async startGhostFromQueue(@ConnectedSocket() socket: Socket) {
+    const userId = socket.data.userId as string;
+    const entry = this.queue.get(userId);
+    if (!entry || !this.competeService) return { ok: false, error: 'Queue entry not found' };
+    const formats = await this.config.get('compete.formats').catch(() => null);
+    if (!formats?.ghost?.enabled) return { ok: false, error: 'Ghost battles are disabled' };
+
+    const candidate = await this.competeService.findGhostCandidate({
+      examId: entry.examId,
+      subjectId: entry.subjectId,
+      chapterId: entry.chapterId,
+      topicId: entry.topicId,
+      excludeUserId: userId,
+    });
+    if (!candidate) return { ok: false, error: 'No recorded opponent match available for this category' };
+
+    this.queue.delete(userId);
+    void this.prisma.matchmakingQueueEntry?.deleteMany({ where: { userId } }).catch(() => undefined);
+    const pa = await this.player(userId, COLORS[0], entry.subjectId);
+    const pb: Player = {
+      userId: null,
+      pid: pseudoId(),
+      name: candidate.opponentName,
+      rating: candidate.opponentRating,
+      color: COLORS[1],
+      avatarUrl: candidate.opponentAvatarUrl,
+    };
+    const started = await this.start({ A: pa, B: pb }, 'RANKED', entry.examId, null, undefined, undefined, {
+      subjectId: entry.subjectId,
+      chapterId: entry.chapterId,
+      topicId: entry.topicId,
+      subtopicId: entry.subtopicId,
+      difficulty: entry.difficulty,
+      language: entry.language,
+      format: 'GHOST_BATTLE',
+      ranked: formats.ghost.affectsRating,
+      isGhost: true,
+      ghostSourceDuelId: candidate.sourceDuelId,
+      presetQuestions: candidate.questionSnapshots,
+      ghostAnswers: candidate.answers,
+    });
+    return { ok: started };
+  }
+
   /** Coin-duel rooms with two players (human or bot): tell the waiting player, and start once ready. */
-  private async startPaidRooms() {
+  private async startPaidRooms(): Promise<number> {
     const rooms = await this.paid.matchedRooms();
+    const matchedIds = new Set(rooms.map((r) => r.id));
+    for (const id of this.paidAnnounced) {
+      if (!matchedIds.has(id)) this.paidAnnounced.delete(id);
+    }
     for (const r of rooms) {
       if (!r.duelId || !r.playerAId || this.live.has(r.duelId)) continue;
       const isBot = !r.playerBId && !!r.botPersonaId;
@@ -271,19 +493,20 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       }
       this.paidAnnounced.delete(r.id);
     }
+    return rooms.length;
   }
 
   /**
    * When live human opponents are missing in paid coin duels, an eligible bot persona
    * can take the seat, controlled by admin panel frequency, delay, balance and intelligence.
    */
-  private async fillPaidRoomsWithBots() {
+  private async fillPaidRoomsWithBots(): Promise<number> {
     const [bots, paidPolicy, walletSettings] = await Promise.all([
       this.config.get('duels.bots'),
       this.config.get('duels.paid'),
       this.config.get('wallet.settings').catch(() => null),
     ]);
-    if (!bots.paidEnabled || !paidPolicy.enabled) return;
+    if (!bots.paidEnabled || !paidPolicy.enabled) return 0;
 
     const now = Date.now();
     const nowDate = new Date(now);
@@ -412,87 +635,327 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         this.emit(r.playerAId, 'paid:matched', { roomId: r.id, duelId: claimed.id });
       }
     }
+    return waitingRooms.length;
   }
 
-  private async matchmake() {
-    if (this.matching) return;
+  private async matchmake(): Promise<ScheduleHint> {
+    if (this.matching) return { active: true };
     this.matching = true;
     try {
-      await this.startPaidRooms().catch((e) => this.logger.error(`paid rooms: ${(e as Error).message}`));
-      await this.fillPaidRoomsWithBots().catch((e) => this.logger.error(`fill paid bots: ${(e as Error).message}`));
-      if (!this.queue.size) return;
-      const [s, bots] = await Promise.all([this.duels.settings(), this.config.get('duels.bots')]);
+      // One lightweight indexed query inspects both MATCHED & WAITING paid rooms before touching config or starting rooms.
+      const pendingPaidRooms =
+        (await this.prisma.duelRoom
+          ?.findMany({
+            where: { status: { in: ['WAITING', 'MATCHED'] } },
+            select: { id: true, status: true, updatedAt: true, waitingUntil: true, playerBId: true, botPersonaId: true },
+            take: 200,
+          })
+          .catch(() => [])) ?? [];
+      const hasMatched = pendingPaidRooms.some((r) => r.status === 'MATCHED') || this.paidAnnounced.size > 0;
+      const openWaiting = pendingPaidRooms.filter((r) => r.status === 'WAITING' && !r.playerBId && !r.botPersonaId);
+
+      const matchedCount = hasMatched
+        ? await this.startPaidRooms().catch((e) => {
+            this.logger.error(`paid rooms: ${(e as Error).message}`);
+            return 0;
+          })
+        : 0;
+
+      let waitingPaidCount = 0;
+      let nextPaidBotDelayMs: number | undefined;
+      if (openWaiting.length > 0) {
+        const [botsCfg, paidPolicy] = await Promise.all([
+          this.config.get('duels.bots'),
+          this.config.get('duels.paid'),
+        ]);
+        if (botsCfg.paidEnabled && paidPolicy.enabled) {
+          const nowMs = Date.now();
+          const dueThresholdMs = nowMs - botsCfg.paidWaitSecondsBeforeBot * 1000;
+          const anyDue = openWaiting.some((r) => r.updatedAt.getTime() <= dueThresholdMs);
+          if (anyDue) {
+            waitingPaidCount = await this.fillPaidRoomsWithBots().catch((e) => {
+              this.logger.error(`fill paid bots: ${(e as Error).message}`);
+              return 0;
+            });
+            // If due rooms remained unfilled (e.g. reconnect race or frequency roll), recheck promptly instead of 30m idle backoff.
+            if (waitingPaidCount === 0) {
+              nextPaidBotDelayMs = botsCfg.paidFrequencyPercent > 0 ? 2_000 : 15_000;
+            }
+          } else {
+            const earliestFillAt = Math.min(...openWaiting.map((r) => r.updatedAt.getTime() + botsCfg.paidWaitSecondsBeforeBot * 1000));
+            nextPaidBotDelayMs = Math.max(1_000, Math.min(60_000, earliestFillAt - nowMs));
+          }
+        }
+      }
+
+      if (!this.queue.size) {
+        if (matchedCount > 0 || waitingPaidCount > 0) return { active: true };
+        if (nextPaidBotDelayMs !== undefined) return { active: true, nextDelayMs: nextPaidBotDelayMs };
+        return { active: false };
+      }
+      const [s, bots, formatsCfg] = await Promise.all([
+        this.duels.settings(),
+        this.config.get('duels.bots'),
+        this.config.get('compete.formats').catch(() => null),
+      ]);
       const now = Date.now();
       const entries = [...this.queue.values()].sort((a, b) => a.joinedAt - b.joinedAt);
       const used = new Set<string>();
+      const broadenDelaySec = formatsCfg?.broadenSuggestionDelaySeconds ?? 18;
+
+      const compatible = (a: QueueEntry, b: QueueEntry) =>
+        (a.examId ?? null) === (b.examId ?? null) &&
+        (a.subjectId ?? null) === (b.subjectId ?? null) &&
+        (a.chapterId ?? null) === (b.chapterId ?? null) &&
+        (a.topicId ?? null) === (b.topicId ?? null) &&
+        (a.subtopicId ?? null) === (b.subtopicId ?? null) &&
+        (a.difficulty ?? null) === (b.difficulty ?? null) &&
+        a.language === b.language &&
+        a.format === b.format;
+
       for (const a of entries) {
         if (used.has(a.userId)) continue;
         const waited = (now - a.joinedAt) / 1000;
         const windowA = s.ratingWindow + s.ratingWindowGrowthPerSecond * waited;
         let best: QueueEntry | null = null;
         for (const b of entries) {
-          if (b.userId === a.userId || used.has(b.userId) || b.examId !== a.examId) continue;
+          if (b.userId === a.userId || used.has(b.userId) || !compatible(a, b)) continue;
           const windowB = s.ratingWindow + s.ratingWindowGrowthPerSecond * ((now - b.joinedAt) / 1000);
-          const diff = Math.abs(a.rating - b.rating);
-          if (diff <= Math.max(windowA, windowB) && (!best || diff < Math.abs(a.rating - best.rating))) best = b;
+          const diff = Math.abs(a.matchRating - b.matchRating);
+          if (diff <= Math.max(windowA, windowB) && (!best || diff < Math.abs(a.matchRating - best.matchRating))) best = b;
         }
         if (best) {
           used.add(a.userId).add(best.userId);
           this.queue.delete(a.userId);
           this.queue.delete(best.userId);
+          void this.prisma.matchmakingQueueEntry?.deleteMany({ where: { userId: { in: [a.userId, best.userId] } } }).catch(() => undefined);
+          void this.prisma.userTelemetryEvent?.createMany({
+            data: [
+              { userId: a.userId, eventType: 'duel_matchmaking_wait', route: '/duels/play', durationMs: Math.round(now - a.joinedAt) },
+              { userId: best.userId, eventType: 'duel_matchmaking_wait', route: '/duels/play', durationMs: Math.round(now - best.joinedAt) },
+            ],
+          }).catch(() => undefined);
           void this.startHumanDuel(a, best);
         } else if (bots.enabled && waited >= bots.waitSecondsBeforeBot) {
-          // Bots only ever join free, no-reward ranked duels (all duels are free to play).
+          // CRITICAL INVARIANT: Automatic bot takeover preserved identically after configured wait time.
           used.add(a.userId);
           this.queue.delete(a.userId);
+          void this.prisma.matchmakingQueueEntry?.deleteMany({ where: { userId: a.userId } }).catch(() => undefined);
           void this.startBotDuel(a, bots.adaptiveToPlayerRating);
         } else {
-          this.emit(a.userId, 'queue:searching', { waitedSec: Math.floor(waited) });
+          if (!a.alternativesSent && waited >= broadenDelaySec && waited < bots.waitSecondsBeforeBot) {
+            a.alternativesSent = true;
+            void this.emitAlternatives(a, Boolean(formatsCfg?.ghost?.enabled)).catch(() => undefined);
+          }
+          this.emit(a.userId, 'queue:searching', {
+            waitedSec: Math.floor(waited),
+            format: a.format,
+            ratingWindow: Math.round(windowA),
+          });
         }
       }
+      return { active: true };
     } finally {
       this.matching = false;
     }
   }
 
-  private async player(userId: string, color: string): Promise<Player> {
-    const d = await this.duels.displayName(userId);
-    return { userId, pid: userId, name: d.name, rating: d.rating, color };
+  private async emitAlternatives(a: QueueEntry, ghostEnabled: boolean) {
+    let broaderScope = null;
+    if (this.questionSelection && (a.subtopicId || a.topicId || a.chapterId || a.subjectId)) {
+      const avail = await this.questionSelection.getAvailability({
+        examId: a.examId,
+        subjectId: a.subjectId,
+        chapterId: a.chapterId,
+        topicId: a.topicId,
+        subtopicId: a.subtopicId,
+        language: a.language,
+      });
+      broaderScope = avail.suggestedBroaderScope;
+    }
+    const ghostCandidate = ghostEnabled && this.competeService
+      ? await this.competeService.findGhostCandidate({
+          examId: a.examId,
+          subjectId: a.subjectId,
+          chapterId: a.chapterId,
+          topicId: a.topicId,
+          excludeUserId: a.userId,
+        })
+      : null;
+    if (broaderScope || ghostCandidate) {
+      this.emit(a.userId, 'queue:alternatives', {
+        broaderScope,
+        ghostAvailable: Boolean(ghostCandidate),
+        ghostOpponentName: ghostCandidate?.opponentName ?? null,
+      });
+    }
+  }
+
+  private async player(userId: string, color: string, subjectId?: string | null): Promise<Player> {
+    const [d, subjRating] = await Promise.all([
+      this.duels.displayName(userId),
+      subjectId ? this.duels.subjectRatingFor(userId, subjectId) : Promise.resolve(null),
+    ]);
+    return {
+      userId,
+      pid: userId,
+      name: d.name,
+      rating: subjRating ?? d.rating,
+      color,
+      avatarUrl: d.avatarUrl,
+      frameColor: d.frameColor,
+      titleEn: d.titleEn,
+      titleHi: d.titleHi,
+      isProvisional: d.isProvisional,
+    };
   }
 
   private async startHumanDuel(a: QueueEntry, b: QueueEntry) {
-    const [pa, pb] = await Promise.all([this.player(a.userId, COLORS[0]), this.player(b.userId, COLORS[1])]);
-    await this.start({ A: pa, B: pb }, 'RANKED', a.examId, null);
+    const [pa, pb] = await Promise.all([
+      this.player(a.userId, COLORS[0], a.subjectId),
+      this.player(b.userId, COLORS[1], b.subjectId),
+    ]);
+    await this.start({ A: pa, B: pb }, 'RANKED', a.examId, null, undefined, undefined, {
+      subjectId: a.subjectId,
+      chapterId: a.chapterId,
+      topicId: a.topicId,
+      subtopicId: a.subtopicId,
+      difficulty: a.difficulty,
+      language: a.language,
+      format: a.format,
+      questionCount: a.questionCount ?? undefined,
+      ranked: true,
+    });
   }
 
   private async startBotDuel(a: QueueEntry, adaptive: boolean) {
-    const pa = await this.player(a.userId, COLORS[0]);
+    const pa = await this.player(a.userId, COLORS[0], a.subjectId);
     const bot = await this.duels.randomPersona(pa.rating, adaptive);
     if (!bot) {
       this.emit(a.userId, 'queue:error', { message: 'No opponents are available right now. Please try again shortly.' });
       return;
     }
     const pb: Player = { userId: null, pid: pseudoId(), name: bot.persona.name, rating: bot.rating, color: bot.persona.color };
-    await this.start({ A: pa, B: pb }, 'RANKED', a.examId, null, { botPersonaId: bot.persona.id, botRating: bot.rating });
+    await this.start({ A: pa, B: pb }, 'RANKED', a.examId, null, { botPersonaId: bot.persona.id, botRating: bot.rating }, undefined, {
+      subjectId: a.subjectId,
+      chapterId: a.chapterId,
+      topicId: a.topicId,
+      subtopicId: a.subtopicId,
+      difficulty: a.difficulty,
+      language: a.language,
+      format: a.format,
+      questionCount: a.questionCount ?? undefined,
+      ranked: true,
+    });
   }
 
   // ------------------------------------------------------------- Duel lifecycle
 
-  private async start(players: Record<Side, Player>, mode: Duel['mode'], examId: string | null, rematchOfId: string | null, bot?: { botPersonaId: string; botRating: number }, existingId?: string): Promise<boolean> {
+  private async start(
+    players: Record<Side, Player>,
+    mode: Duel['mode'],
+    examId: string | null,
+    rematchOfId: string | null,
+    bot?: { botPersonaId: string; botRating: number },
+    existingId?: string,
+    scope?: DuelScope,
+  ): Promise<boolean> {
     try {
-      const global = await this.duels.settings();
-      // A duel that already has a row (coin duel, friend challenge) keeps the length and pace it was created with:
-      // for coin duels that is what the admin set on the offer.
-      const planned = existingId ? await this.prisma.duel.findUnique({ where: { id: existingId }, select: { questionCount: true, secondsPerQuestion: true } }) : null;
-      const s = { ...global, questionCount: planned?.questionCount ?? global.questionCount, secondsPerQuestion: planned?.secondsPerQuestion ?? global.secondsPerQuestion };
-      const botSeed = bot ? randomUUID() : null;
-      const questions = await this.duels.pickQuestions(examId, s.questionCount);
-      const data = {
-        mode, status: 'ACTIVE' as const, examId, playerAId: players.A.userId!, playerBId: players.B.userId, botPersonaId: bot?.botPersonaId ?? null,
-        botRating: bot?.botRating ?? null, botSeed, paper: questions as never, questionCount: questions.length, secondsPerQuestion: s.secondsPerQuestion,
-        ratingABefore: players.A.rating, ratingBBefore: players.B.rating, rematchOfId, startedAt: new Date(),
+      const [global, formatsCfg] = await Promise.all([
+        this.duels.settings(),
+        this.config.get('compete.formats').catch(() => null),
+      ]);
+      const planned = existingId
+        ? await this.prisma.duel.findUnique({
+            where: { id: existingId },
+            select: {
+              questionCount: true,
+              secondsPerQuestion: true,
+              examId: true,
+              subjectId: true,
+              chapterId: true,
+              topicId: true,
+              subtopicId: true,
+              difficulty: true,
+              language: true,
+              format: true,
+              ranked: true,
+            },
+          })
+        : null;
+
+      const effectiveFormat = scope?.format ?? planned?.format ?? 'QUICK_BATTLE';
+      const fmtRule = formatsCfg?.formats?.find((f) => f.key === effectiveFormat);
+      const effectiveSubjectId = scope?.subjectId !== undefined ? scope.subjectId : (planned?.subjectId ?? null);
+      const effectiveChapterId = scope?.chapterId !== undefined ? scope.chapterId : (planned?.chapterId ?? null);
+      const effectiveTopicId = scope?.topicId !== undefined ? scope.topicId : (planned?.topicId ?? null);
+      const effectiveSubtopicId = scope?.subtopicId !== undefined ? scope.subtopicId : (planned?.subtopicId ?? null);
+      const effectiveDifficulty = scope?.difficulty !== undefined ? scope.difficulty : (planned?.difficulty ?? null);
+      const effectiveLanguage = (scope?.language ?? planned?.language ?? 'EN') as Language;
+      const effectiveRanked = scope?.ranked ?? planned?.ranked ?? (mode === 'RANKED' || mode === 'FRIEND');
+
+      const s = {
+        ...global,
+        questionCount: planned?.questionCount ?? scope?.questionCount ?? fmtRule?.questionCount ?? global.questionCount,
+        secondsPerQuestion: planned?.secondsPerQuestion ?? scope?.secondsPerQuestion ?? fmtRule?.secondsPerQuestion ?? global.secondsPerQuestion,
+        pointsCorrect: scope?.pointsCorrect ?? fmtRule?.pointsCorrect ?? global.pointsCorrect,
+        maxSpeedBonus: scope?.maxSpeedBonus ?? fmtRule?.maxSpeedBonus ?? global.maxSpeedBonus,
       };
-      const duel = existingId ? await this.prisma.duel.update({ where: { id: existingId }, data }) : await this.prisma.duel.create({ data });
+      const botSeed = bot ? randomUUID() : null;
+      const questions = scope?.presetQuestions?.length
+        ? scope.presetQuestions
+        : await this.duels.pickQuestions(planned?.examId ?? examId, s.questionCount, {
+            subjectId: effectiveSubjectId,
+            chapterId: effectiveChapterId,
+            topicId: effectiveTopicId,
+            subtopicId: effectiveSubtopicId,
+            difficulty: effectiveDifficulty,
+            language: effectiveLanguage,
+            format: effectiveFormat,
+            userIds: [players.A.userId, players.B.userId].filter(Boolean) as string[],
+            allowNumeric: !bot, // Keep numeric support cleanly on human/ghost/format matches; botAnswer supports options reliably
+          });
+
+      const data = {
+        mode,
+        format: effectiveFormat,
+        status: 'ACTIVE' as const,
+        examId: planned?.examId ?? examId,
+        subjectId: effectiveSubjectId,
+        chapterId: effectiveChapterId,
+        topicId: effectiveTopicId,
+        subtopicId: effectiveSubtopicId,
+        difficulty: effectiveDifficulty,
+        language: effectiveLanguage === 'HI' ? 'HI' : ('EN' as Language),
+        ranked: effectiveRanked,
+        isGhost: Boolean(scope?.isGhost),
+        ghostSourceDuelId: scope?.ghostSourceDuelId ?? null,
+        playerAId: players.A.userId!,
+        playerBId: players.B.userId,
+        botPersonaId: bot?.botPersonaId ?? null,
+        botRating: bot?.botRating ?? null,
+        botSeed,
+        paper: questions as never,
+        questionSnapshots: questions as never,
+        questionCount: questions.length,
+        secondsPerQuestion: s.secondsPerQuestion,
+        ratingABefore: players.A.rating,
+        ratingBBefore: players.B.rating,
+        rematchOfId,
+        startedAt: new Date(),
+      };
+      const duel = existingId
+        ? await this.prisma.duel.update({ where: { id: existingId }, data })
+        : await this.prisma.duel.create({ data });
+
+      if (this.questionSelection && !scope?.presetQuestions?.length) {
+        void this.questionSelection.recordExposure(
+          [players.A.userId, players.B.userId].filter(Boolean) as string[],
+          questions.map((q) => q.id),
+          duel.id,
+        );
+      }
+
       let targetOutcome: 'HUMAN_WIN' | 'BOT_WIN' | 'NATURAL' = 'NATURAL';
       if (mode === 'PAID' && !players.B.userId) {
         const bots = await this.config.get('duels.bots');
@@ -500,7 +963,6 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         const botWinStreak = players.A.userId ? await this.getStreakCounter(this.paidBotLossStreakKey(players.A.userId)) : 0;
 
         if (bots.paidMaxConsecutiveWins > 0 && userWinStreak >= bots.paidMaxConsecutiveWins) {
-          // Fairness throttle: do not let FORCE_HUMAN_WIN / AUTO_TARGET grant another win bypass
           targetOutcome = bots.paidWinLossMode === 'FORCE_BOT_WIN' ? 'BOT_WIN' : 'NATURAL';
         } else if (bots.paidMaxConsecutiveWins > 0 && botWinStreak >= bots.paidMaxConsecutiveWins && bots.paidWinLossMode !== 'FORCE_BOT_WIN') {
           targetOutcome = 'HUMAN_WIN';
@@ -534,16 +996,31 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         finishing: false,
         pendingRecords: new Set(),
         targetOutcome,
+        pointsCorrect: s.pointsCorrect,
+        maxSpeedBonus: s.maxSpeedBonus,
+        ghostAnswers: scope?.ghostAnswers,
       };
       this.live.set(duel.id, live);
+      const startsAtIso = new Date(Date.now() + 3500).toISOString();
+      const serverNowIso = new Date().toISOString();
       for (const side of ['A', 'B'] as Side[]) {
         const p = players[side];
         if (!p.userId) continue;
         this.userDuel.set(p.userId, duel.id);
         this.queue.delete(p.userId);
         this.emit(p.userId, 'duel:matched', {
-          duelId: duel.id, you: this.dto(p, s.tiers), opponent: this.dto(players[other(side)], s.tiers),
-          questionCount: questions.length, secondsPerQuestion: s.secondsPerQuestion, startsAt: new Date(Date.now() + 3500).toISOString(), mode,
+          duelId: duel.id,
+          you: this.dto(p, s.tiers),
+          opponent: this.dto(players[other(side)], s.tiers),
+          questionCount: questions.length,
+          secondsPerQuestion: s.secondsPerQuestion,
+          startsAt: startsAtIso,
+          serverNow: serverNowIso,
+          mode,
+          format: effectiveFormat,
+          ranked: effectiveRanked,
+          isGhost: Boolean(duel.isGhost),
+          subjectId: duel.subjectId,
         });
       }
       live.timers.push(setTimeout(() => void this.ask(duel.id, 0), 3500));
@@ -572,14 +1049,35 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   }
 
   private dto(p: Player, tiers: { name: string; nameHi: string; minRating: number; color: string }[]): DuelPlayerDto {
-    return { id: p.pid, name: p.name, rating: p.rating, color: p.color, tier: tierFor(p.rating, tiers).tier.name };
+    return {
+      id: p.pid,
+      name: p.name,
+      rating: p.rating,
+      color: p.color,
+      tier: tierFor(p.rating, tiers).tier.name,
+      avatarUrl: p.avatarUrl ?? null,
+      frameColor: p.frameColor ?? null,
+      titleEn: p.titleEn ?? null,
+      titleHi: p.titleHi ?? null,
+      isProvisional: p.isProvisional,
+    };
   }
 
   private questionDto(l: LiveDuel, i: number): DuelQuestionDto {
     const q = l.questions[i];
     return {
-      index: i, total: l.questions.length, textEn: q.textEn, textHi: q.textHi, imageUrl: q.imageUrl, options: q.options,
-      endsAt: new Date(l.qStartedAt + l.duel.secondsPerQuestion * 1000).toISOString(), serverNow: new Date().toISOString(),
+      index: i,
+      total: l.questions.length,
+      textEn: q.textEn,
+      textHi: q.textHi,
+      imageUrl: q.imageUrl,
+      contentBlocks: q.contentBlocks ?? null,
+      contentBlocksHi: q.contentBlocksHi ?? null,
+      passage: q.passage ?? null,
+      type: q.type ?? 'MCQ_SINGLE',
+      options: q.options,
+      endsAt: new Date(l.qStartedAt + l.duel.secondsPerQuestion * 1000).toISOString(),
+      serverNow: new Date().toISOString(),
     };
   }
 
@@ -593,7 +1091,14 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const q = this.questionDto(l, i);
     this.emit(l.players.A.userId, 'duel:question', q);
     this.emit(l.players.B.userId, 'duel:question', q);
-    if (!l.players.B.userId) {
+
+    if (l.duel.isGhost && l.ghostAnswers) {
+      const rec = l.ghostAnswers.find((ga) => ga.questionIndex === i);
+      const delay = Math.min(l.duel.secondsPerQuestion * 1000 - 400, Math.max(800, rec?.timeMs ?? Math.round(l.duel.secondsPerQuestion * 500)));
+      const label = rec?.selectedLabels[0] ?? null;
+      const numericValue = rec?.numericValue ?? null;
+      l.timers.push(setTimeout(() => void this.record(duelId, 'B', i, label, numericValue), delay));
+    } else if (!l.players.B.userId) {
       const bots = await this.config.get('duels.bots');
       if (l.finishing || !this.live.has(duelId) || l.index !== i) return;
       const qq = l.questions[i];
@@ -640,16 +1145,16 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   }
 
   @SubscribeMessage('duel:answer')
-  answer(@ConnectedSocket() socket: Socket, @MessageBody() body: { duelId: string; index: number; label: string | null }) {
+  answer(@ConnectedSocket() socket: Socket, @MessageBody() body: { duelId: string; index: number; label: string | null; numericValue?: number | null }) {
     const userId = socket.data.userId as string;
     const l = this.live.get(body?.duelId);
     if (!l) return { ok: false, error: 'Duel not active' };
     const side: Side | null = l.players.A.userId === userId ? 'A' : l.players.B.userId === userId ? 'B' : null;
     if (!side) return { ok: false, error: 'Not your duel' };
-    return this.record(l.duel.id, side, body.index, body.label ?? null);
+    return this.record(l.duel.id, side, body.index, body.label ?? null, body.numericValue ?? null);
   }
 
-  private async record(duelId: string, side: Side, index: number, label: string | null) {
+  private async record(duelId: string, side: Side, index: number, label: string | null, numericValue: number | null = null) {
     const l = this.live.get(duelId);
     if (!l || l.index !== index || l.resolving || l.finishing) return { ok: false, error: 'Question closed' };
     const slot = l.answers.get(index);
@@ -657,20 +1162,53 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const timeMs = Date.now() - l.qStartedAt;
     if (timeMs > l.duel.secondsPerQuestion * 1000 + 300) return { ok: false, error: 'Time is up' };
     const q = l.questions[index];
-    const valid = label && q.options.some((o) => o.label === label) ? label : null;
-    const correct = valid === q.correct;
-    // Reserve the slot synchronously before awaiting config/DB so duplicate submissions cannot race.
-    const entry: Answer = { label: valid, timeMs, correct, points: 0 };
+
+    let valid: string | null = null;
+    let validNumeric: number | null = null;
+    let correct = false;
+    if (q.type === 'NUMERIC') {
+      validNumeric = typeof numericValue === 'number' && Number.isFinite(numericValue) ? numericValue : null;
+      if (validNumeric != null) {
+        const res = gradeQuestionAnswer(
+          {
+            type: 'NUMERIC',
+            correctLabels: [],
+            correctNumeric: q.correctNumeric ?? null,
+            numericTolerance: q.numericTolerance ?? 0,
+            answerSpec: q.answerSpec,
+          },
+          { selectedLabels: [], numericValue: validNumeric },
+        );
+        correct = Boolean(res.isCorrect);
+      }
+    } else {
+      valid = label && q.options.some((o) => o.label === label) ? label : null;
+      correct = valid === q.correct;
+    }
+
+    const entry: Answer = { label: valid, numericValue: validNumeric, timeMs, correct, points: 0 };
     slot[side] = entry;
     const work = (async () => {
       const cfg = await this.duels.settings();
       entry.points = answerPoints(correct, timeMs, {
-        pointsCorrect: cfg.pointsCorrect,
-        maxSpeedBonus: cfg.maxSpeedBonus,
+        pointsCorrect: l.pointsCorrect ?? cfg.pointsCorrect,
+        maxSpeedBonus: l.maxSpeedBonus ?? cfg.maxSpeedBonus,
         secondsPerQuestion: l.duel.secondsPerQuestion,
       });
       await this.prisma.duelAnswer
-        .create({ data: { duelId, side, questionIndex: index, selectedLabels: valid ? [valid] : [], isCorrect: correct, timeMs, points: entry.points } })
+        .create({
+          data: {
+            duelId,
+            side,
+            questionIndex: index,
+            questionId: q.id,
+            selectedLabels: valid ? [valid] : [],
+            numericValue: validNumeric,
+            isCorrect: correct,
+            timeMs,
+            points: entry.points,
+          },
+        })
         .catch(() => undefined);
       this.emit(l.players[other(side)].userId, 'duel:opponent_answered', { index });
     })();
@@ -760,8 +1298,34 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       // A coin duel is a one-off contest with escrowed entries: no free rematch of it.
       const paidDuel = l.duel.mode === 'PAID';
       const until = paidDuel ? Date.now() : Date.now() + s.rematchWindowSeconds * 1000;
-      if (!paidDuel) this.rematch.set(duelId, { players: l.players, mode: l.duel.mode, examId: l.duel.examId, requested: new Set(), until, botPersonaId: l.duel.botPersonaId, botRating: l.duel.botRating });
-      if (!paidDuel) setTimeout(() => this.rematch.delete(duelId), s.rematchWindowSeconds * 1000 + 1000);
+      const rematchScope: DuelScope = {
+        subjectId: l.duel.subjectId,
+        chapterId: l.duel.chapterId,
+        topicId: l.duel.topicId,
+        subtopicId: l.duel.subtopicId,
+        difficulty: l.duel.difficulty,
+        language: l.duel.language,
+        format: l.duel.format,
+        ranked: l.duel.ranked,
+        questionCount: l.duel.questionCount,
+        secondsPerQuestion: l.duel.secondsPerQuestion,
+      };
+      if (!paidDuel) {
+        this.rematch.set(duelId, {
+          players: l.players,
+          mode: l.duel.mode,
+          examId: l.duel.examId,
+          scope: rematchScope,
+          requested: new Set(),
+          until,
+          botPersonaId: l.duel.botPersonaId,
+          botRating: l.duel.botRating,
+        });
+      }
+      if (!paidDuel) {
+        const rematchTimer = setTimeout(() => this.rematch.delete(duelId), s.rematchWindowSeconds * 1000 + 1000);
+        rematchTimer.unref?.();
+      }
       for (const side of ['A', 'B'] as Side[]) {
         const p = l.players[side];
         if (!p.userId) continue;
@@ -771,9 +1335,20 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         const mine = l.scores[side];
         const theirs = l.scores[other(side)];
         const dto: DuelFinishedDto = {
-          duelId, outcome: mine === theirs ? 'DRAW' : mine > theirs ? 'WIN' : 'LOSS', scores: { you: mine, opponent: theirs },
-          ratingBefore: before, ratingAfter: after, xpEarned: side === 'A' ? result?.xpA ?? 0 : result?.xpB ?? 0,
-          opponent: this.dto(l.players[other(side)], s.tiers), rematchAvailableUntil: new Date(until).toISOString(),
+          duelId,
+          outcome: mine === theirs ? 'DRAW' : mine > theirs ? 'WIN' : 'LOSS',
+          scores: { you: mine, opponent: theirs },
+          ratingBefore: before,
+          ratingAfter: after,
+          subjectRatingBefore: side === 'A' ? result?.subjectRatingABefore ?? null : result?.subjectRatingBBefore ?? null,
+          subjectRatingAfter: side === 'A' ? result?.subjectRatingAAfter ?? null : result?.subjectRatingBAfter ?? null,
+          subjectId: l.duel.subjectId,
+          xpEarned: side === 'A' ? result?.xpA ?? 0 : result?.xpB ?? 0,
+          isGhost: Boolean(l.duel.isGhost),
+          ranked: Boolean(l.duel.ranked),
+          format: l.duel.format,
+          opponent: this.dto(l.players[other(side)], s.tiers),
+          rematchAvailableUntil: new Date(until).toISOString(),
         };
         this.emit(p.userId, 'duel:finished', dto);
       }
@@ -789,8 +1364,18 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const s = await this.duels.settings();
     const side: Side = l.players.A.userId === userId ? 'A' : 'B';
     this.emit(userId, 'duel:matched', {
-      duelId, you: this.dto(l.players[side], s.tiers), opponent: this.dto(l.players[other(side)], s.tiers),
-      questionCount: l.questions.length, secondsPerQuestion: l.duel.secondsPerQuestion, startsAt: new Date().toISOString(), mode: l.duel.mode, resumed: true,
+      duelId,
+      you: this.dto(l.players[side], s.tiers),
+      opponent: this.dto(l.players[other(side)], s.tiers),
+      questionCount: l.questions.length,
+      secondsPerQuestion: l.duel.secondsPerQuestion,
+      startsAt: new Date().toISOString(),
+      serverNow: new Date().toISOString(),
+      mode: l.duel.mode,
+      format: l.duel.format,
+      ranked: l.duel.ranked,
+      isGhost: l.duel.isGhost,
+      resumed: true,
       scores: { you: l.scores[side], opponent: l.scores[other(side)] },
     });
     if (l.index >= 0 && !l.resolving) {
@@ -823,7 +1408,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         void (async () => {
           if (!this.rematch.has(body.duelId)) return;
           this.rematch.delete(body.duelId);
-          const freshHuman = await this.player(r.players[side].userId!, r.players[side].color);
+          const freshHuman = await this.player(r.players[side].userId!, r.players[side].color, r.scope.subjectId);
           const players: Record<Side, Player> = side === 'A'
             ? { A: freshHuman, B: r.players.B }
             : { A: r.players.A, B: freshHuman };
@@ -833,6 +1418,8 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
             r.examId,
             body.duelId,
             r.botPersonaId ? { botPersonaId: r.botPersonaId, botRating: r.botRating ?? r.players.B.rating } : undefined,
+            undefined,
+            r.scope,
           );
         })().catch((e) => this.logger.error(`bot rematch failed: ${(e as Error).message}`));
       }, 1500 + Math.random() * 2500);
@@ -840,8 +1427,11 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     }
     if (r.requested.size === 2) {
       this.rematch.delete(body.duelId);
-      const [a, b] = await Promise.all([this.player(r.players.A.userId!, r.players.A.color), this.player(r.players.B.userId!, r.players.B.color)]);
-      await this.start({ A: a, B: b }, r.mode, r.examId, body.duelId);
+      const [a, b] = await Promise.all([
+        this.player(r.players.A.userId!, r.players.A.color, r.scope.subjectId),
+        this.player(r.players.B.userId!, r.players.B.color, r.scope.subjectId),
+      ]);
+      await this.start({ A: a, B: b }, r.mode, r.examId, body.duelId, undefined, undefined, r.scope);
       return { ok: true, started: true };
     }
     this.emit(opp.userId, 'rematch:offer', { duelId: body.duelId, from: r.players[side].name, until: new Date(r.until).toISOString() });
@@ -864,10 +1454,28 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   async waitChallenge(@ConnectedSocket() socket: Socket, @MessageBody() body: { duelId: string }) {
     const userId = socket.data.userId as string;
     const d = await this.prisma.duel.findUnique({ where: { id: body?.duelId } });
-    if (!d || d.playerAId !== userId || d.status !== 'WAITING') return { ok: false, error: 'Challenge not found' };
+    if (!d || d.playerAId !== userId || d.status !== 'WAITING') return { ok: false, error: 'Challenge invite not found or already closed' };
+    if (d.expiresAt && d.expiresAt < new Date()) {
+      await this.duels.cancelChallenge(userId, d.id).catch(() => undefined);
+      return { ok: false, error: 'This invite code has expired' };
+    }
     this.hostWaiting.add(userId);
     if (d.playerBId && this.online.has(d.playerBId)) await this.startFriend(d);
-    return { ok: true, code: d.inviteCode, opponentJoined: !!d.playerBId };
+    return {
+      ok: true,
+      code: d.inviteCode,
+      opponentJoined: !!d.playerBId,
+      questionCount: d.questionCount,
+      ranked: d.ranked,
+      expiresAt: d.expiresAt?.toISOString() ?? null,
+    };
+  }
+
+  @SubscribeMessage('challenge:unwait')
+  unwaitChallenge(@ConnectedSocket() socket: Socket) {
+    const userId = socket.data.userId as string;
+    this.hostWaiting.delete(userId);
+    return { ok: true };
   }
 
   @SubscribeMessage('challenge:join')
@@ -875,18 +1483,42 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const userId = socket.data.userId as string;
     try {
       const d = await this.duels.joinChallenge(userId, body?.code ?? '');
-      if (this.online.has(d.playerAId)) await this.startFriend(d);
-      else this.emit(userId, 'challenge:joined', { duelId: d.id, waitingForHost: true });
+      if (this.online.has(d.playerAId) && this.hostWaiting.has(d.playerAId)) {
+        await this.startFriend(d);
+      } else {
+        const host = await this.duels.displayName(d.playerAId).catch(() => ({ name: 'Host' }));
+        this.emit(userId, 'challenge:joined', { duelId: d.id, waitingForHost: true, hostName: host.name });
+      }
       return { ok: true, duelId: d.id };
     } catch (e) {
       return { ok: false, error: (e as Error).message };
     }
   }
 
+  @SubscribeMessage('challenge:cancel')
+  async cancelChallenge(@ConnectedSocket() socket: Socket, @MessageBody() body: { duelId: string }) {
+    const userId = socket.data.userId as string;
+    this.hostWaiting.delete(userId);
+    const existing = body?.duelId
+      ? await this.prisma.duel.findFirst({
+          where: { id: body.duelId, playerAId: userId, mode: 'FRIEND', status: 'WAITING' },
+          select: { playerBId: true },
+        })
+      : null;
+    const res = await this.duels.cancelChallenge(userId, body?.duelId);
+    if (res.ok && existing?.playerBId && this.online.has(existing.playerBId)) {
+      this.emit(existing.playerBId, 'queue:error', { message: 'The host cancelled this friend challenge.' });
+    }
+    return res;
+  }
+
   private async startFriend(d: Duel) {
     if (this.live.has(d.id) || !d.playerBId) return;
     this.hostWaiting.delete(d.playerAId);
-    const [a, b] = await Promise.all([this.player(d.playerAId, COLORS[0]), this.player(d.playerBId, COLORS[1])]);
+    const [a, b] = await Promise.all([
+      this.player(d.playerAId, COLORS[0], d.subjectId),
+      this.player(d.playerBId, COLORS[1], d.subjectId),
+    ]);
     await this.start({ A: a, B: b }, 'FRIEND', d.examId, null, undefined, d.id);
   }
 }

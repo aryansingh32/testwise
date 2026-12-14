@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma, TestStatus } from '@prisma/client';
+import { Prisma, type TestStatus } from '@prisma/client';
 import type { TestInput } from '@testwise/shared';
 import type { z } from 'zod';
 import type { assembleSchema } from '@testwise/shared';
@@ -151,21 +151,89 @@ export class TestsService {
     return { ok: true };
   }
 
-  /** Pick random approved questions matching filters, for the builder's auto-assemble. */
-  async assemble(input: z.infer<typeof assembleSchema>) {
-    const pool = await this.prisma.question.findMany({
-      where: {
-        status: 'APPROVED',
-        id: { notIn: input.excludeIds },
-        ...(input.examId && { examId: input.examId }),
-        ...(input.subjectId && { subjectId: input.subjectId }),
-        ...(input.topicId && { topicId: input.topicId }),
-        ...(input.difficulty && { difficulty: input.difficulty }),
-      },
-      select: { id: true, refId: true, textEn: true, type: true, difficulty: true, marks: true, negativeMarks: true, subject: { select: { nameEn: true } } },
-      take: 2000,
-    });
+  /** Pick random approved questions matching filters (supports canonical multi-exam classifications), for the builder's auto-assemble. */
+  async assemble(input: z.infer<typeof assembleSchema> & { publishEligible?: boolean | null }) {
+    const andClauses: Prisma.QuestionWhereInput[] = [];
+    const taxonomyFilter: {
+      examId?: string;
+      subjectId?: string;
+      chapterId?: string;
+      topicId?: string;
+      subtopicId?: string;
+    } = {
+      ...(input.examId && { examId: input.examId }),
+      ...(input.subjectId && { subjectId: input.subjectId }),
+      ...(input.chapterId && { chapterId: input.chapterId }),
+      ...(input.topicId && { topicId: input.topicId }),
+      ...(input.subtopicId && { subtopicId: input.subtopicId }),
+    };
+    if (Object.keys(taxonomyFilter).length > 0) {
+      andClauses.push({
+        OR: [
+          taxonomyFilter,
+          { classifications: { some: { status: { not: 'REJECTED' }, ...taxonomyFilter } } },
+        ],
+      });
+    }
+    if (input.examYear) {
+      andClauses.push({ sources: { some: { examYear: input.examYear } } });
+    }
+    if (input.hasSolution === true) {
+      andClauses.push({
+        OR: [
+          { AND: [{ solutionEn: { not: null } }, { solutionEn: { not: '' } }] },
+          { AND: [{ solutionHi: { not: null } }, { solutionHi: { not: '' } }] },
+          { solutionImageUrl: { not: null } },
+          { solutionBlocks: { not: Prisma.DbNull } },
+        ],
+      });
+    } else if (input.hasSolution === false) {
+      andClauses.push({
+        AND: [
+          { OR: [{ solutionEn: null }, { solutionEn: '' }] },
+          { OR: [{ solutionHi: null }, { solutionHi: '' }] },
+          { solutionImageUrl: null },
+          { solutionBlocks: { equals: Prisma.DbNull } },
+        ],
+      });
+    }
+    if (input.bilingualOnly === true) {
+      andClauses.push({
+        OR: [
+          { AND: [{ textHi: { not: null } }, { textHi: { not: '' } }] },
+          { translations: { some: { language: 'HI', status: { in: ['REVIEWED', 'APPROVED'] } } } },
+        ],
+      });
+    }
+    const where: Prisma.QuestionWhereInput = {
+      status: 'APPROVED',
+      ...(input.excludeIds?.length && { id: { notIn: input.excludeIds } }),
+      ...(input.difficulty && { difficulty: input.difficulty }),
+      ...(typeof input.publishEligible === 'boolean' && { publishEligible: input.publishEligible }),
+      ...(andClauses.length > 0 && { AND: andClauses }),
+    };
+    const [pool, available] = await Promise.all([
+      this.prisma.question.findMany({
+        where,
+        select: {
+          id: true,
+          refId: true,
+          textEn: true,
+          textHi: true,
+          type: true,
+          difficulty: true,
+          marks: true,
+          negativeMarks: true,
+          publishEligible: true,
+          subject: { select: { nameEn: true } },
+          chapter: { select: { nameEn: true } },
+          topic: { select: { nameEn: true } },
+        },
+        take: 2000,
+      }),
+      this.prisma.question.count({ where }),
+    ]);
     const picked = seededShuffle(pool, `${Date.now()}`).slice(0, input.count);
-    return { available: pool.length, picked };
+    return { available, picked };
   }
 }

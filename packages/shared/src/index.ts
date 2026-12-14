@@ -1,5 +1,6 @@
 export * from './enums';
 export * from './permissions';
+export * from './content-blocks';
 export * from './schemas';
 export * from './config';
 export * from './types';

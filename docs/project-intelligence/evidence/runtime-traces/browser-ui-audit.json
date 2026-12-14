@@ -1,0 +1,1363 @@
+{
+  "generatedAt": "2026-12-11T16:02:59.025Z",
+  "sampleImgUrl": "http://127.0.0.1:45677/uploads/questions/0015c184ed9a6caacb60c4471070dc2bbc1becbe3b05864030396c6a79cd9d6d.png",
+  "checks": [
+    {
+      "id": "mobile-intro-390",
+      "app": "mobile",
+      "path": "/intro",
+      "mode": "guest",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-intro-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 318,
+        "textSample": "Testwise  हिन्दी Y CK RD IS VS Enter the Arena Join Test Wars with thousands of students and see where you really stand.  Fair and transparent Every rule, prize and result is published. No guessing, ever. अ A Learn in ",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 3,
+        "smallTargets24": 0,
+        "smallTargets44": 0,
+        "unlabeledButtons": 0,
+        "headingsCount": 4,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Testwise"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Enter the Arena"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Fair and transparent"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Learn in your language"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-login-390",
+      "app": "mobile",
+      "path": "/login",
+      "mode": "guest",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-login-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 120,
+        "textSample": "  Welcome back Sign in to continue your streak Email  Password  Get sign-in help Sign in New here? Create an account",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 3,
+        "smallTargets24": 0,
+        "smallTargets44": 0,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Welcome back"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-home-320",
+      "app": "mobile",
+      "path": "/home",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "320x680",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-home-320.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 692,
+        "textSample": " Testwise    650   2 Hi Aarav What would you like to do today?  840 XP Continue where you left off NEET UG Biology NCERT 4 of 30 done   Practice tests Mock tests for your exam  Live contests Take a test with ev",
+        "overflowX": false,
+        "scrollWidth": 320,
+        "clientWidth": 320,
+        "scrollHeight": 680,
+        "imgCount": 11,
+        "brokenImgs": [],
+        "interactiveCount": 22,
+        "smallTargets24": 0,
+        "smallTargets44": 4,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Hi Aarav"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-home-390",
+      "app": "mobile",
+      "path": "/home",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-home-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 692,
+        "textSample": " Testwise    650   2 Hi Aarav What would you like to do today?  840 XP Continue where you left off NEET UG Biology NCERT 4 of 30 done   Practice tests Mock tests for your exam  Live contests Take a test with ev",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 11,
+        "brokenImgs": [],
+        "interactiveCount": 22,
+        "smallTargets24": 0,
+        "smallTargets44": 4,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Hi Aarav"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-home-empty-390",
+      "app": "mobile",
+      "path": "/home",
+      "mode": "empty",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-home-empty-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 561,
+        "textSample": " Testwise    650   Hi Aarav What would you like to do today?  0 XP  Practice tests Mock tests for your exam  Live contests Take a test with everyone and see your rank  Quiz battle Answer faster than another stu",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 11,
+        "brokenImgs": [],
+        "interactiveCount": 20,
+        "smallTargets24": 0,
+        "smallTargets44": 4,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Hi Aarav"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-home-768",
+      "app": "mobile",
+      "path": "/home",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "768x1024",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-home-768.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 707,
+        "textSample": " Home  Compete  My Tests  Practice  Profile  Testwise  Show me around   650   2 Hi Aarav What would you like to do today?  840 XP Continue where you left off NEET UG Biology NCERT 4 of 30 done   Practice te",
+        "overflowX": false,
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "scrollHeight": 1024,
+        "imgCount": 11,
+        "brokenImgs": [],
+        "interactiveCount": 22,
+        "smallTargets24": 0,
+        "smallTargets44": 4,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Hi Aarav"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-home-1440",
+      "app": "mobile",
+      "path": "/home",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-home-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 707,
+        "textSample": " Home  Compete  My Tests  Practice  Profile  Testwise  Show me around   650   2 Hi Aarav What would you like to do today?  840 XP Continue where you left off NEET UG Biology NCERT 4 of 30 done   Practice te",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 900,
+        "imgCount": 11,
+        "brokenImgs": [],
+        "interactiveCount": 22,
+        "smallTargets24": 0,
+        "smallTargets44": 4,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Hi Aarav"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-tests-390",
+      "app": "mobile",
+      "path": "/tests",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-tests-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 131,
+        "textSample": "My Tests  Contests Test series Results  You haven't joined a contest yet. Browse  Home  Compete  My Tests  Practice  Profile",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 7,
+        "brokenImgs": [],
+        "interactiveCount": 11,
+        "smallTargets24": 0,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 2,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "My Tests"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "You haven't joined a contest yet."
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-arena-390",
+      "app": "mobile",
+      "path": "/arena",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-arena-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 286,
+        "textSample": "Compete Live contests and quiz battles with other students  Contests Quiz battle Coin duels Rankings Live Upcoming Completed All JEE Main tournament.formats.undefined NaN Coins Sunday Physics Test War Qs · 45 min undef",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 7,
+        "brokenImgs": [],
+        "interactiveCount": 17,
+        "smallTargets24": 0,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 2,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Compete"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Sunday Physics Test War"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-store-390",
+      "app": "mobile",
+      "path": "/store",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-store-390.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 186,
+        "textSample": "Practice tests Discover mocks, PYQs, and subject series   0 + Top up    Filters Shop by exam  JEE Main 12 series  NEET UG 8 series  Home  Compete  My Tests  Practice  Profile",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 11,
+        "smallTargets24": 0,
+        "smallTargets44": 3
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-store-empty-390",
+      "app": "mobile",
+      "path": "/store",
+      "mode": "empty",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-store-empty-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 133,
+        "textSample": "Practice tests Discover mocks, PYQs, and subject series   0 + Top up    Filters  Home  Compete  My Tests  Practice  Profile",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 7,
+        "brokenImgs": [],
+        "interactiveCount": 10,
+        "smallTargets24": 0,
+        "smallTargets44": 3,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Practice tests"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-store-1280",
+      "app": "mobile",
+      "path": "/store",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "1280x800",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-store-1280.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 201,
+        "textSample": " Home  Compete  My Tests  Practice  Profile Practice tests Discover mocks, PYQs, and subject series   0 + Top up  Show me around   Filters Shop by exam  JEE Main 12 series  NEET UG 8 series",
+        "overflowX": false,
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollHeight": 800,
+        "imgCount": 7,
+        "brokenImgs": [],
+        "interactiveCount": 12,
+        "smallTargets24": 0,
+        "smallTargets44": 3
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-profile-390",
+      "app": "mobile",
+      "path": "/profile",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-profile-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 403,
+        "textSample": "AS Aarav Sharma Exam aspirant fixture.student@example.invalid   7 Day streak  840 XP  — Tests taken Target exams JEE Main Your progress  Performance   Wallet   Refer & Earn (3 Tiers)   Payments & receipts  Se",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 7,
+        "brokenImgs": [],
+        "interactiveCount": 17,
+        "smallTargets24": 0,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 4,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Aarav Sharma"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Your progress"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Settings"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Help"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-exam-math-390",
+      "app": "mobile",
+      "path": "/exam/fixture-exam",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-exam-math-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 263,
+        "textSample": " Physics & Calculus Mock #1 Physics & Math EN हि  29:59 1 2 QUESTION 1 OF 2 +4 / −1 Evaluate the definite integral: ∫₀^π sin²(x) dx and choose the matching identity for x² + y² = r². A π / 2 B π C 2π D 0  Mark for rev",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 4,
+        "smallTargets24": 0,
+        "smallTargets44": 2,
+        "unlabeledButtons": 0,
+        "headingsCount": 0,
+        "headings": []
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-exam-img-390",
+      "app": "mobile",
+      "path": "/exam/fixture-exam",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-exam-img-390.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 223,
+        "textSample": " Physics & Calculus Mock #1 Physics & Math EN हि  29:58 1 2 QUESTION 2 OF 2 +4 / −1 Observe the uploaded question diagram below and choose the matching option. A 2 Ω B 4 Ω C 6 Ω D 8 Ω  Mark for review  Previous  Sub",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 1,
+        "brokenImgs": [
+          "http://localhost:4000/uploads/questions/0015c184ed9a6caacb60c4471070dc2bbc1becbe3b05864030396c6a79cd9d6d.png"
+        ],
+        "interactiveCount": 4,
+        "smallTargets24": 0,
+        "smallTargets44": 2
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-result-390",
+      "app": "mobile",
+      "path": "/result/fixture-exam",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-result-390.png",
+      "exceptions": [],
+      "consoleErrors": [
+        "TypeError: Cannot read properties of undefined (reading 'length')\n    at A (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:4089:3189)\n    at co (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:53709)\n    at ri (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:76687)\n    at ki (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:86948)\n    at Pc (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:122027)\n    at xc (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:121079)\n    at Ec (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:120921)\n    at fc (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:117748)\n    at rf (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:129395)\n    at MessagePort.q (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:175:1531)"
+      ],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 163,
+        "textSample": " Something went wrong · कुछ गड़बड़ हो गई Your saved answers are safe. Tap to reload this screen. · आपके सहेजे गए उत्तर सुरक्षित हैं। Try again · दोबारा कोशिश करें",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 1,
+        "smallTargets24": 0,
+        "smallTargets44": 0,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Something went wrong · कुछ गड़बड़ हो गई"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-wallet-390",
+      "app": "mobile",
+      "path": "/wallet",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-wallet-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 603,
+        "textSample": " Wallet  Available Coins   650 ≈ ₹65 Purchased 500 Earned 150 On hold 0 Purchased coins work for merchandise and vouchers. Only earned coins can go to UPI.  Your balance changes after a confirmed purchase, approved ",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 7,
+        "brokenImgs": [],
+        "interactiveCount": 12,
+        "smallTargets24": 0,
+        "smallTargets44": 2,
+        "unlabeledButtons": 0,
+        "headingsCount": 2,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Wallet"
+          },
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Coin history"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "mobile-duels-390",
+      "app": "mobile",
+      "path": "/duels",
+      "mode": "populated",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/mobile-duels-390.png",
+      "exceptions": [],
+      "consoleErrors": [
+        "TypeError: Cannot read properties of undefined (reading 'nextAt')\n    at _e.DuelHub (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:3678:739)\n    at co (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:53709)\n    at ri (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:76687)\n    at ki (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:86948)\n    at Pc (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:122027)\n    at xc (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:121079)\n    at Ec (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:120921)\n    at fc (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:117748)\n    at rf (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:163:129395)\n    at MessagePort.q (http://127.0.0.1:41791/_expo/static/js/web/entry-6ab9a39bb79f8bcd6f9c5f691249ccfa.js:175:1531)"
+      ],
+      "metrics": {
+        "title": "Testwise",
+        "textLength": 163,
+        "textSample": " Something went wrong · कुछ गड़बड़ हो गई Your saved answers are safe. Tap to reload this screen. · आपके सहेजे गए उत्तर सुरक्षित हैं। Try again · दोबारा कोशिश करें",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 844,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 1,
+        "smallTargets24": 0,
+        "smallTargets44": 0,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Something went wrong · कुछ गड़बड़ हो गई"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-login-1280",
+      "app": "admin",
+      "path": "/",
+      "mode": "admin-login",
+      "theme": "light",
+      "viewport": "1280x800",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-login-1280.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 148,
+        "textSample": "Appearance System Light Dark T Testwise Admin CONTROL CENTER Email Password Sign in Authorized Testwise operators only. All actions are recorded.",
+        "overflowX": false,
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollHeight": 800,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 4,
+        "smallTargets24": 0,
+        "smallTargets44": 0,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Testwise Admin"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-dashboard-1440",
+      "app": "admin",
+      "path": "/",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-dashboard-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1726,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 1189,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 61,
+        "smallTargets24": 1,
+        "smallTargets44": 2,
+        "unlabeledButtons": 0,
+        "headingsCount": 5,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Good evening, Fixture"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Needs your attention"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Question library by exam"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Upcoming tournaments"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Question review status"
+          }
+        ]
+      },
+      "impeccableDetect": {
+        "count": 15,
+        "rules": [
+          "undersized-ui-text"
+        ],
+        "exitStatus": 2
+      }
+    },
+    {
+      "id": "admin-dashboard-dark-1440",
+      "app": "admin",
+      "path": "/",
+      "mode": "admin",
+      "theme": "dark",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-dashboard-dark-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1726,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 1189,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 61,
+        "smallTargets24": 1,
+        "smallTargets44": 2,
+        "unlabeledButtons": 0,
+        "headingsCount": 5,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Good evening, Fixture"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Needs your attention"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Question library by exam"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Upcoming tournaments"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Question review status"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-dashboard-390",
+      "app": "admin",
+      "path": "/",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "390x844",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-dashboard-390.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1004,
+        "textSample": "Skip to main content Testwise Good evening, Fixture Here is what is happening on Testwise today. Updated 09:24 pm · Refresh Needs your attention 1 question is waiting for review Open → 3 exam flags need a decision Open",
+        "overflowX": false,
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "scrollHeight": 2555,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 27,
+        "smallTargets24": 1,
+        "smallTargets44": 2,
+        "unlabeledButtons": 0,
+        "headingsCount": 5,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Good evening, Fixture"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Needs your attention"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Question library by exam"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Upcoming tournaments"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Question review status"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-questions-1440",
+      "app": "admin",
+      "path": "/questions",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-questions-1440.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 213,
+        "textSample": "Something went wrong on this page The rest of the admin console is unaffected. Try again, or go back to the dashboard. Cannot read properties of undefined (reading 'slice') Try again Dashboard Copy debug bundle",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 964,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 3,
+        "smallTargets24": 0,
+        "smallTargets44": 0
+      },
+      "impeccableDetect": {
+        "count": 0,
+        "rules": []
+      }
+    },
+    {
+      "id": "admin-question-new-1440",
+      "app": "admin",
+      "path": "/questions/new",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-question-new-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 4054,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 3925,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 118,
+        "smallTargets24": 9,
+        "smallTargets44": 14,
+        "unlabeledButtons": 0,
+        "headingsCount": 10,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "New question"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Classification & Hierarchy"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "ADDITIONAL SYLLABUS MAPPINGS (0)"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "COMPREHENSION PASSAGE (OPTIONAL)"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Prompt & Rich Content Blocks"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Options & Answer Key"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Solution & Pedagogical Intelligence"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "STRUCTURED PEDAGOGICAL BREAKDOWN (`SOLUTIONDETAILS`)"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-question-queues-1440",
+      "app": "admin",
+      "path": "/questions/queues",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-question-queues-1440.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 215,
+        "textSample": "Something went wrong on this page The rest of the admin console is unaffected. Try again, or go back to the dashboard. Cannot read properties of undefined (reading 'replace') Try again Dashboard Copy debug bundle",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 964,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 3,
+        "smallTargets24": 0,
+        "smallTargets44": 0
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-question-enrichment-1440",
+      "app": "admin",
+      "path": "/questions/enrichment",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-question-enrichment-1440.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 2706,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1425,
+        "clientWidth": 1425,
+        "scrollHeight": 1357,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 54,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-question-analytics-1440",
+      "app": "admin",
+      "path": "/questions/analytics",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-question-analytics-1440.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1674,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1425,
+        "clientWidth": 1425,
+        "scrollHeight": 1073,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 49,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-taxonomy-1440",
+      "app": "admin",
+      "path": "/taxonomy",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-taxonomy-1440.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1434,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 900,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 59,
+        "smallTargets24": 1,
+        "smallTargets44": 3
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-import-1440",
+      "app": "admin",
+      "path": "/questions/import",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-import-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1438,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 900,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 50,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 2,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Question Bank Ingestion"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Import Jobs Ledger"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-settings-1280",
+      "app": "admin",
+      "path": "/settings",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1280x800",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-settings-1280.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 5185,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1265,
+        "clientWidth": 1265,
+        "scrollHeight": 4134,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 86,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 26,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Settings"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Pet companion\nSENT TO APP\nMANAGED IN PET STUDIO"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Pet draft\nMANAGED IN PET STUDIO"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Login methods\nSENT TO APP"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Payment gateway"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Money model\nSENT TO APP"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Age policy\nSENT TO APP"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "App status\nSENT TO APP"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-pet-studio-1440",
+      "app": "admin",
+      "path": "/pet-studio",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-pet-studio-1440.png",
+      "exceptions": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 2186,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 1082,
+        "imgCount": 1,
+        "brokenImgs": [],
+        "interactiveCount": 56,
+        "smallTargets24": 1,
+        "smallTargets44": 1
+      },
+      "impeccableDetect": {
+        "count": 10,
+        "rules": [
+          "undersized-ui-text"
+        ],
+        "exitStatus": 2
+      }
+    },
+    {
+      "id": "admin-security-1440",
+      "app": "admin",
+      "path": "/security",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-security-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1273,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 900,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 46,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 7,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Security Dashboard"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "ACTIVE IP BLOCKS"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "BANNED DEVICES"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "OPEN FRAUD ALERTS"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "BLOCKED REQUESTS (24H)"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Global Threat Map (24h Live Signals)"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "OWASP Top 10 Compliance"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-business-1440",
+      "app": "admin",
+      "path": "/business",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-business-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1150,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 900,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 45,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 7,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Revenue Analytics"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "TOTAL REVENUE"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "TOPUP REVENUE"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "SERIES REVENUE"
+          },
+          {
+            "tag": "H3",
+            "level": "3",
+            "text": "CONTEST REVENUE"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Revenue by Source"
+          },
+          {
+            "tag": "H2",
+            "level": "2",
+            "text": "Daily Revenue Trend"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    },
+    {
+      "id": "admin-proctoring-1440",
+      "app": "admin",
+      "path": "/proctoring",
+      "mode": "admin",
+      "theme": "light",
+      "viewport": "1440x900",
+      "screenshot": "docs/project-intelligence/evidence/screenshots/admin-proctoring-1440.png",
+      "exceptions": [],
+      "consoleErrors": [],
+      "metrics": {
+        "title": "Testwise Admin",
+        "textLength": 1350,
+        "textSample": "Skip to main content T Testwise CONTROL CENTER OVERVIEW Dashboard INTELLIGENCE & ANALYTICS Security Dashboard User Intelligence API Monitoring Business Intelligence INCIDENT RESPONSE Incident Response Runbooks Ma",
+        "overflowX": false,
+        "scrollWidth": 1440,
+        "clientWidth": 1440,
+        "scrollHeight": 900,
+        "imgCount": 0,
+        "brokenImgs": [],
+        "interactiveCount": 47,
+        "smallTargets24": 1,
+        "smallTargets44": 1,
+        "unlabeledButtons": 0,
+        "headingsCount": 1,
+        "headings": [
+          {
+            "tag": "H1",
+            "level": "1",
+            "text": "Proctoring"
+          }
+        ]
+      },
+      "impeccableDetect": null
+    }
+  ]
+}

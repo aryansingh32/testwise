@@ -10,7 +10,9 @@ export function withTimeoutDefaults(url: string | undefined): string | undefined
   if (!url) return url;
   try {
     const u = new URL(url);
-    if (!u.searchParams.has('connect_timeout')) u.searchParams.set('connect_timeout', '3');
+    // Neon serverless computes can take ~2-4s to wake from idle scale-to-zero.
+    const defaultConnectTimeout = u.hostname.endsWith('.neon.tech') ? '10' : '3';
+    if (!u.searchParams.has('connect_timeout')) u.searchParams.set('connect_timeout', defaultConnectTimeout);
     if (!u.searchParams.has('pool_timeout')) u.searchParams.set('pool_timeout', '8');
     return u.toString();
   } catch {

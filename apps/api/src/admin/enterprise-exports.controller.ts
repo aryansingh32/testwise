@@ -6,6 +6,7 @@ import {
   Delete,
   Get,
   NotFoundException,
+  Optional,
   Param,
   Patch,
   Post,
@@ -31,7 +32,7 @@ import { AuditService, type AuditActor } from '../common/audit.service';
 import { parsePaging } from '../common/pagination';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
-import { PRIVATE_DIR } from '../common/storage.service';
+import { PRIVATE_DIR, PrivateStorageService } from '../common/storage.service';
 import { TokensService } from '../common/tokens.service';
 import { ZodPipe } from '../common/zod.pipe';
 
@@ -62,6 +63,7 @@ export class EnterpriseExportsController {
     private readonly audit: AuditService,
     private readonly tokens: TokensService,
     private readonly redis: RedisService,
+    @Optional() private readonly privateStorage?: PrivateStorageService,
   ) {}
 
   @Get('jobs')
@@ -156,9 +158,14 @@ export class EnterpriseExportsController {
           ? rowsToCsv(records)
           : JSON.stringify(records, (_, v) => (typeof v === 'bigint' ? v.toString() : v), 2);
       const ext = job.format === 'csv' ? 'csv' : 'json';
-      await mkdir(EXPORT_DIR, { recursive: true });
-      const filePath = join(EXPORT_DIR, `${job.id}.${ext}`);
-      await writeFile(filePath, content, 'utf8');
+      const storageKey = `exports/${job.id}.${ext}`;
+      const mime = ext === 'csv' ? 'text/csv' : 'application/json';
+      if (this.privateStorage) {
+        await this.privateStorage.saveRaw(storageKey, mime, Buffer.from(content, 'utf8'));
+      } else {
+        await mkdir(EXPORT_DIR, { recursive: true });
+        await writeFile(join(EXPORT_DIR, `${job.id}.${ext}`), content, 'utf8');
+      }
       const checksum = createHash('sha256').update(content).digest('hex');
 
       const completed = await this.prisma.exportJob.update({
@@ -190,13 +197,16 @@ export class EnterpriseExportsController {
     if (!job) throw new NotFoundException('Export job not found');
     if (job.status !== 'completed') throw new BadRequestException('Export job is not completed yet');
     const ext = job.format === 'csv' ? 'csv' : 'json';
-    const filePath = join(EXPORT_DIR, `${job.id}.${ext}`);
-    const content = await readFile(filePath, 'utf8').catch(() => {
-      throw new NotFoundException('Export file no longer exists on disk');
-    });
+    const storageKey = `exports/${job.id}.${ext}`;
+    const contentBuf = this.privateStorage
+      ? await this.privateStorage.read(storageKey).catch(() => null)
+      : await readFile(join(EXPORT_DIR, `${job.id}.${ext}`)).catch(() => null);
+    if (!contentBuf) {
+      throw new NotFoundException('Export file no longer exists in storage');
+    }
     res.setHeader('content-type', ext === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8');
     res.setHeader('content-disposition', `attachment; filename="export-${job.type}-${job.id}.${ext}"`);
-    res.send(content);
+    res.send(contentBuf);
   }
 
   @Delete('jobs/:id')
@@ -205,8 +215,13 @@ export class EnterpriseExportsController {
     const job = await this.prisma.exportJob.findUnique({ where: { id } });
     if (!job) throw new NotFoundException('Export job not found');
     await this.prisma.exportJob.delete({ where: { id } });
-    await unlink(join(EXPORT_DIR, `${id}.json`)).catch(() => undefined);
-    await unlink(join(EXPORT_DIR, `${id}.csv`)).catch(() => undefined);
+    if (this.privateStorage) {
+      await this.privateStorage.remove(`exports/${id}.json`).catch(() => undefined);
+      await this.privateStorage.remove(`exports/${id}.csv`).catch(() => undefined);
+    } else {
+      await unlink(join(EXPORT_DIR, `${id}.json`)).catch(() => undefined);
+      await unlink(join(EXPORT_DIR, `${id}.csv`)).catch(() => undefined);
+    }
     await this.audit.log(actor, { action: 'export.job_delete', entityType: 'ExportJob', entityId: id });
     return { ok: true };
   }

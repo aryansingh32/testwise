@@ -28,6 +28,13 @@ import {
 import { MetricWidget, MetricGrid } from '../components/MetricWidget';
 
 interface BusinessPayload {
+  recognizedRevenuePaise?: number;
+  cashCollectedPaise?: number;
+  outstandingCoinLiabilityPaise?: number;
+  promotionalExpensePaise?: number;
+  sponsorshipRevenuePaise?: number;
+  gatewayFeesPaise?: number;
+  contributionMarginPaise?: number;
   totalRevenuePaise: number;
   topupRevenuePaise: number;
   contestRevenuePaise: number;
@@ -256,10 +263,14 @@ export function BusinessIntelligence() {
               />
 
               <MetricGrid columns={4}>
-                <MetricWidget title="Total Revenue" value={formatPaiseCompact(biz.totalRevenuePaise)} status="ok" />
-                <MetricWidget title="Topup Revenue" value={formatPaiseCompact(biz.topupRevenuePaise)} status="ok" />
-                <MetricWidget title="Series Revenue" value={formatPaiseCompact(biz.seriesRevenuePaise)} status="ok" />
-                <MetricWidget title="Contest Revenue" value={formatPaiseCompact(biz.contestRevenuePaise)} status="ok" />
+                <MetricWidget title="Recognized Revenue (Ledger)" value={formatPaiseCompact(biz.recognizedRevenuePaise ?? biz.totalRevenuePaise)} status="ok" />
+                <MetricWidget title="Cash Collected (Orders)" value={formatPaiseCompact(biz.cashCollectedPaise ?? (biz.topupRevenuePaise + biz.seriesRevenuePaise + biz.contestRevenuePaise))} status="ok" />
+                <MetricWidget title="Coin Liability (Outstanding)" value={formatPaiseCompact(biz.outstandingCoinLiabilityPaise ?? 0)} status="warning" />
+                <MetricWidget title="Contribution Margin" value={formatPaiseCompact(biz.contributionMarginPaise ?? biz.totalRevenuePaise)} status="ok" />
+                <MetricWidget title="Series Cash Orders" value={formatPaiseCompact(biz.seriesRevenuePaise)} status="ok" />
+                <MetricWidget title="Topup Cash Inflow (Liability)" value={formatPaiseCompact(biz.topupRevenuePaise)} status="ok" />
+                <MetricWidget title="Contest Entry Inflow" value={formatPaiseCompact(biz.contestRevenuePaise)} status="ok" />
+                <MetricWidget title="Promo Expense (Ledger)" value={formatPaiseCompact(biz.promotionalExpensePaise ?? 0)} status="ok" />
               </MetricGrid>
 
               <div className="mt-6 grid gap-4 lg:grid-cols-2">

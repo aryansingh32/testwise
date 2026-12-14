@@ -218,11 +218,16 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
   'duels.bots.paidTargetWinRate': { label: 'Paid duels: target bot win rate', hint: 'Fraction of matches bots win (e.g. 40% bot wins / 60% human wins)', percent: true },
   'duels.bots.paidMaxConsecutiveWins': { label: 'Paid duels: max consecutive bot wins', hint: 'Bot will yield to prevent frustrating student loss streaks' },
   'duels.bots.defaultPaidBalance': { label: 'Paid duels: default starting balance for bots (coins)' },
+  'compete.hub.enabled': { label: 'Compete hub enabled' },
+  'compete.hub.defaultMode': { label: 'Default Compete mode tab', options: ['quiz_battle', 'stake_duel', 'test_wars', 'leaderboard'] },
+  'compete.twi.enabled': { label: 'Twi companion enabled on Compete' },
+  'compete.eligibility.defaultCountry': { label: 'Default jurisdiction country code (e.g. IN)' },
+  'rewards.compete.seasonPassCoinsCost': { label: 'Season Pass price (coins)' },
 };
 
 const humanize = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 const isPlainObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const PET_MANAGED_KEYS = new Set(['pet.published', 'pet.draft']);
+const PET_MANAGED_KEYS = new Set(['pet.published', 'pet.draft', 'compete.draft']);
 const SECRET_FIELDS = new Set(['razorpayKeySecret', 'razorpayWebhookSecret']);
 const SECRET_MASK = '••••••••';
 

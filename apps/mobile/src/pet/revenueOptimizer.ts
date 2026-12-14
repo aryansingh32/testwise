@@ -731,11 +731,11 @@ function calculateExpectedRevenue(
   if (hints?.primaryFunnel && hints.primaryFunnel === resolvedFunnel) {
     readinessModifier *= 1.3;
   }
-  if (subTab === 'coin' && (resolvedFunnel === 'coin_duel' || type === 'topup')) {
+  if ((subTab === 'coin' || subTab === 'stake_duel') && (resolvedFunnel === 'coin_duel' || type === 'topup')) {
     readinessModifier *= 1.25;
-  } else if (subTab === 'duels' && resolvedFunnel === 'quiz_battle') {
+  } else if ((subTab === 'duels' || subTab === 'quiz_battle') && resolvedFunnel === 'quiz_battle') {
     readinessModifier *= 1.25;
-  } else if (subTab === 'tournaments' && resolvedFunnel === 'contest') {
+  } else if ((subTab === 'tournaments' || subTab === 'test_wars') && resolvedFunnel === 'contest') {
     readinessModifier *= 1.25;
   } else if (currentRoute?.startsWith('/store') && type === 'series_purchase') {
     readinessModifier *= 1.2;

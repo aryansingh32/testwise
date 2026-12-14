@@ -8,24 +8,39 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { Prisma, type Attempt, type ProctorSession } from '@prisma/client';
-import type { AttemptPaperDto, AttemptResultDto, QuestionReview, SaveAnswersInput, TestCardDto } from '@testwise/shared';
+import {
+  resolveFeatures,
+  type AnswerSpec,
+  type AttemptPaperDto,
+  type AttemptResultDto,
+  type ContentBlock,
+  type PaperQuestion,
+  type ProctorFeatures,
+  type ProctorOptions,
+  type QuestionPassageDto,
+  type QuestionReview,
+  type SaveAnswersInput,
+  type SolutionDetails,
+  type TestCardDto,
+} from '@testwise/shared';
 import { randomUUID } from 'crypto';
 import { AppConfigService } from '../app-config/app-config.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { RedisService } from '../common/redis.service';
 import { PrismaService } from '../common/prisma.service';
+import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { TtlCache } from '../common/ttl-cache';
 import { TokensService } from '../common/tokens.service';
 import { XpService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
-import { resolveFeatures, type ProctorFeatures, type ProctorOptions } from '@testwise/shared';
-import { scorePaper, seededShuffle, type FrozenPaper, type PaperKeyQuestion } from './scoring';
+import { remapAnswerSpec, remapSolutionDetails, scorePaper, seededShuffle, type FrozenPaper, type PaperKeyQuestion } from './scoring';
 
 const FINISHED = ['SUBMITTED', 'AUTO_SUBMITTED'] as const;
 
 @Injectable()
 export class AttemptsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AttemptsService.name);
-  private timer?: NodeJS.Timeout;
+  private scheduler?: AdaptiveScheduler;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -38,11 +53,22 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'test') return;
-    this.timer = setInterval(() => void this.redis.withLock('job:auto-submit', 60_000, () => this.autoSubmitDue()).catch((e) => this.logger.error(e)), 15_000);
+    this.scheduler = new AdaptiveScheduler({
+      name: 'auto-submit',
+      baseIntervalMs: 15_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 15_000,
+      lockName: 'job:auto-submit',
+      lockTtlMs: 60_000,
+      wakeKey: 'auto-submit',
+      redis: this.redis,
+      run: () => this.autoSubmitDueScheduled(),
+    });
+    this.scheduler.start();
   }
 
   onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.scheduler?.stop();
   }
 
   // ------------------------------------------------------------- Paper
@@ -60,7 +86,12 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
         include: {
           sections: {
             orderBy: { sortOrder: 'asc' },
-            include: { questions: { orderBy: { sortOrder: 'asc' }, include: { question: { include: { options: { orderBy: { sortOrder: 'asc' } } } } } } },
+            include: {
+              questions: {
+                orderBy: { sortOrder: 'asc' },
+                include: { question: { include: { options: { orderBy: { sortOrder: 'asc' } }, passage: true } } },
+              },
+            },
           },
         },
       }),
@@ -75,16 +106,56 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     for (const s of test.sections) {
       const qs = test.shuffleQuestions ? seededShuffle(s.questions, `${seed}:${s.id}`) : s.questions;
       for (const tq of qs) {
-        const q = tq.question;
-        const rawOptions = q.options.map((o) => ({ label: o.label, textEn: o.textEn, textHi: o.textHi }));
+        const q = tq.question as typeof tq.question & {
+          contentBlocks?: ContentBlock[] | null;
+          passageId?: string | null;
+          passage?: QuestionPassageDto | null;
+          expectedTimeSec?: number | null;
+          answerSpec?: AnswerSpec | null;
+          solutionImageUrl?: string | null;
+          solutionBlocks?: ContentBlock[] | null;
+          solutionDetails?: SolutionDetails | null;
+          misconceptionTags?: string[];
+        };
+        const rawOptions = q.options.map((o) => {
+          const opt = o as typeof o & { imageUrl?: string | null; contentBlocks?: ContentBlock[] | null };
+          return {
+            label: opt.label,
+            textEn: opt.textEn,
+            textHi: opt.textHi,
+            imageUrl: opt.imageUrl ?? null,
+            contentBlocks: (opt.contentBlocks ?? null) as ContentBlock[] | null,
+          };
+        });
         const shuffled = test.shuffleOptions ? seededShuffle(rawOptions, `${seed}:${q.id}`) : rawOptions;
         const oldToNew = new Map<string, string>();
         const options = shuffled.map((o, idx) => {
           const newLabel = LETTERS[idx] ?? o.label;
           oldToNew.set(o.label, newLabel);
-          return { label: newLabel, textEn: o.textEn, textHi: o.textHi };
+          return {
+            label: newLabel,
+            textEn: o.textEn,
+            textHi: o.textHi,
+            ...(o.imageUrl != null && { imageUrl: o.imageUrl }),
+            ...(o.contentBlocks != null && { contentBlocks: o.contentBlocks }),
+          };
         });
         const correctLabels = (q.correctLabels ?? []).map((cl) => oldToNew.get(cl) ?? cl);
+        const answerSpec = q.answerSpec ? remapAnswerSpec(q.answerSpec as AnswerSpec, oldToNew) : null;
+        const solutionDetails = q.solutionDetails ? remapSolutionDetails(q.solutionDetails as SolutionDetails, oldToNew) : null;
+        const passage: QuestionPassageDto | null = q.passage
+          ? {
+              id: q.passage.id,
+              refId: q.passage.refId ?? null,
+              titleEn: q.passage.titleEn ?? null,
+              titleHi: q.passage.titleHi ?? null,
+              bodyEn: q.passage.bodyEn,
+              bodyHi: q.passage.bodyHi ?? null,
+              contentBlocks: (q.passage.contentBlocks ?? null) as ContentBlock[] | null,
+              contentBlocksHi: (q.passage.contentBlocksHi ?? null) as ContentBlock[] | null,
+              subjectId: q.passage.subjectId ?? null,
+            }
+          : null;
         questions.push({
           id: q.id,
           sectionId: s.id,
@@ -92,14 +163,23 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
           textEn: q.textEn,
           textHi: q.textHi,
           imageUrl: q.imageUrl,
+          contentBlocks: (q.contentBlocks ?? null) as ContentBlock[] | null,
+          passageId: q.passageId ?? null,
+          passage,
+          expectedTimeSec: q.expectedTimeSec ?? null,
           options,
           marks: tq.marks ?? q.marks,
           negativeMarks: tq.negativeMarks ?? q.negativeMarks,
           correctLabels,
           correctNumeric: q.correctNumeric,
           numericTolerance: q.numericTolerance,
+          answerSpec,
           solutionEn: q.solutionEn,
           solutionHi: q.solutionHi,
+          solutionImageUrl: q.solutionImageUrl ?? null,
+          solutionBlocks: (q.solutionBlocks ?? null) as ContentBlock[] | null,
+          solutionDetails,
+          misconceptionTags: q.misconceptionTags ?? [],
         });
       }
     }
@@ -143,8 +223,8 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       // Before Start the clock has not begun: the real window is deadline - start, and the questions stay on the server.
       durationMinutes: Math.max(1, Math.round((a.deadlineAt.getTime() - a.startedAt.getTime()) / 60_000)),
       sections: paper.sections,
-      // Strip answer keys and solutions. Question text is withheld until the student taps Start.
-      questions: begun ? paper.questions.map(({ correctLabels: _c, correctNumeric: _n, numericTolerance: _t, solutionEn: _se, solutionHi: _sh, ...q }) => q) : [],
+      // Strip answer keys, answerSpec, and solutions. Question text is withheld until the student taps Start.
+      questions: begun ? paper.questions.map((q) => this.toPaperQuestion(q)) : [],
       answers: answers.map((x) => ({
         questionId: x.questionId, selectedLabels: x.selectedLabels, numericValue: x.numericValue, markedForReview: x.markedForReview, timeSpentSec: x.timeSpentSec,
       })),
@@ -204,6 +284,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
         omit: { paper: true },
       });
       this.papers.set(row.id, paper);
+      wakeBackgroundJob('auto-submit', this.redis);
       return { ...row, paper } as unknown as Attempt;
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new ConflictException('Attempt already started');
@@ -251,6 +332,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       // Resuming (e.g. after an app restart) refreshes the device report; a different device is flagged by the proctor gateway.
       update: { status: 'ACTIVE', ...(c.integrity != null && { integrity: json(c.integrity) }), ...(c.device != null && { device: json(c.device) }), ...(c.attestation != null && { attestation: json(c.attestation), attestedAt: new Date() }), ...(c.liveRoom && { liveRoom: c.liveRoom }), ...(c.features != null && { features: json(c.features) }) },
     });
+    wakeBackgroundJob('proctor-offline', this.redis);
   }
 
   async startPractice(userId: string, testId: string, proctorToken?: string | null) {
@@ -310,7 +392,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
   // ------------------------------------------------------------- Answers
 
   /** A frozen paper never changes after the attempt starts, so it is safe to keep in memory; saves would otherwise re-read and re-parse it every ~15 s per student. */
-  private readonly papers = new TtlCache(10 * 60_000, 1500);
+  private readonly papers = new TtlCache(10 * 60_000, 400);
   private paperOf(attemptId: string) {
     return this.papers.get(attemptId, async () => {
       const row = await this.prisma.attempt.findUniqueOrThrow({ where: { id: attemptId }, select: { paper: true } });
@@ -494,12 +576,36 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       return tx.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } });
     });
     if (updated) {
+      this.papers.delete(a.id);
+      wakeBackgroundJob('answer-analysis', this.redis);
       const test = await this.prisma.test.findUnique({ where: { id: a.testId }, select: { titleEn: true, titleHi: true } });
       const name = { en: test?.titleEn ?? 'your test', hi: test?.titleHi ?? test?.titleEn ?? 'आपका टेस्ट' };
       if (auto) await this.notifications.event('ATTEMPT_AUTO_SUBMITTED', a.userId, { test: name }, { link: `/result/${a.id}` });
       else if (!a.tournamentId) await this.notifications.event('TEST_RESULT_READY', a.userId, { test: name, score: `${updated.score}/${updated.maxScore}` }, { link: `/result/${a.id}` });
     }
     return updated ?? (await this.prisma.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } }));
+  }
+
+  private async autoSubmitDueScheduled(): Promise<ScheduleHint> {
+    // One indexed scan over IN_PROGRESS attempts ordered by deadlineAt finds both overdue attempts and next deadline.
+    const open = await this.prisma.attempt.findMany({
+      where: { status: 'IN_PROGRESS' },
+      orderBy: { deadlineAt: 'asc' },
+      select: { id: true, deadlineAt: true },
+      take: 500,
+    });
+    if (!open.length) return { active: false };
+    const { gracePeriodSeconds } = await this.config.get('exam.integrity');
+    const graceMs = gracePeriodSeconds * 1000;
+    const cutoffMs = Date.now() - graceMs;
+    const due = open.filter((a) => a.deadlineAt.getTime() < cutoffMs);
+    for (const { id } of due) await this.submit(id, null, true);
+    if (due.length > 0) return { active: true };
+    const dueAtMs = open[0].deadlineAt.getTime() + graceMs;
+    return {
+      active: true,
+      nextDelayMs: Math.max(15_000, Math.min(1_800_000, dueAtMs - Date.now())),
+    };
   }
 
   async autoSubmitDue(where: Prisma.AttemptWhereInput = {}) {
@@ -535,6 +641,54 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       : { released: false, en: 'Answer key unlocks when results are final.', hi: 'परिणाम अंतिम होने पर उत्तर कुंजी खुलेगी।' };
   }
 
+  private toPaperQuestion(q: PaperKeyQuestion): PaperQuestion {
+    return {
+      id: q.id,
+      sectionId: q.sectionId,
+      type: q.type,
+      textEn: q.textEn,
+      textHi: q.textHi,
+      imageUrl: q.imageUrl,
+      contentBlocks: q.contentBlocks ?? null,
+      passageId: q.passageId ?? null,
+      passage: q.passage ?? null,
+      expectedTimeSec: q.expectedTimeSec ?? null,
+      options: q.options.map((o) => ({
+        label: o.label,
+        textEn: o.textEn,
+        textHi: o.textHi,
+        ...(o.imageUrl !== undefined && { imageUrl: o.imageUrl }),
+        ...(o.contentBlocks !== undefined && { contentBlocks: o.contentBlocks }),
+      })),
+      marks: q.marks,
+      negativeMarks: q.negativeMarks,
+    };
+  }
+
+  private toQuestionReview(
+    q: PaperKeyQuestion,
+    ans: { selectedLabels: string[]; numericValue: number | null } | undefined,
+    isCorrect: boolean | null,
+    marksAwarded: number,
+  ): QuestionReview {
+    return {
+      ...this.toPaperQuestion(q),
+      selectedLabels: ans?.selectedLabels ?? [],
+      numericValue: ans?.numericValue ?? null,
+      isCorrect,
+      marksAwarded,
+      correctLabels: q.correctLabels,
+      correctNumeric: q.correctNumeric,
+      solutionEn: q.solutionEn,
+      solutionHi: q.solutionHi,
+      solutionImageUrl: q.solutionImageUrl ?? null,
+      solutionBlocks: q.solutionBlocks ?? null,
+      solutionDetails: q.solutionDetails ?? null,
+      misconceptionTags: q.misconceptionTags ?? [],
+      answerSpec: q.answerSpec ?? null,
+    };
+  }
+
   async result(attemptId: string, userId: string): Promise<AttemptResultDto> {
     const a = await this.prisma.attempt.findUnique({
       where: { id: attemptId },
@@ -551,18 +705,8 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     const per = new Map(scored.perQuestion.map((p) => [p.questionId, p]));
     const review: QuestionReview[] | null = release.released
       ? paper.questions.map((q) => {
-          const ans = byQ.get(q.id);
           const s = per.get(q.id)!;
-          const { numericTolerance: _t, ...rest } = q;
-          return {
-            ...rest,
-            selectedLabels: ans?.selectedLabels ?? [],
-            numericValue: ans?.numericValue ?? null,
-            isCorrect: s.isCorrect,
-            marksAwarded: s.marksAwarded,
-            correctLabels: q.correctLabels,
-            correctNumeric: q.correctNumeric,
-          };
+          return this.toQuestionReview(q, byQ.get(q.id), s.isCorrect, s.marksAwarded);
         })
       : null;
     const xp = await this.prisma.xpEvent.aggregate({ where: { userId, refId: a.id }, _sum: { amount: true } });
@@ -674,7 +818,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  /** Wrong answers for the revision notebook. */
+  /** Wrong answers for the revision notebook (unified across finished Tests and Compete Battles). */
   async mistakes(userId: string) {
     const wrong = await this.prisma.attemptAnswer.findMany({
       where: { isCorrect: false, attempt: { userId, status: { in: [...FINISHED] } } },
@@ -692,12 +836,87 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       const q = (w.attempt.paper as unknown as FrozenPaper).questions.find((x) => x.id === w.questionId);
       if (!q) continue;
       seen.add(w.questionId);
-      const { numericTolerance: _t, ...rest } = q;
       out.push({
-        ...rest, attemptId: w.attempt.id, selectedLabels: w.selectedLabels, numericValue: w.numericValue, isCorrect: false,
-        marksAwarded: w.marksAwarded ?? 0, correctLabels: q.correctLabels, correctNumeric: q.correctNumeric,
+        ...this.toQuestionReview(q, w, false, w.marksAwarded ?? 0),
+        attemptId: w.attempt.id,
       });
     }
+
+    // Merge wrong answers recorded in completed Compete battles without breaking isolated Attempt mocks
+    const duelAnswers = this.prisma.duelAnswer
+      ? await this.prisma.duelAnswer.findMany({
+          where: {
+            isCorrect: false,
+            duel: {
+              status: 'FINISHED',
+              OR: [{ playerAId: userId }, { playerBId: userId }],
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+          include: {
+            duel: {
+              select: {
+                id: true,
+                playerAId: true,
+                playerBId: true,
+                questionSnapshots: true,
+                paper: true,
+              },
+            },
+          },
+        }).catch(() => [])
+      : [];
+
+    for (const da of duelAnswers) {
+      const mySide = da.duel.playerAId === userId ? 'A' : da.duel.playerBId === userId ? 'B' : null;
+      if (!mySide || da.side !== mySide) continue;
+      const snaps = (Array.isArray(da.duel.questionSnapshots) && da.duel.questionSnapshots.length > 0
+        ? da.duel.questionSnapshots
+        : Array.isArray(da.duel.paper)
+          ? da.duel.paper
+          : []) as unknown as Array<{
+        id: string;
+        type?: PaperQuestion['type'];
+        textEn: string;
+        textHi: string | null;
+        imageUrl: string | null;
+        contentBlocks?: ContentBlock[] | null;
+        options: PaperQuestion['options'];
+        correct?: string;
+        correctNumeric?: number | null;
+        solutionEn?: string | null;
+        solutionHi?: string | null;
+        solutionDetails?: SolutionDetails | null;
+      }>;
+      const q = snaps[da.questionIndex];
+      const qId = da.questionId ?? q?.id;
+      if (!q || !qId || seen.has(qId)) continue;
+      seen.add(qId);
+      out.push({
+        id: qId,
+        sectionId: 'duel',
+        type: q.type ?? 'MCQ_SINGLE',
+        textEn: q.textEn,
+        textHi: q.textHi,
+        imageUrl: q.imageUrl,
+        contentBlocks: q.contentBlocks ?? null,
+        options: q.options ?? [],
+        marks: 1,
+        negativeMarks: 0,
+        selectedLabels: da.selectedLabels ?? [],
+        numericValue: da.numericValue ?? null,
+        correctLabels: q.correct ? [q.correct] : [],
+        correctNumeric: q.correctNumeric ?? null,
+        isCorrect: false,
+        marksAwarded: 0,
+        solutionEn: q.solutionEn ?? null,
+        solutionHi: q.solutionHi ?? null,
+        solutionDetails: q.solutionDetails ?? null,
+        attemptId: `duel:${da.duel.id}`,
+      });
+    }
+
     return out;
   }
 }

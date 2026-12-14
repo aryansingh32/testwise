@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Button, Screen, StateView, arena } from '../components/ui';
+import { SpeederLoader } from '../components/SpeederLoader';
 import { WebShell } from '../components/WebShell';
 import { STUDENT_ROUTES } from '../lib/routes';
 import { AlertHost } from '../lib/alert';
@@ -63,77 +64,104 @@ function TelemetryBridge() {
   return null;
 }
 
+/** Shown strictly during initial cold app boot before navigation chrome mounts. */
+function InitialBootScreen() {
+  const { t } = useTranslation();
+  return (
+    <Screen theme={arena} edges={['top', 'bottom']}>
+      <View
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}
+        accessibilityRole="progressbar"
+        accessibilityLabel={t('common.loading')}
+        accessibilityState={{ busy: true }}
+        testID="initial-boot-loader"
+      >
+        <SpeederLoader theme={arena} />
+      </View>
+    </Screen>
+  );
+}
+
 /** Blocks the app for maintenance mode or a forced update, both controlled from admin. */
 function Gate({ children }: { children: React.ReactNode }) {
   const { ready, config, configError, language, reloadConfig, sessionUnavailable, sessionRecovering, retrySession, logout } = useSession();
   const { t } = useTranslation();
+  const [initialBootDone, setInitialBootDone] = useState(false);
 
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
+    if (ready) {
+      setInitialBootDone(true);
+      void SplashScreen.hideAsync();
+    }
   }, [ready]);
 
+  if (!ready && !initialBootDone) return <InitialBootScreen />;
   if (!ready) return null;
 
-  if (sessionUnavailable) {
-    return (
-      <Screen theme={arena}>
-        <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
+  const renderPostBoot = () => {
+    if (sessionUnavailable) {
+      return (
+        <Screen theme={arena}>
+          <View style={{ flex: 1, justifyContent: 'center', gap: 12 }}>
+            <StateView
+              theme={arena}
+              icon="person-circle-outline"
+              title={t('common.sessionUnavailable')}
+              body={t('common.sessionUnavailableBody')}
+              action={t('common.retry')}
+              loading={sessionRecovering}
+              onAction={retrySession}
+            />
+            <Button
+              title={t('profile.logout')}
+              variant="secondary"
+              size="md"
+              disabled={sessionRecovering}
+              onPress={() => void logout()}
+              style={{ alignSelf: 'center', minWidth: 160 }}
+            />
+          </View>
+        </Screen>
+      );
+    }
+
+    if (!config && configError) {
+      return (
+        <Screen theme={arena}>
+          <StateView theme={arena} title={t('common.offline')} action={t('common.retry')} onAction={reloadConfig} />
+        </Screen>
+      );
+    }
+
+    const status = config?.['app.status'];
+    if (status?.maintenance) {
+      return (
+        <Screen theme={arena}>
           <StateView
             theme={arena}
-            icon="person-circle-outline"
-            title={t('common.sessionUnavailable')}
-            body={t('common.sessionUnavailableBody')}
+            icon="construct-outline"
+            title={t('maintenance.title')}
+            body={language === 'HI' ? status.maintenanceMessageHi : status.maintenanceMessageEn}
             action={t('common.retry')}
-            loading={sessionRecovering}
-            onAction={retrySession}
+            onAction={reloadConfig}
           />
-          <Button
-            title={t('profile.logout')}
-            variant="secondary"
-            size="md"
-            disabled={sessionRecovering}
-            onPress={() => void logout()}
-            style={{ alignSelf: 'center', minWidth: 160 }}
-          />
-        </View>
-      </Screen>
-    );
-  }
+        </Screen>
+      );
+    }
 
-  if (!config && configError) {
-    return (
-      <Screen theme={arena}>
-        <StateView theme={arena} title={t('common.offline')} action={t('common.retry')} onAction={reloadConfig} />
-      </Screen>
-    );
-  }
+    const appVersion = Constants.expoConfig?.version ?? '0.0.0';
+    if (Platform.OS !== 'web' && status && versionLess(appVersion, status.minAppVersion)) {
+      return (
+        <Screen theme={arena}>
+          <StateView theme={arena} icon="arrow-up-circle-outline" title={t('update.title')} body={t('update.body')} />
+        </Screen>
+      );
+    }
 
-  const status = config?.['app.status'];
-  if (status?.maintenance) {
-    return (
-      <Screen theme={arena}>
-        <StateView
-          theme={arena}
-          icon="construct-outline"
-          title={t('maintenance.title')}
-          body={language === 'HI' ? status.maintenanceMessageHi : status.maintenanceMessageEn}
-          action={t('common.retry')}
-          onAction={reloadConfig}
-        />
-      </Screen>
-    );
-  }
+    return children;
+  };
 
-  const appVersion = Constants.expoConfig?.version ?? '0.0.0';
-  if (Platform.OS !== 'web' && status && versionLess(appVersion, status.minAppVersion)) {
-    return (
-      <Screen theme={arena}>
-        <StateView theme={arena} icon="arrow-up-circle-outline" title={t('update.title')} body={t('update.body')} />
-      </Screen>
-    );
-  }
-
-  return <>{children}</>;
+  return <WebShell>{renderPostBoot()}</WebShell>;
 }
 
 /**
@@ -199,23 +227,27 @@ export default function RootLayout() {
     NotoSansDevanagari_700Bold,
   });
 
-  if (!fontsLoaded && !fontError) return null;
+  useEffect(() => {
+    if (fontsLoaded || fontError) void SplashScreen.hideAsync();
+  }, [fontsLoaded, fontError]);
 
   return (
     <SafeAreaProvider>
-      <WebShell>
-      <QueryClientProvider client={queryClient}>
-        <SessionProvider>
-          <Gate>
-            <StatusBar style="auto" />
-            <TelemetryBridge />
-            <PushBridge />
-            <AlertHost />
-            <PetProvider><SessionStack /></PetProvider>
-          </Gate>
-        </SessionProvider>
-      </QueryClientProvider>
-      </WebShell>
+      {!fontsLoaded && !fontError ? (
+        <InitialBootScreen />
+      ) : (
+        <QueryClientProvider client={queryClient}>
+          <SessionProvider>
+            <Gate>
+              <StatusBar style="auto" />
+              <TelemetryBridge />
+              <PushBridge />
+              <AlertHost />
+              <PetProvider><SessionStack /></PetProvider>
+            </Gate>
+          </SessionProvider>
+        </QueryClientProvider>
+      )}
     </SafeAreaProvider>
   );
 }

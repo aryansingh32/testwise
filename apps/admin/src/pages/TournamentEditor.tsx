@@ -25,7 +25,10 @@ import { useTaxonomy } from '../lib/hooks';
 type Form = {
   slug: string; titleEn: string; titleHi: string; descriptionEn: string; descriptionHi: string;
   rulesEn: string; rulesHi: string; scoringEn: string; scoringHi: string; refundPolicyEn: string; refundPolicyHi: string;
-  examId: string; subjectId: string; testId: string; format: 'MASS' | 'KNOCKOUT' | 'LEAGUE' | 'DUEL'; entryMode: 'FREE' | 'PAID';
+  examId: string; subjectId: string; chapterId: string; topicId: string; testId: string;
+  eventCategory: 'STANDARD' | 'DAILY_SUBJECT' | 'WEEKLY_CHAMPIONSHIP' | 'MONTHLY_OLYMPIAD' | 'NATIONAL_MOCK' | 'COLLEGE_CHAMPIONSHIP' | 'INSTITUTION' | 'TEAM' | 'SEASON_FINAL';
+  institutionName: string; isTeamEvent: boolean;
+  format: 'MASS' | 'KNOCKOUT' | 'LEAGUE' | 'DUEL'; entryMode: 'FREE' | 'PAID';
   entryFeeRupees: string; platformFeePercent: string;
   rewardType: 'NONE' | 'CASH' | 'VOUCHER' | 'SCHOLARSHIP' | 'MERCHANDISE' | 'MIXED'; fundingSource: 'PLATFORM' | 'SPONSOR' | 'ENTRY_FEES';
   sponsorName: string; prizeTiers: PrizeTier[]; maxParticipants: string; minParticipants: string;
@@ -43,7 +46,9 @@ const inDays = (d: number, h: number) => {
 
 const blank: Form = {
   slug: '', titleEn: '', titleHi: '', descriptionEn: '', descriptionHi: '', rulesEn: '', rulesHi: '', scoringEn: '', scoringHi: '',
-  refundPolicyEn: '', refundPolicyHi: '', examId: '', subjectId: '', testId: '', format: 'MASS', entryMode: 'FREE', entryFeeRupees: '0',
+  refundPolicyEn: '', refundPolicyHi: '', examId: '', subjectId: '', chapterId: '', topicId: '', testId: '',
+  eventCategory: 'STANDARD', institutionName: '', isTeamEvent: false,
+  format: 'MASS', entryMode: 'FREE', entryFeeRupees: '0',
   platformFeePercent: '0', rewardType: 'SCHOLARSHIP', fundingSource: 'PLATFORM', sponsorName: '',
   prizeTiers: [{ fromRank: 1, toRank: 1, amountPaise: 0, rewardEn: '', rewardHi: '' }],
   maxParticipants: '1000', minParticipants: '10',
@@ -60,7 +65,12 @@ function fromApi(t: Record<string, unknown>): Form {
   return {
     slug: s(t.slug), titleEn: s(t.titleEn), titleHi: s(t.titleHi), descriptionEn: s(t.descriptionEn), descriptionHi: s(t.descriptionHi),
     rulesEn: s(t.rulesEn), rulesHi: s(t.rulesHi), scoringEn: s(t.scoringEn), scoringHi: s(t.scoringHi),
-    refundPolicyEn: s(t.refundPolicyEn), refundPolicyHi: s(t.refundPolicyHi), examId: s(t.examId), subjectId: s(t.subjectId), testId: s(t.testId),
+    refundPolicyEn: s(t.refundPolicyEn), refundPolicyHi: s(t.refundPolicyHi), examId: s(t.examId), subjectId: s(t.subjectId),
+    chapterId: s(t.chapterId), topicId: s(t.topicId),
+    eventCategory: (s(t.eventCategory) || 'STANDARD') as Form['eventCategory'],
+    institutionName: s(t.institutionName),
+    isTeamEvent: Boolean(t.isTeamEvent),
+    testId: s(t.testId),
     format: t.format as Form['format'], entryMode: t.entryMode as Form['entryMode'], entryFeeRupees: String(Number(t.entryFeePaise) / 100),
     platformFeePercent: s(t.platformFeePercent), rewardType: t.rewardType as Form['rewardType'], fundingSource: t.fundingSource as Form['fundingSource'],
     sponsorName: s(t.sponsorName), prizeTiers: (t.prizeTiers as PrizeTier[]) ?? [], maxParticipants: s(t.maxParticipants), minParticipants: s(t.minParticipants),
@@ -77,7 +87,12 @@ function toPayload(f: Form) {
   return {
     slug: f.slug, titleEn: f.titleEn, titleHi: t(f.titleHi), descriptionEn: t(f.descriptionEn), descriptionHi: t(f.descriptionHi),
     rulesEn: t(f.rulesEn), rulesHi: t(f.rulesHi), scoringEn: t(f.scoringEn), scoringHi: t(f.scoringHi),
-    refundPolicyEn: t(f.refundPolicyEn), refundPolicyHi: t(f.refundPolicyHi), examId: f.examId || null, subjectId: f.subjectId || null, testId: f.testId || null,
+    refundPolicyEn: t(f.refundPolicyEn), refundPolicyHi: t(f.refundPolicyHi), examId: f.examId || null, subjectId: f.subjectId || null,
+    chapterId: f.chapterId || null, topicId: f.topicId || null,
+    eventCategory: f.eventCategory,
+    institutionName: t(f.institutionName),
+    isTeamEvent: f.isTeamEvent,
+    testId: f.testId || null,
     format: f.format, entryMode: f.entryMode, entryFeePaise: f.entryMode === 'FREE' ? 0 : Math.round(Number(f.entryFeeRupees) * 100),
     platformFeePercent: Number(f.platformFeePercent) || 0, rewardType: f.rewardType, fundingSource: f.fundingSource, sponsorName: t(f.sponsorName),
     prizeTiers: f.prizeTiers.map((p) => ({ ...p, rewardEn: p.rewardEn || null, rewardHi: p.rewardHi || null })),
@@ -229,10 +244,26 @@ export function TournamentEditorPage() {
                 </Select>
               </Field>
               <Field label="Subject (optional)">
-                <Select value={f.subjectId} onChange={(e) => set('subjectId', e.target.value)}>
+                <Select value={f.subjectId} onChange={(e) => setF((p) => ({ ...p, subjectId: e.target.value, chapterId: '', topicId: '' }))}>
                   <option value="">Mixed</option>
                   {tax?.subjects.map((s) => <option key={s.id} value={s.id}>{s.nameEn}</option>)}
                 </Select>
+              </Field>
+              <Field label="Event Category">
+                <Select value={f.eventCategory} onChange={(e) => set('eventCategory', e.target.value as Form['eventCategory'])}>
+                  <option value="STANDARD">Standard Event</option>
+                  <option value="DAILY_SUBJECT">Daily Subject Competition</option>
+                  <option value="WEEKLY_CHAMPIONSHIP">Weekly Championship</option>
+                  <option value="MONTHLY_OLYMPIAD">Monthly Olympiad</option>
+                  <option value="NATIONAL_MOCK">National Mock Test</option>
+                  <option value="COLLEGE_CHAMPIONSHIP">College Championship</option>
+                  <option value="INSTITUTION">Institution Hosted</option>
+                  <option value="TEAM">Team Competition</option>
+                  <option value="SEASON_FINAL">Seasonal Final</option>
+                </Select>
+              </Field>
+              <Field label="Institution Name (optional)">
+                <Input value={f.institutionName} onChange={(e) => set('institutionName', e.target.value)} placeholder="e.g. Delhi University" />
               </Field>
               <Field label="Test paper" hint="Published tests only. Required before going live. Students get this paper with the timer below." className="md:col-span-2">
                 <Select value={f.testId} onChange={(e) => {

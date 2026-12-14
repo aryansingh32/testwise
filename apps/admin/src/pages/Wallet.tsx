@@ -4,7 +4,7 @@ import { Download, Pencil, Plus, Search, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Badge, Button, Card, CsvInput, cx, DraftNumberInput, Empty, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, QueryNotice, Select, TabBar, Table, Textarea, Toggle } from '../components/ui';
-import { api, can } from '../lib/api';
+import { api, can, resolveMediaUrl } from '../lib/api';
 
 interface Overview {
   wallets: number;
@@ -199,7 +199,7 @@ function Rewards() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {q.data.map((r) => (
             <div key={r.id} className={cx('flex min-w-0 max-w-full gap-3 rounded-2xl border border-gray-100 p-3', !r.active && 'opacity-50')}>
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gray-100">{r.imageUrl && <img src={r.imageUrl} alt="" className="h-full w-full object-cover" />}</div>
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-gray-100">{r.imageUrl && <img src={resolveMediaUrl(r.imageUrl)} alt="" className="h-full w-full object-cover" />}</div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">{r.titleEn}</p>
                 <p className="text-xs text-gray-500">{REWARD_KIND_INFO[r.kind].labelEn} · {r.coinCost.toLocaleString('en-IN')} coins{r.valuePaise ? ` · value ${formatRupees(r.valuePaise)}` : ''} · cost {formatRupees(r.costPaise)}</p>
@@ -278,7 +278,7 @@ function RewardEditor({ initial, onClose }: { initial: typeof EMPTY_REWARD & { i
         <Field label="Sort order"><DraftNumberInput integer value={r.sortOrder} onCommit={(sortOrder) => set({ sortOrder })} /></Field>
         <Field label="Image">
           <div className="flex flex-wrap items-center gap-2">
-            {r.imageUrl && <img src={r.imageUrl} alt="" className="h-12 w-12 rounded-lg object-cover" />}
+            {r.imageUrl && <img src={resolveMediaUrl(r.imageUrl)} alt="" className="h-12 w-12 rounded-lg object-cover" />}
             <input aria-label="Upload reward image" type="file" accept="image/*" disabled={uploading} onChange={(e) => e.target.files?.[0] && void upload(e.target.files[0])} className="text-xs" />
             {uploading && <span className="text-xs text-gray-500">Uploading…</span>}
           </div>

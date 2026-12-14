@@ -1,0 +1,798 @@
+{
+  "schemaVersion": 1,
+  "project": "testwise-question-bank",
+  "updatedAt": "2026-12-11T13:32:23.567Z",
+  "scopePolicy": {
+    "studentFrontendDeferred": true,
+    "deferralReason": "Backend API (apps/api), Shared Contracts (packages/shared), and Admin Panel (apps/admin) are built and verified for ~80k questions; Student Frontend (apps/mobile) remains deferred until Wave 8 approval.",
+    "targetArchitecture": {
+      "hierarchy": [
+        "Exam",
+        "Subject",
+        "Chapter",
+        "Topic",
+        "Subtopic"
+      ],
+      "taxonomyModels": [
+        "ExamSubject",
+        "ExamSyllabusNode",
+        "QuestionClassification"
+      ],
+      "mediaAndPassageSupport": [
+        "QuestionPassage",
+        "ContentBlock[]",
+        "isImageBased",
+        "QuestionAssetLink"
+      ],
+      "enrichedQuestionFields": [
+        "solutionDetails.stepByStep",
+        "solutionDetails.shortcutMethod",
+        "solutionDetails.conceptAndFormula",
+        "solutionDetails.whyOthersIncorrect",
+        "solutionDetails.commonMistakes",
+        "solutionDetails.hints",
+        "misconceptionTags",
+        "expectedTimeSec",
+        "QuestionRelation"
+      ],
+      "studentQuestionCenter": {
+        "surfaces": [
+          "Explore",
+          "For You",
+          "Practice Modes",
+          "My Question Library",
+          "Error Reports"
+        ],
+        "practiceModes": [
+          "LEARN",
+          "PRACTICE",
+          "EXAM",
+          "SPEED",
+          "PYQ",
+          "ADAPTIVE",
+          "MISTAKE",
+          "REVISION",
+          "CUSTOM"
+        ],
+        "intelligentEngines": [
+          "Mistake Intelligence",
+          "Personal Knowledge Map (NOT_STARTED..MASTERED)",
+          "Spaced Repetition",
+          "Examiner Intelligence",
+          "Smart Question Discovery",
+          "Exam Readiness",
+          "Pet Intelligence"
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "localDb": {
+      "exams": 15,
+      "subjects": 28,
+      "topics": 87,
+      "questions": {
+        "total": 3294,
+        "byStatus": {
+          "APPROVED": 3292,
+          "DRAFT": 1,
+          "IN_REVIEW": 1
+        },
+        "byType": {
+          "MCQ_SINGLE": 2883,
+          "NUMERIC": 243,
+          "MCQ_MULTI": 168
+        },
+        "byDifficulty": {
+          "EASY": 593,
+          "MEDIUM": 2199,
+          "HARD": 502
+        },
+        "missingHindi": 2005,
+        "missingSolutions": 808,
+        "withImage": 105,
+        "withRefId": 3278,
+        "nullExam": 0,
+        "refIdPrefixes": {
+          "TW": 1379,
+          "MEDMCQA": 1200,
+          "JEEADV": 467,
+          "QA": 191,
+          "SEED": 41,
+          "NULL": 16
+        }
+      },
+      "tests": 199,
+      "testSeries": 27,
+      "attempts": 7815,
+      "duels": 1023,
+      "importBatches": 1
+    },
+    "datasets": {
+      "allQuestionsCleanV1": {
+        "path": "all_questions_clean.csv",
+        "rows": 2256,
+        "overlapWithV4": 2256,
+        "v1OnlyRows": 0
+      },
+      "allQuestionsCleanV4": {
+        "path": "all_questions_clean_v4.csv",
+        "rows": 83272,
+        "sha256": "d8089106fd42e805e987dbcaa8ece1e5f8dfba2057f99800965b40503de4bdeb",
+        "exams": 14,
+        "sourceSubjects": 54,
+        "chapters": 487,
+        "sourcePapers": 784,
+        "yearRange": [
+          1994,
+          2026
+        ],
+        "displayMathRows": 5456,
+        "latexEnvironmentCount": 4304,
+        "htmlMarkupRows": 21
+      },
+      "verifiedPackage20261117": {
+        "path": "data/question-bank-v4-verified-20261117",
+        "packagedRows": 79809,
+        "readyEnglishTextOnly": 75032,
+        "readyEnglishWithImageZip": 4777,
+        "heldForReview": 3460,
+        "assetBlocked": 3,
+        "uniqueImageUrls": 10181,
+        "verifiedImages": 10175,
+        "invalidImages": 6,
+        "hindiAvailable": 0,
+        "missingSolutions": 47910,
+        "missingFineTopics": 56419,
+        "taxonomyReviewRequired": 15140,
+        "difficultyDefaulted": 59654,
+        "importedIntoDb": 0
+      },
+      "solutionSiteAudit20261117": {
+        "path": "data/solution-site-audit-20261117",
+        "auditedMissingRows": 47910,
+        "liveAnswerKeyOnly": 46106,
+        "livePlaceholder": 1804,
+        "falsePositiveHasSolutionFlags": 1795,
+        "availableNowMissingInCsv": 0
+      },
+      "hindiSolutionPilot20261117": {
+        "path": "data/hindi-solution-pilot-20261117",
+        "model": "gemini-3-8-flash",
+        "sampleQuestions": 18,
+        "draftImportCandidates": 16,
+        "sourceProblemHolds": 2,
+        "expertReviewCompleted": false,
+        "fullCorpusStarted": false
+      },
+      "v5LocalImport": {
+        "jobId": "cmxira7490000mz4mjl73rz7k",
+        "sourceDir": "data/question-bank-v5",
+        "totalQuestionsInDb": 83420,
+        "approvedBaseline": 3292,
+        "draftImported": 80126,
+        "heldStagingRows": 788,
+        "verifiedAssetsOnDisk": 9111
+      }
+    }
+  },
+  "waves": [
+    {
+      "id": "wave-0",
+      "name": "Architecture, Dataset Reconciliation & Persistent Trackers",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-04",
+        "F-05",
+        "F-06",
+        "F-07",
+        "F-08",
+        "F-09",
+        "F-10",
+        "F-11",
+        "F-12",
+        "F-13",
+        "F-14",
+        "F-15",
+        "F-16",
+        "F-17",
+        "F-18",
+        "F-19",
+        "F-20"
+      ],
+      "verificationGates": [
+        "Baseline DB counts queried directly against local PostgreSQL",
+        "v1/v4 CSV overlap and LaTeX/HTML stats verified directly",
+        "All 4 documents written under docs/question-bank/"
+      ]
+    },
+    {
+      "id": "wave-1",
+      "name": "Additive Schema: 5-Level Syllabus Hierarchy, Passage/Image, Enriched Question Structure & AnswerSpec",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-09",
+        "F-12",
+        "F-13",
+        "F-14",
+        "F-17"
+      ],
+      "verificationGates": [
+        "prisma migrate deploy succeeds non-destructively",
+        "5-level hierarchy (Exam -> Subject -> Chapter -> Topic -> Subtopic), ExamSubject, ExamSyllabusNode, QuestionClassification, QuestionPassage, solutionDetails, misconceptionTags, expectedTimeSec, and QuestionRelation present",
+        "Existing 3,294 questions, 199 tests, 27 series, 7,815 attempts, 1,023 duels preserved",
+        "AnswerSpec + scoring.ts unit tests pass for scalar, interval, and numeric set"
+      ]
+    },
+    {
+      "id": "wave-2",
+      "name": "Shared Content Parser & Web QuestionContentRenderer (packages/shared + apps/admin; apps/mobile deferred)",
+      "status": "COMPLETED",
+      "findings": [
+        "F-04",
+        "F-05"
+      ],
+      "verificationGates": [
+        "packages/shared ContentBlock[], Passage, and SolutionDetails schemas + delimiter/HTML sanitizer tests pass",
+        "Web (apps/admin) renders ContentBlock[], QuestionPassage, image-based items, $$...$$, \\begin{bmatrix/array/aligned/cases}, tables, option images, and solutionImageUrl",
+        "Admin typecheck & build pass (apps/mobile renderer deferred to wave-8)"
+      ]
+    },
+    {
+      "id": "wave-3",
+      "name": "Resumable Bulk Ingestion CLI & Content-Addressed Asset Pipeline",
+      "status": "COMPLETED",
+      "findings": [
+        "F-06",
+        "F-07",
+        "F-17",
+        "F-19"
+      ],
+      "verificationGates": [
+        "qb inventory, validate, classify, import, resume, verify dry-run & local import pass",
+        "10,175 verified images deduplicated by sha256",
+        "All 83,272 source records reconciled without overwriting approved tests"
+      ]
+    },
+    {
+      "id": "wave-4",
+      "name": "Asynchronous AI Enrichment Pipeline (solutionDetails, Tags, Hindi, Key Challenge) & Gates",
+      "status": "COMPLETED",
+      "findings": [
+        "F-08",
+        "F-09",
+        "F-12",
+        "F-20"
+      ],
+      "verificationGates": [
+        "Classify, Solve+Challenge+Enrich (solutionDetails, misconceptionTags, expectedTimeSec), Translate HI (formula-preserving), and AI Difficulty jobs resumable",
+        "Key-discrepancy challenge flags suspicious source keys into review queue",
+        "Pilot run passes schema, formula preservation, and editorial gate checks"
+      ]
+    },
+    {
+      "id": "wave-5",
+      "name": "Student Question Center Backend API (Explore, For You, 9 Modes, Library, Reports), 7 Intelligent Engines & Duels/Tests",
+      "status": "COMPLETED",
+      "findings": [
+        "F-10",
+        "F-11",
+        "F-13",
+        "F-15",
+        "F-16",
+        "F-20"
+      ],
+      "verificationGates": [
+        "Student Question Center API verified for Explore, For You, 9 Practice Modes (LEARN, PRACTICE, EXAM, SPEED, PYQ, ADAPTIVE, MISTAKE, REVISION, CUSTOM), My Question Library, and Error Reports",
+        "All 7 Intelligent Engines (Mistake Intelligence, Personal Knowledge Map NOT_STARTED..MASTERED, Spaced Repetition, Examiner Intelligence, Smart Question Discovery, Exam Readiness, Pet Intelligence) unit/integration tested",
+        "Duels & Tests assembly verified with zero regression (apps/mobile UI deferred to wave-8)"
+      ]
+    },
+    {
+      "id": "wave-6",
+      "name": "Admin Question Bank Manager (~80k Scale) & Full Backend + Admin E2E Verification",
+      "status": "COMPLETED",
+      "findings": [
+        "F-14",
+        "F-17",
+        "F-18"
+      ],
+      "verificationGates": [
+        "Admin 5-level Syllabus Explorer, Hold/Discrepancy/Error-Report Triage Queue, Passage/Block/Image/solutionDetails/QuestionRelation Editor, and AI Monitor built & typechecked",
+        "Full ~80k dataset ingested/verified across Backend API + Admin Panel before unlocking Wave 8 (apps/mobile)",
+        "Full Jest, packages/shared, apps/api, and apps/admin verification passes"
+      ]
+    },
+    {
+      "id": "wave-7",
+      "name": "Oracle VM Production Deployment & Staged Backfill (Approval-Gated)",
+      "status": "PENDING",
+      "requiresUserApproval": true,
+      "findings": [
+        "F-19"
+      ],
+      "verificationGates": [
+        "Explicit user approval obtained before SSH deploy / container restart / DB write on 161.118.171.193",
+        "Pre-deploy pg_dump backup verified",
+        "Post-deploy health, migrations, and smoke tests pass"
+      ]
+    },
+    {
+      "id": "wave-8",
+      "name": "Deferred Student Frontend (apps/mobile): Hybrid Renderer, Question Center UI & Pet Deep Links",
+      "status": "DEFERRED",
+      "blockedBy": [],
+      "deferralNote": "Backend API + Admin Panel verified complete; awaiting approval to build apps/mobile Student Question Center & renderer.",
+      "findings": [
+        "F-04",
+        "F-10",
+        "F-11"
+      ],
+      "verificationGates": [
+        "Backend API + Admin Panel verified complete for ~80k questions prior to starting",
+        "Mobile Tier-1/Tier-2 QuestionContentRenderer renders passages, images, $$...$$, \\begin{...} blocks, and solutionDetails",
+        "Explore, For You, 9 Practice Modes, My Question Library, Error Reports, Knowledge Map, and Pet deep links verified on mobile"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/question-bank/ARCHITECTURE.md",
+      "wave": "wave-0",
+      "kind": "doc",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-04",
+        "F-05",
+        "F-06",
+        "F-07",
+        "F-08",
+        "F-09",
+        "F-10",
+        "F-11",
+        "F-12",
+        "F-13",
+        "F-14",
+        "F-15",
+        "F-16",
+        "F-17",
+        "F-18",
+        "F-19",
+        "F-20"
+      ]
+    },
+    {
+      "path": "docs/question-bank/MIGRATION-PLAN.md",
+      "wave": "wave-0",
+      "kind": "doc",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-06",
+        "F-07",
+        "F-09",
+        "F-14",
+        "F-19"
+      ]
+    },
+    {
+      "path": "docs/question-bank/FINDINGS-TO-FIX.md",
+      "wave": "wave-0",
+      "kind": "doc",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-04",
+        "F-05",
+        "F-06",
+        "F-07",
+        "F-08",
+        "F-09",
+        "F-10",
+        "F-11",
+        "F-12",
+        "F-13",
+        "F-14",
+        "F-15",
+        "F-16",
+        "F-17",
+        "F-18",
+        "F-19",
+        "F-20"
+      ]
+    },
+    {
+      "path": "docs/question-bank/PROGRESS.json",
+      "wave": "wave-0",
+      "kind": "tracker",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-04",
+        "F-05",
+        "F-06",
+        "F-07",
+        "F-08",
+        "F-09",
+        "F-10",
+        "F-11",
+        "F-12",
+        "F-13",
+        "F-14",
+        "F-15",
+        "F-16",
+        "F-17",
+        "F-18",
+        "F-19",
+        "F-20"
+      ]
+    },
+    {
+      "path": "apps/api/prisma/schema.prisma",
+      "wave": "wave-1",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-07",
+        "F-08",
+        "F-09",
+        "F-10",
+        "F-12",
+        "F-13",
+        "F-14",
+        "F-17"
+      ]
+    },
+    {
+      "path": "packages/shared/src/content-blocks.ts",
+      "wave": "wave-2",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-02",
+        "F-04",
+        "F-05"
+      ]
+    },
+    {
+      "path": "packages/shared/src/schemas.ts",
+      "wave": "wave-1",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-09",
+        "F-13"
+      ]
+    },
+    {
+      "path": "packages/shared/src/pet-registry.ts",
+      "wave": "wave-5",
+      "kind": "planned",
+      "status": "PENDING",
+      "findings": [
+        "F-10",
+        "F-11"
+      ]
+    },
+    {
+      "path": "apps/api/src/attempts/scoring.ts",
+      "wave": "wave-1",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-03"
+      ]
+    },
+    {
+      "path": "apps/api/src/questions/questions.service.ts",
+      "wave": "wave-1",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-02",
+        "F-09",
+        "F-14",
+        "F-17"
+      ]
+    },
+    {
+      "path": "apps/api/src/questions/import.service.ts",
+      "wave": "wave-3",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-06",
+        "F-07",
+        "F-19"
+      ]
+    },
+    {
+      "path": "apps/api/src/common/storage.service.ts",
+      "wave": "wave-3",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-07"
+      ]
+    },
+    {
+      "path": "apps/api/scripts/questions-cli.ts",
+      "wave": "wave-3",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-06",
+        "F-07",
+        "F-17"
+      ]
+    },
+    {
+      "path": "apps/api/src/ai/ai.service.ts",
+      "wave": "wave-4",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-08",
+        "F-12",
+        "F-20"
+      ]
+    },
+    {
+      "path": "apps/api/src/ai/ai.controller.ts",
+      "wave": "wave-4",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-08",
+        "F-20"
+      ]
+    },
+    {
+      "path": "apps/api/src/practice/practice.service.ts",
+      "wave": "wave-5",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-10",
+        "F-11",
+        "F-12",
+        "F-13"
+      ]
+    },
+    {
+      "path": "apps/api/src/duels/duels.service.ts",
+      "wave": "wave-5",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-15"
+      ]
+    },
+    {
+      "path": "apps/api/src/tests/tests.service.ts",
+      "wave": "wave-5",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-13",
+        "F-16"
+      ]
+    },
+    {
+      "path": "apps/api/src/pet/pet.service.ts",
+      "wave": "wave-5",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-11"
+      ]
+    },
+    {
+      "path": "apps/mobile/src/components/QuestionContentRenderer.tsx",
+      "wave": "wave-8",
+      "kind": "planned",
+      "status": "DEFERRED",
+      "deferredUntil": "Backend API + Admin Panel built and verified for ~80k questions",
+      "findings": [
+        "F-04"
+      ]
+    },
+    {
+      "path": "apps/mobile/src/components/ReviewItem.tsx",
+      "wave": "wave-8",
+      "kind": "planned",
+      "status": "DEFERRED",
+      "deferredUntil": "Backend API + Admin Panel built and verified for ~80k questions",
+      "findings": [
+        "F-04"
+      ]
+    },
+    {
+      "path": "apps/mobile/src/app/exam/[attemptId].tsx",
+      "wave": "wave-8",
+      "kind": "planned",
+      "status": "DEFERRED",
+      "deferredUntil": "Backend API + Admin Panel built and verified for ~80k questions",
+      "findings": [
+        "F-04"
+      ]
+    },
+    {
+      "path": "apps/mobile/src/app/duels/play.tsx",
+      "wave": "wave-8",
+      "kind": "planned",
+      "status": "DEFERRED",
+      "deferredUntil": "Backend API + Admin Panel built and verified for ~80k questions",
+      "findings": [
+        "F-04",
+        "F-15"
+      ]
+    },
+    {
+      "path": "apps/mobile/src/app/practice/index.tsx",
+      "wave": "wave-8",
+      "kind": "planned",
+      "status": "DEFERRED",
+      "deferredUntil": "Backend API + Admin Panel built and verified for ~80k questions",
+      "findings": [
+        "F-10",
+        "F-11"
+      ]
+    },
+    {
+      "path": "apps/admin/src/components/MathText.tsx",
+      "wave": "wave-2",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-05"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/Questions.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-14",
+        "F-17",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/QuestionEditor.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-02",
+        "F-03",
+        "F-09",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/Taxonomy.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-01",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/api/src/questions/import-jobs.service.ts",
+      "wave": "wave-3",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-06",
+        "F-07",
+        "F-17"
+      ]
+    },
+    {
+      "path": "apps/api/src/ai/ai-enrichment.service.ts",
+      "wave": "wave-4",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-08",
+        "F-12",
+        "F-20"
+      ]
+    },
+    {
+      "path": "apps/api/src/practice/intelligence.service.ts",
+      "wave": "wave-5",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-10",
+        "F-12"
+      ]
+    },
+    {
+      "path": "apps/admin/src/components/QuestionContentRenderer.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-05"
+      ]
+    },
+    {
+      "path": "apps/admin/src/lib/question-bank.ts",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-14",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/Import.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-06",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/QuestionQueues.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-09",
+        "F-17",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/QuestionEnrichment.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-08",
+        "F-09",
+        "F-18"
+      ]
+    },
+    {
+      "path": "apps/admin/src/pages/QuestionAnalytics.tsx",
+      "wave": "wave-6",
+      "kind": "implemented",
+      "status": "COMPLETED",
+      "findings": [
+        "F-12",
+        "F-18"
+      ]
+    }
+  ]
+}

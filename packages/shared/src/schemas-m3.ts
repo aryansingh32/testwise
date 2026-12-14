@@ -46,11 +46,21 @@ export type TestInput = z.infer<typeof testSchema>;
 export const assembleSchema = z.object({
   examId: z.string().optional().nullable(),
   subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
   topicId: z.string().optional().nullable(),
+  subtopicId: z.string().optional().nullable(),
   difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+  examYear: z.number().int().min(1980).max(2035).optional().nullable(),
+  bilingualOnly: z.boolean().optional(),
+  hasSolution: z.boolean().optional(),
   count: z.number().int().min(1).max(200),
   excludeIds: z.array(z.string()).default([]),
 });
+
+export const questionBookmarkSchema = z.object({
+  note: z.string().trim().max(500).optional().nullable(),
+});
+export type QuestionBookmarkInput = z.infer<typeof questionBookmarkSchema>;
 
 // ---------- Attempts ----------
 

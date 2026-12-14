@@ -1506,8 +1506,16 @@ export interface PetContextDto {
     duelEntriesToday?: number;
     maxEntriesPerDay?: number | null;
     maxEntryCoinsPerDay?: number | null;
+    isEarnedOnly?: boolean;
     pendingFriendInvites?: number;
     activePaidRoom?: { id: string; status: string; duelId: string | null } | null;
+    activeBattleId?: string | null;
+    competeMode?: string | null;
+    selectedExamNameEn?: string | null;
+    selectedSubjectNameEn?: string | null;
+    selectedTopicNameEn?: string | null;
+    subjectRating?: number | null;
+    dailyChallengeCompleted?: boolean;
     cheapestPaidOffer: {
       id: string;
       titleEn: string;

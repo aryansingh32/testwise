@@ -1,0 +1,244 @@
+{
+  "updated_at_utc": "2026-12-11T22:50:39.295001+00:00",
+  "git_commit": "53842ab7435bac8efbe2941d131f30c79590c14a",
+  "git_branch": "main",
+  "modules": {
+    "apps/admin": {
+      "total_files": 70,
+      "text_files": 69,
+      "total_lines": 50594,
+      "tool_read_files": 64,
+      "tool_read_lines": 50197,
+      "inspected_files": 64,
+      "inspected_lines": 50197,
+      "documented_files": 65
+    },
+    "apps/api/admin-config": {
+      "total_files": 18,
+      "text_files": 18,
+      "total_lines": 6694,
+      "tool_read_files": 18,
+      "tool_read_lines": 6694,
+      "inspected_files": 18,
+      "inspected_lines": 6694,
+      "documented_files": 14
+    },
+    "apps/api/business": {
+      "total_files": 18,
+      "text_files": 18,
+      "total_lines": 5866,
+      "tool_read_files": 18,
+      "tool_read_lines": 5866,
+      "inspected_files": 18,
+      "inspected_lines": 5866,
+      "documented_files": 18
+    },
+    "apps/api/competitions": {
+      "total_files": 29,
+      "text_files": 29,
+      "total_lines": 5408,
+      "tool_read_files": 29,
+      "tool_read_lines": 5408,
+      "inspected_files": 29,
+      "inspected_lines": 5408,
+      "documented_files": 23
+    },
+    "apps/api/core-security": {
+      "total_files": 35,
+      "text_files": 35,
+      "total_lines": 2187,
+      "tool_read_files": 35,
+      "tool_read_lines": 2187,
+      "inspected_files": 35,
+      "inspected_lines": 2187,
+      "documented_files": 24
+    },
+    "apps/api/learning": {
+      "total_files": 14,
+      "text_files": 14,
+      "total_lines": 3525,
+      "tool_read_files": 14,
+      "tool_read_lines": 3525,
+      "inspected_files": 14,
+      "inspected_lines": 3525,
+      "documented_files": 10
+    },
+    "apps/api/other": {
+      "total_files": 32,
+      "text_files": 30,
+      "total_lines": 3881,
+      "tool_read_files": 29,
+      "tool_read_lines": 3877,
+      "inspected_files": 29,
+      "inspected_lines": 3877,
+      "documented_files": 24
+    },
+    "apps/api/pet-ai": {
+      "total_files": 11,
+      "text_files": 11,
+      "total_lines": 13573,
+      "tool_read_files": 11,
+      "tool_read_lines": 13573,
+      "inspected_files": 11,
+      "inspected_lines": 13573,
+      "documented_files": 9
+    },
+    "apps/api/practice": {
+      "total_files": 5,
+      "text_files": 5,
+      "total_lines": 4513,
+      "tool_read_files": 5,
+      "tool_read_lines": 4513,
+      "inspected_files": 5,
+      "inspected_lines": 4513,
+      "documented_files": 5
+    },
+    "apps/api/prisma": {
+      "total_files": 43,
+      "text_files": 43,
+      "total_lines": 30227,
+      "tool_read_files": 41,
+      "tool_read_lines": 8648,
+      "inspected_files": 41,
+      "inspected_lines": 8648,
+      "documented_files": 24
+    },
+    "apps/api/questions": {
+      "total_files": 8,
+      "text_files": 8,
+      "total_lines": 7384,
+      "tool_read_files": 8,
+      "tool_read_lines": 7384,
+      "inspected_files": 8,
+      "inspected_lines": 7384,
+      "documented_files": 8
+    },
+    "apps/mobile": {
+      "total_files": 136,
+      "text_files": 125,
+      "total_lines": 23205,
+      "tool_read_files": 109,
+      "tool_read_lines": 22409,
+      "inspected_files": 109,
+      "inspected_lines": 22409,
+      "documented_files": 110
+    },
+    "apps/mobile/native": {
+      "total_files": 65,
+      "text_files": 32,
+      "total_lines": 1376,
+      "tool_read_files": 11,
+      "tool_read_lines": 602,
+      "inspected_files": 11,
+      "inspected_lines": 602,
+      "documented_files": 7
+    },
+    "apps/mobile/pet": {
+      "total_files": 21,
+      "text_files": 21,
+      "total_lines": 16131,
+      "tool_read_files": 21,
+      "tool_read_lines": 14887,
+      "inspected_files": 21,
+      "inspected_lines": 16131,
+      "documented_files": 21
+    },
+    "data": {
+      "total_files": 20,
+      "text_files": 20,
+      "total_lines": 49829,
+      "tool_read_files": 0,
+      "tool_read_lines": 0,
+      "inspected_files": 3,
+      "inspected_lines": 1017,
+      "documented_files": 4
+    },
+    "deploy": {
+      "total_files": 6,
+      "text_files": 6,
+      "total_lines": 291,
+      "tool_read_files": 6,
+      "tool_read_lines": 291,
+      "inspected_files": 6,
+      "inspected_lines": 291,
+      "documented_files": 6
+    },
+    "historical-docs": {
+      "total_files": 68,
+      "text_files": 68,
+      "total_lines": 66050,
+      "tool_read_files": 19,
+      "tool_read_lines": 2856,
+      "inspected_files": 19,
+      "inspected_lines": 2875,
+      "documented_files": 13
+    },
+    "packages/shared": {
+      "total_files": 19,
+      "text_files": 19,
+      "total_lines": 8430,
+      "tool_read_files": 19,
+      "tool_read_lines": 8430,
+      "inspected_files": 19,
+      "inspected_lines": 8430,
+      "documented_files": 19
+    },
+    "root": {
+      "total_files": 35,
+      "text_files": 30,
+      "total_lines": 24831,
+      "tool_read_files": 7,
+      "tool_read_lines": 298,
+      "inspected_files": 9,
+      "inspected_lines": 371,
+      "documented_files": 10
+    },
+    "scripts/pet": {
+      "total_files": 6,
+      "text_files": 6,
+      "total_lines": 775,
+      "tool_read_files": 6,
+      "tool_read_lines": 775,
+      "inspected_files": 6,
+      "inspected_lines": 775,
+      "documented_files": 6
+    },
+    "scripts/question-data": {
+      "total_files": 18,
+      "text_files": 18,
+      "total_lines": 5302,
+      "tool_read_files": 18,
+      "tool_read_lines": 5302,
+      "inspected_files": 18,
+      "inspected_lines": 5302,
+      "documented_files": 5
+    },
+    "scripts/readiness": {
+      "total_files": 3,
+      "text_files": 3,
+      "total_lines": 656,
+      "tool_read_files": 3,
+      "tool_read_lines": 237,
+      "inspected_files": 3,
+      "inspected_lines": 237,
+      "documented_files": 2
+    }
+  },
+  "workstream_checkpoints": {},
+  "phase": "CONSOLIDATION_AND_VERIFICATION_READY",
+  "totals": {
+    "total_inventoried_files": 680,
+    "text_source_files": 628,
+    "total_text_lines": 330728,
+    "full_tool_read_files": 478,
+    "full_inspected_files": 485,
+    "partial_inspected_files": 11,
+    "documented_via_scan_files": 8,
+    "uninspected_files": 124,
+    "tool_read_files": 491,
+    "tool_read_lines": 167959,
+    "combined_inspected_files": 496,
+    "combined_inspected_lines": 170312,
+    "cited_in_docs_files": 427
+  }
+}

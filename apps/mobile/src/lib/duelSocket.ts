@@ -10,9 +10,13 @@ export function duelSocket(): Socket {
     transports: ['websocket'],
     autoConnect: false,
     reconnection: true,
-    reconnectionDelay: 800,
+    reconnectionDelay: 600,
+    reconnectionDelayMax: 4000,
+    timeout: 10000,
     auth: (cb) => {
-      void freshAccessToken().then((token) => cb({ token }));
+      void freshAccessToken()
+        .then((token) => cb({ token: token ?? '' }))
+        .catch(() => cb({ token: '' }));
     },
   });
   return socket;
@@ -24,7 +28,15 @@ export function closeDuelSocket() {
 }
 
 /** Emit with an acknowledgement as a promise. */
-export function emitAck<T = { ok: boolean; error?: string }>(event: string, data?: unknown): Promise<T> {
+export function emitAck<T = { ok: boolean; error?: string }>(
+  event: string,
+  data?: unknown,
+  timeoutMs = 8000,
+): Promise<T> {
   const s = duelSocket();
-  return new Promise((resolve) => s.timeout(8000).emit(event, data ?? {}, (err: unknown, res: T) => resolve(err ? ({ ok: false, error: 'timeout' } as T) : res)));
+  return new Promise((resolve) =>
+    s.timeout(timeoutMs).emit(event, data ?? {}, (err: unknown, res: T) =>
+      resolve(err ? ({ ok: false, error: 'Server did not respond in time.' } as T) : res),
+    ),
+  );
 }

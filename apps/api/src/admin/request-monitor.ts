@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import type { NextFunction, Response } from 'express';
 import type { AuthedRequest } from '../common/auth.guards';
+import { runtimeMetrics } from '../common/runtime-metrics';
 import type { MonitoringService } from './services';
 import { extractVisitorId, normalizeIp, type TelemetryService } from '../telemetry/telemetry.service';
 
@@ -16,20 +17,31 @@ export function requestMonitor(monitoring: MonitoringService, telemetry?: Teleme
     }
   };
   return (req: AuthedRequest, res: Response, next: NextFunction) => {
+    const reqPath = ((req.originalUrl ?? req.url ?? req.path ?? '/').split('?')[0]) || '/';
+    if ((req.method === 'GET' || req.method === 'HEAD') && (reqPath === '/ping' || reqPath === '/ping/')) {
+      return next();
+    }
+    runtimeMetrics.onHttpStart();
     const start = performance.now();
     res.once('finish', () => {
+      runtimeMetrics.onHttpFinish(res.statusCode);
+      if (reqPath === '/health') return;
       if (pending >= 100) { warn(); return; }
       pending++;
       const durationMs = performance.now() - start;
       const path = typeof req.route?.path === 'string' ? req.route.path : '[unmatched]';
       const ip = normalizeIp(req as never);
       const userId = req.user?.id ?? null;
-      const p1 = monitoring.logRequest({ requestId: randomUUID(), method: req.method, path,
+      const logEntry = {
+        requestId: randomUUID(), method: req.method, path,
         responseStatus: res.statusCode, responseTimeMs: durationMs,
         userId, adminId: req.admin?.id ?? null,
         ip, userAgent: null,
         queryParams: null, bodyParams: null, responseBody: null,
-      });
+      };
+      const p1 = typeof monitoring.queueRequestLog === 'function'
+        ? monitoring.queueRequestLog(logEntry)
+        : monitoring.logRequest(logEntry);
       const p2 = telemetry
         ? telemetry.recordHttpActivity({
             userId,

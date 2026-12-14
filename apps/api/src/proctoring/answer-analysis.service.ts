@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import type { FlagSeverity } from '@testwise/shared';
 import { FLAG_TYPES } from '@testwise/shared';
 import type { FrozenPaper } from '../attempts/scoring';
+import { AdaptiveScheduler } from '../common/adaptive-scheduler';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { TtlCache } from '../common/ttl-cache';
@@ -16,8 +17,9 @@ const MAX_P_VALUE = 1e-4;
 
 @Injectable()
 export class AnswerAnalysisService implements OnModuleInit, OnModuleDestroy {
+  private static readonly PEER_CACHE_TTL_MS = 10 * 60_000;
   private readonly logger = new Logger('AnswerAnalysis');
-  private timer?: NodeJS.Timeout;
+  private scheduler?: AdaptiveScheduler;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -35,11 +37,22 @@ export class AnswerAnalysisService implements OnModuleInit, OnModuleDestroy {
     if (process.env.NODE_ENV === 'test') return;
     // Analysis is O(finishers) per attempt: on a scaled deployment run it on one dedicated worker (ANSWER_ANALYSIS_ENABLED=true) and set false on HTTP replicas.
     if (process.env.ANSWER_ANALYSIS_ENABLED === 'false') return;
-    this.timer = setInterval(() => void this.redis.withLock('job:answer-analysis', 120_000, () => this.sweep()).catch((e) => this.logger.error(e)), 60_000);
+    this.scheduler = new AdaptiveScheduler({
+      name: 'answer-analysis',
+      baseIntervalMs: 120_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 120_000,
+      lockName: 'job:answer-analysis',
+      lockTtlMs: 120_000,
+      wakeKey: 'answer-analysis',
+      redis: this.redis,
+      run: () => this.sweep(),
+    });
+    this.scheduler.start();
   }
 
   onModuleDestroy() {
-    if (this.timer) clearInterval(this.timer);
+    this.scheduler?.stop();
   }
 
   private toRow(a: { paper: unknown; id: string; userId: string; answers: { questionId: string; selectedLabels: string[]; numericValue: number | null; isCorrect: boolean | null; timeSpentSec: number; changeCount: number }[] }): AttemptRow {
@@ -105,13 +118,20 @@ export class AnswerAnalysisService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async peersOf(tournamentId: string, submittedAtMs: number, exceptAttemptId: string): Promise<AttemptRow[]> {
+    const now = Date.now();
+    for (const [k, v] of this.peers) {
+      if (now - v.loadedAt > AnswerAnalysisService.PEER_CACHE_TTL_MS) this.peers.delete(k);
+    }
     let entry = this.peers.get(tournamentId);
     if (!entry || entry.loadedAt < submittedAtMs) {
       const loadedAt = Date.now();
       // Frozen options are required to normalize shuffled display letters before comparison.
       const all = await this.prisma.attempt.findMany({ where: { tournamentId, status: { in: [...FINISHED] } }, include: { answers: true } });
       entry = { loadedAt, rows: all.map((o) => this.toRow(o)) };
-      if (this.peers.size >= 3) this.peers.clear();
+      if (this.peers.size >= 3) {
+        const oldestKey = this.peers.keys().next().value;
+        if (oldestKey !== undefined) this.peers.delete(oldestKey);
+      }
       this.peers.set(tournamentId, entry);
     }
     return entry.rows.filter((r) => r.attemptId !== exceptAttemptId);

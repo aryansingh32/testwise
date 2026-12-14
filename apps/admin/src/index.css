@@ -112,7 +112,58 @@ a {
 }
 
 :focus-visible { outline: 2px solid var(--tw-focus); outline-offset: 3px; }
-.data-table-scroll:focus-visible { outline-offset: -3px; }
+.data-table-scroll:focus-visible,
+.tw-table-region:focus-visible { outline-offset: -3px; }
+
+/* Native top-layer modal containment (prevents page scroll-chaining without locking root overflow). */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+html[data-theme='dark'] dialog:modal {
+  background-color: var(--tw-surface);
+  color: var(--tw-foreground);
+  border-color: var(--tw-border);
+}
+
+/* Accessible scrollable table ledger with sticky headers and themed scrollbars. */
+.tw-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(620px, 75dvh);
+  container-type: inline-size;
+  scrollbar-color: var(--tw-border) transparent;
+  scrollbar-width: thin;
+}
+.tw-ledger-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.tw-ledger-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background-color: var(--tw-surface-alt);
+}
+.tw-ledger-table th:has(> button) {
+  padding: 0;
+}
+.tw-sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tw-deferred-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
 
 .tw-action { transition: color var(--tw-motion-feedback), background-color var(--tw-motion-feedback), opacity var(--tw-motion-feedback); }
 .tw-action:active:not(:disabled) { opacity: 0.8; transition-duration: 0ms; }

@@ -1,8 +1,10 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import type { CampaignInput } from '@testwise/shared';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
+import { RedisService } from '../common/redis.service';
+import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { NotificationsService } from './notifications.service';
 
 /** Admin-composed notifications: per student, bulk lists, tournaments, exams, segments or everyone. */
@@ -14,6 +16,7 @@ export class CampaignsService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   /** Resolve emails / ids to student ids, reporting the ones not found. */
@@ -92,6 +95,7 @@ export class CampaignsService {
     });
     await this.audit.log(actor, { action: 'notification.campaign_create', entityType: 'NotificationCampaign', entityId: c.id, meta: { audience: input.audience, sendAt, titleEn: input.titleEn } });
     if (sendAt <= new Date()) await this.dispatch(c.id);
+    else wakeBackgroundJob('notification-scheduler', this.redis);
     return this.prisma.notificationCampaign.findUniqueOrThrow({ where: { id: c.id } });
   }
 

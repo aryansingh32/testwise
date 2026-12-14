@@ -7,6 +7,13 @@ export const paidDuelOfferSchema = z
     titleEn: z.string().trim().min(3).max(80),
     titleHi: z.string().trim().max(80).optional().nullable(),
     examId: z.string().optional().nullable(),
+    subjectId: z.string().optional().nullable(),
+    chapterId: z.string().optional().nullable(),
+    topicId: z.string().optional().nullable(),
+    subtopicId: z.string().optional().nullable(),
+    difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+    language: z.enum(['EN', 'HI', 'BILINGUAL']).optional().nullable(),
+    format: z.string().max(40).optional().nullable(),
     entryCoins: z.number().int().min(1).max(100_000),
     /** What the winner receives. Up to both entries (no platform fee); less than that leaves a fee. */
     prizeCoins: z.number().int().min(0).max(200_000),
@@ -23,6 +30,13 @@ export type PaidDuelOfferInput = z.infer<typeof paidDuelOfferSchema>;
 export const paidDuelOfferUpdateSchema = z.object({
   titleEn: z.string().trim().min(3).max(80).optional(),
   titleHi: z.string().trim().max(80).optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  subtopicId: z.string().optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+  language: z.enum(['EN', 'HI', 'BILINGUAL']).optional().nullable(),
+  format: z.string().max(40).optional().nullable(),
   status: z.enum(['DRAFT', 'LIVE', 'PAUSED', 'CLOSED']).optional(),
   eligibility: eligibilitySchema.optional(),
   addRooms: z.number().int().min(1).max(200).optional(),
@@ -39,6 +53,15 @@ export interface PaidDuelOfferDto {
   questionCount: number;
   secondsPerQuestion: number;
   examName: { en: string; hi: string } | null;
+  subjectId?: string | null;
+  subjectName?: { en: string; hi: string | null } | null;
+  chapterId?: string | null;
+  topicId?: string | null;
+  topicName?: { en: string; hi: string | null } | null;
+  subtopicId?: string | null;
+  difficulty?: string | null;
+  language?: string | null;
+  format?: string | null;
   openRooms: number;
   waitingRooms: number;
   playingRooms: number;

@@ -1,10 +1,21 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { createHmac, randomUUID, timingSafeEqual } from 'crypto';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { extname, join } from 'path';
+import { readS3StorageConfig, S3ObjectStore } from './s3-storage';
 
 const ALLOWED = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
 const ALLOWED_VIDEOS = new Set(['.mp4', '.webm', '.mov']);
+const MIME_BY_EXT: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+};
 export const UPLOAD_DIR = join(process.cwd(), 'uploads');
 
 function hasValidImageMagic(ext: string, data: Buffer): boolean {
@@ -36,23 +47,83 @@ function hasValidVideoMagic(ext: string, data: Buffer): boolean {
   return false;
 }
 
+function createStoreFromEnv(): S3ObjectStore | null {
+  const cfg = readS3StorageConfig();
+  return cfg ? new S3ObjectStore(cfg) : null;
+}
+
 /**
- * Local-disk storage for development. Swap for an S3-compatible bucket
- * (Railway Buckets / R2) in production behind the same interface.
+ * Persistent S3-compatible object storage (Neon Object Storage / Cloudflare R2 / AWS S3)
+ * with automatic local-disk fallback for development and unit tests.
  */
 @Injectable()
 export class StorageService {
+  private readonly logger = new Logger(StorageService.name);
+  private readonly s3: S3ObjectStore | null;
+
+  constructor() {
+    this.s3 = createStoreFromEnv();
+    if (!this.s3 && process.env.NODE_ENV === 'production') {
+      this.logger.warn('External object storage (S3_*/AWS_*) is not configured; public uploads use local ephemeral disk');
+    }
+  }
+
+  isExternalEnabled(): boolean {
+    return !!(this.s3 && this.s3.config.publicBucket);
+  }
+
+  private publicUrlFor(relKey: string): string {
+    const cleanKey = relKey.replace(/^\/+/, '');
+    if (this.s3?.config.publicUrl) {
+      return `${this.s3.config.publicUrl}/${cleanKey}`;
+    }
+    const base = (process.env.PUBLIC_BASE_URL ?? '').replace(/\/+$/, '');
+    return `${base}/uploads/${cleanKey}`;
+  }
+
+  async savePublicAsset(relKey: string, contentType: string, data: Buffer, cacheControl = 'public, max-age=604800, immutable'): Promise<string> {
+    const cleanKey = relKey.replace(/^\/+/, '');
+    if (!/^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(cleanKey) || cleanKey.includes('..')) {
+      throw new BadRequestException('Invalid upload key');
+    }
+    if (this.s3 && this.s3.config.publicBucket) {
+      await this.s3.putObject(this.s3.config.publicBucket, `uploads/${cleanKey}`, data, contentType, cacheControl);
+      return this.publicUrlFor(cleanKey);
+    }
+    const target = join(UPLOAD_DIR, cleanKey);
+    await mkdir(join(target, '..'), { recursive: true });
+    await writeFile(target, data);
+    return this.publicUrlFor(cleanKey);
+  }
+
+  async hasPublicAsset(relKey: string): Promise<boolean> {
+    const cleanKey = relKey.replace(/^\/+/, '');
+    if (this.s3 && this.s3.config.publicBucket) {
+      return this.s3.headObject(this.s3.config.publicBucket, `uploads/${cleanKey}`).catch(() => false);
+    }
+    return false;
+  }
+
+  async readPublic(relKey: string): Promise<{ data: Buffer; mime: string } | null> {
+    const cleanKey = relKey.replace(/^\/+/, '');
+    if (!/^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(cleanKey) || cleanKey.includes('..')) return null;
+    const mime = MIME_BY_EXT[extname(cleanKey).toLowerCase()] ?? 'application/octet-stream';
+    if (this.s3 && this.s3.config.publicBucket) {
+      const data = await this.s3.getObject(this.s3.config.publicBucket, `uploads/${cleanKey}`).catch(() => null);
+      if (data) return { data, mime };
+    }
+    const local = await readFile(join(UPLOAD_DIR, cleanKey)).catch(() => null);
+    return local ? { data: local, mime } : null;
+  }
+
   async saveImage(originalName: string, data: Buffer, folder = 'images'): Promise<string> {
     const ext = extname(originalName).toLowerCase();
     if (!ALLOWED.has(ext)) throw new BadRequestException(`Unsupported image type: ${ext || 'none'}`);
     if (!hasValidImageMagic(ext, data)) throw new BadRequestException('Invalid image file contents');
     if (data.length > 5 * 1024 * 1024) throw new BadRequestException(`${originalName} is larger than 5 MB`);
     if (!/^[a-z0-9/_-]+$/i.test(folder) || folder.includes('..')) throw new BadRequestException('Invalid upload folder');
-    const dir = join(UPLOAD_DIR, folder);
-    await mkdir(dir, { recursive: true });
-    const name = `${randomUUID()}${ext}`;
-    await writeFile(join(dir, name), data);
-    return `${process.env.PUBLIC_BASE_URL ?? ''}/uploads/${folder}/${name}`;
+    const relKey = `${folder}/${randomUUID()}${ext}`;
+    return this.savePublicAsset(relKey, MIME_BY_EXT[ext] ?? 'application/octet-stream', data);
   }
 
   async saveVideo(originalName: string, data: Buffer, folder = 'videos'): Promise<string> {
@@ -61,15 +132,12 @@ export class StorageService {
     if (!hasValidVideoMagic(ext, data)) throw new BadRequestException('Invalid video file contents');
     if (data.length > 50 * 1024 * 1024) throw new BadRequestException(`${originalName} is larger than 50 MB`);
     if (!/^[a-z0-9/_-]+$/i.test(folder) || folder.includes('..')) throw new BadRequestException('Invalid upload folder');
-    const dir = join(UPLOAD_DIR, folder);
-    await mkdir(dir, { recursive: true });
-    const name = `${randomUUID()}${ext}`;
-    await writeFile(join(dir, name), data);
-    return `${process.env.PUBLIC_BASE_URL ?? ''}/uploads/${folder}/${name}`;
+    const relKey = `${folder}/${randomUUID()}${ext}`;
+    return this.savePublicAsset(relKey, MIME_BY_EXT[ext] ?? 'application/octet-stream', data);
   }
 }
 
-/** Private files (proctoring evidence). Never served statically; read through signed admin URLs. */
+/** Private files (proctoring evidence, admin exports). Never served statically; read through signed admin URLs or authorized controllers. */
 export const PRIVATE_DIR = join(process.cwd(), 'private-uploads');
 
 const PRIVATE_TYPES: Record<string, string> = {
@@ -85,6 +153,8 @@ const PRIVATE_TYPES: Record<string, string> = {
   'audio/x-wav': '.wav',
   'audio/webm': '.webm',
   'audio/3gpp': '.3gp',
+  'text/csv': '.csv',
+  'application/json': '.json',
 };
 
 function evidenceSecret() {
@@ -93,29 +163,65 @@ function evidenceSecret() {
 
 @Injectable()
 export class PrivateStorageService {
+  private readonly logger = new Logger(PrivateStorageService.name);
+  private readonly s3: S3ObjectStore | null;
+
+  constructor() {
+    this.s3 = createStoreFromEnv();
+    if (!this.s3 && process.env.NODE_ENV === 'production') {
+      this.logger.warn('External object storage (S3_*/AWS_*) is not configured; private evidence & exports use local ephemeral disk');
+    }
+  }
+
+  isExternalEnabled(): boolean {
+    return !!(this.s3 && this.s3.config.privateBucket);
+  }
+
   async save(folder: string, mime: string, data: Buffer): Promise<{ key: string; mime: string }> {
     const ext = PRIVATE_TYPES[mime.toLowerCase()];
     if (!ext) throw new BadRequestException(`Unsupported evidence type: ${mime}`);
     const max = Number(process.env.EVIDENCE_MAX_MB ?? 8) * 1024 * 1024;
     if (data.length > max) throw new BadRequestException('Evidence file too large');
-    if (!/^[a-z0-9/_-]+$/i.test(folder)) throw new BadRequestException('Bad folder');
-    const dir = join(PRIVATE_DIR, folder);
-    await mkdir(dir, { recursive: true });
+    if (!/^[a-z0-9/_-]+$/i.test(folder) || folder.includes('..')) throw new BadRequestException('Bad folder');
     const key = `${folder}/${randomUUID()}${ext}`;
-    await writeFile(join(PRIVATE_DIR, key), data);
+    await this.saveRaw(key, mime.toLowerCase(), data);
     return { key, mime: mime.toLowerCase() };
   }
 
-  private path(key: string) {
+  async saveRaw(key: string, mime: string, data: Buffer): Promise<void> {
+    this.validateKey(key);
+    if (this.s3 && this.s3.config.privateBucket) {
+      await this.s3.putObject(this.s3.config.privateBucket, key, data, mime, 'private, max-age=600');
+      return;
+    }
+    const target = this.path(key);
+    await mkdir(join(target, '..'), { recursive: true });
+    await writeFile(target, data);
+  }
+
+  private validateKey(key: string) {
     if (!/^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(key) || key.includes('..')) throw new BadRequestException('Bad key');
+  }
+
+  private path(key: string) {
+    this.validateKey(key);
     return join(PRIVATE_DIR, key);
   }
 
-  read(key: string) {
+  async read(key: string): Promise<Buffer> {
+    this.validateKey(key);
+    if (this.s3 && this.s3.config.privateBucket) {
+      const obj = await this.s3.getObject(this.s3.config.privateBucket, key);
+      if (obj) return obj;
+    }
     return readFile(this.path(key));
   }
 
   async remove(key: string) {
+    this.validateKey(key);
+    if (this.s3 && this.s3.config.privateBucket) {
+      await this.s3.deleteObject(this.s3.config.privateBucket, key).catch(() => undefined);
+    }
     await unlink(this.path(key)).catch(() => undefined);
   }
 

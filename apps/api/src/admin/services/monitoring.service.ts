@@ -1,5 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { AdaptiveScheduler } from '../../common/adaptive-scheduler';
 import { PrismaService } from '../../common/prisma.service';
 import { RedisService } from '../../common/redis.service';
 
@@ -91,13 +92,111 @@ export interface DashboardWidget {
 }
 
 @Injectable()
-export class MonitoringService {
+export class MonitoringService implements OnModuleInit, OnModuleDestroy {
+  private static readonly LOG_BATCH_SIZE = 50;
+  private static readonly LOG_BUFFER_MAX = 500;
+  private static readonly LOG_FLUSH_MS = 5_000;
+  private static readonly LOG_RETENTION_DAYS = 14;
   private readonly logger = new Logger(MonitoringService.name);
+  private readonly logBuffer: Prisma.RequestLogCreateManyInput[] = [];
+  private flushTimer: NodeJS.Timeout | null = null;
+  private flushing = false;
+  private retentionScheduler?: AdaptiveScheduler;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
   ) {}
+
+  onModuleInit() {
+    if (process.env.NODE_ENV === 'test') return;
+    this.retentionScheduler = new AdaptiveScheduler({
+      name: 'request-log-retention',
+      baseIntervalMs: 6 * 3_600_000,
+      maxIdleIntervalMs: 12 * 3_600_000,
+      initialDelayMs: 600_000,
+      lockName: 'job:request-log-retention',
+      lockTtlMs: 300_000,
+      redis: this.redis,
+      run: () => this.pruneOldRequestLogs(),
+    });
+    this.retentionScheduler.start();
+  }
+
+  async onModuleDestroy() {
+    this.retentionScheduler?.stop();
+    while (this.logBuffer.length > 0 && !this.flushing) {
+      if ((await this.flushRequestLogs()) === 0) break;
+    }
+    if (this.flushTimer) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = null;
+    }
+  }
+
+  async queueRequestLog(log: Omit<RequestLog, 'id' | 'createdAt' | 'piiRedacted'>): Promise<void> {
+    if (this.logBuffer.length >= MonitoringService.LOG_BUFFER_MAX) {
+      this.logBuffer.shift();
+    }
+    this.logBuffer.push({
+      requestId: log.requestId,
+      method: log.method.slice(0, 16),
+      path: log.path.slice(0, 300),
+      responseStatus: log.responseStatus,
+      responseTimeMs: Math.min(2147483647, Math.max(0, Math.round(log.responseTimeMs))),
+      userId: log.userId,
+      createdBy: log.adminId,
+      ip: log.ip.slice(0, 64),
+      userAgent: null,
+      piiRedacted: true,
+    });
+    if (this.logBuffer.length >= MonitoringService.LOG_BATCH_SIZE) {
+      await this.flushRequestLogs();
+      return;
+    }
+    if (!this.flushTimer) {
+      this.flushTimer = setTimeout(() => {
+        this.flushTimer = null;
+        void this.flushRequestLogs();
+      }, MonitoringService.LOG_FLUSH_MS);
+      this.flushTimer.unref?.();
+    }
+  }
+
+  async flushRequestLogs(): Promise<number> {
+    if (this.flushing || !this.logBuffer.length) return 0;
+    this.flushing = true;
+    const batch = this.logBuffer.splice(0, MonitoringService.LOG_BATCH_SIZE);
+    try {
+      if (typeof this.prisma.requestLog?.createMany === 'function') {
+        await this.prisma.requestLog.createMany({ data: batch, skipDuplicates: true });
+      } else {
+        for (const item of batch) await this.prisma.requestLog.create({ data: item });
+      }
+      return batch.length;
+    } catch (e) {
+      this.logger.warn(`Failed flushing ${batch.length} request logs: ${(e as Error).message}`);
+      return 0;
+    } finally {
+      this.flushing = false;
+      if (this.logBuffer.length >= MonitoringService.LOG_BATCH_SIZE) {
+        void this.flushRequestLogs();
+      } else if (this.logBuffer.length > 0 && !this.flushTimer) {
+        this.flushTimer = setTimeout(() => {
+          this.flushTimer = null;
+          void this.flushRequestLogs();
+        }, MonitoringService.LOG_FLUSH_MS);
+        this.flushTimer.unref?.();
+      }
+    }
+  }
+
+  async pruneOldRequestLogs(days = MonitoringService.LOG_RETENTION_DAYS): Promise<number> {
+    if (typeof this.prisma.requestLog?.deleteMany !== 'function') return 0;
+    const cutoff = new Date(Date.now() - days * 86_400_000);
+    const res = await this.prisma.requestLog.deleteMany({ where: { createdAt: { lt: cutoff } } });
+    return res.count;
+  }
 
   async logRequest(log: Omit<RequestLog, 'id' | 'createdAt' | 'piiRedacted'>): Promise<RequestLog> {
     const created = await this.prisma.requestLog.create({ data: {
@@ -764,6 +863,21 @@ export class MonitoringService {
     const contestRev = kindMap.get('TOURNAMENT_ENTRY')?.paise ?? 0;
     const totalOrderPaise = topupRev + seriesRev + contestRev;
 
+    const ledgerGroup = this.prisma.ledgerEntry?.groupBy
+      ? await this.prisma.ledgerEntry.groupBy({
+          by: ['account'],
+          _sum: { creditPaise: true, debitPaise: true },
+        }).catch(() => [])
+      : [];
+    const ledgerNet = new Map(ledgerGroup.map((l) => [l.account, (l._sum.creditPaise ?? 0) - (l._sum.debitPaise ?? 0)]));
+    const outstandingCoinLiabilityPaise = Math.max(
+      0,
+      (ledgerNet.get('COIN_LIABILITY_PURCHASED') ?? 0) + (ledgerNet.get('COIN_LIABILITY_EARNED') ?? 0),
+    );
+    const promotionalExpensePaise = Math.max(0, -(ledgerNet.get('PLATFORM_PROMO_EXPENSE') ?? 0));
+    const sponsorshipRevenuePaise = Math.max(0, ledgerNet.get('SPONSOR_FUNDS') ?? 0);
+    const gatewayFeesPaise = Math.max(0, -(ledgerNet.get('GATEWAY_FEES') ?? 0));
+
     const dailyRows = typeof this.prisma.$queryRaw === 'function'
       ? await this.prisma.$queryRaw<Array<{ day: Date; paise: bigint | number }>>`
           SELECT date_trunc('day', "paidAt") AS day, COALESCE(SUM("amountPaise"), 0) AS paise
@@ -779,7 +893,7 @@ export class MonitoringService {
     const denom = Math.max(1, totalUsers);
 
     const revenueBySourceList = [
-      { source: 'COIN_TOPUP', paise: topupRev, percentage: totalOrderPaise > 0 ? Math.round((topupRev / totalOrderPaise) * 1000) / 10 : 0 },
+      { source: 'COIN_TOPUP_CASH', paise: topupRev, percentage: totalOrderPaise > 0 ? Math.round((topupRev / totalOrderPaise) * 1000) / 10 : 0 },
       { source: 'SERIES_PURCHASE', paise: seriesRev, percentage: totalOrderPaise > 0 ? Math.round((seriesRev / totalOrderPaise) * 1000) / 10 : 0 },
       { source: 'TOURNAMENT_ENTRY', paise: contestRev, percentage: totalOrderPaise > 0 ? Math.round((contestRev / totalOrderPaise) * 1000) / 10 : 0 },
     ];
@@ -799,8 +913,16 @@ export class MonitoringService {
       dau,
       wau,
       mau,
-      revenuePaise: netRevenue || totalOrderPaise,
-      totalRevenuePaise: totalOrderPaise || netRevenue,
+      // Authoritative Ledger accounting: never double-count coin top-up cash + coin spend
+      recognizedRevenuePaise: netRevenue,
+      cashCollectedPaise: totalOrderPaise,
+      outstandingCoinLiabilityPaise,
+      promotionalExpensePaise,
+      sponsorshipRevenuePaise,
+      gatewayFeesPaise,
+      contributionMarginPaise: netRevenue + sponsorshipRevenuePaise - promotionalExpensePaise - gatewayFeesPaise,
+      revenuePaise: netRevenue,
+      totalRevenuePaise: netRevenue,
       topupRevenuePaise: topupRev,
       contestRevenuePaise: contestRev,
       duelRevenuePaise: Math.max(0, netRevenue - seriesRev - contestRev),

@@ -1,0 +1,725 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.359395+00:00",
+  "summary": {
+    "mobile_ui_components": 29,
+    "mobile_pet_modules": 21,
+    "admin_shared_components": 15,
+    "admin_page_modules": 35,
+    "admin_lib_hook_modules": 7,
+    "total_tracked_modules": 107
+  },
+  "mobile_components": [
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/ui.tsx",
+      "line_count": 378,
+      "exports": "`useFont` (`:27`), `AppText` (`:36`), `Screen` (`:70`), `Button` (`:102`), `Input` (`:152`), `Card` (`:184`), `Chip` (`:198`), `Pill` (`:231`), `SectionHeader` (`:242`), `Avatar` (`:259`), `StateView` (`:278`), `ErrorState` (`:313`), `Loading` (`:328`), `MIN_TOUCH_TARGET` (`:24`), `light`, `arena`",
+      "summary": "Theme-aware primitives, `MIN_TOUCH_TARGET=48`, Devanagari leading `>=1.6`, tabular-nums, `Button` 5 variants (`primary`, `dark`, `secondary`, `ghost`, `light`). **Defect:** `Avatar` ignores `uri: _uri` (`FE-006`).",
+      "consumers_or_status": "App-wide (`40+` files)",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/Header.tsx",
+      "line_count": 74,
+      "exports": "`Header` (`:13`), `DetailState` (`:51`)",
+      "summary": "Back button (`router.canGoBack() ? back() : replace(fallback)`), `<PetAnchor>` title (`petAnchorId` or `${petPageKeyFromRoute}.overview`), `right` slot; `DetailState` unifies loading/error screen wrappers.",
+      "consumers_or_status": "Pushed routes (`wallet/*`, `orders/*`, `support/*`, `tournament/*`, `settings`, `privacy`, `notifications`, `analysis`, `mistakes`, `result`)",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/AnimatedTabBar.tsx",
+      "line_count": 154,
+      "exports": "`AnimatedTabBar` (`:29`)",
+      "summary": "Switches between bottom tab bar (`width < 768`) and `112px` left vertical rail (`width >= 768`); cross-fades light/dark plates for `arena`; hides `href === null` tabs; mounts `nav.bar` & `nav.*` Pet anchors.",
+      "consumers_or_status": "`(tabs)/_layout.tsx:33`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/WebShell.tsx",
+      "line_count": 46,
+      "exports": "`WEB_MAX_WIDTH=1180` (`:6`), `WindowClass` (`:8`), `useWindowClass` (`:11`), `useAppWidth` (`:18`), `WebShell` (`:23`)",
+      "summary": "Injects `GLOBAL_CSS` on web, constrains web app inside centered `1180px` shell on `#EEF2F7` backdrop; exposes responsive breakpoints (`>=768`, `>=1024`).",
+      "consumers_or_status": "`_layout.tsx`, `home.tsx`, `store.tsx`, `DiscountEventBanner.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/Motion.tsx",
+      "line_count": 92,
+      "exports": "`motion` (`:5`), `useReducedMotion` (`:57`), `MotionCue` (`:62`)",
+      "summary": "`useSyncExternalStore` reduced-motion detector; opacity/translateY highlight cue (`140/200/280ms`).",
+      "consumers_or_status": "`_layout.tsx`, `AnimatedTabBar`, `Checkout`, `RewardsCard`, `duels/play`, `tournament/results`, `alert.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/Depth.tsx",
+      "line_count": 62,
+      "exports": "`Reveal` (`:12`), `Glow` (`:43`), `Sparkle` (`:56`), `useReducedMotion` (`:9`)",
+      "summary": "Staged fade/rise (`delay <= 45ms`), web blurred ambient glow, decorative sparkles (`aria-hidden`).",
+      "consumers_or_status": "`onboarding.tsx`, `(auth)/intro.tsx`, `(tabs)/home.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/AuthForm.tsx",
+      "line_count": 183,
+      "exports": "`AuthForm` (`:15`)",
+      "summary": "Shared email/password login & register form, Zod validation (`loginSchema`, `registerSchema`), referral code hydration from `'pending-referral'`, Google Sign-In (`googleIdToken`, native-only), `/phone` OTP button, `mailto:` forgot-password help (`support.contact.email`), and terms/privacy links.",
+      "consumers_or_status": "`(auth)/login.tsx`, `(auth)/register.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/Checkout.tsx",
+      "line_count": 460,
+      "exports": "`CheckoutSheet` (`:58`)",
+      "summary": "Dual payment sheet: `MOCK` simulator (`pay`/`fail`), Web Razorpay SDK script loader + verification (`POST /v1/payments/razorpay/verify`), Native `Modal` `<WebView>` intercepting UPI app schemes + `3000ms` order polling & `AppState` foreground recheck.",
+      "consumers_or_status": "`series/[slug]`, `TournamentActions`, `wallet/topup`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/HeroCarousel.tsx",
+      "line_count": 603,
+      "exports": "`HeroCarousel` (`:49`)",
+      "summary": "Full-width hero banner slider (`7000ms` interval persisted in `home_hero_carousel_playback`), `expo-av` `<Video>` per-slide play/pause/mute, `IntersectionObserver` viewport gating on web, `<PetAnchor id=\"home.hero_carousel\">`.",
+      "consumers_or_status": "`(tabs)/home.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/PushPrompt.tsx",
+      "line_count": 39,
+      "exports": "`PushPrompt` (`:11`)",
+      "summary": "One-time dark push notification prompt card (`tw_push_asked`), triggers `registerForPush(true)` when OS status is `'undetermined'`.",
+      "consumers_or_status": "`(tabs)/home.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/SeriesCard.tsx",
+      "line_count": 851,
+      "exports": "`SeriesCard` (`:84`), `SeriesCardVariant`, `SeriesCardProps`",
+      "summary": "5 variants (`standard`, `compact`, `horizontal`, `featured`, `deal`); coin pricing, live discount event countdown chip, savings badge, bookmark heart toggle, funnel telemetry, `[data-store-card]` hover lift on web.",
+      "consumers_or_status": "`store.tsx`, `ProductShelf.tsx`, `home.tsx`, `tests.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/TestCard.tsx",
+      "line_count": 77,
+      "exports": "`TestCard` (`:16`)",
+      "summary": "Displays test metadata, `freePreview` / attempt limit pills, last attempt score + Review link (`/result/[id]`), and Start/Resume/Retake CTA (`POST /v1/tests/:id/attempts`, intercepts `PROCTOR_CHECK_REQUIRED`).",
+      "consumers_or_status": "`series/[slug].tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/ReviewItem.tsx",
+      "line_count": 81,
+      "exports": "`ReviewItem` (`:15`)",
+      "summary": "Expandable question review card formatting question, single `imageUrl`, options, and plain `solutionEn/Hi` with `formatMath()`. Ignores Question Bank V5 blocks (`FE-002`).",
+      "consumers_or_status": "`result/[attemptId].tsx`, `mistakes.tsx`",
+      "status": "`PARTIALLY_IMPLEMENTED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/MarketplaceHeader.tsx",
+      "line_count": 447,
+      "exports": "`MarketplaceHeader` (`:34`)",
+      "summary": "Store search bar with recent/popular suggestions dropdown, saved bookmarks pill badge, wallet chip -> `/wallet`, filter badge trigger, `<PetHelpButton>`, back-to-marketplace button.",
+      "consumers_or_status": "`(tabs)/store.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/MarketplaceBannerCarousel.tsx",
+      "line_count": 460,
+      "exports": "`MarketplaceBannerCarousel` (`:50`)",
+      "summary": "Responsive banner carousel (`68%` split slide on desktop `wideLayout` when multiple), arrow/dot navigation, telemetry `banner_click`.",
+      "consumers_or_status": "`(tabs)/store.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/DiscountEventBanner.tsx",
+      "line_count": 510,
+      "exports": "`DiscountEventBanner` (`:142`), helpers (`:26-104`)",
+      "summary": "Live countdown discount event cards (`useExpiryClock`, `EventCountdownChip`, safe hex tinting, filter toggle on click).",
+      "consumers_or_status": "`(tabs)/store.tsx`, `SeriesCard.tsx`, `series/[slug].tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/ExamCategoryStrip.tsx",
+      "line_count": 251,
+      "exports": "`ExamCategoryStrip` (`:29`)",
+      "summary": "Horizontal exam category strip (`8` desktop / `6` mobile tiles + `\"View all\"` Modal grid) with preferred-exam dot indicator.",
+      "consumers_or_status": "`(tabs)/store.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/ProductShelf.tsx",
+      "line_count": 401,
+      "exports": "`ProductShelf` (`:50`)",
+      "summary": "Dynamic marketplace section renderer (`CAROUSEL`, `HORIZONTAL_LIST`, `DEAL_GRID`, `GRID_2COL`), desktop web left/right arrows via `ResizeObserver` & `scrollUtils.ts`.",
+      "consumers_or_status": "`(tabs)/store.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/FilterBottomSheet.tsx",
+      "line_count": 374,
+      "exports": "`FilterBottomSheet` (`:73`), `StoreFilterState`, `DEFAULT_STORE_FILTERS`",
+      "summary": "Buffered draft filter modal (sort, pricing, exam, subject, testKind, difficulty, minTests, bookmarkedOnly) adapting between bottom sheet (`!wideLayout`) and centered desktop dialog (`wideLayout`).",
+      "consumers_or_status": "`(tabs)/store.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/store/scrollUtils.ts",
+      "line_count": 32,
+      "exports": "`getWebScrollNode` (`:9`), `nativeHorizontalScrollTo` (`:21`)",
+      "summary": "Web RNW DOM ScrollView unwrap + `Element.prototype.scrollTo` wrapper for smooth arrow scrolling.",
+      "consumers_or_status": "`ProductShelf.tsx`, `MarketplaceBannerCarousel.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/Wallet.tsx",
+      "line_count": 181,
+      "exports": "`useWallet`, `useRewards`, `useCoinName`, `useCoinPrice`, `usePurchaseError`, `BalanceCard`, `TxnRow`, `fmtCoins`, `STATUS_COLOR`",
+      "summary": "Central wallet data hooks (`['wallet']`, `['rewards']`), `en-IN` formatter, coin price converter (`coinValuePaise`), shortfall detector (`emitPetIntent({ type: 'coin_shortfall' })` + top-up alert), dark `BalanceCard`, `TxnRow` (`REDEEM_SETTLE` shows `\"Settled\"` without double deduction).",
+      "consumers_or_status": "`home`, `wallet/*`, `series/[slug]`, `TournamentActions`, `CoinDuels`, `orders/*`, `store`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/WalletStrip.tsx",
+      "line_count": 327,
+      "exports": "`WalletStrip` (`:23`)",
+      "summary": "Compact daylight Home summary card showing available balance + rupee equivalent, `purchased / earned / on hold` columns, Wallet pill button, and Top-Up / Rewards / Referral action dock.",
+      "consumers_or_status": "`(tabs)/home.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/CoinIcon.tsx",
+      "line_count": 114,
+      "exports": "`CoinIcon` (`:13`)",
+      "summary": "Layered 3D vector gold coin icon (`size` scaled rim & lightning crest).",
+      "consumers_or_status": "`Wallet.tsx`, `WalletStrip.tsx`, `CoinDuels.tsx`, `CoinTools.tsx`, `SeriesCard.tsx`, `topup`, `rewards`, `reward/[id]`, `referral`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/CoinTools.tsx",
+      "line_count": 139,
+      "exports": "`useCoinRate` (`:14`), `NextGoal` (`:24`), `CoinConverter` (`:52`), `EarnWays` (`:96`)",
+      "summary": "Nearest reward progress card (`NextGoal` -> `/wallet/rewards`), interactive coin-to-rupee calculator (`CoinConverter` \u2014 *Note: defined & exported in `CoinTools.tsx` but currently NOT imported by any route!*), and config-driven earning guide (`EarnWays`).",
+      "consumers_or_status": "`wallet/index.tsx` (`NextGoal`, `EarnWays`), `wallet/guide.tsx` (`EarnWays`); `CoinConverter` (`PRESENT_BUT_UNREACHABLE`)",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/RewardsCard.tsx",
+      "line_count": 234,
+      "exports": "`RewardsCard` (`:19`)",
+      "summary": "Daily check-in (`POST /v1/me/coin-rewards/daily/claim`), 7-day cycle streak, XP level bar; collapses to slim claimed strip in `compact` Home mode.",
+      "consumers_or_status": "`(tabs)/home.tsx` (`compact`), `wallet/index.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/TournamentCard.tsx",
+      "line_count": 134,
+      "exports": "`useTournamentClock` (`:18`), `TournamentCard` (`:45`)",
+      "summary": "Live countdown hook invalidating 5 tournament/home queries every `3s` on expiry (`:35-41`); dark gradient contest card navigating to `/tournament/[slug]`.",
+      "consumers_or_status": "`(tabs)/home.tsx`, `(tabs)/arena.tsx`, `tournament/[slug]/index.tsx`, `TournamentActions.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/TournamentActions.tsx",
+      "line_count": 142,
+      "exports": "`TournamentActions` (`:21`)",
+      "summary": "Stateful sticky footer for `/tournament/[slug]`: queries `['tournament-me', slug]`, renders status/ineligibility badge, cancel link, dynamic priority primary CTA (`register`, `start`, `viewResults`, countdown), `PROCTOR_CHECK_REQUIRED` redirect, and `<CheckoutSheet>`.",
+      "consumers_or_status": "`tournament/[slug]/index.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/DuelHub.tsx",
+      "line_count": 163,
+      "exports": "`DuelHub` (`:17`), `DuelLeagues` (`:110`)",
+      "summary": "Casual ELO duels hub (rating card, exam selector chips, Find Match, Create Challenge, Join Code, recent history) and global Leagues tier/leaderboard view.",
+      "consumers_or_status": "`(tabs)/arena.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "app": "mobile",
+      "path": "apps/mobile/src/components/CoinDuels.tsx",
+      "line_count": 184,
+      "exports": "`CoinDuels` (`:112`)",
+      "summary": "Escrow-backed coin duel lobby polling `/v1/duels/paid` every `8s`, enforces earned-coin-only hint for minors/missing-DOB, joins/resumes rooms into `/duels/play?paid=1...`, emits `coin_shortfall` Pet intent when balance insufficient.",
+      "consumers_or_status": "`(tabs)/arena.tsx`",
+      "status": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    }
+  ],
+  "mobile_pet_modules": [
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/PetAnimation.tsx",
+      "line_count": 812
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/PetBubble.tsx",
+      "line_count": 1014
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/PetPreview.tsx",
+      "line_count": 34
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/PetProvider.tsx",
+      "line_count": 4157
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/anchors.tsx",
+      "line_count": 581
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/assets.ts",
+      "line_count": 56
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/behavior.ts",
+      "line_count": 102
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/bounds.ts",
+      "line_count": 65
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/collectiveLearning.ts",
+      "line_count": 651
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/decisionEngine.ts",
+      "line_count": 579
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/events.ts",
+      "line_count": 172
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/intelligence.ts",
+      "line_count": 4605
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/intent.ts",
+      "line_count": 65
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/position.ts",
+      "line_count": 278
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/promotionPolicy.ts",
+      "line_count": 193
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/psychologyProfiler.ts",
+      "line_count": 755
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/revenueOptimizer.ts",
+      "line_count": 1263
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/rng.ts",
+      "line_count": 33
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/scroll.ts",
+      "line_count": 211
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/segments.ts",
+      "line_count": 125
+    },
+    {
+      "app": "mobile-pet",
+      "path": "apps/mobile/src/pet/tracker.ts",
+      "line_count": 380
+    }
+  ],
+  "admin_modules": [
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/AiQuestionGeneratorModal.tsx",
+      "line_count": 403
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/AudiencePicker.tsx",
+      "line_count": 84
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/ErrorBoundary.tsx",
+      "line_count": 67
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/IncidentForm.tsx",
+      "line_count": 26
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/IncidentTimeline.tsx",
+      "line_count": 342
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/Layout.tsx",
+      "line_count": 354
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/LiveProctorVideo.tsx",
+      "line_count": 113
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/MathText.tsx",
+      "line_count": 470
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/MetricWidget.tsx",
+      "line_count": 379
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/PaidBotControls.tsx",
+      "line_count": 655
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/PetStudioPanels.tsx",
+      "line_count": 3897
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/ProctorOptions.tsx",
+      "line_count": 41
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/QuestionContentRenderer.tsx",
+      "line_count": 1158
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/ThreatMap.tsx",
+      "line_count": 359
+    },
+    {
+      "app": "admin",
+      "category": "components",
+      "path": "apps/admin/src/components/ui.tsx",
+      "line_count": 589
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Admins.tsx",
+      "line_count": 112
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/ApiMonitoring.tsx",
+      "line_count": 1076
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Audit.tsx",
+      "line_count": 197
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/BusinessIntelligence.tsx",
+      "line_count": 762
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Cms.tsx",
+      "line_count": 405
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Dashboard.tsx",
+      "line_count": 191
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/DataExport.tsx",
+      "line_count": 1380
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Duels.tsx",
+      "line_count": 231
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Finance.tsx",
+      "line_count": 357
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Import.tsx",
+      "line_count": 2087
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/IncidentResponse.tsx",
+      "line_count": 1443
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Login.tsx",
+      "line_count": 60
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Notifications.tsx",
+      "line_count": 355
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/PaidDuels.tsx",
+      "line_count": 158
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/PaymentOperations.tsx",
+      "line_count": 1430
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/PetStudio.tsx",
+      "line_count": 3405
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Proctoring.tsx",
+      "line_count": 653
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/QuestionAnalytics.tsx",
+      "line_count": 710
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/QuestionEditor.tsx",
+      "line_count": 5456
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/QuestionEnrichment.tsx",
+      "line_count": 2280
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/QuestionQueues.tsx",
+      "line_count": 1857
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Questions.tsx",
+      "line_count": 2293
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Results.tsx",
+      "line_count": 293
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/SecurityDashboard.tsx",
+      "line_count": 1595
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Settings.tsx",
+      "line_count": 754
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Store.tsx",
+      "line_count": 2036
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Support.tsx",
+      "line_count": 219
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Taxonomy.tsx",
+      "line_count": 2857
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/TestEditor.tsx",
+      "line_count": 376
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Tests.tsx",
+      "line_count": 74
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/TournamentEditor.tsx",
+      "line_count": 442
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Tournaments.tsx",
+      "line_count": 64
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/UserIntelligence.tsx",
+      "line_count": 2088
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Users.tsx",
+      "line_count": 469
+    },
+    {
+      "app": "admin",
+      "category": "pages",
+      "path": "apps/admin/src/pages/Wallet.tsx",
+      "line_count": 548
+    },
+    {
+      "app": "admin",
+      "category": "lib",
+      "path": "apps/admin/src/lib/api.ts",
+      "line_count": 650
+    },
+    {
+      "app": "admin",
+      "category": "lib",
+      "path": "apps/admin/src/lib/appearance.ts",
+      "line_count": 36
+    },
+    {
+      "app": "admin",
+      "category": "lib",
+      "path": "apps/admin/src/lib/diagnostics-react.ts",
+      "line_count": 13
+    },
+    {
+      "app": "admin",
+      "category": "lib",
+      "path": "apps/admin/src/lib/diagnostics.ts",
+      "line_count": 150
+    },
+    {
+      "app": "admin",
+      "category": "lib",
+      "path": "apps/admin/src/lib/hooks.ts",
+      "line_count": 60
+    },
+    {
+      "app": "admin",
+      "category": "lib",
+      "path": "apps/admin/src/lib/question-bank.ts",
+      "line_count": 1023
+    },
+    {
+      "app": "admin",
+      "category": "hooks",
+      "path": "apps/admin/src/hooks/useWebSocket.ts",
+      "line_count": 180
+    }
+  ]
+}

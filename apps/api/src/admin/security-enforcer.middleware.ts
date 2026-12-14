@@ -1,4 +1,4 @@
-import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
+import { Injectable, Logger, NestMiddleware, type OnModuleInit } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
@@ -38,7 +38,8 @@ function ipMatchesCidr(ip: string, cidr: string): boolean {
 }
 
 @Injectable()
-export class SecurityEnforcerMiddleware implements NestMiddleware {
+export class SecurityEnforcerMiddleware implements NestMiddleware, OnModuleInit {
+  private static readonly RULE_CACHE_TTL_MS = 30_000;
   private readonly logger = new Logger('SecurityEnforcer');
   private cache: CachedRules | null = null;
   private inflight: Promise<CachedRules> | null = null;
@@ -48,8 +49,19 @@ export class SecurityEnforcerMiddleware implements NestMiddleware {
     private readonly redis: RedisService,
   ) {}
 
+  async onModuleInit() {
+    if (typeof this.redis?.subscribe === 'function') {
+      await this.redis.subscribe('security:rules_changed', () => {
+        this.cache = null;
+      });
+    }
+  }
+
   invalidateCache() {
     this.cache = null;
+    if (this.redis?.enabled && typeof this.redis.publish === 'function') {
+      void this.redis.publish('security:rules_changed', { at: Date.now() }).catch(() => undefined);
+    }
   }
 
   private async getRules(): Promise<CachedRules> {
@@ -104,7 +116,7 @@ export class SecurityEnforcerMiddleware implements NestMiddleware {
     });
 
     this.cache = {
-      exp: Date.now() + 3_000,
+      exp: Date.now() + SecurityEnforcerMiddleware.RULE_CACHE_TTL_MS,
       blockedIps,
       blockedDevices: new Map(blockedDevices.map((d) => [d.fingerprint, d.reason])),
       wafRules: compiledWaf,
@@ -116,8 +128,9 @@ export class SecurityEnforcerMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction) {
     const path = ((req.originalUrl ?? req.url ?? req.path ?? '/').split('?')[0]) || '/';
-    // Health endpoint stays open for load balancers & monitoring probes.
-    if (path === '/health') return next();
+    const isPing = (req.method === 'GET' || req.method === 'HEAD') && (path === '/ping' || path === '/ping/');
+    // Health and ping endpoints stay open for load balancers, monitoring probes, and keepalive pings.
+    if (path === '/health' || isPing) return next();
 
     ensureVisitorCookie(req, res);
 

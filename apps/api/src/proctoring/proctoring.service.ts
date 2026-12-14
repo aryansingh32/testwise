@@ -28,6 +28,7 @@ import { AppConfigService } from '../app-config/app-config.service';
 import { AttemptsService } from '../attempts/attempts.service';
 import { isMinor } from '../auth/user-mapper';
 import { AuditService, type AuditActor } from '../common/audit.service';
+import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { PrivateStorageService } from '../common/storage.service';
@@ -65,7 +66,7 @@ type SessionRow = Prisma.ProctorSessionGetPayload<{ include: typeof sessionInclu
 @Injectable()
 export class ProctoringService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('Proctoring');
-  private timers: NodeJS.Timeout[] = [];
+  private schedulers: AdaptiveScheduler[] = [];
 
   constructor(
     private readonly prisma: PrismaService,
@@ -84,12 +85,36 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit() {
     if (process.env.NODE_ENV === 'test') return;
-    this.timers.push(setInterval(() => void this.redis.withLock('job:proctor-offline', 30_000, () => this.flagOffline()).catch((e) => this.logger.error(e)), 15_000));
-    this.timers.push(setInterval(() => void this.redis.withLock('job:proctor-retention', 600_000, () => this.applyRetention()).catch((e) => this.logger.error(e)), 3_600_000));
+    const offline = new AdaptiveScheduler({
+      name: 'proctor-offline',
+      baseIntervalMs: 15_000,
+      maxIdleIntervalMs: 1_800_000,
+      initialDelayMs: 15_000,
+      lockName: 'job:proctor-offline',
+      lockTtlMs: 30_000,
+      wakeKey: 'proctor-offline',
+      redis: this.redis,
+      run: () => this.flagOfflineScheduled(),
+    });
+    const retention = new AdaptiveScheduler({
+      name: 'proctor-retention',
+      baseIntervalMs: 6 * 3_600_000,
+      maxIdleIntervalMs: 6 * 3_600_000,
+      initialDelayMs: 600_000,
+      lockName: 'job:proctor-retention',
+      lockTtlMs: 600_000,
+      redis: this.redis,
+      run: async () => {
+        const res = await this.applyRetention();
+        return res.snapshots + res.flags;
+      },
+    });
+    this.schedulers = [offline, retention];
+    this.schedulers.forEach((s) => s.start());
   }
 
   onModuleDestroy() {
-    this.timers.forEach(clearInterval);
+    this.schedulers.forEach((s) => s.stop());
   }
 
   policy() {
@@ -762,6 +787,47 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
 
   // ------------------------------------------------------------- Jobs
 
+  private async flagStaleSessions(stale: ProctorSession[], nowMs = Date.now()): Promise<number> {
+    let flagged = 0;
+    for (const s of stale) {
+      const gapKey = `proctor-offline:${s.id}:${s.lastSeenAt?.getTime()}`;
+      if ((await this.redis.incr(gapKey, 86_400)) !== 1) continue;
+      await this.raise(s, {
+        type: 'CONNECTION_LOST',
+        source: 'SERVER',
+        confidence: 1,
+        message: null,
+        details: { durationSec: Math.round((nowMs - (s.lastSeenAt?.getTime() ?? nowMs)) / 1000) },
+        evidence: [],
+      });
+      flagged++;
+    }
+    return flagged;
+  }
+
+  private async flagOfflineScheduled(): Promise<ScheduleHint> {
+    const active = await this.prisma.proctorSession.findMany({
+      where: { status: 'ACTIVE', attempt: { status: 'IN_PROGRESS' } },
+      orderBy: { lastSeenAt: 'asc' },
+      take: 500,
+    });
+    if (!active.length) return { active: false };
+    const { offlineFlagSeconds } = await this.policy();
+    const nowMs = Date.now();
+    const cutoffMs = nowMs - offlineFlagSeconds * 1000;
+    const stale = active.filter((s) => s.lastSeenAt && s.lastSeenAt.getTime() < cutoffMs);
+    if (stale.length) {
+      await this.flagStaleSessions(stale, nowMs);
+      return { active: true };
+    }
+    const earliestSeenMs = active.find((s) => s.lastSeenAt)?.lastSeenAt?.getTime();
+    const nextOfflineAtMs = earliestSeenMs ? earliestSeenMs + offlineFlagSeconds * 1000 : nowMs + 30_000;
+    return {
+      active: true,
+      nextDelayMs: Math.max(15_000, Math.min(300_000, nextOfflineAtMs - Date.now())),
+    };
+  }
+
   /** Active sessions that stopped sending heartbeats get one CONNECTION_LOST flag per gap. */
   async flagOffline() {
     const { offlineFlagSeconds } = await this.policy();
@@ -769,11 +835,7 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
       where: { status: 'ACTIVE', lastSeenAt: { lt: new Date(Date.now() - offlineFlagSeconds * 1000) }, attempt: { status: 'IN_PROGRESS' } },
       take: 500,
     });
-    for (const s of stale) {
-      const gapKey = `proctor-offline:${s.id}:${s.lastSeenAt?.getTime()}`;
-      if ((await this.redis.incr(gapKey, 86_400)) !== 1) continue;
-      await this.raise(s, { type: 'CONNECTION_LOST', source: 'SERVER', confidence: 1, message: null, details: { durationSec: Math.round((Date.now() - (s.lastSeenAt?.getTime() ?? Date.now())) / 1000) }, evidence: [] });
-    }
+    await this.flagStaleSessions(stale);
     return stale.length;
   }
 

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   CATEGORY_INFO,
@@ -11,6 +11,8 @@ import {
 } from '@testwise/shared';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../common/prisma.service';
+import { RedisService } from '../common/redis.service';
+import { wakeBackgroundJob } from '../common/runtime-metrics';
 
 type Tx = Prisma.TransactionClient | PrismaService;
 
@@ -43,7 +45,10 @@ export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
   private cache: { at: number; map: Map<string, Template> } | null = null;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly redis?: RedisService,
+  ) {}
 
   invalidateTemplates() {
     this.cache = null;
@@ -90,7 +95,10 @@ export class NotificationsService {
     const n = await tx.notification.create({
       data: { tournamentId, category: t.category, eventKey: key, inbox: t.inbox, batchId, link: opts.link ?? null, data: (opts.data ?? undefined) as Prisma.InputJsonValue | undefined, ...this.render(t, vars) },
     });
-    if (t.push) await tx.pushOutbox.create({ data: { id: batchId, notificationId: n.id, audience: 'TOURNAMENT', tournamentId, nextAttemptAt: this.deliverAt(t.category) } });
+    if (t.push) {
+      await tx.pushOutbox.create({ data: { id: batchId, notificationId: n.id, audience: 'TOURNAMENT', tournamentId, nextAttemptAt: this.deliverAt(t.category) } });
+      wakeBackgroundJob('push', this.redis);
+    }
     return n;
   }
 
@@ -126,6 +134,7 @@ export class NotificationsService {
           nextAttemptAt: this.deliverAt(meta.category as NotificationCategory),
         },
       });
+      wakeBackgroundJob('push', this.redis);
     }
     return { batchId, count: rows.length };
   }
@@ -136,7 +145,10 @@ export class NotificationsService {
     const n = await this.prisma.notification.create({
       data: { category: meta.category, inbox: meta.inbox, batchId, link: meta.link ?? null, campaignId: meta.campaignId ?? null, createdById: meta.createdById ?? null, ...content },
     });
-    if (meta.push) await this.prisma.pushOutbox.create({ data: { id: batchId, notificationId: n.id, audience: 'ALL', nextAttemptAt: this.deliverAt(meta.category as NotificationCategory) } });
+    if (meta.push) {
+      await this.prisma.pushOutbox.create({ data: { id: batchId, notificationId: n.id, audience: 'ALL', nextAttemptAt: this.deliverAt(meta.category as NotificationCategory) } });
+      wakeBackgroundJob('push', this.redis);
+    }
     return { batchId, notificationId: n.id };
   }
 

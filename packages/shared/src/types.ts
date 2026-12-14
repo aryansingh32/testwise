@@ -7,6 +7,7 @@ import type {
   HomeSectionKey,
   Language,
   RewardType,
+  TournamentEventCategory,
   TournamentFormat,
   TournamentStatus,
 } from './enums';
@@ -113,6 +114,19 @@ export interface TournamentCardDto {
   proctorMode: 'OFF' | 'BASIC' | 'AI' | 'LIVE';
   proctorOptions?: Record<string, boolean>;
   exam: Pick<ExamDto, 'id' | 'slug' | 'nameEn' | 'nameHi'> | null;
+  subject?: { id: string; slug: string; nameEn: string; nameHi: string | null } | null;
+  chapter?: { id: string; slug: string; nameEn: string; nameHi: string | null } | null;
+  topic?: { id: string; slug: string; nameEn: string; nameHi: string | null } | null;
+  eventCategory?: TournamentEventCategory;
+  fundingSource?: FundingSource;
+  sponsorName?: string | null;
+  sponsor?: { id: string; slug: string; nameEn: string; nameHi: string | null; logoUrl: string | null; taglineEn?: string | null; taglineHi?: string | null } | null;
+  institutionName?: string | null;
+  isTeamEvent?: boolean;
+  seasonId?: string | null;
+  isRegistered?: boolean;
+  myAttemptStatus?: string | null;
+  myAttemptId?: string | null;
 }
 
 export interface TournamentDetailDto extends TournamentCardDto {

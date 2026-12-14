@@ -12,6 +12,13 @@ describe('withTimeoutDefaults', () => {
     expect(u.searchParams.get('connect_timeout')).toBe('10');
     expect(u.searchParams.get('connection_limit')).toBe('20');
   });
+  it('uses a 10s connect_timeout for Neon hosts and preserves TLS parameters', () => {
+    const u = new URL(withTimeoutDefaults('postgresql://u:p@ep-example-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require')!);
+    expect(u.searchParams.get('connect_timeout')).toBe('10');
+    expect(u.searchParams.get('pool_timeout')).toBe('8');
+    expect(u.searchParams.get('sslmode')).toBe('require');
+    expect(u.searchParams.get('channel_binding')).toBe('require');
+  });
   it('passes through undefined and malformed URLs untouched', () => {
     expect(withTimeoutDefaults(undefined)).toBeUndefined();
     expect(withTimeoutDefaults('not a url')).toBe('not a url');

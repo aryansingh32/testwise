@@ -361,18 +361,18 @@ export function PetHelpButton({
 
 const petHelpStyles = StyleSheet.create({
   circle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   pill: {
-    height: 38,
-    paddingHorizontal: 12,
-    borderRadius: 19,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',

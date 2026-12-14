@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { AdminActor, AdminAuthGuard, RequirePermission } from '../common/auth.guards';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
+import { runtimeMetrics } from '../common/runtime-metrics';
 import { ZodPipe } from '../common/zod.pipe';
 import { MonitoringService } from './services';
 
@@ -37,6 +38,9 @@ export class EnterpriseMonitoringController {
 
   @Get('dependencies')
   dependencies() { return this.monitoring.checkDependencies(); }
+
+  @Get('runtime')
+  runtime() { return runtimeMetrics.snapshot(); }
 
   @Get('throughput')
   async throughput(@Query(new ZodPipe(monitoringQuery)) query: MonitoringQuery) {

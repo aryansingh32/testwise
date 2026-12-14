@@ -519,9 +519,9 @@ export function evaluatePetDecision(input: PetDecisionInput): PetDecisionResult 
     }
 
     if (input.subTab) {
-      if (input.subTab === 'coin' && (candFunnel === 'coin_duel' || candFunnel === 'topup')) score += 8;
-      else if (input.subTab === 'duels' && candFunnel === 'quiz_battle') score += 8;
-      else if (input.subTab === 'tournaments' && candFunnel === 'contest') score += 8;
+      if ((input.subTab === 'coin' || input.subTab === 'stake_duel') && (candFunnel === 'coin_duel' || candFunnel === 'topup')) score += 8;
+      else if ((input.subTab === 'duels' || input.subTab === 'quiz_battle') && candFunnel === 'quiz_battle') score += 8;
+      else if ((input.subTab === 'tournaments' || input.subTab === 'test_wars') && candFunnel === 'contest') score += 8;
       else if (input.subTab === 'browse' && candFunnel === 'series_purchase') score += 6;
     }
 

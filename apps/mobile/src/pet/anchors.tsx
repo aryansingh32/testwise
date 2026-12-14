@@ -70,8 +70,11 @@ function inferAnchorOwnerRoutes(id: string): string[] | null {
   if (id.startsWith('home.')) return ['/home'];
   if (id.startsWith('store.')) return ['/store'];
   if (id.startsWith('series.')) return ['/series/:slug'];
-  if (id.startsWith('arena.') || id.startsWith('league.') || id.startsWith('coin.')) return ['/arena'];
+  if (id.startsWith('arena.') || id.startsWith('league.') || id.startsWith('coin.') || id.startsWith('compete.')) return ['/arena'];
+  if (id.startsWith('practice.weak')) return ['/practice'];
+  if (id.startsWith('practice.')) return ['/practice/session'];
   if (id.startsWith('duel.')) {
+    if (id.startsWith('duel.result.')) return ['/duels/result/:id'];
     return id.startsWith('duel.waiting') ||
       id.startsWith('duel.intro.') ||
       id.startsWith('duel.finished.') ||

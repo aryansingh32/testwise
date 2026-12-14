@@ -1,4 +1,4 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
   levelForXp,
@@ -9,6 +9,7 @@ import {
   PET_PEEK_ZONES,
   petRouteMatches,
   type BehaviorRule,
+  type CompeteTaxonomyPreferenceDto,
   type Eligibility,
   type PetCampaignSummary,
   type PetConfig,
@@ -25,6 +26,8 @@ import { isMinor as isUserMinor } from '../auth/user-mapper';
 import type { AuditActor } from '../common/audit.service';
 import { audienceReason } from '../common/eligibility';
 import { PrismaService } from '../common/prisma.service';
+import { RedisService } from '../common/redis.service';
+import { TelemetryService } from '../telemetry/telemetry.service';
 import { istDateKey, istDayStart, MissionsService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
@@ -120,7 +123,7 @@ export interface PsychologyPatchInput {
 
 const PROMO_SOURCE_KINDS = new Set(['campaign', 'revenue_campaign', 'banner']);
 const PSYCHOLOGY_STALE_MS = 6 * 3600_000;
-const SCHEDULED_RETRAIN_CHECK_MS = 60 * 60_000;
+const SCHEDULED_RETRAIN_CHECK_MS = 6 * 3_600_000;
 const CONVERSION_OUTCOME_PRIORITY: Record<string, number> = {
   ORDER: 6,
   REGISTRATION: 5,
@@ -444,6 +447,8 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
     private readonly attempts: AttemptsService,
     private readonly notifications: NotificationsService,
     private readonly missions: MissionsService,
+    @Optional() private readonly redis?: RedisService,
+    @Optional() private readonly telemetry?: TelemetryService,
   ) {}
 
   onModuleInit() {
@@ -455,7 +460,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
 
     this.retrainStartupTimer = setTimeout(() => {
       void this.maybeRunScheduledRetrain().catch(() => undefined);
-    }, 30_000);
+    }, 600_000);
     this.retrainStartupTimer.unref?.();
   }
 
@@ -474,14 +479,21 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
     const rawCfg = await Promise.resolve(this.config?.get?.('pet.published')).catch(() => null);
     const petCfg = resolvePetConfig(rawCfg);
     if (!petCfg.collectiveLearning?.enabled) return;
-    const latest = await this.prisma.collectiveLearningModel?.findFirst?.({
-      where: { status: 'active' },
-      orderBy: { version: 'desc' },
-      select: { trainedAt: true },
-    });
-    const intervalHours = Math.max(1, petCfg.collectiveLearning.retrainIntervalHours ?? 168);
-    if (!latest || Date.now() - new Date(latest.trainedAt).getTime() >= intervalHours * 3600_000) {
-      await this.retrainCollectiveModel('scheduled');
+    const exec = async () => {
+      const latest = await this.prisma.collectiveLearningModel?.findFirst?.({
+        where: { status: 'active' },
+        orderBy: { version: 'desc' },
+        select: { trainedAt: true },
+      });
+      const intervalHours = Math.max(1, petCfg.collectiveLearning.retrainIntervalHours ?? 168);
+      if (!latest || Date.now() - new Date(latest.trainedAt).getTime() >= intervalHours * 3600_000) {
+        await this.retrainCollectiveModel('scheduled');
+      }
+    };
+    if (this.redis?.withLock) {
+      await this.redis.withLock('job:pet-collective-retrain', 300_000, exec);
+    } else {
+      await exec();
     }
   }
 
@@ -526,6 +538,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         telemetryConsent: true,
       },
     });
+    this.telemetry?.invalidateConsent(userId);
     if (body.personalizationConsent === false) {
       if (this.prisma.userPsychologyProfile?.deleteMany) {
         await this.prisma.userPsychologyProfile.deleteMany({ where: { userId } });
@@ -1234,6 +1247,12 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       activeRewards,
       userRouteStats,
       activeCollectiveRow,
+      practiceAnsweredToday,
+      openPracticeSession,
+      openPracticeSessionsCount,
+      recentPracticeSessions,
+      topicMasteryRows,
+      practiceWrongAnswers,
     ] = await Promise.all([
       this.prisma.attemptAnswer.count({
         where: {
@@ -1547,6 +1566,49 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         where: { status: 'active' },
         orderBy: { version: 'desc' },
       }) ?? Promise.resolve(null),
+      this.prisma.practiceAnswer?.count?.({
+        where: { userId, skipped: false, answeredAt: { gte: dayStart } },
+      }) ?? Promise.resolve(0),
+      this.prisma.practiceSession?.findFirst?.({
+        where: { userId, status: 'IN_PROGRESS' },
+        orderBy: { startedAt: 'desc' },
+        select: { id: true, titleEn: true, titleHi: true, answeredCount: true, totalQuestions: true },
+      }) ?? Promise.resolve(null),
+      this.prisma.practiceSession?.count?.({
+        where: { userId, status: 'IN_PROGRESS' },
+      }) ?? Promise.resolve(0),
+      this.prisma.practiceSession?.findMany?.({
+        where: { userId, status: 'COMPLETED' },
+        orderBy: { completedAt: 'desc' },
+        take: 5,
+        select: {
+          id: true,
+          titleEn: true,
+          titleHi: true,
+          score: true,
+          maxScore: true,
+          correctCount: true,
+          answeredCount: true,
+          totalQuestions: true,
+          completedAt: true,
+        },
+      }) ?? Promise.resolve([]),
+      this.prisma.userTopicMastery?.findMany?.({
+        where: { userId },
+        orderBy: [{ masteryScore: 'asc' }, { updatedAt: 'desc' }],
+        take: 30,
+        include: {
+          subject: { select: { id: true, nameEn: true, nameHi: true } },
+          chapter: { select: { id: true, nameEn: true, nameHi: true } },
+          topic: { select: { id: true, nameEn: true, nameHi: true } },
+        },
+      }) ?? Promise.resolve([]),
+      this.prisma.practiceAnswer?.findMany?.({
+        where: { userId, isCorrect: false },
+        distinct: ['questionId'],
+        select: { questionId: true },
+        take: 100,
+      }) ?? Promise.resolve([]),
     ]);
 
     // Update PetState session memory when not readOnly
@@ -1612,8 +1674,14 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       };
     }
 
-    // Weak topics from recent submitted answers
+    const totalAnsweredToday = (answeredToday ?? 0) + (practiceAnsweredToday ?? 0);
+
+    // Weak topics from recent submitted answers + UserTopicMastery
     let weakTopics: NonNullable<PetContextDto['learning']['weakTopics']> = [];
+    const byWeakTopicId = new Map<
+      string,
+      { id: string; nameEn: string; nameHi: string | null; subjectNameEn: string; accuracy: number; attempted: number }
+    >();
     const typedAns = (recentAttemptAnswers ?? []) as { questionId: string; isCorrect: boolean | null }[];
     const answerQIds = [...new Set(typedAns.map((a) => a.questionId))];
     if (answerQIds.length > 0 && this.prisma.question?.findMany) {
@@ -1643,21 +1711,100 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         if (a.isCorrect) cur.correct += 1;
         byTopic.set(qm.topic.id, cur);
       }
-      weakTopics = [...byTopic.values()]
-        .map((t) => ({
-          id: t.id,
-          nameEn: t.nameEn,
-          nameHi: t.nameHi,
-          subjectNameEn: t.subjectNameEn,
-          accuracy: t.attempted > 0 ? Math.round((t.correct / t.attempted) * 1000) / 10 : 0,
-          attempted: t.attempted,
-        }))
-        .filter((t) => t.attempted >= 1 && t.accuracy < 80)
-        .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted)
-        .slice(0, 5);
+      for (const t of byTopic.values()) {
+        const accuracy = t.attempted > 0 ? Math.round((t.correct / t.attempted) * 1000) / 10 : 0;
+        if (t.attempted >= 1 && accuracy < 80) {
+          byWeakTopicId.set(t.id, {
+            id: t.id,
+            nameEn: t.nameEn,
+            nameHi: t.nameHi,
+            subjectNameEn: t.subjectNameEn,
+            accuracy,
+            attempted: t.attempted,
+          });
+        }
+      }
     }
 
-    const trendPercents = analytics.trend.map((t) => t.percent);
+    type MasteryRow = {
+      examId?: string | null;
+      subjectId: string;
+      chapterId?: string | null;
+      topicId?: string | null;
+      masteryLevel?: string;
+      masteryScore: number;
+      attemptedCount: number;
+      correctCount: number;
+      accuracy: number;
+      nextReviewDueAt?: Date | string | null;
+      subject?: { id: string; nameEn: string; nameHi: string | null } | null;
+      chapter?: { id: string; nameEn: string; nameHi: string | null } | null;
+      topic?: { id: string; nameEn: string; nameHi: string | null } | null;
+    };
+    const typedMasteries = (topicMasteryRows ?? []) as MasteryRow[];
+    const dueRevisionMasteries = typedMasteries
+      .filter((m) => m.nextReviewDueAt && new Date(m.nextReviewDueAt).getTime() <= now.getTime())
+      .map((m) => ({
+        ...m,
+        daysOverdue: Math.max(0, Math.floor((now.getTime() - new Date(m.nextReviewDueAt!).getTime()) / 86_400_000)),
+      }))
+      .sort((a, b) => b.daysOverdue - a.daysOverdue || a.masteryScore - b.masteryScore);
+
+    const weakMasteries = typedMasteries
+      .filter((m) => m.attemptedCount >= 1 && (m.accuracy < 80 || m.masteryLevel === 'NEEDS_REVISION' || m.masteryScore < 65))
+      .sort((a, b) => a.accuracy - b.accuracy || a.masteryScore - b.masteryScore || b.attemptedCount - a.attemptedCount);
+
+    for (const m of weakMasteries) {
+      const targetId = m.topic?.id ?? m.topicId ?? m.chapter?.id ?? m.chapterId ?? m.subjectId;
+      const targetNameEn = m.topic?.nameEn ?? m.chapter?.nameEn ?? m.subject?.nameEn ?? '';
+      const targetNameHi = m.topic?.nameHi ?? m.chapter?.nameHi ?? m.subject?.nameHi ?? null;
+      if (!targetId || !targetNameEn) continue;
+      const roundedAcc = Math.round(m.accuracy * 10) / 10;
+      const prev = byWeakTopicId.get(targetId);
+      if (!prev || roundedAcc < prev.accuracy || m.attemptedCount > prev.attempted) {
+        byWeakTopicId.set(targetId, {
+          id: targetId,
+          nameEn: targetNameEn,
+          nameHi: targetNameHi,
+          subjectNameEn: m.subject?.nameEn ?? '',
+          accuracy: roundedAcc,
+          attempted: m.attemptedCount,
+        });
+      }
+    }
+
+    weakTopics = [...byWeakTopicId.values()]
+      .sort((a, b) => a.accuracy - b.accuracy || b.attempted - a.attempted)
+      .slice(0, 5);
+
+    type PracticeSessionRow = {
+      id: string;
+      titleEn: string;
+      titleHi: string | null;
+      score: number;
+      maxScore: number;
+      correctCount: number;
+      answeredCount: number;
+      totalQuestions: number;
+      completedAt: Date | string | null;
+    };
+    const typedPracticeSessions = (recentPracticeSessions ?? []) as PracticeSessionRow[];
+    const practicePercentsNewestFirst = typedPracticeSessions.map((ps) =>
+      ps.answeredCount > 0
+        ? Math.round((ps.correctCount / ps.answeredCount) * 1000) / 10
+        : ps.maxScore > 0
+          ? Math.round((ps.score / ps.maxScore) * 1000) / 10
+          : 0,
+    );
+    const recentPracticeImprovement =
+      practicePercentsNewestFirst.length >= 2
+        ? Math.round((practicePercentsNewestFirst[0] - practicePercentsNewestFirst[1]) * 10) / 10
+        : 0;
+
+    const trendPercents =
+      analytics.trend.length > 0
+        ? analytics.trend.map((t) => t.percent)
+        : [...practicePercentsNewestFirst].reverse();
     const lastScorePercent = trendPercents.length ? trendPercents[trendPercents.length - 1] : null;
     const bestScorePercent = trendPercents.length ? Math.max(...trendPercents) : null;
     const priorBest = trendPercents.length > 1 ? Math.max(...trendPercents.slice(0, -1)) : null;
@@ -1666,7 +1813,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       ((trendPercents.length === 1 && lastScorePercent > 0) || (priorBest !== null && lastScorePercent > priorBest));
 
     // Only populate weakSubject & weakSubjects when accuracy < 80%
-    const weakSubjects = (analytics.subjects ?? [])
+    let weakSubjects = (analytics.subjects ?? [])
       .filter((s) => s.attempted >= 1 && s.accuracy < 80)
       .sort((a, b) => a.accuracy - b.accuracy)
       .slice(0, 5)
@@ -1678,9 +1825,43 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         correct: s.correct,
         attempted: s.attempted,
       }));
+    if (weakSubjects.length === 0 && (analytics.subjects ?? []).length === 0 && typedMasteries.length > 0) {
+      const bySub = new Map<string, { id: string; nameEn: string; nameHi: string | null; correct: number; attempted: number }>();
+      for (const m of typedMasteries) {
+        const cur = bySub.get(m.subjectId) ?? {
+          id: m.subjectId,
+          nameEn: m.subject?.nameEn ?? 'Subject',
+          nameHi: m.subject?.nameHi ?? null,
+          correct: 0,
+          attempted: 0,
+        };
+        cur.attempted += m.attemptedCount;
+        cur.correct += m.correctCount;
+        bySub.set(m.subjectId, cur);
+      }
+      weakSubjects = [...bySub.values()]
+        .map((s) => ({
+          ...s,
+          accuracy: s.attempted > 0 ? Math.round((s.correct / s.attempted) * 1000) / 10 : 0,
+        }))
+        .filter((s) => s.attempted >= 1 && s.accuracy < 80)
+        .sort((a, b) => a.accuracy - b.accuracy)
+        .slice(0, 5);
+    }
     const weak = weakSubjects[0] ?? null;
 
-    const recentAttempts = ((recentAttemptsRows ?? []) as {
+    const effectiveAverageAccuracy =
+      analytics.questionsAnswered > 0
+        ? analytics.averageAccuracy
+        : typedMasteries.length > 0
+          ? (() => {
+              const totAtt = typedMasteries.reduce((s, m) => s + m.attemptedCount, 0);
+              const totCor = typedMasteries.reduce((s, m) => s + m.correctCount, 0);
+              return totAtt > 0 ? Math.round((totCor / totAtt) * 1000) / 10 : 0;
+            })()
+          : 0;
+
+    const attemptHistoryRows = ((recentAttemptsRows ?? []) as {
       id: string;
       score: number | null;
       maxScore: number | null;
@@ -1698,6 +1879,42 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       totalQuestions: (a.correctCount ?? 0) + (a.wrongCount ?? 0) + (a.skippedCount ?? 0),
       submittedAt: (a.submittedAt ?? now).toISOString(),
     }));
+    const practiceHistoryRows = typedPracticeSessions.map((ps, idx) => ({
+      attemptId: ps.id,
+      titleEn: ps.titleEn,
+      titleHi: ps.titleHi,
+      scorePercent: practicePercentsNewestFirst[idx] ?? 0,
+      totalQuestions: ps.totalQuestions,
+      submittedAt: (ps.completedAt ? new Date(ps.completedAt) : now).toISOString(),
+    }));
+    const recentAttempts = [...attemptHistoryRows, ...practiceHistoryRows]
+      .sort((a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt))
+      .slice(0, 5);
+
+    const effectiveUnfinishedAttempt: PetContextDto['learning']['unfinishedAttempt'] = openAttempt
+      ? {
+          attemptId: openAttempt.id,
+          titleEn: openAttempt.tournament?.titleEn ?? openAttempt.test.titleEn,
+          titleHi: openAttempt.tournament?.titleHi ?? openAttempt.test.titleHi,
+          answered: openAttempt._count.answers,
+          total: Array.isArray((openAttempt.paper as { questions?: unknown[] })?.questions)
+            ? (openAttempt.paper as { questions: unknown[] }).questions.length
+            : 0,
+          deadlineAt: openAttempt.deadlineAt ? new Date(openAttempt.deadlineAt).toISOString() : null,
+        }
+      : openPracticeSession
+        ? {
+            attemptId: openPracticeSession.id,
+            titleEn: openPracticeSession.titleEn,
+            titleHi: openPracticeSession.titleHi,
+            answered: openPracticeSession.answeredCount,
+            total: openPracticeSession.totalQuestions,
+            deadlineAt: null,
+          }
+        : null;
+    const effectiveOpenAttemptsCount =
+      (openAttemptsCount ?? (openAttempt ? 1 : 0)) + (openPracticeSessionsCount ?? (openPracticeSession ? 1 : 0));
+    const effectiveMistakesCount = mistakes.length + (practiceWrongAnswers?.length ?? 0);
 
     const openTicketsCount = tickets.filter((t) => t.status !== 'CLOSED').length;
 
@@ -2429,7 +2646,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         firstName,
         language: user.language,
         streakDays: user.streakDays,
-        answeredToday,
+        answeredToday: totalAnsweredToday,
         goal,
         isMinor,
         minorTopUpAllowed,
@@ -2446,19 +2663,19 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         cheapestPack: sanitizedCheapestPack,
       },
       learning: {
-        testsCompleted: analytics.testsTaken,
-        unfinishedAttempt: openAttempt
+        testsCompleted: analytics.testsTaken + typedPracticeSessions.length,
+        unfinishedAttempt: effectiveUnfinishedAttempt
           ? {
-              attemptId: openAttempt.id,
-              titleEn: openAttempt.tournament?.titleEn ?? openAttempt.test.titleEn,
-              titleHi: openAttempt.tournament?.titleHi ?? openAttempt.test.titleHi,
-              deadlineAt: openAttempt.deadlineAt ? new Date(openAttempt.deadlineAt).toISOString() : null,
+              attemptId: effectiveUnfinishedAttempt.attemptId,
+              titleEn: effectiveUnfinishedAttempt.titleEn,
+              titleHi: effectiveUnfinishedAttempt.titleHi,
+              deadlineAt: effectiveUnfinishedAttempt.deadlineAt ?? null,
             }
           : null,
         enrolledSeries,
         weakSubject: weak,
         weakTopic: weakTopics[0] ?? null,
-        mistakesCount: mistakes.length,
+        mistakesCount: effectiveMistakesCount,
       },
       commerce: {
         pendingOrFailedOrder: pendingOrFailed
@@ -2524,6 +2741,108 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       dismissals: dismissalsByCamp,
     });
 
+    // Enrich practice recommendation with Spaced Repetition, Weak Mastery, and deep-linked /practice routes
+    if (intelligenceHints.recommendations.length > 0 && !openAttempt) {
+      const pIdx = intelligenceHints.recommendations.findIndex((r) => r.funnel === 'practice');
+      if (pIdx >= 0) {
+        const rec = intelligenceHints.recommendations[pIdx];
+        const buildPracticeDeepLink = (mode: string, m?: { topicId?: string | null; chapterId?: string | null; subjectId?: string | null }) => {
+          const qs = [`mode=${mode}`];
+          if (m?.topicId) qs.push(`topicId=${encodeURIComponent(m.topicId)}`);
+          else if (m?.chapterId) qs.push(`chapterId=${encodeURIComponent(m.chapterId)}`);
+          else if (m?.subjectId) qs.push(`subjectId=${encodeURIComponent(m.subjectId)}`);
+          return `/practice?${qs.join('&')}`;
+        };
+
+        if (openPracticeSession) {
+          intelligenceHints.recommendations[pIdx] = {
+            ...rec,
+            titleEn: `Resume ${openPracticeSession.titleEn}`,
+            titleHi: `${openPracticeSession.titleHi || openPracticeSession.titleEn} जारी रखें`,
+            bodyEn: `Continue your practice session (${openPracticeSession.answeredCount}/${openPracticeSession.totalQuestions} done).`,
+            bodyHi: `अपना अभ्यास सत्र जारी रखें (${openPracticeSession.answeredCount}/${openPracticeSession.totalQuestions} हल)।`,
+            ctaEn: 'Resume practice',
+            ctaHi: 'अभ्यास जारी रखें',
+            route: `/practice?sessionId=${encodeURIComponent(openPracticeSession.id)}`,
+            anchorId: 'practice.resume',
+            actionId: 'RESUME_LEARNING',
+            priority: Math.max(rec.priority, 28),
+            reasonCode: 'unfinished_practice',
+          };
+        } else if (dueRevisionMasteries.length > 0) {
+          const topDue = dueRevisionMasteries[0];
+          const labelEn = topDue.topic?.nameEn ?? topDue.chapter?.nameEn ?? topDue.subject?.nameEn ?? 'Topic';
+          const labelHi = topDue.topic?.nameHi ?? topDue.chapter?.nameHi ?? topDue.subject?.nameHi ?? labelEn;
+          const isOverdue = topDue.daysOverdue >= 3;
+          intelligenceHints.recommendations[pIdx] = {
+            ...rec,
+            titleEn: isOverdue
+              ? `Revise ${labelEn} (${topDue.daysOverdue}d overdue)`
+              : `Review ${labelEn} Today`,
+            titleHi: isOverdue
+              ? `${labelHi} दोहराएँ (${topDue.daysOverdue} दिन से बाकी)`
+              : `आज ${labelHi} दोहराएँ`,
+            bodyEn: `${dueRevisionMasteries.length} spaced-repetition topic(s) due — quick revision locks in long-term retention.`,
+            bodyHi: `${dueRevisionMasteries.length} विषय दोहराने के लिए बाकी हैं — अभी छोटा अभ्यास करें।`,
+            ctaEn: 'Start revision',
+            ctaHi: 'दोहराएँ',
+            route: buildPracticeDeepLink('REVISION', topDue),
+            anchorId: 'practice.revision',
+            actionId: 'RECOMMEND_PRACTICE',
+            priority: Math.max(rec.priority, isOverdue ? 26 : 22),
+            reasonCode: isOverdue ? 'spaced_repetition_overdue' : 'spaced_repetition_due',
+          };
+        } else if (weakMasteries.length > 0) {
+          const topWeakM = weakMasteries[0];
+          const labelEn = topWeakM.topic?.nameEn ?? topWeakM.chapter?.nameEn ?? topWeakM.subject?.nameEn ?? 'Topic';
+          const labelHi = topWeakM.topic?.nameHi ?? topWeakM.chapter?.nameHi ?? topWeakM.subject?.nameHi ?? labelEn;
+          const acc = Math.round(topWeakM.accuracy * 10) / 10;
+          intelligenceHints.recommendations[pIdx] = {
+            ...rec,
+            titleEn: `Strengthen ${labelEn} (${acc}%)`,
+            titleHi: `${labelHi} सुधारें (${acc}%)`,
+            bodyEn: `Your accuracy in ${labelEn} is ${acc}%. Adaptive practice targets your exact gap.`,
+            bodyHi: `${labelHi} में आपकी सटीकता ${acc}% है। अनुकूली अभ्यास से इसे सुधारें।`,
+            ctaEn: 'Practice topic',
+            ctaHi: 'विषय अभ्यास करें',
+            route: buildPracticeDeepLink('ADAPTIVE', topWeakM),
+            anchorId: 'practice.adaptive',
+            actionId: 'RECOMMEND_PRACTICE',
+            priority: Math.max(rec.priority, acc < 65 ? 24 : 20),
+            reasonCode: 'weak_skill_gap',
+          };
+        } else if ((practiceWrongAnswers?.length ?? 0) > 0) {
+          intelligenceHints.recommendations[pIdx] = {
+            ...rec,
+            titleEn: `Fix ${effectiveMistakesCount} Mistake(s)`,
+            titleHi: `${effectiveMistakesCount} गलतियाँ सुधारें`,
+            bodyEn: 'Targeted Mistake Intelligence drill turns missed questions into strengths.',
+            bodyHi: 'गलत प्रश्नों का लक्षित अभ्यास कमज़ोरी को ताकत में बदलता है।',
+            ctaEn: 'Drill mistakes',
+            ctaHi: 'गलतियाँ सुधारें',
+            route: '/practice?mode=MISTAKE',
+            anchorId: 'practice.mistakes',
+            actionId: 'RECOMMEND_PRACTICE',
+            reasonCode: 'practice_mistakes_ready',
+          };
+        } else if (recentPracticeImprovement >= 5) {
+          intelligenceHints.recommendations[pIdx] = {
+            ...rec,
+            titleEn: `Accuracy Up +${recentPracticeImprovement}%!`,
+            titleHi: `सटीकता +${recentPracticeImprovement}% बढ़ी!`,
+            bodyEn: 'Great momentum in recent practice sessions! Step up with an adaptive drill.',
+            bodyHi: 'हाल के अभ्यास में शानदार सुधार! अगले स्तर के प्रश्नों के साथ लय बनाए रखें।',
+            ctaEn: 'Keep momentum',
+            ctaHi: 'अभ्यास करें',
+            route: '/practice?mode=ADAPTIVE',
+            anchorId: 'practice.adaptive',
+            actionId: 'RECOMMEND_PRACTICE',
+            reasonCode: 'practice_accuracy_improving',
+          };
+        }
+      }
+    }
+
     return {
       generatedAt: now.toISOString(),
       companionEnabled: true,
@@ -2543,8 +2862,8 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         xpIntoLevel: levelInfo.xpIntoLevel,
         streakDays: user.streakDays,
         dailyGoalQuestions: goal,
-        answeredToday,
-        goalCompletedToday: answeredToday >= goal,
+        answeredToday: totalAnsweredToday,
+        goalCompletedToday: totalAnsweredToday >= goal,
         accountAgeDays,
         isMinor,
         minorTopUpAllowed,
@@ -2557,30 +2876,19 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       },
       learning: {
         testsCompleted: analytics.testsTaken,
-        averageAccuracy: analytics.averageAccuracy,
+        averageAccuracy: effectiveAverageAccuracy,
         lastScorePercent,
         bestScorePercent,
         isLatestPersonalBest,
         daysSinceLastActivity,
-        unfinishedAttempt: openAttempt
-          ? {
-              attemptId: openAttempt.id,
-              titleEn: openAttempt.tournament?.titleEn ?? openAttempt.test.titleEn,
-              titleHi: openAttempt.tournament?.titleHi ?? openAttempt.test.titleHi,
-              answered: openAttempt._count.answers,
-              total: Array.isArray((openAttempt.paper as { questions?: unknown[] })?.questions)
-                ? (openAttempt.paper as { questions: unknown[] }).questions.length
-                : 0,
-              deadlineAt: openAttempt.deadlineAt ? new Date(openAttempt.deadlineAt).toISOString() : null,
-            }
-          : null,
-        openAttemptsCount: openAttemptsCount ?? (openAttempt ? 1 : 0),
+        unfinishedAttempt: effectiveUnfinishedAttempt,
+        openAttemptsCount: effectiveOpenAttemptsCount,
         enrolledSeries,
         weakSubject: weak,
         weakSubjects,
         weakTopics,
         recentAttempts,
-        mistakesCount: mistakes.length,
+        mistakesCount: effectiveMistakesCount,
         missions: missionsList,
       },
       competitions: {
@@ -2613,9 +2921,32 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         duelEntriesToday,
         maxEntriesPerDay: maxDuelEntriesPerDay,
         maxEntryCoinsPerDay: maxDuelEntryCoinsPerDay,
+        isEarnedOnly: paidDuelsCfg?.entrySource === 'EARNED_ONLY',
         pendingFriendInvites,
         activePaidRoom,
         cheapestPaidOffer,
+        ...((await (async () => {
+          try {
+            const prefs = ((user as unknown as { competePreferences?: CompeteTaxonomyPreferenceDto | null }).competePreferences) ?? null;
+            const [activeDuelRow, examRow, subjRow, topicRow] = await Promise.all([
+              this.prisma.duel?.findFirst?.({
+                where: { OR: [{ playerAId: userId }, { playerBId: userId }], status: 'ACTIVE' },
+                select: { id: true },
+              })?.catch(() => null) ?? Promise.resolve(null),
+              prefs?.examId ? this.prisma.exam?.findUnique?.({ where: { id: prefs.examId }, select: { nameEn: true } })?.catch(() => null) : Promise.resolve(null),
+              prefs?.subjectId ? this.prisma.subject?.findUnique?.({ where: { id: prefs.subjectId }, select: { nameEn: true } })?.catch(() => null) : Promise.resolve(null),
+              prefs?.topicId ? this.prisma.topic?.findUnique?.({ where: { id: prefs.topicId }, select: { nameEn: true } })?.catch(() => null) : Promise.resolve(null),
+            ]);
+            return {
+              activeBattleId: activeDuelRow?.id ?? null,
+              selectedExamNameEn: examRow?.nameEn ?? null,
+              selectedSubjectNameEn: subjRow?.nameEn ?? null,
+              selectedTopicNameEn: topicRow?.nameEn ?? null,
+            };
+          } catch {
+            return {};
+          }
+        })())),
       },
       promotions: {
         ads: sortedBanners.map((b) => ({
@@ -4047,6 +4378,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       deliveries,
       petEvents,
       petStateRow,
+      practiceAnswersPsych,
     ] = await Promise.all([
       this.prisma.user?.findUnique?.({
         where: { id: userId },
@@ -4167,9 +4499,21 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         where: { userId },
         select: { topicInterests: true, abandonedFlows: true },
       }) ?? Promise.resolve(null),
+      this.prisma.practiceAnswer?.findMany?.({
+        where: { userId, skipped: false },
+        select: { questionId: true, isCorrect: true, timeSpentSec: true },
+        orderBy: { answeredAt: 'desc' },
+        take: 200,
+      }) ?? Promise.resolve([]),
     ]);
 
-    const typedAnsList = (attemptAnswers ?? []) as {
+    const typedPracticePsych = (practiceAnswersPsych ?? []).map((a) => ({
+      questionId: a.questionId,
+      isCorrect: a.isCorrect,
+      timeSpentSec: a.timeSpentSec,
+      changeCount: 0,
+    }));
+    const typedAnsList = [...(attemptAnswers ?? []), ...typedPracticePsych] as {
       questionId: string;
       isCorrect?: boolean | null;
       timeSpentSec?: number | null;

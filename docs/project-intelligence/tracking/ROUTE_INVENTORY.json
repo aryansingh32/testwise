@@ -1,0 +1,934 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.298768+00:00",
+  "summary": {
+    "mobile_route_files": 44,
+    "mobile_missing_expected_routes": 2,
+    "admin_declared_routes": 47,
+    "total_routes": 91
+  },
+  "mobile_routes": [
+    {
+      "index": 1,
+      "route": "Root Layout",
+      "source_file": "apps/mobile/src/app/_layout.tsx",
+      "loc": 222,
+      "layout_guard": "Root `SafeAreaProvider` + `Gate` + `SessionStack`",
+      "theme": "Light/Arena Gate",
+      "pet_page_key": "Provides `<PetProvider>`",
+      "doc_link": "[PAGE-ROOT-AND-FALLBACKS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ROOT-AND-FALLBACKS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 2,
+      "route": "Web HTML Shell",
+      "source_file": "apps/mobile/src/app/+html.tsx",
+      "loc": 35,
+      "layout_guard": "Static web `<html lang=\"en\">` wrapper",
+      "theme": "`#0B1530`",
+      "pet_page_key": "*(None \u2014 HTML doc)*",
+      "doc_link": "[PAGE-ROOT-AND-FALLBACKS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ROOT-AND-FALLBACKS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 3,
+      "route": "/+not-found",
+      "source_file": "apps/mobile/src/app/+not-found.tsx",
+      "loc": 12,
+      "layout_guard": "Always registered in `SessionStack` (`_layout.tsx:167`)",
+      "theme": "Light",
+      "pet_page_key": "`not_found` (`blocked`)",
+      "doc_link": "[PAGE-ROOT-AND-FALLBACKS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ROOT-AND-FALLBACKS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 4,
+      "route": "/",
+      "source_file": "apps/mobile/src/app/index.tsx",
+      "loc": 9,
+      "layout_guard": "Redirect gate -> `/intro`, `/onboarding`, or `/home`",
+      "theme": "N/A",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-ROOT-AND-FALLBACKS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ROOT-AND-FALLBACKS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 5,
+      "route": "/join?ref=",
+      "source_file": "apps/mobile/src/app/join.tsx",
+      "loc": 45,
+      "layout_guard": "Unprotected public stack route (stores `pending-referral`)",
+      "theme": "Dark Arena",
+      "pet_page_key": "`join` (`quiet_help_only`)",
+      "doc_link": "[PAGE-ROOT-AND-FALLBACKS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ROOT-AND-FALLBACKS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 6,
+      "route": "Auth Stack",
+      "source_file": "apps/mobile/src/app/(auth)/_layout.tsx",
+      "loc": 8,
+      "layout_guard": "`Stack.Protected guard={!user}` + `<Redirect>`",
+      "theme": "Light",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-AUTH.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-AUTH.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 7,
+      "route": "/intro",
+      "source_file": "apps/mobile/src/app/(auth)/intro.tsx",
+      "loc": 173,
+      "layout_guard": "`(auth)` (`!user`)",
+      "theme": "Light",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-AUTH.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-AUTH.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 8,
+      "route": "/login",
+      "source_file": "apps/mobile/src/app/(auth)/login.tsx",
+      "loc": 5,
+      "layout_guard": "`(auth)` (`!user`)",
+      "theme": "Light",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-AUTH.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-AUTH.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 9,
+      "route": "/register",
+      "source_file": "apps/mobile/src/app/(auth)/register.tsx",
+      "loc": 5,
+      "layout_guard": "`(auth)` (`!user`)",
+      "theme": "Light",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-AUTH.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-AUTH.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 10,
+      "route": "/phone",
+      "source_file": "apps/mobile/src/app/(auth)/phone.tsx",
+      "loc": 92,
+      "layout_guard": "`(auth)` (`!user`); blocked on web / `!phoneOtp`",
+      "theme": "Light",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-AUTH.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-AUTH.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 11,
+      "route": "/onboarding",
+      "source_file": "apps/mobile/src/app/onboarding.tsx",
+      "loc": 591,
+      "layout_guard": "`Stack.Protected guard={!!user}`, gesture disabled",
+      "theme": "Dark Arena + sheet",
+      "pet_page_key": "`onboarding` (`quiet_help_only`)",
+      "doc_link": "[PAGE-ONBOARDING.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ONBOARDING.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 12,
+      "route": "Tabs Shell",
+      "source_file": "apps/mobile/src/app/(tabs)/_layout.tsx",
+      "loc": 58,
+      "layout_guard": "`Stack.Protected guard={!!user?.onboarded}` + `<Redirect>`",
+      "theme": "Dynamic bottom/rail",
+      "pet_page_key": "Tab anchors `nav.*`",
+      "doc_link": "[PAGE-TAB-HOME.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TAB-HOME.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 13,
+      "route": "/home",
+      "source_file": "apps/mobile/src/app/(tabs)/home.tsx",
+      "loc": 952,
+      "layout_guard": "`(tabs)` (`user?.onboarded`)",
+      "theme": "Light",
+      "pet_page_key": "`home` (`active`)",
+      "doc_link": "[PAGE-TAB-HOME.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TAB-HOME.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 14,
+      "route": "/arena",
+      "source_file": "apps/mobile/src/app/(tabs)/arena.tsx",
+      "loc": 228,
+      "layout_guard": "`(tabs)`; hidden when `!tournaments && !duels`",
+      "theme": "Dark Arena",
+      "pet_page_key": "`arena` (`subTab: tab`)",
+      "doc_link": "[PAGE-TAB-ARENA.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TAB-ARENA.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 15,
+      "route": "/tests",
+      "source_file": "apps/mobile/src/app/(tabs)/tests.tsx",
+      "loc": 185,
+      "layout_guard": "`(tabs)` (`user?.onboarded`)",
+      "theme": "Light",
+      "pet_page_key": "`tests` (`subTab: tab`)",
+      "doc_link": "[PAGE-TAB-TESTS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TAB-TESTS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 16,
+      "route": "/store",
+      "source_file": "apps/mobile/src/app/(tabs)/store.tsx",
+      "loc": 912,
+      "layout_guard": "`(tabs)`; hidden when `flags.store === false`",
+      "theme": "Light",
+      "pet_page_key": "`practice` *(mis-keyed!)*",
+      "doc_link": "[PAGE-TAB-STORE.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TAB-STORE.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 17,
+      "route": "/profile",
+      "source_file": "apps/mobile/src/app/(tabs)/profile.tsx",
+      "loc": 178,
+      "layout_guard": "`(tabs)` (`user?.onboarded`)",
+      "theme": "Light",
+      "pet_page_key": "`profile`",
+      "doc_link": "[PAGE-TAB-PROFILE.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TAB-PROFILE.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 18,
+      "route": "/series/[slug]",
+      "source_file": "apps/mobile/src/app/series/[slug].tsx",
+      "loc": 1221,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`series_detail`",
+      "doc_link": "[PAGE-SERIES-DETAIL.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-SERIES-DETAIL.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 19,
+      "route": "/tournament/[slug]",
+      "source_file": "apps/mobile/src/app/tournament/[slug]/index.tsx",
+      "loc": 354,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Dark Arena",
+      "pet_page_key": "`contest_detail`",
+      "doc_link": "[PAGE-TOURNAMENT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TOURNAMENT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 20,
+      "route": "/tournament/[slug]/results",
+      "source_file": "apps/mobile/src/app/tournament/[slug]/results.tsx",
+      "loc": 164,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Dark Arena",
+      "pet_page_key": "`contest_results`",
+      "doc_link": "[PAGE-TOURNAMENT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-TOURNAMENT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 21,
+      "route": "/duels",
+      "source_file": "apps/mobile/src/app/duels/index.tsx",
+      "loc": 6,
+      "layout_guard": "`STUDENT_ROUTES` (redirects to `/arena?tab=duels`)",
+      "theme": "Redirect",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-DUELS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-DUELS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 22,
+      "route": "/duels/challenge/[id]",
+      "source_file": "apps/mobile/src/app/duels/challenge/[id].tsx",
+      "loc": 7,
+      "layout_guard": "`STUDENT_ROUTES` (redirects to `/duels/play?host=id`)",
+      "theme": "Redirect",
+      "pet_page_key": "*(None)*",
+      "doc_link": "[PAGE-DUELS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-DUELS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 23,
+      "route": "/duels/play",
+      "source_file": "apps/mobile/src/app/duels/play.tsx",
+      "loc": 426,
+      "layout_guard": "`STUDENT_ROUTES`; `gestureEnabled: false`",
+      "theme": "Dark Arena",
+      "pet_page_key": "`duels_play` (`blocked` in Q)",
+      "doc_link": "[PAGE-DUELS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-DUELS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 24,
+      "route": "/exam/check",
+      "source_file": "apps/mobile/src/app/exam/check.tsx",
+      "loc": 344,
+      "layout_guard": "`STUDENT_ROUTES`; `gestureEnabled: false`",
+      "theme": "Light",
+      "pet_page_key": "*(None \u2014 suppressed)*",
+      "doc_link": "[PAGE-EXAM-CHECK.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-EXAM-CHECK.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 25,
+      "route": "/exam/[attemptId]",
+      "source_file": "apps/mobile/src/app/exam/[attemptId].tsx",
+      "loc": 849,
+      "layout_guard": "`STUDENT_ROUTES`; `gestureEnabled: false`",
+      "theme": "Light",
+      "pet_page_key": "*(None \u2014 suppressed)*",
+      "doc_link": "[PAGE-EXAM-PLAYER.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-EXAM-PLAYER.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 26,
+      "route": "/result/[attemptId]",
+      "source_file": "apps/mobile/src/app/result/[attemptId].tsx",
+      "loc": 124,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`result_detail`",
+      "doc_link": "[PAGE-RESULT-ANALYSIS-MISTAKES.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-RESULT-ANALYSIS-MISTAKES.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 27,
+      "route": "/analysis",
+      "source_file": "apps/mobile/src/app/analysis.tsx",
+      "loc": 112,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`analysis`",
+      "doc_link": "[PAGE-RESULT-ANALYSIS-MISTAKES.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-RESULT-ANALYSIS-MISTAKES.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 28,
+      "route": "/mistakes",
+      "source_file": "apps/mobile/src/app/mistakes.tsx",
+      "loc": 37,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`mistakes`",
+      "doc_link": "[PAGE-RESULT-ANALYSIS-MISTAKES.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-RESULT-ANALYSIS-MISTAKES.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 29,
+      "route": "/wallet",
+      "source_file": "apps/mobile/src/app/wallet/index.tsx",
+      "loc": 187,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet`",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 30,
+      "route": "/wallet/topup",
+      "source_file": "apps/mobile/src/app/wallet/topup.tsx",
+      "loc": 234,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet_topup` (`quiet_help_only`)",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 31,
+      "route": "/wallet/rewards",
+      "source_file": "apps/mobile/src/app/wallet/rewards.tsx",
+      "loc": 108,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet_rewards`",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 32,
+      "route": "/wallet/reward/[id]",
+      "source_file": "apps/mobile/src/app/wallet/reward/[id].tsx",
+      "loc": 207,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet_reward_detail` (`quiet_help_only`)",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 33,
+      "route": "/wallet/redemptions",
+      "source_file": "apps/mobile/src/app/wallet/redemptions.tsx",
+      "loc": 122,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet_redemptions`",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 34,
+      "route": "/wallet/referral",
+      "source_file": "apps/mobile/src/app/wallet/referral.tsx",
+      "loc": 419,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet_referral`",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 35,
+      "route": "/wallet/guide",
+      "source_file": "apps/mobile/src/app/wallet/guide.tsx",
+      "loc": 71,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`wallet_guide`",
+      "doc_link": "[PAGE-WALLET-AND-REWARDS.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-WALLET-AND-REWARDS.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 36,
+      "route": "/orders",
+      "source_file": "apps/mobile/src/app/orders/index.tsx",
+      "loc": 61,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`orders`",
+      "doc_link": "[PAGE-ORDERS-AND-SUPPORT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ORDERS-AND-SUPPORT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 37,
+      "route": "/orders/[id]",
+      "source_file": "apps/mobile/src/app/orders/[id].tsx",
+      "loc": 95,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`order_detail` (`quiet_help_only`)",
+      "doc_link": "[PAGE-ORDERS-AND-SUPPORT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ORDERS-AND-SUPPORT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 38,
+      "route": "/support",
+      "source_file": "apps/mobile/src/app/support/index.tsx",
+      "loc": 101,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`support`",
+      "doc_link": "[PAGE-ORDERS-AND-SUPPORT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ORDERS-AND-SUPPORT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 39,
+      "route": "/support/new",
+      "source_file": "apps/mobile/src/app/support/new.tsx",
+      "loc": 75,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`support_new`",
+      "doc_link": "[PAGE-ORDERS-AND-SUPPORT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ORDERS-AND-SUPPORT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 40,
+      "route": "/support/[id]",
+      "source_file": "apps/mobile/src/app/support/[id].tsx",
+      "loc": 82,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`support_ticket`",
+      "doc_link": "[PAGE-ORDERS-AND-SUPPORT.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-ORDERS-AND-SUPPORT.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 41,
+      "route": "/notifications",
+      "source_file": "apps/mobile/src/app/notifications.tsx",
+      "loc": 100,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`notifications`",
+      "doc_link": "[PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 42,
+      "route": "/notification-settings",
+      "source_file": "apps/mobile/src/app/notification-settings.tsx",
+      "loc": 80,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`notification_settings`",
+      "doc_link": "[PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 43,
+      "route": "/settings",
+      "source_file": "apps/mobile/src/app/settings.tsx",
+      "loc": 349,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`settings`",
+      "doc_link": "[PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    },
+    {
+      "index": 44,
+      "route": "/privacy",
+      "source_file": "apps/mobile/src/app/privacy.tsx",
+      "loc": 87,
+      "layout_guard": "`STUDENT_ROUTES`",
+      "theme": "Light",
+      "pet_page_key": "`privacy`",
+      "doc_link": "[PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md](file:///home/unknown/Desktop/projects/testwise/docs/project-intelligence/frontend/pages/PAGE-SETTINGS-NOTIFICATIONS-PRIVACY.md)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED"
+    }
+  ],
+  "mobile_absent_routes": [
+    {
+      "expected_route": "/practice (/practice?mode=..., /practice?sessionId=...)",
+      "evidence": "Emitted by `apps/api/src/pet/pet.service.ts:2731-2829`; handled by `PetProvider.tsx:3753` (`router.push`); backed by 14 endpoints in `apps/api/src/practice/practice.controller.ts`",
+      "finding": "**No file** in `apps/mobile/src/app/`! Tapping Pet Practice recommendation navigates to `+not-found.tsx` (`FE-001`).",
+      "status": "NOT_IMPLEMENTED / BROKEN"
+    },
+    {
+      "expected_route": "/roadmap / Roadmap UI",
+      "evidence": "`PET_PAGE_REGISTRY` / practice roadmap backend concepts",
+      "finding": "**Absent** from `apps/mobile/src/`.",
+      "status": "NOT_IMPLEMENTED"
+    }
+  ],
+  "admin_routes": [
+    {
+      "index": 1,
+      "route": "/` (`index`)",
+      "sidebar_group_label": "Overview \u2192 `Dashboard`",
+      "component": "`DashboardPage` (`Dashboard.tsx:44`)",
+      "nav_perm": "dashboard.view",
+      "page_permission_match": "`/^\\/$/` \u2192 `dashboard.view`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 2,
+      "route": "/security",
+      "sidebar_group_label": "Intelligence & Analytics \u2192 `Security Dashboard`",
+      "component": "`SecurityDashboard` (`SecurityDashboard.tsx:132`)",
+      "nav_perm": "security.read",
+      "page_permission_match": "`security.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 3,
+      "route": "/users/intelligence",
+      "sidebar_group_label": "Intelligence & Analytics \u2192 `User Intelligence`",
+      "component": "`UserIntelligence` (`UserIntelligence.tsx:192`)",
+      "nav_perm": "analytics.read",
+      "page_permission_match": "**Matches index 10 (`/users`) \u2192 `users.read` BEFORE index 17 (`analytics.read`)!**",
+      "status_notes": "`BROKEN` (`ADM-001`) for roles w/o `users.read` (`INCIDENT_COMMANDER`)"
+    },
+    {
+      "index": 4,
+      "route": "/monitoring",
+      "sidebar_group_label": "Intelligence & Analytics \u2192 `API Monitoring`",
+      "component": "`ApiMonitoring` (`ApiMonitoring.tsx:131`)",
+      "nav_perm": "monitoring.read",
+      "page_permission_match": "`monitoring.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (custom widgets stubbed `ADM-005`)"
+    },
+    {
+      "index": 5,
+      "route": "/business",
+      "sidebar_group_label": "Intelligence & Analytics \u2192 `Business Intelligence`",
+      "component": "`BusinessIntelligence` (`BusinessIntelligence.tsx:117`)",
+      "nav_perm": "analytics.read",
+      "page_permission_match": "`analytics.read`",
+      "status_notes": "`PARTIALLY_IMPLEMENTED` (`ADM-007` backend perm mismatch)"
+    },
+    {
+      "index": 6,
+      "route": "/incidents",
+      "sidebar_group_label": "Incident Response \u2192 `Incident Response`",
+      "component": "`IncidentResponse` (`IncidentResponse.tsx:126`)",
+      "nav_perm": "incidents.read",
+      "page_permission_match": "`incidents.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 7,
+      "route": "/runbooks",
+      "sidebar_group_label": "Incident Response \u2192 `Runbooks`",
+      "component": "`IncidentResponse` (`IncidentResponse.tsx:126`)",
+      "nav_perm": "incidents.read",
+      "page_permission_match": "`incidents.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (auto-selects `runbooks` tab)"
+    },
+    {
+      "index": 8,
+      "route": "/maintenance",
+      "sidebar_group_label": "Incident Response \u2192 `Maintenance Windows`",
+      "component": "`IncidentResponse` (`IncidentResponse.tsx:126`)",
+      "nav_perm": "incidents.read",
+      "page_permission_match": "`incidents.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (auto-selects `maintenance` tab)"
+    },
+    {
+      "index": 9,
+      "route": "/alerts",
+      "sidebar_group_label": "Incident Response \u2192 `Alert Rules`",
+      "component": "`IncidentResponse` (`IncidentResponse.tsx:126`)",
+      "nav_perm": "incidents.read",
+      "page_permission_match": "`incidents.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (auto-selects `alerts` tab)"
+    },
+    {
+      "index": 10,
+      "route": "/exports",
+      "sidebar_group_label": "Data & Compliance \u2192 `Data Export`",
+      "component": "`DataExport` (`DataExport.tsx:165`)",
+      "nav_perm": "exports.read",
+      "page_permission_match": "`exports.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 11,
+      "route": "/gdpr",
+      "sidebar_group_label": "Data & Compliance \u2192 `GDPR/CCPA Requests`",
+      "component": "`DataExport` (`DataExport.tsx:165`)",
+      "nav_perm": "exports.read",
+      "page_permission_match": "`exports.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (auto-selects `gdpr` tab)"
+    },
+    {
+      "index": 12,
+      "route": "/questions",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Questions`",
+      "component": "`QuestionsPage` (`Questions.tsx:638`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (`exact: true`)"
+    },
+    {
+      "index": 13,
+      "route": "/questions/new",
+      "sidebar_group_label": "*(sub-route; keeps Questions active)*",
+      "component": "`QuestionEditorPage` (`QuestionEditor.tsx:2603`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`/^\\/questions\\/(new|import)$/` \u2192 `content.write`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 14,
+      "route": "/questions/:id",
+      "sidebar_group_label": "*(sub-route; keeps Questions active)*",
+      "component": "`QuestionEditorPage` (`QuestionEditor.tsx:2603`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`/^\\/(questions|...)/` \u2192 `content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 15,
+      "route": "/questions/import",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Bulk upload`",
+      "component": "`ImportPage` (`Import.tsx:434`)",
+      "nav_perm": "content.write",
+      "page_permission_match": "`/^\\/questions\\/(new|import)$/` \u2192 `content.write`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 16,
+      "route": "/questions/queues",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Review queues`",
+      "component": "`QuestionQueuesPage` (`QuestionQueues.tsx:1741`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (see `ADM-002` query param bug)"
+    },
+    {
+      "index": 17,
+      "route": "/questions/enrichment",
+      "sidebar_group_label": "Content & Question Bank \u2192 `AI & Hindi enrichment`",
+      "component": "`QuestionEnrichmentPage` (`QuestionEnrichment.tsx:2169`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 18,
+      "route": "/questions/analytics",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Question analytics`",
+      "component": "`QuestionAnalyticsPage` (`QuestionAnalytics.tsx:351`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 19,
+      "route": "/taxonomy",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Exams & subjects`",
+      "component": "`TaxonomyPage` (`Taxonomy.tsx:302`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 20,
+      "route": "/tests",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Tests`",
+      "component": "`TestsPage` (`Tests.tsx:19`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 21,
+      "route": "/tests/new",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`TestEditorPage` (`TestEditor.tsx:64`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`/^\\/tests\\/new(\\/|$)/` \u2192 `content.write`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 22,
+      "route": "/tests/:id",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`TestEditorPage` (`TestEditor.tsx:64`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 23,
+      "route": "/store",
+      "sidebar_group_label": "Content & Question Bank \u2192 `Test series & coupons`",
+      "component": "`StorePage` (`Store.tsx:260`)",
+      "nav_perm": "content.read",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 24,
+      "route": "/store/series/new",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`SeriesEditorPage` (`Store.tsx:1819`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`/^\\/store\\/series\\/new(\\/|$)/` \u2192 `store.write`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 25,
+      "route": "/store/series/:id",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`SeriesEditorPage` (`Store.tsx:1819`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`content.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 26,
+      "route": "/tournaments",
+      "sidebar_group_label": "Competition \u2192 `Tournaments`",
+      "component": "`TournamentsPage` (`Tournaments.tsx:9`)",
+      "nav_perm": "tournament.read",
+      "page_permission_match": "`tournament.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 27,
+      "route": "/tournaments/new",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`TournamentEditorPage` (`TournamentEditor.tsx:99`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`/^\\/tournaments\\/new(\\/|$)/` \u2192 `tournament.write`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 28,
+      "route": "/tournaments/:id",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`TournamentEditorPage` (`TournamentEditor.tsx:99`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`tournament.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 29,
+      "route": "/tournaments/:id/results",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`ResultsPage` (`Results.tsx:29`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`tournament.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 30,
+      "route": "/duels",
+      "sidebar_group_label": "Competition \u2192 `Duels & bots`",
+      "component": "`DuelsPage` (`Duels.tsx:26`)",
+      "nav_perm": "tournament.read",
+      "page_permission_match": "`tournament.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (embeds `PaidDuelsPanel` & `PaidBotControls`)"
+    },
+    {
+      "index": 31,
+      "route": "/proctoring",
+      "sidebar_group_label": "Competition \u2192 `Proctoring`",
+      "component": "`ProctoringPage` (`Proctoring.tsx:73`)",
+      "nav_perm": "proctor.view",
+      "page_permission_match": "`proctor.view`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 32,
+      "route": "/cms",
+      "sidebar_group_label": "App & Growth \u2192 `Home screen`",
+      "component": "`CmsPage` (`Cms.tsx:40`)",
+      "nav_perm": "tournament.read",
+      "page_permission_match": "`tournament.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 33,
+      "route": "/users",
+      "sidebar_group_label": "App & Growth \u2192 `Students`",
+      "component": "`UsersPage` (`Users.tsx:55`)",
+      "nav_perm": "users.read",
+      "page_permission_match": "`users.read` (`exact: true` in nav)",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 34,
+      "route": "/support",
+      "sidebar_group_label": "App & Growth \u2192 `Support & FAQs`",
+      "component": "`SupportPage` (`Support.tsx:10`)",
+      "nav_perm": "support.read",
+      "page_permission_match": "`support.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 35,
+      "route": "/support/tickets/:id",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`TicketPage` (`Support.tsx:70`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`support.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 36,
+      "route": "/notifications",
+      "sidebar_group_label": "App & Growth \u2192 `Notifications`",
+      "component": "`NotificationsPage` (`Notifications.tsx:12`)",
+      "nav_perm": "support.read",
+      "page_permission_match": "`support.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 37,
+      "route": "/announcements",
+      "sidebar_group_label": "*(alias route, not in `NAV`)*",
+      "component": "`NotificationsPage` (`Notifications.tsx:12`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`/^\\/(support|notifications|announcements)/` \u2192 `support.read`",
+      "status_notes": "`LEGACY` / Alias (`main.tsx:127`)"
+    },
+    {
+      "index": 38,
+      "route": "/pet-studio",
+      "sidebar_group_label": "App & Growth \u2192 `Pet Studio`",
+      "component": "`PetStudioPage` (`PetStudio.tsx:783`)",
+      "nav_perm": "config.read",
+      "page_permission_match": "`config.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` *(internals documented by Pet agent)*"
+    },
+    {
+      "index": 39,
+      "route": "/settings",
+      "sidebar_group_label": "App & Growth \u2192 `Settings`",
+      "component": "`SettingsPage` (`Settings.tsx:340`)",
+      "nav_perm": "config.read",
+      "page_permission_match": "`config.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 40,
+      "route": "/finance",
+      "sidebar_group_label": "Money & Payments \u2192 `Finance`",
+      "component": "`FinancePage` (`Finance.tsx:29`)",
+      "nav_perm": "finance.read",
+      "page_permission_match": "`finance.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 41,
+      "route": "/finance/orders/:id",
+      "sidebar_group_label": "*(sub-route)*",
+      "component": "`OrderDetailPage` (`Finance.tsx:279`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "`finance.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 42,
+      "route": "/wallet",
+      "sidebar_group_label": "Money & Payments \u2192 `Wallet & rewards`",
+      "component": "`WalletPage` (`Wallet.tsx:24`)",
+      "nav_perm": "wallet.read",
+      "page_permission_match": "`wallet.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 43,
+      "route": "/payments",
+      "sidebar_group_label": "Money & Payments \u2192 `Payment Operations`",
+      "component": "`PaymentOperations` (`PaymentOperations.tsx:197`)",
+      "nav_perm": "payments.read",
+      "page_permission_match": "`payments.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 44,
+      "route": "/admins",
+      "sidebar_group_label": "Governance \u2192 `Admins & roles`",
+      "component": "`AdminsPage` (`Admins.tsx:12`)",
+      "nav_perm": "admins.manage",
+      "page_permission_match": "`admins.manage`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 45,
+      "route": "/audit",
+      "sidebar_group_label": "Governance \u2192 `Audit log`",
+      "component": "`AuditPage` (`Audit.tsx:58`)",
+      "nav_perm": "audit.read",
+      "page_permission_match": "`audit.read`",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    },
+    {
+      "index": 46,
+      "route": "/login",
+      "sidebar_group_label": "*(auth redirect only)*",
+      "component": "`<Navigate to=\"/\" replace />` (`main.tsx:147`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "\u2014",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED` (rendered only before auth via `!session`)"
+    },
+    {
+      "index": 47,
+      "route": "*",
+      "sidebar_group_label": "*(fallback)*",
+      "component": "Inline `Page not found` div (`main.tsx:148`)",
+      "nav_perm": "\u2014",
+      "page_permission_match": "\u2014",
+      "status_notes": "`IMPLEMENTED_SOURCE_VERIFIED`"
+    }
+  ]
+}

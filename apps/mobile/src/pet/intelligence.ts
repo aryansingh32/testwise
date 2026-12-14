@@ -756,7 +756,9 @@ export function buildShortfallEvent(
   now = Date.now(),
 ): PetMicroEvent {
   const isReward = intent.kind === 'reward';
-  const balance = ctx ? (isReward ? ctx.wallet.earnedCoins : ctx.wallet.availableCoins) : intent.availableCoins;
+  const balance = ctx
+    ? (isReward || intent.earnedOnly ? ctx.wallet.earnedCoins : ctx.wallet.availableCoins)
+    : intent.availableCoins;
   const need = Math.max(1, intent.verifiedPriceCoins - balance);
   const titleEn = intent.titleEn;
   const titleHi = intent.titleHi || intent.titleEn;
@@ -765,7 +767,8 @@ export function buildShortfallEvent(
     (ctx?.wallet.cheapestPack ? [{ ...ctx.wallet.cheapestPack, badgeEn: null, badgeHi: null, coinsPerRupee: 0 }] : []);
   const coverPack = packs.find((p) => p.coins + p.bonusCoins >= need) ?? packs[0];
   const isMinorBlocked = !canMinorTopUp(ctx);
-  const canTopUp = !isReward && !isMinorBlocked && Boolean(ctx?.wallet.topUpEnabled);
+  const isEarnedOnly = Boolean(intent.earnedOnly);
+  const canTopUp = !isReward && !isEarnedOnly && !isMinorBlocked && Boolean(ctx?.wallet.topUpEnabled);
   const rule = ruleById(settings, 'coin_shortfall_detected');
 
   const packEn =
@@ -779,10 +782,10 @@ export function buildShortfallEvent(
   const freeEn = ctx?.dailyRewards?.dailyClaimable ? ` You can also claim +${ctx.dailyRewards.nextDailyCoins} Coins via daily check-in.` : '';
   const freeHi = ctx?.dailyRewards?.dailyClaimable ? ` आज के चेक-इन से +${ctx.dailyRewards.nextDailyCoins} मुफ़्त कॉइन भी ले सकते हैं।` : '';
 
-  const fallbackEn = isReward || isMinorBlocked
+  const fallbackEn = isReward || isMinorBlocked || isEarnedOnly
     ? `"${titleEn}" requires ${intent.verifiedPriceCoins} Earned Coins and your earned balance is ${balance} Coins (${need} short). Earn more through daily check-ins, eligible referrals or contest wins.${freeEn}`
     : `"${titleEn}" requires ${intent.verifiedPriceCoins} Coins; your balance is ${balance} Coins (${need} short).${packEn}${freeEn}`;
-  const fallbackHi = isReward || isMinorBlocked
+  const fallbackHi = isReward || isMinorBlocked || isEarnedOnly
     ? `"${titleHi}" के लिए ${intent.verifiedPriceCoins} अर्जित कॉइन चाहिए; आपके पास ${balance} अर्जित कॉइन हैं (${need} कम)। दैनिक चेक-इन, पात्र रेफ़रल या प्रतियोगिता जीत से अर्जित कॉइन कमाएँ।${freeHi}`
     : `"${titleHi}" के लिए ${intent.verifiedPriceCoins} कॉइन चाहिए; अभी ${balance} कॉइन हैं (${need} कम)।${packHi}${freeHi}`;
 
@@ -1033,8 +1036,12 @@ export function deriveContextEvents(
     }
   }
 
-  // 4. Unfinished attempt reminder.
-  if (settings.recommendations && ctx.learning.unfinishedAttempt) {
+  // 4. Unfinished attempt reminder (avoid auto-popping a Practice tooltip over Compete cards).
+  const suppressUnfinishedPopup =
+    currentRoute.startsWith('/arena') ||
+    currentRoute.startsWith('/duels') ||
+    currentRoute.startsWith('/practice');
+  if (!suppressUnfinishedPopup && settings.recommendations && ctx.learning.unfinishedAttempt) {
     const a = ctx.learning.unfinishedAttempt;
     const rule = ruleById(settings, 'unfinished_activity');
     if (!rule || rule.enabled) {
@@ -3538,11 +3545,15 @@ export function deriveArenaPageContextEvents(
   if (normalizePetRoute(currentRoute) !== '/arena') return [];
   const events: PetMicroEvent[] = [];
 
-  if (subTab === 'coin' && canRecommendPaidDuel(ctx)) {
+  const isStakeTab = subTab === 'coin' || subTab === 'stake_duel';
+  const isQuizTab = subTab === 'duels' || subTab === 'quiz_battle';
+  if (isStakeTab && canRecommendPaidDuel(ctx)) {
     const offer = ctx.duels.cheapestPaidOffer;
     if (offer && (!profile || !isCategoryCoolingDown(profile, 'revenue:coin_duel', 900_000, now))) {
-      const shortfall = Math.max(0, offer.entryCoins - ctx.wallet.availableCoins);
-      const canTopUp = shortfall > 0 && ctx.wallet.topUpEnabled && canMinorTopUp(ctx);
+      const earnedOnly = Boolean(ctx.duels.isEarnedOnly);
+      const effectiveBal = earnedOnly ? ctx.wallet.earnedCoins : ctx.wallet.availableCoins;
+      const shortfall = Math.max(0, offer.entryCoins - effectiveBal);
+      const canTopUp = !earnedOnly && shortfall > 0 && ctx.wallet.topUpEnabled && canMinorTopUp(ctx);
       events.push({
         id: `arena:coin:${offer.id}`,
         ruleId: 'coin_duel_promoted',
@@ -3553,21 +3564,21 @@ export function deriveArenaPageContextEvents(
         animation: 'Pointing_Right',
         messageEn:
           shortfall > 0
-            ? `"${offer.titleEn}" needs ${offer.entryCoins} Coins (${shortfall} more needed). ${canTopUp ? 'Top up Coins or earn via Contests & Referrals.' : 'Play free 1v1 Quiz Battles or Contests to build up!'}`
-            : `"${offer.titleEn}" is open at ${offer.entryCoins} Coins with a ${offer.prizeCoins} Coin prize pool (${ctx.wallet.availableCoins} Coins ready).`,
+            ? `"${offer.titleEn}" needs ${offer.entryCoins} ${earnedOnly ? 'Earned Coins' : 'Coins'} (${shortfall} more needed). ${canTopUp ? 'Top up Coins or earn via Test Wars & Referrals.' : 'Play Quiz Battles or Test Wars to build earned coins!'}`
+            : `"${offer.titleEn}" is open at ${offer.entryCoins} Coins with a ${offer.prizeCoins} Coin reward (${effectiveBal} Coins ready).`,
         messageHi:
           shortfall > 0
-            ? `"${offer.titleHi || offer.titleEn}" के लिए ${offer.entryCoins} कॉइन चाहिए (${shortfall} और आवश्यक)। ${canTopUp ? 'टॉप-अप करें या प्रतियोगिता व रेफ़रल से कॉइन पाएँ।' : 'मुफ़्त 1v1 मुकाबले या प्रतियोगिता खेलें।'}`
-            : `"${offer.titleHi || offer.titleEn}" ${offer.entryCoins} कॉइन में खुला है (इनाम पूल ${offer.prizeCoins} कॉइन)।`,
-        actionLabelEn: shortfall > 0 && canTopUp ? 'Top Up Coins' : 'Check Offers',
-        actionLabelHi: shortfall > 0 && canTopUp ? 'कॉइन जोड़ें' : 'ऑफ़र देखें',
-        actionRoute: shortfall > 0 && canTopUp ? '/wallet/topup' : '/arena?tab=coin',
+            ? `"${offer.titleHi || offer.titleEn}" के लिए ${offer.entryCoins} कॉइन चाहिए (${shortfall} और आवश्यक)। ${canTopUp ? 'टॉप-अप करें या टेस्ट वॉर्स व रेफ़रल से कॉइन पाएँ।' : 'क्विज़ बैटल या टेस्ट वॉर्स खेलकर अर्जित कॉइन बढ़ाएँ!'}`
+            : `"${offer.titleHi || offer.titleEn}" ${offer.entryCoins} कॉइन में खुला है (इनाम ${offer.prizeCoins} कॉइन)।`,
+        actionLabelEn: shortfall > 0 && canTopUp ? 'Top Up Coins' : 'View Stake Duels',
+        actionLabelHi: shortfall > 0 && canTopUp ? 'कॉइन जोड़ें' : 'स्टेक ड्यूल देखें',
+        actionRoute: shortfall > 0 && canTopUp ? '/wallet/topup' : '/arena?tab=stake_duel',
         scrollAnchorId: 'coin.offers',
         dismissCategory: 'revenue:coin_duel',
         trackClickEvent: 'duel_clicked',
       });
     }
-  } else if (subTab === 'duels' && ctx.duels.enabled) {
+  } else if (isQuizTab && ctx.duels.enabled) {
     if (!profile || !isCategoryCoolingDown(profile, 'quiz_battle_promoted', 900_000, now)) {
       events.push({
         id: 'arena:duels:match',

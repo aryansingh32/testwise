@@ -1,3 +1,4 @@
+import { answerSpecSchema, contentBlockSchema, solutionDetailsSchema, type AnswerSpec } from './content-blocks';
 import { proctorOptionsSchema } from './proctoring';
 import { z } from 'zod';
 
@@ -116,17 +117,87 @@ export const subjectSchema = z.object({
   nameHi: z.string().trim().max(80).optional().nullable(),
 });
 
-export const topicSchema = subjectSchema.extend({ subjectId: z.string() });
+export const chapterSchema = z.object({
+  subjectId: z.string().min(1),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(80),
+  nameEn: z.string().trim().min(1).max(120),
+  nameHi: z.string().trim().max(120).optional().nullable(),
+  description: z.string().trim().max(1000).optional().nullable(),
+  sortOrder: z.number().int().default(0),
+});
+export type ChapterInput = z.infer<typeof chapterSchema>;
+
+export const topicSchema = subjectSchema.extend({
+  subjectId: z.string(),
+  chapterId: z.string().optional().nullable(),
+  sortOrder: z.number().int().default(0),
+});
+
+export const subtopicSchema = z.object({
+  topicId: z.string().min(1),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(80),
+  nameEn: z.string().trim().min(1).max(120),
+  nameHi: z.string().trim().max(120).optional().nullable(),
+  sortOrder: z.number().int().default(0),
+});
+export type SubtopicInput = z.infer<typeof subtopicSchema>;
+
+export const examSubjectSchema = z.object({
+  examId: z.string().min(1),
+  subjectId: z.string().min(1),
+  displayNameEn: z.string().trim().max(120).optional().nullable(),
+  displayNameHi: z.string().trim().max(120).optional().nullable(),
+  sortOrder: z.number().int().default(0),
+  active: z.boolean().default(true),
+});
+export type ExamSubjectInput = z.infer<typeof examSubjectSchema>;
+
+export const examSyllabusNodeSchema = z.object({
+  examId: z.string().min(1),
+  parentId: z.string().optional().nullable(),
+  nodeType: z.enum(['SUBJECT', 'CHAPTER', 'TOPIC', 'SUBTOPIC']),
+  subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  subtopicId: z.string().optional().nullable(),
+  titleEn: z.string().trim().min(1).max(160),
+  titleHi: z.string().trim().max(160).optional().nullable(),
+  officialCode: z.string().trim().max(60).optional().nullable(),
+  weightagePercent: z.number().min(0).max(100).optional().nullable(),
+  sortOrder: z.number().int().default(0),
+  active: z.boolean().default(true),
+});
+export type ExamSyllabusNodeInput = z.infer<typeof examSyllabusNodeSchema>;
+
+export const questionPassageSchema = z.object({
+  refId: z.string().trim().max(80).optional().nullable(),
+  titleEn: z.string().trim().max(240).optional().nullable(),
+  titleHi: z.string().trim().max(240).optional().nullable(),
+  bodyEn: z.string().trim().min(1).max(30000),
+  bodyHi: z.string().trim().max(30000).optional().nullable(),
+  contentBlocks: z.array(contentBlockSchema).optional().nullable(),
+  contentBlocksHi: z.array(contentBlockSchema).optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+});
+export type QuestionPassageInput = z.infer<typeof questionPassageSchema>;
 
 // ---------- Questions ----------
 
 export const OPTION_LABELS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 
-export const questionOptionSchema = z.object({
-  label: z.enum(OPTION_LABELS),
-  textEn: z.string().trim().min(1).max(5000),
-  textHi: optionalText,
-});
+export const questionOptionSchema = z
+  .object({
+    label: z.enum(OPTION_LABELS),
+    textEn: z.string().trim().max(5000),
+    textHi: optionalText,
+    imageUrl: z.string().max(500).optional().nullable(),
+    contentBlocks: z.array(contentBlockSchema).optional().nullable(),
+  })
+  .superRefine((o, ctx) => {
+    if (!o.textEn && !o.imageUrl && !o.contentBlocks?.length) {
+      ctx.addIssue({ code: 'custom', path: ['textEn'], message: 'Option text, image, or contentBlocks is required' });
+    }
+  });
 
 export const questionSchema = z
   .object({
@@ -135,7 +206,10 @@ export const questionSchema = z
     difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']),
     examId: z.string().optional().nullable(),
     subjectId: z.string(),
+    chapterId: z.string().optional().nullable(),
     topicId: z.string().optional().nullable(),
+    subtopicId: z.string().optional().nullable(),
+    passageId: z.string().optional().nullable(),
     classLevel: z.number().int().min(1).max(12).optional().nullable(),
     textEn: z.string().trim().min(1).max(20000),
     textHi: optionalText,
@@ -143,6 +217,18 @@ export const questionSchema = z
     solutionHi: optionalText,
     imageUrl: z.string().max(500).optional().nullable(),
     solutionImageUrl: z.string().max(500).optional().nullable(),
+    contentBlocks: z.array(contentBlockSchema).optional().nullable(),
+    solutionBlocks: z.array(contentBlockSchema).optional().nullable(),
+    solutionDetails: solutionDetailsSchema.optional().nullable(),
+    answerSpec: answerSpecSchema.optional().nullable(),
+    expectedTimeSec: z.number().int().min(1).max(3600).optional().nullable(),
+    misconceptionTags: z.array(z.string().trim().max(60)).max(30).default([]),
+    canonicalQuestionId: z.string().optional().nullable(),
+    sourceDifficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+    estimatedDifficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+    licenceStatus: z.enum(['UNVERIFIED', 'PENDING_REVIEW', 'CLEARED', 'RESTRICTED', 'OWNED']).optional(),
+    contentVerified: z.boolean().optional(),
+    publishEligible: z.boolean().optional(),
     options: z.array(questionOptionSchema).max(6).default([]),
     correctLabels: z.array(z.enum(OPTION_LABELS)).default([]),
     correctNumeric: z.number().optional().nullable(),
@@ -156,16 +242,39 @@ export const questionSchema = z
   .superRefine((q, ctx) => validateQuestionAnswer(q, ctx));
 export type QuestionInput = z.infer<typeof questionSchema>;
 
+export const questionRelationSchema = z.object({
+  questionId: z.string().min(1),
+  relatedQuestionId: z.string().min(1),
+  relationType: z.enum(['SIMILAR', 'PREREQUISITE', 'SAME_CONCEPT_DIFFERENT_PATTERN', 'PROGRESSIVE']),
+  score: z.number().min(0).max(1).default(1.0),
+  reason: z.string().trim().max(300).optional().nullable(),
+});
+export type QuestionRelationInput = z.infer<typeof questionRelationSchema>;
+
+export const questionErrorReportCreateSchema = z.object({
+  reasonCode: z.string().trim().min(2).max(60),
+  description: z.string().trim().min(5).max(2000),
+});
+export type QuestionErrorReportCreateInput = z.infer<typeof questionErrorReportCreateSchema>;
+
+export const questionErrorReportResolveSchema = z.object({
+  status: z.enum(['OPEN', 'TRIAGED', 'FIXED', 'DISMISSED']),
+  resolutionNote: z.string().trim().max(1000).optional().nullable(),
+});
+export type QuestionErrorReportResolveInput = z.infer<typeof questionErrorReportResolveSchema>;
+
 type AnswerFields = {
   type: 'MCQ_SINGLE' | 'MCQ_MULTI' | 'NUMERIC';
   options: { label: string }[];
   correctLabels: string[];
   correctNumeric?: number | null;
+  answerSpec?: AnswerSpec | null;
 };
 
 export function validateQuestionAnswer(q: AnswerFields, ctx: z.RefinementCtx) {
   if (q.type === 'NUMERIC') {
-    if (q.correctNumeric == null || Number.isNaN(q.correctNumeric)) {
+    const hasNumericSpec = q.answerSpec != null && q.answerSpec.kind.startsWith('NUMERIC_');
+    if (!hasNumericSpec && (q.correctNumeric == null || Number.isNaN(q.correctNumeric))) {
       ctx.addIssue({ code: 'custom', path: ['correctNumeric'], message: 'Numeric answer is required' });
     }
     return;
@@ -257,7 +366,16 @@ export const tournamentSchema = z
     refundPolicyHi: optionalText,
     examId: z.string().optional().nullable(),
     subjectId: z.string().optional().nullable(),
+    chapterId: z.string().optional().nullable(),
+    topicId: z.string().optional().nullable(),
     testId: z.string().optional().nullable(),
+    eventCategory: z.enum(['STANDARD', 'DAILY_SUBJECT', 'WEEKLY_CHAMPIONSHIP', 'MONTHLY_OLYMPIAD', 'NATIONAL_MOCK', 'COLLEGE_CHAMPIONSHIP', 'INSTITUTION', 'TEAM', 'SEASON_FINAL']).default('STANDARD'),
+    institutionName: z.string().trim().max(120).optional().nullable(),
+    sponsorId: z.string().optional().nullable(),
+    seasonId: z.string().optional().nullable(),
+    isTeamEvent: z.boolean().default(false),
+    maxTeamSize: z.number().int().min(2).max(20).optional().nullable(),
+    creatorUserId: z.string().optional().nullable(),
     format: z.enum(['MASS', 'KNOCKOUT', 'LEAGUE', 'DUEL']),
     entryMode: z.enum(['FREE', 'PAID']),
     entryFeePaise: z.number().int().min(0).default(0),
@@ -414,3 +532,165 @@ export const aiExplainQuestionSchema = z.object({
   language: z.enum(['EN', 'HI']).default('EN'),
 });
 export type AiExplainQuestionInput = z.infer<typeof aiExplainQuestionSchema>;
+
+// ---------- Student Practice ----------
+
+export const practiceSessionCreateSchema = z.object({
+  mode: z.enum([
+    'LEARN',
+    'PRACTICE',
+    'EXAM',
+    'SPEED',
+    'PYQ',
+    'ADAPTIVE',
+    'MISTAKE',
+    'REVISION',
+    'CUSTOM',
+  ]),
+  titleEn: z.string().trim().min(1).max(160).optional(),
+  titleHi: z.string().trim().max(160).optional().nullable(),
+  examId: z.string().optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  subtopicId: z.string().optional().nullable(),
+  passageId: z.string().optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+  examYear: z.number().int().min(1980).max(2035).optional().nullable(),
+  count: z.number().int().min(1).max(100).default(15),
+  timeLimitSec: z.number().int().min(30).max(14400).optional().nullable(),
+  includeSolved: z.boolean().default(false),
+  onlyBookmarked: z.boolean().default(false),
+  bilingualOnly: z.boolean().default(false),
+  hasShortcut: z.boolean().default(false),
+  language: z.enum(['EN', 'HI']).optional(),
+});
+export type PracticeSessionCreateInput = z.infer<typeof practiceSessionCreateSchema>;
+
+export const practiceAnswerSubmitSchema = z.object({
+  questionId: z.string().min(1),
+  selectedLabels: z.array(z.string().trim().min(1).max(8)).max(6).default([]),
+  numericValue: z.number().finite().optional().nullable(),
+  skipped: z.boolean().default(false),
+  hintsUsed: z.number().int().min(0).max(10).default(0),
+  mistakeCategory: z.enum(['CONCEPTUAL', 'CALCULATION', 'MISREADING', 'GUESS', 'TIME_PRESSURE']).optional().nullable(),
+  timeSpentSec: z.number().int().min(0).max(36000).default(0),
+  bookmark: z.boolean().optional(),
+});
+export type PracticeAnswerSubmitInput = z.infer<typeof practiceAnswerSubmitSchema>;
+
+// ---------- Compete Preferences & Configuration ----------
+
+export const competePreferencesSchema = z.object({
+  examId: z.string().optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  subtopicId: z.string().optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+  language: z.enum(['EN', 'HI', 'BILINGUAL']).default('EN'),
+  format: z.enum([
+    'QUICK_BATTLE',
+    'EXAM_BATTLE',
+    'SUBJECT_BATTLE',
+    'CHAPTER_BATTLE',
+    'TOPIC_BATTLE',
+    'SPEED_BATTLE',
+    'ACCURACY_BATTLE',
+    'PYQ_BATTLE',
+    'FRIEND_CHALLENGE',
+    'DAILY_BATTLE',
+    'GHOST_BATTLE',
+  ]).default('QUICK_BATTLE'),
+  questionCount: z.number().int().min(3).max(25).default(5),
+});
+export type CompetePreferencesInput = z.infer<typeof competePreferencesSchema>;
+
+export const friendChallengeCreateSchema = z.object({
+  examId: z.string().optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  subtopicId: z.string().optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+  language: z.enum(['EN', 'HI', 'BILINGUAL']).default('EN'),
+  questionCount: z.number().int().min(3).max(20).optional(),
+  ranked: z.boolean().optional(),
+});
+export type FriendChallengeCreateInput = z.infer<typeof friendChallengeCreateSchema>;
+
+export const legalPolicyVersionSchema = z.object({
+  policyKey: z.string().trim().min(2).max(80),
+  jurisdiction: z.string().trim().toUpperCase().min(2).max(16).default('IN'),
+  version: z.number().int().min(1).optional(),
+  titleEn: z.string().trim().min(3).max(160),
+  titleHi: z.string().trim().max(160).optional().nullable(),
+  summaryEn: z.string().trim().min(3).max(2000),
+  summaryHi: z.string().trim().max(2000).optional().nullable(),
+  documentUrl: z.string().trim().max(500).optional().nullable(),
+  documentHash: z.string().trim().max(128).optional().nullable(),
+  rules: z.record(z.string(), z.unknown()).default({}),
+  effectiveFrom: isoDate.optional().nullable(),
+  effectiveTo: isoDate.optional().nullable(),
+});
+export type LegalPolicyVersionInput = z.infer<typeof legalPolicyVersionSchema>;
+
+export const sponsorSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(60),
+  name: z.string().trim().min(2).max(120),
+  logoUrl: z.string().trim().max(500).optional().nullable(),
+  websiteUrl: z.string().trim().max(500).optional().nullable(),
+  contactEmail: z.string().trim().max(160).optional().nullable(),
+  budgetPaise: z.number().int().min(0).default(0),
+  active: z.boolean().default(true),
+});
+export type SponsorInput = z.infer<typeof sponsorSchema>;
+
+export const dailyChallengeSchema = z.object({
+  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  titleEn: z.string().trim().min(3).max(140),
+  titleHi: z.string().trim().max(140).optional().nullable(),
+  descriptionEn: z.string().trim().max(500).optional().nullable(),
+  descriptionHi: z.string().trim().max(500).optional().nullable(),
+  examId: z.string().optional().nullable(),
+  subjectId: z.string().optional().nullable(),
+  chapterId: z.string().optional().nullable(),
+  topicId: z.string().optional().nullable(),
+  difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().nullable(),
+  targetCount: z.number().int().min(1).max(20).default(1),
+  metric: z.enum(['COMPLETE_BATTLES', 'WIN_BATTLES', 'CORRECT_ANSWERS']).default('COMPLETE_BATTLES'),
+  minAccuracy: z.number().int().min(0).max(100).optional().nullable(),
+  xpReward: z.number().int().min(0).max(1000).default(30),
+  badgeLabelEn: z.string().trim().max(80).optional().nullable(),
+  badgeLabelHi: z.string().trim().max(80).optional().nullable(),
+  active: z.boolean().default(true),
+});
+export type DailyChallengeInput = z.infer<typeof dailyChallengeSchema>;
+
+export const competeSeasonSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(60),
+  nameEn: z.string().trim().min(3).max(120),
+  nameHi: z.string().trim().max(120).optional().nullable(),
+  startsAt: isoDate,
+  endsAt: isoDate,
+  active: z.boolean().default(true),
+  rewardsConfig: z.record(z.string(), z.unknown()).default({}),
+});
+export type CompeteSeasonInput = z.infer<typeof competeSeasonSchema>;
+
+export const cosmeticItemSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/).max(60),
+  category: z.enum(['FRAME', 'AVATAR_THEME', 'ENTRANCE', 'TITLE', 'TWI_COSTUME']),
+  titleEn: z.string().trim().min(2).max(100),
+  titleHi: z.string().trim().max(100).optional().nullable(),
+  descriptionEn: z.string().trim().max(400).optional().nullable(),
+  descriptionHi: z.string().trim().max(400).optional().nullable(),
+  previewColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#F59E0B'),
+  assetKey: z.string().trim().max(200).optional().nullable(),
+  coinPrice: z.number().int().min(0).max(100_000).default(0),
+  seasonId: z.string().optional().nullable(),
+  isSeasonPass: z.boolean().default(false),
+  active: z.boolean().default(true),
+  sortOrder: z.number().int().min(0).max(1000).default(0),
+});
+export type CosmeticItemInput = z.infer<typeof cosmeticItemSchema>;

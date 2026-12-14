@@ -13,11 +13,15 @@ import { MonitoringService } from './admin/services';
 import { requestMonitor } from './admin/request-monitor';
 import { TelemetryService } from './telemetry/telemetry.service';
 import { AppModule } from './app.module';
+import { AdaptiveScheduler } from './common/adaptive-scheduler';
 import { RedisIoAdapter } from './common/redis-io.adapter';
 import { lifecycle } from './common/lifecycle';
 import { validateProductionEnvironment } from './common/production-env';
 import { requestId } from './common/request-id';
-import { UPLOAD_DIR } from './common/storage.service';
+import { runtimeMetrics } from './common/runtime-metrics';
+import { StorageService, UPLOAD_DIR } from './common/storage.service';
+import { StructuredLogger } from './common/structured-logger';
+import type { NextFunction, Request, Response } from 'express';
 
 // Node 20 terminates the process on an unhandled rejection. A stray failure in one background job must not take the
 // whole API (and every exam in progress) down, so log it. A truly unexpected exception leaves the process in an unknown
@@ -32,7 +36,10 @@ process.on('uncaughtException', (err) => {
 
 async function bootstrap() {
   validateProductionEnvironment(process.env);
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    rawBody: true,
+    ...(process.env.NODE_ENV === 'production' ? { logger: new StructuredLogger() } : {}),
+  });
   app.set('trust proxy', 1);
   // `simple` = Node's flat querystring: `?q[]=a&q[b]=c` stays plain strings instead of becoming arrays/objects that reach the database layer.
   app.set('query parser', 'simple');
@@ -59,8 +66,30 @@ async function bootstrap() {
   app.enableCors({ origin: corsOrigin, credentials: true, exposedHeaders: ['x-request-id', 'retry-after', 'x-visitor-id'] });
   app.useWebSocketAdapter(new RedisIoAdapter(app));
   app.useStaticAssets(UPLOAD_DIR, { prefix: '/uploads/', maxAge: '7d', index: false });
+  const publicStorage = app.get(StorageService);
+  if (publicStorage.isExternalEnabled()) {
+    app.use('/uploads', (req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      let relKey = '';
+      try {
+        relKey = decodeURIComponent(req.path).replace(/^\/+/, '');
+      } catch {
+        return next();
+      }
+      if (!relKey) return next();
+      void publicStorage.readPublic(relKey).then((obj) => {
+        if (!obj) return next();
+        res.setHeader('Content-Type', obj.mime);
+        res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (req.method === 'HEAD') res.status(200).end();
+        else res.status(200).send(obj.data);
+      }).catch(() => next());
+    });
+  }
   const port = Number(process.env.PORT ?? 4000);
-  await app.listen(port, '0.0.0.0');
+  const host = process.env.HOST?.trim() || '0.0.0.0';
+  await app.listen(port, host);
   // Must exceed the load balancer's idle timeout (nginx/ALB/Railway ~60s); Node's 5s default closes sockets the proxy still
   // considers open, which surfaces as sporadic 502s under bursty traffic.
   const server = app.getHttpServer() as import('http').Server;
@@ -78,15 +107,25 @@ async function bootstrap() {
     if (shuttingDown) return;
     shuttingDown = true;
     lifecycle.draining = true;
+    AdaptiveScheduler.stopAll();
     Logger.log(`${signal} received: draining`, 'Bootstrap');
     const delay = Number(process.env.SHUTDOWN_DELAY_MS ?? 0);
     if (delay > 0) await new Promise((r) => setTimeout(r, delay));
     const drained = new Promise<void>((resolve) => server.close(() => resolve()));
     // Connections that finish a request during the drain become idle afterwards; keep sweeping them until the server is closed.
     const sweep = setInterval(() => server.closeIdleConnections?.(), 200);
-    void drained.then(() => clearInterval(sweep));
-    const limit = Number(process.env.SHUTDOWN_TIMEOUT_MS ?? 25_000);
-    await Promise.race([drained, new Promise((r) => setTimeout(r, limit))]);
+    sweep.unref?.();
+    const limit = Number(process.env.SHUTDOWN_TIMEOUT_MS ?? 15_000);
+    await Promise.race([
+      drained,
+      new Promise<void>((r) => {
+        const t = setTimeout(r, limit);
+        t.unref?.();
+      }),
+    ]);
+    clearInterval(sweep);
+    await AdaptiveScheduler.drainAll(5_000);
+    Logger.log(`Shutdown metrics snapshot: ${JSON.stringify(runtimeMetrics.snapshot())}`, 'Bootstrap');
     try {
       await app.close();
     } catch (e) {
@@ -96,6 +135,6 @@ async function bootstrap() {
   };
   process.once('SIGTERM', () => void shutdown('SIGTERM'));
   process.once('SIGINT', () => void shutdown('SIGINT'));
-  Logger.log(`API listening on :${port}`, 'Bootstrap');
+  Logger.log(`API listening on ${host}:${port}`, 'Bootstrap');
 }
 void bootstrap();

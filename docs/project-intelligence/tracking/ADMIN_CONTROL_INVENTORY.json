@@ -1,0 +1,559 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.626208+00:00",
+  "summary": {
+    "admin_control_panels": 33,
+    "app_config_keys": 25,
+    "total_controls_cataloged": 58
+  },
+  "admin_control_panels": [
+    {
+      "domain": "2.1 Core Shell, Auth, Dashboards & Governance",
+      "page_component": "Layout (Layout.tsx)",
+      "route": "Global shell",
+      "controls_summary": "Collapsible sidebar (33 links), mobile drawer focus trap, appearance toggle, `Sign out`, `PageAccess` route blocker",
+      "guard_permission": "Session active",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-001)",
+      "doc_link": "[ADMIN-OVERVIEW.md](./ADMIN-OVERVIEW.md)"
+    },
+    {
+      "domain": "2.1 Core Shell, Auth, Dashboards & Governance",
+      "page_component": "DashboardPage (Dashboard.tsx)",
+      "route": "/",
+      "controls_summary": "Refresh, 5 attention links, 5 quick-action links, 6 KPIs, Top 10 Exams chart, 5 upcoming tournaments, 5-status review cards",
+      "guard_permission": "dashboard.view + item perms",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-008)",
+      "doc_link": "[DASHBOARD.md](./pages/DASHBOARD.md)"
+    },
+    {
+      "domain": "2.1 Core Shell, Auth, Dashboards & Governance",
+      "page_component": "AdminsPage (Admins.tsx)",
+      "route": "/admins",
+      "controls_summary": "Admin table, role dropdown (`confirm()`), `Enable`/`Disable` toggle (blocks self-edit), `New admin` modal (10\u201372B pw), Role Matrix reference",
+      "guard_permission": "admins.manage",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[ADMINS.md](./pages/ADMINS.md)"
+    },
+    {
+      "domain": "2.1 Core Shell, Auth, Dashboards & Governance",
+      "page_component": "AuditPage (Audit.tsx)",
+      "route": "/audit",
+      "controls_summary": "Entity dropdown (33 of ~55 entities), search `q`, Pager (30/pg), `Details` JSON modal, browser session telemetry panel + JSON bundle copy",
+      "guard_permission": "audit.read",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-031)",
+      "doc_link": "[AUDIT.md](./pages/AUDIT.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "TaxonomyPage (Taxonomy.tsx)",
+      "route": "/taxonomy",
+      "controls_summary": "Dual tabs (`canonical`, `syllabus`), Hindi coverage strip + `Missing Hindi only`, 7 CRUD dialogs (`Subject`, `Chapter`, `Topic`, `Subtopic`, `Exam`, `ExamSubject`, recursive `SyllabusNode`), live public exam counts check",
+      "guard_permission": "content.read / content.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[TAXONOMY.md](./pages/TAXONOMY.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "QuestionsPage (Questions.tsx) + AiQuestionGeneratorModal",
+      "route": "/questions",
+      "controls_summary": "9-cell KPI strip (`ADM-002` errors link), 16+ URL filters, keyset+offset pagination, sticky bulk bar (`Set Licence Status`, `Bulk Classify`, `Verify Content`, `SUBMIT`/`APPROVE`/`REJECT`/`RETIRE`), `QuestionInspectorDialog`, AI batch generator modal",
+      "guard_permission": "content.read / content.write / content.review",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH, ADM-002)",
+      "doc_link": "[QUESTIONS.md](./pages/QUESTIONS.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "QuestionEditorPage (QuestionEditor.tsx) + QuestionContentRenderer",
+      "route": "/questions/new, /questions/:id",
+      "controls_summary": "5 `LedgerSection` blocks (taxonomy + multi-exam `classifications[]` + `PassageCreateDialog`, AI Enhance diff modal, EN/HI `ContentBlocksBuilder` + `TableBlockEditor`, 4 `NUMERIC` modes or 2\u20136 options w/ compact blocks, 6-tab `solutionDetails`, provenance/assets/telemetry), Review workflow (`SUBMIT`/`APPROVE`/`REJECT`/`RETIRE`/`REOPEN`), Delete modal, `RelatedQuestionsPanel`, `VersionInspectorDialog`, sticky `QuestionFullPreview`",
+      "guard_permission": "content.read / content.write / content.review",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-012)",
+      "doc_link": "[QUESTION-EDITOR.md](./pages/QUESTION-EDITOR.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "QuestionQueuesPage (QuestionQueues.tsx)",
+      "route": "/questions/queues",
+      "controls_summary": "5-metric backlog strip, 3 tabs (`Verification Queue` inline inspector + 4-eyes approve/reject, `Duplicates & Canonical Mapping` merge/mark distinct, `Student Error Reports` triage/resolve)",
+      "guard_permission": "content.read / content.write / content.review",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH, ADM-002)",
+      "doc_link": "[QUESTION-QUEUES.md](./pages/QUESTION-QUEUES.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "QuestionEnrichmentPage (QuestionEnrichment.tsx)",
+      "route": "/questions/enrichment",
+      "controls_summary": "3 tabs: `AI Enrichment` (batch classify, independent key-disputing solutions, curriculum linker w/ Dry Run), `Hindi Translations` (tier priority queue, math parity check, review), `Licence Gatekeeper` (3-part gate bulk clearance)",
+      "guard_permission": "content.read / content.write / content.review",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-014, ADM-016)",
+      "doc_link": "[QUESTION-ENRICHMENT.md](./pages/QUESTION-ENRICHMENT.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "QuestionAnalyticsPage (QuestionAnalytics.tsx)",
+      "route": "/questions/analytics",
+      "controls_summary": "Exam, Subject, minAttempts, limit (`5..100`), `Hardest` vs `Lowest Accuracy` mode, 4 sortable psychometric tables",
+      "guard_permission": "content.read",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[QUESTION-ANALYTICS.md](./pages/QUESTION-ANALYTICS.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "ImportPage (Import.tsx)",
+      "route": "/questions/import",
+      "controls_summary": "Tab 1: v5 Bulk Dataset Jobs (`sourceDir`, `batchSize`, `limit`, `includeHeld`, `syncDryRun`, 6 preflight/stage ops, 2.5s job polling, commit/resume/pause/rollback, staging rows); Tab 2: CSV/XLSX (`5,000` rows) + ZIP (`50 MB`) validate/commit/undo + templates",
+      "guard_permission": "content.read / content.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[IMPORT.md](./pages/IMPORT.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "TestsPage (Tests.tsx)",
+      "route": "/tests",
+      "controls_summary": "Search `q`, `status`, `kind` filters, `+ New test` CTA",
+      "guard_permission": "content.read / content.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[TESTS.md](./pages/TESTS.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "TestEditorPage (TestEditor.tsx)",
+      "route": "/tests/new, /tests/:id",
+      "controls_summary": "Metadata (`ProctorOptionsEditor`, maxAttempts, answerKeyPolicy, toggles, instructions), Multi-section builder w/ marks overrides, `QuestionPicker` + Auto-pick (`assemble`), Duplicate, Publish/Archive/Draft, attempt freeze lock",
+      "guard_permission": "content.read / content.write / content.review",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-013)",
+      "doc_link": "[TEST-EDITOR.md](./pages/TEST-EDITOR.md)"
+    },
+    {
+      "domain": "2.2 Content, Ingestion, Taxonomy & Storefront",
+      "page_component": "StorePage & SeriesEditorPage (Store.tsx)",
+      "route": "/store, /store/series/new, /store/series/:id",
+      "controls_summary": "5 tabs (`Series`, `Collections`, `Discount Events` w/ 30s clock & image upload, `Merchandising` 12-section order + `STORE_CAROUSEL` banners, `Coupons`); `SeriesEditorPage` tests attach, publish/archive, and `Grant Access`",
+      "guard_permission": "content.read + store.write + cms.write + finance.read + config.read",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-015)",
+      "doc_link": "[STORE.md](./pages/STORE.md)"
+    },
+    {
+      "domain": "2.3 Competition Management",
+      "page_component": "TournamentsPage (Tournaments.tsx)",
+      "route": "/tournaments",
+      "controls_summary": "Search `q`, status filter (omits `REWARDS_APPROVED`), `+ New tournament`, list table",
+      "guard_permission": "tournament.read / tournament.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[TOURNAMENTS.md](./pages/TOURNAMENTS.md)"
+    },
+    {
+      "domain": "2.3 Competition Management",
+      "page_component": "TournamentEditorPage (TournamentEditor.tsx)",
+      "route": "/tournaments/new, /tournaments/:id",
+      "controls_summary": "Basics, Schedule, Entry/Prize tiers, `AudiencePicker` (missing `requiresVerifiedEmail` UI toggle `ADM-010`), Transparency rules, `ProctorOptionsEditor`, Transitions + Rule-change disclosure modal, Duplicate/Delete",
+      "guard_permission": "tournament.read / tournament.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-010)",
+      "doc_link": "[TOURNAMENT-EDITOR.md](./pages/TOURNAMENT-EDITOR.md)"
+    },
+    {
+      "domain": "2.3 Competition Management",
+      "page_component": "DuelsPage (Duels.tsx), PaidDuelsPanel (PaidDuels.tsx), PaidBotControls",
+      "route": "/duels",
+      "controls_summary": "`PaidBotControls` (`duels.bots` + `duels.paid`), `coin` tab (`PaidDuelsPanel`: create batch, live/pause/close, `+10 rooms`, room cancel & refund), `free` tab (10s stats, recent duels, Bot Persona CRUD + `+500` / `+1000 All`)",
+      "guard_permission": "tournament.read / tournament.write + config.read / config.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-009)",
+      "doc_link": "[DUELS.md](./pages/DUELS.md), [PAID-DUELS.md](./pages/PAID-DUELS.md)"
+    },
+    {
+      "domain": "2.3 Competition Management",
+      "page_component": "ProctoringPage (Proctoring.tsx), LiveProctorVideo",
+      "route": "/proctoring",
+      "controls_summary": "`/proctor` Socket.IO live patch, Scope selector, 3 tabs (`Live Wall` / fullscreen cards, `Flags` Confirm/Dismiss, `Banned Devices` Lift), `SessionDrawer` (LiveKit WebRTC camera+screen, canvas evidence capture, 8 human actions)",
+      "guard_permission": "proctor.view / proctor.act",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[PROCTORING.md](./pages/PROCTORING.md)"
+    },
+    {
+      "domain": "2.3 Competition Management",
+      "page_component": "ResultsPage (Results.tsx)",
+      "route": "/tournaments/:id/results",
+      "controls_summary": "15s poll, Active Attempts warn/signals, Provisional Generate/Finalize/Reopen, Adjust/DQ/Reinstate modal, Version History, Bulk Reward Bar (`APPROVE`, `MARK_PAID`, `PAY_COINS`, `WITHHOLD`)",
+      "guard_permission": "tournament.read / results.write / finance.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[RESULTS.md](./pages/RESULTS.md)"
+    },
+    {
+      "domain": "2.4 Financial Management & Analytics",
+      "page_component": "FinancePage, OrderDetailPage (Finance.tsx)",
+      "route": "/finance, /finance/orders/:id",
+      "controls_summary": "5 tabs (`Overview` + Reconciliation + Gateways, `Orders` w/ filters & Pager, `Refunds` w/ four-eyes Approve/Second Approval/Reject, `Ledger` 12 accounts + stream, `Webhooks`); Order refund request modal",
+      "guard_permission": "finance.read / finance.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[FINANCE.md](./pages/FINANCE.md)"
+    },
+    {
+      "domain": "2.4 Financial Management & Analytics",
+      "page_component": "WalletPage (Wallet.tsx)",
+      "route": "/wallet",
+      "controls_summary": "30s overview w/ liability drift warning, 5 tabs (`Redemptions` 20s poll + shipping CSV + UPI/Merch/Voucher action modal, `Rewards` CRUD + image upload + `VoucherCodes` bulk importer, `Coin Packs` CRUD, `Student Wallets` search/adjust/freeze, `3-Tier Referrals` stats)",
+      "guard_permission": "wallet.read / wallet.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH, ADM-019)",
+      "doc_link": "[WALLET.md](./pages/WALLET.md)"
+    },
+    {
+      "domain": "2.4 Financial Management & Analytics",
+      "page_component": "PaymentOperations (PaymentOperations.tsx)",
+      "route": "/payments",
+      "controls_summary": "7 tabs (`Overview`, `Providers` 60s health, `Settlements` reconcile, `Chargebacks` evidence/resolve, `Refunds` secondary `RefundWorkflow` flow, `PCI Compliance` 5 checks update, `Analytics` 30d SVG chart)",
+      "guard_permission": "payments.read / payments.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-017, ADM-018)",
+      "doc_link": "[PAYMENT-OPERATIONS.md](./pages/PAYMENT-OPERATIONS.md)"
+    },
+    {
+      "domain": "2.4 Financial Management & Analytics",
+      "page_component": "BusinessIntelligence (BusinessIntelligence.tsx)",
+      "route": "/business",
+      "controls_summary": "Window selector (`1d..90d`), 6 tabs (`Revenue` + CSV/JSON export, `Users` retention grid, `Features`, `Funnels`, `LTV`, `Experiments`)",
+      "guard_permission": "analytics.read *(needs monitoring.read + config.read)*",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-007)",
+      "doc_link": "[BUSINESS-INTELLIGENCE.md](./pages/BUSINESS-INTELLIGENCE.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "UsersPage (Users.tsx)",
+      "route": "/users",
+      "controls_summary": "Search (`?q=`), Pager, `UserDetail` modal (identity, dwell/Pet metrics `ADM-028`, device/network telemetry, attempts/orders/access/tickets/audit, Suspend/Reinstate)",
+      "guard_permission": "users.read / users.write + optional analytics/finance/support.read",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-028)",
+      "doc_link": "[USERS.md](./pages/USERS.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "UserIntelligence (UserIntelligence.tsx)",
+      "route": "/users/intelligence",
+      "controls_summary": "8 tabs (`Overview` 30s, `Pages & Timing`, `User Search`, `User Journey` w/ CSV/JSON export, `Session Replay` missing play timer `ADM-029`, `Funnel Builder`, `Cohort Retention`, `Heatmaps` SVG) + `UserOverviewModal`",
+      "guard_permission": "analytics.read *(masked by /users bug ADM-001)*",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-001, ADM-028..030)",
+      "doc_link": "[USER-INTELLIGENCE.md](./pages/USER-INTELLIGENCE.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "NotificationsPage (Notifications.tsx)",
+      "route": "/notifications, /announcements *(alias)*",
+      "controls_summary": "5 tabs: `Compose` (CSV/audience/segment/schedule/preview/send + phone preview), `Campaigns` (5s poll, cancel), `Templates` (inline enable, bilingual edit, reset), `Deliveries` (5s poll), `Push Setup` (10s poll + test push)",
+      "guard_permission": "support.read / notify.send + optional content/tournament.read",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[NOTIFICATIONS.md](./pages/NOTIFICATIONS.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "SecurityDashboard + ThreatMap",
+      "route": "/security",
+      "controls_summary": "7 tabs (`Overview` + 30s live SVG map, `IP Blocks`, `Device Bans`, `Rate Limits`, `WAF Rules` + `Test WAF Sandbox`, `Fraud Alerts` + `Scan` + `Verify Coin Integrity`, `OWASP Top 10`), 7 modals",
+      "guard_permission": "security.read / security.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-020..022)",
+      "doc_link": "[SECURITY-DASHBOARD.md](./pages/SECURITY-DASHBOARD.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "IncidentResponse + IncidentForm/Timeline",
+      "route": "/incidents, /runbooks, /maintenance, /alerts",
+      "controls_summary": "5 tabs (`Incidents` + timeline/runbook/status, `Runbooks` CRUD + run, `Maintenance` CRUD + active banner, `Alert Rules` CRUD + `Evaluate Now`, `Post-Mortems` CRUD + publish)",
+      "guard_permission": "incidents.read / incidents.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-023, ADM-024)",
+      "doc_link": "[INCIDENT-RESPONSE.md](./pages/INCIDENT-RESPONSE.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "ApiMonitoring (ApiMonitoring.tsx) + MetricWidget",
+      "route": "/monitoring",
+      "controls_summary": "7 tabs (`Live` 10s, `Latency`, `Errors`, `Throughput`, `Dependencies`, `SLOs` 60s, `Dashboards` stub `ADM-005`)",
+      "guard_permission": "monitoring.read / monitoring.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-005, ADM-006)",
+      "doc_link": "[API-MONITORING.md](./pages/API-MONITORING.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "DataExport (DataExport.tsx)",
+      "route": "/exports, /gdpr",
+      "controls_summary": "5 tabs (`Export Jobs` 15s poll, `GDPR / CCPA`, `Scheduled Exports` + `Run All Due Now`, `Retention Policies` + `Run Retention Now`, `New Export`)",
+      "guard_permission": "exports.read / exports.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-025..027)",
+      "doc_link": "[DATA-EXPORT.md](./pages/DATA-EXPORT.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "CmsPage (Cms.tsx)",
+      "route": "/cms",
+      "controls_summary": "`BannerList`/`BannerForm` across `HOME_CAROUSEL`, `HERO_CAROUSEL`, `STORE_CAROUSEL`, `EVENT_AD` (5 MiB img / 50 MiB video), `HomeSection` order + bilingual title/enable",
+      "guard_permission": "tournament.read / cms.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (HIGH)",
+      "doc_link": "[CMS.md](./pages/CMS.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "SettingsPage (Settings.tsx)",
+      "route": "/settings",
+      "controls_summary": "Dynamic renderer for all 25 `AppConfig` keys (`#hash` anchor expand, `ArrayEditor`, `SecretInput`, `NumberCsvInput`, `PROCTOR_FLAG_TYPES` grid, `Validate & preview`, optimistic `Save`, `History & Restore`)",
+      "guard_permission": "config.read / config.write",
+      "status_confidence": "PARTIALLY_IMPLEMENTED (HIGH, ADM-009, ADM-014)",
+      "doc_link": "[SETTINGS.md](./pages/SETTINGS.md)"
+    },
+    {
+      "domain": "2.5 Users, Support, Notifications, Security, Operations & App Config",
+      "page_component": "PetStudioPage (PetStudio.tsx) + PetStudioPanels",
+      "route": "/pet-studio",
+      "controls_summary": "Pet companion config draft/publish/restore/kill-switch/simulator/analytics/retrain *(deep internals owned by Agent 10)*",
+      "guard_permission": "config.read / config.write",
+      "status_confidence": "IMPLEMENTED_SOURCE_VERIFIED (MEDIUM \u2014 shell/routes verified)",
+      "doc_link": "[FEATURE-FLAGS-AND-CONFIGURATION.md](./FEATURE-FLAGS-AND-CONFIGURATION.md)"
+    }
+  ],
+  "app_config_keys": [
+    {
+      "key": "pet.published",
+      "admin_editor": "`PetStudioPage` (`/pet-studio`)",
+      "validation_persistence": "Zod `petConfigSchema` + `AppConfig` advisory lock + Redis `'config:changed'`",
+      "public_exposure": "Yes (`SERVER_ONLY` strips rules/experiments)",
+      "runtime_consumers": "`PetService`, mobile `PetProvider`",
+      "ignored_or_notes": "*(Deep internals owned by Pet agent)*",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "pet.draft",
+      "admin_editor": "`PetStudioPage` (`/pet-studio`)",
+      "validation_persistence": "Zod `petConfigSchema` + `AppConfig`",
+      "public_exposure": "No",
+      "runtime_consumers": "`AdminPetController.simulate`, `EnterpriseOperationsController.experiments`",
+      "ignored_or_notes": "Staging config only",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "auth.methods",
+      "admin_editor": "`SettingsPage` (`/settings#auth.methods`)",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`AuthService:55`, mobile `AuthForm.tsx:18`, `phone.tsx:60`",
+      "ignored_or_notes": "Disables email/Google/phone OTP login & UI tabs in real time",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "payments.gateway",
+      "admin_editor": "`SettingsPage` (`SecretInput` masks key/webhook secrets as `'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'`)",
+      "validation_persistence": "Zod + `PaymentsService` `registerValidator` (`:68-76`) + `preserveMaskedSecrets`",
+      "public_exposure": "No",
+      "runtime_consumers": "`PaymentsService:68-108, 265`, `RazorpayProvider`, `MockProvider`",
+      "ignored_or_notes": "**`upiEnabled`, `cardsEnabled`, `netbankingEnabled`** have **zero** runtime consumers (`ADM-009`). `PaytmProvider` throws unimplemented (`providers.ts:303-320`).",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "policy.money",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`TournamentsService`, `RegistrationsService`, `WalletService:442, 490`, mobile `arena.tsx`",
+      "ignored_or_notes": "Controls paid entries, cash rewards & entry-funded prizes (`UPI_CASH` rewards hidden when off)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "policy.age",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`AuthService`, `RegistrationsService`, `ResultsService`, `WalletService`, `ProctoringService`, mobile `onboarding.tsx`",
+      "ignored_or_notes": "**`minorHideRealName`** has **zero** runtime consumers (`results.policy.hideMinorNames` is used instead, `ADM-009`).",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "app.status",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "Mobile root `_layout.tsx:111-134`",
+      "ignored_or_notes": "Shows maintenance / upgrade gate in mobile app, **but API HTTP endpoints are NOT blocked** by `app.status.maintenanceMode` (use `MaintenanceWindow` in `/maintenance` for API 503).",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "features.flags",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`HomeController:190-194`, `DuelsService`, `PaidDuelsService`, `MissionsService`, mobile `(tabs)/_layout.tsx`, `home.tsx`, `arena.tsx`",
+      "ignored_or_notes": "**`hindiContent`** has **zero** runtime consumers (`ADM-009`). Other flags hide tabs, Home sections & Arena features.",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "duels.bots",
+      "admin_editor": "`SettingsPage` & `PaidBotControls` (`/duels`)",
+      "validation_persistence": "Zod + `GET/PATCH /v1/admin/duels/bot-config` (merges partial updates)",
+      "public_exposure": "No",
+      "runtime_consumers": "`DuelsGateway:282, 424, 498, 597-635`, `PaidDuelsService`",
+      "ignored_or_notes": "**`knowsAnswers`** is overridden/hardcoded `true` for **`PAID` duels** (`duels.gateway.ts:607`); free duels honor it.",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "exam.integrity",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`AttemptsService:231,392,417,501,573`, `TournamentsService:152`, mobile `exam/[attemptId].tsx`",
+      "ignored_or_notes": "All 8 fields (grace period, autosave, background limit, screenshot lock, camera/mic thresholds) enforced",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "results.policy",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`AttemptsService`, `PracticeService`, `ResultsService`, `RegistrationsService`, `TournamentsService`, `DuelsService`",
+      "ignored_or_notes": "Enforces multi-select scoring, live leaderboard, appeal window, minor redaction",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "payments.policy",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "No",
+      "runtime_consumers": "`PaymentsService:170,462,568`, `WalletService:647`, `RegistrationsService`",
+      "ignored_or_notes": "Enforces order expiry, fee % ledger booking, dual-approval threshold (`refund` & `UPI_CASH`), paid cancel & waitlist",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "gamification.xp",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`AuthService`, `AttemptsService`, `PracticeService`, `RegistrationsService`, `ResultsService`, `HomeController`",
+      "ignored_or_notes": "All XP award values live",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "gamification.missions",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`MissionsService` (`engagement.services.ts:49`), mobile Home",
+      "ignored_or_notes": "Daily mission goals & rewards live",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "legal.links",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "Mobile `AuthForm.tsx:162-166`",
+      "ignored_or_notes": "Displays Terms & Privacy links when valid HTTPS URLs",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "support.contact",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`StudentController:342` (`ticketsEnabled`), mobile `AuthForm.tsx:134`, `support/index.tsx:37`",
+      "ignored_or_notes": "Enables/disables student ticket submission & support links",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "duels.settings",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes (`xpFromBotDuels` stripped)",
+      "runtime_consumers": "`DuelsService`, `DuelsGateway`, mobile `DuelHub.tsx:115`",
+      "ignored_or_notes": "Controls duel eligibility, timers & XP",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "notifications.schedule",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "No",
+      "runtime_consumers": "`NotificationScheduler:68-77`, `PushWorker:67`",
+      "ignored_or_notes": "All 10 timing, quiet hour (IST), and daily promo-cap fields enforced",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "wallet.settings",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`WalletService`, `PaymentsService`, `ResultsService`, `DuelsService`, `ReferralService`, `GameCoinsService`, mobile Wallet/Store",
+      "ignored_or_notes": "**`topUpCoinsPerRupee`** & **`withdrawalCoinValuePaise`** have **zero** consumers (`coinValuePaise` used exclusively, `ADM-009`). Note: `automaticCoinGrantsEnabled` also gates CoinPack bonuses & Referral bonuses/commissions (`ADM-019`).",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "referral.settings",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`AuthService`, `ReferralService`, `WalletService`, `PetService`, mobile Wallet/Profile",
+      "ignored_or_notes": "Enforces signup bonuses & 3-tier withdrawal commissions (provided `automaticCoinGrantsEnabled=true`)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "crm.copy",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "Mobile `wallet/index.tsx:57`, `wallet/referral.tsx:137-139`",
+      "ignored_or_notes": "**`crm.copy.home` (`bannerTitle`, `bannerSubtitle`)** & **`crm.copy.store` (`heroTitle`, `heroSubtitle`)** have **zero** runtime consumers (`ADM-009`). Only `wallet.redeemNotice` & `referral.*` render.",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "duels.paid",
+      "admin_editor": "`SettingsPage` & `PaidBotControls` (`/duels`)",
+      "validation_persistence": "Zod + `PUT /v1/admin/config/duels.paid`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`PaidDuelsService`, `DuelsGateway`, mobile `arena.tsx`, `CoinDuels.tsx`",
+      "ignored_or_notes": "All limits, adult checks & escrow source rules enforced",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "gamification.coins",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes",
+      "runtime_consumers": "`GameCoinsService`, `XpService`, mobile `home.tsx`, `CoinTools.tsx`, `RewardsCard.tsx`",
+      "ignored_or_notes": "Daily login streak coins & mini-game rewards live",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "proctoring.policy",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "Yes (`SERVER_ONLY` anti-cheat fields stripped)",
+      "runtime_consumers": "`AttemptsService`, `ProctoringService`, `AnswerAnalysisService`, `AttestationService`, mobile `useProctoring`, `check.tsx`",
+      "ignored_or_notes": "Full device attestation, signal thresholds & auto-termination enforced",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "key": "ai.settings",
+      "admin_editor": "`SettingsPage`",
+      "validation_persistence": "Zod + `AppConfig`",
+      "public_exposure": "No",
+      "runtime_consumers": "`AiService:41-47, 104-120`, `StudentAiController`, `AdminAiController`",
+      "ignored_or_notes": "**`provider` (`'coarena' | 'openai' | 'anthropic'`)** is **ignored** (`AiService` always calls Coarena OpenAI-compatible URL; `anthropicBaseUrl` is dead, `ADM-014`). `AiEnrichmentService.translateQuestionToHindi` also logs `process.env.COARENA_MODEL` instead of `ai.settings.model`.",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    }
+  ]
+}

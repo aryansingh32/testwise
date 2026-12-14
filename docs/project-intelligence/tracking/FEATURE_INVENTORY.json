@@ -1,0 +1,557 @@
+{
+  "generated_at_utc": "2026-12-11T22:50:39.627554+00:00",
+  "summary": {
+    "cataloged_features": 32,
+    "matrix_subsystems": 29
+  },
+  "features": [
+    {
+      "feature_id": "FEAT-AUTH-01",
+      "domain": "1. Identity, Onboarding & Access Control",
+      "name": "Email & Password Auth",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "/v1/auth/{login,register,refresh,logout}, Admin /v1/admin/auth/*",
+      "evidence": "`bcrypt` cost 12 (`auth.service.ts:82,129`), 10-fail (student) / 5-fail (admin) Redis lockouts, rotating SHA-256 refresh tokens with 10s grace"
+    },
+    {
+      "feature_id": "FEAT-AUTH-02",
+      "domain": "1. Identity, Onboarding & Access Control",
+      "name": "Firebase Social / Phone Login",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "/v1/auth/firebase, (auth)/{login,register,phone}.tsx",
+      "evidence": "Disabled by default (`auth.methods.google=false`, `phoneOtp=false`); mobile web hides native auth buttons; `verifyIdToken` lacks `checkRevoked: true`"
+    },
+    {
+      "feature_id": "FEAT-AUTH-03",
+      "domain": "1. Identity, Onboarding & Access Control",
+      "name": "Student Onboarding & Minor Gate",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "/v1/me/{onboarding,preferences}, onboarding.tsx, settings.tsx",
+      "evidence": "IST DOB immutability once set, guardian consent enforcement, optional target exam/goal & welcome coins"
+    },
+    {
+      "feature_id": "FEAT-AUTH-04",
+      "domain": "1. Identity, Onboarding & Access Control",
+      "name": "Self-Service Password Reset",
+      "status": "NOT_IMPLEMENTED",
+      "surfaces": "(auth)/login.tsx, support/new.tsx",
+      "evidence": "Login directs forgotten passwords to Support ticket creation (`support@testwise.app`)"
+    },
+    {
+      "feature_id": "FEAT-AUTH-05",
+      "domain": "1. Identity, Onboarding & Access Control",
+      "name": "Admin MFA & RBAC Guard",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "surfaces": "permissions.ts, AdminAuthGuard, Admins.tsx",
+      "evidence": "**9** roles \u00d7 **36** permissions enforced DB-fresh (`0` MFA/2FA support; `ANALYTICS_WRITE` unused)"
+    },
+    {
+      "feature_id": "FEAT-QB-01",
+      "domain": "2. Question Bank, Taxonomy & Content Authoring",
+      "name": "5-Level Canonical Taxonomy & Syllabus",
+      "status": "IMPLEMENTED_AND_RUNTIME_VERIFIED (API+Admin) / BACKEND_ONLY (Mobile syllabus)",
+      "surfaces": "Exam, Subject, Chapter, Topic, Subtopic, ExamSubject, ExamSyllabusNode, Taxonomy.tsx, /v1/catalog/exams/:slug/syllabus",
+      "evidence": "`83,420` DB questions locally across 5-level tree (`3,294` legacy lacks `QuestionClassification` backfill -> `QB-006`)"
+    },
+    {
+      "feature_id": "FEAT-QB-02",
+      "domain": "2. Question Bank, Taxonomy & Content Authoring",
+      "name": "Rich `ContentBlock`, Passages & 7-Kind `AnswerSpec`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (Shared+API+Admin) / LEGACY (Mobile)",
+      "surfaces": "content-blocks.ts, scoring.ts, QuestionContentRenderer.tsx, QuestionEditor.tsx",
+      "evidence": "Admin renders KaTeX/tables/passages/steps/hints; Mobile exam/review uses `formatMath()` regex only and omits blocks/passages/`solutionImageUrl` (`QB-004`)"
+    },
+    {
+      "feature_id": "FEAT-QB-03",
+      "domain": "2. Question Bank, Taxonomy & Content Authoring",
+      "name": "v5 Bulk Import Pipeline & SHA-256 Assets",
+      "status": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "surfaces": "ImportJobsService, questions-cli.ts, Import.tsx",
+      "evidence": "Streaming JSONL commit (`80,126` v5 rows committed locally alongside `3,294` baseline, `10,622` `QuestionAsset`s)"
+    },
+    {
+      "feature_id": "FEAT-QB-04",
+      "domain": "2. Question Bank, Taxonomy & Content Authoring",
+      "name": "AI Enrichment & Hindi Translation Workflow",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (Mocked)",
+      "surfaces": "AiEnrichmentService, AdminAiController, QuestionEnrichment.tsx",
+      "evidence": "Classify, solution+key challenge, Hindi translation review queue; `0` live AI rows locally without Coarena key; key-dispute bug preserves `publishEligible: true` (`QB-013`)"
+    },
+    {
+      "feature_id": "FEAT-QB-05",
+      "domain": "2. Question Bank, Taxonomy & Content Authoring",
+      "name": "Editorial & Licence Publication Gate",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "surfaces": "QuestionsService, QuestionQueues.tsx, TestsService, DuelsService",
+      "evidence": "`PracticeService` enforces `publishEligible`; `TestsService.setStatus` & `TestEditor` ignore it; `DuelsService` falls back past it (`QB-003`)"
+    },
+    {
+      "feature_id": "FEAT-LRN-01",
+      "domain": "3. Learning, Practice & Assessment",
+      "name": "Timed Mock Tests & Sectioned Papers",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "TestsController, AttemptsService, exam/check.tsx, exam/[attemptId].tsx, result/[attemptId].tsx",
+      "evidence": "Frozen `Attempt.paper` JSONB, `FOR UPDATE` autosave/submit locking, grace period cron auto-submit, answer-key policies (`NEVER`/`ON_SUBMIT`/`AFTER_WINDOW`/`FINAL`), `exam` init `startLang` bug (`FE-004`)"
+    },
+    {
+      "feature_id": "FEAT-LRN-02",
+      "domain": "3. Learning, Practice & Assessment",
+      "name": "Interactive Practice Center (9 Modes & SM-2 Mastery)",
+      "status": "BACKEND_ONLY",
+      "surfaces": "PracticeModule (/v1/practice/*: 14 endpoints), PracticeSession, UserTopicMastery",
+      "evidence": "Complete backend & unit tests (`14` endpoints, `0` DB rows locally); **0 mobile screens exist** (`FE-001`, `LRN-001`)"
+    },
+    {
+      "feature_id": "FEAT-LRN-03",
+      "domain": "3. Learning, Practice & Assessment",
+      "name": "Mistakes Notebook & Personal Analytics",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED (Mock Tests) / BACKEND_ONLY (Practice)",
+      "surfaces": "/v1/me/{analytics,mistakes}, analysis.tsx, mistakes.tsx, ReviewItem.tsx",
+      "evidence": "Only reads `AttemptAnswer`s; ignores `PracticeAnswer` and `UserTopicMastery` (`LRN-005`)"
+    },
+    {
+      "feature_id": "FEAT-LRN-04",
+      "domain": "3. Learning, Practice & Assessment",
+      "name": "Learning Roadmaps",
+      "status": "NOT_IMPLEMENTED",
+      "surfaces": "\u2014",
+      "evidence": "Zero models, APIs, or UI components (`LRN-003`)"
+    },
+    {
+      "feature_id": "FEAT-LRN-05",
+      "domain": "3. Learning, Practice & Assessment",
+      "name": "Student Generative AI Tutor (`explain`, `hint`, `page-guide`)",
+      "status": "BACKEND_ONLY",
+      "surfaces": "StudentAiController (/v1/student/ai/*), Coarena AiService",
+      "evidence": "Tested in Jest (`security-enterprise.spec.ts`), unused in mobile, blocks standalone `PracticeSession` (`QB-012`)"
+    },
+    {
+      "feature_id": "FEAT-LRN-06",
+      "domain": "3. Learning, Practice & Assessment",
+      "name": "XP, Levels, Daily Missions, Streaks & Check-In Coins",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "XpService, MissionsService, GameCoinsService, RewardsCard.tsx",
+      "evidence": "Dual silo issue: `AttemptsService.submit` updates XP/missions on Home read, never updates `Question` stats or `UserTopicMastery`; standalone Badges/Achievements `NOT_IMPLEMENTED` (`LRN-006`)"
+    },
+    {
+      "feature_id": "FEAT-CMP-01",
+      "domain": "4. Competitions, Duels & Proctoring",
+      "name": "Scheduled & Mass Tournaments (\"Test Wars\")",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "TournamentsService, RegistrationsService, ResultsService, (tabs)/arena.tsx, tournament/[slug]/*",
+      "evidence": "Coin-only registration, capacity lock, waitlists, auto lifecycle ticker (`5s`), `ResultVersion` ranking & HMAC verification (`/verify/:code`); `KNOCKOUT`/`LEAGUE`/`DUEL` run flat mass scoring (`CMP-006`)"
+    },
+    {
+      "feature_id": "FEAT-CMP-02",
+      "domain": "4. Competitions, Duels & Proctoring",
+      "name": "Real-Time 1v1 Free Ranked & Friend Duels (\"Quiz Battle\")",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "surfaces": "DuelsGateway (/duels), DuelsService, duels/play.tsx",
+      "evidence": "Pinned to single `worker` instance (`DUELS_ENGINE_ENABLED=true`); undisclosed `BotPersona` opponents affect Elo/XP leaderboard (`CMP-001`, `CMP-004`)"
+    },
+    {
+      "feature_id": "FEAT-CMP-03",
+      "domain": "4. Competitions, Duels & Proctoring",
+      "name": "Paid 1v1 Coin Duels",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (Default Off)",
+      "surfaces": "PaidDuelsService, DuelsGateway, CoinDuels.tsx, PaidDuels.tsx",
+      "evidence": "Wallet escrow, commission rake, single-replica cancel bug (`API-001`), paid bot outcome rigging reading `qq.correct` (`SEC-001`, `CMP-002`)"
+    },
+    {
+      "feature_id": "FEAT-CMP-04",
+      "domain": "4. Competitions, Duels & Proctoring",
+      "name": "Multi-Mode Proctoring & Anti-Cheat (`OFF`/`BASIC`/`AI`/`LIVE`)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "surfaces": "ProctoringService, AttestationService, LiveKitService, AnswerAnalysisService, exam/check.tsx, Proctoring.tsx",
+      "evidence": "Play Integrity, Apple App Attest CBOR, native `DeviceIntegrity`, LiveKit WebRTC, HMAC private media, collusion sweep (`LIVE` disables client AI & screen security -> `SEC-002`)"
+    },
+    {
+      "feature_id": "FEAT-FIN-01",
+      "domain": "5. Monetization, Wallet, Payments & Referrals",
+      "name": "Coin Packs & INR Checkout (`Razorpay` + `Mock`)",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "PaymentsService, RazorpayProvider, wallet/topup.tsx, Checkout.tsx",
+      "evidence": "Single INR revenue entry point (`COIN_TOPUP`); Razorpay Orders + Payment Links + HMAC webhooks + client signature verify (`PaytmProvider` is stub -> `FIN-006`)"
+    },
+    {
+      "feature_id": "FEAT-FIN-02",
+      "domain": "5. Monetization, Wallet, Payments & Referrals",
+      "name": "Test Series Marketplace & Coupons/Flash Events",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "StoreService, (tabs)/store.tsx, series/[slug].tsx, Store.tsx",
+      "evidence": "Coin-only purchase (`createCoinOrder`), percentage/flat/coin discount events & coupon caps; Store tab mislabeled `\"Practice\"` (`UX-001`)"
+    },
+    {
+      "feature_id": "FEAT-FIN-03",
+      "domain": "5. Monetization, Wallet, Payments & Referrals",
+      "name": "Dual-Bucket Coin Wallet & 12-Account Ledger",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "WalletService, LedgerService, wallet/index.tsx, Finance.tsx",
+      "evidence": "Immutable append-only PG triggers on `WalletTxn` & `LedgerEntry`; separates `purchased` (no withdrawal) vs `earned` vs `held`"
+    },
+    {
+      "feature_id": "FEAT-FIN-04",
+      "domain": "5. Monetization, Wallet, Payments & Referrals",
+      "name": "Rewards Catalog (Vouchers, Merch, Manual UPI Cashouts)",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "WalletService, wallet/rewards.tsx, redemptions.tsx, Wallet.tsx",
+      "evidence": "Atomic `SKIP LOCKED` voucher reservation; manual UPI payment entry (`FIN-010`); dual approval >\u20b9500 for `Refund` (but manual `adjust` & `RefundWorkflow` bypass -> `FIN-004`/`009`)"
+    },
+    {
+      "feature_id": "FEAT-FIN-05",
+      "domain": "5. Monetization, Wallet, Payments & Referrals",
+      "name": "3-Tier Referral Program (`3%` / `2%` / `1%`)",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "ReferralService, wallet/referral.tsx, join.tsx",
+      "evidence": "Cycle-checked referral graph; pays commissions **only** on settled `UPI_CASH` payouts >=\u20b910 (`FIN-005`)"
+    },
+    {
+      "feature_id": "FEAT-FIN-06",
+      "domain": "5. Monetization, Wallet, Payments & Referrals",
+      "name": "GST / TDS Tax Statutory Calculation",
+      "status": "NOT_IMPLEMENTED",
+      "surfaces": "\u2014",
+      "evidence": "Zero GST/TDS logic in codebase (`FIN-006`)"
+    },
+    {
+      "feature_id": "FEAT-PET-01",
+      "domain": "6. Pet Companion (Twi) & Enterprise Operations",
+      "name": "Animated Companion (`Twi`) & Page Tours",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "PetProvider, PetAnimation, PetBubble, anchors.tsx",
+      "evidence": "74 WebP frames \u00d7 3 scales, 13-state engine, 61 tutorials, deterministic Quick Ask FAQ (layout collision on Home/Wallet -> `UX-002`)"
+    },
+    {
+      "feature_id": "FEAT-PET-02",
+      "domain": "6. Pet Companion (Twi) & Enterprise Operations",
+      "name": "Contextual Grounding, Commercial Caps & Attribution",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "surfaces": "PetService, PetDelivery, PetAttribution, PetStudio.tsx",
+      "evidence": "Reconciles real `Order`/`Duel`/`Registration` attribution; breaks on `/practice` deep links (`PET-001`) & zeroes `expFinancials` (`PET-010`)"
+    },
+    {
+      "feature_id": "FEAT-PET-03",
+      "domain": "6. Pet Companion (Twi) & Enterprise Operations",
+      "name": "On-Device ML / Psychology / Experiments UI",
+      "status": "PARTIALLY_IMPLEMENTED / IMPLEMENTED_BUT_DISABLED",
+      "surfaces": "revenueOptimizer, psychologyProfiler, PetStudioPanels.tsx, PetController",
+      "evidence": "Student `/collective-model` & `/psychology` return `403` (`PET-002`); 9 keys stripped by `getPublic()`, leaving `experiments[].variants[].config` & rules partially inert (`PET-004`, `PET-005`)"
+    },
+    {
+      "feature_id": "FEAT-ENT-01",
+      "domain": "6. Pet Companion (Twi) & Enterprise Operations",
+      "name": "Enterprise APM, WAF, Incidents, Exports & Security",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "surfaces": "SecurityEnforcerMiddleware, MonitoringService, Enterprise*Controller, apps/admin",
+      "evidence": "Live WAF/IP/Device blocking & dashboards work; Alert rules, Scheduled Exports, Retention policies, Coin verification & Fraud scans require manual clicks (`0` cron jobs -> `API-005`, `ADM-023..027`), BI double-counts coin revenue (`FIN-002`)"
+    },
+    {
+      "feature_id": "FEAT-NOTIF-01",
+      "domain": "6. Pet Companion (Twi) & Enterprise Operations",
+      "name": "Push Notifications (`FCM`, `APNs`) & Scheduled Reminders",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED",
+      "surfaces": "NotificationsService, PushWorker, Notifications.tsx",
+      "evidence": "50 bilingual templates, FCM 500-token batches, HTTP/2 APNs JWT, quiet hours IST; zero Expo push cloud dependency"
+    },
+    {
+      "feature_id": "FEAT-OPS-01",
+      "domain": "6. Pet Companion (Twi) & Enterprise Operations",
+      "name": "Automated CI/CD Pipeline",
+      "status": "NOT_IMPLEMENTED",
+      "surfaces": "\u2014",
+      "evidence": "Zero `.github/workflows/*` or automated deploy pipelines exist; deployment uses manual `deploy/oracle/vm.sh`"
+    }
+  ],
+  "subsystem_matrix": [
+    {
+      "subsystem": "Monorepo Builds & Typecheck",
+      "shared_contracts": "`tsc` exit 0",
+      "backend": "`nest build` exit 0",
+      "database": "`prisma validate` exit 0",
+      "admin": "`vite build` exit 0",
+      "mobile": "`tsc --noEmit` & `expo lint` exit 0",
+      "status": "IMPLEMENTED_AND_RUNTIME_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Email/Password Auth & Session Refresh",
+      "shared_contracts": "`auth` schemas",
+      "backend": "`bcrypt-12`, Redis lockouts",
+      "database": "`User`, `RefreshToken`",
+      "admin": "`Login`, `Admins`",
+      "mobile": "`(auth)/login,register`, `test-api-client` 20/20",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Firebase Auth (Google / Phone OTP)",
+      "shared_contracts": "`auth.methods`",
+      "backend": "`FirebaseVerifier` (mock-tested)",
+      "database": "`firebaseUid` column",
+      "admin": "Toggle in `Settings`",
+      "mobile": "Native-only forms (`web` hides buttons)",
+      "status": "IMPLEMENTED_BUT_DISABLED (default off)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Student Password Reset / Admin MFA",
+      "shared_contracts": "\u2014",
+      "backend": "\u2014",
+      "database": "\u2014",
+      "admin": "\u2014",
+      "mobile": "Redirects to Support ticket",
+      "status": "NOT_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Question Bank Core Schema & Local Corpus",
+      "shared_contracts": "`enums`, `schemas`, `content-blocks`",
+      "backend": "`QuestionsService`, `ImportJobsService`",
+      "database": "`83,420` rows (`80,126` v5 `DRAFT` + `3,294` legacy)",
+      "admin": "`Questions`, `QuestionEditor`, `Taxonomy`, `Import`, `Queues`, `Enrichment`, `Analytics`",
+      "mobile": "Displays legacy plain text/single image only",
+      "status": "IMPLEMENTED_AND_RUNTIME_VERIFIED (DB/API/Admin) / LEGACY (Mobile)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Question Error Reports (`POST/GET/Resolve`)",
+      "shared_contracts": "`questionErrorReport*`",
+      "backend": "`PracticeController` (student) + `QuestionsController` (admin)",
+      "database": "`QuestionErrorReport` (`0` rows)",
+      "admin": "`QuestionQueues` (`?tab=errors` link broken)",
+      "mobile": "No student report button",
+      "status": "PARTIALLY_IMPLEMENTED (BACKEND_ONLY student submit, BROKEN KPI link)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "AI Batch Enrichment & Hindi Translation",
+      "shared_contracts": "`ai*` schemas",
+      "backend": "`AiEnrichmentService`, `AdminAiController`",
+      "database": "`QuestionTranslation`, `AiEnrichmentJob` (`0` rows)",
+      "admin": "`QuestionEnrichment` (full UI)",
+      "mobile": "N/A",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (mocked) / CONFIGURED_BUT_NOT_CONSUMED (without API key)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Practice Center (`/v1/practice/*` \u2014 14 APIs)",
+      "shared_contracts": "`PracticeMode`, `Practice*Dto`",
+      "backend": "`PracticeModule` + `IntelligenceService`",
+      "database": "`PracticeSession` (`0` rows), `UserTopicMastery`, `UserQuestionBookmark`",
+      "admin": "N/A",
+      "mobile": "**No `/practice` route exists** (`+not-found.tsx` on Pet links!)",
+      "status": "BACKEND_ONLY (API) / BROKEN (Pet links)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Student AI Explain / Hint / Page Guide",
+      "shared_contracts": "`aiExplain*` schemas",
+      "backend": "`StudentAiController` (`3` routes)",
+      "database": "Reads `Question`/`Attempt`",
+      "admin": "Config toggle in `Settings`",
+      "mobile": "Zero callers in `apps/mobile/src`",
+      "status": "BACKEND_ONLY",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Learning Roadmaps & Achievement Badges",
+      "shared_contracts": "None (`ExamSyllabusNode` tree only)",
+      "backend": "None",
+      "database": "None",
+      "admin": "Syllabus tree editor only",
+      "mobile": "None",
+      "status": "NOT_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Mock Exams & Sectioned Test Delivery",
+      "shared_contracts": "`PaperQuestion`, `AnswerSpec`",
+      "backend": "`TestsService`, `AttemptsService`, `scoring.ts`",
+      "database": "`Test`, `Attempt` (`7,815`), `AttemptAnswer`",
+      "admin": "`Tests`, `TestEditor` (skips `publishEligible`)",
+      "mobile": "`tests.tsx`, `exam/[attemptId].tsx`, `ReviewItem.tsx`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (partial publishEligible bypass & FE-004 startLang)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Tournaments (\"Test Wars\")",
+      "shared_contracts": "`TournamentStatus`, `TOURNAMENT_TRANSITIONS`",
+      "backend": "`TournamentsService`, `RegistrationsService`, `ResultsService`",
+      "database": "`Tournament`, `Registration`, `ResultVersion`",
+      "admin": "`Tournaments`, `TournamentEditor`, `Results`",
+      "mobile": "`(tabs)/arena`, `tournament/[slug]/*`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (KNOCKOUT/LEAGUE/DUEL run flat mass ranking)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Free & Friend 1v1 Duels (\"Quiz Battle\")",
+      "shared_contracts": "`duel` schemas & `levelForXp`",
+      "backend": "`DuelsGateway`, `DuelsService` (worker-pinned)",
+      "database": "`Duel` (`1,023`), `DuelBotPersona`, `DuelInvite`",
+      "admin": "`Duels.tsx`",
+      "mobile": "`DuelHub`, `duels/play.tsx` (omits `resolveMediaUrl`)",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED (BROKEN relative duel images; undisclosed bots)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Paid Coin 1v1 Duels",
+      "shared_contracts": "`duels.paid`, `duels.bots`",
+      "backend": "`PaidDuelsService` + `DuelsGateway`",
+      "database": "`PaidDuelOffer`, `DuelRoom`, `DuelEntry`",
+      "admin": "`PaidDuels.tsx` (embedded in `Duels.tsx`)",
+      "mobile": "`CoinDuels.tsx`, `duels/play.tsx`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (BROKEN multi-replica cancel; SEC-001 bot outcome steering)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Exam Proctoring & Device Attestation",
+      "shared_contracts": "`FLAG_TYPES` (`34`), `proctoring.ts`",
+      "backend": "`ProctoringService`, `AttestationService`, `LiveKitService`, `/proctor` WS",
+      "database": "`ProctorSession`, `ProctorFlag`, `ProctorSnapshot`, `AttestedKey`, `BannedDevice`",
+      "admin": "`Proctoring.tsx`, `LiveProctorVideo.tsx`",
+      "mobile": "`exam/check.tsx`, `useProctoring*`, `DeviceIntegrity`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (SEC-002 LIVE bypasses AI/snapshots; native untested)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Coin Top-Ups (`Razorpay` & `Mock`)",
+      "shared_contracts": "`wallet.ts`, `orders` schemas",
+      "backend": "`PaymentsService`, `RazorpayProvider`, `PublicController` webhook",
+      "database": "`Order`, `PaymentEvent`, `LedgerEntry`",
+      "admin": "`Finance.tsx`, `PaymentOperations.tsx`",
+      "mobile": "`wallet/topup.tsx`, `Checkout.tsx`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (Razorpay live cloud unverified; createOrder holds lock across HTTP)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Direct Gateway Checkout for Store / Contests",
+      "shared_contracts": "Deprecated DTO fields",
+      "backend": "Legacy capture branches unused",
+      "database": "\u2014",
+      "admin": "UI hints in `TournamentEditor`",
+      "mobile": "Dead fallback branch in `TournamentActions`",
+      "status": "CONFIGURED_BUT_NOT_CONSUMED / PRESENT_BUT_UNREACHABLE",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Paytm Payment Gateway Adapter",
+      "shared_contracts": "`'PAYTM'` enum in `payments.gateway`",
+      "backend": "`PaytmProvider` throws unimplemented errors",
+      "database": "\u2014",
+      "admin": "Selectable in `Settings.tsx`",
+      "mobile": "Error if enabled",
+      "status": "STUB_OR_PLACEHOLDER",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Wallet Redemptions (Vouchers / Merch / Manual UPI)",
+      "shared_contracts": "`wallet.ts`",
+      "backend": "`WalletService`, `AdminWalletController`",
+      "database": "`Wallet`, `WalletTxn`, `RewardItem`, `VoucherCode`, `Redemption`",
+      "admin": "`Wallet.tsx`",
+      "mobile": "`wallet/{rewards,redemptions,reward/[id]}`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (manual UPI UTR; topUpCoinsPerRupee dead)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "GST / TDS Tax Computation & Invoices",
+      "shared_contracts": "None",
+      "backend": "None",
+      "database": "None",
+      "admin": "None",
+      "mobile": "None",
+      "status": "NOT_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "3-Tier Referrals",
+      "shared_contracts": "`referral.settings`",
+      "backend": "`ReferralService`, `ReferralController`",
+      "database": "`ReferralCommission`, `User.referredById`",
+      "admin": "`Wallet.tsx` referral tab",
+      "mobile": "`wallet/referral.tsx`, `join.tsx`",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (routes.test.mjs fails due to join omission; commission UPI-only)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Pet Companion UI, Animations & Page Guides",
+      "shared_contracts": "`pet.ts`, `pet-registry.ts`",
+      "backend": "`PetService`, `PetController`",
+      "database": "`PetPreference`, `PetTutorialHistory`, `PetDelivery`, `PetAttribution`",
+      "admin": "`PetStudio.tsx`",
+      "mobile": "`PetProvider`, `PetAnimation`, `PetBubble`, `74` WebPs",
+      "status": "IMPLEMENTED_AND_TEST_VERIFIED (Home/Wallet layout collisions A11Y-001; /practice links broken)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Pet Psychology & Collective Model Student Routes",
+      "shared_contracts": "`pet.ts`",
+      "backend": "`PetController` lines `130, 140, 145`",
+      "database": "`UserPsychologyProfile`, `CollectiveLearningModel`",
+      "admin": "`PetStudioPanels.tsx`",
+      "mobile": "Disabled cleanly; local psych disconnected",
+      "status": "IMPLEMENTED_BUT_DISABLED (student 403) / PARTIALLY_IMPLEMENTED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Pet Rewarded Video Ads",
+      "shared_contracts": "`PET_ACTION_IDS`",
+      "backend": "`pet.service.ts:2551, 3058-3065`",
+      "database": "None",
+      "admin": "Action option in Studio",
+      "mobile": "Dropped silently",
+      "status": "IMPLEMENTED_BUT_DISABLED",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Enterprise Security (WAF / IP / Device / Audit)",
+      "shared_contracts": "`enterprise.ts`",
+      "backend": "`SecurityEnforcerMiddleware`, `EnterpriseSecurityController`",
+      "database": "`BlockedIp`, `BlockedDevice`, `WafRule`, `RateLimitRule`, `FraudAlert`",
+      "admin": "`SecurityDashboard.tsx`",
+      "mobile": "Global enforcement",
+      "status": "PARTIALLY_IMPLEMENTED (3s local cache desync, 2500B WAF truncation, unscheduled fraud/coin scan)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Enterprise Ops (Monitoring / Alerts / Retention / GDPR)",
+      "shared_contracts": "`enterprise.ts`",
+      "backend": "`MonitoringService`, `Enterprise*Controller`",
+      "database": "`RequestLog`, `Runbook`, `AlertRule`, `ScheduledExport`, `DataRetentionPolicy`",
+      "admin": "`ApiMonitoring`, `IncidentResponse`, `DataExport`, `BusinessIntelligence`",
+      "mobile": "`privacy.tsx` (`/export`, `/delete-request`)",
+      "status": "PARTIALLY_IMPLEMENTED (Dashboard widgets are stubs; topErrors empty; 0 crons; GDPR leaves secondary PII)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Admin Generic WebSocket Hook (`useWebSocket.ts`)",
+      "shared_contracts": "\u2014",
+      "backend": "No `/ws` gateway in API",
+      "database": "\u2014",
+      "admin": "`src/hooks/useWebSocket.ts` (180 lines)",
+      "mobile": "N/A",
+      "status": "PRESENT_BUT_UNREACHABLE",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Push Notifications (`FCM` / `APNs`)",
+      "shared_contracts": "`notifications.ts` (`50` events)",
+      "backend": "`NotificationsService`, `PushWorker`, `Scheduler`",
+      "database": "`Notification`, `PushDevice`, `PushJob`, `NotificationCampaign`",
+      "admin": "`Notifications.tsx`",
+      "mobile": "`push.ts`, `notifications.tsx`, `notification-settings.tsx`",
+      "status": "IMPLEMENTED_SOURCE_VERIFIED (Zero Expo Push API)",
+      "confidence": "HIGH"
+    },
+    {
+      "subsystem": "Oracle Production Deploy & Physical Native Devices",
+      "shared_contracts": "`eas.json`",
+      "backend": "`deploy/oracle/*`",
+      "database": "`30` local PG migrations",
+      "admin": "Dockerfile builds `/srv/admin` (omits Pet WebPs)",
+      "mobile": "Prebuilt Oct APK/AAB",
+      "status": "UNKNOWN (Prod VM & Native hardware unaccessed)",
+      "confidence": "HIGH"
+    }
+  ]
+}

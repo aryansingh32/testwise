@@ -79,3 +79,6 @@ __pycache__/
 data/question-bank-v4-recheck-20261117/source-archive.jsonl
 data/question-bank-v4-rechecked-20261117/source-archive.jsonl
 data/question-bank-v4-verified-20261117/source-archive.jsonl
+data/question-bank-v5/questions.jsonl
+docs/project-intelligence*.zip
+.neon

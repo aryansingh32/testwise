@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   Platform,
   StyleSheet,
@@ -18,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { resolveMediaUrl } from '../lib/api';
 import { arena, fonts, light, palette, radius, ringColors, semanticColor, typography, type TextVariant, type Theme } from '../theme/tokens';
 
 export type Weight = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
@@ -108,6 +110,7 @@ export function Button({
   icon,
   style,
   size = 'lg',
+  theme = light,
 }: {
   title: string;
   onPress?: PressableProps['onPress'];
@@ -117,9 +120,23 @@ export function Button({
   icon?: ComponentProps<typeof Ionicons>['name'];
   style?: StyleProp<ViewStyle>;
   size?: 'md' | 'lg';
+  theme?: Theme;
 }) {
-  const bg = { primary: semanticColor.action, dark: palette.ink, secondary: light.surfaceAlt, ghost: 'transparent', light: light.surface }[variant];
-  const fg = { primary: semanticColor.actionForeground, dark: light.surface, secondary: light.text, ghost: semanticColor.actionText, light: light.text }[variant];
+  const isArena = theme.name === 'arena';
+  const bg = {
+    primary: semanticColor.action,
+    dark: palette.ink,
+    secondary: isArena ? arena.surfaceAlt : light.surfaceAlt,
+    ghost: 'transparent',
+    light: light.surface,
+  }[variant];
+  const fg = {
+    primary: semanticColor.actionForeground,
+    dark: light.surface,
+    secondary: isArena ? '#FFFFFF' : light.text,
+    ghost: isArena ? '#E2E8F0' : semanticColor.actionText,
+    light: light.text,
+  }[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -131,7 +148,7 @@ export function Button({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, minHeight: size === 'lg' ? 54 : MIN_TOUCH_TARGET, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        { backgroundColor: bg, minHeight: size === 'lg' ? 54 : MIN_TOUCH_TARGET, opacity: disabled ? 0.56 : pressed ? 0.85 : 1 },
         style,
       ]}
     >
@@ -256,21 +273,33 @@ export function SectionHeader({ title, action, onAction, theme = light }: { titl
   );
 }
 
-export function Avatar({ name, size = 44, ring = 0, uri: _uri }: { name: string; size?: number; ring?: number; uri?: string | null }) {
-  const initials = name
+export function Avatar({ name, size = 44, ring = 0, uri, borderColor }: { name: string; size?: number; ring?: number; uri?: string | null; borderColor?: string | null }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const resolved = resolveMediaUrl(uri);
+  const initials = (name || 'T')
     .split(' ')
+    .filter(Boolean)
     .map((p) => p[0])
     .slice(0, 2)
     .join('')
-    .toUpperCase();
-  const color = ringColors[ring % ringColors.length];
+    .toUpperCase() || 'T';
+  const color = borderColor || ringColors[ring % ringColors.length];
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: color, padding: 2 }}>
-      <View style={{ flex: 1, borderRadius: size, backgroundColor: '#1E293B', alignItems: 'center', justifyContent: 'center' }}>
-        <AppText weight="extrabold" size={size * 0.32} color="#FFFFFF">
-          {initials}
-        </AppText>
-      </View>
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2.5, borderColor: color, padding: 2 }}>
+      {resolved && !imgFailed ? (
+        <Image
+          source={{ uri: resolved }}
+          onError={() => setImgFailed(true)}
+          style={{ width: '100%', height: '100%', borderRadius: size }}
+          resizeMode="cover"
+        />
+      ) : (
+        <View style={{ flex: 1, borderRadius: size, backgroundColor: '#1E293B', alignItems: 'center', justifyContent: 'center' }}>
+          <AppText weight="extrabold" size={Math.max(10, Math.round(size * 0.32))} color="#FFFFFF">
+            {initials}
+          </AppText>
+        </View>
+      )}
     </View>
   );
 }
@@ -325,11 +354,32 @@ export function ErrorState({ error, onRetry, theme }: { error: unknown; onRetry?
   );
 }
 
-export function Loading({ theme = light }: { theme?: Theme }) {
+export function Loading({
+  theme = light,
+  compact = false,
+  label,
+}: {
+  theme?: Theme;
+  compact?: boolean;
+  label?: string;
+}) {
   const { t } = useTranslation();
   return (
-    <View style={[styles.state, { flex: 1 }]} accessibilityRole="progressbar" accessibilityLabel={t('common.loading')} accessibilityState={{ busy: true }}>
-      <ActivityIndicator color={theme.name === 'arena' ? '#FFFFFF' : palette.amber} />
+    <View
+      style={[styles.state, compact && styles.stateCompact, !compact && { flex: 1 }]}
+      accessibilityRole="progressbar"
+      accessibilityLabel={label || t('common.loading')}
+      accessibilityState={{ busy: true }}
+    >
+      <ActivityIndicator
+        size={compact ? 'small' : 'large'}
+        color={theme.name === 'arena' ? '#FFFFFF' : palette.amber}
+      />
+      {label ? (
+        <AppText size={13} weight="semibold" theme={theme} muted style={{ textAlign: 'center' }}>
+          {label}
+        </AppText>
+      ) : null}
     </View>
   );
 }
@@ -373,6 +423,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 },
   sectionTitle: { flex: 1, minWidth: 0 },
   sectionAction: { textAlign: 'right' },
-  state: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 28, gap: 10 },
+  state: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 20, gap: 10 },
+  stateCompact: { paddingHorizontal: 16, paddingVertical: 12, gap: 6 },
   stateIcon: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
 });

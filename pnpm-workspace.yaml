@@ -11,7 +11,7 @@ allowBuilds:
   prisma: true
   protobufjs: true
   unrs-resolver: true
-  '@scarf/scarf': set this to true or false
+  '@scarf/scarf': false
 # Security patches within the existing major versions; review against pnpm audit when updating parents.
 overrides:
   'body-parser@>=2.0.0 <2.4.0': 2.4.0

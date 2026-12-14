@@ -34,6 +34,7 @@ import {
   Shield,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Swords,
   Target,
   TrendingUp,
@@ -79,10 +80,13 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
     ],
   },
   {
-    group: 'Content',
+    group: 'Content & Question Bank',
     items: [
       { to: '/questions', label: 'Questions', icon: ScrollText, perm: 'content.read', exact: true },
       { to: '/questions/import', label: 'Bulk upload', icon: FileUp, perm: 'content.write' },
+      { to: '/questions/queues', label: 'Review queues', icon: CheckCircle, perm: 'content.read' },
+      { to: '/questions/enrichment', label: 'AI & Hindi enrichment', icon: Sparkles, perm: 'content.read' },
+      { to: '/questions/analytics', label: 'Question analytics', icon: TrendingUp, perm: 'content.read' },
       { to: '/taxonomy', label: 'Exams & subjects', icon: FolderTree, perm: 'content.read' },
       { to: '/tests', label: 'Tests', icon: ClipboardList, perm: 'content.read' },
       { to: '/store', label: 'Test series & coupons', icon: ShoppingBag, perm: 'content.read' },
@@ -91,8 +95,9 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
   {
     group: 'Competition',
     items: [
-      { to: '/tournaments', label: 'Tournaments', icon: Trophy, perm: 'tournament.read' },
-      { to: '/duels', label: 'Duels & bots', icon: Swords, perm: 'tournament.read' },
+      { to: '/compete', label: 'Compete Control Center', icon: Target, perm: 'analytics.read' },
+      { to: '/tournaments', label: 'Test Wars / Tournaments', icon: Trophy, perm: 'tournament.read' },
+      { to: '/duels', label: 'Duels & Bots', icon: Swords, perm: 'tournament.read' },
       { to: '/proctoring', label: 'Proctoring', icon: ScanEye, perm: 'proctor.view' },
     ],
   },
@@ -124,9 +129,16 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
   },
 ];
 
+const QUESTION_SUBPAGES = new Set([
+  '/questions/import',
+  '/questions/queues',
+  '/questions/enrichment',
+  '/questions/analytics',
+]);
+
 function isNavItemActive(pathname: string, to: string, exact?: boolean): boolean {
   if (exact) {
-    if (to === '/questions' && pathname.startsWith('/questions/') && pathname !== '/questions/import') {
+    if (to === '/questions' && pathname.startsWith('/questions/') && !QUESTION_SUBPAGES.has(pathname)) {
       return true;
     }
     return pathname === to;
@@ -143,6 +155,7 @@ const PAGE_PERMISSIONS: [RegExp, string][] = [
   [/^\/tournaments\/new(\/|$)/, 'tournament.write'],
   [/^\/(questions|taxonomy|tests|store)(\/|$)/, 'content.read'],
   [/^\/(tournaments|duels|cms)(\/|$)/, 'tournament.read'],
+  [/^\/compete(\/|$)/, 'analytics.read'],
   [/^\/proctoring(\/|$)/, 'proctor.view'],
   [/^\/(support|notifications|announcements)(\/|$)/, 'support.read'],
   [/^\/users(\/|$)/, 'users.read'],

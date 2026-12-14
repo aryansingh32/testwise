@@ -53,10 +53,19 @@ model User {
   streakDays      Int          @default(0)
   xp              Int          @default(0)
   duelRating      Int          @default(1200)
+  highestDuelRating Int        @default(1200)
   duelWins        Int          @default(0)
   duelLosses      Int          @default(0)
   duelDraws       Int          @default(0)
   duelStreak      Int          @default(0)
+  countryCode     String       @default("IN")
+  stateCode       String?
+  institutionName String?
+  competePreferences Json?
+  equippedFrameId String?
+  equippedTitleId String?
+  equippedAvatarThemeId String?
+  equippedTwiCostumeId String?
   totalActiveMs   BigInt       @default(0)
   deletedAt       DateTime?
   createdAt       DateTime     @default(now())
@@ -98,6 +107,21 @@ model User {
   seriesReviews        SeriesReview[]
   seriesBookmarks      SeriesBookmark[]
   seriesViews          SeriesView[]
+  topicMasteries       UserTopicMastery[]
+  practiceSessions     PracticeSession[]
+  practiceAnswers      PracticeAnswer[]
+  questionBookmarks    UserQuestionBookmark[]
+  questionErrorReports QuestionErrorReport[]
+  subjectRatings       SubjectRating[]
+  ratingHistory        RatingHistory[]
+  seasonStandings      SeasonStanding[]
+  dailyChallengeProgress DailyChallengeProgress[]
+  weeklyTopicCrowns    WeeklyTopicCrown[]
+  userCosmetics        UserCosmetic[]
+  questionExposures    QuestionExposure[]
+  rivalriesLow         FriendRivalry[]          @relation("RivalryLow")
+  rivalriesHigh        FriendRivalry[]          @relation("RivalryHigh")
+  matchmakingEntries   MatchmakingQueueEntry[]
 
   @@index([createdAt])
   @@index([xp(sort: Desc), createdAt])
@@ -184,12 +208,20 @@ model Exam {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  users       UserExam[]
-  questions   Question[]
-  tournaments Tournament[]
-  tests          Test[]
-  series         TestSeries[]
-  discountEvents StoreDiscountEvent[]
+  users            UserExam[]
+  questions        Question[]
+  tournaments      Tournament[]
+  tests            Test[]
+  series           TestSeries[]
+  discountEvents   StoreDiscountEvent[]
+  examSubjects     ExamSubject[]
+  syllabusNodes    ExamSyllabusNode[]
+  classifications  QuestionClassification[]
+  topicMasteries   UserTopicMastery[]
+  practiceSessions PracticeSession[]
+  duels            Duel[]
+  duelOffers       DuelOffer[]
+  dailyChallenges  DailyChallenge[]
 }
 
 model Subject {
@@ -199,23 +231,152 @@ model Subject {
   nameHi    String?
   createdAt DateTime @default(now())
 
-  topics      Topic[]
-  questions   Question[]
-  tournaments Tournament[]
+  topics           Topic[]
+  chapters         Chapter[]
+  questions        Question[]
+  tournaments      Tournament[]
+  examSubjects     ExamSubject[]
+  syllabusNodes    ExamSyllabusNode[]
+  passages         QuestionPassage[]
+  classifications  QuestionClassification[]
+  topicMasteries   UserTopicMastery[]
+  practiceSessions PracticeSession[]
+  subjectRatings   SubjectRating[]
+  ratingHistory    RatingHistory[]
+  weeklyTopicCrowns WeeklyTopicCrown[]
+  duels            Duel[]
+  duelOffers       DuelOffer[]
+  dailyChallenges  DailyChallenge[]
+}
+
+model ExamSubject {
+  id            String  @id @default(cuid())
+  examId        String
+  subjectId     String
+  displayNameEn String?
+  displayNameHi String?
+  sortOrder     Int     @default(0)
+  active        Boolean @default(true)
+
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, subjectId])
+  @@index([examId, sortOrder])
+  @@index([subjectId])
+}
+
+model Chapter {
+  id          String   @id @default(cuid())
+  subjectId   String
+  slug        String
+  nameEn      String
+  nameHi      String?
+  description String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subject          Subject                  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topics           Topic[]
+  questions        Question[]
+  syllabusNodes    ExamSyllabusNode[]
+  classifications  QuestionClassification[]
+  topicMasteries   UserTopicMastery[]
+  practiceSessions PracticeSession[]
+  tournaments      Tournament[]
+  duels            Duel[]
+  duelOffers       DuelOffer[]
+  dailyChallenges  DailyChallenge[]
+
+  @@unique([subjectId, slug])
+  @@index([subjectId, sortOrder])
 }
 
 model Topic {
   id        String   @id @default(cuid())
   subjectId String
+  chapterId String?
   slug      String
   nameEn    String
   nameHi    String?
+  sortOrder Int      @default(0)
   createdAt DateTime @default(now())
 
-  subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  questions Question[]
+  subject          Subject                  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  chapter          Chapter?                 @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  subtopics        Subtopic[]
+  questions        Question[]
+  syllabusNodes    ExamSyllabusNode[]
+  classifications  QuestionClassification[]
+  topicMasteries   UserTopicMastery[]
+  practiceSessions PracticeSession[]
+  tournaments      Tournament[]
+  duels            Duel[]
+  duelOffers       DuelOffer[]
+  dailyChallenges  DailyChallenge[]
 
   @@unique([subjectId, slug])
+  @@index([chapterId, sortOrder])
+}
+
+model Subtopic {
+  id        String   @id @default(cuid())
+  topicId   String
+  slug      String
+  nameEn    String
+  nameHi    String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  topic            Topic                    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  questions        Question[]
+  syllabusNodes    ExamSyllabusNode[]
+  classifications  QuestionClassification[]
+  topicMasteries   UserTopicMastery[]
+  practiceSessions PracticeSession[]
+  duels            Duel[]
+  duelOffers       DuelOffer[]
+
+  @@unique([topicId, slug])
+  @@index([topicId, sortOrder])
+}
+
+enum SyllabusNodeType {
+  SUBJECT
+  CHAPTER
+  TOPIC
+  SUBTOPIC
+}
+
+model ExamSyllabusNode {
+  id               String           @id @default(cuid())
+  examId           String
+  parentId         String?
+  nodeType         SyllabusNodeType
+  subjectId        String?
+  chapterId        String?
+  topicId          String?
+  subtopicId       String?
+  titleEn          String
+  titleHi          String?
+  officialCode     String?
+  weightagePercent Float?
+  sortOrder        Int              @default(0)
+  active           Boolean          @default(true)
+
+  exam            Exam                     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  parent          ExamSyllabusNode?        @relation("ExamSyllabusHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children        ExamSyllabusNode[]       @relation("ExamSyllabusHierarchy")
+  subject         Subject?                 @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  chapter         Chapter?                 @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic           Topic?                   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopic        Subtopic?                @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  classifications QuestionClassification[]
+
+  @@index([examId, parentId, sortOrder])
+  @@index([examId, nodeType, active])
+  @@index([subjectId, chapterId, topicId, subtopicId])
 }
 
 // ---------------------------------------------------------------- Questions
@@ -240,60 +401,235 @@ enum QuestionStatus {
   RETIRED
 }
 
-model Question {
-  id               String         @id @default(cuid())
-  refId            String?        @unique
-  type             QuestionType
-  difficulty       Difficulty
-  status           QuestionStatus @default(DRAFT)
-  examId           String?
-  subjectId        String
-  topicId          String?
-  classLevel       Int?
-  textEn           String
-  textHi           String?
-  solutionEn       String?
-  solutionHi       String?
-  imageUrl         String?
-  solutionImageUrl String?
-  correctLabels    String[]
-  correctNumeric   Float?
-  numericTolerance Float?
-  marks            Float          @default(1)
-  negativeMarks    Float          @default(0)
-  tags             String[]
-  source           String?
-  licence          String?
-  version          Int            @default(1)
-  reviewNote       String?
-  importBatchId    String?
-  createdById      String?
-  reviewedById     String?
-  reviewedAt       DateTime?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+enum ClassificationMethod {
+  SOURCE_METADATA
+  RULE
+  AI
+  HUMAN
+}
 
-  exam        Exam?             @relation(fields: [examId], references: [id])
-  subject     Subject           @relation(fields: [subjectId], references: [id])
-  topic       Topic?            @relation(fields: [topicId], references: [id])
-  importBatch ImportBatch?      @relation(fields: [importBatchId], references: [id])
-  options     QuestionOption[]
-  versions    QuestionVersion[]
-  tests       TestQuestion[]
+enum ClassificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AssetKind {
+  QUESTION
+  SOLUTION
+  OPTION
+  PASSAGE
+}
+
+enum AssetStatus {
+  VERIFIED
+  PENDING
+  FAILED
+}
+
+enum TranslationStatus {
+  MISSING
+  AI_DRAFT
+  IN_REVIEW
+  REVIEWED
+  APPROVED
+  REJECTED
+}
+
+enum LicenceStatus {
+  UNVERIFIED
+  PENDING_REVIEW
+  CLEARED
+  RESTRICTED
+  OWNED
+}
+
+enum ImportJobStatus {
+  PENDING
+  STAGING
+  VALIDATING
+  CLASSIFYING
+  IMPORTING
+  COMPLETED
+  FAILED
+  PAUSED
+  ROLLED_BACK
+}
+
+enum PracticeMode {
+  LEARN
+  PRACTICE
+  EXAM
+  SPEED
+  PYQ
+  ADAPTIVE
+  MISTAKE
+  REVISION
+  CUSTOM
+}
+
+enum PracticeSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum MasteryLevel {
+  NOT_STARTED
+  LEARNING
+  NEEDS_REVISION
+  PROFICIENT
+  MASTERED
+}
+
+enum MistakeCategory {
+  CONCEPTUAL
+  CALCULATION
+  MISREADING
+  GUESS
+  TIME_PRESSURE
+}
+
+enum QuestionRelationType {
+  SIMILAR
+  PREREQUISITE
+  SAME_CONCEPT_DIFFERENT_PATTERN
+  PROGRESSIVE
+}
+
+enum ErrorReportStatus {
+  OPEN
+  TRIAGED
+  FIXED
+  DISMISSED
+}
+
+model QuestionPassage {
+  id              String   @id @default(cuid())
+  refId           String?  @unique
+  titleEn         String?
+  titleHi         String?
+  bodyEn          String
+  bodyHi          String?
+  contentBlocks   Json?
+  contentBlocksHi Json?
+  subjectId       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  subject   Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  questions Question[]
+  assets    QuestionAsset[]
+
+  @@index([subjectId])
+}
+
+model Question {
+  id                   String         @id @default(cuid())
+  refId                String?        @unique
+  type                 QuestionType
+  difficulty           Difficulty
+  status               QuestionStatus @default(DRAFT)
+  examId               String?
+  subjectId            String
+  chapterId            String?
+  topicId              String?
+  subtopicId           String?
+  passageId            String?
+  classLevel           Int?
+  textEn               String
+  textHi               String?
+  solutionEn           String?
+  solutionHi           String?
+  imageUrl             String?
+  solutionImageUrl     String?
+  contentVersion       Int            @default(1)
+  contentBlocks        Json?
+  solutionBlocks       Json?
+  solutionDetails      Json?
+  answerSpec           Json?
+  canonicalHash        String?
+  canonicalQuestionId  String?
+  sourceDifficulty     Difficulty?
+  estimatedDifficulty  Difficulty?
+  empiricalDifficulty  Difficulty?
+  difficultyConfidence Float?
+  difficultySampleSize Int            @default(0)
+  expectedTimeSec      Int?
+  avgTimeSec           Float?
+  empiricalAccuracy    Float?
+  attemptCount         Int            @default(0)
+  misconceptionTags    String[]       @default([])
+  contentVerified      Boolean        @default(false)
+  licenceStatus        LicenceStatus  @default(UNVERIFIED)
+  publishEligible      Boolean        @default(false)
+  correctLabels        String[]
+  correctNumeric       Float?
+  numericTolerance     Float?
+  marks                Float          @default(1)
+  negativeMarks        Float          @default(0)
+  tags                 String[]
+  source               String?
+  licence              String?
+  version              Int            @default(1)
+  reviewNote           String?
+  importBatchId        String?
+  importJobId          String?
+  createdById          String?
+  reviewedById         String?
+  reviewedAt           DateTime?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  exam               Exam?                    @relation(fields: [examId], references: [id])
+  subject            Subject                  @relation(fields: [subjectId], references: [id])
+  chapter            Chapter?                 @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic              Topic?                   @relation(fields: [topicId], references: [id])
+  subtopic           Subtopic?                @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  passage            QuestionPassage?         @relation(fields: [passageId], references: [id], onDelete: SetNull)
+  importBatch        ImportBatch?             @relation(fields: [importBatchId], references: [id])
+  importJob          ImportJob?               @relation(fields: [importJobId], references: [id], onDelete: SetNull)
+  canonicalQuestion  Question?                @relation("CanonicalQuestion", fields: [canonicalQuestionId], references: [id], onDelete: SetNull)
+  duplicateQuestions Question[]               @relation("CanonicalQuestion")
+  options            QuestionOption[]
+  versions           QuestionVersion[]
+  tests              TestQuestion[]
+  classifications    QuestionClassification[]
+  sources            QuestionSource[]
+  assets             QuestionAsset[]
+  translations       QuestionTranslation[]
+  relationsFrom      QuestionRelation[]       @relation("QuestionRelationsFrom")
+  relationsTo        QuestionRelation[]       @relation("QuestionRelationsTo")
+  errorReports       QuestionErrorReport[]
+  stagedRows         QuestionStaging[]
+  practiceAnswers    PracticeAnswer[]
+  bookmarks          UserQuestionBookmark[]
+  exposures          QuestionExposure[]
 
   @@index([status])
   @@index([examId, subjectId, difficulty])
+  @@index([examId, subjectId, chapterId, topicId])
+  @@index([canonicalHash])
+  @@index([canonicalQuestionId])
+  @@index([subjectId, chapterId, topicId])
+  @@index([subjectId, chapterId, topicId, difficulty])
+  @@index([publishEligible, status])
+  @@index([importJobId])
+  @@index([passageId])
 }
 
 model QuestionOption {
-  id         String  @id @default(cuid())
-  questionId String
-  label      String
-  textEn     String
-  textHi     String?
-  sortOrder  Int     @default(0)
+  id            String  @id @default(cuid())
+  questionId    String
+  label         String
+  textEn        String
+  textHi        String?
+  imageUrl      String?
+  contentBlocks Json?
+  sortOrder     Int     @default(0)
 
-  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  assets   QuestionAsset[]
 
   @@unique([questionId, label])
 }
@@ -304,12 +640,167 @@ model QuestionVersion {
   questionId  String
   version     Int
   snapshot    Json
+  reason      String?
+  changeKind  String?
   changedById String?
   createdAt   DateTime @default(now())
 
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@unique([questionId, version])
+}
+
+model QuestionClassification {
+  id             String               @id @default(cuid())
+  questionId     String
+  examId         String?
+  subjectId      String
+  chapterId      String?
+  topicId        String?
+  subtopicId     String?
+  syllabusNodeId String?
+  isPrimary      Boolean              @default(false)
+  confidence     Float                @default(1.0)
+  method         ClassificationMethod @default(SOURCE_METADATA)
+  evidence       String?
+  status         ClassificationStatus @default(VERIFIED)
+  verifiedById   String?
+  verifiedAt     DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  question     Question          @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  exam         Exam?             @relation(fields: [examId], references: [id], onDelete: SetNull)
+  subject      Subject           @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  chapter      Chapter?          @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic        Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopic     Subtopic?         @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  syllabusNode ExamSyllabusNode? @relation(fields: [syllabusNodeId], references: [id], onDelete: SetNull)
+
+  @@index([examId, subjectId, chapterId, topicId])
+  @@index([questionId, isPrimary])
+  @@index([status])
+}
+
+model QuestionSource {
+  id                String   @id @default(cuid())
+  questionId        String
+  examSlug          String
+  rawSubject        String?
+  rawChapter        String?
+  rawTopic          String?
+  rawSubtopic       String?
+  paperName         String?
+  examYear          Int?
+  shiftLabel        String?
+  sourceUrl         String?
+  sourceQuestionId  String
+  datasetName       String?
+  datasetSha256     String?
+  licenceName       String?
+  licenceUrl        String?
+  originalAnswerRaw String?
+  rawPayload        Json?
+  createdAt         DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, sourceQuestionId])
+  @@index([examSlug, examYear])
+  @@index([datasetName])
+}
+
+model QuestionAsset {
+  id         String      @id @default(cuid())
+  questionId String
+  optionId   String?
+  passageId  String?
+  kind       AssetKind
+  position   Int         @default(0)
+  sha256     String
+  mimeType   String
+  width      Int?
+  height     Int?
+  byteSize   Int         @default(0)
+  storageKey String
+  url        String
+  sourceUrl  String?
+  altText    String?
+  status     AssetStatus @default(VERIFIED)
+  createdAt  DateTime    @default(now())
+
+  question Question         @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  option   QuestionOption?  @relation(fields: [optionId], references: [id], onDelete: SetNull)
+  passage  QuestionPassage? @relation(fields: [passageId], references: [id], onDelete: SetNull)
+
+  @@index([questionId, kind])
+  @@index([sha256])
+  @@index([optionId])
+  @@index([passageId])
+}
+
+model QuestionTranslation {
+  id              String            @id @default(cuid())
+  questionId      String
+  language        Language
+  text            String
+  contentBlocks   Json?
+  optionsJson     Json?
+  solutionText    String?
+  solutionBlocks  Json?
+  solutionDetails Json?
+  status          TranslationStatus @default(MISSING)
+  provider        String?
+  model           String?
+  sourceHash      String
+  reviewerId      String?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, language])
+  @@index([language, status])
+}
+
+model QuestionRelation {
+  id                String               @id @default(cuid())
+  questionId        String
+  relatedQuestionId String
+  relationType      QuestionRelationType
+  score             Float                @default(1.0)
+  reason            String?
+  createdAt         DateTime             @default(now())
+
+  question        Question @relation("QuestionRelationsFrom", fields: [questionId], references: [id], onDelete: Cascade)
+  relatedQuestion Question @relation("QuestionRelationsTo", fields: [relatedQuestionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, relatedQuestionId, relationType])
+  @@index([questionId, relationType])
+  @@index([relatedQuestionId])
+}
+
+model QuestionErrorReport {
+  id             String            @id @default(cuid())
+  questionId     String
+  userId         String
+  reasonCode     String
+  description    String
+  status         ErrorReportStatus @default(OPEN)
+  resolutionNote String?
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, status])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 enum ImportStatus {
@@ -333,6 +824,172 @@ model ImportBatch {
   createdAt   DateTime     @default(now())
 
   questions Question[]
+}
+
+model ImportJob {
+  id             String          @id @default(cuid())
+  sourceDir      String
+  jobType        String          @default("BULK_V5")
+  status         ImportJobStatus @default(PENDING)
+  totalItems     Int             @default(0)
+  processedItems Int             @default(0)
+  createdItems   Int             @default(0)
+  updatedItems   Int             @default(0)
+  heldItems      Int             @default(0)
+  failedItems    Int             @default(0)
+  skippedItems   Int             @default(0)
+  checkpoint     Json?
+  summary        Json?
+  errorLog       Json?
+  createdById    String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  stagedRows QuestionStaging[]
+  questions  Question[]
+
+  @@index([status, createdAt])
+}
+
+model QuestionStaging {
+  id                    String   @id @default(cuid())
+  jobId                 String
+  refId                 String
+  sourceHash            String
+  disposition           String
+  reasons               String[]
+  rawPayload            Json
+  normalizedPayload     Json?
+  classificationPayload Json?
+  questionId            String?
+  errorMessage          String?
+  status                String   @default("STAGED")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  job      ImportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  question Question? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@unique([jobId, refId])
+  @@index([jobId, status])
+  @@index([jobId, disposition])
+}
+
+// ---------------------------------------------------------------- Student Practice & Mastery
+
+model UserTopicMastery {
+  id              String       @id @default(cuid())
+  userId          String
+  /// Composite key (`examId:subjectId:chapterId:topicId:subtopicId`) so Postgres NULLs never defeat unique upserts.
+  scopeKey        String
+  examId          String?
+  subjectId       String
+  chapterId       String?
+  topicId         String?
+  subtopicId      String?
+  masteryLevel    MasteryLevel @default(NOT_STARTED)
+  masteryScore    Float        @default(0)
+  attemptedCount  Int          @default(0)
+  correctCount    Int          @default(0)
+  accuracy        Float        @default(0)
+  avgTimeSec      Float?
+  streak          Int          @default(0)
+  easeFactor      Float        @default(2.5)
+  intervalDays    Int          @default(1)
+  lastPracticedAt DateTime?
+  nextReviewDueAt DateTime?
+  updatedAt       DateTime     @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam     Exam?     @relation(fields: [examId], references: [id], onDelete: SetNull)
+  subject  Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  chapter  Chapter?  @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic    Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopic Subtopic? @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, scopeKey])
+  @@index([userId, subjectId, masteryScore])
+  @@index([userId, nextReviewDueAt])
+  @@index([userId, masteryLevel])
+}
+
+model PracticeSession {
+  id             String                @id @default(cuid())
+  userId         String
+  mode           PracticeMode
+  status         PracticeSessionStatus @default(IN_PROGRESS)
+  titleEn        String
+  titleHi        String?
+  examId         String?
+  subjectId      String?
+  chapterId      String?
+  topicId        String?
+  subtopicId     String?
+  difficulty     Difficulty?
+  questionIds    String[]
+  timeLimitSec   Int?
+  config         Json                  @default("{}")
+  totalQuestions Int                   @default(0)
+  answeredCount  Int                   @default(0)
+  correctCount   Int                   @default(0)
+  wrongCount     Int                   @default(0)
+  skippedCount   Int                   @default(0)
+  score          Float                 @default(0)
+  maxScore       Float                 @default(0)
+  startedAt      DateTime              @default(now())
+  completedAt    DateTime?
+  updatedAt      DateTime              @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam     Exam?            @relation(fields: [examId], references: [id], onDelete: SetNull)
+  subject  Subject?         @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  chapter  Chapter?         @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic    Topic?           @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopic Subtopic?        @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  answers  PracticeAnswer[]
+
+  @@index([userId, status, startedAt])
+  @@index([userId, mode, startedAt])
+}
+
+model PracticeAnswer {
+  id              String           @id @default(cuid())
+  sessionId       String
+  userId          String
+  questionId      String
+  selectedLabels  String[]
+  numericValue    Float?
+  isCorrect       Boolean?
+  mistakeCategory MistakeCategory?
+  skipped         Boolean          @default(false)
+  hintsUsed       Int              @default(0)
+  timeSpentSec    Int              @default(0)
+  answeredAt      DateTime         @default(now())
+
+  session  PracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, questionId])
+  @@index([userId, questionId])
+  @@index([userId, isCorrect])
+}
+
+model UserQuestionBookmark {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, createdAt])
 }
 
 // ---------------------------------------------------------------- Tournaments
@@ -377,6 +1034,18 @@ enum FundingSource {
   ENTRY_FEES
 }
 
+enum TournamentEventCategory {
+  STANDARD
+  DAILY_SUBJECT
+  WEEKLY_CHAMPIONSHIP
+  MONTHLY_OLYMPIAD
+  NATIONAL_MOCK
+  COLLEGE_CHAMPIONSHIP
+  INSTITUTION
+  TEAM
+  SEASON_FINAL
+}
+
 model Tournament {
   id                   String           @id @default(cuid())
   slug                 String           @unique
@@ -392,6 +1061,13 @@ model Tournament {
   refundPolicyHi       String?
   examId               String?
   subjectId            String?
+  chapterId            String?
+  topicId              String?
+  sponsorId            String?
+  seasonId             String?
+  eventCategory        TournamentEventCategory @default(STANDARD)
+  institutionName      String?
+  isTeamEvent          Boolean          @default(false)
   status               TournamentStatus @default(DRAFT)
   format               TournamentFormat
   entryMode            EntryMode
@@ -426,6 +1102,10 @@ model Tournament {
 
   exam           Exam?                  @relation(fields: [examId], references: [id])
   subject        Subject?               @relation(fields: [subjectId], references: [id])
+  chapter        Chapter?               @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic          Topic?                 @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  sponsor        Sponsor?               @relation(fields: [sponsorId], references: [id], onDelete: SetNull)
+  season         CompeteSeason?         @relation(fields: [seasonId], references: [id], onDelete: SetNull)
   test           Test?                  @relation(fields: [testId], references: [id])
   ruleChanges    TournamentRuleChange[]
   registrations  Registration[]
@@ -433,6 +1113,8 @@ model Tournament {
   resultVersions ResultVersion[]
 
   @@index([status, startsAt])
+  @@index([eventCategory, status, startsAt])
+  @@index([examId, subjectId, status])
 }
 
 /// Public, append-only history of rule changes after publication.
@@ -1437,12 +2119,38 @@ enum DuelMode {
   PAID
 }
 
+enum DuelFormat {
+  QUICK_BATTLE
+  EXAM_BATTLE
+  SUBJECT_BATTLE
+  CHAPTER_BATTLE
+  TOPIC_BATTLE
+  SPEED_BATTLE
+  ACCURACY_BATTLE
+  PYQ_BATTLE
+  FRIEND_CHALLENGE
+  DAILY_BATTLE
+  GHOST_BATTLE
+}
+
 model Duel {
   id                 String     @id @default(cuid())
   mode               DuelMode   @default(RANKED)
+  format             DuelFormat @default(QUICK_BATTLE)
   status             DuelStatus @default(WAITING)
   examId             String?
+  subjectId          String?
+  chapterId          String?
+  topicId            String?
+  subtopicId         String?
+  difficulty         Difficulty?
+  language           Language   @default(EN)
+  ranked             Boolean    @default(true)
+  isGhost            Boolean    @default(false)
+  ghostSourceDuelId  String?
+  seasonId           String?
   inviteCode         String?    @unique
+  expiresAt          DateTime?
   playerAId          String
   playerBId          String?
   botPersonaId       String?
@@ -1450,6 +2158,7 @@ model Duel {
   /// Server-only replay seed. Never included in student DTOs.
   botSeed            String?
   paper              Json?
+  questionSnapshots  Json?
   questionCount      Int
   secondsPerQuestion Int
   scoreA             Int        @default(0)
@@ -1460,32 +2169,50 @@ model Duel {
   ratingBBefore      Int?
   ratingBAfter       Int?
   rematchOfId        String?
+  cancelledReason    String?
+  practiceSyncedAt   DateTime?
+  topicMasterySyncedAt DateTime?
   startedAt          DateTime?
   finishedAt         DateTime?
   createdAt          DateTime   @default(now())
 
-  botPersona BotPersona?  @relation(fields: [botPersonaId], references: [id])
-  answers    DuelAnswer[]
+  exam            Exam?          @relation(fields: [examId], references: [id], onDelete: SetNull)
+  subject         Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  chapter         Chapter?       @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic           Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopic        Subtopic?      @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  season          CompeteSeason? @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  botPersona      BotPersona?    @relation(fields: [botPersonaId], references: [id])
+  answers         DuelAnswer[]
+  ratingHistories RatingHistory[]
 
   @@index([playerAId, createdAt])
   @@index([playerBId, createdAt])
   @@index([status])
+  @@index([subjectId, createdAt])
+  @@index([playerAId, playerBId, status])
+  @@index([status, inviteCode])
+  @@index([mode, status, isGhost, createdAt])
 }
 
 model DuelAnswer {
-  id             String   @id @default(cuid())
-  duelId         String
-  side           String // A | B
-  questionIndex  Int
-  selectedLabels String[]
-  isCorrect      Boolean
-  timeMs         Int
-  points         Int
-  createdAt      DateTime @default(now())
+  id              String           @id @default(cuid())
+  duelId          String
+  side            String // A | B
+  questionIndex   Int
+  questionId      String?
+  selectedLabels  String[]
+  numericValue    Float?
+  isCorrect       Boolean
+  mistakeCategory MistakeCategory?
+  timeMs          Int
+  points          Int
+  createdAt       DateTime         @default(now())
 
   duel Duel @relation(fields: [duelId], references: [id], onDelete: Cascade)
 
   @@unique([duelId, side, questionIndex])
+  @@index([questionId])
 }
 
 // ---------------------------------------------------------------- Wallet & rewards
@@ -1864,6 +2591,13 @@ model DuelOffer {
   titleEn            String
   titleHi            String?
   examId             String?
+  subjectId          String?
+  chapterId          String?
+  topicId            String?
+  subtopicId         String?
+  difficulty         Difficulty?
+  language           Language?
+  format             DuelFormat      @default(QUICK_BATTLE)
   entryCoins         Int
   prizeCoins         Int
   questionCount      Int
@@ -1875,9 +2609,15 @@ model DuelOffer {
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
-  rooms DuelRoom[]
+  exam     Exam?      @relation(fields: [examId], references: [id], onDelete: SetNull)
+  subject  Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  chapter  Chapter?   @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic    Topic?     @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  subtopic Subtopic?  @relation(fields: [subtopicId], references: [id], onDelete: SetNull)
+  rooms    DuelRoom[]
 
   @@index([status])
+  @@index([examId, subjectId, status])
 }
 
 model DuelRoom {
@@ -2596,4 +3336,319 @@ model CollectiveLearningModel {
   createdAt       DateTime @default(now())
 
   @@index([status, version])
+}
+
+// ---------------------------------------------------------------- Compete Hub, Ratings, Seasons, Governance
+
+enum PolicyApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  ACTIVE
+  ARCHIVED
+  EMERGENCY_DISABLED
+}
+
+enum CosmeticCategory {
+  FRAME
+  AVATAR_THEME
+  ENTRANCE
+  TITLE
+  TWI_COSTUME
+}
+
+model SubjectRating {
+  id            String    @id @default(cuid())
+  userId        String
+  subjectId     String
+  rating        Int       @default(1200)
+  highestRating Int       @default(1200)
+  wins          Int       @default(0)
+  losses        Int       @default(0)
+  draws         Int       @default(0)
+  streak        Int       @default(0)
+  matchesPlayed Int       @default(0)
+  provisional   Boolean   @default(true)
+  lastMatchAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, subjectId])
+  @@index([subjectId, rating(sort: Desc)])
+}
+
+model RatingHistory {
+  id           String   @id @default(cuid())
+  userId       String
+  duelId       String?
+  subjectId    String?
+  seasonId     String?
+  scope        String   @default("OVERALL") // OVERALL | SUBJECT | SEASON
+  ratingBefore Int
+  ratingAfter  Int
+  delta        Int
+  reason       String   @default("DUEL")
+  createdAt    DateTime @default(now())
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  duel    Duel?          @relation(fields: [duelId], references: [id], onDelete: SetNull)
+  subject Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  season  CompeteSeason? @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([userId, subjectId, createdAt])
+}
+
+model CompeteSeason {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameHi        String?
+  startsAt      DateTime
+  endsAt        DateTime
+  active        Boolean  @default(true)
+  rewardsConfig Json     @default("{}")
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  standings       SeasonStanding[]
+  duels           Duel[]
+  tournaments     Tournament[]
+  ratingHistories RatingHistory[]
+  cosmetics       CosmeticItem[]
+
+  @@index([active, startsAt, endsAt])
+}
+
+model SeasonStanding {
+  id             String   @id @default(cuid())
+  seasonId       String
+  userId         String
+  rating         Int      @default(1200)
+  peakRating     Int      @default(1200)
+  wins           Int      @default(0)
+  losses         Int      @default(0)
+  draws          Int      @default(0)
+  xpEarned       Int      @default(0)
+  finalRank      Int?
+  rewardsClaimed Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+
+  season CompeteSeason @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, userId])
+  @@index([seasonId, rating(sort: Desc)])
+}
+
+model FriendRivalry {
+  id               String    @id @default(cuid())
+  userLowId        String
+  userHighId       String
+  matchesPlayed    Int       @default(0)
+  lowWins          Int       @default(0)
+  highWins         Int       @default(0)
+  draws            Int       @default(0)
+  subjectBreakdown Json      @default("{}")
+  lastDuelId       String?
+  lastPlayedAt     DateTime?
+  updatedAt        DateTime  @updatedAt
+
+  userLow  User @relation("RivalryLow", fields: [userLowId], references: [id], onDelete: Cascade)
+  userHigh User @relation("RivalryHigh", fields: [userHighId], references: [id], onDelete: Cascade)
+
+  @@unique([userLowId, userHighId])
+  @@index([userLowId, lastPlayedAt])
+  @@index([userHighId, lastPlayedAt])
+}
+
+model QuestionExposure {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  source     String   @default("DUEL")
+  wasCorrect Boolean?
+  exposedAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, exposedAt])
+}
+
+model DailyChallenge {
+  id            String      @id @default(cuid())
+  dateKey       String      @unique // YYYY-MM-DD (IST)
+  titleEn       String
+  titleHi       String?
+  descriptionEn String?
+  descriptionHi String?
+  examId        String?
+  subjectId     String?
+  chapterId     String?
+  topicId       String?
+  difficulty    Difficulty?
+  targetCount   Int         @default(1)
+  metric        String      @default("COMPLETE_BATTLES") // COMPLETE_BATTLES | WIN_BATTLES | CORRECT_ANSWERS
+  minAccuracy   Int?
+  xpReward      Int         @default(25)
+  badgeLabelEn  String?
+  badgeLabelHi  String?
+  active        Boolean     @default(true)
+  createdById   String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  exam     Exam?                    @relation(fields: [examId], references: [id], onDelete: SetNull)
+  subject  Subject?                 @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  chapter  Chapter?                 @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  topic    Topic?                   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  progress DailyChallengeProgress[]
+}
+
+model DailyChallengeProgress {
+  id          String    @id @default(cuid())
+  challengeId String
+  userId      String
+  progress    Int       @default(0)
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  xpAwarded   Int       @default(0)
+  updatedAt   DateTime  @updatedAt
+
+  challenge DailyChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+  @@index([userId, completed])
+}
+
+model WeeklyTopicCrown {
+  id           String   @id @default(cuid())
+  weekKey      String // e.g. 2026-W50
+  subjectId    String
+  userId       String
+  matchesCount Int
+  winsCount    Int
+  accuracy     Float
+  rating       Int
+  titleEn      String
+  titleHi      String?
+  awardedAt    DateTime @default(now())
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([weekKey, subjectId])
+  @@index([userId, awardedAt])
+}
+
+model CosmeticItem {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  category      CosmeticCategory
+  titleEn       String
+  titleHi       String?
+  descriptionEn String?
+  descriptionHi String?
+  previewColor  String?
+  assetKey      String?
+  coinPrice     Int              @default(0)
+  seasonId      String?
+  isSeasonPass  Boolean          @default(false)
+  active        Boolean          @default(true)
+  sortOrder     Int              @default(0)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  season CompeteSeason? @relation(fields: [seasonId], references: [id], onDelete: SetNull)
+  owners UserCosmetic[]
+
+  @@index([active, category, sortOrder])
+}
+
+model UserCosmetic {
+  id          String   @id @default(cuid())
+  userId      String
+  cosmeticId  String
+  acquiredVia String   @default("PURCHASE") // PURCHASE | SEASON_PASS | ACHIEVEMENT | ADMIN_GRANT
+  equipped    Boolean  @default(false)
+  acquiredAt  DateTime @default(now())
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cosmetic CosmeticItem @relation(fields: [cosmeticId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cosmeticId])
+  @@index([userId, equipped])
+}
+
+model Sponsor {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  logoUrl      String?
+  websiteUrl   String?
+  contactEmail String?
+  budgetPaise  Int      @default(0)
+  spentPaise   Int      @default(0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tournaments Tournament[]
+}
+
+model LegalPolicyVersion {
+  id                String               @id @default(cuid())
+  jurisdiction      String               @default("IN") // IN, IN-KA, IN-TN, US, GB, DEFAULT
+  policyKey         String // COMPETE_STAKE_ELIGIBILITY | PAID_ENTRY_COMPLIANCE | MINOR_PROTECTION | PRIVACY_CONSENT
+  version           Int
+  status            PolicyApprovalStatus @default(DRAFT)
+  titleEn           String
+  titleHi           String?
+  summaryEn         String
+  summaryHi         String?
+  documentUrl       String?
+  documentHash      String?
+  rules             Json                 @default("{}")
+  effectiveFrom     DateTime
+  effectiveTo       DateTime?
+  emergencyDisabled Boolean              @default(false)
+  emergencyReason   String?
+  createdById       String?
+  approvedById      String?
+  approvedAt        DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@unique([jurisdiction, policyKey, version])
+  @@index([jurisdiction, policyKey, status])
+  @@index([status, effectiveFrom])
+}
+
+model MatchmakingQueueEntry {
+  id            String      @id @default(cuid())
+  userId        String      @unique
+  examId        String?
+  subjectId     String?
+  chapterId     String?
+  topicId       String?
+  subtopicId    String?
+  difficulty    Difficulty?
+  language      Language    @default(EN)
+  format        DuelFormat  @default(QUICK_BATTLE)
+  rating        Int
+  subjectRating Int
+  joinedAt      DateTime    @default(now())
+  status        String      @default("SEARCHING")
+  replicaId     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, examId, subjectId, joinedAt])
 }
