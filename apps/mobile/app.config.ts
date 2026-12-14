@@ -44,7 +44,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         process.env.ALLOW_CLEARTEXT === '1' && Array.isArray(p) && p[0] === 'expo-build-properties' ? ['expo-build-properties', { ...(p[1] as object), android: { usesCleartextTraffic: true } }] : p,
       ),
       // Native Google sign-in; the iOS URL scheme is only known once the Google provider is enabled in Firebase.
-      ['@react-native-google-signin/google-signin', scheme ? { iosUrlScheme: scheme } : {}],
+      ...(scheme ? [['@react-native-google-signin/google-signin', { iosUrlScheme: scheme }] as [string, { iosUrlScheme: string }]] : []),
       // Required by expo-audio
       'expo-asset',
     ],
