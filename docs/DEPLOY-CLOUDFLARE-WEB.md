@@ -5,8 +5,9 @@
 Configured files:
 - [apps/mobile/wrangler.jsonc](../apps/mobile/wrangler.jsonc) — Cloudflare Workers Static Assets (`name: testwise-web`, `assets.directory: ./dist`, `not_found_handling: single-page-application`)
 - [apps/mobile/public/_headers](../apps/mobile/public/_headers) — immutable caching for `/_expo/static/*`, revalidation on `/index.html`, and baseline security headers (copied into `apps/mobile/dist/_headers`)
-- [apps/mobile/public/_redirects](../apps/mobile/public/_redirects) — SPA fallback (`/* /index.html 200`) if deployed via Cloudflare Pages
 - [apps/mobile/package.json](../apps/mobile/package.json) — `"build:web": "pnpm --filter @testwise/shared build && expo export --platform web"`
+
+*(No `_redirects` file is used: Workers handles SPA fallback via `"not_found_handling": "single-page-application"`, and Cloudflare Pages handles SPA fallback automatically when no root `404.html` exists.)*
 
 ---
 
@@ -46,7 +47,7 @@ If you use **Workers & Pages -> Create -> Pages -> Connect to Git**:
 - **Build Watch Paths:** `apps/mobile/**`, `packages/shared/**`, `package.json`, `pnpm-lock.yaml`
 - **Environment Variables:** same `NODE_VERSION`, `EXPO_PUBLIC_API_URL`, and `EXPO_PUBLIC_API_TIMEOUT_MS` as above.
 
-*(SPA routing uses `apps/mobile/dist/_redirects` and headers use `apps/mobile/dist/_headers` automatically.)*
+*(SPA fallback works automatically on Pages because there is no root `404.html`, and headers use `apps/mobile/dist/_headers`.)*
 
 ---
 
