@@ -143,6 +143,7 @@ class NotificationsModule {}
 /** 1v1 duels & Compete hub: matchmaking, live engine (Socket.IO /duels), ratings, policies, seasons, and bots. */
 @Module({
   providers: [DuelsService, DuelsGateway, PaidDuelsService, QuestionSelectionService, CompetePolicyService, CompeteService, CompeteAdminService],
+  exports: [PaidDuelsService, DuelsService],
   controllers: [DuelsController, AdminDuelsController, AdminPaidDuelsController, CompeteController, CompeteAdminController],
 })
 class DuelsModule {}
@@ -203,7 +204,7 @@ class ContentModule {}
 @Module({ imports: [CompetitionModule], controllers: [TournamentsController, AdminTournamentsController], providers: [TournamentsService], exports: [TournamentsService] })
 class TournamentsModule {}
 
-@Module({ imports: [TournamentsModule, CompetitionModule], controllers: [HomeController, AdminCmsController] })
+@Module({ imports: [TournamentsModule, CompetitionModule, DuelsModule], controllers: [HomeController, AdminCmsController] })
 class CmsModule {}
 
 const throttlerRedis = process.env.REDIS_URL

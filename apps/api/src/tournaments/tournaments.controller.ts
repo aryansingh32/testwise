@@ -14,6 +14,16 @@ const updateSchema = z.object({
   change: ruleChangeSchema.partial().default({}),
 });
 
+const bulkStatusSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1).max(100),
+  to: z.enum(['DRAFT', 'SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE', 'IN_REVIEW', 'FINAL', 'REWARDS_APPROVED', 'CLOSED', 'CANCELLED']),
+  reason: z.string().trim().max(300).optional(),
+});
+
+const roomCancelSchema = z.object({
+  reason: z.string().trim().min(3).max(300),
+});
+
 @Controller('v1/tournaments')
 export class TournamentsController {
   constructor(
@@ -32,6 +42,8 @@ export class TournamentsController {
     @Query('eventCategory') eventCategory?: string,
     @Query('fundingSource') fundingSource?: string,
     @Query('entryMode') entryMode?: string,
+    @Query('teamSize') teamSize?: string,
+    @Query('format') format?: string,
   ) {
     let userId: string | null = null;
     const auth = req?.headers?.authorization;
@@ -52,8 +64,25 @@ export class TournamentsController {
       eventCategory,
       fundingSource,
       entryMode,
+      teamSize,
+      format,
       userId,
     });
+  }
+
+  @Get(':slug/rooms')
+  async rooms(@Req() req: Request, @Param('slug') slug: string) {
+    let userId: string | null = null;
+    const auth = req?.headers?.authorization;
+    if (auth?.startsWith('Bearer ') && this.tokens) {
+      try {
+        const p = await this.tokens.verifyAccess('USER', auth.slice(7));
+        userId = p.sub;
+      } catch {
+        userId = null;
+      }
+    }
+    return this.tournaments.roomsPublic(slug, userId);
   }
 
   @Get(':slug')
@@ -73,10 +102,28 @@ export class AdminTournamentsController {
     return this.tournaments.listAdmin({ status, q });
   }
 
+  @Get(':id/rooms')
+  @RequirePermission(Permission.TOURNAMENT_READ)
+  rooms(@Param('id') id: string) {
+    return this.tournaments.roomsAdmin(id);
+  }
+
   @Get(':id')
   @RequirePermission(Permission.TOURNAMENT_READ)
   get(@Param('id') id: string) {
     return this.tournaments.getAdmin(id);
+  }
+
+  @Post('bulk-status')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  bulkStatus(@Body(new ZodPipe(bulkStatusSchema)) body: z.infer<typeof bulkStatusSchema>, @AdminActor() actor: AuditActor) {
+    return this.tournaments.bulkTransition(body.ids, body.to, body.reason, actor);
+  }
+
+  @Post(':id/rooms/:roomId/cancel')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  cancelRoom(@Param('id') id: string, @Param('roomId') roomId: string, @Body(new ZodPipe(roomCancelSchema)) body: z.infer<typeof roomCancelSchema>, @AdminActor() actor: AuditActor) {
+    return this.tournaments.cancelRoomAdmin(id, roomId, body.reason, actor);
   }
 
   @Post()

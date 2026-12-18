@@ -122,6 +122,9 @@ model User {
   rivalriesLow         FriendRivalry[]          @relation("RivalryLow")
   rivalriesHigh        FriendRivalry[]          @relation("RivalryHigh")
   matchmakingEntries   MatchmakingQueueEntry[]
+  duelRoomSeats        DuelRoomSeat[]
+  duelParticipants     DuelParticipant[]
+  tournamentSlots      TournamentSlot[]
 
   @@index([createdAt])
   @@index([xp(sort: Desc), createdAt])
@@ -1068,6 +1071,10 @@ model Tournament {
   eventCategory        TournamentEventCategory @default(STANDARD)
   institutionName      String?
   isTeamEvent          Boolean          @default(false)
+  teamSize             Int              @default(1)
+  maxTeamSize          Int?
+  roomCount            Int              @default(1)
+  refundOnTie          Boolean          @default(false)
   status               TournamentStatus @default(DRAFT)
   format               TournamentFormat
   entryMode            EntryMode
@@ -1111,10 +1118,13 @@ model Tournament {
   registrations  Registration[]
   attempts       Attempt[]
   resultVersions ResultVersion[]
+  rooms          TournamentRoom[]
+  slots          TournamentSlot[]
 
   @@index([status, startsAt])
   @@index([eventCategory, status, startsAt])
   @@index([examId, subjectId, status])
+  @@index([teamSize, status])
 }
 
 /// Public, append-only history of rule changes after publication.
@@ -1142,17 +1152,72 @@ model Registration {
   userId       String
   status       RegistrationStatus
   orderId      String?            @unique
+  roomId       String?
+  slotNumber   Int?
+  side         String?
+  teamName     String?
   checkedInAt  DateTime?
   cancelReason String?
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
-  tournament Tournament @relation(fields: [tournamentId], references: [id])
-  user       User       @relation(fields: [userId], references: [id])
-  order      Order?     @relation(fields: [orderId], references: [id])
+  tournament Tournament      @relation(fields: [tournamentId], references: [id])
+  user       User            @relation(fields: [userId], references: [id])
+  order      Order?          @relation(fields: [orderId], references: [id])
+  room       TournamentRoom? @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  slot       TournamentSlot?
 
   @@unique([tournamentId, userId])
   @@index([tournamentId, status])
+  @@index([userId])
+  @@index([roomId, status])
+}
+
+model TournamentRoom {
+  id           String   @id @default(cuid())
+  tournamentId String
+  roomNumber   Int
+  title        String?
+  teamSize     Int      @default(1)
+  maxPlayers   Int
+  startsAt     DateTime
+  status       String   @default("OPEN") // OPEN | READY | LIVE | COMPLETED | CANCELLED
+  duelId       String?  @unique
+  winnerSide   String?  // A | B | DRAW
+  cancelReason String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tournament    Tournament       @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  slots         TournamentSlot[]
+  registrations Registration[]
+
+  @@unique([tournamentId, roomNumber])
+  @@index([tournamentId, status])
+  @@index([status, startsAt])
+}
+
+model TournamentSlot {
+  id             String    @id @default(cuid())
+  tournamentId   String
+  roomId         String?
+  registrationId String?   @unique
+  slotNumber     Int
+  side           String?   // A | B
+  userId         String?
+  teamName       String?
+  status         String    @default("AVAILABLE") // AVAILABLE | BOOKED | CANCELLED
+  bookedAt       DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  tournament   Tournament      @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  room         TournamentRoom? @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  registration Registration?   @relation(fields: [registrationId], references: [id], onDelete: SetNull)
+  user         User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([tournamentId, slotNumber])
+  @@index([roomId, status])
   @@index([userId])
 }
 
@@ -2101,8 +2166,10 @@ model BotPersona {
   active      Boolean    @default(true)
   createdAt   DateTime   @default(now())
 
-  duels     Duel[]
-  duelRooms DuelRoom[]
+  duels            Duel[]
+  duelRooms        DuelRoom[]
+  duelRoomSeats    DuelRoomSeat[]
+  duelParticipants DuelParticipant[]
 }
 
 enum DuelStatus {
@@ -2137,6 +2204,7 @@ model Duel {
   id                 String     @id @default(cuid())
   mode               DuelMode   @default(RANKED)
   format             DuelFormat @default(QUICK_BATTLE)
+  teamSize           Int        @default(1)
   status             DuelStatus @default(WAITING)
   examId             String?
   subjectId          String?
@@ -2184,6 +2252,7 @@ model Duel {
   season          CompeteSeason? @relation(fields: [seasonId], references: [id], onDelete: SetNull)
   botPersona      BotPersona?    @relation(fields: [botPersonaId], references: [id])
   answers         DuelAnswer[]
+  participants    DuelParticipant[]
   ratingHistories RatingHistory[]
 
   @@index([playerAId, createdAt])
@@ -2195,10 +2264,33 @@ model Duel {
   @@index([mode, status, isGhost, createdAt])
 }
 
+model DuelParticipant {
+  id           String   @id @default(cuid())
+  duelId       String
+  side         String   // A | B
+  slotNumber   Int
+  userId       String?
+  botPersonaId String?
+  score        Int      @default(0)
+  correctCount Int      @default(0)
+  totalTimeMs  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  duel       Duel        @relation(fields: [duelId], references: [id], onDelete: Cascade)
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  botPersona BotPersona? @relation(fields: [botPersonaId], references: [id], onDelete: SetNull)
+
+  @@unique([duelId, slotNumber])
+  @@index([duelId, side])
+  @@index([userId])
+}
+
 model DuelAnswer {
   id              String           @id @default(cuid())
   duelId          String
   side            String // A | B
+  userId          String?
+  playerKey       String           @default("")
   questionIndex   Int
   questionId      String?
   selectedLabels  String[]
@@ -2211,7 +2303,7 @@ model DuelAnswer {
 
   duel Duel @relation(fields: [duelId], references: [id], onDelete: Cascade)
 
-  @@unique([duelId, side, questionIndex])
+  @@unique([duelId, side, questionIndex, playerKey])
   @@index([questionId])
 }
 
@@ -2587,27 +2679,38 @@ enum DuelRoomStatus {
 /// A batch of identical 1v1 coin duels created by an admin (e.g. 20 rooms, entry 50, prize 100).
 /// Amounts are in coins and are copied onto every room, so editing an offer never changes a room already joined.
 model DuelOffer {
-  id                 String          @id @default(cuid())
-  titleEn            String
-  titleHi            String?
-  examId             String?
-  subjectId          String?
-  chapterId          String?
-  topicId            String?
-  subtopicId         String?
-  difficulty         Difficulty?
-  language           Language?
-  format             DuelFormat      @default(QUICK_BATTLE)
-  entryCoins         Int
-  prizeCoins         Int
-  questionCount      Int
-  secondsPerQuestion Int
-  status             DuelOfferStatus @default(DRAFT)
+  id                        String          @id @default(cuid())
+  titleEn                   String
+  titleHi                   String?
+  examId                    String?
+  subjectId                 String?
+  chapterId                 String?
+  topicId                   String?
+  subtopicId                String?
+  difficulty                Difficulty?
+  language                  Language?
+  format                    DuelFormat      @default(QUICK_BATTLE)
+  teamSize                  Int             @default(1)
+  entryCoins                Int
+  prizeCoins                Int
+  questionCount             Int
+  secondsPerQuestion        Int
+  startsAt                  DateTime?
+  roomIntervalMinutes       Int             @default(0)
+  registrationCutoffMinutes Int             @default(0)
+  teamRules                 Json            @default("{}")
+  autoReplenish             Boolean         @default(false)
+  autoCadenceMinutes        Int             @default(30)
+  autoRoomCount             Int             @default(4)
+  rulesEn                   String?
+  rulesHi                   String?
+  bannerColor               String?
+  status                    DuelOfferStatus @default(DRAFT)
   /// Same shape as tournament eligibility: audience, classLevels, examIds, age. Empty = everyone.
-  eligibility        Json            @default("{}")
-  createdById        String?
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  eligibility               Json            @default("{}")
+  createdById               String?
+  createdAt                 DateTime        @default(now())
+  updatedAt                 DateTime        @updatedAt
 
   exam     Exam?      @relation(fields: [examId], references: [id], onDelete: SetNull)
   subject  Subject?   @relation(fields: [subjectId], references: [id], onDelete: SetNull)
@@ -2618,6 +2721,7 @@ model DuelOffer {
 
   @@index([status])
   @@index([examId, subjectId, status])
+  @@index([teamSize, status])
 }
 
 model DuelRoom {
@@ -2625,6 +2729,7 @@ model DuelRoom {
   offerId      String
   seq          Int
   status       DuelRoomStatus @default(OPEN)
+  teamSize     Int            @default(1)
   entryCoins   Int
   prizeCoins   Int
   playerAId    String?
@@ -2634,6 +2739,10 @@ model DuelRoom {
   /// Increments each time the room is (re)opened by a first player, so each fill of the room has its own ledger keys.
   cycle        Int            @default(0)
   winnerId     String?
+  winnerSide   String?        // A | B | DRAW
+  cancelReason String?
+  /// Scheduled room opening time (null = instant on-demand room).
+  startsAt     DateTime?
   /// A waiting player is refunded and the room reopens after this time.
   waitingUntil DateTime?
   /// Both players must come online before this time or the room is cancelled and both are refunded.
@@ -2643,8 +2752,9 @@ model DuelRoom {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  offer      DuelOffer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
-  botPersona BotPersona? @relation(fields: [botPersonaId], references: [id], onDelete: SetNull)
+  offer      DuelOffer      @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  botPersona BotPersona?    @relation(fields: [botPersonaId], references: [id], onDelete: SetNull)
+  seats      DuelRoomSeat[]
 
   @@unique([offerId, seq])
   @@index([offerId, status])
@@ -2652,6 +2762,27 @@ model DuelRoom {
   @@index([playerBId])
   @@index([botPersonaId])
   @@index([status, waitingUntil])
+  @@index([status, startsAt])
+}
+
+model DuelRoomSeat {
+  id           String   @id @default(cuid())
+  roomId       String
+  cycle        Int
+  side         String   // A | B
+  slotNumber   Int
+  userId       String?
+  botPersonaId String?
+  joinedAt     DateTime @default(now())
+
+  room       DuelRoom    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  botPersona BotPersona? @relation(fields: [botPersonaId], references: [id], onDelete: SetNull)
+
+  @@unique([roomId, cycle, slotNumber])
+  @@unique([roomId, cycle, userId])
+  @@index([userId, roomId])
+  @@index([roomId, cycle, side])
 }
 
 model ReferralCommission {

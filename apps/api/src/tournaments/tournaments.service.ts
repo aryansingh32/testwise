@@ -11,13 +11,17 @@ import { Prisma, type Tournament, type TournamentStatus } from '@prisma/client';
 import {
   PUBLIC_TOURNAMENT_STATUSES,
   TOURNAMENT_TRANSITIONS,
+  playersToTeamSize,
   prizePoolFromTiers,
+  teamSizeToPlayers,
   winnerCountFromTiers,
   type Eligibility,
   type PrizeTier,
   type TournamentCardDto,
   type TournamentDetailDto,
   type TournamentInput,
+  type TournamentRoomDto,
+  type TournamentSlotDto,
 } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { AttemptsService } from '../attempts/attempts.service';
@@ -44,7 +48,7 @@ type CardRow = Prisma.TournamentGetPayload<{ include: typeof cardInclude }>;
 
 /** Fields whose change after publication must be disclosed in the public rule-change history. */
 const MATERIAL_FIELDS: (keyof TournamentInput)[] = [
-  'testId', 'format', 'rulesHi', 'scoringHi', 'refundPolicyHi',
+  'testId', 'format', 'isTeamEvent', 'teamSize', 'maxTeamSize', 'roomCount', 'refundOnTie', 'rulesHi', 'scoringHi', 'refundPolicyHi',
   'rulesEn', 'scoringEn', 'refundPolicyEn', 'entryMode', 'entryFeePaise', 'platformFeePercent', 'rewardType',
   'fundingSource', 'prizeTiers', 'maxParticipants', 'minParticipants', 'registrationOpensAt',
   'registrationClosesAt', 'startsAt', 'endsAt', 'durationMinutes', 'questionCount', 'eligibility', 'proctorMode', 'proctorOptions',
@@ -65,6 +69,8 @@ function normalise(v: unknown): unknown {
 export function toCard(t: CardRow): TournamentCardDto {
   const tiers = (t.prizeTiers as unknown as PrizeTier[]) ?? [];
   const top = [...tiers].sort((a, b) => a.fromRank - b.fromRank)[0];
+  const rawTeamSize = (t as CardRow & { teamSize?: number; maxTeamSize?: number | null; roomCount?: number; refundOnTie?: boolean });
+  const numericTeamSize = Math.max(1, Math.min(4, rawTeamSize.teamSize ?? 1));
   return {
     id: t.id,
     slug: t.slug,
@@ -101,6 +107,10 @@ export function toCard(t: CardRow): TournamentCardDto {
     sponsor: t.sponsor ? { id: t.sponsor.id, slug: t.sponsor.slug, nameEn: t.sponsor.name, nameHi: null, logoUrl: t.sponsor.logoUrl } : null,
     institutionName: t.institutionName ?? null,
     isTeamEvent: t.isTeamEvent,
+    teamSize: t.isTeamEvent || t.format === 'DUEL' || numericTeamSize > 1 ? playersToTeamSize(numericTeamSize) : null,
+    maxTeamSize: rawTeamSize.maxTeamSize ?? numericTeamSize,
+    roomCount: rawTeamSize.roomCount ?? 1,
+    refundOnTie: Boolean(rawTeamSize.refundOnTie),
     seasonId: t.seasonId ?? null,
   };
 }
@@ -183,6 +193,7 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
           await this.move(t.id, 'REG_OPEN', 'REG_CLOSED', system);
           changed = true;
         } else if (t.status === 'REG_CLOSED') {
+          await this.prepareRoomsForStart(t.id);
           const confirmed = await this.prisma.registration.count({ where: { tournamentId: t.id, status: 'CONFIRMED' } });
           if (confirmed < t.minParticipants) {
             await this.cancel(t.id, `Minimum of ${t.minParticipants} participants not reached`, system);
@@ -218,6 +229,9 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
         if (current.status !== from) return false;
         if (!current.testId) throw new ConflictException('Attach a published test before going live');
         if (current.endsAt <= new Date()) throw new ConflictException('The tournament window has already ended');
+        if (tx.tournamentRoom && await tx.registration.count({
+          where: { tournamentId: id, status: { not: 'CANCELLED' }, room: { status: 'CANCELLED' } },
+        })) throw new ConflictException('Finish cancellations and refunds before starting the tournament');
         const confirmed = await tx.registration.count({ where: { tournamentId: id, status: 'CONFIRMED' } });
         if (confirmed < current.minParticipants) throw new ConflictException(`Minimum of ${current.minParticipants} participants not reached`);
         if (current.fundingSource === 'ENTRY_FEES') {
@@ -228,6 +242,12 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
         }
       }
       const res = await tx.tournament.updateMany({ where: { id, status: from }, data: { status: to } });
+      if (res.count && to === 'LIVE' && tx.tournamentRoom) {
+        await tx.tournamentRoom.updateMany({ where: { tournamentId: id, status: { in: ['OPEN', 'READY'] } }, data: { status: 'LIVE' } });
+      }
+      if (res.count && to === 'IN_REVIEW' && tx.tournamentRoom) {
+        await tx.tournamentRoom.updateMany({ where: { tournamentId: id, status: 'LIVE' }, data: { status: 'COMPLETED' } });
+      }
       if (res.count) await this.audit.log(actor, { action: actor.type === 'SYSTEM' ? 'tournament.auto_transition' : 'tournament.transition', entityType: 'Tournament', entityId: id, before: { status: from }, after: { status: to }, meta }, tx);
       return res.count > 0;
     });
@@ -268,6 +288,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
     eventCategory?: string;
     fundingSource?: string;
     entryMode?: string;
+    teamSize?: string;
+    format?: string;
     featured?: boolean;
     take?: number;
     userId?: string | null;
@@ -294,6 +316,11 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
         ? { fundingSource: params.fundingSource }
         : {}),
       ...(params.entryMode === 'FREE' || params.entryMode === 'PAID' ? { entryMode: params.entryMode } : {}),
+      ...(['1vs1', '2vs2', '3vs3', '4vs4'].includes(params.teamSize ?? '') && {
+        teamSize: teamSizeToPlayers(params.teamSize!),
+        ...(params.teamSize === '1vs1' && { OR: [{ format: 'DUEL' }, { isTeamEvent: true }] }),
+      }),
+      ...(['MASS', 'KNOCKOUT', 'LEAGUE', 'DUEL'].includes(params.format ?? '') && { format: params.format as Tournament['format'] }),
       ...(params.featured && { featured: true }),
       ...(params.group === 'starting_soon' && { startsAt: { gte: now, lte: soonCutoff } }),
       ...(params.group === 'registered' && params.userId
@@ -314,7 +341,7 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
     const [regs, attempts] = await Promise.all([
       this.prisma.registration.findMany({
         where: { userId: params.userId, tournamentId: { in: tIds }, status: 'CONFIRMED' },
-        select: { tournamentId: true },
+        select: { tournamentId: true, roomId: true, slotNumber: true, side: true },
       }),
       this.prisma.attempt.findMany({
         where: { userId: params.userId, tournamentId: { in: tIds } },
@@ -322,17 +349,23 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
         select: { id: true, tournamentId: true, status: true },
       }),
     ]);
-    const regSet = new Set(regs.map((r) => r.tournamentId));
+    const regByT = new Map(regs.map((r) => [r.tournamentId, r]));
     const attByT = new Map<string, { id: string; status: string }>();
     for (const a of attempts) {
       if (a.tournamentId && !attByT.has(a.tournamentId)) attByT.set(a.tournamentId, { id: a.id, status: a.status });
     }
-    return rows.map((r) => ({
-      ...toCard(r),
-      isRegistered: regSet.has(r.id),
-      myAttemptStatus: attByT.get(r.id)?.status ?? null,
-      myAttemptId: attByT.get(r.id)?.id ?? null,
-    }));
+    return rows.map((r) => {
+      const reg = regByT.get(r.id);
+      return {
+        ...toCard(r),
+        isRegistered: Boolean(reg),
+        myAttemptStatus: attByT.get(r.id)?.status ?? null,
+        myAttemptId: attByT.get(r.id)?.id ?? null,
+        myRoomId: (reg as { roomId?: string | null } | undefined)?.roomId ?? null,
+        mySlotNumber: (reg as { slotNumber?: number | null } | undefined)?.slotNumber ?? null,
+        mySide: ((reg as { side?: string | null } | undefined)?.side as 'A' | 'B' | null) ?? null,
+      };
+    });
   }
 
   async detailPublic(slug: string): Promise<TournamentDetailDto> {
@@ -411,9 +444,15 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private data(input: TournamentInput) {
-    const { maxTeamSize: _mt, creatorUserId: _cu, ...rest } = input;
+    const { creatorUserId: _cu, teamSize, maxTeamSize, roomCount, refundOnTie, ...rest } = input;
+    const teamPlayers = teamSize ? teamSizeToPlayers(teamSize) : input.isTeamEvent ? Math.min(4, maxTeamSize ?? 2) : 1;
     return {
       ...rest,
+      isTeamEvent: input.isTeamEvent || (Boolean(teamSize) && input.format !== 'DUEL'),
+      teamSize: teamPlayers,
+      maxTeamSize: maxTeamSize ?? null,
+      roomCount: Math.max(1, roomCount ?? 1),
+      refundOnTie: Boolean(refundOnTie),
       registrationOpensAt: new Date(input.registrationOpensAt),
       registrationClosesAt: new Date(input.registrationClosesAt),
       startsAt: new Date(input.startsAt),
@@ -433,6 +472,226 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  private async syncTournamentRooms(
+    tx: Prisma.TransactionClient,
+    t: Pick<Tournament, 'id' | 'format' | 'isTeamEvent' | 'maxParticipants' | 'startsAt'> & { teamSize?: number; roomCount?: number },
+  ) {
+    if (!tx.tournamentRoom || !tx.tournamentSlot) return;
+    const existingRegs = await tx.registration.count({ where: { tournamentId: t.id, status: { not: 'CANCELLED' } } });
+    if (existingRegs > 0) return;
+
+    await tx.tournamentSlot.deleteMany({ where: { tournamentId: t.id } });
+    await tx.tournamentRoom.deleteMany({ where: { tournamentId: t.id } });
+
+    const roomCount = Math.max(1, t.roomCount ?? 1);
+    const teamPlayers = Math.max(1, Math.min(4, t.teamSize ?? 1));
+    const shouldGenerateRooms = roomCount > 1 || t.format === 'DUEL' || t.isTeamEvent || teamPlayers > 1;
+    if (!shouldGenerateRooms) return;
+
+    const useSides = t.format === 'DUEL' || t.isTeamEvent || teamPlayers > 1;
+    const minCapacity = (useSides ? teamPlayers * 2 : 2) * roomCount;
+    if (t.maxParticipants < minCapacity || (useSides && t.maxParticipants !== minCapacity)) {
+      throw new BadRequestException(useSides
+        ? `Set maximum participants to ${minCapacity} for these team rooms`
+        : `Allow at least ${minCapacity} participants for these rooms`);
+    }
+    let globalSlot = 1;
+    for (let r = 1; r <= roomCount; r++) {
+      const perRoomMax = useSides
+        ? teamPlayers * 2
+        : Math.floor(t.maxParticipants / roomCount) + Number(r <= t.maxParticipants % roomCount);
+      const room = await tx.tournamentRoom.create({
+        data: {
+          tournamentId: t.id,
+          roomNumber: r,
+          title: `Room ${r}`,
+          teamSize: teamPlayers,
+          maxPlayers: perRoomMax,
+          startsAt: t.startsAt,
+          status: 'OPEN',
+        },
+      });
+      const half = Math.ceil(perRoomMax / 2);
+      await tx.tournamentSlot.createMany({
+        data: Array.from({ length: perRoomMax }, (_, idx) => ({
+          tournamentId: t.id,
+          roomId: room.id,
+          slotNumber: globalSlot++,
+          side: useSides ? (idx < half ? 'A' : 'B') : null,
+          status: 'AVAILABLE',
+        })),
+      });
+    }
+  }
+
+  private async prepareRoomsForStart(tournamentId: string) {
+    if (!this.prisma.tournamentRoom) return;
+    const rooms = await this.prisma.tournamentRoom.findMany({
+      where: {
+        tournamentId,
+        OR: [
+          { status: { in: ['OPEN', 'READY'] } },
+          { status: 'CANCELLED', registrations: { some: { status: { not: 'CANCELLED' } } } },
+        ],
+      },
+      include: { slots: { where: { registration: { status: 'CONFIRMED' }, status: 'BOOKED' }, select: { side: true } } },
+    });
+    if (rooms.some((room) => room.status !== 'CANCELLED' && room.startsAt > new Date())) {
+      throw new ConflictException('Tournament rooms open at the scheduled start time');
+    }
+    for (const room of rooms) {
+      const confirmed = room.slots.length;
+      const hasSides = room.slots.some((slot) => slot.side !== null);
+      if (room.status === 'CANCELLED' || confirmed < 2 || (
+        hasSides && ['A', 'B'].some((side) => room.slots.filter((slot) => slot.side === side).length < room.teamSize)
+      )) {
+        const reason = room.cancelReason ?? (confirmed === 1
+          ? 'Only one contestant joined this room'
+          : 'This room did not have enough contestants');
+        await this.cancelRoomSystem(tournamentId, room.id, reason);
+      }
+    }
+  }
+
+  private async cancelRoomSystem(tournamentId: string, roomId: string, reason: string) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${tournamentId} FOR UPDATE`;
+      const room = await tx.tournamentRoom.findUniqueOrThrow({ where: { id: roomId } });
+      if (!['OPEN', 'READY', 'CANCELLED'].includes(room.status)) {
+        throw new ConflictException('Only rooms waiting to start can be cancelled');
+      }
+      if (room.status !== 'CANCELLED') {
+        await tx.tournamentRoom.update({ where: { id: roomId }, data: { status: 'CANCELLED', cancelReason: reason } });
+        await tx.tournamentSlot.updateMany({
+          where: { roomId },
+          data: { status: 'CANCELLED', registrationId: null, userId: null, teamName: null, bookedAt: null },
+        });
+      }
+    });
+    return this.registrations.cancelRoomRegistrations(roomId, reason);
+  }
+
+  private formatRooms(
+    rooms: Array<{
+      id: string;
+      tournamentId: string;
+      roomNumber: number;
+      title: string | null;
+      teamSize: number;
+      maxPlayers: number;
+      startsAt: Date;
+      status: string;
+      winnerSide: string | null;
+      cancelReason: string | null;
+      slots: Array<{
+        id: string;
+        slotNumber: number;
+        side: string | null;
+        status: string;
+        userId: string | null;
+        teamName: string | null;
+        bookedAt: Date | null;
+        user?: { displayName: string; avatarUrl: string | null } | null;
+      }>;
+    }>,
+    userId?: string | null,
+    admin = false,
+  ): TournamentRoomDto[] {
+    return rooms.map((r) => {
+      const bookedSlots = r.slots.filter((s) => s.status === 'BOOKED');
+      const mySlotRow = userId ? bookedSlots.find((s) => s.userId === userId) : undefined;
+      const slots: TournamentSlotDto[] = r.slots.map((s) => ({
+        id: s.id,
+        slotNumber: s.slotNumber,
+        side: (s.side as 'A' | 'B' | null) ?? null,
+        status: s.status as TournamentSlotDto['status'],
+        userId: admin || (userId && s.userId === userId) ? s.userId : null,
+        displayName: admin ? s.user?.displayName ?? null : null,
+        avatarUrl: admin ? s.user?.avatarUrl ?? null : null,
+        teamName: admin || (userId && s.userId === userId) ? s.teamName : null,
+        isMe: Boolean(userId && s.userId === userId),
+        bookedAt: admin || (userId && s.userId === userId) ? s.bookedAt?.toISOString() ?? null : null,
+      }));
+      return {
+        id: r.id,
+        roomNumber: r.roomNumber,
+        title: r.title,
+        teamSize: playersToTeamSize(r.teamSize),
+        playersPerSide: r.teamSize,
+        maxPlayers: r.maxPlayers,
+        bookedCount: bookedSlots.length,
+        sideACount: bookedSlots.filter((s) => s.side === 'A').length,
+        sideBCount: bookedSlots.filter((s) => s.side === 'B').length,
+        startsAt: r.startsAt.toISOString(),
+        status: r.status as TournamentRoomDto['status'],
+        winnerSide: (r.winnerSide as 'A' | 'B' | 'DRAW' | null) ?? null,
+        cancelReason: r.cancelReason,
+        slots,
+        mySlot: mySlotRow ? { slotNumber: mySlotRow.slotNumber, side: (mySlotRow.side as 'A' | 'B' | null) ?? null, teamName: mySlotRow.teamName } : null,
+      };
+    });
+  }
+
+  async roomsPublic(slug: string, userId?: string | null): Promise<TournamentRoomDto[]> {
+    const t = await this.prisma.tournament.findUnique({ where: { slug }, select: { id: true, status: true } });
+    if (!t || t.status === 'DRAFT') throw new NotFoundException('Tournament not found');
+    if (typeof this.prisma.tournamentRoom?.findMany !== 'function') return [];
+    const rooms = await this.prisma.tournamentRoom.findMany({
+      where: { tournamentId: t.id },
+      orderBy: { roomNumber: 'asc' },
+      include: {
+        slots: {
+          orderBy: { slotNumber: 'asc' },
+        },
+      },
+    });
+    return this.formatRooms(rooms, userId);
+  }
+
+  async roomsAdmin(id: string): Promise<TournamentRoomDto[]> {
+    const t = await this.prisma.tournament.findUnique({ where: { id }, select: { id: true } });
+    if (!t) throw new NotFoundException('Tournament not found');
+    if (typeof this.prisma.tournamentRoom?.findMany !== 'function') return [];
+    const rooms = await this.prisma.tournamentRoom.findMany({
+      where: { tournamentId: id },
+      orderBy: { roomNumber: 'asc' },
+      include: {
+        slots: {
+          orderBy: { slotNumber: 'asc' },
+          include: { user: { select: { displayName: true, avatarUrl: true } } },
+        },
+      },
+    });
+    return this.formatRooms(rooms, null, true);
+  }
+
+  async cancelRoomAdmin(tournamentId: string, roomId: string, reason: string, actor: AuditActor) {
+    const room = await this.prisma.tournamentRoom.findFirst({ where: { id: roomId, tournamentId } });
+    if (!room) throw new NotFoundException('Tournament room not found');
+    await this.cancelRoomSystem(tournamentId, roomId, room.cancelReason ?? reason);
+    await this.audit.log(actor, {
+      action: 'tournament.room_cancel',
+      entityType: 'TournamentRoom',
+      entityId: roomId,
+      meta: { tournamentId, reason },
+    });
+    return { ok: true };
+  }
+
+  async bulkTransition(ids: string[], to: TournamentStatus, reason: string | undefined, actor: AuditActor) {
+    let updated = 0;
+    const failed: Array<{ id: string; error: string }> = [];
+    for (const id of ids) {
+      try {
+        await this.transition(id, to, reason, actor);
+        updated++;
+      } catch (e) {
+        failed.push({ id, error: (e as Error).message || 'Failed to update status' });
+      }
+    }
+    return { updated, skipped: failed.length, count: updated, failed };
+  }
+
   private conflict(e: unknown): never {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new ConflictException('Slug already in use');
     throw e;
@@ -442,6 +701,7 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
     await this.assertTest(input.testId);
     const created = await this.prisma.$transaction(async (tx) => {
       const t = await tx.tournament.create({ data: { ...this.data(input), createdById: actor.id } }).catch((e) => this.conflict(e));
+      await this.syncTournamentRooms(tx, t);
       await this.audit.log(actor, { action: 'tournament.create', entityType: 'Tournament', entityId: t.id, after: t }, tx);
       return t;
     });
@@ -456,20 +716,24 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
     const {
       id: _id, slug, status: _s, publishedAt: _p, cancelledReason: _c, createdAt: _ca, updatedAt: _u, createdById: _cb, ...rest
     } = src;
-    const copy = await this.prisma.tournament.create({
-      data: {
-        ...rest,
-        prizeTiers: src.prizeTiers as Prisma.InputJsonValue,
-        eligibility: src.eligibility as Prisma.InputJsonValue,
-        proctorOptions: src.proctorOptions as Prisma.InputJsonValue,
-        slug: `${slug}-copy-${Date.now().toString(36)}`,
-        titleEn: `${src.titleEn} (copy)`,
-        featured: false,
-        status: 'DRAFT',
-        createdById: actor.id,
-      },
+    const copy = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.tournament.create({
+        data: {
+          ...rest,
+          prizeTiers: src.prizeTiers as Prisma.InputJsonValue,
+          eligibility: src.eligibility as Prisma.InputJsonValue,
+          proctorOptions: src.proctorOptions as Prisma.InputJsonValue,
+          slug: `${slug}-copy-${Date.now().toString(36)}`,
+          titleEn: `${src.titleEn} (copy)`,
+          featured: false,
+          status: 'DRAFT',
+          createdById: actor.id,
+        },
+      });
+      await this.syncTournamentRooms(tx, created);
+      await this.audit.log(actor, { action: 'tournament.duplicate', entityType: 'Tournament', entityId: created.id, meta: { sourceId: id } }, tx);
+      return created;
     });
-    await this.audit.log(actor, { action: 'tournament.duplicate', entityType: 'Tournament', entityId: copy.id, meta: { sourceId: id } });
     return copy;
   }
 
@@ -483,8 +747,9 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       if (published && !EDITABLE_AFTER_PUBLISH.includes(before.status)) {
         throw new ConflictException(`A ${before.status} tournament can no longer be edited`);
       }
+      const data = this.data(input);
       const changed = MATERIAL_FIELDS.filter(
-        (f) => JSON.stringify(normalise((before as Record<string, unknown>)[f])) !== JSON.stringify(normalise(input[f])),
+        (f) => JSON.stringify(normalise((before as Record<string, unknown>)[f])) !== JSON.stringify(normalise((data as Record<string, unknown>)[f])),
       );
       if (published) {
         if (before.slug !== input.slug) throw new ConflictException('Slug cannot change after publishing (links are already shared)');
@@ -500,7 +765,10 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
         const violations = await this.policyViolations(input);
         if (violations.length) throw new BadRequestException({ message: 'Blocked by money policy', issues: violations });
       }
-      const after = await tx.tournament.update({ where: { id }, data: this.data(input) }).catch((e) => this.conflict(e));
+      const after = await tx.tournament.update({ where: { id }, data }).catch((e) => this.conflict(e));
+      if (changed.some((field) => ['format', 'isTeamEvent', 'teamSize', 'roomCount', 'maxParticipants', 'startsAt'].includes(field))) {
+        await this.syncTournamentRooms(tx, after);
+      }
       if (published && changed.length) {
         await tx.tournamentRuleChange.create({
           data: { tournamentId: id, summaryEn: change.summaryEn!, summaryHi: change.summaryHi ?? null, changedById: actor.id },
@@ -550,6 +818,7 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       if (v?.entries.some((e) => e.rewardStatus === 'ELIGIBLE' && !e.disqualified)) throw new ConflictException('Approve or withhold every eligible reward first');
     }
     if (to === 'LIVE') {
+      await this.prepareRoomsForStart(id);
       await this.move(id, t.status, 'LIVE', actor, reason ? { reason } : undefined);
       return this.prisma.tournament.findUnique({ where: { id } });
     }

@@ -1,0 +1,1 @@
+ALTER TABLE "DuelOffer" ADD COLUMN "teamRules" JSONB NOT NULL DEFAULT '{}';

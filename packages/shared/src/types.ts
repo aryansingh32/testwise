@@ -123,10 +123,17 @@ export interface TournamentCardDto {
   sponsor?: { id: string; slug: string; nameEn: string; nameHi: string | null; logoUrl: string | null; taglineEn?: string | null; taglineHi?: string | null } | null;
   institutionName?: string | null;
   isTeamEvent?: boolean;
+  teamSize?: '1vs1' | '2vs2' | '3vs3' | '4vs4' | null;
+  maxTeamSize?: number | null;
+  roomCount?: number;
+  refundOnTie?: boolean;
   seasonId?: string | null;
   isRegistered?: boolean;
   myAttemptStatus?: string | null;
   myAttemptId?: string | null;
+  myRoomId?: string | null;
+  mySlotNumber?: number | null;
+  mySide?: 'A' | 'B' | null;
 }
 
 export interface TournamentDetailDto extends TournamentCardDto {
@@ -170,6 +177,7 @@ export interface HomeDto {
   heroCarousel?: BannerDto[];
   eventAds?: EventAdDto[];
   sections: HomeSectionDto[];
+  stakeDuels?: import('./paid-duels').PaidDuelOfferDto[];
   tournaments: TournamentCardDto[];
   exams: ExamDto[];
   leaderboard: LeaderboardEntryDto[];

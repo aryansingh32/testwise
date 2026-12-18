@@ -180,7 +180,14 @@ export class WalletService {
     const w = await this.ensure(userId, tx);
     if (w.frozen) throw new ForbiddenException('Your wallet is frozen. Contact support.');
     const seen = await tx.walletTxn.findUnique({ where: { idempotencyKey: key } });
-    if (seen) return { fromPurchased: -seen.purchasedDelta, fromEarned: -seen.earnedDelta, balance: w.purchased + w.earned, replayed: true };
+    if (seen) {
+      const refunded = await tx.walletTxn.findUnique({
+        where: { idempotencyKey: `duel:refund:${roomId}:${cycle}:${userId}` },
+        select: { id: true },
+      });
+      if (refunded) throw new ConflictException('Your seat was refunded. Choose another room to play.');
+      return { fromPurchased: -seen.purchasedDelta, fromEarned: -seen.earnedDelta, balance: w.purchased + w.earned, replayed: true };
+    }
     let fromEarned: number;
     let fromPurchased: number;
     if (source === 'EARNED_ONLY') {
@@ -265,10 +272,82 @@ export class WalletService {
     return txn;
   }
 
+  /** Settle team (or solo) duel prize across winning participants while preserving purchased-coin classification. */
+  async payTeamDuelPrizes(
+    tx: Tx,
+    winnerIds: readonly string[],
+    roomId: string,
+    cycle: number,
+    totalPrize: number,
+    entryCoins: number,
+    allParticipantIds: readonly string[],
+  ) {
+    if (!winnerIds.length || !allParticipantIds.length || !Number.isSafeInteger(entryCoins) || entryCoins <= 0) {
+      throw new BadRequestException('Invalid duel prize payout');
+    }
+    const totalPool = entryCoins * allParticipantIds.length;
+    if (!Number.isSafeInteger(totalPrize) || totalPrize < 0 || totalPrize > totalPool || totalPrize % winnerIds.length !== 0) {
+      throw new BadRequestException('Invalid duel prize payout');
+    }
+    const entries = await tx.walletTxn.findMany({
+      where: { type: 'DUEL_ENTRY', idempotencyKey: { in: allParticipantIds.map((id) => `duel:entry:${roomId}:${cycle}:${id}`) } },
+      select: { purchasedDelta: true, earnedDelta: true },
+    });
+    if (
+      entries.length !== allParticipantIds.length ||
+      entries.some((entry) => entry.purchasedDelta > 0 || entry.earnedDelta > 0 || entry.purchasedDelta + entry.earnedDelta !== -entryCoins)
+    ) {
+      throw new ConflictException('Duel entry escrow does not match the room');
+    }
+
+    const purchasedStakes = entries.reduce((sum, entry) => sum - entry.purchasedDelta, 0);
+    const totalPurchasedOut = Math.min(purchasedStakes, totalPrize);
+    const totalEarnedOut = totalPrize - totalPurchasedOut;
+    const perWinner = totalPrize / winnerIds.length;
+    const basePurchased = Math.floor(totalPurchasedOut / winnerIds.length);
+    const remPurchased = totalPurchasedOut % winnerIds.length;
+    const { coinValuePaise } = await this.settings();
+
+    const txns = [];
+    let anyNew = false;
+    for (let i = 0; i < winnerIds.length; i++) {
+      const winnerId = winnerIds[i];
+      const purchased = basePurchased + (i < remPurchased ? 1 : 0);
+      const split: DuelPrizePayout = { purchased, earned: perWinner - purchased };
+      const idempotencyKey = winnerIds.length === 1 ? `duel:prize:${roomId}:${cycle}` : `duel:prize:${roomId}:${cycle}:${winnerId}`;
+      const txn = await this.move(tx, winnerId, 'DUEL_PRIZE', split, {
+        memo: winnerIds.length > 1 ? 'Team duel prize' : 'Duel prize',
+        refType: 'DuelRoom',
+        refId: roomId,
+        idempotencyKey,
+      });
+      if (!txn.replayed) anyNew = true;
+      txns.push(txn);
+    }
+
+    if (anyNew) {
+      await this.ledger.post(
+        [
+          { account: Account.DUEL_ESCROW, debit: totalPool * coinValuePaise },
+          { account: Account.COIN_LIABILITY_PURCHASED, credit: totalPurchasedOut * coinValuePaise },
+          { account: Account.COIN_LIABILITY_EARNED, credit: totalEarnedOut * coinValuePaise },
+          { account: Account.PLATFORM_REVENUE, credit: (totalPool - totalPrize) * coinValuePaise },
+        ],
+        { memo: `duel prize ${roomId}` },
+        tx,
+      );
+    }
+    return txns;
+  }
+
   /** Coins taken into escrow today (India time) by this student, for the daily duel limits. */
-  async duelEntriesToday(userId: string, since: Date) {
-    const rows = await this.prisma.walletTxn.findMany({ where: { userId, type: 'DUEL_ENTRY', createdAt: { gte: since } }, select: { purchasedDelta: true, earnedDelta: true } });
-    return { count: rows.length, coins: rows.reduce((n, r) => n - r.purchasedDelta - r.earnedDelta, 0) };
+  async duelEntriesToday(userId: string, since: Date, tx: Tx = this.prisma) {
+    const entries = await tx.walletTxn.aggregate({
+      where: { userId, type: 'DUEL_ENTRY', createdAt: { gte: since } },
+      _count: true,
+      _sum: { purchasedDelta: true, earnedDelta: true },
+    });
+    return { count: entries._count, coins: -(entries._sum.purchasedDelta ?? 0) - (entries._sum.earnedDelta ?? 0) };
   }
 
   // ------------------------------------------------------------- Purchases paid in coins

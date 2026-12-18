@@ -257,6 +257,10 @@ export const couponSchema = z
 export const checkoutSchema = z.object({
   couponCode: z.string().trim().toUpperCase().max(30).optional().nullable(),
   idempotencyKey: z.string().min(8).max(80),
+  roomId: z.string().optional().nullable(),
+  slotNumber: z.number().int().min(1).max(1000).optional().nullable(),
+  side: z.enum(['A', 'B']).optional().nullable(),
+  teamName: z.string().trim().max(40).optional().nullable(),
 });
 
 export const razorpayVerifySchema = z.object({

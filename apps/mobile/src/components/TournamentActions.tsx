@@ -5,20 +5,37 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Alert } from '../lib/alert';
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { newKey, useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
 import { routeToDeviceCheck } from '../lib/proctor/startProctored';
 import { palette } from '../theme/tokens';
 import { CheckoutSheet } from './Checkout';
-import { AppText, Button } from './ui';
+import { AppText, Button, MIN_TOUCH_TARGET } from './ui';
 import { useCoinPrice, usePurchaseError } from './Wallet';
 import { useTournamentClock } from './TournamentCard';
 
+export interface SelectedTournamentSlot {
+  roomId: string;
+  roomNumber: number;
+  slotNumber: number;
+  side: 'A' | 'B' | null;
+}
+
 /** Footer actions for a tournament, driven entirely by the server's view of this student's state. */
-export function TournamentActions({ d }: { d: TournamentDetailDto }) {
+export function TournamentActions({
+  d,
+  selectedSlot,
+  selectionUnavailable = false,
+  onClearSelectedSlot,
+}: {
+  d: TournamentDetailDto;
+  selectedSlot?: SelectedTournamentSlot | null;
+  selectionUnavailable?: boolean;
+  onClearSelectedSlot?: () => void;
+}) {
   const { t } = useTranslation();
   const L = useLocalized();
   const { config } = useSession();
@@ -40,6 +57,7 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
   const refresh = () => {
     void refetch();
     void qc.invalidateQueries({ queryKey: ['tournament', d.slug] });
+    void qc.invalidateQueries({ queryKey: ['tournament-rooms', d.slug] });
     void qc.invalidateQueries({ queryKey: ['home'] });
     void qc.invalidateQueries({ queryKey: ['my-tournaments'] });
   };
@@ -51,6 +69,7 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
       await fn();
     } catch (e) {
       const cv = config?.['wallet.settings']?.coinValuePaise ?? 10;
+      if (e instanceof ApiError && e.status === 409) refresh();
       purchaseError(
         e,
         d.entryMode === 'PAID'
@@ -70,8 +89,21 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
 
   const register = () =>
     run(async () => {
-      const r = await api<{ status: string; checkout: CheckoutDto | null }>(`/v1/tournaments/${d.slug}/register`, { method: 'POST', body: { idempotencyKey: registrationKey } });
+      const r = await api<{ status: string; checkout: CheckoutDto | null }>(`/v1/tournaments/${d.slug}/register`, {
+        method: 'POST',
+        body: {
+          idempotencyKey: registrationKey,
+          ...(selectedSlot
+            ? {
+                roomId: selectedSlot.roomId,
+                slotNumber: selectedSlot.slotNumber,
+                ...(selectedSlot.side ? { side: selectedSlot.side } : {}),
+              }
+            : {}),
+        },
+      });
       setRegistrationKeyOverrides((keys) => ({ ...keys, [d.slug]: newKey() }));
+      onClearSelectedSlot?.();
       if (r.checkout && !r.checkout.completed) setCheckout(r.checkout);
       void qc.invalidateQueries({ queryKey: ['wallet'] });
       refresh();
@@ -97,8 +129,13 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
   const status = reg?.status;
   const fee = d.entryMode === 'FREE' ? t('common.free') : coinPrice(d.entryFeePaise);
 
+  const slotSummary =
+    reg?.slotNumber != null
+      ? ` · ${reg.side ? `${reg.side === 'A' ? t('tournament.sideA') : t('tournament.sideB')} · ` : ''}#${reg.slotNumber}`
+      : '';
+
   let badge: { icon: keyof typeof Ionicons.glyphMap; text: string; color: string } | null = null;
-  if (status === 'CONFIRMED') badge = { icon: 'checkmark-circle', text: t('register.registered'), color: palette.green };
+  if (status === 'CONFIRMED') badge = { icon: 'checkmark-circle', text: `${t('register.registered')}${slotSummary}`, color: palette.green };
   else if (status === 'WAITLISTED') badge = { icon: 'hourglass-outline', text: t('register.waitlisted'), color: palette.amber };
   else if (status === 'PENDING_PAYMENT') badge = { icon: 'card-outline', text: t('register.pendingPayment'), color: palette.amber };
   else if (me && !me.eligible && d.status === 'REG_OPEN') badge = { icon: 'alert-circle-outline', text: L(me.ineligibleReasonEn, me.ineligibleReasonHi) ?? '', color: '#FCA5A5' };
@@ -111,7 +148,7 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
   else if (status === 'PENDING_PAYMENT' && me?.canRegister) primary = { title: t('register.payNow'), onPress: register };
   else if (status === 'CONFIRMED' && (d.status === 'REG_OPEN' || d.status === 'REG_CLOSED')) primary = { title: `${t('tournament.startsIn')} ${clock.value}`, disabled: true };
   else if (status === 'WAITLISTED') primary = { title: t('register.waitlisted'), disabled: true };
-  else if (d.status === 'REG_OPEN') primary = { title: `${t('tournament.register')} · ${fee}`, onPress: register, disabled: !me?.canRegister };
+  else if (d.status === 'REG_OPEN') primary = { title: `${t('tournament.register')} · ${fee}`, onPress: register, disabled: !me?.canRegister || selectionUnavailable };
   else if (d.status === 'SCHEDULED') primary = { title: `${t('tournament.regOpensIn')} ${clock.value}`, disabled: true };
 
   return (
@@ -127,6 +164,31 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
           )}
         </MotionCue>
       )}
+      {!badge && selectionUnavailable && d.status === 'REG_OPEN' && (
+        <View accessibilityLiveRegion="polite" style={[styles.selectedBar, styles.unavailableBar]}>
+          <AppText size={12} weight="bold" color="#FDE68A">{t('tournament.slotUnavailable')}</AppText>
+          {onClearSelectedSlot && (
+            <Pressable onPress={onClearSelectedSlot} accessibilityRole="button" style={styles.clearSelection}>
+              <AppText weight="bold" size={13} color="#FDE68A">{t('tournament.clearSelection')}</AppText>
+            </Pressable>
+          )}
+        </View>
+      )}
+      {!badge && selectedSlot && d.status === 'REG_OPEN' && (
+        <View style={styles.selectedBar}>
+          <Ionicons name="checkmark-circle" size={15} color={palette.amber} />
+          <AppText size={12} weight="bold" color="#FDE68A" style={{ flex: 1 }}>
+            {selectedSlot.side
+              ? t('tournament.selectedRoomSlotSummary', { room: selectedSlot.roomNumber, side: selectedSlot.side, slot: selectedSlot.slotNumber })
+              : t('tournament.selectedIndividualSlotSummary', { room: selectedSlot.roomNumber, slot: selectedSlot.slotNumber })}
+          </AppText>
+          {onClearSelectedSlot && (
+            <Pressable onPress={onClearSelectedSlot} accessibilityRole="button" accessibilityLabel={t('tournament.clearSelection')} style={{ minWidth: MIN_TOUCH_TARGET, minHeight: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="close-circle" size={16} color="rgba(255,255,255,0.65)" />
+            </Pressable>
+          )}
+        </View>
+      )}
       <Button title={primary.title} onPress={primary.onPress} disabled={primary.disabled || busy} loading={busy} />
       <CheckoutSheet
         checkout={checkout}
@@ -139,4 +201,7 @@ export function TournamentActions({ d }: { d: TournamentDetailDto }) {
 
 const styles = StyleSheet.create({
   badge: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
+  unavailableBar: { flexDirection: 'column', alignItems: 'flex-start', gap: 0 },
+  clearSelection: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
+  selectedBar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(245,158,11,0.14)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.35)' },
 });

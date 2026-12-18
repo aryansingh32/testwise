@@ -15,6 +15,7 @@ interface TaxonomySheetProps {
   recentSelections: Array<{ label: string; prefs: Partial<CompeteTaxonomyPreferenceDto> }>;
   onUpdate: (next: CompeteTaxonomyPreferenceDto) => void;
   onReset: () => void;
+  compact?: boolean;
   externalOpen?: boolean;
   onExternalClose?: () => void;
   onOpenChange?: (open: boolean) => void;
@@ -26,6 +27,7 @@ export function TaxonomySheet({
   recentSelections,
   onUpdate,
   onReset,
+  compact,
   externalOpen,
   onExternalClose,
   onOpenChange,
@@ -134,7 +136,15 @@ export function TaxonomySheet({
 
   return (
     <PetAnchor id="compete.taxonomy" route="/arena" label={t('compete.taxonomy.title')}>
-      <View style={styles.filterSection}>
+      {compact ? (
+        <FilterSlotButton
+          testID="compete-taxonomy-trigger"
+          label={t('coinDuels.topicFilters')}
+          value={[examValue, prefs.topicId ? topicValue : prefs.subjectId ? subjectValue : null, prefs.difficulty].filter(Boolean).join(' · ')}
+          customized={Boolean(prefs.examId || hasAnyScopeFilter)}
+          onPress={() => openAt('exam')}
+        />
+      ) : <View style={styles.filterSection}>
         <View style={styles.filterHeader}>
           <View style={styles.filterTitleGroup}>
             <Ionicons name="options-outline" size={14} color={palette.amber} />
@@ -199,7 +209,7 @@ export function TaxonomySheet({
             onPress={() => openAt('options')}
           />
         </View>
-      </View>
+      </View>}
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         {open && (

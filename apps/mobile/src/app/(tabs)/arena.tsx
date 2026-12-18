@@ -22,7 +22,7 @@ import { StatsAndCosmeticsModal } from '../../components/compete/StatsAndCosmeti
 import { TaxonomySheet } from '../../components/compete/TaxonomySheet';
 import { TestWarsView } from '../../components/compete/TestWarsView';
 import { TournamentCard } from '../../components/TournamentCard';
-import { AppText, Button, ErrorState, Loading, MIN_TOUCH_TARGET, Screen, StateView, arena } from '../../components/ui';
+import { AppText, ErrorState, Loading, MIN_TOUCH_TARGET, Screen, arena } from '../../components/ui';
 import { Alert } from '../../lib/alert';
 import { ApiError, api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
@@ -78,7 +78,7 @@ function resolveInitialMode(tabParam: string | undefined, defaultCfgMode?: strin
       ) {
         return defaultCfgMode;
       }
-      return 'quiz_battle';
+      return 'stake_duel';
   }
 }
 
@@ -136,10 +136,38 @@ export default function CompeteHubScreen() {
     }
   }, []);
 
-  const [mode, setMode] = useState<CompeteMode>(() =>
-    resolveInitialMode(params.tab, hubCfg?.defaultMode),
-  );
-  const [prefs, setPrefs] = useState<CompeteTaxonomyPreferenceDto>({
+  const enabledModes = useMemo<CompeteMode[]>(() => {
+    const order = (hubCfg?.modeOrder ?? [
+      'stake_duel',
+      'quiz_battle',
+      'test_wars',
+      'leaderboard',
+    ]) as CompeteMode[];
+    const filtered = order.filter((m) => {
+      if (m === 'quiz_battle') return flags?.duels !== false && hubCfg?.modeVisibility?.quiz_battle !== false;
+      if (m === 'stake_duel') {
+        return (
+          flags?.duels !== false &&
+          paidCfg?.enabled !== false &&
+          hubCfg?.modeVisibility?.stake_duel !== false
+        );
+      }
+      if (m === 'test_wars') return flags?.tournaments !== false && hubCfg?.modeVisibility?.test_wars !== false;
+      if (m === 'leaderboard') return flags?.duels !== false && hubCfg?.modeVisibility?.leaderboard !== false;
+      return false;
+    });
+    return filtered.length ? filtered : ['quiz_battle'];
+  }, [flags?.duels, flags?.tournaments, hubCfg?.modeOrder, hubCfg?.modeVisibility, paidCfg?.enabled]);
+
+  const routeKey = JSON.stringify([params.tab, params.join, hubCfg?.defaultMode]);
+  const [selectedMode, setSelectedMode] = useState<{ routeKey: string; mode: CompeteMode }>();
+  const initialMode = params.join ? 'quiz_battle' : resolveInitialMode(params.tab, hubCfg?.defaultMode);
+  const requestedMode = selectedMode?.routeKey === routeKey ? selectedMode.mode : initialMode;
+  const mode = enabledModes.includes(requestedMode) ? requestedMode : enabledModes[0];
+  function setMode(next: CompeteMode) {
+    setSelectedMode({ routeKey, mode: next });
+  }
+  const [localPrefs, setPrefs] = useState<CompeteTaxonomyPreferenceDto>({
     ...DEFAULT_PREFS,
     language: language === 'HI' ? 'HI' : 'EN',
   });
@@ -150,15 +178,6 @@ export default function CompeteHubScreen() {
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [challengeBusy, setChallengeBusy] = useState(false);
   const trackedVisitRef = useRef(false);
-
-  // Sync deep link tab or ?join=CODE challenge params while preserving backward compatibility
-  useEffect(() => {
-    if (params.join) {
-      setMode('quiz_battle');
-    } else if (params.tab) {
-      setMode(resolveInitialMode(params.tab, hubCfg?.defaultMode));
-    }
-  }, [params.tab, params.join, hubCfg?.defaultMode]);
 
   // Restore local Compete preferences & recents immediately
   useEffect(() => {
@@ -204,14 +223,13 @@ export default function CompeteHubScreen() {
     queryFn: () => api<CompeteBootstrapDto>('/v1/compete/bootstrap'),
   });
 
-  // Hydrate initial server preferences once if user hasn't modified filters this session
+  const serverPrefs = bootstrapQ.data?.preferences;
+  const prefs = (!prefsDirty && serverPrefs) || localPrefs;
   useEffect(() => {
-    const serverPrefs = bootstrapQ.data?.preferences;
     if (serverPrefs && !prefsDirty) {
-      setPrefs(serverPrefs);
       void storage.set(PREFS_STORAGE_KEY, JSON.stringify(serverPrefs));
     }
-  }, [bootstrapQ.data?.preferences, prefsDirty]);
+  }, [serverPrefs, prefsDirty]);
 
   const availQueryString = useMemo(() => {
     const q = new URLSearchParams();
@@ -229,7 +247,7 @@ export default function CompeteHubScreen() {
   const taxonomyQ = useQuery({
     queryKey: ['compete-taxonomy', availQueryString],
     queryFn: () => api<CompeteTaxonomyAvailabilityDto>(`/v1/compete/taxonomy/availability?${availQueryString}`),
-    enabled: Boolean(bootstrapQ.data),
+    enabled: Boolean(bootstrapQ.data) && (taxonomyOpen || mode === 'quiz_battle' || mode === 'leaderboard'),
   });
 
   const availability = taxonomyQ.data ?? bootstrapQ.data?.availability;
@@ -316,36 +334,6 @@ export default function CompeteHubScreen() {
     [applyPrefs, prefs],
   );
 
-  const enabledModes = useMemo<CompeteMode[]>(() => {
-    const order = (hubCfg?.modeOrder ?? [
-      'quiz_battle',
-      'stake_duel',
-      'test_wars',
-      'leaderboard',
-    ]) as CompeteMode[];
-    const filtered = order.filter((m) => {
-      if (m === 'quiz_battle') return flags?.duels !== false && hubCfg?.modeVisibility?.quiz_battle !== false;
-      if (m === 'stake_duel') {
-        return (
-          flags?.duels !== false &&
-          paidCfg?.enabled !== false &&
-          hubCfg?.modeVisibility?.stake_duel !== false
-        );
-      }
-      if (m === 'test_wars') return flags?.tournaments !== false && hubCfg?.modeVisibility?.test_wars !== false;
-      if (m === 'leaderboard') return flags?.duels !== false && hubCfg?.modeVisibility?.leaderboard !== false;
-      return false;
-    });
-    return filtered.length ? filtered : ['quiz_battle'];
-  }, [flags?.duels, flags?.tournaments, hubCfg?.modeOrder, hubCfg?.modeVisibility, paidCfg?.enabled]);
-
-  // Keep active mode valid if admin turns off a tab
-  useEffect(() => {
-    if (!enabledModes.includes(mode)) {
-      setMode(enabledModes[0]);
-    }
-  }, [enabledModes, mode]);
-
   const { bindScrollRef, onPetScroll } = usePetScrollContainer(`arena-${mode}`, 0);
   usePetPage({
     route: '/arena',
@@ -411,7 +399,7 @@ export default function CompeteHubScreen() {
         ...(ratingVal != null ? { myRating: String(ratingVal) } : {}),
       },
     });
-  }, [bootstrap?.activity?.activeDuel, bootstrap?.profile?.rating, bootstrap?.profile?.subjectRatings, prefs, scopeLabels]);
+  }, [bootstrap, prefs, scopeLabels]);
 
   const launchFriendHost = useCallback(
     async (opts: { questionCount: number; ranked: boolean }) => {
@@ -456,7 +444,7 @@ export default function CompeteHubScreen() {
         setChallengeBusy(false);
       }
     },
-    [bootstrap?.profile?.rating, bootstrap?.profile?.subjectRatings, prefs, qc, scopeLabels, t],
+    [bootstrap, prefs, qc, scopeLabels, t],
   );
 
   const launchDailyChallenge = useCallback(
@@ -478,9 +466,7 @@ export default function CompeteHubScreen() {
     [prefs.examId, prefs.language],
   );
 
-  const hubPaused = Boolean(
-    bootstrap && !bootstrap.eligibility.quizBattleAllowed && !bootstrap.eligibility.stakeDuelAllowed,
-  );
+  const quizUnavailable = Boolean(bootstrap && !bootstrap.eligibility.quizBattleAllowed);
   const overallProfile = bootstrap?.profile;
   const currentStreak = overallProfile?.streak ?? 0;
   const activeTier = overallProfile?.tier;
@@ -556,7 +542,7 @@ export default function CompeteHubScreen() {
             refreshing={bootstrapQ.isRefetching}
             onRefresh={() => {
               void bootstrapQ.refetch();
-              void taxonomyQ.refetch();
+              if (taxonomyQ.isEnabled) void taxonomyQ.refetch();
             }}
             tintColor="#FFFFFF"
           />
@@ -581,58 +567,6 @@ export default function CompeteHubScreen() {
             <View style={isDesktop ? styles.desktopGrid : styles.mobileStack}>
               {/* Primary Play & Discovery Column */}
               <View style={styles.mainCol}>
-                {hubPaused ? (
-                  <View style={styles.restrictedBox}>
-                    <Ionicons name="shield-half-outline" size={26} color={palette.amber} />
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <AppText weight="extrabold" size={15} color="#FFFFFF">
-                        {bootstrap?.eligibility.quizBattleReasonEn
-                          ? t('compete.states.restrictedTitle')
-                          : t('compete.states.disabledTitle')}
-                      </AppText>
-                      <AppText size={13} color="rgba(255,255,255,0.72)">
-                        {L(
-                          bootstrap?.eligibility.quizBattleReasonEn ?? t('compete.states.disabledBody'),
-                          bootstrap?.eligibility.quizBattleReasonHi ?? t('compete.states.disabledBody'),
-                        )}
-                      </AppText>
-                    </View>
-                  </View>
-                ) : (
-                  <PlayNowStage
-                    bootstrap={bootstrap}
-                    prefs={prefs}
-                    offline={Boolean(bootstrapQ.error)}
-                    onStartBattle={launchPlayNow}
-                    onResumeBattle={launchPlayNow}
-                    onOpenTaxonomy={() => setTaxonomyOpen(true)}
-                    onApplyBroaderScope={applyBroaderScope}
-                  />
-                )}
-
-                {/* Nudge new student without target exam, non-blocking */}
-                {!prefs.examId && (availability?.exams?.length ?? 0) > 0 && (
-                  <Pressable onPress={() => setTaxonomyOpen(true)} style={styles.nudgeBar}>
-                    <Ionicons name="compass-outline" size={16} color={palette.amber} />
-                    <AppText size={12} color="rgba(255,255,255,0.8)" style={{ flex: 1 }}>
-                      {t('compete.states.chooseTargetExam')}
-                    </AppText>
-                    <Ionicons name="chevron-forward" size={15} color="rgba(255,255,255,0.5)" />
-                  </Pressable>
-                )}
-
-                {/* Shared Taxonomy Selector Bar + Modal Sheet */}
-                <TaxonomySheet
-                  prefs={prefs}
-                  availability={availability}
-                  recentSelections={recentSelections}
-                  onUpdate={applyPrefs}
-                  onReset={resetTaxonomy}
-                  externalOpen={taxonomyOpen}
-                  onExternalClose={() => setTaxonomyOpen(false)}
-                  onOpenChange={setTaxonomyOpen}
-                />
-
                 {/* Mode Navigation & Bounded Active Mode Section (sticks at top while scrolling mode content, releases when section ends) */}
                 <View style={styles.modeSection}>
                   <View
@@ -666,6 +600,7 @@ export default function CompeteHubScreen() {
                                 pressed && { opacity: 0.85 },
                               ]}
                               accessibilityRole="tab"
+                              aria-selected={active}
                               accessibilityState={{ selected: active }}
                             >
                               <Ionicons
@@ -692,6 +627,51 @@ export default function CompeteHubScreen() {
 
                   <View style={styles.modeContent}>
                     {mode === 'quiz_battle' && (
+                      <>
+                        {quizUnavailable ? (
+                          <View style={styles.restrictedBox}>
+                            <Ionicons name="shield-half-outline" size={26} color={palette.amber} />
+                            <View style={{ flex: 1, gap: 4 }}>
+                              <AppText weight="extrabold" size={15} color="#FFFFFF">
+                                {bootstrap?.eligibility.quizBattleReasonEn
+                                  ? t('compete.states.restrictedTitle')
+                                  : t('compete.states.disabledTitle')}
+                              </AppText>
+                              <AppText size={13} color="rgba(255,255,255,0.72)">
+                                {L(
+                                  bootstrap?.eligibility.quizBattleReasonEn ?? t('compete.states.disabledBody'),
+                                  bootstrap?.eligibility.quizBattleReasonHi ?? t('compete.states.disabledBody'),
+                                )}
+                              </AppText>
+                            </View>
+                          </View>
+                        ) : (
+                          <PlayNowStage
+                            bootstrap={bootstrap}
+                            prefs={prefs}
+                            offline={Boolean(bootstrapQ.error)}
+                            onStartBattle={launchPlayNow}
+                            onResumeBattle={launchPlayNow}
+                            onOpenTaxonomy={() => setTaxonomyOpen(true)}
+                            onApplyBroaderScope={applyBroaderScope}
+                          />
+                        )}
+                      </>
+                    )}
+
+                    <TaxonomySheet
+                      prefs={prefs}
+                      compact={mode === 'stake_duel'}
+                      availability={availability}
+                      recentSelections={recentSelections}
+                      onUpdate={applyPrefs}
+                      onReset={resetTaxonomy}
+                      externalOpen={taxonomyOpen}
+                      onExternalClose={() => setTaxonomyOpen(false)}
+                      onOpenChange={setTaxonomyOpen}
+                    />
+
+                    {mode === 'quiz_battle' && (
                       <QuizBattleView
                         bootstrap={bootstrap}
                         prefs={prefs}
@@ -712,7 +692,13 @@ export default function CompeteHubScreen() {
                       />
                     )}
 
-                    {mode === 'stake_duel' && <StakeDuelView bootstrap={bootstrap} />}
+                    {mode === 'stake_duel' && (
+                      <StakeDuelView
+                        bootstrap={bootstrap}
+                        prefs={prefs}
+                        onClearTaxonomy={resetTaxonomy}
+                      />
+                    )}
 
                     {mode === 'test_wars' && (
                       <TestWarsView

@@ -10,7 +10,16 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import type { Difficulty, Duel, DuelFormat, Language } from '@prisma/client';
-import type { DuelFinishedDto, DuelPlayerDto, DuelQuestionDto, DuelQuestionResultDto } from '@testwise/shared';
+import {
+  playersToTeamSize,
+  teamSizeToPlayers,
+  type DuelFinishedDto,
+  type DuelPlayerDto,
+  type DuelPlayerRoundPointDto,
+  type DuelQuestionDto,
+  type DuelQuestionResultDto,
+  type PaidDuelSettlementDto,
+} from '@testwise/shared';
 import { randomUUID } from 'crypto';
 import type { Server, Socket } from 'socket.io';
 import { AppConfigService } from '../app-config/app-config.service';
@@ -41,6 +50,9 @@ interface Player {
   titleEn?: string | null;
   titleHi?: string | null;
   isProvisional?: boolean;
+  side?: Side;
+  slotNumber?: number;
+  replacementBotId?: string;
 }
 interface Answer {
   label: string | null;
@@ -50,6 +62,8 @@ interface Answer {
   correct: boolean;
 }
 interface DuelScope {
+  teamSize?: number;
+  playersBySide?: { A: Player[]; B: Player[] };
   subjectId?: string | null;
   chapterId?: string | null;
   topicId?: string | null;
@@ -69,11 +83,14 @@ interface DuelScope {
 }
 interface LiveDuel {
   duel: Duel;
+  teamSize: number;
   questions: DuelQuestion[];
   players: Record<Side, Player>;
+  playersBySide: { A: Player[]; B: Player[] };
+  playerScores: Map<string, number>;
   index: number;
   qStartedAt: number;
-  answers: Map<number, Partial<Record<Side, Answer>>>;
+  answers: Map<number, Map<string, Answer>>;
   scores: Record<Side, number>;
   timers: NodeJS.Timeout[];
   resolving: boolean;
@@ -103,6 +120,7 @@ interface QueueEntry {
 
 const COLORS = ['#F97316', '#EC4899', '#8B5CF6', '#FACC15', '#22D3EE', '#10B981'];
 const other = (s: Side): Side => (s === 'A' ? 'B' : 'A');
+const playerKeyOf = (p: Player, side: Side): string => p.userId ?? (p.replacementBotId ? p.pid : side);
 
 @WebSocketGateway({ namespace: '/duels', cors: { origin: true } })
 export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, OnModuleInit, OnModuleDestroy {
@@ -133,6 +151,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   private matcher?: AdaptiveScheduler;
   private sweeper?: NodeJS.Timeout;
   private unsubRoomCancelled?: () => void;
+  private unsubRoomUpdated?: () => void;
 
   constructor(
     private readonly duels: DuelsService,
@@ -198,6 +217,15 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         this.emit(userId, 'paid:cancelled', payload);
       }
     });
+    this.unsubRoomUpdated?.();
+    if (typeof this.paid.onRoomUpdated === 'function') {
+      this.unsubRoomUpdated = this.paid.onRoomUpdated((userId, payload) => {
+        this.paidAnnounced.delete(payload.id);
+        if (this.online.has(userId)) {
+          this.emit(userId, 'paid:room_state', payload);
+        }
+      });
+    }
     if (process.env.NODE_ENV !== 'test') {
       // Keep stale crashed-instance sweep well above Neon's 5m autosuspend threshold when idle.
       this.sweeper = setInterval(() => void sweep(), 30 * 60_000);
@@ -217,6 +245,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
 
   onModuleDestroy() {
     this.unsubRoomCancelled?.();
+    this.unsubRoomUpdated?.();
     this.matcher?.stop();
     if (this.sweeper) clearInterval(this.sweeper);
     for (const l of this.live.values()) l.timers.forEach(clearTimeout);
@@ -255,7 +284,15 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     if (duelId) void this.sendState(userId, duelId);
     const paidRoom = await this.paid.matchedRoomFor(userId);
     if (paidRoom) {
-      this.emit(userId, 'paid:matched', { roomId: paidRoom.id, duelId: paidRoom.duelId });
+      const state = typeof this.paid.roomStateFor === 'function' ? await this.paid.roomStateFor(userId, paidRoom.id).catch(() => null) : null;
+      this.emit(userId, 'paid:matched', {
+        roomId: paidRoom.id,
+        duelId: paidRoom.duelId,
+        startsAt: state?.startsAt ?? (paidRoom as { startsAt?: Date | null }).startsAt?.toISOString() ?? null,
+        readyBy: state?.readyBy ?? paidRoom.readyBy?.toISOString() ?? null,
+        teamSize: state?.teamSize ?? playersToTeamSize((paidRoom as { teamSize?: number }).teamSize ?? 1),
+        seats: state?.seats,
+      });
       wakeBackgroundJob('duels-matchmake', this.redis);
     } else if (typeof this.paid.waitingRoomFor === 'function' && (await this.paid.waitingRoomFor(userId))) {
       wakeBackgroundJob('duels-matchmake', this.redis);
@@ -444,32 +481,77 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     return { ok: started };
   }
 
-  /** Coin-duel rooms with two players (human or bot): tell the waiting player, and start once ready. */
+  /** Coin-duel rooms with full sides (human or allowed 1v1 bot): announce readiness, wait for scheduled startsAt if set, and start once online. */
   private async startPaidRooms(): Promise<number> {
     const rooms = await this.paid.matchedRooms();
     const matchedIds = new Set(rooms.map((r) => r.id));
     for (const id of this.paidAnnounced) {
       if (!matchedIds.has(id)) this.paidAnnounced.delete(id);
     }
+    const nowMs = Date.now();
     for (const r of rooms) {
-      if (!r.duelId || !r.playerAId || this.live.has(r.duelId)) continue;
-      const isBot = !r.playerBId && !!r.botPersonaId;
-      if (!r.playerBId && !isBot) continue;
+      if (!r.duelId || this.live.has(r.duelId)) continue;
+      const roomExtras = r as typeof r & {
+        teamSize?: number;
+        startsAt?: Date | null;
+        seats?: Array<{ cycle: number; side: string; slotNumber: number; userId: string | null; botPersonaId: string | null }>;
+      };
+      const teamSize = Math.max(1, Math.min(4, roomExtras.teamSize ?? 1));
+      const seats =
+        roomExtras.seats
+          ? roomExtras.seats.filter((seat) => seat.cycle === r.cycle)
+          : this.prisma.duelRoomSeat
+            ? await this.prisma.duelRoomSeat
+                .findMany({ where: { roomId: r.id, cycle: r.cycle }, orderBy: { slotNumber: 'asc' } })
+                .catch(() => [])
+            : [];
 
+      const sideAIds =
+        seats.length > 0
+          ? seats.filter((s) => s.side === 'A' && s.userId).map((s) => s.userId!)
+          : r.playerAId
+            ? [r.playerAId]
+            : [];
+      const sideBIds =
+        seats.length > 0
+          ? seats.filter((s) => s.side === 'B' && s.userId).map((s) => s.userId!)
+          : r.playerBId
+            ? [r.playerBId]
+            : [];
+      const isBot = teamSize === 1 && sideAIds.length === 1 && sideBIds.length === 0 && !!r.botPersonaId;
+      // Scheduled rooms reach MATCHED only after the service validates the minimum human roster.
+      const minimum = roomExtras.startsAt && teamSize > 1 ? 1 : teamSize;
+      if (sideAIds.length < minimum || (!isBot && sideBIds.length < minimum)) continue;
+
+      const humanIds = [...sideAIds, ...sideBIds];
       if (!this.paidAnnounced.has(r.id)) {
         this.paidAnnounced.add(r.id);
-        this.emit(r.playerAId, 'paid:matched', { roomId: r.id, duelId: r.duelId });
-        if (!isBot && r.playerBId) this.emit(r.playerBId, 'paid:matched', { roomId: r.id, duelId: r.duelId });
+        for (const uid of humanIds) {
+          this.emit(uid, 'paid:matched', {
+            roomId: r.id,
+            duelId: r.duelId,
+            startsAt: roomExtras.startsAt?.toISOString() ?? null,
+            teamSize: playersToTeamSize(teamSize),
+          });
+        }
       }
 
-      if (!this.online.has(r.playerAId)) continue;
-      if (!isBot && (!r.playerBId || !this.online.has(r.playerBId))) continue;
+      // Scheduled rooms must wait until their configured opening time before launching the live match.
+      if (roomExtras.startsAt && roomExtras.startsAt.getTime() > nowMs) continue;
+
+      if (humanIds.some((uid) => !this.online.has(uid))) continue;
 
       const duel = await this.prisma.duel.findUnique({ where: { id: r.duelId } });
       if (!duel || duel.status !== 'WAITING') continue;
 
-      const pa = await this.player(r.playerAId, COLORS[0]);
-      let pb: Player;
+      const loadSide = (ids: string[], side: Side) => Promise.all(ids.map(async (uid, idx) => {
+        const offset = side === 'A' ? 0 : teamSize;
+        const player = await this.player(uid, COLORS[(offset + idx) % COLORS.length], duel.subjectId);
+        const slotNumber = seats.find((seat) => seat.userId === uid)?.slotNumber ?? offset + idx + 1;
+        return { ...player, side, slotNumber };
+      }));
+      const sideAPlayers: Player[] = await loadSide(sideAIds, 'A');
+      let sideBPlayers: Player[];
       let botInfo: { botPersonaId: string; botRating: number } | undefined;
 
       if (isBot) {
@@ -477,28 +559,68 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         if (!bot) {
           await this.paid.cancelRoom(r.id, 'Opponent is unavailable').catch(() => undefined);
           this.paidAnnounced.delete(r.id);
-          this.emit(r.playerAId, 'queue:error', { message: 'Opponent is unavailable. Your entry was refunded.' });
+          for (const uid of humanIds) {
+            this.emit(uid, 'queue:error', { message: 'Opponent is unavailable. Your entry was refunded.' });
+          }
           continue;
         }
-        const botRating = duel.botRating ?? pa.rating;
-        pb = { userId: null, pid: pseudoId(), name: bot.name, rating: botRating, color: bot.color };
+        const botRating = duel.botRating ?? sideAPlayers[0]?.rating ?? 1200;
+        sideBPlayers = [{ userId: null, pid: pseudoId(), name: bot.name, rating: botRating, color: bot.color, side: 'B', slotNumber: 2 }];
         botInfo = { botPersonaId: bot.id, botRating };
       } else {
-        pb = await this.player(r.playerBId!, COLORS[1]);
+        sideBPlayers = await loadSide(sideBIds, 'B');
+        const replacements = seats.filter((seat) => !seat.userId && seat.botPersonaId);
+        if (replacements.length) {
+          const [personas, botConfig] = await Promise.all([
+            this.prisma.botPersona.findMany({ where: { id: { in: replacements.map((seat) => seat.botPersonaId!) } } }),
+            this.config.get('duels.bots'),
+          ]);
+          const byId = new Map(personas.map((persona) => [persona.id, persona]));
+          for (const seat of replacements) {
+            const bot = byId.get(seat.botPersonaId!);
+            if (!bot || !bot.active || !botConfig.paidEnabled) continue;
+            const side = seat.side === 'A' ? 'A' : 'B';
+            const teammates = side === 'A' ? sideAPlayers : sideBPlayers;
+            const target = teammates[0].rating;
+            const rating = botConfig.paidAdaptiveToPlayerRating
+              ? Math.max(100, target + Math.round((Math.random() - 0.5) * 100))
+              : Math.round(bot.ratingMin + Math.random() * (bot.ratingMax - bot.ratingMin));
+            teammates.push({ userId: null, pid: pseudoId(), name: bot.name, color: bot.color, rating,
+              replacementBotId: bot.id, side, slotNumber: seat.slotNumber });
+          }
+        }
       }
 
-      const started = await this.start({ A: pa, B: pb }, 'PAID', duel.examId, null, botInfo, duel.id);
-      if (started) {
-        await this.paid.markActive(r.id);
-      }
+      await this.start(
+        { A: sideAPlayers[0], B: sideBPlayers[0] },
+        'PAID',
+        duel.examId,
+        null,
+        botInfo,
+        duel.id,
+        {
+          teamSize,
+          playersBySide: { A: sideAPlayers, B: sideBPlayers },
+          subjectId: duel.subjectId,
+          chapterId: duel.chapterId,
+          topicId: duel.topicId,
+          subtopicId: duel.subtopicId,
+          difficulty: duel.difficulty,
+          language: duel.language,
+          format: duel.format,
+          ranked: duel.ranked,
+          questionCount: duel.questionCount,
+          secondsPerQuestion: duel.secondsPerQuestion,
+        },
+        r.id,
+      );
       this.paidAnnounced.delete(r.id);
     }
     return rooms.length;
   }
 
   /**
-   * When live human opponents are missing in paid coin duels, an eligible bot persona
-   * can take the seat, controlled by admin panel frequency, delay, balance and intelligence.
+   * Keep the existing bot fallback for instant 1v1 duels. Scheduled team replacements are selected at kickoff.
    */
   private async fillPaidRoomsWithBots(): Promise<number> {
     const [bots, paidPolicy, walletSettings] = await Promise.all([
@@ -517,6 +639,8 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const waitingRooms = await this.prisma.duelRoom.findMany({
       where: {
         status: 'WAITING',
+        teamSize: 1,
+        startsAt: null,
         playerAId: { not: null },
         playerBId: null,
         botPersonaId: null,
@@ -524,7 +648,22 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         OR: [{ waitingUntil: null }, { waitingUntil: { gt: nowDate } }],
       },
       include: {
-        offer: { select: { id: true, examId: true, entryCoins: true, questionCount: true, secondsPerQuestion: true } },
+        offer: {
+          select: {
+            id: true,
+            examId: true,
+            subjectId: true,
+            chapterId: true,
+            topicId: true,
+            subtopicId: true,
+            difficulty: true,
+            language: true,
+            format: true,
+            entryCoins: true,
+            questionCount: true,
+            secondsPerQuestion: true,
+          },
+        },
       },
       take: 20,
     });
@@ -590,6 +729,20 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         });
         if (!updateRoom.count) return null;
 
+        if (tx.duelRoomSeat) {
+          await tx.duelRoomSeat
+            .create({
+              data: {
+                roomId: r.id,
+                cycle: r.cycle,
+                side: 'B',
+                slotNumber: 2,
+                botPersonaId: chosenBot.id,
+              },
+            })
+            .catch(() => undefined);
+        }
+
         // Deduct entry coins from bot persona and credit DUEL_ESCROW in ledger
         const newBalance = freshBot.coinBalance - r.entryCoins;
         await tx.botPersona.update({
@@ -616,7 +769,15 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
           data: {
             mode: 'PAID',
             status: 'WAITING',
+            teamSize: 1,
             examId: r.offer.examId,
+            subjectId: r.offer.subjectId,
+            chapterId: r.offer.chapterId,
+            topicId: r.offer.topicId,
+            subtopicId: r.offer.subtopicId,
+            difficulty: r.offer.difficulty,
+            language: r.offer.language ?? 'EN',
+            format: r.offer.format ?? 'QUICK_BATTLE',
             playerAId: r.playerAId!,
             playerBId: null,
             botPersonaId: chosenBot.id,
@@ -632,7 +793,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       });
 
       if (claimed) {
-        this.emit(r.playerAId, 'paid:matched', { roomId: r.id, duelId: claimed.id });
+        this.emit(r.playerAId, 'paid:matched', { roomId: r.id, duelId: claimed.id, teamSize: '1vs1' });
       }
     }
     return waitingRooms.length;
@@ -642,17 +803,34 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     if (this.matching) return { active: true };
     this.matching = true;
     try {
+      const nowMs = Date.now();
       // One lightweight indexed query inspects both MATCHED & WAITING paid rooms before touching config or starting rooms.
       const pendingPaidRooms =
         (await this.prisma.duelRoom
           ?.findMany({
             where: { status: { in: ['WAITING', 'MATCHED'] } },
-            select: { id: true, status: true, updatedAt: true, waitingUntil: true, playerBId: true, botPersonaId: true },
+            select: {
+              id: true,
+              status: true,
+              teamSize: true,
+              startsAt: true,
+              updatedAt: true,
+              waitingUntil: true,
+              playerBId: true,
+              botPersonaId: true,
+            },
             take: 200,
           })
           .catch(() => [])) ?? [];
       const hasMatched = pendingPaidRooms.some((r) => r.status === 'MATCHED') || this.paidAnnounced.size > 0;
-      const openWaiting = pendingPaidRooms.filter((r) => r.status === 'WAITING' && !r.playerBId && !r.botPersonaId);
+      const openWaiting = pendingPaidRooms.filter(
+        (r) =>
+          r.status === 'WAITING' &&
+          !r.playerBId &&
+          !r.botPersonaId &&
+          !r.startsAt &&
+          (r.teamSize ?? 1) === 1,
+      );
 
       const matchedCount = hasMatched
         ? await this.startPaidRooms().catch((e) => {
@@ -660,6 +838,14 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
             return 0;
           })
         : 0;
+
+      const scheduledMatchedStarts = pendingPaidRooms
+        .filter((r) => r.status === 'MATCHED' && r.startsAt && r.startsAt.getTime() > nowMs)
+        .map((r) => r.startsAt!.getTime());
+      let nextScheduledDelayMs: number | undefined;
+      if (scheduledMatchedStarts.length > 0) {
+        nextScheduledDelayMs = Math.max(500, Math.min(60_000, Math.min(...scheduledMatchedStarts) - nowMs));
+      }
 
       let waitingPaidCount = 0;
       let nextPaidBotDelayMs: number | undefined;
@@ -669,7 +855,6 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
           this.config.get('duels.paid'),
         ]);
         if (botsCfg.paidEnabled && paidPolicy.enabled) {
-          const nowMs = Date.now();
           const dueThresholdMs = nowMs - botsCfg.paidWaitSecondsBeforeBot * 1000;
           const anyDue = openWaiting.some((r) => r.updatedAt.getTime() <= dueThresholdMs);
           if (anyDue) {
@@ -689,8 +874,11 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       }
 
       if (!this.queue.size) {
+        if (nextScheduledDelayMs !== undefined || nextPaidBotDelayMs !== undefined) {
+          const nextDelay = Math.min(nextScheduledDelayMs ?? Infinity, nextPaidBotDelayMs ?? Infinity);
+          return { active: true, nextDelayMs: nextDelay };
+        }
         if (matchedCount > 0 || waitingPaidCount > 0) return { active: true };
-        if (nextPaidBotDelayMs !== undefined) return { active: true, nextDelayMs: nextPaidBotDelayMs };
         return { active: false };
       }
       const [s, bots, formatsCfg] = await Promise.all([
@@ -859,6 +1047,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     bot?: { botPersonaId: string; botRating: number },
     existingId?: string,
     scope?: DuelScope,
+    paidRoomId?: string,
   ): Promise<boolean> {
     try {
       const [global, formatsCfg] = await Promise.all([
@@ -901,7 +1090,16 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         pointsCorrect: scope?.pointsCorrect ?? fmtRule?.pointsCorrect ?? global.pointsCorrect,
         maxSpeedBonus: scope?.maxSpeedBonus ?? fmtRule?.maxSpeedBonus ?? global.maxSpeedBonus,
       };
-      const botSeed = bot ? randomUUID() : null;
+      const playersBySide = scope?.playersBySide ?? { A: [players.A], B: [players.B] };
+      const teamSize = Math.max(1, Math.min(4, scope?.teamSize ?? Math.max(playersBySide.A.length, playersBySide.B.length)));
+      const normalizedBySide: { A: Player[]; B: Player[] } = {
+        A: playersBySide.A.map((p, idx) => ({ ...p, side: 'A', slotNumber: p.slotNumber ?? idx + 1 })),
+        B: playersBySide.B.map((p, idx) => ({ ...p, side: 'B', slotNumber: p.slotNumber ?? teamSize + idx + 1 })),
+      };
+      const allHumans = [...normalizedBySide.A, ...normalizedBySide.B].filter((p) => Boolean(p.userId)).map((p) => p.userId!);
+
+      const hasBots = Boolean(bot) || [...normalizedBySide.A, ...normalizedBySide.B].some((player) => player.replacementBotId);
+      const botSeed = hasBots ? randomUUID() : null;
       const questions = scope?.presetQuestions?.length
         ? scope.presetQuestions
         : await this.duels.pickQuestions(planned?.examId ?? examId, s.questionCount, {
@@ -912,14 +1110,15 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
             difficulty: effectiveDifficulty,
             language: effectiveLanguage,
             format: effectiveFormat,
-            userIds: [players.A.userId, players.B.userId].filter(Boolean) as string[],
-            allowNumeric: !bot, // Keep numeric support cleanly on human/ghost/format matches; botAnswer supports options reliably
+            userIds: allHumans,
+            allowNumeric: !hasBots, // Keep numeric support cleanly on human/ghost/format matches; botAnswer supports options reliably
           });
 
       const data = {
         mode,
         format: effectiveFormat,
         status: 'ACTIVE' as const,
+        teamSize,
         examId: planned?.examId ?? examId,
         subjectId: effectiveSubjectId,
         chapterId: effectiveChapterId,
@@ -930,8 +1129,8 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         ranked: effectiveRanked,
         isGhost: Boolean(scope?.isGhost),
         ghostSourceDuelId: scope?.ghostSourceDuelId ?? null,
-        playerAId: players.A.userId!,
-        playerBId: players.B.userId,
+        playerAId: normalizedBySide.A[0].userId!,
+        playerBId: normalizedBySide.B[0]?.userId ?? null,
         botPersonaId: bot?.botPersonaId ?? null,
         botRating: bot?.botRating ?? null,
         botSeed,
@@ -939,25 +1138,50 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         questionSnapshots: questions as never,
         questionCount: questions.length,
         secondsPerQuestion: s.secondsPerQuestion,
-        ratingABefore: players.A.rating,
-        ratingBBefore: players.B.rating,
+        ratingABefore: normalizedBySide.A[0].rating,
+        ratingBBefore: normalizedBySide.B[0]?.rating ?? s.startingRating,
         rematchOfId,
         startedAt: new Date(),
       };
-      const duel = existingId
+      const duel = paidRoomId && existingId
+        ? await this.paid.startRoom(paidRoomId, existingId, data)
+        : existingId
         ? await this.prisma.duel.update({ where: { id: existingId }, data })
         : await this.prisma.duel.create({ data });
+      if (!duel) return false;
+
+      if (this.prisma.duelParticipant && (teamSize > 1 || mode === 'PAID')) {
+        const participantData = [
+          ...normalizedBySide.A.map((p, idx) => ({
+            duelId: duel.id,
+            side: 'A',
+            slotNumber: p.slotNumber ?? idx + 1,
+            userId: p.userId,
+            botPersonaId: p.replacementBotId ?? null,
+          })),
+          ...normalizedBySide.B.map((p, idx) => ({
+            duelId: duel.id,
+            side: 'B',
+            slotNumber: p.slotNumber ?? teamSize + idx + 1,
+            userId: p.userId,
+            botPersonaId: p.replacementBotId ?? (p.userId ? null : bot?.botPersonaId ?? null),
+          })),
+        ];
+        await this.prisma.duelParticipant
+          .createMany({ data: participantData, skipDuplicates: true })
+          .catch(() => undefined);
+      }
 
       if (this.questionSelection && !scope?.presetQuestions?.length) {
         void this.questionSelection.recordExposure(
-          [players.A.userId, players.B.userId].filter(Boolean) as string[],
+          allHumans,
           questions.map((q) => q.id),
           duel.id,
         );
       }
 
       let targetOutcome: 'HUMAN_WIN' | 'BOT_WIN' | 'NATURAL' = 'NATURAL';
-      if (mode === 'PAID' && !players.B.userId) {
+      if (mode === 'PAID' && teamSize === 1 && !normalizedBySide.B[0]?.userId) {
         const bots = await this.config.get('duels.bots');
         const userWinStreak = players.A.userId ? await this.getStreakCounter(this.paidBotStreakKey(players.A.userId)) : 0;
         const botWinStreak = players.A.userId ? await this.getStreakCounter(this.paidBotLossStreakKey(players.A.userId)) : 0;
@@ -983,10 +1207,18 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
           }
         }
       }
+      const playerScores = new Map<string, number>();
+      for (const side of ['A', 'B'] as Side[]) {
+        for (const p of normalizedBySide[side]) playerScores.set(playerKeyOf(p, side), 0);
+      }
+
       const live: LiveDuel = {
         duel,
+        teamSize,
         questions,
-        players,
+        players: { A: normalizedBySide.A[0], B: normalizedBySide.B[0] },
+        playersBySide: normalizedBySide,
+        playerScores,
         index: -1,
         qStartedAt: 0,
         answers: new Map(),
@@ -1004,24 +1236,34 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       const startsAtIso = new Date(Date.now() + 3500).toISOString();
       const serverNowIso = new Date().toISOString();
       for (const side of ['A', 'B'] as Side[]) {
-        const p = players[side];
-        if (!p.userId) continue;
-        this.userDuel.set(p.userId, duel.id);
-        this.queue.delete(p.userId);
-        this.emit(p.userId, 'duel:matched', {
-          duelId: duel.id,
-          you: this.dto(p, s.tiers),
-          opponent: this.dto(players[other(side)], s.tiers),
-          questionCount: questions.length,
-          secondsPerQuestion: s.secondsPerQuestion,
-          startsAt: startsAtIso,
-          serverNow: serverNowIso,
-          mode,
-          format: effectiveFormat,
-          ranked: effectiveRanked,
-          isGhost: Boolean(duel.isGhost),
-          subjectId: duel.subjectId,
-        });
+        const oppDtos = normalizedBySide[other(side)].map((m) => this.dto(m, s.tiers));
+        for (const p of normalizedBySide[side]) {
+          if (!p.userId) continue;
+          const myKey = playerKeyOf(p, side);
+          const teammates = normalizedBySide[side]
+            .filter((m) => playerKeyOf(m, side) !== myKey)
+            .map((m) => this.dto(m, s.tiers));
+          this.userDuel.set(p.userId, duel.id);
+          this.queue.delete(p.userId);
+          this.emit(p.userId, 'duel:matched', {
+            duelId: duel.id,
+            you: this.dto(p, s.tiers),
+            opponent: oppDtos[0],
+            teamSize: playersToTeamSize(teamSize),
+            yourSide: side,
+            teammates,
+            opponents: oppDtos,
+            questionCount: questions.length,
+            secondsPerQuestion: s.secondsPerQuestion,
+            startsAt: startsAtIso,
+            serverNow: serverNowIso,
+            mode,
+            format: effectiveFormat,
+            ranked: effectiveRanked,
+            isGhost: Boolean(duel.isGhost),
+            subjectId: duel.subjectId,
+          });
+        }
       }
       live.timers.push(setTimeout(() => void this.ask(duel.id, 0), 3500));
       return true;
@@ -1039,7 +1281,8 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       } else if (existingId) {
         await this.prisma.duel.updateMany({ where: { id: existingId, status: { in: ['WAITING', 'ACTIVE'] } }, data: { status: 'CANCELLED', finishedAt: new Date() } }).catch(() => undefined);
       }
-      for (const p of [players.A, players.B]) {
+      const allNotify = scope?.playersBySide ? [...scope.playersBySide.A, ...scope.playersBySide.B] : [players.A, players.B];
+      for (const p of allNotify) {
         if (p.userId) this.userDuel.delete(p.userId);
         this.emit(p.userId, 'queue:error', { message });
         if (mode === 'PAID') this.emit(p.userId, 'paid:cancelled', { duelId: existingId ?? null, message });
@@ -1087,61 +1330,80 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     l.index = i;
     l.qStartedAt = Date.now();
     l.resolving = false;
-    l.answers.set(i, {});
+    l.answers.set(i, new Map());
     const q = this.questionDto(l, i);
-    this.emit(l.players.A.userId, 'duel:question', q);
-    this.emit(l.players.B.userId, 'duel:question', q);
+    for (const p of [...l.playersBySide.A, ...l.playersBySide.B]) {
+      if (p.userId) this.emit(p.userId, 'duel:question', q);
+    }
 
-    if (l.duel.isGhost && l.ghostAnswers) {
+    if (l.teamSize === 1 && l.duel.isGhost && l.ghostAnswers) {
       const rec = l.ghostAnswers.find((ga) => ga.questionIndex === i);
       const delay = Math.min(l.duel.secondsPerQuestion * 1000 - 400, Math.max(800, rec?.timeMs ?? Math.round(l.duel.secondsPerQuestion * 500)));
       const label = rec?.selectedLabels[0] ?? null;
       const numericValue = rec?.numericValue ?? null;
-      l.timers.push(setTimeout(() => void this.record(duelId, 'B', i, label, numericValue), delay));
-    } else if (!l.players.B.userId) {
-      const bots = await this.config.get('duels.bots');
-      if (l.finishing || !this.live.has(duelId) || l.index !== i) return;
-      const qq = l.questions[i];
-      const seed = l.duel.botSeed ?? `${l.duel.id}:${i}`;
-      const profileRandom = seededRandom(`${seed}:profile`);
-      const questionRandom = seededRandom(`${seed}:question:${i}`);
-      const performanceOffset = (profileRandom() - 0.5) * 0.16;
-
-      const isPaid = l.duel.mode === 'PAID';
-      const botSettings = isPaid ? {
-        knowsAnswers: true,
-        adaptiveToPlayerRating: bots.paidAdaptiveToPlayerRating,
-        accuracyEasy: bots.paidAccuracyEasy,
-        accuracyMedium: bots.paidAccuracyMedium,
-        accuracyHard: bots.paidAccuracyHard,
-        minAnswerSeconds: bots.paidMinAnswerSeconds,
-        maxAnswerSeconds: bots.paidMaxAnswerSeconds,
-        skipProbability: bots.paidSkipProbability,
-      } : bots;
-
-      let a = botAnswer(
-        { difficulty: qq.difficulty, labels: qq.options.map((o) => o.label), correct: qq.correct },
-        botSettings,
-        { playerRating: l.players.A.rating, secondsPerQuestion: l.duel.secondsPerQuestion, performanceOffset },
-        questionRandom,
+      l.timers.push(setTimeout(() => void this.record(duelId, 'B', 'B', i, label, numericValue), delay));
+    } else {
+      const botPlayers = (['A', 'B'] as const).flatMap((side) =>
+        l.playersBySide[side].filter((p) => p.replacementBotId || (l.teamSize === 1 && !p.userId))
+          .map((player) => ({ side, player })),
       );
+      if (botPlayers.length) {
+        const bots = await this.config.get('duels.bots');
+        if (l.finishing || !this.live.has(duelId) || l.index !== i) return;
+        for (const { side, player } of botPlayers) {
+          const qq = l.questions[i];
+          const seed = (l.duel.botSeed ?? `${l.duel.id}:${i}`) + (player.replacementBotId ? `:${player.slotNumber}` : '');
+          const profileRandom = seededRandom(`${seed}:profile`);
+          const questionRandom = seededRandom(`${seed}:question:${i}`);
+          const performanceOffset = (profileRandom() - 0.5) * 0.16;
 
-      if (isPaid && l.targetOutcome === 'HUMAN_WIN') {
-        if (a.label === qq.correct && questionRandom() < 0.60) {
-          const wrong = qq.options.map((o) => o.label).filter((lb) => lb !== qq.correct);
-          a = { ...a, label: wrong[Math.floor(questionRandom() * wrong.length)] ?? null };
+          const isPaid = l.duel.mode === 'PAID';
+          const botSettings = isPaid
+            ? {
+                knowsAnswers: true,
+                adaptiveToPlayerRating: bots.paidAdaptiveToPlayerRating,
+                accuracyEasy: bots.paidAccuracyEasy,
+                accuracyMedium: bots.paidAccuracyMedium,
+                accuracyHard: bots.paidAccuracyHard,
+                minAnswerSeconds: bots.paidMinAnswerSeconds,
+                maxAnswerSeconds: bots.paidMaxAnswerSeconds,
+                skipProbability: bots.paidSkipProbability,
+              }
+            : bots;
+
+          let a = botAnswer(
+            { difficulty: qq.difficulty, labels: qq.options.map((o) => o.label), correct: qq.correct },
+            botSettings,
+            { playerRating: l.players[other(side)].rating, secondsPerQuestion: l.duel.secondsPerQuestion, performanceOffset },
+            questionRandom,
+          );
+
+          if (isPaid && l.targetOutcome === 'HUMAN_WIN') {
+            if (a.label === qq.correct && questionRandom() < 0.6) {
+              const wrong = qq.options.map((o) => o.label).filter((lb) => lb !== qq.correct);
+              a = { ...a, label: wrong[Math.floor(questionRandom() * wrong.length)] ?? null };
+            }
+            a.timeMs = Math.min(l.duel.secondsPerQuestion * 1000 - 500, Math.round(a.timeMs * 1.25));
+          } else if (isPaid && l.targetOutcome === 'BOT_WIN') {
+            a = {
+              timeMs: Math.max(2000, Math.round(a.timeMs * 0.75)),
+              label: questionRandom() < 0.95 ? qq.correct : a.label,
+            };
+          }
+
+          l.timers.push(setTimeout(() => void this.record(duelId, side, playerKeyOf(player, side), i, a.label), a.timeMs));
         }
-        a.timeMs = Math.min(l.duel.secondsPerQuestion * 1000 - 500, Math.round(a.timeMs * 1.25));
-      } else if (isPaid && l.targetOutcome === 'BOT_WIN') {
-        a = {
-          timeMs: Math.max(2000, Math.round(a.timeMs * 0.75)),
-          label: questionRandom() < 0.95 ? qq.correct : a.label,
-        };
       }
-
-      l.timers.push(setTimeout(() => void this.record(duelId, 'B', i, a.label), a.timeMs));
     }
     l.timers.push(setTimeout(() => void this.resolve(duelId, i), l.duel.secondsPerQuestion * 1000 + 400));
+  }
+
+  private findLivePlayer(l: LiveDuel, userId: string): { side: Side; player: Player } | null {
+    for (const side of ['A', 'B'] as Side[]) {
+      const p = l.playersBySide[side].find((m) => m.userId === userId);
+      if (p) return { side, player: p };
+    }
+    return null;
   }
 
   @SubscribeMessage('duel:answer')
@@ -1149,16 +1411,16 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const userId = socket.data.userId as string;
     const l = this.live.get(body?.duelId);
     if (!l) return { ok: false, error: 'Duel not active' };
-    const side: Side | null = l.players.A.userId === userId ? 'A' : l.players.B.userId === userId ? 'B' : null;
-    if (!side) return { ok: false, error: 'Not your duel' };
-    return this.record(l.duel.id, side, body.index, body.label ?? null, body.numericValue ?? null);
+    const found = this.findLivePlayer(l, userId);
+    if (!found) return { ok: false, error: 'Not your duel' };
+    return this.record(l.duel.id, found.side, playerKeyOf(found.player, found.side), body.index, body.label ?? null, body.numericValue ?? null);
   }
 
-  private async record(duelId: string, side: Side, index: number, label: string | null, numericValue: number | null = null) {
+  private async record(duelId: string, side: Side, playerKey: string, index: number, label: string | null, numericValue: number | null = null) {
     const l = this.live.get(duelId);
     if (!l || l.index !== index || l.resolving || l.finishing) return { ok: false, error: 'Question closed' };
     const slot = l.answers.get(index);
-    if (!slot || slot[side]) return { ok: false, error: slot ? 'Already answered' : 'Question closed' };
+    if (!slot || slot.has(playerKey)) return { ok: false, error: slot ? 'Already answered' : 'Question closed' };
     const timeMs = Date.now() - l.qStartedAt;
     if (timeMs > l.duel.secondsPerQuestion * 1000 + 300) return { ok: false, error: 'Time is up' };
     const q = l.questions[index];
@@ -1187,7 +1449,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     }
 
     const entry: Answer = { label: valid, numericValue: validNumeric, timeMs, correct, points: 0 };
-    slot[side] = entry;
+    slot.set(playerKey, entry);
     const work = (async () => {
       const cfg = await this.duels.settings();
       entry.points = answerPoints(correct, timeMs, {
@@ -1195,11 +1457,14 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         maxSpeedBonus: l.maxSpeedBonus ?? cfg.maxSpeedBonus,
         secondsPerQuestion: l.duel.secondsPerQuestion,
       });
+      l.playerScores.set(playerKey, (l.playerScores.get(playerKey) ?? 0) + entry.points);
       await this.prisma.duelAnswer
         .create({
           data: {
             duelId,
             side,
+            userId: l.playersBySide[side].find((player) => playerKeyOf(player, side) === playerKey)?.userId ?? null,
+            playerKey,
             questionIndex: index,
             questionId: q.id,
             selectedLabels: valid ? [valid] : [],
@@ -1210,7 +1475,9 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
           },
         })
         .catch(() => undefined);
-      this.emit(l.players[other(side)].userId, 'duel:opponent_answered', { index });
+      for (const opp of l.playersBySide[other(side)]) {
+        if (opp.userId) this.emit(opp.userId, 'duel:opponent_answered', { index });
+      }
     })();
     l.pendingRecords.add(work);
     try {
@@ -1218,7 +1485,8 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     } finally {
       l.pendingRecords.delete(work);
     }
-    if (slot.A && slot.B && !l.resolving && !l.finishing && l.index === index) {
+    const expectedCount = l.playersBySide.A.length + l.playersBySide.B.length;
+    if (slot.size >= expectedCount && !l.resolving && !l.finishing && l.index === index) {
       void this.resolve(duelId, index);
     }
     return { ok: true };
@@ -1234,15 +1502,48 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     if (l.finishing || !this.live.has(duelId) || l.index !== index) return;
     const slot = l.answers.get(index)!;
     const q = l.questions[index];
-    for (const side of ['A', 'B'] as Side[]) l.scores[side] += slot[side]?.points ?? 0;
+
+    const playerPoints: DuelPlayerRoundPointDto[] = [];
     for (const side of ['A', 'B'] as Side[]) {
-      const res: DuelQuestionResultDto = {
-        index, correctLabels: [q.correct],
-        yourLabels: slot[side]?.label ? [slot[side]!.label!] : [], yourPoints: slot[side]?.points ?? 0,
-        opponentLabels: slot[other(side)]?.label ? [slot[other(side)]!.label!] : [], opponentPoints: slot[other(side)]?.points ?? 0,
-        scores: { you: l.scores[side], opponent: l.scores[other(side)] },
-      };
-      this.emit(l.players[side].userId, 'duel:question_result', res);
+      let sideRound = 0;
+      for (const p of l.playersBySide[side]) {
+        const key = playerKeyOf(p, side);
+        const ans = slot.get(key);
+        const pts = ans?.points ?? 0;
+        sideRound += pts;
+        playerPoints.push({
+          pid: p.pid,
+          name: p.name,
+          side,
+          points: pts,
+          totalScore: l.playerScores.get(key) ?? 0,
+          answered: Boolean(ans?.label),
+          correct: ans?.correct ?? false,
+        });
+      }
+      l.scores[side] += sideRound;
+    }
+
+    for (const side of ['A', 'B'] as Side[]) {
+      const oppLead = l.playersBySide[other(side)][0];
+      const oppAns = oppLead ? slot.get(playerKeyOf(oppLead, other(side))) : undefined;
+      const oppSideRoundPoints = playerPoints.filter((pp) => pp.side === other(side)).reduce((acc, pp) => acc + pp.points, 0);
+      for (const p of l.playersBySide[side]) {
+        if (!p.userId) continue;
+        const myAns = slot.get(playerKeyOf(p, side));
+        const res: DuelQuestionResultDto = {
+          index,
+          correctLabels: [q.correct],
+          yourLabels: myAns?.label ? [myAns.label] : [],
+          yourPoints: myAns?.points ?? 0,
+          opponentLabels: l.teamSize === 1 && oppAns?.label ? [oppAns.label] : [],
+          opponentPoints: l.teamSize === 1 ? (oppAns?.points ?? 0) : oppSideRoundPoints,
+          scores: { you: l.scores[side], opponent: l.scores[other(side)] },
+          teamScores: { A: l.scores.A, B: l.scores.B },
+          playerPoints,
+        };
+        this.emit(p.userId, 'duel:question_result', res);
+      }
     }
     l.timers.push(setTimeout(() => (index + 1 < l.questions.length ? void this.ask(duelId, index + 1).catch((e) => this.logger.error(`ask ${duelId}: ${(e as Error).stack}`)) : void this.finish(duelId).catch((e) => this.logger.error(`finish ${duelId}: ${(e as Error).stack}`))), 2500));
   }
@@ -1252,10 +1553,10 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     const userId = socket.data.userId as string;
     const l = this.live.get(body?.duelId);
     if (!l || l.finishing || this.finishingDuels.has(l.duel.id)) return { ok: false };
-    const side: Side | null = l.players.A.userId === userId ? 'A' : l.players.B.userId === userId ? 'B' : null;
-    if (!side) return { ok: false };
-    // The player who leaves loses: give the opponent a winning margin.
-    l.scores[other(side)] = Math.max(l.scores[other(side)], l.scores[side] + 1);
+    const found = this.findLivePlayer(l, userId);
+    if (!found) return { ok: false };
+    // The player/team who forfeits loses: give the opposite side a winning margin.
+    l.scores[other(found.side)] = Math.max(l.scores[other(found.side)], l.scores[found.side] + 1);
     await this.finish(l.duel.id);
     return { ok: true };
   }
@@ -1272,9 +1573,49 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       if (l.pendingRecords.size > 0) {
         await Promise.allSettled([...l.pendingRecords]);
       }
-      const result = await this.duels.finish(l.duel, l.scores.A, l.scores.B);
+
+      const participantStats: Array<{
+        pid: string;
+        name: string;
+        userId: string | null;
+        side: Side;
+        slotNumber: number;
+        score: number;
+        correctCount: number;
+        totalTimeMs: number;
+        accuracyPct: number;
+      }> = [];
+      const totalQuestions = Math.max(1, l.questions.length);
+      for (const side of ['A', 'B'] as Side[]) {
+        for (const [idx, p] of l.playersBySide[side].entries()) {
+          const key = playerKeyOf(p, side);
+          let score = 0;
+          let correctCount = 0;
+          let totalTimeMs = 0;
+          for (const roundMap of l.answers.values()) {
+            const ans = roundMap.get(key);
+            if (!ans) continue;
+            score += ans.points;
+            totalTimeMs += ans.timeMs;
+            if (ans.correct) correctCount += 1;
+          }
+          participantStats.push({
+            pid: p.pid,
+            name: p.name,
+            userId: p.userId,
+            side,
+            slotNumber: p.slotNumber ?? (side === 'A' ? idx + 1 : l.teamSize + idx + 1),
+            score,
+            correctCount,
+            totalTimeMs,
+            accuracyPct: Math.round((correctCount / totalQuestions) * 1000) / 10,
+          });
+        }
+      }
+
+      const result = await this.duels.finish(l.duel, l.scores.A, l.scores.B, participantStats);
       if (result && l.duel.mode === 'PAID') {
-        const isBotDuel = !l.players.B.userId && !!l.duel.botPersonaId;
+        const isBotDuel = l.teamSize === 1 && !l.players.B.userId && !!l.duel.botPersonaId;
         if (isBotDuel && l.players.A.userId) {
           if (l.scores.A > l.scores.B) {
             await this.incrStreakCounter(this.paidBotStreakKey(l.players.A.userId));
@@ -1284,13 +1625,10 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
             await this.incrStreakCounter(this.paidBotLossStreakKey(l.players.A.userId));
           }
         } else {
-          if (l.players.A.userId) {
-            await this.resetStreakCounter(this.paidBotStreakKey(l.players.A.userId));
-            await this.resetStreakCounter(this.paidBotLossStreakKey(l.players.A.userId));
-          }
-          if (l.players.B.userId) {
-            await this.resetStreakCounter(this.paidBotStreakKey(l.players.B.userId));
-            await this.resetStreakCounter(this.paidBotLossStreakKey(l.players.B.userId));
+          for (const p of [...l.playersBySide.A, ...l.playersBySide.B]) {
+            if (!p.userId) continue;
+            await this.resetStreakCounter(this.paidBotStreakKey(p.userId));
+            await this.resetStreakCounter(this.paidBotLossStreakKey(p.userId));
           }
         }
       }
@@ -1299,6 +1637,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       const paidDuel = l.duel.mode === 'PAID';
       const until = paidDuel ? Date.now() : Date.now() + s.rematchWindowSeconds * 1000;
       const rematchScope: DuelScope = {
+        teamSize: l.teamSize,
         subjectId: l.duel.subjectId,
         chapterId: l.duel.chapterId,
         topicId: l.duel.topicId,
@@ -1310,7 +1649,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         questionCount: l.duel.questionCount,
         secondsPerQuestion: l.duel.secondsPerQuestion,
       };
-      if (!paidDuel) {
+      if (!paidDuel && l.teamSize === 1) {
         this.rematch.set(duelId, {
           players: l.players,
           mode: l.duel.mode,
@@ -1321,36 +1660,90 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
           botPersonaId: l.duel.botPersonaId,
           botRating: l.duel.botRating,
         });
-      }
-      if (!paidDuel) {
         const rematchTimer = setTimeout(() => this.rematch.delete(duelId), s.rematchWindowSeconds * 1000 + 1000);
         rematchTimer.unref?.();
       }
+
+      const playerScores = participantStats.map((ps) => ({
+        pid: ps.pid,
+        name: ps.name,
+        side: ps.side,
+        score: ps.score,
+        accuracyPct: ps.accuracyPct,
+      }));
+      const paidRaw = result?.paidSettlement ?? null;
+      const xpByUser = (result?.xpByUser ?? {}) as Record<string, number>;
+
       for (const side of ['A', 'B'] as Side[]) {
-        const p = l.players[side];
-        if (!p.userId) continue;
-        this.userDuel.delete(p.userId);
-        const before = side === 'A' ? result?.ratedA ?? p.rating : result?.ratedB ?? p.rating;
-        const after = side === 'A' ? result?.afterA ?? p.rating : result?.afterB ?? p.rating;
         const mine = l.scores[side];
         const theirs = l.scores[other(side)];
-        const dto: DuelFinishedDto = {
-          duelId,
-          outcome: mine === theirs ? 'DRAW' : mine > theirs ? 'WIN' : 'LOSS',
-          scores: { you: mine, opponent: theirs },
-          ratingBefore: before,
-          ratingAfter: after,
-          subjectRatingBefore: side === 'A' ? result?.subjectRatingABefore ?? null : result?.subjectRatingBBefore ?? null,
-          subjectRatingAfter: side === 'A' ? result?.subjectRatingAAfter ?? null : result?.subjectRatingBAfter ?? null,
-          subjectId: l.duel.subjectId,
-          xpEarned: side === 'A' ? result?.xpA ?? 0 : result?.xpB ?? 0,
-          isGhost: Boolean(l.duel.isGhost),
-          ranked: Boolean(l.duel.ranked),
-          format: l.duel.format,
-          opponent: this.dto(l.players[other(side)], s.tiers),
-          rematchAvailableUntil: new Date(until).toISOString(),
-        };
-        this.emit(p.userId, 'duel:finished', dto);
+        const oppDtos = l.playersBySide[other(side)].map((m) => this.dto(m, s.tiers));
+        for (const p of l.playersBySide[side]) {
+          if (!p.userId) continue;
+          this.userDuel.delete(p.userId);
+          const before = side === 'A' && l.players.A.userId === p.userId ? (result?.ratedA ?? p.rating) : side === 'B' && l.players.B.userId === p.userId ? (result?.ratedB ?? p.rating) : p.rating;
+          const after = side === 'A' && l.players.A.userId === p.userId ? (result?.afterA ?? p.rating) : side === 'B' && l.players.B.userId === p.userId ? (result?.afterB ?? p.rating) : p.rating;
+          let paidSettlement: PaidDuelSettlementDto | null = null;
+          if (paidRaw) {
+            if (paidRaw.winnerSide === 'DRAW') {
+              paidSettlement = {
+                entryCoins: paidRaw.entryCoins,
+                prizeCoins: paidRaw.entryCoins,
+                feeCoins: 0,
+                netCoins: 0,
+                settledAt: paidRaw.settledAt,
+                outcomeType: 'DRAW_REFUND',
+                reason: 'Same score tie — 100% entry coins refunded',
+              };
+            } else if (paidRaw.winnerIds.includes(p.userId)) {
+              paidSettlement = {
+                entryCoins: paidRaw.entryCoins,
+                prizeCoins: paidRaw.perWinnerCoins,
+                feeCoins: paidRaw.feeCoins,
+                netCoins: paidRaw.perWinnerCoins - paidRaw.entryCoins,
+                settledAt: paidRaw.settledAt,
+                outcomeType: 'WIN',
+              };
+            } else {
+              paidSettlement = {
+                entryCoins: paidRaw.entryCoins,
+                prizeCoins: 0,
+                feeCoins: paidRaw.feeCoins,
+                netCoins: -paidRaw.entryCoins,
+                settledAt: paidRaw.settledAt,
+                outcomeType: 'LOSS',
+              };
+            }
+          }
+          const myKey = playerKeyOf(p, side);
+          const teammates = l.playersBySide[side]
+            .filter((m) => playerKeyOf(m, side) !== myKey)
+            .map((m) => this.dto(m, s.tiers));
+          const xpEarned = xpByUser[p.userId] ?? (side === 'A' ? (result?.xpA ?? 0) : (result?.xpB ?? 0));
+          const dto: DuelFinishedDto = {
+            duelId,
+            outcome: mine === theirs ? 'DRAW' : mine > theirs ? 'WIN' : 'LOSS',
+            scores: { you: mine, opponent: theirs },
+            ratingBefore: before,
+            ratingAfter: after,
+            subjectRatingBefore: side === 'A' ? result?.subjectRatingABefore ?? null : result?.subjectRatingBBefore ?? null,
+            subjectRatingAfter: side === 'A' ? result?.subjectRatingAAfter ?? null : result?.subjectRatingBAfter ?? null,
+            subjectId: l.duel.subjectId,
+            xpEarned,
+            isGhost: Boolean(l.duel.isGhost),
+            ranked: Boolean(l.duel.ranked),
+            format: l.duel.format,
+            teamSize: playersToTeamSize(l.teamSize),
+            yourSide: side,
+            teammates,
+            opponents: oppDtos,
+            playerScores,
+            opponent: oppDtos[0],
+            rematchAvailableUntil: new Date(until).toISOString(),
+            paidSettlement,
+          };
+          this.emit(p.userId, 'duel:finished', dto);
+        }
       }
     } finally {
       this.finishingDuels.delete(duelId);
@@ -1361,12 +1754,21 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   private async sendState(userId: string, duelId: string) {
     const l = this.live.get(duelId);
     if (!l) return;
+    const found = this.findLivePlayer(l, userId);
+    if (!found) return;
+    const { side, player } = found;
     const s = await this.duels.settings();
-    const side: Side = l.players.A.userId === userId ? 'A' : 'B';
+    const myKey = playerKeyOf(player, side);
+    const teammates = l.playersBySide[side].filter((m) => playerKeyOf(m, side) !== myKey).map((m) => this.dto(m, s.tiers));
+    const oppDtos = l.playersBySide[other(side)].map((m) => this.dto(m, s.tiers));
     this.emit(userId, 'duel:matched', {
       duelId,
-      you: this.dto(l.players[side], s.tiers),
-      opponent: this.dto(l.players[other(side)], s.tiers),
+      you: this.dto(player, s.tiers),
+      opponent: oppDtos[0],
+      teamSize: playersToTeamSize(l.teamSize),
+      yourSide: side,
+      teammates,
+      opponents: oppDtos,
       questionCount: l.questions.length,
       secondsPerQuestion: l.duel.secondsPerQuestion,
       startsAt: new Date().toISOString(),
@@ -1379,16 +1781,28 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
       scores: { you: l.scores[side], opponent: l.scores[other(side)] },
     });
     if (l.index >= 0 && !l.resolving) {
-      this.emit(userId, 'duel:question', { ...this.questionDto(l, l.index), alreadyAnswered: !!l.answers.get(l.index)?.[side] });
+      this.emit(userId, 'duel:question', { ...this.questionDto(l, l.index), alreadyAnswered: !!l.answers.get(l.index)?.has(myKey) });
     }
   }
 
   @SubscribeMessage('duel:state')
-  state(@ConnectedSocket() socket: Socket) {
+  async state(@ConnectedSocket() socket: Socket, @MessageBody() body?: { roomId?: string }) {
     const userId = socket.data.userId as string;
     const id = this.userDuel.get(userId);
     if (id) void this.sendState(userId, id);
-    return { active: !!id, duelId: id ?? null };
+    const paidRoom = await this.paid.roomStateFor(userId, body?.roomId).catch(() => null);
+    if (paidRoom) {
+      this.emit(userId, 'paid:room_state', paidRoom);
+      if (paidRoom.status === 'MATCHED' && paidRoom.duelId) {
+        this.emit(userId, 'paid:matched', {
+          roomId: paidRoom.id,
+          duelId: paidRoom.duelId,
+          startsAt: paidRoom.startsAt,
+          teamSize: paidRoom.teamSize,
+        });
+      }
+    }
+    return { active: !!id, duelId: id ?? null, paidRoom };
   }
 
   // ------------------------------------------------------------- Rematch

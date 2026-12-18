@@ -726,8 +726,8 @@ export const CONFIG_REGISTRY = {
     }),
     default: {
       enabled: true,
-      defaultMode: 'quiz_battle' as const,
-      modeOrder: ['quiz_battle', 'stake_duel', 'test_wars', 'leaderboard'] as ('quiz_battle' | 'stake_duel' | 'test_wars' | 'leaderboard')[],
+      defaultMode: 'stake_duel' as const,
+      modeOrder: ['stake_duel', 'quiz_battle', 'test_wars', 'leaderboard'] as ('quiz_battle' | 'stake_duel' | 'test_wars' | 'leaderboard')[],
       modeVisibility: {
         quiz_battle: true,
         stake_duel: true,

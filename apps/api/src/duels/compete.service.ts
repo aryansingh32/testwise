@@ -16,7 +16,7 @@ import type {
   DuelResultDetailDto,
   DuelResultQuestionReviewDto,
 } from '@testwise/shared';
-import { paiseToCoins } from '@testwise/shared';
+import { paiseToCoins, playersToTeamSize } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
 import { AuditService } from '../common/audit.service';
@@ -230,8 +230,18 @@ export class CompeteService {
         },
       }),
       this.prisma.duelRoom.findFirst({
-        where: { OR: [{ playerAId: userId }, { playerBId: userId }], status: { in: ['WAITING', 'MATCHED', 'ACTIVE'] } },
-        include: { offer: { select: { id: true, titleEn: true } } },
+        where: {
+          OR: [
+            { playerAId: userId },
+            { playerBId: userId },
+            ...(this.prisma.duelRoomSeat ? [{ seats: { some: { userId } } }] : []),
+          ],
+          status: { in: ['WAITING', 'MATCHED', 'ACTIVE'] },
+        },
+        include: {
+          offer: { select: { id: true, titleEn: true } },
+          ...(this.prisma.duelRoomSeat ? { seats: { where: { userId }, select: { side: true } } } : {}),
+        },
         orderBy: { updatedAt: 'desc' },
       }),
       this.prisma.registration.findMany({
@@ -452,6 +462,9 @@ export class CompeteService {
             offerId: activePaidRoomRow.offer.id,
             titleEn: activePaidRoomRow.offer.titleEn,
             status: activePaidRoomRow.status,
+            teamSize: playersToTeamSize((activePaidRoomRow as { teamSize?: number }).teamSize ?? 1),
+            startsAt: (activePaidRoomRow as { startsAt?: Date | null }).startsAt?.toISOString() ?? null,
+            side: ((activePaidRoomRow as { seats?: Array<{ side: string }> }).seats?.[0]?.side as 'A' | 'B' | undefined) ?? (activePaidRoomRow.playerAId === userId ? 'A' : activePaidRoomRow.playerBId === userId ? 'B' : undefined),
             duelId: activePaidRoomRow.duelId,
             waitingUntil: activePaidRoomRow.waitingUntil?.toISOString() ?? null,
           }
@@ -894,6 +907,7 @@ export class CompeteService {
       where: { id: duelId },
       include: {
         answers: { orderBy: { questionIndex: 'asc' } },
+        ...(this.prisma.duelParticipant ? { participants: { orderBy: { slotNumber: 'asc' } } } : {}),
         exam: { select: { id: true, nameEn: true, nameHi: true } },
         subject: { select: { id: true, nameEn: true, nameHi: true } },
         chapter: { select: { id: true, nameEn: true, nameHi: true } },
@@ -901,7 +915,9 @@ export class CompeteService {
         botPersona: { select: { name: true, color: true } },
       },
     });
-    if (!duel || (duel.playerAId !== userId && duel.playerBId !== userId)) {
+    const duelParticipants = ((duel as { participants?: Array<{ id: string; side: string; slotNumber: number; userId: string | null; botPersonaId: string | null; score: number; correctCount: number; totalTimeMs: number }> } | null)?.participants ?? []);
+    const myParticipant = duelParticipants.find((p) => p.userId === userId);
+    if (!duel || (duel.playerAId !== userId && duel.playerBId !== userId && !myParticipant)) {
       throw new NotFoundException('Battle result not found');
     }
 
@@ -909,7 +925,8 @@ export class CompeteService {
       await this.duels.syncDuelTopicMastery(duel.id).catch(() => undefined);
     }
 
-    const mine: 'A' | 'B' = duel.playerAId === userId ? 'A' : 'B';
+    const teamPlayers = Math.max(1, Math.min(4, (duel as { teamSize?: number }).teamSize ?? 1));
+    const mine: 'A' | 'B' = myParticipant?.side === 'B' || (!myParticipant && duel.playerBId === userId) ? 'B' : 'A';
     const oppSide: 'A' | 'B' = mine === 'A' ? 'B' : 'A';
     const settings = await this.duels.settings();
     const oppUserId = mine === 'A' ? duel.playerBId : duel.playerAId;
@@ -924,6 +941,14 @@ export class CompeteService {
           titleHi: null,
           isProvisional: false,
         };
+
+    const participantUserIds = [...new Set(duelParticipants.map((p) => p.userId).filter(Boolean) as string[])];
+    const participantProfiles = new Map<string, Awaited<ReturnType<DuelsService['displayName']>>>();
+    await Promise.all(
+      participantUserIds.map(async (uid) => {
+        participantProfiles.set(uid, await this.duels.displayName(uid));
+      }),
+    );
 
     const rawQuestions = (Array.isArray(duel.questionSnapshots) && duel.questionSnapshots.length > 0
       ? duel.questionSnapshots
@@ -976,7 +1001,10 @@ export class CompeteService {
     >();
 
     const questions: DuelResultQuestionReviewDto[] = rawQuestions.map((q, index) => {
-      const myAns = duel.answers.find((a) => a.side === mine && a.questionIndex === index);
+      const myAns =
+        duel.answers.find((a) => (a as { userId?: string | null; playerKey?: string }).userId === userId && a.questionIndex === index) ??
+        duel.answers.find((a) => (a as { playerKey?: string }).playerKey === userId && a.questionIndex === index) ??
+        (teamPlayers === 1 ? duel.answers.find((a) => a.side === mine && a.questionIndex === index) : undefined);
       const oppAns = duel.answers.find((a) => a.side === oppSide && a.questionIndex === index);
       const dbMeta = dbQMap.get(q.id);
       const yourLabels = myAns?.selectedLabels ?? [];
@@ -1067,16 +1095,30 @@ export class CompeteService {
     // Stake duel settlement metadata
     let paidSettlement: DuelResultDetailDto['paidSettlement'] = null;
     if (duel.mode === 'PAID') {
-      const room = await this.prisma.duelRoom.findUnique({ where: { duelId: duel.id } });
+      const room = await this.prisma.duelRoom.findUnique({
+        where: { duelId: duel.id },
+        ...(this.prisma.duelRoomSeat ? { include: { seats: true } } : {}),
+      });
       if (room) {
-        const won = room.winnerId === userId;
-        const draw = !room.winnerId && duel.winner === 'DRAW';
+        const roomSeats = ((room as { seats?: Array<{ cycle: number; side: string; userId: string | null }> }).seats ?? []).filter((s) => s.cycle === room.cycle);
+        const playersPerSide = Math.max(1, (room as { teamSize?: number }).teamSize ?? teamPlayers);
+        const roomWinnerSide = (room as { winnerSide?: string | null }).winnerSide;
+        const cancelReason = (room as { cancelReason?: string | null }).cancelReason ?? null;
+        const cancelled = room.status === 'CANCELLED' || duel.status === 'CANCELLED';
+        const draw = !cancelled && (roomWinnerSide === 'DRAW' || (!room.winnerId && duel.winner === 'DRAW'));
+        const onWinningSide = !cancelled && !draw && (roomWinnerSide === mine || room.winnerId === userId || roomSeats.some((s) => s.userId === userId && s.side === roomWinnerSide));
+        const winningTeamSize = roomWinnerSide === 'A' || roomWinnerSide === 'B'
+          ? Math.max(1, roomSeats.filter((s) => s.side === roomWinnerSide && s.userId).length || playersPerSide)
+          : playersPerSide;
+        const perWinnerCoins = Math.floor(room.prizeCoins / winningTeamSize);
         paidSettlement = {
           entryCoins: room.entryCoins,
-          prizeCoins: won ? room.prizeCoins : draw ? room.entryCoins : 0,
-          feeCoins: room.entryCoins * 2 - room.prizeCoins,
-          netCoins: won ? room.prizeCoins - room.entryCoins : draw ? 0 : -room.entryCoins,
+          prizeCoins: onWinningSide ? perWinnerCoins : draw || cancelled ? room.entryCoins : 0,
+          feeCoins: draw || cancelled ? 0 : room.entryCoins * playersPerSide * 2 - room.prizeCoins,
+          netCoins: onWinningSide ? perWinnerCoins - room.entryCoins : draw || cancelled ? 0 : -room.entryCoins,
           settledAt: room.settledAt?.toISOString() ?? null,
+          outcomeType: cancelled ? 'CANCEL_REFUND' : draw ? 'DRAW_REFUND' : onWinningSide ? 'WIN' : 'LOSS',
+          reason: cancelled ? cancelReason ?? 'Room cancelled — entry refunded' : draw ? 'Same score tie — 100% entry coins refunded' : null,
         };
       }
     }
@@ -1125,14 +1167,66 @@ export class CompeteService {
       select: { amount: true },
     });
 
+    const teammates = duelParticipants
+      .filter((p) => p.side === mine && p.userId !== userId)
+      .map((p, idx) => {
+        const prof = p.userId ? participantProfiles.get(p.userId) : undefined;
+        const rating = prof?.rating ?? settings.startingRating;
+        return {
+          id: p.userId ?? `tm_${p.slotNumber}`,
+          name: prof?.name ?? `Teammate ${idx + 1}`,
+          rating,
+          color: '#22D3EE',
+          tier: tierFor(rating, settings.tiers).tier.name,
+          avatarUrl: prof?.avatarUrl ?? null,
+          frameColor: prof?.frameColor ?? null,
+          titleEn: prof?.titleEn ?? null,
+          titleHi: prof?.titleHi ?? null,
+        };
+      });
+
+    const opponents = duelParticipants
+      .filter((p) => p.side === oppSide)
+      .map((p, idx) => {
+        const prof = p.userId ? participantProfiles.get(p.userId) : undefined;
+        const rating = prof?.rating ?? duel.botRating ?? settings.startingRating;
+        return {
+          id: p.userId ?? `opp_${p.slotNumber}`,
+          name: prof?.name ?? (duel.botPersona?.name ?? `Opponent ${idx + 1}`),
+          rating,
+          color: duel.botPersona?.color ?? '#F87171',
+          tier: tierFor(rating, settings.tiers).tier.name,
+          avatarUrl: prof?.avatarUrl ?? null,
+          frameColor: prof?.frameColor ?? null,
+          titleEn: prof?.titleEn ?? null,
+          titleHi: prof?.titleHi ?? null,
+        };
+      });
+
+    const playerScores = duelParticipants.map((p) => {
+      const prof = p.userId ? participantProfiles.get(p.userId) : undefined;
+      return {
+        pid: p.userId ?? `slot_${p.slotNumber}`,
+        name: prof?.name ?? duel.botPersona?.name ?? `Player ${p.slotNumber}`,
+        side: p.side as 'A' | 'B',
+        score: p.score,
+        accuracyPct: Math.round((p.correctCount / totalQ) * 1000) / 10,
+      };
+    });
+
     return {
       duelId: duel.id,
       status: duel.status,
       format: duel.format,
       isPaid: duel.mode === 'PAID',
-      isBot: !oppUserId && !duel.isGhost,
+      isBot: !oppUserId && !duel.isGhost && teamPlayers === 1,
       isGhost: duel.isGhost,
       ranked: duel.ranked,
+      teamSize: playersToTeamSize(teamPlayers),
+      yourSide: mine,
+      teammates,
+      opponents,
+      playerScores,
       outcome: duel.status === 'ABANDONED' ? 'ABANDONED' : duel.winner === 'DRAW' ? 'DRAW' : duel.winner === mine ? 'WIN' : 'LOSS',
       scores: { you: myScore, opponent: oppScore },
       ratingBefore: before,

@@ -30,7 +30,7 @@ export function useCountdown(target: string | number | Date) {
   const sec = s % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   const label = d > 0 ? `${d}${t('time.d')} ${h}${t('time.h')} ${pad(m)}${t('time.m')}` : `${pad(h)}:${pad(m)}:${pad(sec)}`;
-  return { ms, done: ms === 0, label, parts: { d, h, m, s: sec } };
+  return { now, ms, done: ms === 0, label, parts: { d, h, m, s: sec } };
 }
 
 export function formatDateTime(iso: string, lang: 'EN' | 'HI') {

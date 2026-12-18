@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, NotFoundException, Optional, Param, Post, Put, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { StorageService } from '../common/storage.service';
 import { Prisma, type Banner, type User } from '@prisma/client';
@@ -21,6 +21,7 @@ import { ZodPipe } from '../common/zod.pipe';
 import { istDayStart, MissionsService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ResultsService } from '../results/results.service';
+import { PaidDuelsService } from '../duels/paid-duels.service';
 import { TournamentsService } from '../tournaments/tournaments.service';
 import type { ContinueItemDto } from '@testwise/shared';
 
@@ -80,6 +81,7 @@ export class HomeController {
     private readonly missions: MissionsService,
     private readonly notifications: NotificationsService,
     private readonly results: ResultsService,
+    @Optional() private readonly paidDuels?: PaidDuelsService,
   ) {}
 
   /** In-progress tests first, then enrolled series with completion progress. */
@@ -166,7 +168,7 @@ export class HomeController {
     ]);
 
     // Independent reads run concurrently; they were awaited one after another (8+ sequential round trips per Home load).
-    const [live, upcoming, leaderboard, continueLearning, missions, unreadNotifications] = await Promise.all([
+    const [live, upcoming, leaderboard, continueLearning, missions, unreadNotifications, rawStakeDuels] = await Promise.all([
       flags.tournaments ? this.shared.get('t:live', () => this.tournaments.listPublic({ group: 'live', take: 10 })) : [],
       flags.tournaments ? this.shared.get('t:upcoming', () => this.tournaments.listPublic({ group: 'upcoming', take: 20 })) : [],
       flags.leaderboards
@@ -179,7 +181,17 @@ export class HomeController {
       this.continueLearning(user.id),
       this.missions.forUser(user.id),
       this.notifications.unreadCount(user.id),
+      flags.duels && this.paidDuels ? this.paidDuels.offers(user.id).catch(() => []) : Promise.resolve([]),
     ]);
+    const stakeDuels = [...rawStakeDuels]
+      .filter((o) => o.openRooms > 0 || o.waitingRooms > 0 || o.myRoom !== null)
+      .sort((a, b) => {
+        if (Boolean(a.myRoom) !== Boolean(b.myRoom)) return a.myRoom ? -1 : 1;
+        const at = a.nextStartsAt ? Date.parse(a.nextStartsAt) : Number.MAX_SAFE_INTEGER;
+        const bt = b.nextStartsAt ? Date.parse(b.nextStartsAt) : Number.MAX_SAFE_INTEGER;
+        return at - bt;
+      })
+      .slice(0, 6);
     let tournaments = [...live, ...upcoming];
     // Prefer the student's exams, but keep exam-agnostic events.
     const mine = new Set(userExams.map((e) => e.examId));
@@ -209,6 +221,7 @@ export class HomeController {
       sections: sections
         .filter((s) => !hidden.has(s.key as HomeSectionKey))
         .map((s) => ({ key: s.key as HomeSectionKey, titleEn: s.titleEn, titleHi: s.titleHi })),
+      stakeDuels,
       tournaments: tournaments.slice(0, 10),
       exams,
       leaderboard,

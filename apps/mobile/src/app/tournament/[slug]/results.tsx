@@ -76,6 +76,26 @@ export default function TournamentResults() {
             </View>
             {note && <AppText size={12} theme={arena} muted>{note}</AppText>}
 
+            {(r.tieRefunded || r.refundNote) && (
+              <View style={styles.tieRefundBanner}>
+                <Ionicons
+                  name={r.tieRefunded ? 'shield-checkmark' : 'return-up-back-outline'}
+                  size={18}
+                  color="#6EE7B7"
+                />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <AppText weight="extrabold" size={13} color="#6EE7B7">
+                    {r.tieRefunded
+                      ? t('tournament.tieDetectedBanner')
+                      : t('tournament.tieRefundPolicy')}
+                  </AppText>
+                  <AppText size={12} color="#D1FAE5">
+                    {t('tournament.tieRefundPolicyBody')}
+                  </AppText>
+                </View>
+              </View>
+            )}
+
             {me && (
               <PetAnchor id="ranking.summary">
                 <View style={styles.meCard}>
@@ -161,4 +181,5 @@ const styles = StyleSheet.create({
   link: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: radius.md, backgroundColor: '#0F1B3D' },
   rowMe: { borderWidth: 1.5, borderColor: palette.amber },
+  tieRefundBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(16,185,129,0.14)', borderWidth: 1, borderColor: 'rgba(52,211,153,0.4)' },
 });

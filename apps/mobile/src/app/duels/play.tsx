@@ -1,13 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
+  normalizeDuelTeamSize,
   pickLang,
   type DuelFinishedDto,
   type DuelPlayerDto,
   type DuelQuestionDto,
   type DuelQuestionResultDto,
+  type DuelRoomSeatDto,
+  type DuelTeamSize,
+  type PaidDuelRoomSummaryDto,
 } from '@testwise/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -62,6 +67,7 @@ export default function DuelPlayScreen() {
   const { t } = useTranslation();
   const { user, language, config } = useSession();
   const font = useFont();
+  const qc = useQueryClient();
   const params = useLocalSearchParams<{
     examId?: string;
     subjectId?: string;
@@ -85,6 +91,9 @@ export default function DuelPlayScreen() {
     entry?: string;
     prize?: string;
     duelId?: string;
+    teamSize?: string;
+    startsAt?: string;
+    seq?: string;
   }>();
 
   const [phase, setPhase] = useState<Phase>('connecting');
@@ -99,6 +108,18 @@ export default function DuelPlayScreen() {
   const [leavingBusy, setLeavingBusy] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
 
+  const [paidRoomSnapshot, setPaidRoomInfo] = useState<{
+    teamSize?: DuelTeamSize;
+    startsAt?: string | null;
+    seq?: number | null;
+    yourSide?: 'A' | 'B';
+    seats?: DuelRoomSeatDto[];
+  }>(() => ({
+    teamSize: params.teamSize ? normalizeDuelTeamSize(params.teamSize) : undefined,
+    startsAt: params.startsAt || null,
+    seq: params.seq ? Number(params.seq) : null,
+  }));
+
   const [duelId, setDuelId] = useState<string | null>(params.host ?? params.duelId ?? null);
   const [matched, setMatched] = useState<{
     you: DuelPlayerDto;
@@ -107,20 +128,55 @@ export default function DuelPlayScreen() {
     secondsPerQuestion: number;
     isGhost?: boolean;
     format?: string;
+    teamSize?: DuelTeamSize;
+    yourSide?: 'A' | 'B';
+    teammates?: DuelPlayerDto[];
+    opponents?: DuelPlayerDto[];
+    seats?: DuelRoomSeatDto[];
   } | null>(null);
   const [question, setQuestion] = useState<DuelQuestionDto | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [numericDraft, setNumericDraft] = useState('');
   const [oppAnswered, setOppAnswered] = useState(false);
+  const [teammateAnsweredCount, setTeammateAnsweredCount] = useState(0);
   const [reveal, setReveal] = useState<DuelQuestionResultDto | null>(null);
   const [scores, setScores] = useState({ you: 0, opponent: 0 });
   const [finished, setFinished] = useState<DuelFinishedDto | null>(null);
   const [rematchState, setRematchState] = useState<'idle' | 'waiting' | 'offered' | 'declined'>('idle');
   const [offerFrom, setOfferFrom] = useState<string | null>(null);
 
+  const paidRoomSyncQ = useQuery({
+    queryKey: ['paid-duel-room-lobby', params.room],
+    queryFn: () => api<PaidDuelRoomSummaryDto>(`/v1/duels/paid/rooms/${encodeURIComponent(params.room!)}`),
+    enabled: Boolean(
+      params.paid &&
+        params.room &&
+        (phase === 'connecting' || phase === 'searching'),
+    ),
+    refetchInterval: 5_000,
+  });
+
+  const syncedRoom = paidRoomSyncQ.data;
+  const paidRoomInfo = {
+    teamSize: syncedRoom?.teamSize ?? paidRoomSnapshot.teamSize,
+    startsAt: syncedRoom?.startsAt ?? paidRoomSnapshot.startsAt,
+    seq: syncedRoom?.seq ?? paidRoomSnapshot.seq,
+    yourSide: syncedRoom?.mySeat?.side ?? paidRoomSnapshot.yourSide,
+    seats: syncedRoom?.seats ?? paidRoomSnapshot.seats,
+  };
+
+  useEffect(() => {
+    if (syncedRoom?.status !== 'CANCELLED' || !syncedRoom.mySeat) return;
+    void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+    void qc.invalidateQueries({ queryKey: ['wallet'] });
+    void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
+    Alert.alert(t('coinDuels.title'), t('coinDuels.roomCancelled'));
+    router.replace({ pathname: '/arena', params: { tab: 'stake_duel' } });
+  }, [qc, syncedRoom, t]);
+
   const scrollRef = useRef<ScrollView>(null);
   const clockOffsetRef = useRef(0);
-  const now = useNow(200);
+  const now = useNow(phase === 'intro' || phase === 'question' ? 200 : 1_000);
   const timerBar = useAnimatedValue(1);
   const reducedMotion = useReducedMotion();
   const wide = useWindowClass() === 'expanded';
@@ -220,7 +276,10 @@ export default function DuelPlayScreen() {
       clearTimeout(connectGuard);
       if (unmounted) return;
       setConnected(true);
-      if (params.duelId) {
+      if (params.paid && params.room) {
+        setPhase('searching');
+        s.emit('duel:state', { roomId: params.room });
+      } else if (params.duelId) {
         s.emit('duel:state', { duelId: params.duelId }, (res?: { active?: boolean; duelId?: string | null }) => {
           if (unmounted || matchedRef.current) return;
           if (!res?.active) {
@@ -229,9 +288,6 @@ export default function DuelPlayScreen() {
             setPhase('error');
           }
         });
-      } else if (params.paid && params.room) {
-        setPhase('searching');
-        s.emit('duel:state', { duelId: params.host ?? undefined });
       } else if (params.join) {
         setPhase('searching');
         void emitAck<{ ok: boolean; error?: string }>('challenge:join', { code: params.join }).then((res) => {
@@ -288,7 +344,12 @@ export default function DuelPlayScreen() {
       clearTimeout(connectGuard);
       if (unmounted) return;
       setConnected(true);
-      if (duelIdRef.current && (phaseRef.current === 'question' || phaseRef.current === 'intro')) {
+      if (params.paid && params.room && phaseRef.current !== 'finished') {
+        s.emit('duel:state', {
+          duelId: duelIdRef.current ?? params.duelId ?? params.host ?? undefined,
+          roomId: params.room,
+        });
+      } else if (duelIdRef.current && (phaseRef.current === 'question' || phaseRef.current === 'intro')) {
         s.emit('duel:state', { duelId: duelIdRef.current });
       }
     };
@@ -319,15 +380,43 @@ export default function DuelPlayScreen() {
       setPhase('joined_waiting');
     };
 
-    const onPaidMatched = () => {
-      if (!unmounted) setPaidMatchedNotice(true);
+    const onPaidRoomState = (room: PaidDuelRoomSummaryDto) => {
+      if (unmounted || room.id !== params.room || !room.mySeat) return;
+      qc.setQueryData(['paid-duel-room-lobby', room.id], room);
     };
 
-    const onPaidCancelled = () => {
+    const onPaidMatched = (p?: {
+      roomId?: string;
+      duelId?: string | null;
+      startsAt?: string | null;
+      teamSize?: DuelTeamSize | string;
+      seats?: DuelRoomSeatDto[];
+      seq?: number;
+      yourSide?: 'A' | 'B';
+    }) => {
+      if (unmounted) return;
+      setPaidMatchedNotice(true);
+      if (p) {
+        if (p.duelId) setDuelId(p.duelId);
+        setPaidRoomInfo((prev) => ({
+          ...prev,
+          ...(p.teamSize ? { teamSize: normalizeDuelTeamSize(p.teamSize) } : {}),
+          ...(p.startsAt !== undefined ? { startsAt: p.startsAt } : {}),
+          ...(p.seats ? { seats: p.seats } : {}),
+          ...(p.seq !== undefined ? { seq: p.seq } : {}),
+          ...(p.yourSide ? { yourSide: p.yourSide } : {}),
+        }));
+      }
+    };
+
+    const onPaidCancelled = (p?: { duelId?: string | null; roomId?: string; message?: string }) => {
+      if (unmounted || !params.paid || (p?.roomId && p.roomId !== params.room)) return;
       clearTimeout(connectGuard);
-      Alert.alert(t('duels.cancelled'));
-      if (router.canGoBack()) router.back();
-      else router.replace('/arena');
+      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      void qc.invalidateQueries({ queryKey: ['wallet'] });
+      void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
+      Alert.alert(t('coinDuels.title'), p?.message || t('duels.cancelled'));
+      router.replace('/arena?tab=stake_duel' as never);
     };
 
     const onMatched = (p: {
@@ -340,6 +429,11 @@ export default function DuelPlayScreen() {
       scores?: { you: number; opponent: number };
       isGhost?: boolean;
       format?: string;
+      teamSize?: DuelTeamSize | string;
+      yourSide?: 'A' | 'B';
+      teammates?: DuelPlayerDto[];
+      opponents?: DuelPlayerDto[];
+      seats?: DuelRoomSeatDto[];
     }) => {
       clearTimeout(connectGuard);
       if (unmounted) return;
@@ -348,6 +442,7 @@ export default function DuelPlayScreen() {
         clockOffsetRef.current = new Date(p.serverNow).getTime() - Date.now();
       }
       setDuelId(p.duelId);
+      const normSize = p.teamSize ? normalizeDuelTeamSize(p.teamSize) : undefined;
       setMatched({
         you: p.you,
         opponent: p.opponent,
@@ -355,7 +450,20 @@ export default function DuelPlayScreen() {
         secondsPerQuestion: p.secondsPerQuestion,
         isGhost: p.isGhost,
         format: p.format,
+        teamSize: normSize,
+        yourSide: p.yourSide,
+        teammates: p.teammates,
+        opponents: p.opponents,
+        seats: p.seats,
       });
+      if (normSize || p.yourSide || p.seats) {
+        setPaidRoomInfo((prev) => ({
+          ...prev,
+          ...(normSize ? { teamSize: normSize } : {}),
+          ...(p.yourSide ? { yourSide: p.yourSide } : {}),
+          ...(p.seats ? { seats: p.seats } : {}),
+        }));
+      }
       setScores(p.scores ?? { you: 0, opponent: 0 });
       setFinished(null);
       setRematchState('idle');
@@ -372,18 +480,31 @@ export default function DuelPlayScreen() {
       setPicked(q.alreadyAnswered ?? null);
       setNumericDraft('');
       setOppAnswered(false);
+      setTeammateAnsweredCount(0);
       setReveal(null);
       setPhase('question');
     };
 
-    const onOppAnswered = () => {
-      if (!unmounted) setOppAnswered(true);
+    const onOppAnswered = (p?: { index?: number; pid?: string; side?: 'A' | 'B' }) => {
+      if (unmounted) return;
+      const mySide = matched?.yourSide ?? paidRoomInfo.yourSide;
+      if (p?.side && mySide && p.side === mySide) {
+        setTeammateAnsweredCount((c) => c + 1);
+      } else {
+        setOppAnswered(true);
+      }
     };
 
     const onReveal = (r: DuelQuestionResultDto) => {
       if (unmounted) return;
       setReveal(r);
-      setScores(r.scores);
+      const mySide = matched?.yourSide ?? paidRoomInfo.yourSide;
+      if (r.teamScores && mySide) {
+        const oppSide = mySide === 'A' ? 'B' : 'A';
+        setScores({ you: r.teamScores[mySide], opponent: r.teamScores[oppSide] });
+      } else {
+        setScores(r.scores);
+      }
     };
 
     const onFinished = (f: DuelFinishedDto) => {
@@ -391,6 +512,11 @@ export default function DuelPlayScreen() {
       setFinished(f);
       setScores(f.scores);
       setPhase('finished');
+      if (params.paid) {
+        void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+        void qc.invalidateQueries({ queryKey: ['wallet'] });
+        void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
+      }
     };
 
     const onRematchOffer = (p: { from?: string; fromName?: string }) => {
@@ -410,6 +536,7 @@ export default function DuelPlayScreen() {
     s.on('queue:alternatives', onAlternatives);
     s.on('queue:error', onQueueError);
     s.on('challenge:joined', onChallengeJoined);
+    s.on('paid:room_state', onPaidRoomState);
     s.on('paid:matched', onPaidMatched);
     s.on('paid:cancelled', onPaidCancelled);
     s.on('duel:matched', onMatched);
@@ -443,6 +570,7 @@ export default function DuelPlayScreen() {
       s.off('queue:alternatives', onAlternatives);
       s.off('queue:error', onQueueError);
       s.off('challenge:joined', onChallengeJoined);
+      s.off('paid:room_state', onPaidRoomState);
       s.off('paid:matched', onPaidMatched);
       s.off('paid:cancelled', onPaidCancelled);
       s.off('duel:matched', onMatched);
@@ -472,12 +600,16 @@ export default function DuelPlayScreen() {
       ]);
       return;
     }
-    if (params.paid && params.room && phase === 'searching') {
+    if (params.paid && params.room && !isActiveBattle && phase !== 'finished') {
       setLeavingBusy(true);
       try {
         await api(`/v1/duels/paid/rooms/${encodeURIComponent(params.room)}/leave`, { method: 'POST' });
+        void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+        void qc.invalidateQueries({ queryKey: ['wallet'] });
+        void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
       } catch (e) {
         Alert.alert(t('coinDuels.title'), (e as Error).message || t('errors.unknown'));
+        return;
       } finally {
         setLeavingBusy(false);
       }
@@ -492,7 +624,7 @@ export default function DuelPlayScreen() {
     }
     if (router.canGoBack()) router.back();
     else router.replace('/arena');
-  }, [duelId, isActiveBattle, params.host, params.paid, params.room, phase, t]);
+  }, [duelId, isActiveBattle, params.host, params.paid, params.room, phase, qc, t]);
 
   const retryConnection = useCallback(() => {
     const s = duelSocket();
@@ -559,6 +691,18 @@ export default function DuelPlayScreen() {
     tiers[0] ?? { name: 'Bronze', color: palette.amber };
   const tierColor =
     myTier.color?.toLowerCase() === '#b45309' ? palette.amber : myTier.color || palette.amber;
+
+  const activeTeamSize = useMemo<DuelTeamSize | undefined>(
+    () =>
+      finished?.teamSize ??
+      matched?.teamSize ??
+      paidRoomInfo.teamSize ??
+      (params.teamSize ? normalizeDuelTeamSize(params.teamSize) : undefined),
+    [finished?.teamSize, matched?.teamSize, paidRoomInfo.teamSize, params.teamSize],
+  );
+  const activeYourSide = finished?.yourSide ?? matched?.yourSide ?? paidRoomInfo.yourSide ?? 'A';
+  const activeOppSide: 'A' | 'B' = activeYourSide === 'A' ? 'B' : 'A';
+  const isTeamQuestionMode = Boolean(activeTeamSize && activeTeamSize !== '1vs1');
 
   // Error & Recovery State
   if (phase === 'error') {
@@ -637,9 +781,17 @@ export default function DuelPlayScreen() {
           introCountdownSec={introLeft}
           isGhostMatch={Boolean(matched?.isGhost)}
           paidRoom={Boolean(params.paid)}
-          paidEntryCoins={params.entry ? Number(params.entry) : undefined}
-          paidPrizeCoins={params.prize ? Number(params.prize) : undefined}
-          paidMatchedNotice={paidMatchedNotice}
+          paidEntryCoins={syncedRoom?.entryCoins ?? (params.entry ? Number(params.entry) : undefined)}
+          paidPrizeCoins={syncedRoom?.prizeCoins ?? (params.prize ? Number(params.prize) : undefined)}
+          paidMatchedNotice={syncedRoom ? syncedRoom.status === 'MATCHED' || syncedRoom.status === 'ACTIVE' : paidMatchedNotice}
+          teamSize={activeTeamSize}
+          yourSide={activeYourSide}
+          seats={matched?.seats ?? paidRoomInfo.seats}
+          teammates={matched?.teammates}
+          opponents={matched?.opponents}
+          roomDetails={syncedRoom}
+          roomStartsAt={paidRoomInfo.startsAt}
+          roomSeq={paidRoomInfo.seq}
           friendHostMode={Boolean(params.host)}
           inviteCode={params.code}
           hostName={joinedHostName}
@@ -654,7 +806,18 @@ export default function DuelPlayScreen() {
           leavingBusy={leavingBusy}
           onBroadenSearch={handleBroadenSearch}
           onStartGhost={handleStartGhost}
-          onLeave={() => void leave()}
+          onBack={params.paid && paidRoomInfo.startsAt && !isActiveBattle
+            ? () => router.replace({ pathname: '/arena', params: { tab: 'stake_duel' } })
+            : undefined}
+          onLeave={() => {
+            const side = syncedRoom?.mySeat?.side;
+            if (!isActiveBattle && side && syncedRoom?.departureCancels?.[side]) {
+              Alert.alert(t('coinDuels.leaveAndRefund'), t('coinDuels.leaveDisbands'), [
+                { text: t('common.cancel'), style: 'cancel' },
+                { text: t('coinDuels.leaveAndRefund'), style: 'destructive', onPress: () => void leave() },
+              ]);
+            } else void leave();
+          }}
         />
       </Screen>
     );
@@ -688,16 +851,35 @@ export default function DuelPlayScreen() {
             </Pressable>
             <Avatar name={matched.you.name} uri={matched.you.avatarUrl} size={32} />
             <MotionCue trigger={scores.you} style={{ flex: 1 }}>
+              {isTeamQuestionMode && (
+                <AppText size={10} weight="bold" color="#93C5FD" numberOfLines={1}>
+                  {syncedRoom?.teams?.[activeYourSide].name ?? (activeYourSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))} ({t('coinDuels.youTag')})
+                </AppText>
+              )}
               <AppText numeric weight="extrabold" size={18} color="#FFFFFF">
                 {fmtPts(scores.you)}
               </AppText>
             </MotionCue>
-            <View style={styles.qPill}>
-              <AppText numeric weight="extrabold" size={12} color={palette.ink}>
-                {question.index + 1}/{question.total}
-              </AppText>
+            <View style={{ alignItems: 'center', gap: 3 }}>
+              {isTeamQuestionMode && activeTeamSize && (
+                <View style={styles.teamModeChip}>
+                  <AppText weight="extrabold" size={10} color={palette.ink}>
+                    {activeTeamSize}
+                  </AppText>
+                </View>
+              )}
+              <View style={styles.qPill}>
+                <AppText numeric weight="extrabold" size={12} color={palette.ink}>
+                  {question.index + 1}/{question.total}
+                </AppText>
+              </View>
             </View>
             <MotionCue trigger={scores.opponent} style={{ flex: 1, alignItems: 'flex-end' }}>
+              {isTeamQuestionMode && (
+                <AppText size={10} weight="bold" color="#C4B5FD" numberOfLines={1}>
+                  {syncedRoom?.teams?.[activeOppSide].name ?? (activeOppSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))}
+                </AppText>
+              )}
               <AppText numeric weight="extrabold" size={18} color="#FFFFFF">
                 {fmtPts(scores.opponent)}
               </AppText>
@@ -710,6 +892,19 @@ export default function DuelPlayScreen() {
               ]}
             />
           </View>
+          {isTeamQuestionMode && teammateAnsweredCount > 0 && !reveal && (
+            <View style={styles.teammateIndicatorRow}>
+              <Ionicons name="checkmark-circle" size={14} color={palette.green} />
+              <AppText size={11} weight="bold" color="#6EE7B7">
+                {t(
+                  teammateAnsweredCount === 1
+                    ? 'duels.teammateAnswered'
+                    : 'duels.teammateAnsweredPlural',
+                  { count: teammateAnsweredCount },
+                )}
+              </AppText>
+            </View>
+          )}
         </PetAnchor>
 
         <PetAnchor id="duel.question.timer">
@@ -898,6 +1093,12 @@ export default function DuelPlayScreen() {
           <BattleResultView
             duelId={finished.duelId}
             initialFinished={finished}
+            teamSize={finished.teamSize ?? matched?.teamSize ?? paidRoomInfo.teamSize}
+            yourSide={finished.yourSide ?? matched?.yourSide ?? paidRoomInfo.yourSide}
+            teammates={finished.teammates ?? matched?.teammates}
+            opponents={finished.opponents ?? matched?.opponents}
+            playerScores={finished.playerScores}
+            teams={syncedRoom?.teams}
             theme={arena}
             rematchState={rematchState}
             offerFrom={offerFrom}
@@ -1052,5 +1253,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
+  },
+  teamModeChip: {
+    backgroundColor: palette.amber,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    borderRadius: 6,
+  },
+  teammateIndicatorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    paddingBottom: 6,
   },
 });

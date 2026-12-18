@@ -59,6 +59,7 @@ const source = `(() => {
    config['duels.paid'].enabled = true;
    config['duels.paid'].entrySource = mode === 'coin-duels-earned' ? 'EARNED_ONLY' : 'ANY';
    if (mode === 'coin-duels-minor') user.isMinor = true;
+   if (mode === 'coin-duels-hindi') user.language = 'HI';
  }
  if (mode === 'extreme') { user.displayName = 'A'.repeat(180); user.xp = 999999999999999; user.streakDays = 999999999999999; }
  localStorage.removeItem('tw_session'); localStorage.removeItem('tw_admin_session');
@@ -87,7 +88,73 @@ const source = `(() => {
    }
    else if(path === '/v1/catalog/exams') body = [];
    else if(path === '/v1/wallet') body = window.__auditMode === 'extreme' ? { wallet: { purchased: 9999999999999, earned: 0, held: 0, available: 9999999999999, withdrawable: 0, frozen: false, frozenReason: null, coinValuePaise: 10 }, settings: config['wallet.settings'] } : { wallet: { purchased: 500, earned: 100, held: 0, available: 600, withdrawable: 100, frozen: false, frozenReason: null, coinValuePaise: 10 }, settings: config['wallet.settings'] };
-   else if(path === '/v1/duels/paid' && mode.startsWith('coin-duels-')) body = [{ id:'fixture-duel', titleEn:'Practice matchup', titleHi:null, entryCoins:120, prizeCoins:200, questionCount:3, secondsPerQuestion:8, examName:null, openRooms:2, waitingRooms:0, eligible:true, myRoom:null }];
+   else if (mode === 'tournament-room-audit' && path.startsWith('/v1/tournaments/fixture')) {
+     const start = new Date(Date.now() + 600_000).toISOString();
+     if (path.endsWith('/me')) {
+       body = { registration:null, eligible:true, canRegister:true, canCancel:false, canStart:false, attempt:null, resultAvailable:false };
+     } else if (path.endsWith('/rooms')) {
+       const firstTaken = Boolean(window.__auditTakeSeat);
+       const slots = [1, 2, 3, 4].map((slotNumber) => ({
+         id:'tournament-seat-'+slotNumber, slotNumber, side:slotNumber <= 2 ? 'A' : 'B',
+         status:firstTaken && slotNumber === 1 ? 'BOOKED' : 'AVAILABLE',
+       }));
+       body = [{ id:'test-war-room', roomNumber:1, title:'Room One', teamSize:'2vs2', playersPerSide:2,
+         maxPlayers:4, bookedCount:firstTaken ? 1 : 0, sideACount:firstTaken ? 1 : 0, sideBCount:0,
+         startsAt:start, status:'OPEN', slots }];
+     } else {
+       body = { id:'test-war-fixture', slug:'fixture', titleEn:'Practice Test War', titleHi:null, status:'REG_OPEN',
+         format:'DUEL', entryMode:'FREE', entryFeePaise:0, rewardType:'NONE', prizePoolPaise:0, maxParticipants:4,
+         participantCount:0, registrationOpensAt:new Date(Date.now()-600_000).toISOString(), registrationClosesAt:start,
+         startsAt:start, endsAt:new Date(Date.now()+1_800_000).toISOString(), durationMinutes:20, questionCount:10,
+         bannerColor:'#1E3A8A', isTeamEvent:true, teamSize:'2vs2', roomCount:1, refundOnTie:true, minParticipants:2,
+         eligibility:{}, prizeTiers:[], ruleChanges:[], winnerCount:1,
+         descriptionEn:'Each opponent answers the same questions. '.repeat(10) };
+     }
+   }
+   else if(path === '/v1/compete/bootstrap') {
+     body = { eligibility: { quizBattleAllowed:true, stakeDuelAllowed:true, isMinor:user.isMinor }, wallet: { available:true, totalCoins:600, earnedCoins:100 } };
+   }
+   else if (mode === 'coin-duels-register' && path === '/v1/duels/paid/offers/fixture-duel/join') {
+     body = { roomId:'fixture-stake-room', teamSize:'1vs1', seq:1, status:'WAITING', startsAt:new Date(Date.now()+600_000).toISOString() };
+   }
+   else if (mode.startsWith('coin-duels-') && path === '/v1/duels/paid/rooms/fixture-stake-room/join') {
+     body = { roomId:'fixture-stake-room', teamSize:'2vs2', seq:1, status:'WAITING', startsAt:new Date(Date.now()+600_000).toISOString() };
+   }
+   else if(path === '/v1/duels/paid') {
+     const filters = new URL(url, location.href).searchParams;
+     const startsAt = new Date(Date.now() + 600_000).toISOString();
+     const solo = filters.get('teamSize') === '1vs1';
+     const teamSize = solo ? '1vs1' : '2vs2';
+     const size = solo ? 1 : 2;
+     const mine = filters.has('mine') && mode === 'coin-duels-short';
+     const room = { id:'fixture-stake-room', seq:1, teamSize, playersPerSide:size, maxPlayers:size*2,
+       filledPlayers:mine ? 3 : 0, sideACount:mine ? 1 : 0, sideBCount:mine ? 2 : 0, startsAt, status:mine ? 'WAITING' : 'OPEN', seats:[],
+       ...(!solo && { teams:{ A:{ name:'Comets',color:'#93C5FD' }, B:{ name:'Falcons',color:'#FCD34D' } }, minimumHumans:1 }),
+       ...(mine && { humanCounts:{ A:1, B:2 }, departureCancels:{ A:true, B:false }, projectedWinCoins:{ A:360, B:180 }, mySeat:{ side:'A',slotNumber:1 } }),
+     };
+     body = mode.startsWith('coin-duels-') && (!filters.has('mine') || mine) && (!filters.has('teamSize') || ['1vs1','2vs2'].includes(filters.get('teamSize')))
+       ? [{ id:'fixture-duel', titleEn:'Practice matchup', titleHi:'अभ्यास मुकाबला', teamSize, playersPerSide:size, entryCoins:120,
+         prizeCoins:size*200, prizePerWinnerCoins:200, questionCount:3, secondsPerQuestion:8, examName:null, openRooms:1, waitingRooms:0,
+         eligible:true, myRoom:mine ? { id:room.id, seq:1, status:'WAITING', startsAt, side:'A', slotNumber:1 } : null,
+         startsAt, nextStartsAt:startsAt, registrationCutoffMinutes:0, roomsList:[room] }]
+       : [];
+   }
+   else if (mode === 'admin-stake-duels' && path === '/v1/admin/duels/stats') {
+     body = { duelsLast24h:0, activeNow:0, botShareLast24h:0, humanWinRateVsBots:0, totalFinished:0, players:0 };
+   }
+   else if (mode === 'admin-stake-duels' && ['/v1/admin/duels','/v1/admin/duels/bots'].includes(path)) body = [];
+   else if(path === '/v1/admin/paid-duels' && mode === 'admin-stake-duels') {
+     const startsAt = new Date(Date.now() + 600_000).toISOString();
+     body = [{ id:'team-fixture', titleEn:'Scheduled team match', teamSize:'4vs4', playersPerSide:4,
+       status:'LIVE', entryCoins:100, prizeCoins:640, prizePerWinnerCoins:160, feeCoins:160, questionCount:5,
+       secondsPerQuestion:20, startsAt, nextStartsAt:startsAt, roomIntervalMinutes:5, registrationCutoffMinutes:0,
+       teamRules:{ allowedVacancies:1, fillWithBots:false }, escrowCoins:0, feesCoins:0, eligibility:{}, openRooms:1,
+       waitingRooms:0, playingRooms:0, finishedRooms:0, cancelledRooms:0, createdAt:startsAt,
+       rooms:[{ id:'team-room', seq:1, status:'OPEN', teamSize:'4vs4', playersPerSide:4, startsAt, seats:[],
+         teams:{ A:{name:'Comets',color:'#93C5FD'}, B:{name:'Falcons',color:'#FCD34D'} } }]
+     }];
+   }
+   else if(path.startsWith('/v1/admin/paid-duels/') && mode === 'admin-stake-duels') body = { ok:true };
    else if(path === '/v1/admin/cms/banners' && mode === 'admin-event-ads') body = [];
    else if(path === '/v1/admin/cms/sections' && mode === 'admin-event-ads') body = [];
    else if(path === '/v1/wallet/packs') body = [{ id:'fixture-pack', titleEn:'Practice pack', titleHi:'अभ्यास पैक', coins:1000, bonusCoins:0, pricePaise:10000, badgeEn:null, badgeHi:null, active:true, sortOrder:0 }];
@@ -449,6 +516,179 @@ try {
       filtered.exceptions = [...exceptions];
     }
   }
+  if (process.env.AUDIT_STAKE_DUELS === '1' || process.env.AUDIT_EVENTS === '1') {
+    const clickButton = (label, startsWith = false) =>
+      cdp.evaluate(`(() => {
+        const button = [...document.querySelectorAll('button,[role="button"]')].find((element) => {
+          const name = element.getAttribute('aria-label') ?? element.innerText.trim();
+          return ${startsWith ? `name.includes(${JSON.stringify(label)})` : `name === ${JSON.stringify(label)} || element.innerText.trim().endsWith(${JSON.stringify(label)})`};
+        });
+        if (!button) return false;
+        button.scrollIntoView({block:'center'});
+        button.click();
+        return true;
+      })()`);
+    for (const width of [375, 1440]) {
+      const arrival = await check('mobile', '/home', 'coin-duels-any', width);
+      if (arrival) {
+        await clickButton('Stake Duels', true);
+        await pause(800);
+        const deepLink = await cdp.evaluate(`location.pathname === '/arena' && new URLSearchParams(location.search).get('tab') === 'stake_duel'`);
+        if (!deepLink) arrival.assertions.push('Home did not open Stake Duels directly');
+      }
+      for (const [mode, label, disabled] of [
+        ['coin-duels-earned', 'Earned coins available: 100', true],
+        ['coin-duels-any', 'Coins available: 600', false],
+        ['coin-duels-minor', 'Earned coins available: 100', true],
+      ]) {
+        const duels = await check('mobile', '/arena', mode, width, mode === 'coin-duels-any' ? `stake-duels-${width}` : undefined);
+        if (!duels) continue;
+        for (let attempt = 0; attempt < 12; attempt++) {
+          if (await cdp.evaluate(`document.body.innerText.includes('Practice matchup')`)) break;
+          await pause(250);
+        }
+        await clickButton('1vs1');
+        await pause(350);
+        const initial = await cdp.evaluate(`(() => {
+          const active = [...document.querySelectorAll('[role="tab"]')].find((tab) => (tab.getAttribute('aria-label') ?? tab.textContent).trim() === 'Stake Duel');
+          const join = [...document.querySelectorAll('button,[role="button"]')].find((button) => button.textContent.includes('Register ·'));
+          return { hasSeatPicker:document.body.innerText.includes('Choose a team seat'), selected: active?.getAttribute('aria-selected') === 'true' || Boolean(document.querySelector('[data-stake-cosmic-active="true"]')), hasLabel: document.body.innerText.includes(${JSON.stringify(label)}), disabled: Boolean(join?.disabled || join?.getAttribute('aria-disabled') === 'true'), hasJoin: !!join };
+        })()`);
+        duels.stakeInitial = initial;
+        if (initial.hasSeatPicker || !initial.selected || !initial.hasLabel || !initial.hasJoin || initial.disabled !== disabled) {
+          duels.assertions.push('Stake Duels did not open with the correct balance and entry availability');
+        }
+        if (mode !== 'coin-duels-any' || !initial.hasJoin) continue;
+        await clickButton('Register ·', true);
+        await pause(250);
+        const confirms = await cdp.evaluate(`document.body.innerText.includes('120 coins will be held') && !window.__auditCalls.some(c => c.method === 'POST' && c.path.endsWith('/join'))`);
+        await clickButton('Cancel');
+        await pause(250);
+        if (!confirms) duels.assertions.push('Quick Join did not confirm the coin cost before submitting');
+        await clickButton('4vs4');
+        await pause(300);
+        const noMatches = await cdp.evaluate(`document.body.innerText.includes('No rooms match these filters.')`);
+        if (!noMatches) duels.assertions.push('Team-size filter did not show its empty state');
+        await clickButton('2vs2');
+        await pause(300);
+        await clickButton('Choose a team seat');
+        await pause(400);
+        await clickButton('Comets, seat 1');
+        const roomDetails = await cdp.evaluate(`document.body.innerText.includes('Join Seat · 120 coins') && document.body.innerText.includes('Comets') && document.body.innerText.includes('Falcons')`);
+        if (!roomDetails) duels.assertions.push('Room picker did not expose the selected seat and entry cost');
+        const capture = await cdp.call('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(join(output, `stake-room-${width}.png`), Buffer.from(capture.data, 'base64'));
+        await clickButton('Join Seat · 120 coins');
+        await pause(300);
+        const booked = await cdp.evaluate(`window.__auditCalls.some((call) => call.method === 'POST' && call.path.endsWith('/rooms/fixture-stake-room/join'))`);
+        if (!booked) duels.assertions.push('Confirming a team seat did not submit a room registration');
+        duels.stakeRoomRequests = await cdp.evaluate(`window.__auditCalls.filter(c => c.path.startsWith('/v1/compete/taxonomy')).length`);
+      }
+    }
+    for (const width of [375, 1440]) {
+      const admin = await check('admin', '/duels', 'admin-stake-duels', width);
+      if (!admin) continue;
+      let opened = false;
+      for (let attempt = 0; attempt < 12 && !opened; attempt++) {
+        opened = await clickButton('Edit');
+        if (!opened) await pause(250);
+      }
+      await pause(500);
+      const controls = await cdp.evaluate(`(() => {
+        const dialog = document.querySelector('[role="dialog"]');
+        const legend = [...(dialog?.querySelectorAll('legend') ?? [])].find((item) => item.innerText === 'Team rules');
+        legend?.scrollIntoView({block:'start'});
+        const bot = [...(dialog?.querySelectorAll('[role="switch"]') ?? [])].find((item) => item.parentElement.innerText.includes('Allow bot substitutes'));
+        return Boolean(dialog && dialog.innerText.includes('Empty seats allowed per team') && dialog.innerText.includes('Entry and play terms') &&
+          bot?.getAttribute('aria-checked') === 'false' && dialog.scrollWidth <= dialog.clientWidth + 1);
+      })()`);
+      if (!controls) admin.assertions.push('Admin could not see the team and economy controls with bots off by default');
+      const capture = await cdp.call('Page.captureScreenshot', { format:'png' });
+      writeFileSync(join(output, `stake-admin-rules-${width}.png`), Buffer.from(capture.data, 'base64'));
+      await cdp.evaluate(`(() => {
+        const dialog = document.querySelector('[role="dialog"]');
+        dialog?.querySelector('button[aria-label="Close"]')?.click();
+      })()`);
+      const rooms = await clickButton('Rooms (1)', true);
+      if (rooms) {
+        await pause(200);
+        await clickButton('Change start', true);
+        const schedule = await cdp.evaluate(`Boolean(document.querySelector('[role="dialog"] input[type="datetime-local"]'))`);
+        if (!schedule) admin.assertions.push('Admin could not open the room-specific reschedule form');
+        else {
+          await clickButton('Save start time');
+          await pause(250);
+          const saved = await cdp.evaluate(`window.__auditCalls.some((call) => call.method === 'PATCH' && call.path.endsWith('/rooms/team-room/schedule'))`);
+          if (!saved) admin.assertions.push('Saving the room start did not submit the room-specific schedule request');
+        }
+      } else admin.assertions.push('Admin could not open the room list');
+      admin.exceptions = [...exceptions];
+    }
+    for (const width of [375, 1440]) {
+      const solo = await check('mobile', '/arena', 'coin-duels-register', width);
+      if (!solo) continue;
+      await clickButton('1vs1');
+      await pause(400);
+      await clickButton('Register ·', true);
+      await pause(250);
+      await clickButton('Confirm entry');
+      await pause(250);
+      const booked = await cdp.evaluate(`window.__auditCalls.some((call) => call.method === 'POST' && call.path.endsWith('/offers/fixture-duel/join'))`);
+      if (!booked) solo.assertions.push('Confirming a 1v1 entry did not register directly');
+    }
+    const short = await check('mobile', '/arena', 'coin-duels-short', 375, 'stake-duel-short-handed');
+    if (short) {
+      const notices = await cdp.evaluate(`document.body.innerText.includes('Comets have open seats') && document.body.innerText.includes('360 coins') && document.body.innerText.includes('Leaving now cancels the room')`);
+      if (!notices) short.assertions.push('The booked room did not explain its short-handed payout and withdrawal consequence');
+    }
+    await check('mobile', '/arena', 'coin-duels-hindi', 375, 'stake-duels-hindi');
+  }
+  if (process.env.AUDIT_TOURNAMENT_ROOMS === '1') {
+    for (const width of [320, 1440]) {
+      const room = await check('mobile', '/tournament/fixture', 'tournament-room-audit', width);
+      if (!room) continue;
+      await clickText('Read more');
+      const expanded = await cdp.evaluate(`[...document.querySelectorAll('[aria-expanded="true"]')].some((item) => item.innerText === 'Read less')`);
+      if (!expanded) room.assertions.push('The rules expander did not announce its expanded state');
+      const selected = await cdp.evaluate(`(() => {
+        const seat = [...document.querySelectorAll('button,[role="button"]')].find((item) => item.innerText.includes('#1') && item.innerText.match(/open|available/i));
+        if (!seat) return false;
+        seat.scrollIntoView({block:'center'});
+        seat.click();
+        return true;
+      })()`);
+      if (!selected) room.assertions.push('An open tournament seat could not be selected');
+      else {
+        await pause(200);
+        const pressed = await cdp.evaluate(`Boolean(document.querySelector('[aria-pressed="true"]')?.textContent.includes('Selected')) || [...document.querySelectorAll('[aria-pressed="true"]')].some((item) => item.innerText.includes('Selected'))`);
+        if (!pressed) room.assertions.push('The selected tournament seat did not announce its state');
+        if (width === 320) {
+          await cdp.evaluate('window.__auditTakeSeat = true');
+          for (let attempt = 0; attempt < 60; attempt++) {
+            if (await cdp.evaluate(`document.body.innerText.includes('This seat is no longer available')`)) break;
+            await pause(300);
+          }
+          const recovered = await cdp.evaluate(`(() => {
+            const register = [...document.querySelectorAll('[role="button"]')].find((item) => item.innerText.includes('Register ·'));
+            return document.body.innerText.includes('This seat is no longer available') && register?.getAttribute('aria-disabled') === 'true';
+          })()`);
+          if (!recovered) room.assertions.push('A seat taken by another player remained available to submit');
+        }
+        const capture = await cdp.call('Page.captureScreenshot', { format:'png' });
+        writeFileSync(join(output, `tournament-seat-audit-${width}.png`), Buffer.from(capture.data, 'base64'));
+        if (width === 320) {
+          await clickText('Clear selection');
+          const cleared = await cdp.evaluate(`(() => {
+            const register = [...document.querySelectorAll('[role="button"]')].find((item) => item.innerText.includes('Register ·'));
+            return Boolean(register && register.getAttribute('aria-disabled') !== 'true') &&
+              !document.body.innerText.includes('This seat is no longer available');
+          })()`);
+          if (!cleared) room.assertions.push('Clearing the stale seat did not restore registration');
+        }
+      }
+      room.exceptions = [...exceptions];
+    }
+  }
   if (process.env.AUDIT_EVENTS === '1') {
     for (const width of [375, 1440]) {
       const live = await check('mobile', '/home', 'event-ads-live', width, `event-ad-${width}`);
@@ -464,28 +704,6 @@ try {
       }
       const hidden = await check('mobile', '/home', 'event-ads-hidden', width);
       if (hidden && await cdp.evaluate(`!!document.querySelector('[data-testid="home-event-ads"]')`)) hidden.assertions.push('Empty ad slot was rendered');
-      for (const [mode, label, disabled] of [
-        ['coin-duels-earned', 'Earned coins for duels: 100', true],
-        ['coin-duels-any', 'Coins for duels: 600', false],
-        ['coin-duels-minor', 'Earned coins for duels: 100', true],
-      ]) {
-        const duels = await check('mobile', '/arena', mode, width);
-        if (!duels) continue;
-        await cdp.evaluate(`[...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent.trim() === 'Coin duels')?.click()`);
-        for (let attempt = 0; attempt < 8; attempt++) {
-          if (await cdp.evaluate(`document.body.innerText.includes('Practice matchup')`)) break;
-          await pause(250);
-        }
-        const state = await cdp.evaluate(`(() => {
-          const join = [...document.querySelectorAll('[role="button"]')].find((button) => button.textContent.trim().startsWith('Join ·'));
-          return { hasLabel: document.body.innerText.includes(${JSON.stringify(label)}), disabled: join?.getAttribute('aria-disabled') === 'true', hasJoin: !!join };
-        })()`);
-        if (!state.hasLabel || !state.hasJoin || state.disabled !== disabled) duels.assertions.push('Duel balance label or eligibility did not reflect its funding policy');
-        if (mode === 'coin-duels-earned') {
-          const capture = await cdp.call('Page.captureScreenshot', { format: 'png' });
-          writeFileSync(join(output, `coin-duels-${width}.png`), Buffer.from(capture.data, 'base64'));
-        }
-      }
       const cms = await check('admin', '/cms', 'admin-event-ads', width);
       if (cms) {
         await clickText('Event ad');

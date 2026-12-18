@@ -1,20 +1,26 @@
 import { DetailState } from '../../../components/Header';
 import { Ionicons } from '@expo/vector-icons';
-import { formatRupees, type MyTournamentStateDto, type TournamentDetailDto } from '@testwise/shared';
+import {
+  formatRupees,
+  type MyTournamentStateDto,
+  type TournamentDetailDto,
+  type TournamentRoomDto,
+  type TournamentSlotDto,
+} from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTournamentClock } from '../../../components/TournamentCard';
 import { useCoinPrice } from '../../../components/Wallet';
-import { TournamentActions } from '../../../components/TournamentActions';
+import { TournamentActions, type SelectedTournamentSlot } from '../../../components/TournamentActions';
 import { PetHelpButton, usePetPage } from '../../../pet/PetProvider';
 import { PetAnchor, usePetAnchors } from '../../../pet/anchors';
 import { usePetScrollContainer } from '../../../pet/scroll';
-import { AppText, Pill, Screen, arena } from '../../../components/ui';
+import { AppText, Button, Loading, MIN_TOUCH_TARGET, Pill, Screen, arena } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { compact, formatDateTime, useLocalized } from '../../../lib/format';
 import { useSession } from '../../../lib/session';
@@ -35,13 +41,21 @@ function Block({ title, icon, children }: { title: string; icon: keyof typeof Io
 
 function Expandable({ text }: { text: string | null }) {
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
   if (!text) return null;
   const long = text.length > 220;
   return (
-    <Pressable onPress={() => long && setOpen(!open)}>
+    <View>
       <AppText size={13} theme={arena} muted numberOfLines={open || !long ? undefined : 4}>{text}</AppText>
-      {long && <AppText weight="bold" size={12} color={palette.amber} style={{ marginTop: 6 }}>{open ? '−' : '+'}</AppText>}
-    </Pressable>
+      {long && (
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open}
+          onPress={() => setOpen(!open)} style={{ minHeight: MIN_TOUCH_TARGET, alignSelf: 'flex-start', justifyContent: 'center' }}>
+          <AppText weight="bold" size={12} color={palette.amber}>
+            {t(open ? 'tournament.showLess' : 'tournament.showMore')}
+          </AppText>
+        </Pressable>
+      )}
+    </View>
   );
 }
 
@@ -81,6 +95,49 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
   const prevAttemptIdRef = useRef<string | null | undefined>(undefined);
   const coinPrice = useCoinPrice();
   const clock = useTournamentClock(d);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(d.myRoomId ?? null);
+  const [selectedSlot, setSelectedSlot] = useState<SelectedTournamentSlot | null>(null);
+
+  const shouldFetchRooms = Boolean(
+    (d.roomCount ?? 0) > 1 || d.format === 'DUEL' || d.isTeamEvent || d.teamSize,
+  );
+  const roomsQ = useQuery({
+    queryKey: ['tournament-rooms', d.slug],
+    queryFn: () => api<TournamentRoomDto[]>(`/v1/tournaments/${encodeURIComponent(d.slug)}/rooms`),
+    enabled: shouldFetchRooms,
+    refetchInterval: ['SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE'].includes(d.status)
+      ? 15_000
+      : false,
+  });
+
+  const meQ = useQuery({
+    queryKey: ['tournament-me', d.slug],
+    queryFn: () => api<MyTournamentStateDto>(`/v1/tournaments/${d.slug}/me`),
+    refetchInterval: ['SCHEDULED', 'REG_OPEN', 'REG_CLOSED', 'LIVE'].includes(d.status) ? 20_000 : false,
+  });
+
+  const rooms = roomsQ.data ?? [];
+  const activeRoom = useMemo(() => {
+    const rooms = roomsQ.data;
+    if (!rooms?.length) return null;
+    return (
+      rooms.find((r) => r.id === selectedRoomId) ??
+      rooms.find((r) => r.id === (meQ.data?.registration?.roomId ?? d.myRoomId)) ??
+      rooms.find((r) => r.status === 'OPEN') ??
+      rooms[0]
+    );
+  }, [roomsQ.data, selectedRoomId, meQ.data?.registration?.roomId, d.myRoomId]);
+
+  const alreadyReg = Boolean(
+    meQ.data?.registration &&
+      ['CONFIRMED', 'WAITLISTED', 'PENDING_PAYMENT'].includes(meQ.data.registration.status),
+  );
+  const canPickSlot = d.status === 'REG_OPEN' && !alreadyReg && Boolean(meQ.data?.canRegister);
+  const selectionUnavailable = Boolean(selectedSlot && roomsQ.data &&
+    !roomsQ.data.some((room) => room.id === selectedSlot.roomId && room.status === 'OPEN' &&
+      room.slots.some((slot) => slot.slotNumber === selectedSlot.slotNumber && slot.status === 'AVAILABLE')));
+  const validSelectedSlot = selectionUnavailable ? null : selectedSlot;
+
   const fill = d.maxParticipants > 0 ? Math.min(1, Math.max(0, d.participantCount / d.maxParticipants)) : 0;
   const el = d.eligibility;
   const eligibility = [
@@ -191,8 +248,13 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
             </View>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 24 }}>
+            {d.status === 'CANCELLED' && <Pill label={t('tournament.refundedBadge')} color={palette.red} textColor="#FFFFFF" icon="return-up-back" />}
             {d.status === 'LIVE' && <Pill label={t('tournament.live')} color={palette.red} icon="radio-button-on" />}
             <Pill label={t(`tournament.formats.${d.format}`)} color="rgba(255,255,255,0.18)" />
+            {d.teamSize && <Pill label={d.teamSize} color={palette.amber} />}
+            {(d.roomCount ?? 0) > 1 && (
+              <Pill label={t('tournament.nRooms', { count: d.roomCount })} color="rgba(59,130,246,0.28)" textColor="#93C5FD" />
+            )}
             {d.exam && <Pill label={L(d.exam.nameEn, d.exam.nameHi) ?? ''} color="rgba(255,255,255,0.12)" />}
           </View>
           <AppText weight="extrabold" size={28} color="#FFFFFF" style={{ marginTop: 10 }}>{L(d.titleEn, d.titleHi)}</AppText>
@@ -242,6 +304,206 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
           {d.descriptionEn && (
             <Block title={t('tournament.about')} icon="information-circle-outline">
               <Expandable text={L(d.descriptionEn, d.descriptionHi)} />
+            </Block>
+          )}
+
+          {shouldFetchRooms && (
+            <Block title={t('tournament.roomsAndSlots')} icon="grid-outline">
+              {roomsQ.isLoading && !rooms.length ? (
+                <Loading theme={arena} compact />
+              ) : roomsQ.isError && !rooms.length ? (
+                <Button title={t('common.retry')} theme={arena} variant="secondary" onPress={() => void roomsQ.refetch()} />
+              ) : !rooms.length ? (
+                <AppText size={13} theme={arena} muted>
+                  {t('tournament.noRoomsAvailable')}
+                </AppText>
+              ) : (
+                <View style={{ gap: 12 }}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                    {rooms.map((rm) => {
+                      const isSel = rm.id === activeRoom?.id;
+                      const isMine = Boolean(rm.mySlot || rm.slots.some((s) => s.isMe));
+                      return (
+                        <Pressable
+                          key={rm.id}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isSel }}
+                          aria-pressed={isSel}
+                          onPress={() => {
+                            setSelectedRoomId(rm.id);
+                            setSelectedSlot(null);
+                          }}
+                          style={[
+                            styles.roomTab,
+                            isSel && styles.roomTabActive,
+                            isMine && !isSel && styles.roomTabMine,
+                          ]}
+                        >
+                          <AppText weight="extrabold" size={12} color={isSel ? palette.ink : '#FFFFFF'}>
+                            {t('tournament.roomNumber', { n: rm.roomNumber })}
+                          </AppText>
+                          <AppText numeric size={11} weight="bold" color={isSel ? palette.ink : '#CBD5E1'}>
+                            {rm.bookedCount}/{rm.maxPlayers}
+                          </AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+
+                  {activeRoom && (() => {
+                    const hasSides = activeRoom.slots.some((slot) => slot.side !== null);
+
+                    const renderSlotChip = (slot: TournamentSlotDto) => {
+                      const booked = slot.status === 'BOOKED';
+                      const isMine = Boolean(slot.isMe);
+                      const isPicked =
+                        validSelectedSlot?.roomId === activeRoom.id &&
+                        validSelectedSlot.slotNumber === slot.slotNumber;
+                      const selectable = canPickSlot && slot.status === 'AVAILABLE' && activeRoom.status === 'OPEN';
+                      const sideToUse = slot.side;
+
+                      return (
+                        <Pressable
+                          key={slot.id || `${activeRoom.id}-${slot.slotNumber}`}
+                          disabled={!selectable}
+                          accessibilityRole={selectable ? 'button' : undefined}
+                          accessibilityState={selectable ? { selected: isPicked } : undefined}
+                          aria-pressed={selectable ? isPicked : undefined}
+                          onPress={() =>
+                            setSelectedSlot((prev) =>
+                              prev?.roomId === activeRoom.id && prev.slotNumber === slot.slotNumber
+                                ? null
+                                : {
+                                    roomId: activeRoom.id,
+                                    roomNumber: activeRoom.roomNumber,
+                                    slotNumber: slot.slotNumber,
+                                    side: sideToUse,
+                                  },
+                            )
+                          }
+                          style={[
+                            styles.slotChip,
+                            booked && styles.slotChipBooked,
+                            isMine && styles.slotChipMine,
+                            isPicked && styles.slotChipSelected,
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.slotNum,
+                              isMine
+                                ? { backgroundColor: palette.green }
+                                : isPicked
+                                  ? { backgroundColor: palette.amber }
+                                  : booked
+                                    ? { backgroundColor: sideToUse === 'B' ? palette.violet : palette.blue }
+                                    : { backgroundColor: 'rgba(255,255,255,0.12)' },
+                            ]}
+                          >
+                            <AppText numeric weight="extrabold" size={11} color={isMine || isPicked ? palette.ink : '#FFFFFF'}>
+                              #{slot.slotNumber}
+                            </AppText>
+                          </View>
+                          {booked ? (
+                            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                              <AppText weight="bold" size={12} color="#FFFFFF" numberOfLines={1} style={{ flex: 1 }}>
+                                {slot.displayName || t('tournament.bookedSlot')}
+                                {isMine ? ` (${t('tournament.yourSlot')})` : ''}
+                              </AppText>
+                            </View>
+                          ) : (
+                            <AppText
+                              weight={isPicked ? 'extrabold' : 'semibold'}
+                              size={12}
+                              color={isPicked ? '#FDE68A' : 'rgba(255,255,255,0.68)'}
+                              style={{ flex: 1 }}
+                            >
+                              {slot.status === 'CANCELLED'
+                                ? t('tournament.cancelled')
+                                : isPicked
+                                  ? t('coinDuels.seatSelected')
+                                  : t('tournament.openSlot')}
+                            </AppText>
+                          )}
+                        </Pressable>
+                      );
+                    };
+
+                    const sideASlots = hasSides
+                      ? activeRoom.slots.filter(
+                          (s) => s.side === 'A',
+                        )
+                      : [];
+                    const sideBSlots = hasSides
+                      ? activeRoom.slots.filter(
+                          (s) => s.side === 'B',
+                        )
+                      : [];
+
+                    return (
+                      <View style={styles.activeRoomBox}>
+                        <View style={styles.roomMetaRow}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
+                            <AppText weight="extrabold" size={14} color="#FFFFFF">
+                              {activeRoom.title || t('tournament.roomNumber', { n: activeRoom.roomNumber })}
+                            </AppText>
+                            {hasSides && <Pill label={activeRoom.teamSize} color={palette.amber} />}
+                            <Pill
+                              label={t(`tournament.roomStatuses.${activeRoom.status}` as never, {
+                                defaultValue: activeRoom.status,
+                              })}
+                              color={
+                                activeRoom.status === 'CANCELLED'
+                                  ? 'rgba(239,68,68,0.22)'
+                                  : activeRoom.status === 'LIVE'
+                                    ? 'rgba(239,68,68,0.28)'
+                                    : activeRoom.status === 'READY'
+                                      ? 'rgba(59,130,246,0.22)'
+                                      : 'rgba(16,185,129,0.2)'
+                              }
+                              textColor={activeRoom.status === 'CANCELLED' ? '#FCA5A5' : '#FFFFFF'}
+                            />
+                          </View>
+                          <AppText size={11} color="rgba(255,255,255,0.68)">
+                            {formatDateTime(activeRoom.startsAt, language)}
+                          </AppText>
+                        </View>
+
+                        {activeRoom.cancelReason && (
+                          <AppText size={12} color="#FCA5A5">
+                            {activeRoom.cancelReason}
+                          </AppText>
+                        )}
+
+                        {hasSides ? (
+                          <View style={styles.sidesSplit}>
+                            <View style={styles.sideBox}>
+                              <AppText weight="extrabold" size={12} color="#93C5FD">
+                                {t('tournament.sideA')} ({activeRoom.sideACount}/{activeRoom.playersPerSide})
+                              </AppText>
+                              {sideASlots.map(renderSlotChip)}
+                            </View>
+                            <View style={styles.sideBox}>
+                              <AppText weight="extrabold" size={12} color="#C4B5FD">
+                                {t('tournament.sideB')} ({activeRoom.sideBCount}/{activeRoom.playersPerSide})
+                              </AppText>
+                              {sideBSlots.map(renderSlotChip)}
+                            </View>
+                          </View>
+                        ) : (
+                          <View style={styles.slotsGrid}>
+                            {activeRoom.slots.map((s) => (
+                              <View key={s.id || s.slotNumber} style={styles.slotsGridItem}>
+                                {renderSlotChip(s)}
+                              </View>
+                            ))}
+                          </View>
+                        )}
+                      </View>
+                    );
+                  })()}
+                </View>
+              )}
             </Block>
           )}
 
@@ -305,9 +567,24 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
               {d.scoringEn && <Block title={t('tournament.scoring')} icon="calculator-outline"><Expandable text={L(d.scoringEn, d.scoringHi)} /></Block>}
             </PetAnchor>
           )}
-          {d.refundPolicyEn && (
+          {(d.refundPolicyEn || d.refundOnTie) && (
             <PetAnchor id="contest.refundPolicy">
-              <Block title={t('tournament.refunds')} icon="return-up-back-outline"><Expandable text={L(d.refundPolicyEn, d.refundPolicyHi)} /></Block>
+              <Block title={t('tournament.refunds')} icon="return-up-back-outline">
+                {d.refundOnTie && (
+                  <View style={styles.tiePolicyBanner}>
+                    <Ionicons name="shield-checkmark" size={16} color={palette.green} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <AppText weight="extrabold" size={12} color="#6EE7B7">
+                        {t('tournament.tieRefundPolicy')}
+                      </AppText>
+                      <AppText size={12} color="#D1FAE5">
+                        {t('tournament.tieRefundPolicyBody')}
+                      </AppText>
+                    </View>
+                  </View>
+                )}
+                {d.refundPolicyEn && <Expandable text={L(d.refundPolicyEn, d.refundPolicyHi)} />}
+              </Block>
             </PetAnchor>
           )}
 
@@ -327,7 +604,14 @@ function Detail({ d, insetsBottom, language, t, L }: { d: TournamentDetailDto; i
       </ScrollView>
 
       <PetAnchor id="contest.action" funnel="contest" style={[styles.footer, { paddingBottom: 16 + insetsBottom }]}>
-        <View style={styles.footerContent}><TournamentActions d={d} /></View>
+        <View style={styles.footerContent}>
+          <TournamentActions
+            d={d}
+            selectedSlot={validSelectedSlot}
+            selectionUnavailable={selectionUnavailable}
+            onClearSelectedSlot={() => setSelectedSlot(null)}
+          />
+        </View>
       </PetAnchor>
     </Screen>
   );
@@ -351,4 +635,29 @@ const styles = StyleSheet.create({
   rankBadge: { minWidth: 56, alignItems: 'center', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.1)' },
   footer: { paddingHorizontal: 20, paddingTop: 12, backgroundColor: '#050A1A', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' },
   footerContent: { maxWidth: 920, width: '100%', alignSelf: 'center' },
+  roomTab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.pill,
+    backgroundColor: arena.surfaceAlt,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  roomTabActive: { backgroundColor: palette.amber, borderColor: palette.amber },
+  roomTabMine: { borderColor: palette.green, backgroundColor: 'rgba(16,185,129,0.16)' },
+  activeRoomBox: { gap: 10, padding: 12, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  roomMetaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
+  sidesSplit: { gap: 10 },
+  sideBox: { gap: 7, padding: 10, borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
+  slotsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  slotsGridItem: { width: '48.5%' },
+  slotChip: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH_TARGET, padding: 8, borderRadius: radius.sm, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.2)', backgroundColor: 'rgba(255,255,255,0.02)' },
+  slotChipBooked: { borderStyle: 'solid', borderColor: 'rgba(255,255,255,0.14)', backgroundColor: arena.surfaceAlt },
+  slotChipMine: { borderStyle: 'solid', borderColor: palette.green, backgroundColor: 'rgba(16,185,129,0.14)' },
+  slotChipSelected: { borderStyle: 'solid', borderColor: palette.amber, backgroundColor: 'rgba(245,158,11,0.16)' },
+  slotNum: { width: 28, height: 28, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  tiePolicyBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, marginBottom: 10, borderRadius: radius.sm, backgroundColor: 'rgba(16,185,129,0.12)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.32)' },
 });

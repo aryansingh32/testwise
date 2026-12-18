@@ -390,12 +390,47 @@ export interface CheckoutDto {
 
 export type RegistrationState = 'NONE' | 'PENDING_PAYMENT' | 'CONFIRMED' | 'WAITLISTED' | 'CANCELLED';
 
+export interface TournamentSlotDto {
+  id: string;
+  slotNumber: number;
+  side: 'A' | 'B' | null;
+  userId: string | null;
+  displayName: string | null;
+  avatarUrl: string | null;
+  teamName: string | null;
+  status: 'AVAILABLE' | 'BOOKED' | 'CANCELLED';
+  bookedAt: string | null;
+  isMe?: boolean;
+}
+
+export interface TournamentRoomDto {
+  id: string;
+  roomNumber: number;
+  title: string | null;
+  teamSize: '1vs1' | '2vs2' | '3vs3' | '4vs4';
+  playersPerSide: number;
+  maxPlayers: number;
+  bookedCount: number;
+  sideACount: number;
+  sideBCount: number;
+  startsAt: string;
+  status: 'OPEN' | 'READY' | 'LIVE' | 'COMPLETED' | 'CANCELLED';
+  winnerSide: 'A' | 'B' | 'DRAW' | null;
+  cancelReason: string | null;
+  slots: TournamentSlotDto[];
+  mySlot: { slotNumber: number; side: 'A' | 'B' | null; teamName: string | null } | null;
+}
+
 export interface MyTournamentStateDto {
   registration: {
     id: string;
     status: RegistrationState;
     orderId: string | null;
     createdAt: string;
+    roomId?: string | null;
+    slotNumber?: number | null;
+    side?: 'A' | 'B' | null;
+    teamName?: string | null;
   } | null;
   eligible: boolean;
   ineligibleReasonEn: string | null;
@@ -425,6 +460,10 @@ export interface TournamentResultDto {
   titleHi: string | null;
   status: TournamentStatus;
   resultStatus: 'LIVE' | 'PROVISIONAL' | 'FINAL' | 'NONE';
+  refundOnTie?: boolean;
+  tieDetected?: boolean;
+  tieRefunded?: boolean;
+  refundNote?: string | null;
   version: number | null;
   publishedAt: string | null;
   verifyUrl: string | null;
@@ -526,6 +565,9 @@ export interface DuelPlayerDto {
   titleEn?: string | null;
   titleHi?: string | null;
   isProvisional?: boolean;
+  side?: 'A' | 'B';
+  slotNumber?: number;
+  score?: number;
 }
 
 export interface DuelQuestionDto {
@@ -548,6 +590,16 @@ export interface DuelScoreDto {
   opponent: number;
 }
 
+export interface DuelPlayerRoundPointDto {
+  pid: string;
+  name: string;
+  side: 'A' | 'B';
+  points: number;
+  totalScore: number;
+  answered: boolean;
+  correct: boolean;
+}
+
 export interface DuelQuestionResultDto {
   index: number;
   correctLabels: string[];
@@ -556,6 +608,18 @@ export interface DuelQuestionResultDto {
   opponentLabels: string[];
   opponentPoints: number;
   scores: DuelScoreDto;
+  teamScores?: { A: number; B: number };
+  playerPoints?: DuelPlayerRoundPointDto[];
+}
+
+export interface PaidDuelSettlementDto {
+  entryCoins: number;
+  prizeCoins: number;
+  feeCoins: number;
+  netCoins: number;
+  settledAt: string | null;
+  outcomeType?: 'WIN' | 'LOSS' | 'DRAW_REFUND' | 'CANCEL_REFUND';
+  reason?: string | null;
 }
 
 export interface DuelFinishedDto {
@@ -573,15 +637,14 @@ export interface DuelFinishedDto {
   isGhost?: boolean;
   ranked?: boolean;
   format?: DuelFormat | string;
+  teamSize?: '1vs1' | '2vs2' | '3vs3' | '4vs4';
+  yourSide?: 'A' | 'B';
+  teammates?: DuelPlayerDto[];
+  opponents?: DuelPlayerDto[];
+  playerScores?: Array<{ pid: string; name: string; side: 'A' | 'B'; score: number; accuracyPct?: number }>;
   opponent: DuelPlayerDto;
   rematchAvailableUntil: string;
-  paidSettlement?: {
-    entryCoins: number;
-    prizeCoins: number;
-    feeCoins: number;
-    netCoins: number;
-    settledAt: string;
-  } | null;
+  paidSettlement?: PaidDuelSettlementDto | null;
 }
 
 export interface DuelProfileDto {
@@ -1053,6 +1116,9 @@ export interface CompeteActivityDto {
     offerId: string;
     titleEn: string;
     status: string;
+    teamSize?: '1vs1' | '2vs2' | '3vs3' | '4vs4';
+    startsAt?: string | null;
+    side?: 'A' | 'B';
     duelId: string | null;
     waitingUntil: string | null;
   } | null;
@@ -1125,6 +1191,11 @@ export interface DuelResultDetailDto {
   isBot: boolean;
   isGhost: boolean;
   ranked: boolean;
+  teamSize?: '1vs1' | '2vs2' | '3vs3' | '4vs4';
+  yourSide?: 'A' | 'B';
+  teammates?: DuelPlayerDto[];
+  opponents?: DuelPlayerDto[];
+  playerScores?: Array<{ pid: string; name: string; side: 'A' | 'B'; score: number; accuracyPct?: number }>;
   outcome: 'WIN' | 'LOSS' | 'DRAW' | 'ABANDONED';
   scores: DuelScoreDto;
   ratingBefore: number;
@@ -1155,13 +1226,7 @@ export interface DuelResultDetailDto {
     repeatedMistakeCount: number;
   }[];
   questions: DuelResultQuestionReviewDto[];
-  paidSettlement: {
-    entryCoins: number;
-    prizeCoins: number;
-    feeCoins: number;
-    netCoins: number;
-    settledAt: string | null;
-  } | null;
+  paidSettlement: PaidDuelSettlementDto | null;
   recommendation: CompeteRecommendationDto | null;
   practiceSynced: boolean;
   rematchAvailableUntil: string | null;

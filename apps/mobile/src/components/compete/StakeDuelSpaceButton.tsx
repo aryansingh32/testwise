@@ -266,6 +266,7 @@ export function StakeDuelSpaceButton({
         {...webBtnData}
         onPress={onPress}
         accessibilityRole="tab"
+        aria-selected={active}
         accessibilityState={{ selected: active }}
         accessibilityLabel={label}
         style={[styles.baseLayout, halfWidth && styles.halfWidth]}
@@ -304,6 +305,7 @@ export function StakeDuelSpaceButton({
     <Pressable
       onPress={onPress}
       accessibilityRole="tab"
+      aria-selected={active}
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
       style={({ pressed }) => [styles.nativeOuter, halfWidth && styles.halfWidth, pressed && { transform: [{ scale: 0.98 }] }]}

@@ -70,7 +70,18 @@ export class RegistrationsService {
     const pendingPayable = reg?.status === 'PENDING_PAYMENT' && reg.order?.status === 'CREATED' && reg.order.expiresAt > new Date();
     const { allowStudentCancelPaidEntry } = await this.config.get('payments.policy');
     return {
-      registration: reg ? { id: reg.id, status: reg.status, orderId: reg.orderId, createdAt: reg.createdAt.toISOString() } : null,
+      registration: reg
+        ? {
+            id: reg.id,
+            status: reg.status,
+            orderId: reg.orderId,
+            createdAt: reg.createdAt.toISOString(),
+            roomId: (reg as { roomId?: string | null }).roomId ?? null,
+            slotNumber: (reg as { slotNumber?: number | null }).slotNumber ?? null,
+            side: ((reg as { side?: string | null }).side as 'A' | 'B' | null) ?? null,
+            teamName: (reg as { teamName?: string | null }).teamName ?? null,
+          }
+        : null,
       eligible: !reason,
       ineligibleReasonEn: reason?.en ?? null,
       ineligibleReasonHi: reason?.hi ?? null,
@@ -83,7 +94,11 @@ export class RegistrationsService {
     };
   }
 
-  async register(userId: string, slug: string, input: { couponCode?: string | null; idempotencyKey: string }): Promise<{ status: string; checkout: CheckoutDto | null }> {
+  async register(
+    userId: string,
+    slug: string,
+    input: { couponCode?: string | null; idempotencyKey: string; roomId?: string | null; slotNumber?: number | null; side?: 'A' | 'B' | null; teamName?: string | null },
+  ): Promise<{ status: string; checkout: CheckoutDto | null }> {
     const t = await this.load(slug);
     if (t.status !== 'REG_OPEN') throw new ConflictException('Registration is not open');
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
@@ -130,16 +145,55 @@ export class RegistrationsService {
         },
       });
       const full = taken >= t.maxParticipants;
+      const hasSlots = tx.tournamentSlot && (await tx.tournamentSlot.count({ where: { tournamentId: t.id } })) > 0;
+      if (!hasSlots && (input.roomId || input.slotNumber || input.side)) {
+        throw new ConflictException('This tournament has no room slots');
+      }
+
+      const claimSlotForReg = async (regId: string) => {
+        if (!hasSlots) return;
+        if (registered) await this.releaseSlot(regId, tx);
+        const slot = await tx.tournamentSlot.findFirst({
+          where: {
+            tournamentId: t.id,
+            status: 'AVAILABLE',
+            room: { status: 'OPEN' },
+            ...(input.roomId ? { roomId: input.roomId } : {}),
+            ...(input.slotNumber ? { slotNumber: input.slotNumber } : {}),
+            ...(input.side ? { side: input.side } : {}),
+          },
+          orderBy: { slotNumber: 'asc' },
+        });
+        if (!slot) throw new ConflictException('Requested room or slot is not available');
+        const upd = await tx.tournamentSlot.updateMany({
+          where: { id: slot.id, status: 'AVAILABLE' },
+          data: { status: 'BOOKED', userId, registrationId: regId, teamName: input.teamName?.trim() || null, bookedAt: new Date() },
+        });
+        if (!upd.count) throw new ConflictException('That slot was just claimed by another player');
+        await tx.registration.update({
+          where: { id: regId },
+          data: { roomId: slot.roomId, slotNumber: slot.slotNumber, side: slot.side, teamName: input.teamName?.trim() || null },
+        });
+        if (slot.roomId) {
+          const openLeft = await tx.tournamentSlot.count({ where: { roomId: slot.roomId, status: 'AVAILABLE' } });
+          if (openLeft === 0) {
+            await tx.tournamentRoom.updateMany({ where: { id: slot.roomId, status: 'OPEN' }, data: { status: 'READY' } });
+          }
+        }
+      };
 
       if (t.entryMode === 'FREE') {
-        if (full && !waitlistEnabled) throw new ConflictException('This tournament is full');
+        if (full && (!waitlistEnabled || hasSlots)) throw new ConflictException('This tournament is full');
         const status = full ? 'WAITLISTED' : 'CONFIRMED';
         const reg = await tx.registration.upsert({
           where: { tournamentId_userId: { tournamentId: t.id, userId } },
           create: { tournamentId: t.id, userId, status },
-          update: { status, cancelReason: null, orderId: null },
+          update: { status, cancelReason: null, orderId: null, roomId: null, slotNumber: null, side: null, teamName: null },
         });
-        if (status === 'CONFIRMED') await this.xp.award(userId, xpCfg.perTournamentJoined, 'tournament', t.id, tx);
+        if (status === 'CONFIRMED') {
+          await claimSlotForReg(reg.id);
+          await this.xp.award(userId, xpCfg.perTournamentJoined, 'tournament', t.id, tx);
+        }
         await this.notifications.event(status === 'CONFIRMED' ? 'TOURNAMENT_REGISTERED' : 'TOURNAMENT_WAITLISTED', userId, { tournament: { en: t.titleEn, hi: t.titleHi }, startsAt: whenVar(t.startsAt) }, { link: `/tournament/${t.slug}`, tx });
         return { status, order: null };
       }
@@ -156,8 +210,9 @@ export class RegistrationsService {
       const reg = await tx.registration.upsert({
         where: { tournamentId_userId: { tournamentId: t.id, userId } },
         create: { tournamentId: t.id, userId, status: 'PENDING_PAYMENT' },
-        update: { status: 'PENDING_PAYMENT', cancelReason: null, orderId: null },
+        update: { status: 'PENDING_PAYMENT', cancelReason: null, orderId: null, roomId: null, slotNumber: null, side: null, teamName: null },
       });
+      await claimSlotForReg(reg.id);
       // Coin-only: entry is paid from the wallet; short balance throws "Not enough coins" and rolls the whole registration back.
       const order = await this.payments.createCoinOrder(
         { userId, kind: 'TOURNAMENT_ENTRY', refId: reg.id, descriptionEn: `Entry: ${t.titleEn}`, amountPaise: t.entryFeePaise, couponCode: input.couponCode, idempotencyKey: input.idempotencyKey },
@@ -182,12 +237,23 @@ export class RegistrationsService {
       const { allowStudentCancelPaidEntry } = await this.config.get('payments.policy');
       if (!allowStudentCancelPaidEntry) throw new ForbiddenException('Paid registrations cannot be cancelled by students; contact support');
       await this.payments.requestRefund(reg.order.id, undefined, 'Cancelled by student before registration closed', { type: 'SYSTEM' }, true);
+      await this.releaseSlot(reg.id, undefined, reg.order.id);
     } else {
       await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${t.id} FOR UPDATE`;
+        const current = await tx.tournament.findUniqueOrThrow({ where: { id: t.id } });
+        if (current.status !== 'REG_OPEN' || current.registrationClosesAt <= new Date()) {
+          throw new ConflictException('Registrations can only be cancelled while registration is open');
+        }
+        const cancelled = await tx.registration.updateMany({
+          where: { id: reg.id, status: reg.status, orderId: reg.orderId },
+          data: { status: 'CANCELLED', cancelReason: 'Cancelled by student' },
+        });
+        if (!cancelled.count) throw new ConflictException('Registration has changed. Refresh and try again');
         if (reg.order?.status === 'CREATED') {
           await tx.order.update({ where: { id: reg.order.id }, data: { status: 'CANCELLED', failureReason: 'Registration cancelled' } });
         }
-        await tx.registration.update({ where: { id: reg.id }, data: { status: 'CANCELLED', cancelReason: 'Cancelled by student' } });
+        await this.releaseSlot(reg.id, tx);
       });
     }
     await this.audit.log({ type: 'USER', id: userId }, { action: 'registration.cancel', entityType: 'Tournament', entityId: t.id });
@@ -203,6 +269,7 @@ export class RegistrationsService {
       await tx.$queryRaw`SELECT id FROM "Tournament" WHERE id = ${tournamentId} FOR UPDATE`;
       const t = await tx.tournament.findUniqueOrThrow({ where: { id: tournamentId } });
       if (t.entryMode !== 'FREE' || !['REG_OPEN', 'REG_CLOSED'].includes(t.status)) return 0;
+      if (tx.tournamentSlot && await tx.tournamentSlot.count({ where: { tournamentId } })) return 0;
       const confirmed = await tx.registration.count({ where: { tournamentId, status: 'CONFIRMED' } });
       const free = t.maxParticipants - confirmed;
       if (free <= 0) return 0;
@@ -214,6 +281,63 @@ export class RegistrationsService {
       }
       return next.length;
     });
+  }
+
+  private async releaseSlot(registrationId: string, tx?: Parameters<Parameters<PrismaService['$transaction']>[0]>[0], orderId?: string) {
+    const db = tx ?? this.prisma;
+    if (typeof db.tournamentSlot?.findUnique !== 'function') return;
+    const slot = await db.tournamentSlot.findUnique({ where: { registrationId } });
+    if (!slot) return;
+    const released = await db.tournamentSlot.updateMany({
+      where: {
+        id: slot.id, registrationId, status: 'BOOKED',
+        ...(orderId && { registration: { status: 'CANCELLED', orderId } }),
+      },
+      data: { status: 'AVAILABLE', userId: null, registrationId: null, teamName: null, bookedAt: null },
+    });
+    if (released.count && slot.roomId && db.tournamentRoom) {
+      await db.tournamentRoom.updateMany({ where: { id: slot.roomId, status: 'READY' }, data: { status: 'OPEN' } });
+    }
+  }
+
+  /** On room cancellation: refund every paid registration in that room and mark them cancelled. */
+  async cancelRoomRegistrations(roomId: string, reason: string) {
+    if (typeof this.prisma.registration?.findMany !== 'function') return 0;
+    const regs = await this.prisma.registration.findMany({
+      where: { roomId, status: { not: 'CANCELLED' } },
+      include: { order: true, tournament: { select: { titleEn: true, titleHi: true, slug: true } } },
+    });
+    for (const r of regs) {
+      if (r.order?.status === 'PAID' || r.order?.status === 'REFUND_PENDING') {
+        try {
+          await this.payments.requestRefund(r.order.id, undefined, reason, { type: 'SYSTEM' }, true);
+        } catch (error) {
+          const order = await this.prisma.order.findUnique({ where: { id: r.order.id }, select: { status: true } });
+          if (order?.status !== 'REFUNDED') throw error;
+        }
+      } else if (r.order?.status === 'CREATED') {
+        await this.prisma.order.updateMany({ where: { id: r.order.id, status: 'CREATED' }, data: { status: 'CANCELLED', failureReason: reason } });
+      }
+      await this.prisma.registration.updateMany({
+        where: { id: r.id, roomId, orderId: r.orderId },
+        data: { status: 'CANCELLED', cancelReason: reason },
+      });
+      if (typeof this.notifications.writeForUsers === 'function') {
+        await this.notifications
+          .writeForUsers(
+            [r.userId],
+            {
+              titleEn: 'Tournament Room Cancelled',
+              titleHi: 'टूर्नामेंट रूम रद्द हुआ',
+              bodyEn: `${r.tournament.titleEn}: ${reason}`,
+              bodyHi: `${r.tournament.titleHi ?? r.tournament.titleEn}: ${reason}`,
+            },
+            { category: 'TOURNAMENTS', eventKey: 'TOURNAMENT_CANCELLED', push: true, inbox: true, link: `/tournament/${r.tournament.slug}` },
+          )
+          .catch(() => undefined);
+      }
+    }
+    return regs.length;
   }
 
   /** On cancellation: refund every paid registration and release everyone. */
@@ -230,6 +354,12 @@ export class RegistrationsService {
         await this.prisma.order.update({ where: { id: r.order.id }, data: { status: 'CANCELLED', failureReason: 'Tournament cancelled' } });
       }
       await this.prisma.registration.update({ where: { id: r.id }, data: { status: 'CANCELLED', cancelReason: `Tournament cancelled: ${reason}` } });
+    }
+    if (typeof this.prisma.tournamentSlot?.updateMany === 'function') {
+      await this.prisma.tournamentSlot.updateMany({ where: { tournamentId, status: { not: 'CANCELLED' } }, data: { status: 'CANCELLED' } }).catch(() => undefined);
+    }
+    if (typeof this.prisma.tournamentRoom?.updateMany === 'function') {
+      await this.prisma.tournamentRoom.updateMany({ where: { tournamentId, status: { not: 'CANCELLED' } }, data: { status: 'CANCELLED', cancelReason: reason } }).catch(() => undefined);
     }
     return regs.length;
   }

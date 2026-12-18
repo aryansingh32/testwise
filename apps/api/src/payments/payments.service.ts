@@ -680,7 +680,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
 
       if (full) {
         if (order.kind === 'TOURNAMENT_ENTRY') {
-          await tx.registration.updateMany({ where: { id: order.refId, status: { not: 'CANCELLED' } }, data: { status: 'CANCELLED', cancelReason: r.reason } });
+          await tx.registration.updateMany({ where: { id: order.refId, orderId: order.id, status: { not: 'CANCELLED' } }, data: { status: 'CANCELLED', cancelReason: r.reason } });
         } else if (order.kind === 'SERIES_PURCHASE') {
           await tx.enrollment.updateMany({ where: { orderId: order.id }, data: { revokedAt: new Date() } });
         }

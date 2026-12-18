@@ -1,16 +1,17 @@
-import type { CompeteTaxonomyPreferenceDto, TournamentCardDto } from '@testwise/shared';
+import { DUEL_TEAM_SIZES, type CompeteTaxonomyPreferenceDto, type DuelTeamSize, type TournamentCardDto, type TournamentFormat } from '@testwise/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { palette, radius } from '../../theme/tokens';
 import { TournamentCard } from '../TournamentCard';
-import { AppText, Chip, ErrorState, Loading, StateView, arena } from '../ui';
+import { Chip, ErrorState, Loading, StateView, arena } from '../ui';
 
 type Group = 'live' | 'starting_soon' | 'upcoming' | 'registered' | 'past';
+const FORMAT_OPTIONS: TournamentFormat[] = ['MASS', 'KNOCKOUT', 'LEAGUE', 'DUEL'];
 
 interface TestWarsViewProps {
   prefs: CompeteTaxonomyPreferenceDto;
@@ -25,6 +26,8 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
   const paidAllowed = Boolean(config?.['policy.money']?.paidEntryEnabled);
 
   const [group, setGroup] = useState<Group>('upcoming');
+  const [teamSizeFilter, setTeamSizeFilter] = useState<'all' | DuelTeamSize>('all');
+  const [formatFilter, setFormatFilter] = useState<'all' | TournamentFormat>('all');
   const [entryFilter, setEntryFilter] = useState<'FREE' | 'PAID' | undefined>();
   const [sponsoredOnly, setSponsoredOnly] = useState(false);
 
@@ -34,6 +37,8 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
     ...(prefs.subjectId ? { subjectId: prefs.subjectId } : {}),
     ...(prefs.chapterId ? { chapterId: prefs.chapterId } : {}),
     ...(prefs.topicId ? { topicId: prefs.topicId } : {}),
+    ...(teamSizeFilter !== 'all' ? { teamSize: teamSizeFilter } : {}),
+    ...(formatFilter !== 'all' ? { format: formatFilter } : {}),
     ...(entryFilter ? { entryMode: entryFilter } : {}),
     ...(sponsoredOnly ? { fundingSource: 'SPONSOR' } : {}),
   }).toString();
@@ -67,16 +72,58 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
       {(paidAllowed || hubCfg?.sponsoredEventsEnabled) && (
         <PetAnchor id="arena.filters" route="/arena" subTab="test_wars">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-            <Chip theme={arena} label={t('arena.freeOnly')} active={entryFilter === 'FREE'} onPress={() => setEntryFilter(entryFilter === 'FREE' ? undefined : 'FREE')} />
+            <Chip theme={arena} compact label={t('arena.freeOnly')} active={entryFilter === 'FREE'} onPress={() => setEntryFilter(entryFilter === 'FREE' ? undefined : 'FREE')} />
             {paidAllowed && (
-              <Chip theme={arena} label={t('arena.paidOnly')} active={entryFilter === 'PAID'} onPress={() => setEntryFilter(entryFilter === 'PAID' ? undefined : 'PAID')} />
+              <Chip theme={arena} compact label={t('arena.paidOnly')} active={entryFilter === 'PAID'} onPress={() => setEntryFilter(entryFilter === 'PAID' ? undefined : 'PAID')} />
             )}
             {hubCfg?.sponsoredEventsEnabled && (
-              <Chip theme={arena} label={t('compete.testWars.sponsored')} active={sponsoredOnly} onPress={() => setSponsoredOnly((v) => !v)} />
+              <Chip theme={arena} compact label={t('compete.testWars.sponsored')} active={sponsoredOnly} onPress={() => setSponsoredOnly((v) => !v)} />
             )}
           </ScrollView>
         </PetAnchor>
       )}
+
+      {/* Team Size Filters (All / 1vs1 / 2vs2 / 3vs3 / 4vs4) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        <Chip
+          theme={arena}
+          compact
+          label={t('tournament.teamSizes.all')}
+          active={teamSizeFilter === 'all'}
+          onPress={() => setTeamSizeFilter('all')}
+        />
+        {DUEL_TEAM_SIZES.map((sz) => (
+          <Chip
+            key={sz}
+            theme={arena}
+            compact
+            label={t(`tournament.teamSizes.${sz}`)}
+            active={teamSizeFilter === sz}
+            onPress={() => setTeamSizeFilter((cur) => (cur === sz ? 'all' : sz))}
+          />
+        ))}
+      </ScrollView>
+
+      {/* Format Filters */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        <Chip
+          theme={arena}
+          compact
+          label={t('tournament.allFormats')}
+          active={formatFilter === 'all'}
+          onPress={() => setFormatFilter('all')}
+        />
+        {FORMAT_OPTIONS.map((fmt) => (
+          <Chip
+            key={fmt}
+            theme={arena}
+            compact
+            label={t(`tournament.formats.${fmt}`)}
+            active={formatFilter === fmt}
+            onPress={() => setFormatFilter((cur) => (cur === fmt ? 'all' : fmt))}
+          />
+        ))}
+      </ScrollView>
 
       {listQ.isLoading ? (
         <View style={styles.pad}><Loading theme={arena} /></View>
@@ -90,11 +137,13 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
               icon="trophy-outline"
               title={t('arena.empty')}
               action={
-                prefs.examId || prefs.subjectId || entryFilter || sponsoredOnly
+                prefs.examId || prefs.subjectId || entryFilter || sponsoredOnly || teamSizeFilter !== 'all' || formatFilter !== 'all'
                   ? t('compete.taxonomy.reset')
                   : undefined
               }
               onAction={() => {
+                setTeamSizeFilter('all');
+                setFormatFilter('all');
                 setEntryFilter(undefined);
                 setSponsoredOnly(false);
                 onClearTaxonomy();

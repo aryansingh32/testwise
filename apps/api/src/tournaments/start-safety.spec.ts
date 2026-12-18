@@ -27,3 +27,15 @@ it('permits the transition check when actual net funding exactly covers the adve
   await start();
   expect(tx.tournament.updateMany).toHaveBeenCalledTimes(1);
 });
+
+it('leaves every scheduled room untouched before its start time', async () => {
+  const prisma = {
+    tournamentRoom: {
+      findMany: async () => [{ id: 'room', status: 'OPEN', startsAt: new Date(Date.now() + 60_000), slots: [] }],
+    },
+    $transaction: jest.fn(),
+  };
+  const service = new TournamentsService(prisma as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never, {} as never);
+  await expect((service as any).prepareRoomsForStart('t')).rejects.toThrow('scheduled start time');
+  expect(prisma.$transaction).not.toHaveBeenCalled();
+});

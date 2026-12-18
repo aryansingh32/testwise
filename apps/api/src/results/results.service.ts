@@ -1,5 +1,5 @@
 import { WalletService } from '../wallet/wallet.service';
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import type { Prisma, ResultEntry } from '@prisma/client';
 import { formatRupees, type LeaderboardRowDto, type PrizeTier, type TournamentResultDto } from '@testwise/shared';
 import { randomBytes } from 'crypto';
@@ -11,6 +11,7 @@ import { publicName, XpService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
 import { rankEntries } from '../attempts/scoring';
 import { Account, LedgerService } from '../payments/ledger.service';
+import { PaymentsService } from '../payments/payments.service';
 
 type Override = { disqualified: boolean; dqReason: string | null; adjustment: number; adjustReason: string | null };
 
@@ -24,7 +25,23 @@ export class ResultsService {
     private readonly xp: XpService,
     private readonly ledger: LedgerService,
     private readonly wallet: WalletService,
+    @Optional() private readonly payments?: PaymentsService,
   ) {}
+
+  private topTie<T extends { score: number; adjustment?: number; disqualified?: boolean }>(entries: T[]): T[] {
+    const active = entries.filter((e) => !e.disqualified);
+    const score = (entry: T) => entry.score + (entry.adjustment ?? 0);
+    const best = active.reduce((top, entry) => Math.max(top, score(entry)), -Infinity);
+    const tied = active.filter((entry) => score(entry) === best);
+    return tied.length > 1 ? tied : [];
+  }
+
+  private async hasTieRefundAudit(tournamentId: string, versionId: string): Promise<boolean> {
+    return Boolean(await this.prisma.auditEvent.findFirst({
+      where: { entityType: 'Tournament', entityId: tournamentId, action: 'results.tie_refund', meta: { path: ['versionId'], equals: versionId } },
+      select: { id: true },
+    }));
+  }
 
   private async names(userIds: string[]) {
     const [users, policy, age] = await Promise.all([
@@ -146,16 +163,86 @@ export class ResultsService {
     const v = await this.currentVersion(tournamentId);
     if (!v || v.status !== 'PROVISIONAL') throw new ConflictException('Generate provisional results first');
     const xpCfg = await this.config.get('gamification.xp');
+    const ties = t.refundOnTie && t.entryMode === 'PAID' ? this.topTie(v.entries) : [];
     await this.prisma.$transaction(async (tx) => {
-      await tx.resultVersion.update({ where: { id: v.id }, data: { status: 'FINAL', publishedAt: new Date(), publishedById: actor.id ?? null } });
-      await tx.tournament.update({ where: { id: tournamentId }, data: { status: 'FINAL', resultsFinalizedAt: new Date() } });
+      await tx.$queryRaw`SELECT id FROM "ResultVersion" WHERE id = ${v.id} FOR UPDATE`;
+      const claimed = await tx.tournament.updateMany({
+        where: { id: tournamentId, status: 'IN_REVIEW' },
+        data: { status: 'FINAL', resultsFinalizedAt: new Date() },
+      });
+      if (!claimed.count) throw new ConflictException('Results can no longer be finalised');
+      const version = await tx.resultVersion.updateMany({ where: { id: v.id, status: 'PROVISIONAL' }, data: { status: 'FINAL', publishedAt: new Date(), publishedById: actor.id ?? null } });
+      if (!version.count) throw new ConflictException('Generate provisional results first');
+      if (ties.length) await tx.resultEntry.updateMany({
+        where: { versionId: v.id, userId: { in: ties.map((entry) => entry.userId) }, rewardStatus: 'ELIGIBLE' },
+        data: { rewardStatus: 'WITHHELD' },
+      });
       for (const e of v.entries.filter((x) => x.rank != null && x.rank <= 10)) {
         await this.xp.award(e.userId, xpCfg.top10TournamentBonus, 'top10', tournamentId, tx);
       }
       await this.audit.log(actor, { action: 'results.finalize', entityType: 'Tournament', entityId: tournamentId, before: { status: 'IN_REVIEW' }, after: { status: 'FINAL', version: v.version } }, tx);
     });
+    const tieRefund = ties.length ? await this.refundTiedEntries(tournamentId, actor) : null;
     await this.notifications.eventToTournament('RESULTS_FINAL', tournamentId, { tournament: { en: t.titleEn, hi: t.titleHi } }, { link: `/tournament/${t.slug}/results` });
-    return { ok: true, version: v.version };
+    return { ok: true, version: v.version, tieRefunded: Boolean(tieRefund?.complete), refundPending: tieRefund?.pending ?? 0 };
+  }
+
+  /** Refund verified top-score ties after publication. Failed or pending orders can be retried. */
+  async refundTiedEntries(tournamentId: string, actor: AuditActor) {
+    const t = await this.prisma.tournament.findUnique({ where: { id: tournamentId } });
+    if (!t) throw new NotFoundException('Tournament not found');
+    const v = await this.currentVersion(tournamentId);
+    if (!v || v.status !== 'FINAL') throw new ConflictException('Finalise the results before refunding tied entries');
+    const tiedUserIds = this.topTie(v.entries).map((entry) => entry.userId);
+    if (!tiedUserIds.length) throw new ConflictException('The final results have no top-score tie');
+    if (!this.payments) throw new ConflictException('Payments service unavailable to process tie refunds');
+
+    const orders = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "ResultVersion" WHERE id = ${v.id} FOR UPDATE`;
+      const current = await tx.resultVersion.findUniqueOrThrow({ where: { id: v.id }, select: { status: true } });
+      if (current.status !== 'FINAL') throw new ConflictException('Results are no longer final');
+      const entries = await tx.resultEntry.findMany({
+        where: { versionId: v.id, userId: { in: tiedUserIds } },
+        select: { rewardStatus: true },
+      });
+      if (entries.some((e) => ['APPROVED', 'PAID'].includes(e.rewardStatus))) {
+        throw new ConflictException('Reverse approved rewards before refunding these entries');
+      }
+      const registrations = await tx.registration.findMany({
+        where: { tournamentId, userId: { in: tiedUserIds }, order: { status: { in: ['PAID', 'REFUND_PENDING'] } } },
+        select: { order: { select: { id: true } } },
+      });
+      if (registrations.length) {
+        await tx.resultEntry.updateMany({
+          where: { versionId: v.id, userId: { in: tiedUserIds }, rewardStatus: 'ELIGIBLE' },
+          data: { rewardStatus: 'WITHHELD' },
+        });
+        await this.audit.log(actor, {
+          action: 'results.tie_refund_started', entityType: 'Tournament', entityId: tournamentId, meta: { versionId: v.id },
+        }, tx);
+      }
+      return registrations.flatMap((row) => row.order ? [row.order.id] : []);
+    });
+
+    if (!orders.length) {
+      const complete = await this.hasTieRefundAudit(tournamentId, v.id);
+      return { refunded: 0, pending: 0, complete, message: 'No paid tied entries remain to refund.' };
+    }
+    for (const orderId of orders) {
+      await this.payments.requestRefund(orderId, undefined, `Same-score tie refund: ${t.titleEn}`, actor, true)
+        .catch(() => undefined);
+    }
+    const refunded = await this.prisma.order.count({ where: { id: { in: orders }, status: 'REFUNDED' } });
+    const pending = orders.length - refunded;
+    if (!pending) {
+      await this.audit.log(actor, {
+        action: 'results.tie_refund', entityType: 'Tournament', entityId: tournamentId, meta: { versionId: v.id, refunded },
+      });
+    }
+    return {
+      refunded, pending, complete: pending === 0,
+      message: pending ? `${pending} refunds still need processing. Retry to check their status.` : `Refunded ${refunded} tied entries.`,
+    };
   }
 
   /** Controlled reopening of final results. Blocked once any reward is paid. */
@@ -168,6 +255,11 @@ export class ResultsService {
         await tx.$queryRaw`SELECT id FROM "ResultVersion" WHERE id = ${v.id} FOR UPDATE`;
         const current = await tx.resultVersion.findUniqueOrThrow({ where: { id: v.id }, include: { entries: true } });
         if (current.status !== 'FINAL') throw new ConflictException('Results are no longer final');
+        const tieRefund = await tx.auditEvent.findFirst({
+          where: { entityType: 'Tournament', entityId: tournamentId, action: 'results.tie_refund_started', meta: { path: ['versionId'], equals: v.id } },
+          select: { id: true },
+        });
+        if (tieRefund) throw new ConflictException('Results cannot be reopened after a tie refund has begun');
         if (current.entries.some((e) => e.rewardStatus === 'PAID' || e.rewardStatus === 'APPROVED')) {
           throw new ConflictException('Rewards have been approved or paid; reverse them before reopening');
         }
@@ -278,8 +370,24 @@ export class ResultsService {
     const myAttempt = meRow ? null : await this.prisma.attempt.findFirst({ where: { tournamentId: t.id, userId } });
     const participants = rows.filter((r) => !r.disqualified).length;
     const percentileLive = meRow && resultStatus === 'LIVE' && meRow.rank && participants > 1 ? Math.round(((participants - meRow.rank) / (participants - 1)) * 10000) / 100 : null;
+    const refundOnTie = Boolean((t as { refundOnTie?: boolean }).refundOnTie);
+    const tiedUser = this.topTie(rows).some((row) => row.userId === userId);
+    const tieDetected = tiedUser;
+    const tieRefunded = tiedUser && resultStatus === 'FINAL' && Boolean(await this.prisma.registration.findFirst({
+      where: {
+        tournamentId: t.id, userId,
+        order: { status: 'REFUNDED', refunds: { some: { status: 'PROCESSED', reason: { startsWith: 'Same-score tie refund:' } } } },
+      },
+      select: { id: true },
+    }));
+    const refundNote = tieRefunded
+      ? 'Top scores tied — entry fees were 100% refunded.'
+      : tieDetected && refundOnTie && t.entryMode === 'PAID' && resultStatus === 'PROVISIONAL'
+        ? 'Top scores tied — 100% entry fee refund applies on finalisation.'
+        : null;
     return {
       tournamentId: t.id, slug: t.slug, titleEn: t.titleEn, titleHi: t.titleHi, status: t.status, resultStatus,
+      refundOnTie, tieDetected, tieRefunded, refundNote,
       version: v?.version ?? null, publishedAt: v?.publishedAt.toISOString() ?? null,
       verifyUrl: v?.status === 'FINAL' ? `${base}/verify/${v.verifyCode}` : null,
       appealDeadline: v && v.status === 'PROVISIONAL' ? new Date(v.publishedAt.getTime() + policy.appealWindowHours * 3_600_000).toISOString() : null,
@@ -326,15 +434,30 @@ export class ResultsService {
       this.prisma.registration.count({ where: { tournamentId, status: 'CONFIRMED' } }),
       this.prisma.attempt.findMany({ where: { tournamentId, status: 'IN_PROGRESS' }, orderBy: { startedAt: 'asc' }, take: 1000, select: { id: true, startedAt: true, user: { select: { displayName: true, email: true } } } }),
     ]);
+    const refundOnTie = Boolean((t as { refundOnTie?: boolean }).refundOnTie);
+    const entries = (v?.entries ?? []).sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9));
+    const tieDetected = this.topTie(entries).length > 0;
+    const tieRefunded = tieDetected && !!v && await this.hasTieRefundAudit(t.id, v.id);
+    const refundNote = tieRefunded
+      ? 'Tie refund completed — entry fees returned to participants.'
+      : tieDetected && refundOnTie && t.entryMode === 'PAID'
+        ? v?.status === 'FINAL'
+          ? 'Check or retry refunds for tied paid entries.'
+          : 'Finalising results triggers refunds for paid entries with the top score.'
+        : tieDetected
+          ? 'Top contestants tied with the same score.'
+          : null;
     return {
-      tournament: { id: t.id, titleEn: t.titleEn, status: t.status, slug: t.slug, fundingSource: t.fundingSource },
+      tournament: { id: t.id, titleEn: t.titleEn, status: t.status, slug: t.slug, fundingSource: t.fundingSource, refundOnTie },
+      refundOnTie,
+      tieDetected,
+      tieRefunded,
+      refundNote,
       counts: { registered, inProgress: live, submitted },
       activeAttempts,
       current: v ? { id: v.id, version: v.version, status: v.status, verifyCode: v.verifyCode, publishedAt: v.publishedAt } : null,
       versions,
-      entries: (v?.entries ?? [])
-        .sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9))
-        .map((e) => ({ ...e, user: byId.get(e.userId) ?? null, integrity: flags.get(e.attemptId) ?? {} })),
+      entries: entries.map((e) => ({ ...e, user: byId.get(e.userId) ?? null, integrity: flags.get(e.attemptId) ?? {} })),
     };
   }
 

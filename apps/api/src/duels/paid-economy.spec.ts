@@ -45,6 +45,45 @@ describe('paid duel entry funding', () => {
   });
 });
 
+describe('scheduled Stake Duel rooms', () => {
+  it('refunds each member of both sides once when a team match ties', async () => {
+    const seats = [
+      { cycle: 2, side: 'A', slotNumber: 1, userId: 'a1' },
+      { cycle: 2, side: 'A', slotNumber: 2, userId: 'a2' },
+      { cycle: 2, side: 'B', slotNumber: 3, userId: 'b1' },
+      { cycle: 2, side: 'B', slotNumber: 4, userId: 'b2' },
+      { cycle: 1, side: 'A', slotNumber: 1, userId: 'previous' },
+    ];
+    const room = { id: 'room', cycle: 2, teamSize: 2, entryCoins: 20, prizeCoins: 80, seats };
+    const tx = { duelRoom: { updateMany: jest.fn().mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 }) } };
+    const prisma = {
+      duelRoom: { findUnique: jest.fn().mockResolvedValue(room) },
+      $transaction: jest.fn(async (fn) => fn(tx)),
+    };
+    const wallet = { settings: jest.fn().mockResolvedValue({ coinValuePaise: 10 }), refundDuelEntry: jest.fn() };
+    const notifications = { event: jest.fn().mockResolvedValue(undefined) };
+    const service = new PaidDuelsService(prisma as never, {} as never, wallet as never, {} as never, notifications as never, {} as never);
+    await expect(service.settle('duel', 'DRAW')).resolves.toMatchObject({ winnerSide: 'DRAW', prize: 0 });
+    await expect(service.settle('duel', 'DRAW')).resolves.toBeNull();
+    expect(wallet.refundDuelEntry.mock.calls.map((call) => call.slice(1, 4))).toEqual([
+      ['a1', 'room', 2], ['a2', 'room', 2], ['b1', 'room', 2], ['b2', 'room', 2],
+    ]);
+  });
+
+  it('leaves the linked duel untouched when its scheduled room cannot be claimed', async () => {
+    const updateMany = jest.fn().mockResolvedValue({ count: 0 });
+    const update = jest.fn();
+    const tx = { $queryRaw: jest.fn(), duelRoom: { updateMany }, duel: { update } };
+    const prisma = { $transaction: jest.fn(async (fn) => fn(tx)) };
+    const service = new PaidDuelsService(prisma as never, {} as never, {} as never, {} as never, {} as never, {} as never);
+    await expect(service.startRoom('room', 'duel', { status: 'ACTIVE' })).resolves.toBeNull();
+    expect(updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ id: 'room', duelId: 'duel', status: 'MATCHED' }),
+    }));
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
 describe('level curve', () => {
   it('starts at level 1 and slows down', () => {
     expect(levelForXp(0, 100).level).toBe(1);

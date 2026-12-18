@@ -54,12 +54,14 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
   const remainingSeats = Math.max(0, maxP - joinedP);
   const bannerUri = resolveMediaUrl(t.bannerImageUrl);
   const reward = t.prizePoolPaise > 0 ? formatRupees(t.prizePoolPaise) : L(t.topRewardEn, t.topRewardHi);
-  const actionLabel =
-    t.status === 'LIVE'
+  const cancelled = t.status === 'CANCELLED';
+  const actionLabel = cancelled
+    ? tr('tournament.cancelled')
+    : t.status === 'LIVE'
       ? (t.isRegistered ? tr('compete.joinNow') : tr('compete.viewDetails'))
       : t.isRegistered
         ? tr('compete.registered')
-        : ['FINAL', 'CLOSED', 'REWARDS_APPROVED', 'CANCELLED'].includes(t.status)
+        : ['FINAL', 'CLOSED', 'REWARDS_APPROVED'].includes(t.status)
           ? tr('compete.viewResults')
           : tr('tournament.register');
 
@@ -81,15 +83,21 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
         )}
         <View style={styles.row}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', flex: 1, gap: 6 }}>
-            {t.status === 'LIVE' ? (
+            {cancelled ? (
+              <Pill label={tr('tournament.refundedBadge')} color={palette.red} textColor="#FFFFFF" icon="return-up-back" />
+            ) : t.status === 'LIVE' ? (
               <Pill label={tr('tournament.live')} color={palette.red} icon="radio-button-on" />
             ) : (
               <Pill label={tr(`tournament.formats.${t.format}`)} color="rgba(255,255,255,0.18)" />
             )}
+            {t.teamSize && <Pill label={t.teamSize} color={palette.amber} />}
+            {(t.roomCount ?? 0) > 1 && (
+              <Pill label={tr('tournament.nRooms', { count: t.roomCount })} color="rgba(59,130,246,0.28)" textColor="#93C5FD" />
+            )}
             {t.exam && <Pill label={L(t.exam.nameEn, t.exam.nameHi) ?? ''} color="rgba(255,255,255,0.12)" />}
             {t.subject && <Pill label={L(t.subject.nameEn, t.subject.nameHi) ?? ''} color="rgba(255,255,255,0.12)" />}
             {t.sponsorName && <Pill label={t.sponsorName} color="rgba(245,158,11,0.22)" textColor="#FDE68A" />}
-            {t.isRegistered && <Pill label={tr('compete.registered')} color="rgba(16,185,129,0.25)" textColor="#6EE7B7" />}
+            {t.isRegistered && !cancelled && <Pill label={tr('compete.registered')} color="rgba(16,185,129,0.25)" textColor="#6EE7B7" />}
           </View>
           <AppText weight="extrabold" size={12} color={t.entryMode === 'FREE' ? '#6EE7B7' : '#FCD34D'}>
             {t.entryMode === 'FREE' ? tr('common.free') : coinPrice(t.entryFeePaise)}
@@ -130,8 +138,8 @@ export function TournamentCard({ t, width }: { t: TournamentCardDto; width?: num
                   </AppText>
                 </View>
               )}
-              <View style={styles.ctaChip}>
-                <AppText weight="bold" size={11} color={palette.ink}>{actionLabel}</AppText>
+              <View style={[styles.ctaChip, cancelled && styles.ctaChipCancelled]}>
+                <AppText weight="bold" size={11} color={cancelled ? '#FCA5A5' : palette.ink}>{actionLabel}</AppText>
               </View>
             </View>
           </View>
@@ -163,4 +171,5 @@ const styles = StyleSheet.create({
   barFill: { height: '100%', borderRadius: 3, backgroundColor: palette.amber },
   clock: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
   ctaChip: { backgroundColor: palette.amber, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  ctaChipCancelled: { backgroundColor: 'rgba(239,68,68,0.22)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.4)' },
 });

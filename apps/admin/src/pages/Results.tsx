@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatRupees } from '@testwise/shared';
-import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Badge, Button, Card, Empty, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, QueryNotice, statusTone, Table, Textarea } from '../components/ui';
@@ -16,12 +16,16 @@ interface ProctorReview {
   events: { id: string; type: string; meta: unknown; at: string; clientAt: string | null; platform: string | null; appVersion: string | null; osVersion: string | null; deviceModel: string | null; riskPoints: number }[];
 }
 interface AdminResults {
-  tournament: { id: string; titleEn: string; status: string; slug: string; fundingSource: string };
+  tournament: { id: string; titleEn: string; status: string; slug: string; fundingSource: string; refundOnTie?: boolean };
   counts: { registered: number; inProgress: number; submitted: number };
   activeAttempts: { id: string; startedAt: string; user: { displayName: string; email: string | null } }[];
   current: { id: string; version: number; status: string; verifyCode: string; publishedAt: string } | null;
   versions: { id: string; version: number; status: string; notes: string | null; publishedAt: string }[];
   entries: Entry[];
+  refundOnTie?: boolean;
+  tieDetected?: boolean;
+  tieRefunded?: boolean;
+  refundNote?: string | null;
 }
 
 const rewardTone = (s: string) => (({ ELIGIBLE: 'amber', APPROVED: 'violet', PAID: 'green', WITHHELD: 'red', NONE: 'gray' }) as const)[s as 'NONE'] ?? 'gray';
@@ -55,7 +59,30 @@ export function ResultsPage() {
   const refresh = () => void qc.invalidateQueries({ queryKey: ['results', id] });
 
   const generate = useMutation({ mutationFn: () => api(`/v1/admin/results/${id}/generate`, { method: 'POST' }), onSuccess: refresh });
-  const finalize = useMutation({ mutationFn: () => api(`/v1/admin/results/${id}/finalize`, { method: 'POST' }), onSuccess: refresh });
+  const finalize = useMutation({
+    mutationFn: () => api<{ refundPending?: number }>(`/v1/admin/results/${id}/finalize`, { method: 'POST' }),
+    onSuccess: (result) => {
+      const pending = result?.refundPending ?? 0;
+      if (pending) setStatusNote(`Results finalised. ${pending} tie refunds still need processing.`);
+      refresh();
+    },
+  });
+  const refundTie = useMutation({
+    mutationFn: () =>
+      api<{ refunded?: number; refundedCount?: number; message?: string }>(`/v1/admin/results/${id}/refund-tie`, {
+        method: 'POST',
+      }),
+    onSuccess: (res) => {
+      const count = res?.refunded ?? res?.refundedCount;
+      setStatusNote(
+        res?.message ||
+          (typeof count === 'number'
+            ? `Refunded ${count} tied entr${count === 1 ? 'y' : 'ies'}.`
+            : 'Tied entries refunded successfully.'),
+      );
+      refresh();
+    },
+  });
   const reopen = useMutation({
     mutationFn: (reason: string) => api(`/v1/admin/results/${id}/reopen`, { method: 'POST', json: { reason: reason.trim() } }),
     onSuccess: () => {
@@ -133,7 +160,13 @@ export function ResultsPage() {
     warnStudent.reset();
     setPromptModal({ kind, title, label, placeholder });
   };
-  const anyPending = generate.isPending || finalize.isPending || reopen.isPending || rewards.isPending;
+  const anyPending = generate.isPending || finalize.isPending || reopen.isPending || rewards.isPending || refundTie.isPending;
+  const refundOnTie = Boolean(data.refundOnTie ?? t.refundOnTie);
+  const tieRefunded = Boolean(data.tieRefunded);
+  const activeEntries = data.entries.filter((e) => !e.disqualified);
+  const topScore = activeEntries.length > 0 ? Math.max(...activeEntries.map((e) => e.score + e.adjustment)) : null;
+  const topTieCount = topScore !== null ? activeEntries.filter((e) => e.score + e.adjustment === topScore).length : 0;
+  const tieDetected = typeof data.tieDetected === 'boolean' ? data.tieDetected : topTieCount >= 2;
 
   return (
     <>
@@ -143,6 +176,7 @@ export function ResultsPage() {
         subtitle={`${data.counts.registered} registered · ${data.counts.inProgress} writing now · ${data.counts.submitted} submitted`}
         actions={<>
           <Badge tone={statusTone(t.status)}>{t.status.replace('_', ' ')}</Badge>
+          {refundOnTie && <Badge tone="blue">Refund on tie</Badge>}
           {data.current && <Badge tone={data.current.status === 'FINAL' ? 'green' : 'amber'}>v{data.current.version} {data.current.status}</Badge>}
           {data.current?.status === 'FINAL' && (
             <a
@@ -156,6 +190,57 @@ export function ResultsPage() {
           )}
         </>}
       />
+
+      {(tieDetected || tieRefunded) && (
+        <div
+          role="alert"
+          className={`mb-4 rounded-2xl border p-4 text-sm ${
+            tieRefunded
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              : 'border-amber-300 bg-amber-50 text-amber-900'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              {tieRefunded ? (
+                <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-700" />
+              ) : (
+                <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-700" />
+              )}
+              <div>
+                <p className="font-bold">
+                  {tieRefunded
+                    ? 'Same-score tie detected — tied entries refunded'
+                    : 'Same-score tie detected among top contestants'}
+                </p>
+                <p className="mt-0.5 text-xs opacity-90">
+                  {data.refundNote ||
+                    (tieRefunded
+                      ? 'Entry fees for tied participants have been refunded to their accounts.'
+                      : refundOnTie
+                        ? 'Finalising results triggers refunds for paid entries with the top score.'
+                        : 'Top scores are tied. You can refund tied entries below if applicable.')}
+                </p>
+              </div>
+            </div>
+            {!tieRefunded && data.current?.status === 'FINAL' && can('finance.write') && (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={anyPending}
+                onClick={() => {
+                  if (window.confirm('Refund entry fees for tied contestants? This action is recorded in the ledger and audit log.')) {
+                    refundTie.mutate();
+                  }
+                }}
+              >
+                <RotateCcw size={14} /> {refundTie.isPending ? 'Refunding…' : 'Refund tied entries'}
+              </Button>
+            )}
+          </div>
+          {refundTie.error ? <div className="mt-3"><ErrorBox error={refundTie.error} /></div> : null}
+        </div>
+      )}
 
       {can('results.write') && (
         <Card className="mb-6">

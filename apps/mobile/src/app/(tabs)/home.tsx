@@ -419,12 +419,16 @@ function QuickActions() {
   const { t } = useTranslation();
   const { config } = useSession();
   const flags = config?.['features.flags'];
+  const showStakeDuels = flags?.duels !== false && config?.['duels.paid']?.enabled
+    && config?.['wallet.settings']?.enabled !== false
+    && config?.['compete.hub']?.modeVisibility.stake_duel !== false;
   const funnelForKey = (key: string): string | undefined =>
-    key === 'contest' ? 'contest' : key === 'battle' ? 'quiz_battle' : key === 'practice' ? 'series_purchase' : undefined;
+    ({ contest: 'contest', battle: 'quiz_battle', stake: 'coin_duel', practice: 'series_purchase' } as Record<string, string>)[key];
   // Most useful first; whatever the admin has switched off drops out, and all enabled tiles render cleanly in compact rows.
   const tiles = ([
     flags?.store !== false && { key: 'practice', icon: 'book' as const, color: palette.blue, onPress: () => router.push('/store') },
-    flags?.tournaments !== false && { key: 'contest', icon: 'trophy' as const, color: palette.amber, onPress: () => router.push('/arena') },
+    showStakeDuels && { key: 'stake', icon: 'flash-outline' as const, color: palette.amber, onPress: () => router.push({ pathname: '/arena', params: { tab: 'stake_duel' } }) },
+    flags?.tournaments !== false && { key: 'contest', icon: 'trophy' as const, color: palette.amber, onPress: () => router.push({ pathname: '/arena', params: { tab: 'test_wars' } }) },
     flags?.duels !== false && { key: 'battle', icon: 'flash' as const, color: palette.violet, onPress: () => router.push({ pathname: '/arena', params: { tab: 'duels' } }) },
     { key: 'mistakes', icon: 'refresh' as const, color: palette.green, onPress: () => router.push('/mistakes') },
     { key: 'results', icon: 'document-text' as const, color: '#0EA5E9', onPress: () => router.push('/tests') },
@@ -609,7 +613,7 @@ function Section({
             </AppText>
             <PetAnchor id="home.tournaments_all" route="/home" label={t('common.seeAll')} funnel="contest">
               <Pressable
-                onPress={() => router.push('/arena')}
+                onPress={() => router.push({ pathname: '/arena', params: { tab: 'test_wars' } })}
                 hitSlop={{ top: 12, bottom: 12, left: 10, right: 10 }}
                 accessibilityRole="button"
                 style={styles.seeAllBtn}

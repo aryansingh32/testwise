@@ -3,8 +3,11 @@ import {
   pickLang,
   type CompeteRecommendationDto,
   type DuelFinishedDto,
+  type DuelPlayerDto,
   type DuelResultDetailDto,
   type DuelResultQuestionReviewDto,
+  type DuelTeamSize,
+  type PaidDuelRoomSummaryDto,
 } from '@testwise/shared';
 
 const fmtPts = (n: number) => String(Math.round(n * 100) / 100);
@@ -20,12 +23,18 @@ import { useSession } from '../../lib/session';
 import { palette, radius, type Theme } from '../../theme/tokens';
 import { CoinIcon } from '../CoinIcon';
 import { QuestionContentRenderer } from '../QuestionContentRenderer';
-import { AppText, Avatar, Button, Loading, MIN_TOUCH_TARGET, arena as arenaTheme } from '../ui';
+import { AppText, Avatar, Button, Loading, MIN_TOUCH_TARGET, Pill, arena as arenaTheme } from '../ui';
 import { fmtCoins, useCoinName } from '../Wallet';
 
 interface BattleResultViewProps {
   duelId: string;
   initialFinished?: DuelFinishedDto;
+  teamSize?: DuelTeamSize;
+  yourSide?: 'A' | 'B';
+  teams?: PaidDuelRoomSummaryDto['teams'];
+  teammates?: DuelPlayerDto[];
+  opponents?: DuelPlayerDto[];
+  playerScores?: Array<{ pid: string; name: string; side: 'A' | 'B'; score: number; accuracyPct?: number }>;
   theme?: Theme;
   rematchState?: 'idle' | 'waiting' | 'offered' | 'declined';
   offerFrom?: string | null;
@@ -39,6 +48,12 @@ interface BattleResultViewProps {
 export function BattleResultView({
   duelId,
   initialFinished,
+  teamSize: propTeamSize,
+  yourSide: propYourSide,
+  teams,
+  teammates: propTeammates,
+  opponents: propOpponents,
+  playerScores: propPlayerScores,
   theme = arenaTheme,
   rematchState = 'idle',
   offerFrom,
@@ -79,9 +94,19 @@ export function BattleResultView({
       ? subjectRatingAfter - subjectRatingBefore
       : null;
   const xpEarned = detail?.xpEarned ?? initialFinished?.xpEarned ?? 0;
-  const isPaid = detail?.isPaid ?? false;
+  const isPaid = detail?.isPaid ?? Boolean(initialFinished?.paidSettlement);
   const isGhost = detail?.isGhost ?? initialFinished?.isGhost ?? false;
   const paidSettlement = detail?.paidSettlement ?? initialFinished?.paidSettlement ?? null;
+  const teamSize = detail?.teamSize ?? initialFinished?.teamSize ?? propTeamSize;
+  const isTeamMatch = Boolean(teamSize && teamSize !== '1vs1');
+  const yourSide = detail?.yourSide ?? initialFinished?.yourSide ?? propYourSide ?? 'A';
+  const oppSide: 'A' | 'B' = yourSide === 'A' ? 'B' : 'A';
+  const teammates = detail?.teammates ?? initialFinished?.teammates ?? propTeammates ?? [];
+  const opponents = detail?.opponents ?? initialFinished?.opponents ?? propOpponents ?? [];
+  const playerScores = detail?.playerScores ?? initialFinished?.playerScores ?? propPlayerScores ?? [];
+  const isTieRefund =
+    isPaid &&
+    (outcome === 'DRAW' || paidSettlement?.outcomeType === 'DRAW_REFUND');
   const rec: CompeteRecommendationDto | null =
     detail?.recommendation && detail.recommendation.dismissKey !== dismissedRecKey
       ? detail.recommendation
@@ -201,6 +226,9 @@ export function BattleResultView({
           <AppText weight="extrabold" size={26} color={outcomeColor} style={{ textAlign: 'center', letterSpacing: -0.3 }}>
             {headline}
           </AppText>
+          {isTeamMatch && teamSize && (
+            <Pill label={`${teamSize} · ${t('duels.yourTeam')} (${teams?.[yourSide].name ?? (yourSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))})`} color="rgba(245,158,11,0.2)" textColor={dark ? '#FDE68A' : '#92400E'} />
+          )}
           {(detail?.exam || subjectLabel) && (
             <AppText size={13} color={mutedText} style={{ textAlign: 'center' }}>
               {[
@@ -230,7 +258,9 @@ export function BattleResultView({
             <View style={styles.playerCol}>
               <Avatar name={user?.displayName ?? 'You'} uri={user?.avatarUrl} size={52} />
               <AppText weight="bold" size={13} theme={theme} numberOfLines={1}>
-                {user?.displayName ?? 'You'}
+                {isTeamMatch
+                  ? `${t('duels.yourTeam')} (${teams?.[yourSide].name ?? (yourSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))})`
+                  : user?.displayName ?? 'You'}
               </AppText>
               <AppText numeric weight="extrabold" size={26} color={won ? greenInk : theme.text}>
                 {fmtPts(scores.you)}
@@ -251,7 +281,9 @@ export function BattleResultView({
                 size={52}
               />
               <AppText weight="bold" size={13} theme={theme} numberOfLines={1}>
-                {opponent?.name ?? 'Opponent'}
+                {isTeamMatch
+                  ? `${t('duels.opponentTeam')} (${teams?.[oppSide].name ?? (oppSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))})`
+                  : opponent?.name ?? 'Opponent'}
               </AppText>
               <AppText numeric weight="extrabold" size={26} color={lost ? amberInk : theme.text}>
                 {fmtPts(scores.opponent)}
@@ -289,6 +321,97 @@ export function BattleResultView({
           )}
         </View>
       </PetAnchor>
+
+      {/* Team Roster & Individual Scoreboard (2vs2 / 3vs3 / 4vs4) */}
+      {isTeamMatch && (playerScores.length > 0 || teammates.length > 0 || opponents.length > 0) && (
+        <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, gap: 12 }]}>
+          <View style={styles.splitRow}>
+            <AppText weight="extrabold" size={15} theme={theme}>
+              {t('duels.teamScoreboard')}
+            </AppText>
+            {teamSize && <Pill label={teamSize} color={palette.amber} />}
+          </View>
+
+          {([
+            {
+              side: yourSide,
+              title: `${t('duels.yourTeam')} · ${teams?.[yourSide].name ?? (yourSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))}`,
+              accent: greenInk,
+              total: scores.you,
+              roster: teammates,
+            },
+            {
+              side: oppSide,
+              title: `${t('duels.opponentTeam')} · ${teams?.[oppSide].name ?? (oppSide === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))}`,
+              accent: amberInk,
+              total: scores.opponent,
+              roster: opponents,
+            },
+          ] as const).map((group) => {
+            const sideScores = playerScores.filter((ps) => ps.side === group.side);
+            const rows: Array<{ key: string; name: string; score?: number | null; accuracyPct?: number; isMe?: boolean }> =
+              sideScores.length > 0
+                ? sideScores.map((ps) => ({
+                    key: ps.pid,
+                    name: ps.name,
+                    score: ps.score,
+                    accuracyPct: ps.accuracyPct,
+                    isMe: ps.name === user?.displayName,
+                  }))
+                : group.side === yourSide
+                  ? [
+                      {
+                        key: 'me',
+                        name: user?.displayName ?? 'You',
+                        score: null,
+                        isMe: true,
+                      },
+                      ...group.roster.map((p) => ({
+                        key: p.id,
+                        name: p.name,
+                        score: p.score ?? null,
+                      })),
+                    ]
+                  : group.roster.map((p) => ({
+                      key: p.id,
+                      name: p.name,
+                      score: p.score ?? null,
+                    }));
+
+            return (
+              <View key={group.side} style={[styles.rosterGroup, { backgroundColor: subtleBg, borderColor: cardBorder }]}>
+                <View style={styles.splitRow}>
+                  <AppText weight="extrabold" size={13} color={group.accent}>
+                    {group.title}
+                  </AppText>
+                  <AppText numeric weight="extrabold" size={14} color={group.accent}>
+                    {fmtPts(group.total)}
+                  </AppText>
+                </View>
+                {rows.map((row) => (
+                  <View key={row.key} style={styles.rosterRow}>
+                    <Avatar name={row.name} size={28} />
+                    <AppText weight={row.isMe ? 'extrabold' : 'semibold'} size={13} theme={theme} style={{ flex: 1 }} numberOfLines={1}>
+                      {row.name}
+                      {row.isMe ? ` (${t('coinDuels.youTag')})` : ''}
+                    </AppText>
+                    {row.accuracyPct != null && (
+                      <AppText numeric size={11} color={mutedText}>
+                        {Math.round(row.accuracyPct)}%
+                      </AppText>
+                    )}
+                    {row.score != null && (
+                      <AppText numeric weight="extrabold" size={13} theme={theme}>
+                        {fmtPts(row.score)}
+                      </AppText>
+                    )}
+                  </View>
+                ))}
+              </View>
+            );
+          })}
+        </View>
+      )}
 
       {/* Rating / Subject Rating / Paid Settlement */}
       {!isPaid ? (
@@ -350,22 +473,57 @@ export function BattleResultView({
         </PetAnchor>
       ) : (
         <PetAnchor id="duel.finished.coins" style={{ alignSelf: 'stretch' }}>
-          <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, gap: 8 }]}>
-            <AppText weight="extrabold" size={17} color={won ? greenInk : theme.text}>
-              {won
-                ? t('coinDuels.won', { coins: paidSettlement?.prizeCoins ?? '' })
-                : outcome === 'DRAW' || outcome === 'ABANDONED'
-                  ? t('coinDuels.drew')
-                  : t('coinDuels.lost', { coins: paidSettlement?.entryCoins ?? '' })}
-            </AppText>
-            {paidSettlement && (
-              <AppText size={12} color={mutedText}>
-                Entry {paidSettlement.entryCoins} · Prize {paidSettlement.prizeCoins} · Fee {paidSettlement.feeCoins} · Net{' '}
-                {paidSettlement.netCoins >= 0 ? `+${paidSettlement.netCoins}` : paidSettlement.netCoins}
+          {isTieRefund ? (
+            <View
+              style={[
+                styles.card,
+                styles.tieRefundCard,
+                {
+                  backgroundColor: dark ? 'rgba(16,185,129,0.14)' : '#ECFDF5',
+                  borderColor: dark ? 'rgba(52,211,153,0.45)' : '#10B981',
+                },
+              ]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <View style={styles.tieIconCircle}>
+                  <Ionicons name="return-up-back" size={20} color={palette.ink} />
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <AppText weight="extrabold" size={16} color={greenInk}>
+                    {t('duels.tieRefundTitle')}
+                  </AppText>
+                  <AppText size={12} color={dark ? '#D1FAE5' : '#065F46'}>
+                    {paidSettlement?.reason ||
+                      t('duels.tieRefundSub', { coins: paidSettlement?.entryCoins ?? 0 })}
+                  </AppText>
+                </View>
+              </View>
+              {paidSettlement && (
+                <AppText size={12} color={mutedText}>
+                  Entry {paidSettlement.entryCoins} · Refunded {paidSettlement.entryCoins} · Net{' '}
+                  {paidSettlement.netCoins >= 0 ? `+${paidSettlement.netCoins}` : paidSettlement.netCoins}
+                </AppText>
+              )}
+              <AppText size={12} color={mutedText}>{t('coinDuels.rules')}</AppText>
+            </View>
+          ) : (
+            <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, gap: 8 }]}>
+              <AppText weight="extrabold" size={17} color={won ? greenInk : theme.text}>
+                {won
+                  ? t('coinDuels.won', { coins: paidSettlement?.prizeCoins ?? '' })
+                  : outcome === 'DRAW' || outcome === 'ABANDONED' || paidSettlement?.outcomeType === 'CANCEL_REFUND'
+                    ? t('coinDuels.drew')
+                    : t('coinDuels.lost', { coins: paidSettlement?.entryCoins ?? '' })}
               </AppText>
-            )}
-            <AppText size={12} color={mutedText}>{t('coinDuels.rules')}</AppText>
-          </View>
+              {paidSettlement && (
+                <AppText size={12} color={mutedText}>
+                  Entry {paidSettlement.entryCoins} · Prize {paidSettlement.prizeCoins} · Fee {paidSettlement.feeCoins} · Net{' '}
+                  {paidSettlement.netCoins >= 0 ? `+${paidSettlement.netCoins}` : paidSettlement.netCoins}
+                </AppText>
+              )}
+              <AppText size={12} color={mutedText}>{t('coinDuels.rules')}</AppText>
+            </View>
+          )}
         </PetAnchor>
       )}
 
@@ -838,5 +996,28 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: radius.sm,
+  },
+  tieRefundCard: {
+    borderWidth: 1.5,
+    gap: 10,
+  },
+  tieIconCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: palette.amber,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rosterGroup: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    padding: 12,
+    gap: 8,
+  },
+  rosterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
 });

@@ -1,17 +1,18 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma, type Duel } from '@prisma/client';
-import type {
-  CompeteSubjectRatingDto,
-  ConfigValue,
-  ContentBlock,
-  DuelHistoryDto,
-  DuelLeaderRowDto,
-  DuelProfileDto,
-  FriendChallengeCreateInput,
-  PaperOption,
-  QuestionPassageDto,
-  QuestionType,
-  SolutionDetails,
+import {
+  playersToTeamSize,
+  type CompeteSubjectRatingDto,
+  type ConfigValue,
+  type ContentBlock,
+  type DuelHistoryDto,
+  type DuelLeaderRowDto,
+  type DuelProfileDto,
+  type FriendChallengeCreateInput,
+  type PaperOption,
+  type QuestionPassageDto,
+  type QuestionType,
+  type SolutionDetails,
 } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
@@ -234,10 +235,15 @@ export class DuelsService {
   }
 
   /**
-   * Apply results: ratings (ranked only), win/loss records, XP and notifications.
+   * Apply results: ratings (ranked 1v1 only), win/loss records, team participant scores, XP and notifications.
    * Bots have no stored rating; only the human's rating moves.
    */
-  async finish(duel: Duel, scoreA: number, scoreB: number) {
+  async finish(
+    duel: Duel,
+    scoreA: number,
+    scoreB: number,
+    participantStats?: Array<{ userId: string | null; side: 'A' | 'B'; slotNumber?: number; score: number; correctCount: number; totalTimeMs: number }>,
+  ) {
     const [s, formatsCfg, ghostCfg, rewardsCfg] = await Promise.all([
       this.settings(),
       this.config.get('compete.formats').catch(() => null),
@@ -245,18 +251,24 @@ export class DuelsService {
       this.config.get('rewards.compete').catch(() => null),
     ]);
     void ghostCfg;
+    const isTeam = ((duel as Duel & { teamSize?: number }).teamSize ?? 1) > 1;
     const winner = scoreA === scoreB ? 'DRAW' : scoreA > scoreB ? 'A' : 'B';
-    const players = await this.prisma.user.findMany({ where: { id: { in: [duel.playerAId, duel.playerBId].filter(Boolean) as string[] } } });
+    const participantRows =
+      this.prisma.duelParticipant && typeof this.prisma.duelParticipant.findMany === 'function'
+        ? await this.prisma.duelParticipant.findMany({ where: { duelId: duel.id }, orderBy: { slotNumber: 'asc' } }).catch(() => [])
+        : [];
+    const allHumanIds = [...new Set([duel.playerAId, duel.playerBId, ...participantRows.map((p) => p.userId)].filter(Boolean) as string[])];
+    const players = await this.prisma.user.findMany({ where: { id: { in: allHumanIds } } });
     const A = players.find((p) => p.id === duel.playerAId)!;
     const B = duel.playerBId ? players.find((p) => p.id === duel.playerBId)! : null;
     const ratedA = duel.ratingABefore ?? A.duelRating;
     const ratedB = duel.ratingBBefore ?? B?.duelRating ?? duel.botRating ?? s.startingRating;
     const resA: 0 | 0.5 | 1 = winner === 'DRAW' ? 0.5 : winner === 'A' ? 1 : 0;
     const ghostMovesRating = Boolean(formatsCfg?.ghost?.affectsRating ?? false);
-    const ranked = duel.ranked && duel.mode !== 'PAID' && (!duel.isGhost || ghostMovesRating);
+    const ranked = !isTeam && duel.ranked && duel.mode !== 'PAID' && (!duel.isGhost || ghostMovesRating);
     const afterA = ranked ? eloUpdate(ratedA, ratedB, resA, s.ratingK) : ratedA;
     const afterB = ranked && B ? eloUpdate(ratedB, ratedA, (1 - resA) as 0 | 0.5 | 1, s.ratingK) : ratedB;
-    const isBot = !duel.playerBId && !duel.isGhost;
+    const isBot = !duel.playerBId && !duel.isGhost && !isTeam;
     const xpMult = duel.isGhost ? Math.max(0, formatsCfg?.ghost?.xpMultiplier ?? 1) : 1;
     const xpFor = (r: 0 | 0.5 | 1) =>
       Math.round((isBot && !s.xpFromBotDuels ? 0 : r === 1 ? s.xpWin : r === 0.5 ? s.xpDraw : s.xpLoss) * xpMult);
@@ -282,6 +294,37 @@ export class DuelsService {
         },
       });
       if (!res.count) return false;
+
+      if (participantStats?.length && tx.duelParticipant) {
+        for (const stat of participantStats) {
+          if (stat.userId) {
+            await tx.duelParticipant.updateMany({
+              where: { duelId: duel.id, userId: stat.userId },
+              data: { score: stat.score, correctCount: stat.correctCount, totalTimeMs: stat.totalTimeMs },
+            });
+          } else if (stat.slotNumber != null) {
+            await tx.duelParticipant.updateMany({
+              where: { duelId: duel.id, slotNumber: stat.slotNumber },
+              data: { score: stat.score, correctCount: stat.correctCount, totalTimeMs: stat.totalTimeMs },
+            });
+          }
+        }
+      } else if (participantRows.length && tx.duelParticipant && typeof tx.duelAnswer?.findMany === 'function') {
+        const allAns = await tx.duelAnswer.findMany({ where: { duelId: duel.id } });
+        for (const part of participantRows) {
+          const mineAns = allAns.filter(
+            (a) => (part.userId && (a.userId === part.userId || a.playerKey === part.userId)) || (!part.userId && a.side === part.side),
+          );
+          await tx.duelParticipant.update({
+            where: { id: part.id },
+            data: {
+              score: mineAns.reduce((sum, a) => sum + a.points, 0),
+              correctCount: mineAns.filter((a) => a.isCorrect).length,
+              totalTimeMs: mineAns.reduce((sum, a) => sum + a.timeMs, 0),
+            },
+          });
+        }
+      }
       return true;
     });
     if (!updated) return null;
@@ -300,8 +343,21 @@ export class DuelsService {
         },
       });
 
-    await updateUserStats(A, resA, afterA);
-    if (B) await updateUserStats(B, (1 - resA) as 0 | 0.5 | 1, afterB);
+    const xpByUser = new Map<string, number>();
+    if (isTeam && participantRows.length > 0) {
+      for (const part of participantRows) {
+        if (!part.userId) continue;
+        const u = players.find((p) => p.id === part.userId);
+        if (!u) continue;
+        const r: 0 | 0.5 | 1 = winner === 'DRAW' ? 0.5 : winner === part.side ? 1 : 0;
+        await updateUserStats(u, r, u.duelRating);
+        const got = await this.xp.award(u.id, xpFor(r), 'duel', duel.id);
+        xpByUser.set(u.id, typeof got === 'number' ? got : Number((got as { amount?: number } | null)?.amount ?? xpFor(r)));
+      }
+    } else {
+      await updateUserStats(A, resA, afterA);
+      if (B) await updateUserStats(B, (1 - resA) as 0 | 0.5 | 1, afterB);
+    }
 
     // Log overall rating history
     if (ranked && this.prisma.ratingHistory) {
@@ -376,8 +432,8 @@ export class DuelsService {
       }
     }
 
-    const xpA = await this.xp.award(A.id, xpFor(resA), 'duel', duel.id);
-    const xpB = B ? await this.xp.award(B.id, xpFor((1 - resA) as 0 | 0.5 | 1), 'duel', duel.id) : 0;
+    const xpA = isTeam && participantRows.length > 0 ? (xpByUser.get(A.id) ?? 0) : await this.xp.award(A.id, xpFor(resA), 'duel', duel.id);
+    const xpB = isTeam && participantRows.length > 0 ? (B ? (xpByUser.get(B.id) ?? 0) : 0) : (B ? await this.xp.award(B.id, xpFor((1 - resA) as 0 | 0.5 | 1), 'duel', duel.id) : 0);
 
     // Seasonal progression standing (genuine competitive ranked matches)
     if (activeSeason && ranked && this.prisma.seasonStanding) {
@@ -402,8 +458,8 @@ export class DuelsService {
       }
     }
 
-    // Friend head-to-head rivalry record (human vs human only)
-    if (B && !duel.isGhost && this.prisma.friendRivalry) {
+    // Friend head-to-head rivalry record (1v1 human vs human only)
+    if (!isTeam && B && !duel.isGhost && this.prisma.friendRivalry) {
       const [userLowId, userHighId] = A.id < B.id ? [A.id, B.id] : [B.id, A.id];
       const aIsLow = A.id === userLowId;
       const lowWon = winner !== 'DRAW' && ((aIsLow && winner === 'A') || (!aIsLow && winner === 'B'));
@@ -443,8 +499,10 @@ export class DuelsService {
     await this.syncDuelTopicMastery(duel.id).catch(() => undefined);
 
     // Wallet coins for beating a real person. Never for bot duels or ghost replays.
-    if (duel.mode === 'PAID') await this.paid.settle(duel.id, winner as 'A' | 'B' | 'DRAW');
-    else if (B && !duel.isGhost && winner !== 'DRAW') {
+    let paidSettlement: Awaited<ReturnType<PaidDuelsService['settle']>> = null;
+    if (duel.mode === 'PAID') {
+      paidSettlement = await this.paid.settle(duel.id, winner as 'A' | 'B' | 'DRAW');
+    } else if (!isTeam && B && !duel.isGhost && winner !== 'DRAW') {
       const ws = await this.wallet.settings();
       if (ws.enabled && ws.automaticCoinGrantsEnabled && ws.duelWinCoins > 0) {
         const winnerId = winner === 'A' ? A.id : B.id;
@@ -455,15 +513,25 @@ export class DuelsService {
       }
     }
 
-    const nameA = await this.displayName(A.id);
-    const nameB = B ? await this.displayName(B.id) : { name: (await this.prisma.botPersona.findUnique({ where: { id: duel.botPersonaId ?? '' } }))?.name ?? 'Opponent', rating: ratedB };
     const outcome = (r: 0 | 0.5 | 1) => (r === 1 ? { en: 'You won 🏆', hi: 'आप जीते 🏆' } : r === 0 ? { en: 'You lost', hi: 'आप हारे' } : { en: 'Draw', hi: 'बराबरी' });
-    await this.notifications.event('DUEL_RESULT', A.id, { opponent: nameB.name, outcome: outcome(resA), rating: afterA }, { link: `/duels/result/${duel.id}` });
-    if (B) await this.notifications.event('DUEL_RESULT', B.id, { opponent: nameA.name, outcome: outcome((1 - resA) as 0 | 0.5 | 1), rating: afterB }, { link: `/duels/result/${duel.id}` });
-    for (const [u, before, after] of [[A, ratedA, afterA], ...(B ? [[B, ratedB, afterB]] : [])] as [{ id: string }, number, number][]) {
-      const t0 = tierFor(before, s.tiers);
-      const t1 = tierFor(after, s.tiers);
-      if (t1.index > t0.index) await this.notifications.event('DUEL_TIER_UP', u.id, { tier: { en: t1.tier.name, hi: t1.tier.nameHi } }, { link: '/arena' });
+    if (isTeam && participantRows.length > 0) {
+      const teamLabel = playersToTeamSize((duel as Duel & { teamSize?: number }).teamSize ?? 1);
+      for (const part of participantRows) {
+        if (!part.userId) continue;
+        const r: 0 | 0.5 | 1 = winner === 'DRAW' ? 0.5 : winner === part.side ? 1 : 0;
+        const u = players.find((p) => p.id === part.userId);
+        await this.notifications.event('DUEL_RESULT', part.userId, { opponent: `${teamLabel} Opponents`, outcome: outcome(r), rating: u?.duelRating ?? s.startingRating }, { link: `/duels/result/${duel.id}` });
+      }
+    } else {
+      const nameA = await this.displayName(A.id);
+      const nameB = B ? await this.displayName(B.id) : { name: (await this.prisma.botPersona.findUnique({ where: { id: duel.botPersonaId ?? '' } }))?.name ?? 'Opponent', rating: ratedB };
+      await this.notifications.event('DUEL_RESULT', A.id, { opponent: nameB.name, outcome: outcome(resA), rating: afterA }, { link: `/duels/result/${duel.id}` });
+      if (B) await this.notifications.event('DUEL_RESULT', B.id, { opponent: nameA.name, outcome: outcome((1 - resA) as 0 | 0.5 | 1), rating: afterB }, { link: `/duels/result/${duel.id}` });
+      for (const [u, before, after] of [[A, ratedA, afterA], ...(B ? [[B, ratedB, afterB]] : [])] as [{ id: string }, number, number][]) {
+        const t0 = tierFor(before, s.tiers);
+        const t1 = tierFor(after, s.tiers);
+        if (t1.index > t0.index) await this.notifications.event('DUEL_TIER_UP', u.id, { tier: { en: t1.tier.name, hi: t1.tier.nameHi } }, { link: '/arena' });
+      }
     }
     return {
       winner,
@@ -475,8 +543,10 @@ export class DuelsService {
       subjectRatingAAfter,
       subjectRatingBBefore,
       subjectRatingBAfter,
-      xpA,
-      xpB,
+      xpA: typeof xpA === 'number' ? xpA : Number((xpA as { amount?: number } | null)?.amount ?? 0),
+      xpB: typeof xpB === 'number' ? xpB : Number((xpB as { amount?: number } | null)?.amount ?? 0),
+      xpByUser: Object.fromEntries(xpByUser),
+      paidSettlement,
     };
   }
 
@@ -526,10 +596,16 @@ export class DuelsService {
 
   /** Idempotently update Practice Engine UserTopicMastery from completed duel answers. */
   async syncDuelTopicMastery(duelId: string): Promise<boolean> {
-    const duel = await this.prisma.duel.findUnique({
+    const duel = (await this.prisma.duel.findUnique({
       where: { id: duelId },
-      include: { answers: true },
-    });
+      include: {
+        answers: true,
+        ...(this.prisma.duelParticipant ? { participants: true } : {}),
+      },
+    })) as (Duel & {
+      answers: Array<{ side: string; userId?: string | null; playerKey?: string; questionIndex: number; questionId: string | null; isCorrect: boolean }>;
+      participants?: Array<{ side: string; userId: string | null }>;
+    }) | null;
     if (!duel || duel.status !== 'FINISHED' || duel.topicMasterySyncedAt) return false;
     const claimed = await this.prisma.duel.updateMany({
       where: { id: duelId, topicMasterySyncedAt: null },
@@ -547,14 +623,21 @@ export class DuelsService {
       : [];
     const metaById = new Map(dbMeta.map((m) => [m.id, m]));
 
-    const participantSides: Array<{ side: 'A' | 'B'; userId: string | null }> = [
-      { side: 'A', userId: duel.playerAId },
-      { side: 'B', userId: duel.playerBId },
-    ];
+    const participantSides: Array<{ side: 'A' | 'B'; userId: string | null }> = duel.participants?.length
+      ? duel.participants.map((p) => ({ side: p.side as 'A' | 'B', userId: p.userId }))
+      : [
+          { side: 'A', userId: duel.playerAId },
+          { side: 'B', userId: duel.playerBId },
+        ];
 
     for (const part of participantSides) {
       if (!part.userId) continue;
-      const userAnswers = duel.answers.filter((a) => a.side === part.side);
+      const userAnswers = duel.answers.filter(
+        (a) =>
+          a.userId === part.userId ||
+          a.playerKey === part.userId ||
+          (!a.userId && (duel.teamSize ?? 1) <= 1 && a.side === part.side),
+      );
       for (const ans of userAnswers) {
         const snap = snapshots[ans.questionIndex];
         const qId = ans.questionId ?? snap?.id;
@@ -705,8 +788,11 @@ export class DuelsService {
     userId: string,
     opts?: { examId?: string | null; subjectId?: string | null; topicId?: string | null; mode?: string | null; take?: number; skip?: number },
   ): Promise<DuelHistoryDto[]> {
+    const hasParticipants = Boolean(this.prisma.duelParticipant);
     const where: Prisma.DuelWhereInput = {
-      OR: [{ playerAId: userId }, { playerBId: userId }],
+      OR: hasParticipants
+        ? [{ playerAId: userId }, { playerBId: userId }, { participants: { some: { userId } } }]
+        : [{ playerAId: userId }, { playerBId: userId }],
       status: { in: ['FINISHED', 'ABANDONED'] },
       ...(opts?.examId ? { examId: opts.examId } : {}),
       ...(opts?.subjectId ? { subjectId: opts.subjectId } : {}),
@@ -723,6 +809,7 @@ export class DuelsService {
         exam: { select: { id: true, nameEn: true } },
         subject: { select: { id: true, nameEn: true } },
         topic: { select: { id: true, nameEn: true } },
+        ...(hasParticipants ? { participants: true } : {}),
       },
     });
     const uniqueOpponentIds = [
@@ -748,15 +835,21 @@ export class DuelsService {
       }
     }
     return duels.map((d) => {
-      const mine = d.playerAId === userId ? 'A' : 'B';
+      const dWithParts = d as typeof d & { teamSize?: number; participants?: Array<{ userId: string | null; side: string }> };
+      const myPart = dWithParts.participants?.find((p) => p.userId === userId);
+      const mine: 'A' | 'B' = myPart ? (myPart.side as 'A' | 'B') : (d.playerAId === userId ? 'A' : 'B');
       const oppId = mine === 'A' ? d.playerBId : d.playerAId;
       const before = mine === 'A' ? d.ratingABefore : d.ratingBBefore;
       const after = mine === 'A' ? d.ratingAAfter : d.ratingBAfter;
       const oppMeta = oppId ? names.get(oppId) : null;
+      const isTeam = (dWithParts.teamSize ?? 1) > 1;
+      const oppLabel = isTeam
+        ? `Team ${mine === 'A' ? 'B' : 'A'} (${playersToTeamSize(dWithParts.teamSize)})`
+        : (oppMeta?.name ?? d.botPersona?.name ?? 'Player');
       return {
         id: d.id,
-        opponentName: oppMeta?.name ?? d.botPersona?.name ?? 'Player',
-        opponentAvatarUrl: oppMeta?.avatarUrl ?? null,
+        opponentName: oppLabel,
+        opponentAvatarUrl: isTeam ? null : (oppMeta?.avatarUrl ?? null),
         outcome: d.status === 'ABANDONED' ? 'ABANDONED' : d.winner === 'DRAW' ? 'DRAW' : d.winner === mine ? 'WIN' : 'LOSS',
         yourScore: mine === 'A' ? d.scoreA : d.scoreB,
         opponentScore: mine === 'A' ? d.scoreB : d.scoreA,

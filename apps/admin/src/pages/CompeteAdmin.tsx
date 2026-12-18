@@ -119,9 +119,20 @@ interface ReconciliationPayload {
     playerAId: string | null;
     playerBId: string | null;
     botPersonaId: string | null;
+    duelId?: string | null;
+    teamSize?: number;
     offer: { id: string; titleEn: string };
   }>;
-  stuckPaidDuels: Array<{ id: string; mode: string; status: string; startedAt: string | null }>;
+  stuckPaidDuels: Array<{
+    id: string;
+    mode: string;
+    status: string;
+    startedAt: string | null;
+    playerAId?: string | null;
+    playerBId?: string | null;
+    teamSize?: number;
+    createdAt?: string;
+  }>;
   ledgerBalances: Array<{ account: string; debitPaise: number; creditPaise: number; netCreditPaise: number }>;
 }
 
@@ -153,6 +164,16 @@ export function CompeteAdminPage() {
     queryKey: ['compete-admin-reconciliation'],
     queryFn: () => api<ReconciliationPayload>('/v1/admin/compete/reconciliation'),
     enabled: tab === 'reconciliation' && can('finance.read'),
+  });
+
+  const cancelEscrowRoom = useMutation({
+    mutationFn: (roomId: string) => api(`/v1/admin/paid-duels/rooms/${roomId}/cancel`, { method: 'POST' }),
+    onSuccess: () => {
+      setNotice('Cancelled room and refunded held escrow entries.');
+      void qc.invalidateQueries({ queryKey: ['compete-admin-reconciliation'] });
+      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      void qc.invalidateQueries({ queryKey: ['duel-stats'] });
+    },
   });
 
   const overview = overviewQ.data;
@@ -463,8 +484,8 @@ export function CompeteAdminPage() {
               <option value="30">Last 30d</option>
               <option value="90">Last 90d</option>
             </Select>
-            <Link to="/duels">
-              <Button size="sm" variant="secondary">Paid Duels &amp; Bots</Button>
+            <Link to="/duels" className="inline-flex min-h-11 items-center rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-gray-50">
+              Manage Stake Duels
             </Link>
             <Link to="/tournaments">
               <Button size="sm" variant="secondary">Test Wars</Button>
@@ -1210,40 +1231,140 @@ export function CompeteAdminPage() {
       {/* TAB 6: ESCROW & LEDGER RECONCILIATION */}
       {tab === 'reconciliation' && (
         <div className="space-y-6">
-          <ErrorBox error={reconQ.error} />
-          <Card title="Ledger Balances Overview">
-            {!reconQ.data?.ledgerBalances?.length ? (
-              <Empty>No ledger transactions posted yet.</Empty>
-            ) : (
-              <Table head={['Account', 'Debits', 'Credits', 'Net Credit Balance']}>
-                {reconQ.data.ledgerBalances.map((b) => (
-                  <tr key={b.account}>
-                    <td className="px-4 py-2 font-mono text-xs">{b.account}</td>
-                    <td className="px-4 py-2 font-mono text-xs">{formatRupees(b.debitPaise)}</td>
-                    <td className="px-4 py-2 font-mono text-xs">{formatRupees(b.creditPaise)}</td>
-                    <td className="px-4 py-2 font-mono text-xs font-bold">{formatRupees(b.netCreditPaise)}</td>
-                  </tr>
-                ))}
-              </Table>
-            )}
-          </Card>
-          <Card title="Active Escrow Rooms">
-            {!reconQ.data?.activeEscrowRooms?.length ? (
-              <Empty>Zero rooms currently holding active coin escrow.</Empty>
-            ) : (
-              <Table head={['Offer', 'Room', 'Status', 'Entry', 'Prize']}>
-                {reconQ.data.activeEscrowRooms.map((r) => (
-                  <tr key={r.id}>
-                    <td className="px-4 py-2 text-xs">{r.offer.titleEn}</td>
-                    <td className="px-4 py-2 text-xs">#{r.seq}</td>
-                    <td className="px-4 py-2 text-xs"><Badge tone="blue">{r.status}</Badge></td>
-                    <td className="px-4 py-2 text-xs">{r.entryCoins}</td>
-                    <td className="px-4 py-2 text-xs">{r.prizeCoins}</td>
-                  </tr>
-                ))}
-              </Table>
-            )}
-          </Card>
+          <ErrorBox error={reconQ.error ?? cancelEscrowRoom.error} />
+          {(() => {
+            const stuck = reconQ.data?.stuckPaidDuels ?? [];
+            const activeRooms = reconQ.data?.activeEscrowRooms ?? [];
+            const roomByDuelId = new Map(
+              activeRooms
+                .filter((r): r is typeof r & { duelId: string } => Boolean(r.duelId))
+                .map((r) => [r.duelId, r]),
+            );
+            return (
+              <>
+                {stuck.length > 0 && (
+                  <Card
+                    title={
+                      <span className="inline-flex items-center gap-2">
+                        <AlertTriangle size={16} className="text-red-600" />
+                        Stuck Paid Duels ({stuck.length})
+                      </span>
+                    }
+                    actions={<Badge tone="red">Active &gt; 10 min</Badge>}
+                  >
+                    <p className="mb-3 text-xs text-gray-600">
+                      These paid duels have remained ACTIVE for over 10 minutes. Inspect them in Paid Duels or cancel &amp; refund the linked escrow room.
+                    </p>
+                    <Table head={['Duel ID', 'Mode', 'Status', 'Started', 'Linked Room', 'Actions']}>
+                      {stuck.map((d) => {
+                        const room = roomByDuelId.get(d.id);
+                        return (
+                          <tr key={d.id}>
+                            <td className="px-4 py-2 font-mono text-xs">{d.id}</td>
+                            <td className="px-4 py-2 text-xs">{d.mode}</td>
+                            <td className="px-4 py-2 text-xs"><Badge tone="red">{d.status}</Badge></td>
+                            <td className="px-4 py-2 text-xs">{fmtDate(d.startedAt)}</td>
+                            <td className="px-4 py-2 text-xs">
+                              {room ? (
+                                <span>
+                                  <b>{room.offer.titleEn}</b> · Room #{room.seq}
+                                </span>
+                              ) : (
+                                <span className="text-gray-400">No active room linked</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2 text-xs">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  to="/duels"
+                                  className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink hover:bg-gray-50"
+                                >
+                                  Inspect
+                                </Link>
+                                {room && can('tournament.write') && (
+                                  <Button
+                                    size="sm"
+                                    variant="danger"
+                                    disabled={cancelEscrowRoom.isPending}
+                                    className="min-h-8 px-2.5 py-1 text-xs"
+                                    onClick={() => {
+                                      if (window.confirm(`Cancel Room #${room.seq} (${room.offer.titleEn}) and refund all entries?`)) {
+                                        cancelEscrowRoom.mutate(room.id);
+                                      }
+                                    }}
+                                  >
+                                    Cancel &amp; refund
+                                  </Button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </Table>
+                  </Card>
+                )}
+                <Card title="Ledger Balances Overview">
+                  {!reconQ.data?.ledgerBalances?.length ? (
+                    <Empty>No ledger transactions posted yet.</Empty>
+                  ) : (
+                    <Table head={['Account', 'Debits', 'Credits', 'Net Credit Balance']}>
+                      {reconQ.data.ledgerBalances.map((b) => (
+                        <tr key={b.account}>
+                          <td className="px-4 py-2 font-mono text-xs">{b.account}</td>
+                          <td className="px-4 py-2 font-mono text-xs">{formatRupees(b.debitPaise)}</td>
+                          <td className="px-4 py-2 font-mono text-xs">{formatRupees(b.creditPaise)}</td>
+                          <td className="px-4 py-2 font-mono text-xs font-bold">{formatRupees(b.netCreditPaise)}</td>
+                        </tr>
+                      ))}
+                    </Table>
+                  )}
+                </Card>
+                <Card title="Active Escrow Rooms">
+                  {!activeRooms.length ? (
+                    <Empty>Zero rooms currently holding active coin escrow.</Empty>
+                  ) : (
+                    <Table head={['Offer', 'Room', 'Status', 'Entry', 'Prize', 'Actions']}>
+                      {activeRooms.map((r) => (
+                        <tr key={r.id}>
+                          <td className="px-4 py-2 text-xs">{r.offer.titleEn}</td>
+                          <td className="px-4 py-2 text-xs tabular-nums">#{r.seq}</td>
+                          <td className="px-4 py-2 text-xs"><Badge tone="blue">{r.status}</Badge></td>
+                          <td className="px-4 py-2 text-xs tabular-nums">{r.entryCoins}</td>
+                          <td className="px-4 py-2 text-xs tabular-nums">{r.prizeCoins}</td>
+                          <td className="px-4 py-2 text-xs">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                to="/duels"
+                                className="inline-flex items-center rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink hover:bg-gray-50"
+                              >
+                                Inspect
+                              </Link>
+                              {can('tournament.write') && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  disabled={cancelEscrowRoom.isPending}
+                                  className="min-h-8 px-2 py-1 text-xs text-red-700"
+                                  onClick={() => {
+                                    if (window.confirm(`Cancel Room #${r.seq} (${r.offer.titleEn}) and refund held entries?`)) {
+                                      cancelEscrowRoom.mutate(r.id);
+                                    }
+                                  }}
+                                >
+                                  Cancel &amp; refund
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </Table>
+                  )}
+                </Card>
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

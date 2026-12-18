@@ -4,10 +4,13 @@ import type { User } from '@prisma/client';
 import {
   botPersonaSchema,
   friendChallengeCreateSchema,
+  paidDuelBulkCreateSchema,
+  paidDuelJoinSeatSchema,
   paidDuelOfferSchema,
   paidDuelOfferUpdateSchema,
   Permission,
   type FriendChallengeCreateInput,
+  type PaidDuelJoinSeatInput,
 } from '@testwise/shared';
 import { z } from 'zod';
 import { AdminActor, AdminAuthGuard, CurrentUser, RequirePermission, UserAuthGuard } from '../common/auth.guards';
@@ -58,15 +61,54 @@ export class DuelsController {
 
   /** Coin duels an admin has opened. Amounts and eligibility come from the server; the app only picks one. */
   @Get('paid')
-  paidOffers(@CurrentUser() u: User) {
-    return this.paid.offers(u.id);
+  paidOffers(
+    @CurrentUser() u: User,
+    @Query('teamSize') teamSize?: string,
+    @Query('examId') examId?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('chapterId') chapterId?: string,
+    @Query('topicId') topicId?: string,
+    @Query('difficulty') difficulty?: string,
+    @Query('status') status?: string,
+    @Query('mine') mine?: string,
+  ) {
+    return this.paid.offers(u.id, {
+      teamSize: teamSize || undefined,
+      examId: examId || undefined,
+      subjectId: subjectId || undefined,
+      chapterId: chapterId || undefined,
+      topicId: topicId || undefined,
+      difficulty: difficulty || undefined,
+      status: status || undefined,
+      mine: mine === 'true',
+    });
+  }
+
+  @Get('paid/rooms/:id')
+  paidRoomDetail(@CurrentUser() u: User, @Param('id') id: string) {
+    return this.paid.roomDetail(u.id, id);
   }
 
   @Post('paid/offers/:id/join')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  joinPaid(@CurrentUser() u: User, @Param('id') id: string) {
-    return this.paid.join(u.id, id);
+  joinPaid(
+    @CurrentUser() u: User,
+    @Param('id') id: string,
+    @Body(new ZodPipe(paidDuelJoinSeatSchema.default({}))) body: PaidDuelJoinSeatInput,
+  ) {
+    return this.paid.join(u.id, id, body);
+  }
+
+  @Post('paid/rooms/:id/join')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  joinPaidRoom(
+    @CurrentUser() u: User,
+    @Param('id') id: string,
+    @Body(new ZodPipe(paidDuelJoinSeatSchema.default({}))) body: PaidDuelJoinSeatInput,
+  ) {
+    return this.paid.joinRoom(u.id, id, body);
   }
 
   @Post('paid/rooms/:id/leave')
@@ -173,16 +215,33 @@ export class AdminPaidDuelsController {
     return this.paid.createOffer(body, actor);
   }
 
+  @Post('bulk')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  createBulk(@Body(new ZodPipe(paidDuelBulkCreateSchema)) body: z.infer<typeof paidDuelBulkCreateSchema>, @AdminActor() actor: AuditActor) {
+    return this.paid.createBulkOffers(body, actor);
+  }
+
   @Patch(':id')
   @RequirePermission(Permission.TOURNAMENT_WRITE)
   update(@Param('id') id: string, @Body(new ZodPipe(paidDuelOfferUpdateSchema)) body: z.infer<typeof paidDuelOfferUpdateSchema>, @AdminActor() actor: AuditActor) {
     return this.paid.updateOffer(id, body, actor);
   }
 
+  @Patch('rooms/:id/schedule')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  reschedule(
+    @Param('id') id: string,
+    @Body(new ZodPipe(z.object({ startsAt: z.iso.datetime({ offset: true }) }))) body: { startsAt: string },
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.paid.rescheduleRoom(id, body.startsAt, actor);
+  }
+
   @Post('rooms/:id/cancel')
   @HttpCode(200)
   @RequirePermission(Permission.TOURNAMENT_WRITE)
-  cancel(@Param('id') id: string, @AdminActor() actor: AuditActor) {
-    return this.paid.cancelRoom(id, 'cancelled by an admin', actor);
+  cancel(@Param('id') id: string, @Body() body: { reason?: string } | undefined, @AdminActor() actor: AuditActor) {
+    const reason = typeof body?.reason === 'string' && body.reason.trim().length >= 3 ? body.reason.trim() : 'cancelled by an admin';
+    return this.paid.cancelRoom(id, reason, actor);
   }
 }

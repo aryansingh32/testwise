@@ -393,6 +393,12 @@ export class AdminResultsController {
   rewards(@Param('tournamentId') id: string, @Body(new ZodPipe(rewardActionSchema)) body: z.infer<typeof rewardActionSchema>, @AdminActor() actor: AuditActor) {
     return this.results.rewards(id, body, actor);
   }
+
+  @Post(':tournamentId/refund-tie')
+  @RequirePermission(Permission.FINANCE_WRITE)
+  refundTie(@Param('tournamentId') id: string, @AdminActor() actor: AuditActor) {
+    return this.results.refundTiedEntries(id, actor);
+  }
 }
 
 @Controller('v1/admin/support')
