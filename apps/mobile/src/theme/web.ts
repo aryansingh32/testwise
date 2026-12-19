@@ -1,10 +1,11 @@
 /** Shared by the HTML document and single-page web runtime. */
 export const GLOBAL_CSS = `
-html { height: 100%; background: #0B1530; }
-body { height: 100%; height: 100dvh; margin: 0; background: #0B1530; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-#root { display: flex; flex: 1; width: 100%; height: 100%; min-height: 100%; }
+html { height: 100%; background: #171A21; }
+body { height: 100%; min-height: 100dvh; margin: 0; background: #171A21; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+#root { display: flex; flex: 1; flex-direction: column; width: 100%; height: 100%; min-height: 100dvh; background: #171A21; }
+#root > div { display: flex; flex: 1; flex-direction: column; min-height: 100dvh; }
 /* Stop double-tap zoom delay and accidental text selection on buttons. */
-[role="button"], [role="radio"], [role="checkbox"], [role="tab"], button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+[role="button"], [role="radio"], [role="checkbox"], [role="tab"], button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, background-color 180ms ease, border-color 180ms ease; }
 /* 16px inputs: iOS Safari zooms the page on focus for anything smaller. */
 input, textarea, select { font-size: 16px !important; caret-color: #92400E; box-sizing: border-box; min-width: 0; max-width: 100%; }
 input:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; }
@@ -16,13 +17,17 @@ a { text-underline-offset: 3px; }
 [data-testid="store-banner-track"], [data-testid="store-shelf-track"] { scroll-snap-type: x proximity; scroll-padding-left: 0; }
 [data-testid="home-banner-slide"], [data-testid="store-banner-slide"], [data-testid="store-shelf-item"] { scroll-snap-align: start; }
 @media (hover: hover) {
-  :is([role="button"], [role="tab"], [role="radio"]):not([aria-disabled="true"]):hover { filter: brightness(0.96); }
+  :is([role="button"], [role="tab"], [role="radio"]):not([aria-disabled="true"]):hover { filter: brightness(0.97); }
+  [data-stake-card="true"] { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  [data-stake-card="true"]:hover { transform: translateY(-3px); border-color: #B9B4A8 !important; box-shadow: 0 12px 28px rgba(23, 26, 33, 0.08); }
+  [data-stake-tile="true"] { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, border-color 180ms ease; }
+  [data-stake-tile="true"]:hover { transform: translateY(-1px); }
   [data-store-card="true"] { transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1); }
   [data-store-card="true"]:hover, [role="button"]:hover > [data-store-card="true"] { transform: translateY(-2px); border-color: #F59E0B !important; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07); }
   [data-wallet-action="true"] [data-action-well="true"] { transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease; }
   [data-wallet-action="true"]:hover [data-action-well="true"] { transform: translateY(-1px) scale(1.04); background-color: #FEF3C7 !important; border-color: #F59E0B !important; }
 }
-:is(button, [role="button"], [role="tab"], [role="radio"], [role="checkbox"]):not([aria-disabled="true"]):not(:disabled):active { filter: brightness(0.9); }
+:is(button, [role="button"], [role="tab"], [role="radio"], [role="checkbox"]):not([aria-disabled="true"]):not(:disabled):active { transform: scale(0.985); filter: brightness(0.94); }
 [aria-disabled="true"] { cursor: default; }
 ::selection { background: #FDE68A; color: #1F2937; }
 :focus-visible { outline: 2px solid #B45309 !important; outline-offset: -3px; }

@@ -30,7 +30,9 @@ function TournamentRow({ r }: { r: MyTournamentRowDto }) {
   const live = r.status === 'LIVE';
   return (
     <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/tournament/[slug]', params: { slug: r.slug } })} style={({ pressed }) => [styles.tRow, pressed && { opacity: 0.85 }]}>
-      <View style={[styles.tColor, { backgroundColor: r.bannerColor }]}><Ionicons name="trophy" size={18} color="#FFFFFF" /></View>
+      <View style={[styles.tColor, { backgroundColor: r.bannerColor + '16', borderColor: r.bannerColor + '36', borderWidth: 1 }]}>
+        <Ionicons name="trophy-outline" size={19} color={r.bannerColor} />
+      </View>
       <View style={{ flex: 1, gap: 2 }}>
         <AppText weight="bold" size={15} numberOfLines={1}>{L(r.titleEn, r.titleHi)}</AppText>
         <AppText size={12} muted>{formatDateTime(r.startsAt, language)}</AppText>
@@ -96,7 +98,9 @@ export default function MyTests() {
         </PetAnchor>
       </View>
       {q.isLoading ? (
-        <Loading />
+        <View style={{ flex: 1 }}>
+          <Loading />
+        </View>
       ) : q.error ? (
         <PetAnchor id="tests.retry" route="/tests" subTab={tab} label={t('common.retry')}>
           <ErrorState error={q.error} onRetry={q.refetch} />

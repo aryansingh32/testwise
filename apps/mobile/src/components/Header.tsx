@@ -59,7 +59,7 @@ export function DetailState({ title, fallback, theme = light, loading, error, on
   right?: ReactNode;
 }) {
   return (
-    <Screen theme={theme}>
+    <Screen theme={theme} style={{ flex: 1, backgroundColor: theme.bg }}>
       <Header title={title} fallback={fallback} theme={theme} petAnchorId={petAnchorId} right={right} />
       {loading ? <Loading theme={theme} /> : <ErrorState error={error} onRetry={onRetry} theme={theme} />}
     </Screen>

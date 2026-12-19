@@ -250,11 +250,19 @@ export function Chip({
       style={({ pressed }) => [
         styles.chip,
         compact && styles.chipCompact,
-        { backgroundColor: active ? palette.amber : isArena ? 'rgba(255,255,255,0.08)' : '#F3F4F6' },
+        {
+          backgroundColor: active
+            ? theme.primary
+            : isArena
+              ? 'rgba(255,255,255,0.08)'
+              : theme.surface,
+          borderWidth: active || isArena ? 0 : 1,
+          borderColor: theme.border,
+        },
         pressed && { opacity: 0.75 },
       ]}
     >
-      <AppText weight="bold" size={12} color={active ? palette.ink : theme.textMuted}>
+      <AppText weight="bold" size={12} color={active ? theme.primaryText : theme.textMuted}>
         {label}
       </AppText>
     </Pressable>
@@ -402,7 +410,16 @@ export function Loading({
   const { t } = useTranslation();
   return (
     <View
-      style={[styles.state, compact && styles.stateCompact, !compact && { flex: 1 }]}
+      style={[
+        styles.state,
+        compact && styles.stateCompact,
+        !compact && {
+          flex: 1,
+          width: '100%',
+          backgroundColor: theme.bg,
+          ...(Platform.OS === 'web' ? ({ minHeight: '100%' } as object) : {}),
+        },
+      ]}
       accessibilityRole="progressbar"
       accessibilityLabel={label || t('common.loading')}
       accessibilityState={{ busy: true }}

@@ -357,8 +357,8 @@ function Packs() {
   });
   const packValid = editing ? (editing.titleEn ?? '').trim().length >= 2 && (editing.coins ?? 0) >= 1 && (editing.pricePaise ?? 0) >= 100 : false;
   return (
-    <Card title="Coin packs" actions={can('wallet.write') && <Button size="sm" onClick={() => setEditing({ titleEn: '', coins: 500, bonusCoins: 0, pricePaise: 5000, active: true, sortOrder: 0 })}><Plus size={14} /> Pack</Button>}>
-      <p className="mb-3 text-xs text-gray-500">Top-ups go through the active payment gateway. Coupons never apply to top-ups. Bonus coins are booked as promotion expense.</p>
+    <Card title="Coin packs" actions={can('wallet.write') && <Button size="sm" onClick={() => setEditing({ titleEn: '', coins: 500, bonusCoins: 0, pricePaise: 5000, active: true, sortOrder: 0 })}><Plus size={14} /> Add pack</Button>}>
+      <p className="mb-3 text-xs text-gray-500">Set the price and coin quantity independently for each pack, such as ₹100 for 90 coins. Manual UPI uses the same pack prices. Change the accounting value per coin in Settings → Wallet.</p>
       <ErrorBox error={q.error} />
       {q.isLoading ? <p role="status" className="text-sm text-gray-600">Loading coin packs…</p> : !q.data?.length ? <Empty>No packs.</Empty> : (
         <Table head={['Pack', 'Coins', 'Bonus', 'Price', 'Per ₹', 'Status', '']}>

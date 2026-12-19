@@ -39,8 +39,20 @@ export function WebShell({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: '#EEF2F7', alignItems: 'center' },
-  column: { flex: 1, width: '100%', maxWidth: WEB_MAX_WIDTH, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-  tabletColumn: { backgroundColor: '#FFFFFF' },
-  columnBorder: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#E2E8F0' },
+  backdrop: {
+    flex: 1,
+    backgroundColor: '#EAE6DD',
+    alignItems: 'center',
+    ...(Platform.OS === 'web' ? ({ minHeight: '100dvh' } as object) : {}),
+  },
+  column: {
+    flex: 1,
+    width: '100%',
+    maxWidth: WEB_MAX_WIDTH,
+    backgroundColor: '#FAF9F5',
+    overflow: 'hidden',
+    ...(Platform.OS === 'web' ? ({ minHeight: '100dvh' } as object) : {}),
+  },
+  tabletColumn: { backgroundColor: '#FAF9F5' },
+  columnBorder: { borderLeftWidth: 1, borderRightWidth: 1, borderColor: '#DFDCD3' },
 });

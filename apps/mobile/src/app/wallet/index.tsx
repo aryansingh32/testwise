@@ -68,7 +68,7 @@ export default function WalletHome() {
       >
         {wallet.frozen && (
           <View style={styles.frozen}>
-            <Ionicons name="lock-closed" size={18} color={palette.red} />
+            <Ionicons name="lock-closed-outline" size={18} color={palette.red} />
             <AppText size={13} color={palette.red} style={{ flex: 1 }}>{t('wallet.frozen')}{wallet.frozenReason ? ` ${wallet.frozenReason}` : ''}</AppText>
           </View>
         )}
@@ -77,7 +77,7 @@ export default function WalletHome() {
         {crmWalletNotice && (
           <Card style={{ backgroundColor: '#F0FDF4', borderColor: '#BBF7D0', borderWidth: 1 }}>
             <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-              <Ionicons name="information-circle" size={20} color={palette.green} />
+              <Ionicons name="information-circle-outline" size={20} color={palette.green} />
               <AppText size={13} color="#166534" style={{ flex: 1 }}>{crmWalletNotice}</AppText>
             </View>
           </Card>
@@ -85,7 +85,7 @@ export default function WalletHome() {
 
         <PetAnchor id="wallet.guideLink">
           <Pressable onPress={() => router.push('/wallet/guide')} style={styles.guide} accessibilityRole="button">
-            <Ionicons name="help-circle" size={22} color={palette.blue} />
+            <Ionicons name="help-circle-outline" size={22} color={palette.blue} />
             <AppText weight="bold" size={14} style={{ flex: 1 }}>{t('coinGuide.title', { coin: w.data.settings.coinNameEn })}</AppText>
             <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
           </Pressable>
@@ -102,7 +102,7 @@ export default function WalletHome() {
         {showReferral && <PetAnchor id="wallet.referral"><Card style={styles.referralCard}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={styles.referralIcon}>
-              <Ionicons name="people" size={24} color="#FFFFFF" />
+              <Ionicons name="people-outline" size={24} color="#FFFFFF" />
             </View>
             <View style={{ flex: 1 }}>
               <AppText weight="extrabold" size={16} color="#1E293B">{t('wallet.referralTitle')}</AppText>

@@ -197,7 +197,7 @@ function FooterAction({ icon, label, tag, tagTone = 'amber', onPress }: FooterAc
           <AppText
             numeric
             weight="extrabold"
-            size={10}
+            size={11}
             color={tagTone === 'success' ? semanticColor.successText : semanticColor.actionText}
             numberOfLines={1}
           >

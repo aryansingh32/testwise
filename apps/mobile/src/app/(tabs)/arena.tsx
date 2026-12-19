@@ -6,32 +6,48 @@ import {
   type CompeteTaxonomyPreferenceDto,
 } from '@testwise/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { CompeteHeader } from '../../components/compete/CompeteHeader';
 import { DailyChallengeCard } from '../../components/compete/DailyChallengeCard';
 import { LeaderboardView } from '../../components/compete/LeaderboardView';
 import { MyActivityPanel } from '../../components/compete/MyActivityPanel';
 import { PlayNowStage } from '../../components/compete/PlayNowStage';
 import { QuizBattleView } from '../../components/compete/QuizBattleView';
-import { StakeDuelSpaceButton } from '../../components/compete/StakeDuelSpaceButton';
-import { StakeDuelView } from '../../components/compete/StakeDuelView';
+import {
+  StakeDuelView,
+  StakeStickyToolbar,
+  useStakeDiscoveryController,
+} from '../../components/compete/StakeDuelView';
 import { StatsAndCosmeticsModal } from '../../components/compete/StatsAndCosmeticsModal';
 import { TaxonomySheet } from '../../components/compete/TaxonomySheet';
 import { TestWarsView } from '../../components/compete/TestWarsView';
+import { useReducedMotion } from '../../components/Motion';
 import { TournamentCard } from '../../components/TournamentCard';
-import { AppText, ErrorState, Loading, MIN_TOUCH_TARGET, Screen, arena } from '../../components/ui';
+import { AppText, ErrorState, Loading, MIN_TOUCH_TARGET, Screen } from '../../components/ui';
 import { Alert } from '../../lib/alert';
+import { useAnimatedValue } from '../../lib/animated';
 import { ApiError, api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
+import { getSavedArenaScrollY, setSavedArenaScrollY } from '../../lib/stakeBookingStore';
 import { storage } from '../../lib/storage';
 import { PetAnchor } from '../../pet/anchors';
 import { usePetPage } from '../../pet/PetProvider';
 import { usePetScrollContainer } from '../../pet/scroll';
-import { palette, radius } from '../../theme/tokens';
+import { arenaLight, obsidian, radius } from '../../theme/tokens';
 
 type CompeteMode = 'quiz_battle' | 'stake_duel' | 'test_wars' | 'leaderboard';
 
@@ -91,24 +107,9 @@ function modeIcon(mode: CompeteMode, active: boolean): keyof typeof Ionicons.gly
     case 'leaderboard':
       return active ? 'podium' : 'podium-outline';
     default:
-      return 'sparkles-outline';
+      return active ? 'sparkles' : 'sparkles-outline';
   }
 }
-
-const COMPETE_STICKY_STYLE_ID = 'tw-compete-sticky-nav-css';
-const COMPETE_STICKY_CSS = `
-[data-compete-sticky-nav="true"] {
-  position: sticky;
-  top: 6px;
-  z-index: 30;
-  padding-top: 2px;
-  padding-bottom: 4px;
-  border-radius: 16px;
-  background-color: rgba(5, 10, 26, 0.92);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-`;
 
 export default function CompeteHubScreen() {
   const { t } = useTranslation();
@@ -125,16 +126,15 @@ export default function CompeteHubScreen() {
   const isDesktop = width >= 1024;
   const isTablet = width >= 768 && width < 1024;
   const compactWidth = width < 390;
+  const reducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    if (!document.getElementById(COMPETE_STICKY_STYLE_ID)) {
-      const style = document.createElement('style');
-      style.id = COMPETE_STICKY_STYLE_ID;
-      style.textContent = COMPETE_STICKY_CSS;
-      document.head.appendChild(style);
-    }
-  }, []);
+  const [headerSnapHeight, setHeaderSnapHeight] = useState(96);
+  const scrollY = useAnimatedValue(0);
+  const pullY = useAnimatedValue(0);
+  const currentScrollYRef = useRef(0);
+  const wheelSnapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const stakeControllerRef = useRef<ReturnType<typeof useStakeDiscoveryController> | null>(null);
 
   const enabledModes = useMemo<CompeteMode[]>(() => {
     const order = (hubCfg?.modeOrder ?? [
@@ -334,7 +334,43 @@ export default function CompeteHubScreen() {
     [applyPrefs, prefs],
   );
 
+  const tabListRef = useRef<View | null>(null);
+  const arenaScrollRef = useRef<ScrollView | null>(null);
   const { bindScrollRef, onPetScroll } = usePetScrollContainer(`arena-${mode}`, 0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const node = tabListRef.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      const idx = enabledModes.indexOf(mode);
+      if (idx < 0) return;
+      let next: CompeteMode | null = null;
+      if (ev.key === 'ArrowRight') next = enabledModes[(idx + 1) % enabledModes.length];
+      else if (ev.key === 'ArrowLeft') next = enabledModes[(idx - 1 + enabledModes.length) % enabledModes.length];
+      else if (ev.key === 'Home') next = enabledModes[0];
+      else if (ev.key === 'End') next = enabledModes[enabledModes.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      setMode(next);
+      const nextEl = node.querySelector(`[data-testid="compete-tab-${next}"]`) as HTMLElement | null;
+      nextEl?.focus?.();
+    };
+    node.addEventListener('keydown', onKeyDown);
+    return () => node.removeEventListener('keydown', onKeyDown);
+  }, [enabledModes, mode, Boolean(bootstrap), bootstrapQ.isLoading]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (mode !== 'stake_duel') return;
+      const savedY = getSavedArenaScrollY();
+      if (savedY <= 0) return;
+      const timer = setTimeout(() => {
+        arenaScrollRef.current?.scrollTo({ y: savedY, animated: false });
+      }, 40);
+      return () => clearTimeout(timer);
+    }, [mode]),
+  );
   usePetPage({
     route: '/arena',
     pageKey: 'arena',
@@ -482,15 +518,15 @@ export default function CompeteHubScreen() {
         >
           <View style={styles.splitRow}>
             <View style={styles.identityChevron}>
-              <Ionicons name="medal-outline" size={18} color={palette.amber} />
+              <Ionicons name="medal-outline" size={18} color={arenaLight.text} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <AppText size={13} weight="extrabold" color="#FFFFFF" numberOfLines={1}>
+              <AppText size={13} weight="extrabold" color={arenaLight.text} numberOfLines={1}>
                 {bootstrap?.activeSeason
                   ? L(bootstrap.activeSeason.titleEn, bootstrap.activeSeason.titleHi)
                   : L(activeTier?.name ?? 'Bronze', activeTier?.nameHi ?? 'ब्रॉन्ज़')}
               </AppText>
-              <AppText size={12} color="rgba(255,255,255,0.68)">
+              <AppText size={12} color={arenaLight.textMuted}>
                 {t('duels.record', {
                   w: overallProfile.wins,
                   l: overallProfile.losses,
@@ -499,7 +535,7 @@ export default function CompeteHubScreen() {
                 {currentStreak > 1 ? ` · ${t('compete.streakCount', { n: currentStreak })}` : ''}
               </AppText>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={palette.amber} />
+            <Ionicons name="chevron-forward" size={16} color={arenaLight.textFaint} />
           </View>
         </Pressable>
       )}
@@ -509,221 +545,365 @@ export default function CompeteHubScreen() {
         <DailyChallengeCard challenge={bootstrap.dailyChallenge} onPlay={launchDailyChallenge} />
       )}
 
-      {/* Featured Test War */}
-      {bootstrap?.featuredTournament && (
-        <PetAnchor id="compete.featured_war" route="/arena" style={{ gap: 8 }}>
-          <View style={styles.splitRow}>
-            <AppText weight="extrabold" size={14} color="#FFFFFF">
-              {t('compete.modes.test_wars')}
-            </AppText>
-            <Pressable onPress={() => setMode('test_wars')} hitSlop={8}>
-              <AppText size={12} weight="bold" color={palette.amber}>
-                {t('common.seeAll')}
-              </AppText>
-            </Pressable>
-          </View>
-          <TournamentCard t={bootstrap.featuredTournament} />
-        </PetAnchor>
-      )}
-
       {/* My Activity */}
       <MyActivityPanel activity={bootstrap?.activity} onHistoryModalChange={setHistoryModalOpen} />
     </View>
   );
 
+  const snapMagneticHeader = useCallback(
+    (y: number) => {
+      if (reducedMotion || headerSnapHeight < 40) return;
+      // Only magnetize when stopped midway inside the top seam band; free scrolling below headerSnapHeight stays untouched.
+      if (y > 16 && y < headerSnapHeight - 10) {
+        const target = y >= headerSnapHeight * 0.42 ? headerSnapHeight : 0;
+        arenaScrollRef.current?.scrollTo({ y: target, animated: true });
+      }
+    },
+    [headerSnapHeight, reducedMotion],
+  );
+
+  useEffect(() => () => {
+    if (wheelSnapTimerRef.current) clearTimeout(wheelSnapTimerRef.current);
+  }, []);
+
+  const stakeController = useStakeDiscoveryController(prefs, resetTaxonomy);
+  stakeControllerRef.current = stakeController;
+
+  const snapRange = Math.max(48, headerSnapHeight);
+  const heroTranslateY = reducedMotion
+    ? 0
+    : scrollY.interpolate({
+        inputRange: [-60, 0, snapRange],
+        outputRange: [10, 0, -22],
+        extrapolate: 'clamp',
+      });
+  const heroScale = reducedMotion
+    ? 1
+    : scrollY.interpolate({
+        inputRange: [-60, 0, snapRange],
+        outputRange: [1.015, 1, 0.97],
+        extrapolate: 'clamp',
+      });
+  const heroOpacity = reducedMotion
+    ? 1
+    : scrollY.interpolate({
+        inputRange: [0, snapRange * 0.72, snapRange],
+        outputRange: [1, 0.35, 0],
+        extrapolate: 'clamp',
+      });
+  const seamRadius = reducedMotion
+    ? 26
+    : Animated.add(
+        scrollY.interpolate({
+          inputRange: [-40, 0, snapRange],
+          outputRange: [34, 26, 0],
+          extrapolate: 'clamp',
+        }),
+        pullY.interpolate({
+          inputRange: [0, 26],
+          outputRange: [0, 8],
+          extrapolate: 'clamp',
+        }),
+      );
+  const seamPillOpacity = reducedMotion
+    ? 0.55
+    : scrollY.interpolate({
+        inputRange: [0, snapRange * 0.5],
+        outputRange: [0.7, 0],
+        extrapolate: 'clamp',
+      });
+
   return (
-    <Screen theme={arena}>
-      <ScrollView
-        ref={bindScrollRef}
-        onScroll={onPetScroll}
-        scrollEventThrottle={32}
+    <Screen theme={arenaLight} style={{ backgroundColor: obsidian.bg }}>
+      <Animated.ScrollView
+        ref={(el: unknown) => {
+          const raw = ((el as { getNode?: () => ScrollView } | null)?.getNode?.() ?? el) as ScrollView | null;
+          arenaScrollRef.current = raw;
+          bindScrollRef(raw);
+        }}
+        stickyHeaderIndices={[1]}
+        onTouchStart={(e) => {
+          if (reducedMotion || currentScrollYRef.current > 4) return;
+          touchStartYRef.current = e.nativeEvent.pageY;
+        }}
+        onTouchMove={(e) => {
+          if (reducedMotion || touchStartYRef.current == null || currentScrollYRef.current > 2) return;
+          const dy = e.nativeEvent.pageY - touchStartYRef.current;
+          if (dy > 0) {
+            pullY.setValue(Math.min(26, dy * 0.28));
+          } else {
+            pullY.setValue(0);
+          }
+        }}
+        onTouchEnd={() => {
+          touchStartYRef.current = null;
+          Animated.spring(pullY, {
+            toValue: 0,
+            tension: 120,
+            friction: 14,
+            useNativeDriver: false,
+          }).start();
+        }}
+        onScrollEndDrag={(e) => {
+          snapMagneticHeader(e.nativeEvent.contentOffset.y);
+        }}
+        onMomentumScrollEnd={(e) => {
+          snapMagneticHeader(e.nativeEvent.contentOffset.y);
+        }}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: false,
+          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+            onPetScroll(e as never);
+            const y = e.nativeEvent.contentOffset.y;
+            currentScrollYRef.current = y;
+            if (mode === 'stake_duel') {
+              setSavedArenaScrollY(y);
+            }
+            if (y < 0 && !reducedMotion) {
+              pullY.setValue(Math.min(26, Math.abs(y) * 0.35));
+            }
+            if (Platform.OS === 'web') {
+              if (wheelSnapTimerRef.current) clearTimeout(wheelSnapTimerRef.current);
+              if (y > 16 && y < snapRange - 10) {
+                wheelSnapTimerRef.current = setTimeout(() => snapMagneticHeader(y), 140);
+              }
+            }
+          },
+        })}
+        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
             refreshing={bootstrapQ.isRefetching}
             onRefresh={() => {
               void bootstrapQ.refetch();
               if (taxonomyQ.isEnabled) void taxonomyQ.refetch();
+              if (mode === 'stake_duel') {
+                void stakeControllerRef.current?.categoriesQ.refetch();
+                void stakeControllerRef.current?.bookingsQ.refetch();
+              }
             }}
-            tintColor="#FFFFFF"
+            tintColor={obsidian.text}
           />
         }
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingHorizontal: compactWidth ? 14 : 20 },
-        ]}
+        style={{ backgroundColor: arenaLight.bg }}
+        contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.container}>
-          <CompeteHeader
-            bootstrap={bootstrap}
-            onOpenStats={() => setStatsOpen(true)}
-            compactWidth={compactWidth}
-          />
+        {/* 0: Magnetic Collapsible Obsidian Header Top (glides cleanly upward on scroll) */}
+        <View
+          onLayout={(e) => {
+            const h = Math.round(e.nativeEvent.layout.height);
+            if (h > 40) setHeaderSnapHeight(h);
+          }}
+          style={[styles.obsidianTopBand, { paddingHorizontal: compactWidth ? 14 : 20 }]}
+        >
+          <Animated.View
+            style={[
+              styles.headerContainer,
+              {
+                opacity: heroOpacity,
+                transform: [{ translateY: heroTranslateY }, { scale: heroScale }],
+              },
+            ]}
+          >
+            <CompeteHeader
+              bootstrap={bootstrap}
+              onOpenStats={() => setStatsOpen(true)}
+              compactWidth={compactWidth}
+            />
+          </Animated.View>
+          <Animated.View style={{ height: pullY }} />
+        </View>
 
-          {bootstrapQ.isLoading && !bootstrap ? (
-            <Loading theme={arena} />
-          ) : bootstrapQ.error && !bootstrap ? (
-            <ErrorState theme={arena} error={bootstrapQ.error} onRetry={bootstrapQ.refetch} />
-          ) : (
-            <View style={isDesktop ? styles.desktopGrid : styles.mobileStack}>
-              {/* Primary Play & Discovery Column */}
-              <View style={styles.mainCol}>
-                {/* Mode Navigation & Bounded Active Mode Section (sticks at top while scrolling mode content, releases when section ends) */}
-                <View style={styles.modeSection}>
-                  <View
-                    {...(Platform.OS === 'web' ? ({ dataSet: { competeStickyNav: 'true' } } as object) : {})}
-                    style={styles.stickyNavShell}
-                  >
-                    <PetAnchor id="arena.tabs" route="/arena" subTab={mode}>
-                      <View style={[styles.modeBar, width < 480 && styles.modeBarWrap]}>
-                        {enabledModes.map((m) => {
-                          const active = mode === m;
-                          if (m === 'stake_duel') {
-                            return (
-                              <StakeDuelSpaceButton
-                                key={m}
-                                label={t(`compete.modes.${m}`)}
-                                active={active}
-                                halfWidth={width < 480}
-                                compact={compactWidth}
-                                onPress={() => setMode(m)}
-                              />
-                            );
-                          }
-                          return (
-                            <Pressable
-                              key={m}
-                              onPress={() => setMode(m)}
-                              style={({ pressed }) => [
-                                styles.modeBtn,
-                                width < 480 && styles.modeBtnHalf,
-                                active && styles.modeBtnActive,
-                                pressed && { opacity: 0.85 },
-                              ]}
-                              accessibilityRole="tab"
-                              aria-selected={active}
-                              accessibilityState={{ selected: active }}
-                            >
-                              <Ionicons
-                                name={modeIcon(m, active)}
-                                size={14}
-                                color={active ? palette.amber : 'rgba(255,255,255,0.62)'}
-                              />
-                              <AppText
-                                weight={active ? 'extrabold' : 'bold'}
-                                size={compactWidth ? 12 : 13}
-                                color={active ? '#FFFFFF' : 'rgba(255,255,255,0.78)'}
-                                numberOfLines={1}
-                                adjustsFontSizeToFit
-                                minimumFontScale={0.86}
-                              >
-                                {t(`compete.modes.${m}`)}
-                              </AppText>
-                            </Pressable>
-                          );
-                        })}
-                      </View>
-                    </PetAnchor>
-                  </View>
+        {/* 1: Sticky Magnetic Seam Dock (Obsidian Tabs + Curved Warm Alabaster Lip + Sticky Stake Filters) */}
+        <View style={styles.stickyDockShell} testID="compete-sticky-dock">
+          <View style={[styles.stickyTabsBand, { paddingHorizontal: compactWidth ? 14 : 20 }]}>
+            <View style={styles.headerContainer}>
+              <PetAnchor id="arena.tabs" route="/arena" subTab={mode}>
+                <View
+                  ref={tabListRef}
+                  accessibilityRole="tablist"
+                  testID="compete-tablist"
+                  style={styles.modeBar}
+                >
+                  {enabledModes.map((m) => {
+                    const active = mode === m;
+                    const stacked = width < 520;
+                    return (
+                      <Pressable
+                        key={m}
+                        onPress={() => setMode(m)}
+                        style={({ pressed }) => [
+                          styles.modeBtn,
+                          stacked && styles.modeBtnStacked,
+                          active && styles.modeBtnActive,
+                          pressed && { opacity: 0.85 },
+                        ]}
+                        accessibilityRole="tab"
+                        aria-selected={active}
+                        accessibilityState={{ selected: active }}
+                        testID={`compete-tab-${m}`}
+                      >
+                        <Ionicons
+                          name={modeIcon(m, active)}
+                          size={stacked ? 16 : 15}
+                          color={active ? obsidian.bg : obsidian.textMuted}
+                        />
+                        <AppText
+                          weight={active ? 'extrabold' : 'semibold'}
+                          size={stacked ? 11.5 : 13}
+                          color={active ? obsidian.bg : obsidian.textMuted}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.85}
+                        >
+                          {t(`compete.modes.${m}`)}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </PetAnchor>
+            </View>
+          </View>
 
-                  <View style={styles.modeContent}>
-                    {mode === 'quiz_battle' && (
-                      <>
-                        {quizUnavailable ? (
-                          <View style={styles.restrictedBox}>
-                            <Ionicons name="shield-half-outline" size={26} color={palette.amber} />
-                            <View style={{ flex: 1, gap: 4 }}>
-                              <AppText weight="extrabold" size={15} color="#FFFFFF">
-                                {bootstrap?.eligibility.quizBattleReasonEn
-                                  ? t('compete.states.restrictedTitle')
-                                  : t('compete.states.disabledTitle')}
-                              </AppText>
-                              <AppText size={13} color="rgba(255,255,255,0.72)">
-                                {L(
-                                  bootstrap?.eligibility.quizBattleReasonEn ?? t('compete.states.disabledBody'),
-                                  bootstrap?.eligibility.quizBattleReasonHi ?? t('compete.states.disabledBody'),
-                                )}
-                              </AppText>
+          <Animated.View
+            style={[
+              styles.stickyAlabasterLip,
+              {
+                paddingHorizontal: compactWidth ? 14 : 20,
+                paddingBottom: mode === 'stake_duel' ? 10 : 8,
+                borderTopLeftRadius: seamRadius,
+                borderTopRightRadius: seamRadius,
+              },
+            ]}
+          >
+            <Animated.View style={[styles.magneticHandle, { opacity: seamPillOpacity }]} />
+            {mode === 'stake_duel' && (
+              <View style={styles.stickyToolbarContainer}>
+                <StakeStickyToolbar controller={stakeController} isDesktop={isDesktop} />
+              </View>
+            )}
+          </Animated.View>
+        </View>
+
+        {/* 2: Warm Alabaster Content Body */}
+        <View style={[styles.sheetBody, { paddingHorizontal: compactWidth ? 14 : 20 }]}>
+          <View style={styles.container}>
+            {bootstrapQ.isLoading && !bootstrap ? (
+              <View style={styles.fullSheetLoader}>
+                <Loading theme={arenaLight} />
+              </View>
+            ) : bootstrapQ.error && !bootstrap ? (
+              <ErrorState theme={arenaLight} error={bootstrapQ.error} onRetry={bootstrapQ.refetch} />
+            ) : (
+              <View style={isDesktop ? styles.desktopGrid : styles.mobileStack}>
+                {/* Primary Play & Discovery Column */}
+                <View style={styles.mainCol}>
+                  <View style={styles.modeSection}>
+                    <View style={styles.modeContent}>
+                      {mode === 'quiz_battle' && (
+                        <>
+                          {quizUnavailable ? (
+                            <View style={styles.restrictedBox}>
+                              <Ionicons name="shield-half-outline" size={26} color="#B45309" />
+                              <View style={{ flex: 1, gap: 4 }}>
+                                <AppText weight="extrabold" size={15} color={arenaLight.text}>
+                                  {bootstrap?.eligibility.quizBattleReasonEn
+                                    ? t('compete.states.restrictedTitle')
+                                    : t('compete.states.disabledTitle')}
+                                </AppText>
+                                <AppText size={13} color={arenaLight.textMuted}>
+                                  {L(
+                                    bootstrap?.eligibility.quizBattleReasonEn ?? t('compete.states.disabledBody'),
+                                    bootstrap?.eligibility.quizBattleReasonHi ?? t('compete.states.disabledBody'),
+                                  )}
+                                </AppText>
+                              </View>
                             </View>
-                          </View>
-                        ) : (
-                          <PlayNowStage
-                            bootstrap={bootstrap}
-                            prefs={prefs}
-                            offline={Boolean(bootstrapQ.error)}
-                            onStartBattle={launchPlayNow}
-                            onResumeBattle={launchPlayNow}
-                            onOpenTaxonomy={() => setTaxonomyOpen(true)}
-                            onApplyBroaderScope={applyBroaderScope}
-                          />
-                        )}
-                      </>
-                    )}
+                          ) : (
+                            <PlayNowStage
+                              bootstrap={bootstrap}
+                              prefs={prefs}
+                              offline={Boolean(bootstrapQ.error)}
+                              onStartBattle={launchPlayNow}
+                              onResumeBattle={launchPlayNow}
+                              onOpenTaxonomy={() => setTaxonomyOpen(true)}
+                              onApplyBroaderScope={applyBroaderScope}
+                            />
+                          )}
+                        </>
+                      )}
 
-                    <TaxonomySheet
-                      prefs={prefs}
-                      compact={mode === 'stake_duel'}
-                      availability={availability}
-                      recentSelections={recentSelections}
-                      onUpdate={applyPrefs}
-                      onReset={resetTaxonomy}
-                      externalOpen={taxonomyOpen}
-                      onExternalClose={() => setTaxonomyOpen(false)}
-                      onOpenChange={setTaxonomyOpen}
-                    />
+                      {mode !== 'stake_duel' && (
+                        <TaxonomySheet
+                          prefs={prefs}
+                          compact={false}
+                          availability={availability}
+                          recentSelections={recentSelections}
+                          onUpdate={applyPrefs}
+                          onReset={resetTaxonomy}
+                          externalOpen={taxonomyOpen}
+                          onExternalClose={() => setTaxonomyOpen(false)}
+                          onOpenChange={setTaxonomyOpen}
+                        />
+                      )}
 
-                    {mode === 'quiz_battle' && (
-                      <QuizBattleView
-                        bootstrap={bootstrap}
-                        prefs={prefs}
-                        initialJoinCode={params.join}
-                        onStartFriendHost={launchFriendHost}
-                        onJoinCode={(c, meta) =>
-                          router.push({
-                            pathname: '/duels/play',
-                            params: {
-                              join: c,
-                              ...(meta?.questionCount ? { questionCount: String(meta.questionCount) } : {}),
-                              ...(meta?.examNameEn ? { examLabel: meta.examNameEn } : {}),
-                              ...(meta?.subjectNameEn ? { subjectLabel: meta.subjectNameEn } : {}),
-                            },
-                          })
-                        }
-                        busy={challengeBusy}
-                      />
-                    )}
+                      {mode === 'quiz_battle' && (
+                        <QuizBattleView
+                          bootstrap={bootstrap}
+                          prefs={prefs}
+                          initialJoinCode={params.join}
+                          onStartFriendHost={launchFriendHost}
+                          onJoinCode={(c, meta) =>
+                            router.push({
+                              pathname: '/duels/play',
+                              params: {
+                                join: c,
+                                ...(meta?.questionCount ? { questionCount: String(meta.questionCount) } : {}),
+                                ...(meta?.examNameEn ? { examLabel: meta.examNameEn } : {}),
+                                ...(meta?.subjectNameEn ? { subjectLabel: meta.subjectNameEn } : {}),
+                              },
+                            })
+                          }
+                          busy={challengeBusy}
+                        />
+                      )}
 
-                    {mode === 'stake_duel' && (
-                      <StakeDuelView
-                        bootstrap={bootstrap}
-                        prefs={prefs}
-                        onClearTaxonomy={resetTaxonomy}
-                      />
-                    )}
+                      {mode === 'stake_duel' && (
+                        <StakeDuelView
+                          bootstrap={bootstrap}
+                          prefs={prefs}
+                          onClearTaxonomy={resetTaxonomy}
+                          controller={stakeController}
+                          renderToolbarInside={false}
+                        />
+                      )}
 
-                    {mode === 'test_wars' && (
-                      <TestWarsView
-                        prefs={prefs}
-                        columns={isTablet || isDesktop ? 2 : 1}
-                        onClearTaxonomy={resetTaxonomy}
-                      />
-                    )}
+                      {mode === 'test_wars' && (
+                        <TestWarsView
+                          prefs={prefs}
+                          columns={isTablet || isDesktop ? 2 : 1}
+                          onClearTaxonomy={resetTaxonomy}
+                        />
+                      )}
 
-                    {mode === 'leaderboard' && (
-                      <LeaderboardView prefs={prefs} availability={availability} />
-                    )}
+                      {mode === 'leaderboard' && (
+                        <LeaderboardView prefs={prefs} availability={availability} />
+                      )}
+                    </View>
                   </View>
+
+                  {/* Compact & Tablet place Secondary Rail items smoothly below */}
+                  {!isDesktop && secondaryRail}
                 </View>
 
-                {/* Compact & Tablet place Secondary Rail items smoothly below */}
-                {!isDesktop && secondaryRail}
+                {/* Desktop Right Lobby Column */}
+                {isDesktop && <View style={styles.desktopRail}>{secondaryRail}</View>}
               </View>
-
-              {/* Desktop Right Lobby Column */}
-              {isDesktop && <View style={styles.desktopRail}>{secondaryRail}</View>}
-            </View>
-          )}
+            )}
+          </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       <StatsAndCosmeticsModal
         visible={statsOpen}
@@ -737,83 +917,126 @@ export default function CompeteHubScreen() {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingTop: 12,
     paddingBottom: 112,
     flexGrow: 1,
+    backgroundColor: arenaLight.bg,
   },
-  container: {
+  obsidianTopBand: {
+    backgroundColor: obsidian.bg,
+    paddingTop: 12,
+    paddingBottom: 10,
+  },
+  headerContainer: {
     width: '100%',
-    maxWidth: 1180,
+    maxWidth: 1140,
     alignSelf: 'center',
     gap: 14,
+  },
+  stickyDockShell: {
+    zIndex: 35,
+    backgroundColor: obsidian.bg,
+  },
+  stickyTabsBand: {
+    backgroundColor: obsidian.bg,
+    paddingTop: 4,
+    paddingBottom: 42,
+  },
+  stickyAlabasterLip: {
+    backgroundColor: arenaLight.bg,
+    marginTop: -24,
+    paddingTop: 9,
+    borderBottomWidth: 1,
+    borderBottomColor: arenaLight.border,
+  },
+  magneticHandle: {
+    alignSelf: 'center',
+    width: 38,
+    height: 3.5,
+    borderRadius: 2,
+    backgroundColor: '#C9C4B8',
+    marginBottom: 8,
+  },
+  stickyToolbarContainer: {
+    width: '100%',
+    maxWidth: 1140,
+    alignSelf: 'center',
+  },
+  sheetBody: {
+    flex: 1,
+    backgroundColor: arenaLight.bg,
+    paddingTop: 14,
+  },
+  fullSheetLoader: {
+    flex: 1,
+    minHeight: 420,
+  },
+  container: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 1140,
+    alignSelf: 'center',
+    gap: 16,
   },
   desktopGrid: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 20,
+    gap: 24,
   },
   mobileStack: {
-    gap: 16,
+    gap: 18,
   },
   mainCol: {
     flex: 1,
     minWidth: 0,
-    gap: 14,
+    gap: 16,
   },
   desktopRail: {
-    width: 340,
+    width: 332,
     gap: 16,
   },
   modeSection: {
     gap: 12,
-  },
-  stickyNavShell: {
-    zIndex: 30,
   },
   modeContent: {
     gap: 14,
   },
   modeBar: {
     flexDirection: 'row',
-    backgroundColor: '#0A132C',
-    borderRadius: radius.md,
-    padding: 5,
-    gap: 6,
+    backgroundColor: obsidian.surface,
+    borderRadius: 14,
+    padding: 4,
+    gap: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-  },
-  modeBarWrap: {
-    flexWrap: 'wrap',
+    borderColor: obsidian.border,
   },
   modeBtn: {
     flex: 1,
+    minWidth: 0,
     minHeight: MIN_TOUCH_TARGET,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderWidth: 1,
-    borderColor: 'transparent',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 11,
   },
-  modeBtnHalf: {
-    flexBasis: '48%',
-    flexGrow: 1,
+  modeBtnStacked: {
+    flexDirection: 'column',
+    gap: 3,
+    paddingHorizontal: 4,
   },
   modeBtnActive: {
-    backgroundColor: arena.surfaceAlt,
-    borderColor: 'rgba(245,158,11,0.65)',
+    backgroundColor: arenaLight.surface,
   },
   restrictedBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#16244D',
-    borderRadius: radius.lg,
+    backgroundColor: '#FFFBEB',
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.35)',
+    borderColor: '#FDE68A',
     padding: 16,
   },
   nudgeBar: {
@@ -823,17 +1046,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: arenaLight.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.09)',
+    borderColor: arenaLight.border,
     minHeight: MIN_TOUCH_TARGET,
   },
   identityCard: {
-    backgroundColor: '#16244D',
-    borderRadius: radius.lg,
+    backgroundColor: arenaLight.surface,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 12,
+    borderColor: arenaLight.border,
+    padding: 14,
     minHeight: MIN_TOUCH_TARGET,
   },
   splitRow: {
@@ -846,7 +1069,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(245,158,11,0.12)',
+    backgroundColor: arenaLight.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },

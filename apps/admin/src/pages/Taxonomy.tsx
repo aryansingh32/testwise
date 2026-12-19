@@ -2481,8 +2481,35 @@ function ExamDialog({
           <Field label="Sort order">
             <DraftNumberInput integer value={f.sortOrder} onCommit={(sortOrder) => setF({ ...f, sortOrder })} />
           </Field>
-          <Field label="Icon key" hint="book, briefcase, landmark, atom…">
-            <Input maxLength={40} value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} />
+          <Field label="Icon & Domain">
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  ['atom', 'JEE / Science'],
+                  ['stethoscope', 'NEET / Medical'],
+                  ['flask', 'Research / IAT'],
+                  ['briefcase', 'SSC / Banking'],
+                  ['scale', 'UPSC / Law'],
+                  ['train', 'Railways'],
+                  ['shield-checkmark', 'Defence'],
+                  ['code-slash', 'GATE / CS'],
+                  ['hardware-chip', 'GATE / ECE'],
+                  ['analytics', 'Data / AI'],
+                  ['school', 'Boards / CUET'],
+                  ['book', 'General'],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setF({ ...f, icon: key })}
+                    className={`rounded-lg border px-2 py-1 text-xs font-medium ${f.icon === key ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-gray-200 bg-white text-gray-700'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <Input maxLength={40} value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} placeholder="Custom icon key (e.g. briefcase, flask, atom)" />
+            </div>
           </Field>
           <div className="flex items-end pb-1">
             <Toggle checked={f.active} onChange={(active) => setF({ ...f, active })} label="Active in app" />

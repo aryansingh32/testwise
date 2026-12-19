@@ -22,6 +22,7 @@ import { istDayStart, MissionsService } from '../engagement/engagement.services'
 import { NotificationsService } from '../notifications/notifications.service';
 import { ResultsService } from '../results/results.service';
 import { PaidDuelsService } from '../duels/paid-duels.service';
+import { StakeDuelCategoriesService } from '../duels/stake-duel-categories.service';
 import { TournamentsService } from '../tournaments/tournaments.service';
 import type { ContinueItemDto } from '@testwise/shared';
 
@@ -82,6 +83,7 @@ export class HomeController {
     private readonly notifications: NotificationsService,
     private readonly results: ResultsService,
     @Optional() private readonly paidDuels?: PaidDuelsService,
+    @Optional() private readonly stakeCategories?: StakeDuelCategoriesService,
   ) {}
 
   /** In-progress tests first, then enrolled series with completion progress. */
@@ -168,7 +170,7 @@ export class HomeController {
     ]);
 
     // Independent reads run concurrently; they were awaited one after another (8+ sequential round trips per Home load).
-    const [live, upcoming, leaderboard, continueLearning, missions, unreadNotifications, rawStakeDuels] = await Promise.all([
+    const [live, upcoming, leaderboard, continueLearning, missions, unreadNotifications, rawStakeDuels, bookingsRes] = await Promise.all([
       flags.tournaments ? this.shared.get('t:live', () => this.tournaments.listPublic({ group: 'live', take: 10 })) : [],
       flags.tournaments ? this.shared.get('t:upcoming', () => this.tournaments.listPublic({ group: 'upcoming', take: 20 })) : [],
       flags.leaderboards
@@ -182,6 +184,7 @@ export class HomeController {
       this.missions.forUser(user.id),
       this.notifications.unreadCount(user.id),
       flags.duels && this.paidDuels ? this.paidDuels.offers(user.id).catch(() => []) : Promise.resolve([]),
+      flags.duels && this.stakeCategories ? this.stakeCategories.myBookings(user.id).catch(() => null) : Promise.resolve(null),
     ]);
     const stakeDuels = [...rawStakeDuels]
       .filter((o) => o.openRooms > 0 || o.waitingRooms > 0 || o.myRoom !== null)
@@ -222,6 +225,8 @@ export class HomeController {
         .filter((s) => !hidden.has(s.key as HomeSectionKey))
         .map((s) => ({ key: s.key as HomeSectionKey, titleEn: s.titleEn, titleHi: s.titleHi })),
       stakeDuels,
+      myStakeBookings: bookingsRes?.active ?? [],
+      serverNow: bookingsRes?.serverNow ?? new Date().toISOString(),
       tournaments: tournaments.slice(0, 10),
       exams,
       leaderboard,

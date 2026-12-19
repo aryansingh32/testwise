@@ -24,6 +24,7 @@ import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Button, Screen, StateView, arena } from '../components/ui';
 import { SpeederLoader } from '../components/SpeederLoader';
+import { obsidian } from '../theme/tokens';
 import { WebShell } from '../components/WebShell';
 import { STUDENT_ROUTES } from '../lib/routes';
 import { AlertHost } from '../lib/alert';
@@ -68,9 +69,24 @@ function TelemetryBridge() {
 function InitialBootScreen() {
   const { t } = useTranslation();
   return (
-    <Screen theme={arena} edges={['top', 'bottom']}>
+    <Screen
+      theme={arena}
+      edges={['top', 'bottom']}
+      style={{
+        flex: 1,
+        backgroundColor: obsidian.bg,
+        ...(Platform.OS === 'web' ? ({ minHeight: '100dvh' } as object) : {}),
+      }}
+    >
       <View
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 }}
+        style={{
+          flex: 1,
+          width: '100%',
+          backgroundColor: obsidian.bg,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 24,
+        }}
         accessibilityRole="progressbar"
         accessibilityLabel={t('common.loading')}
         accessibilityState={{ busy: true }}
@@ -170,7 +186,13 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => voi
   if (__DEV__) console.error('Screen error', error);
   useEffect(() => { void SplashScreen.hideAsync(); }, []);
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider
+      style={{
+        flex: 1,
+        backgroundColor: obsidian.bg,
+        ...(Platform.OS === 'web' ? ({ minHeight: '100dvh' } as object) : {}),
+      }}
+    >
       <Screen>
         <StateView
           icon="warning-outline"
@@ -230,7 +252,13 @@ export default function RootLayout() {
   }, [fontsLoaded, fontError]);
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider
+      style={{
+        flex: 1,
+        backgroundColor: obsidian.bg,
+        ...(Platform.OS === 'web' ? ({ minHeight: '100dvh' } as object) : {}),
+      }}
+    >
       {!fontsLoaded && !fontError ? (
         <InitialBootScreen />
       ) : (

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { useLocalized } from '../../lib/format';
-import { palette, radius } from '../../theme/tokens';
-import { AppText, arena } from '../ui';
+import { arenaLight, palette, radius } from '../../theme/tokens';
+import { AppText } from '../ui';
 
 interface DailyChallengeCardProps {
   challenge: CompeteDailyChallengeDto;
@@ -22,23 +22,23 @@ export function DailyChallengeCard({ challenge, onPlay }: DailyChallengeCardProp
       <View style={styles.card}>
         <View style={styles.headerRow}>
           <View style={styles.badge}>
-            <Ionicons name={challenge.completed ? 'checkmark-circle' : 'flame'} size={14} color={challenge.completed ? palette.green : palette.amber} />
-            <AppText weight="bold" size={11} color={challenge.completed ? '#6EE7B7' : palette.amber}>
+            <Ionicons name={challenge.completed ? 'checkmark-circle' : 'flame'} size={14} color={challenge.completed ? arenaLight.success : '#B45309'} />
+            <AppText weight="bold" size={11} color={challenge.completed ? arenaLight.success : '#B45309'}>
               {t('compete.dailyChallenge.title')}
             </AppText>
           </View>
           <View style={styles.xpPill}>
-            <AppText numeric weight="extrabold" size={11} color="#FFFFFF">
+            <AppText numeric weight="extrabold" size={11} color="#92400E">
               +{challenge.rewardXp} XP
             </AppText>
           </View>
         </View>
 
-        <AppText weight="bold" size={15} color="#FFFFFF" style={{ marginTop: 8 }}>
+        <AppText weight="bold" size={15} color={arenaLight.text} style={{ marginTop: 8 }}>
           {L(challenge.titleEn, challenge.titleHi)}
         </AppText>
         {(challenge.descriptionEn || challenge.descriptionHi) && (
-          <AppText size={12} color="rgba(255,255,255,0.68)" style={{ marginTop: 2 }}>
+          <AppText size={12} color={arenaLight.textMuted} style={{ marginTop: 2 }}>
             {L(challenge.descriptionEn, challenge.descriptionHi)}
           </AppText>
         )}
@@ -48,7 +48,7 @@ export function DailyChallengeCard({ challenge, onPlay }: DailyChallengeCardProp
         </View>
 
         <View style={styles.footer}>
-          <AppText numeric size={12} color="rgba(255,255,255,0.72)">
+          <AppText numeric size={12} color={arenaLight.textMuted}>
             {challenge.completed
               ? t('compete.dailyChallenge.completed')
               : t('compete.dailyChallenge.progress', { done: challenge.completedCount, total: challenge.targetCount })}
@@ -59,10 +59,10 @@ export function DailyChallengeCard({ challenge, onPlay }: DailyChallengeCardProp
               onPress={() => onPlay(challenge)}
               style={({ pressed }) => [styles.ctaBtn, pressed && { opacity: 0.85 }]}
             >
-              <AppText weight="bold" size={12} color={palette.ink}>
+              <AppText weight="bold" size={12} color="#FFFFFF">
                 {t('compete.dailyChallenge.playCta')}
               </AppText>
-              <Ionicons name="arrow-forward" size={13} color={palette.ink} />
+              <Ionicons name="arrow-forward" size={13} color="#FFFFFF" />
             </Pressable>
           )}
         </View>
@@ -73,16 +73,16 @@ export function DailyChallengeCard({ challenge, onPlay }: DailyChallengeCardProp
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: arena.surface,
+    backgroundColor: arenaLight.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: arena.border,
+    borderColor: arenaLight.border,
     padding: 15,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  xpPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: 'rgba(245,158,11,0.16)' },
-  bar: { height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden', marginTop: 10 },
+  xpPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: '#FEF3C7' },
+  bar: { height: 5, borderRadius: 3, backgroundColor: '#E5E7EB', overflow: 'hidden', marginTop: 10 },
   barFill: { height: '100%', backgroundColor: palette.green },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
   ctaBtn: {
@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     minHeight: 44,
     borderRadius: 10,
-    backgroundColor: palette.amber,
+    backgroundColor: arenaLight.primary,
   },
 });

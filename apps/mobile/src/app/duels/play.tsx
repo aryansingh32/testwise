@@ -601,18 +601,6 @@ function DuelPlay({ params }: { params: DuelRouteParams }) {
       return;
     }
     if (params.paid && params.room && !isActiveBattle && phase !== 'finished') {
-      setLeavingBusy(true);
-      try {
-        await api(`/v1/duels/paid/rooms/${encodeURIComponent(params.room)}/leave`, { method: 'POST' });
-        void qc.invalidateQueries({ queryKey: ['paid-duels'] });
-        void qc.invalidateQueries({ queryKey: ['wallet'] });
-        void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
-      } catch (e) {
-        Alert.alert(t('coinDuels.title'), (e as Error).message || t('errors.unknown'));
-        return;
-      } finally {
-        setLeavingBusy(false);
-      }
       if (router.canGoBack()) router.back();
       else router.replace('/arena?tab=stake_duel');
       return;

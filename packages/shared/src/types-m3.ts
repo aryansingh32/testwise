@@ -354,7 +354,16 @@ export interface StoreCatalogPageDto {
 
 // ---------- Orders ----------
 
-export type OrderStatus = 'CREATED' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUND_PENDING' | 'REFUNDED';
+export type OrderStatus = 'CREATED' | 'PENDING_REVIEW' | 'PAID' | 'FAILED' | 'CANCELLED' | 'REFUND_PENDING' | 'REFUNDED';
+
+export interface ManualUpiDto {
+  utr: string | null;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  reviewHours: number;
+  reason?: string | null;
+  instructions?: { upiId: string; payeeName: string; upiUrl: string; qrImage: string };
+}
 
 export interface OrderDto {
   id: string;
@@ -369,13 +378,14 @@ export interface OrderDto {
   providerPaymentId: string | null;
   paidAt: string | null;
   createdAt: string;
+  manualUpi?: ManualUpiDto;
   refunds: { id: string; amountPaise: number; status: string; reason: string; createdAt: string }[];
 }
 
 /** Returned when an order needs payment. `provider` tells the app which checkout to open. */
 export interface CheckoutDto {
   order: OrderDto;
-  provider: 'MOCK' | 'RAZORPAY' | 'PAYTM';
+  provider: 'MOCK' | 'RAZORPAY' | 'PAYTM' | 'MANUAL_UPI';
   providerOrderId: string | null;
   /** Hosted payment page to open (Razorpay Payment Link). */
   checkoutUrl: string | null;

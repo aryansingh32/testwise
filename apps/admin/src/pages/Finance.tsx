@@ -1,15 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatRupees } from '@testwise/shared';
+import { formatRupees, type OrderDto } from '@testwise/shared';
 import { ArrowLeft, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Badge, Button, Card, Empty, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, QueryNotice, Pager, SearchBar, Select, TabBar, Table, cx } from '../components/ui';
 import { api, can } from '../lib/api';
 
-const orderTone = (s: string) => (({ PAID: 'green', CREATED: 'amber', FAILED: 'red', CANCELLED: 'gray', REFUND_PENDING: 'violet', REFUNDED: 'blue' }) as const)[s as 'PAID'] ?? 'gray';
+const orderTone = (s: string) => (({ PAID: 'green', CREATED: 'amber', PENDING_REVIEW: 'amber', FAILED: 'red', CANCELLED: 'gray', REFUND_PENDING: 'violet', REFUNDED: 'blue' }) as const)[s as 'PAID'] ?? 'gray';
 const refundTone = (s: string) => (({ REQUESTED: 'amber', APPROVED: 'violet', PROCESSED: 'green', REJECTED: 'gray', FAILED: 'red' }) as const)[s as 'REQUESTED'] ?? 'gray';
 
 const ACCOUNT_HELP: Record<string, string> = {
+  MANUAL_UPI_BANK: 'Confirmed transfers received directly by UPI',
   GATEWAY_RECEIVABLE: 'Money held by the gateway, due to settle to the bank',
   GATEWAY_FEES: 'Gateway charges',
   PLATFORM_REVENUE: 'Testwise revenue (store sales, platform share of entries)',
@@ -24,27 +25,31 @@ const ACCOUNT_HELP: Record<string, string> = {
   DUEL_ESCROW: 'Coins temporarily locked in active coin duels',
 };
 
-type Tab = 'overview' | 'orders' | 'refunds' | 'ledger' | 'webhooks';
+type Tab = 'overview' | 'orders' | 'manual-upi' | 'refunds' | 'ledger' | 'webhooks';
 
 export function FinancePage() {
-  const [tab, setTab] = useState<Tab>('overview');
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('tab');
+  const tab: Tab = selected === 'orders' || selected === 'manual-upi' || selected === 'refunds' || selected === 'ledger' || selected === 'webhooks' ? selected : 'overview';
   return (
     <>
-      <PageHeader title="Finance" subtitle="Every rupee has an order, a gateway event and balanced ledger entries. Corrections are new entries — history is never edited." />
+      <PageHeader title="Finance" subtitle="Track orders, verify bank transfers, and reconcile payment records with the ledger." />
       <TabBar
         label="Finance views"
         value={tab}
-        onChange={setTab}
+        onChange={(value) => setParams(value === 'overview' ? {} : { tab: value })}
         tabs={[
           { id: 'overview', label: 'Overview' },
           { id: 'orders', label: 'Orders' },
+          { id: 'manual-upi', label: 'UPI review' },
           { id: 'refunds', label: 'Refunds' },
           { id: 'ledger', label: 'Ledger' },
           { id: 'webhooks', label: 'Webhooks' },
         ]}
       />
       {tab === 'overview' && <Overview />}
-      {tab === 'orders' && <Orders />}
+      {tab === 'orders' && <Orders key="all" />}
+      {tab === 'manual-upi' && <Orders key="manual-upi" manual />}
       {tab === 'refunds' && <Refunds />}
       {tab === 'ledger' && <Ledger />}
       {tab === 'webhooks' && <Webhooks />}
@@ -54,7 +59,7 @@ export function FinancePage() {
 
 interface Summary {
   ordersPaid: number; capturedPaise: number; refundsProcessed: number; refundedPaise: number; expectedReceivablePaise: number; ledgerReceivablePaise: number;
-  matched: boolean; failedWebhookEvents: number; pendingRefunds: number; providers: { name: string; configured: boolean }[];
+  matched: boolean; manualCollectedPaise?: number; manualMatched?: boolean; failedWebhookEvents: number; pendingRefunds: number; providers: { name: string; configured: boolean }[];
   balances: { account: string; debitPaise: number; creditPaise: number; netCreditPaise: number }[];
 }
 
@@ -82,6 +87,7 @@ function Overview() {
             <p>Expected at gateway: {formatRupees(data.expectedReceivablePaise)} · Ledger: {formatRupees(data.ledgerReceivablePaise)}</p>
           </div>
         </div>
+        {(data.manualCollectedPaise ?? 0) > 0 && <p className="mt-3 text-sm">Direct UPI transfers: {formatRupees(data.manualCollectedPaise ?? 0)} · {data.manualMatched ? 'Matches the ledger' : 'Ledger mismatch'}</p>}
         {data.failedWebhookEvents > 0 && <p className="mt-3 text-sm text-red-600">{data.failedWebhookEvents} webhook event(s) failed processing — see Webhooks.</p>}
       </Card>
       <Card title="Gateways">
@@ -90,40 +96,61 @@ function Overview() {
             <li key={p.name} className="flex items-center justify-between"><span className="font-semibold">{p.name}</span><Badge tone={p.configured ? 'green' : 'gray'}>{p.configured ? 'configured' : 'not configured'}</Badge></li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-gray-500">Choose the active gateway and configure Razorpay Key ID, Key Secret, and Webhook Secret in Settings → Payment gateway (or via RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAY_WEBHOOK_SECRET in server environment variables). Paytm is not integrated yet.</p>
+        <p className="mt-3 text-xs text-gray-500">Configure Razorpay in Settings → Payment gateway. Set the receiving account and review estimate under Manual UPI checkout.</p>
       </Card>
     </div>
   );
 }
 
-interface OrderRow { id: string; receiptNo: string; descriptionEn: string; amountPaise: number; discountPaise: number; status: string; provider: string; createdAt: string; user: { displayName: string; email: string | null } }
+interface OrderRow { id: string; receiptNo: string; descriptionEn: string; amountPaise: number; discountPaise: number; status: string; provider: string; createdAt: string; manualUtr?: string | null; manualSubmittedAt?: string | null; user: { displayName: string; email: string | null } }
 
-function Orders() {
-  const [status, setStatus] = useState('');
+function Orders({ manual = false }: { manual?: boolean }) {
+  const [status, setStatus] = useState(manual ? 'PENDING_REVIEW' : '');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const { data, error, isLoading, refetch } = useQuery({ queryKey: ['orders', status, q, page], queryFn: () => api<{ items: OrderRow[]; total: number; page: number; pageSize: number }>(`/v1/admin/finance/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }), page: String(page) })}`) });
+  const { data, error, isLoading, refetch } = useQuery({ queryKey: ['orders', status, q, page, manual], queryFn: () => api<{ items: OrderRow[]; total: number; page: number; pageSize: number }>(`/v1/admin/finance/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }), ...(manual && { provider: 'MANUAL_UPI' }), page: String(page) })}`) });
   return (
     <>
+      {manual && <div className="mb-4 space-y-1">
+        <h2 className="text-lg font-bold">Transfers awaiting review</h2>
+        <p className="text-sm text-gray-600 dark:text-slate-300">Match the UTR, receiving account, and amount in your bank statement. Check the Testwise order reference when the statement includes it.</p>
+      </div>}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBar
           value={q}
-          placeholder="Receipt no, email or payment ID"
-          ariaLabel="Search orders by receipt number, email or payment ID"
+          placeholder="Receipt number, email, or UTR"
+          ariaLabel="Search orders by receipt number, email, or payment reference"
           className="min-w-[240px] flex-1 max-w-md"
           onSubmit={(next) => {
             setQ(next);
             setPage(1);
           }}
         />
-        <Select aria-label="Filter orders by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="max-w-[200px]">
+        {!manual && <Select aria-label="Filter orders by status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="max-w-[200px]">
           <option value="">All statuses</option>
-          {['CREATED', 'PAID', 'FAILED', 'CANCELLED', 'REFUND_PENDING', 'REFUNDED'].map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
-        </Select>
+          {['CREATED', 'PENDING_REVIEW', 'PAID', 'FAILED', 'CANCELLED', 'REFUND_PENDING', 'REFUNDED'].map((s) => <option key={s} value={s}>{s === 'PENDING_REVIEW' ? 'Under review' : s.replace('_', ' ')}</option>)}
+        </Select>}
       </div>
       {error || isLoading ? (
         <QueryNotice error={error} onRetry={() => void refetch()} loadingLabel="Loading orders…" />
-      ) : !data?.items.length ? <Empty>No orders.</Empty> : (
+      ) : !data?.items.length ? <Empty>{manual ? (q ? 'No pending transfers match your search.' : 'No transfers awaiting review.') : 'No orders.'}</Empty> : manual ? (
+        <div className="space-y-3">
+          {data.items.map((order) => (
+            <Card key={order.id}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-semibold">{order.user.displayName}</p>
+                  <p className="break-all text-sm text-gray-600 dark:text-slate-300">{order.receiptNo} · UTR {order.manualUtr}</p>
+                  <p className="text-sm text-gray-600 dark:text-slate-300">Submitted {fmtDate(order.manualSubmittedAt)}</p>
+                </div>
+                <p className="text-lg font-bold tabular-nums">{formatRupees(order.amountPaise)}</p>
+              </div>
+              <Link className="mt-2 inline-flex min-h-11 items-center font-semibold text-brand-700 underline dark:text-amber-300" to={`/finance/orders/${order.id}`}>Review transfer</Link>
+            </Card>
+          ))}
+          <Pager page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
+        </div>
+      ) : (
         <>
           <Table head={['Receipt', 'Student', 'Item', 'Amount', 'Status', 'Created']}>
             {data.items.map((o) => (
@@ -135,7 +162,7 @@ function Orders() {
                 <td className="px-4 py-3 text-xs">{o.user.displayName}<p className="text-gray-500">{o.user.email}</p></td>
                 <td className="px-4 py-3 text-xs">{o.descriptionEn}</td>
                 <td className="px-4 py-3 text-sm font-semibold tabular-nums">{formatRupees(o.amountPaise)}{o.discountPaise > 0 && <p className="text-xs font-normal text-gray-500">−{formatRupees(o.discountPaise)} coupon</p>}</td>
-                <td className="px-4 py-3"><Badge tone={orderTone(o.status)}>{o.status.replace('_', ' ')}</Badge></td>
+                <td className="px-4 py-3"><Badge tone={orderTone(o.status)}>{o.status === 'PENDING_REVIEW' ? 'Under review' : o.status.replace('_', ' ')}</Badge></td>
                 <td className="px-4 py-3 text-xs text-gray-500">{fmtDate(o.createdAt)}</td>
               </tr>
             ))}
@@ -279,8 +306,13 @@ function Webhooks() {
 export function OrderDetailPage() {
   const { id } = useParams();
   const qc = useQueryClient();
+  const [review, setReview] = useState<'approve' | 'reject' | null>(null);
+  const [bankAmount, setBankAmount] = useState('');
+  const [reviewReason, setReviewReason] = useState('');
   const [refund, setRefund] = useState<{ amount: string; reason: string } | null>(null);
   type O = OrderRow & { kind: string; couponCode: string | null; providerOrderId: string | null; providerPaymentId: string | null; paidAt: string | null; failureReason: string | null;
+    manualUpiSnapshot?: { upiId: string; payeeName: string; reviewHours: number } | null;
+    manualReviewedAt?: string | null; manualReviewedBy?: string | null;
     user: { id: string; displayName: string; email: string | null };
     refunds: RefundRow[]; events: { id: string; type: string; eventId: string; signatureValid: boolean; processedAt: string | null; error: string | null; receivedAt: string }[];
     ledger: { id: string; txnId: string; account: string; debitPaise: number; creditPaise: number; memo: string; createdAt: string }[] };
@@ -297,6 +329,18 @@ export function OrderDetailPage() {
       void qc.invalidateQueries({ queryKey: ['orders'] });
     },
   });
+  const amountPaise = /^\d+(?:\.\d{1,2})?$/.test(bankAmount.trim()) ? Math.round(Number(bankAmount) * 100) : null;
+  const verify = useMutation({
+    mutationFn: (decision: { approved: true; amountPaise: number } | { approved: false; reason: string }) =>
+      api<OrderDto>(`/v1/admin/finance/orders/${id}/upi-review`, { method: 'POST', json: decision }),
+    onSuccess: () => {
+      setReview(null);
+      void qc.invalidateQueries({ queryKey: ['order', id] });
+      void qc.invalidateQueries({ queryKey: ['orders'] });
+      void qc.invalidateQueries({ queryKey: ['finance-summary'] });
+      void qc.invalidateQueries({ queryKey: ['ledger'] });
+    },
+  });
   if (!o) return (
     <>
       <Link to="/finance" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-600 hover:text-ink"><ArrowLeft size={14} /> Finance</Link>
@@ -306,11 +350,54 @@ export function OrderDetailPage() {
   );
   return (
     <>
-      <Link to="/finance" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> Finance</Link>
+      <Link to={o.provider === 'MANUAL_UPI' ? '/finance?tab=manual-upi' : '/finance'} className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-gray-500 hover:text-ink"><ArrowLeft size={14} /> {o.provider === 'MANUAL_UPI' ? 'UPI review' : 'Finance'}</Link>
       <PageHeader title={o.receiptNo} subtitle={o.descriptionEn} actions={<>
-        <Badge tone={orderTone(o.status)}>{o.status.replace('_', ' ')}</Badge>
-        {can('finance.write') && ['PAID', 'REFUND_PENDING'].includes(o.status) && <Button size="sm" variant="secondary" onClick={() => { req.reset(); setRefund({ amount: '', reason: '' }); }}>Request refund</Button>}
+        <Badge tone={orderTone(o.status)}>{o.status === 'PENDING_REVIEW' ? 'Under review' : o.status.replace('_', ' ')}</Badge>
+        {can('finance.write') && o.provider !== 'MANUAL_UPI' && ['PAID', 'REFUND_PENDING'].includes(o.status) && <Button size="sm" variant="secondary" onClick={() => { req.reset(); setRefund({ amount: '', reason: '' }); }}>Request refund</Button>}
       </>} />
+      {o.manualUpiSnapshot && (
+        <Card title="UPI transfer" className="mb-6">
+          <dl className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
+            <div><dt className="text-sm text-gray-600 dark:text-slate-300">Reference (UTR)</dt><dd className="font-mono font-semibold">{o.manualUtr ?? 'Awaiting reference'}</dd></div>
+            <div><dt className="text-sm text-gray-600 dark:text-slate-300">Expected amount</dt><dd className="font-semibold tabular-nums">{formatRupees(o.amountPaise)}</dd></div>
+            <div><dt className="text-sm text-gray-600 dark:text-slate-300">Receiving account</dt><dd className="break-all">{o.manualUpiSnapshot.payeeName} · {o.manualUpiSnapshot.upiId}</dd></div>
+            <div><dt className="text-sm text-gray-600 dark:text-slate-300">Reference received</dt><dd>{fmtDate(o.manualSubmittedAt)}</dd></div>
+            {o.manualReviewedAt && <div><dt className="text-sm text-gray-600 dark:text-slate-300">Reviewed</dt><dd>{fmtDate(o.manualReviewedAt)}</dd></div>}
+          </dl>
+          {verify.data && <p role="status" className="mt-3 font-semibold">{verify.data.status === 'PAID' ? 'Transfer approved and coins credited.' : 'Payment marked unverified. The student can see the reason on the order.'}</p>}
+          {o.status === 'PENDING_REVIEW' && can('finance.write') && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button onClick={() => { verify.reset(); setBankAmount(''); setReview('approve'); }}>Verify and credit coins</Button>
+              <Button variant="secondary" onClick={() => { verify.reset(); setReviewReason(''); setReview('reject'); }}>Mark payment unverified</Button>
+            </div>
+          )}
+        </Card>
+      )}
+      {review && (
+        <Modal open onClose={() => { if (!verify.isPending) setReview(null); }} title={review === 'approve' ? 'Verify bank transfer' : 'Mark payment unverified'}>
+          <div className="space-y-4">
+            {review === 'approve' ? (
+              <>
+                <p>Match UTR <strong>{o.manualUtr}</strong> to a completed credit in the receiving account. Approving this transfer credits {o.descriptionEn} to {o.user.displayName}.</p>
+                <Field label="Amount received (₹)" hint={`Order total is ${formatRupees(o.amountPaise)}.`}>
+                  <Input inputMode="decimal" value={bankAmount} onChange={(event) => setBankAmount(event.target.value)} />
+                </Field>
+              </>
+            ) : (
+              <Field label="Reason shown to the student" hint="Explain what you found and what the student should do next. Handle any bank reversal separately.">
+                <Input value={reviewReason} maxLength={400} onChange={(event) => setReviewReason(event.target.value)} />
+              </Field>
+            )}
+            <ErrorBox error={verify.error} />
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="secondary" disabled={verify.isPending} onClick={() => setReview(null)}>Cancel</Button>
+              {review === 'approve'
+                ? <Button disabled={verify.isPending || amountPaise !== o.amountPaise} onClick={() => verify.mutate({ approved: true, amountPaise: o.amountPaise })}>Confirm and credit coins</Button>
+                : <Button variant="danger" disabled={verify.isPending || reviewReason.trim().length < 5} onClick={() => verify.mutate({ approved: false, reason: reviewReason.trim() })}>Save as unverified</Button>}
+            </div>
+          </div>
+        </Modal>
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Order">
           <dl className="grid min-w-0 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-3 gap-y-2 text-sm">

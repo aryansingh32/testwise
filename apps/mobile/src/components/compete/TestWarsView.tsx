@@ -6,9 +6,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
+import { arenaLight, palette, radius } from '../../theme/tokens';
 import { TournamentCard } from '../TournamentCard';
-import { Chip, ErrorState, Loading, StateView, arena } from '../ui';
+import { Chip, ErrorState, Loading, StateView } from '../ui';
 
 type Group = 'live' | 'starting_soon' | 'upcoming' | 'registered' | 'past';
 const FORMAT_OPTIONS: TournamentFormat[] = ['MASS', 'KNOCKOUT', 'LEAGUE', 'DUEL'];
@@ -64,7 +64,7 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
       <PetAnchor id="arena.groups" route="/arena" subTab="test_wars">
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {groups.map((g) => (
-            <Chip key={g.key} theme={arena} label={g.label} active={group === g.key} onPress={() => setGroup(g.key)} />
+            <Chip key={g.key} theme={arenaLight} label={g.label} active={group === g.key} onPress={() => setGroup(g.key)} />
           ))}
         </ScrollView>
       </PetAnchor>
@@ -72,12 +72,12 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
       {(paidAllowed || hubCfg?.sponsoredEventsEnabled) && (
         <PetAnchor id="arena.filters" route="/arena" subTab="test_wars">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-            <Chip theme={arena} compact label={t('arena.freeOnly')} active={entryFilter === 'FREE'} onPress={() => setEntryFilter(entryFilter === 'FREE' ? undefined : 'FREE')} />
+            <Chip theme={arenaLight} compact label={t('arena.freeOnly')} active={entryFilter === 'FREE'} onPress={() => setEntryFilter(entryFilter === 'FREE' ? undefined : 'FREE')} />
             {paidAllowed && (
-              <Chip theme={arena} compact label={t('arena.paidOnly')} active={entryFilter === 'PAID'} onPress={() => setEntryFilter(entryFilter === 'PAID' ? undefined : 'PAID')} />
+              <Chip theme={arenaLight} compact label={t('arena.paidOnly')} active={entryFilter === 'PAID'} onPress={() => setEntryFilter(entryFilter === 'PAID' ? undefined : 'PAID')} />
             )}
             {hubCfg?.sponsoredEventsEnabled && (
-              <Chip theme={arena} compact label={t('compete.testWars.sponsored')} active={sponsoredOnly} onPress={() => setSponsoredOnly((v) => !v)} />
+              <Chip theme={arenaLight} compact label={t('compete.testWars.sponsored')} active={sponsoredOnly} onPress={() => setSponsoredOnly((v) => !v)} />
             )}
           </ScrollView>
         </PetAnchor>
@@ -86,7 +86,7 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
       {/* Team Size Filters (All / 1vs1 / 2vs2 / 3vs3 / 4vs4) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         <Chip
-          theme={arena}
+          theme={arenaLight}
           compact
           label={t('tournament.teamSizes.all')}
           active={teamSizeFilter === 'all'}
@@ -95,7 +95,7 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
         {DUEL_TEAM_SIZES.map((sz) => (
           <Chip
             key={sz}
-            theme={arena}
+            theme={arenaLight}
             compact
             label={t(`tournament.teamSizes.${sz}`)}
             active={teamSizeFilter === sz}
@@ -107,7 +107,7 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
       {/* Format Filters */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         <Chip
-          theme={arena}
+          theme={arenaLight}
           compact
           label={t('tournament.allFormats')}
           active={formatFilter === 'all'}
@@ -116,7 +116,7 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
         {FORMAT_OPTIONS.map((fmt) => (
           <Chip
             key={fmt}
-            theme={arena}
+            theme={arenaLight}
             compact
             label={t(`tournament.formats.${fmt}`)}
             active={formatFilter === fmt}
@@ -126,14 +126,14 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
       </ScrollView>
 
       {listQ.isLoading ? (
-        <View style={styles.pad}><Loading theme={arena} /></View>
+        <View style={styles.pad}><Loading theme={arenaLight} /></View>
       ) : listQ.error ? (
-        <View style={styles.pad}><ErrorState theme={arena} error={listQ.error} onRetry={listQ.refetch} /></View>
+        <View style={styles.pad}><ErrorState theme={arenaLight} error={listQ.error} onRetry={listQ.refetch} /></View>
       ) : !items.length ? (
         <PetAnchor id="arena.list" route="/arena" subTab="test_wars" style={styles.pad}>
           <View style={styles.emptyBox}>
             <StateView
-              theme={arena}
+              theme={arenaLight}
               icon="trophy-outline"
               title={t('arena.empty')}
               action={

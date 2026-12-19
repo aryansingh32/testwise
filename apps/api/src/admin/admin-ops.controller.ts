@@ -248,6 +248,11 @@ export class AdminStoreController {
   }
 }
 
+const manualUpiReviewSchema = z.discriminatedUnion('approved', [
+  z.object({ approved: z.literal(true), amountPaise: z.number().int().positive() }),
+  z.object({ approved: z.literal(false), reason: z.string().trim().min(5).max(400) }),
+]);
+
 @Controller('v1/admin/finance')
 @UseGuards(AdminAuthGuard)
 export class AdminFinanceController {
@@ -270,14 +275,15 @@ export class AdminFinanceController {
 
   @Get('orders')
   @RequirePermission(Permission.FINANCE_READ)
-  async orders(@Query('status') status?: string, @Query('q') q?: string, @Query('page') p?: string, @Query('pageSize') s?: string) {
+  async orders(@Query('status') status?: string, @Query('q') q?: string, @Query('page') p?: string, @Query('pageSize') s?: string, @Query('provider') provider?: string) {
     const pg = page(p, s);
     const where: Prisma.OrderWhereInput = {
       ...(status && { status: status as never }),
-      ...(q && { OR: [{ receiptNo: { contains: q, mode: 'insensitive' } }, { user: { email: { contains: q, mode: 'insensitive' } } }, { providerPaymentId: q }] }),
+      ...(provider && { provider }),
+      ...(q && { OR: [{ receiptNo: { contains: q, mode: 'insensitive' } }, { user: { email: { contains: q, mode: 'insensitive' } } }, { providerPaymentId: q }, { manualUtr: q }] }),
     };
     const [items, total] = await Promise.all([
-      this.prisma.order.findMany({ where, orderBy: { createdAt: 'desc' }, skip: pg.skip, take: pg.take, include: { user: { select: { displayName: true, email: true } } } }),
+      this.prisma.order.findMany({ where, orderBy: status === 'PENDING_REVIEW' ? { manualSubmittedAt: 'asc' } : { createdAt: 'desc' }, skip: pg.skip, take: pg.take, include: { user: { select: { displayName: true, email: true } } } }),
       this.prisma.order.count({ where }),
     ]);
     return { items, total, page: pg.page, pageSize: pg.pageSize };
@@ -290,6 +296,16 @@ export class AdminFinanceController {
     if (!o) throw new NotFoundException();
     const ledger = await this.prisma.ledgerEntry.findMany({ where: { orderId: id }, orderBy: { createdAt: 'asc' } });
     return { ...o, ledger };
+  }
+
+  @Post('orders/:id/upi-review')
+  @RequirePermission(Permission.FINANCE_WRITE)
+  reviewManualUpi(
+    @Param('id') id: string,
+    @Body(new ZodPipe(manualUpiReviewSchema)) body: z.infer<typeof manualUpiReviewSchema>,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.payments.reviewManualUpi(id, body, actor);
   }
 
   @Post('orders/:id/refund')

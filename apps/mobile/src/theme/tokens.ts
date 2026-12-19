@@ -79,6 +79,38 @@ export const arena: Theme = {
   gradient: ['#0B1530', '#050A1A'],
 };
 
+/**
+ * Obsidian + Alabaster Editorial tokens for the redesigned Compete & Stake Duels
+ * experience (obsidian top header chrome + clean alabaster content sheet).
+ */
+export const obsidian = {
+  bg: '#171A21',
+  bgElevated: '#20242E',
+  surface: 'rgba(247,245,240,0.08)',
+  surfaceHover: 'rgba(247,245,240,0.14)',
+  border: 'rgba(247,245,240,0.14)',
+  text: '#F7F5F0',
+  textMuted: '#C5CAD5',
+  accent: '#F5B841',
+} as const;
+
+export const arenaLight: Theme = {
+  name: 'light',
+  bg: '#F3F1EC',
+  surface: '#FAF9F5',
+  surfaceAlt: '#EBE8E0',
+  border: '#DFDCD3',
+  text: '#1B1E27',
+  textMuted: '#515766',
+  textFaint: '#5E6474',
+  primary: '#1E222D',
+  primaryText: '#F7F5F0',
+  success: '#047857',
+  info: '#1D4ED8',
+  danger: '#B91C1C',
+  gradient: ['#FAF9F5', '#FAF9F5'],
+};
+
 export const radius = { sm: 10, md: 16, lg: 24, xl: 32, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 

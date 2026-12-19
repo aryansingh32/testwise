@@ -32,6 +32,9 @@ import { RegistrationsService } from './tournaments/registrations.service';
 
 const startAttemptSchema = z.object({ proctorToken: z.string().max(4000).optional().nullable() }).default({});
 export const deletionRequestSchema = z.object({ reason: z.string().trim().max(2000).optional() }).strict().default({});
+const upiReferenceSchema = z.object({
+  utr: z.string().trim().regex(/^\d{12}$/, 'Enter the 12-digit UPI transaction reference.'),
+});
 const mockPaySchema = z.object({ outcome: z.enum(['success', 'failure']) });
 
 @Controller('v1')
@@ -247,6 +250,17 @@ export class StudentController {
   @Get('me/orders/:id')
   order(@CurrentUser() u: User, @Param('id') id: string) {
     return this.payments.myOrder(u.id, id);
+  }
+
+  @Post('me/orders/:id/upi-reference')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  submitUpiReference(
+    @CurrentUser() user: User,
+    @Param('id') id: string,
+    @Body(new ZodPipe(upiReferenceSchema)) body: z.infer<typeof upiReferenceSchema>,
+  ) {
+    return this.payments.submitManualUtr(user.id, id, body.utr);
   }
 
   /** Simulated checkout for the MOCK gateway. Disabled once a real gateway is active. */

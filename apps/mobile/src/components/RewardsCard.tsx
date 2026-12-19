@@ -8,7 +8,7 @@ import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
 import { useSession } from '../lib/session';
 import { PetAnchor } from '../pet/anchors';
-import { palette, radius, semanticColor } from '../theme/tokens';
+import { obsidian, palette, radius, semanticColor } from '../theme/tokens';
 import { MotionCue } from './Motion';
 import { AppText } from './ui';
 
@@ -71,7 +71,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
               <>
                 <AppText size={12} color="#9CA3AF">·</AppText>
                 <View style={styles.streakInline}>
-                  <Ionicons name="flame" size={14} color={palette.amberDark} />
+                  <Ionicons name="flame-outline" size={14} color={palette.amberDark} />
                   <AppText numeric weight="bold" size={12} color="#92400E">
                     {t('rewards.streakShort', { n: r.daily.streak })}
                   </AppText>
@@ -80,7 +80,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
             )}
           </View>
           <View style={styles.claimedPill}>
-            <Ionicons name="checkmark-circle" size={14} color={semanticColor.successText} />
+            <Ionicons name="checkmark-circle-outline" size={14} color={semanticColor.successText} />
             <AppText weight="bold" size={12} color={semanticColor.successText}>
               {t('rewards.claimedShort')}
             </AppText>
@@ -92,7 +92,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
     return (
       <View style={styles.compactCard}>
         <View style={styles.compactBadge}>
-          <Ionicons name="gift" size={20} color="#92400E" />
+          <Ionicons name="gift-outline" size={20} color="#92400E" />
         </View>
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <AppText weight="extrabold" size={14} color={palette.ink}>
@@ -100,7 +100,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
           </AppText>
           {r.daily.streak > 0 ? (
             <View style={styles.streakInline}>
-              <Ionicons name="flame" size={13} color={palette.amberDark} />
+              <Ionicons name="flame-outline" size={13} color={palette.amberDark} />
               <AppText numeric size={12} color="#78350F" numberOfLines={1}>
                 {t('rewards.streak', { n: r.daily.streak })}
               </AppText>
@@ -120,7 +120,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
               accessibilityState={{ busy, disabled: busy }}
               style={({ pressed }) => [styles.claim, styles.claimCompact, busy && { opacity: 0.6 }, pressed && { opacity: 0.85 }]}
             >
-              <Ionicons name="gift" size={16} color={palette.ink} />
+              <Ionicons name="gift-outline" size={16} color={palette.ink} />
               <AppText weight="extrabold" size={13} color={palette.ink}>
                 {t('rewards.claim', { coins: r.daily.todayCoins })}
               </AppText>
@@ -140,7 +140,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
           <View style={styles.xpTrack}><View style={[styles.xpFill, { width: `${r.level.progressPct}%` }]} /></View>
           <AppText size={11} color="rgba(255,255,255,0.65)">{t('rewards.xpToNext', { xp: r.level.xpForNext - r.level.xpIntoLevel, next: r.level.level + 1 })}</AppText>
         </View>
-        {r.daily.streak > 0 && <View style={styles.streak}><Ionicons name="flame" size={14} color={palette.amber} /><AppText weight="extrabold" size={13} color="#FFFFFF">{r.daily.streak}</AppText></View>}
+        {r.daily.streak > 0 && <View style={styles.streak}><Ionicons name="flame-outline" size={14} color={palette.amber} /><AppText weight="extrabold" size={13} color="#FFFFFF">{r.daily.streak}</AppText></View>}
       </View>
 
       <View style={styles.days}>
@@ -150,7 +150,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
           const today = day === r.daily.cycleDay;
           return (
             <View key={day} style={[styles.day, today && styles.dayToday, done && styles.dayDone]} accessible accessibilityLabel={`${t('rewards.day', { n: day })}: ${coins}`}>
-              <AppText size={10} color={done ? '#1F2937' : 'rgba(255,255,255,0.6)'}>{day}</AppText>
+              <AppText size={11} color={done ? '#1F2937' : '#CBD5E1'}>{day}</AppText>
               {done ? <Ionicons name="checkmark" size={14} color="#1F2937" /> : <AppText weight="extrabold" size={12} color={today ? palette.amber : '#FFFFFF'}>{coins}</AppText>}
             </View>
           );
@@ -168,7 +168,7 @@ export function RewardsCard({ compact = false }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 12, borderRadius: radius.lg, backgroundColor: '#0F1B3D' },
+  card: { padding: 16, gap: 12, borderRadius: radius.lg, backgroundColor: obsidian.bg },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   levelBadge: { width: 44, height: 44, borderRadius: 22, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
   xpTrack: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden', marginVertical: 4 },

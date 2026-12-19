@@ -878,20 +878,17 @@ export function BattleLobbyStage({
           </View>
         )}
 
-        {/* Primary Cancel / Refund Action */}
-        {phase !== 'intro' && (
+        {/* Cancel action ONLY for Quiz Battle matchmaking / Friend challenge invites (Stake Duels have no manual cancel once booked) */}
+        {phase !== 'intro' && !paidRoom && (
           <Button
             title={
-              paidRoom
-                ? t('duels.leaveAndRefund')
-                : friendHostMode
-                  ? t('compete.friendConfig.cancelInvite')
-                  : t('duels.cancel')
+              friendHostMode
+                ? t('compete.friendConfig.cancelInvite')
+                : t('duels.cancel')
             }
             variant="ghost"
             theme={arena}
             loading={leavingBusy}
-            disabled={Boolean(roomDetails?.startsAt && (!scheduledInFuture || (roomDetails.status === 'MATCHED' && scheduledCountdown.ms <= 30_000)))}
             onPress={onLeave}
             style={styles.cancelPill}
           />

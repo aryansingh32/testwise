@@ -5,6 +5,7 @@ import { PrismaService } from '../common/prisma.service';
 
 /** Ledger accounts. Prize money owed to winners is tracked separately from platform revenue. */
 export const Account = {
+  MANUAL_UPI_BANK: 'MANUAL_UPI_BANK',
   GATEWAY_RECEIVABLE: 'GATEWAY_RECEIVABLE',
   GATEWAY_FEES: 'GATEWAY_FEES',
   PLATFORM_REVENUE: 'PLATFORM_REVENUE',

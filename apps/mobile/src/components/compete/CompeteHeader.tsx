@@ -2,11 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import type { CompeteBootstrapDto } from '@testwise/shared';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { PetHelpButton } from '../../pet/PetProvider';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
+import { obsidian, palette, radius } from '../../theme/tokens';
 import { CoinIcon, fmtCoins } from '../Wallet';
 import { AppText, MIN_TOUCH_TARGET, arena } from '../ui';
 
@@ -45,11 +45,14 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
         <PetAnchor id="arena.overview" route="/arena" label={t('compete.title')} style={styles.title}>
           <AppText
             variant="page"
-            size={compactWidth ? 24 : 28}
+            size={compactWidth ? 22 : 26}
             theme={arena}
             accessibilityRole="header"
-            numberOfLines={2}
-            style={{ letterSpacing: 0.4 }}
+            numberOfLines={1}
+            style={{
+              letterSpacing: 0.3,
+              ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}),
+            }}
           >
             {t('compete.title')}
           </AppText>
@@ -117,8 +120,8 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
         {streakVal > 0 && (
           <PetAnchor id="compete.streak" route="/arena">
             <View style={styles.streakPill}>
-              <Ionicons name="flame" size={14} color="#FB923C" />
-              <AppText numeric weight="bold" size={12} color="#FED7AA">
+              <Ionicons name="flame-outline" size={14} color="#F5B841" />
+              <AppText numeric weight="bold" size={12} color={obsidian.text}>
                 {t('compete.streakCount', { n: streakVal })}
               </AppText>
             </View>
@@ -139,16 +142,16 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingTop: 6, paddingBottom: 8, gap: 10 },
+  wrap: { paddingTop: 2, paddingBottom: 4, gap: 8 },
   topRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   title: { flex: 1, flexBasis: 136, minWidth: 0 },
   actionsRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   walletGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: arena.surface,
+    backgroundColor: obsidian.surface,
     borderWidth: 1,
-    borderColor: arena.border,
+    borderColor: obsidian.border,
     borderRadius: radius.pill,
     overflow: 'hidden',
   },
@@ -164,7 +167,7 @@ const styles = StyleSheet.create({
   topUpBtn: {
     width: MIN_TOUCH_TARGET,
     minHeight: MIN_TOUCH_TARGET - 4,
-    backgroundColor: palette.amber,
+    backgroundColor: '#FAF9F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -173,12 +176,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    minHeight: 40,
+    minHeight: 38,
     paddingHorizontal: 12,
     borderRadius: radius.pill,
-    backgroundColor: arena.surface,
+    backgroundColor: obsidian.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: obsidian.border,
   },
   tierDot: { width: 8, height: 8, borderRadius: 4 },
   dotSep: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: 'rgba(255,255,255,0.28)' },
@@ -186,18 +189,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
   },
   streakPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    minHeight: 40,
+    minHeight: 38,
     paddingHorizontal: 11,
     borderRadius: radius.pill,
-    backgroundColor: 'rgba(251,146,60,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(251,146,60,0.28)',
+    borderColor: 'rgba(255,255,255,0.12)',
   },
   geoPill: {
     flexDirection: 'row',

@@ -12,6 +12,7 @@ import {
 import { Prisma, type Order, type OrderKind } from '@prisma/client';
 import { formatRupees, paiseToCoins, type CheckoutDto, type OrderDto } from '@testwise/shared';
 import { createHash, randomBytes } from 'crypto';
+import { toDataURL } from 'qrcode';
 import { AppConfigService } from '../app-config/app-config.service';
 import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { AuditService, type AuditActor } from '../common/audit.service';
@@ -29,11 +30,28 @@ type Tx = Prisma.TransactionClient;
 
 const orderInclude = { refunds: { orderBy: { createdAt: 'desc' } } } satisfies Prisma.OrderInclude;
 
+function readUpiSnapshot(value: Prisma.JsonValue | null) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const { upiId, payeeName, reviewHours } = value;
+  if (typeof upiId !== 'string' || typeof payeeName !== 'string' || typeof reviewHours !== 'number') return null;
+  return { upiId, payeeName, reviewHours };
+}
+
 export function toOrderDto(o: Prisma.OrderGetPayload<{ include: typeof orderInclude }>): OrderDto {
+  const snapshot = readUpiSnapshot(o.manualUpiSnapshot);
   return {
     id: o.id, receiptNo: o.receiptNo, kind: o.kind, descriptionEn: o.descriptionEn, amountPaise: o.amountPaise,
     discountPaise: o.discountPaise, couponCode: o.couponCode, status: o.status, provider: o.provider,
     providerPaymentId: o.providerPaymentId, paidAt: o.paidAt?.toISOString() ?? null, createdAt: o.createdAt.toISOString(),
+    ...(snapshot && {
+      manualUpi: {
+        utr: o.manualUtr,
+        submittedAt: o.manualSubmittedAt?.toISOString() ?? null,
+        reviewedAt: o.manualReviewedAt?.toISOString() ?? null,
+        reviewHours: snapshot.reviewHours,
+        reason: o.manualReviewedAt && o.status === 'FAILED' ? o.failureReason : null,
+      },
+    }),
     refunds: o.refunds.map((r) => ({ id: r.id, amountPaise: r.amountPaise, status: r.status, reason: r.reason, createdAt: r.createdAt.toISOString() })),
   };
 }
@@ -110,23 +128,29 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async providerStatus() {
-    const rp = await this.razorpayProvider();
-    return (Object.keys(this.providers) as ProviderName[]).map((n) => ({
-      name: n,
-      configured: (n === 'RAZORPAY' ? rp : this.providers[n]).isConfigured(),
-    }));
+    const [rp, manual] = await Promise.all([this.razorpayProvider(), this.config.get('payments.manualUpi')]);
+    return [
+      ...(Object.keys(this.providers) as ProviderName[]).map((name) => ({
+        name,
+        configured: (name === 'RAZORPAY' ? rp : this.providers[name]).isConfigured(),
+      })),
+      { name: 'MANUAL_UPI', configured: manual.enabled },
+    ];
   }
 
-  private async activeProvider() {
+  private async activeTopUpMethod() {
     const gw = await this.config.get('payments.gateway');
     if (gw.provider === 'RAZORPAY') {
-      const rp = await this.razorpayProvider();
-      if (!rp.isConfigured()) throw new ServiceUnavailableException('Payments are unavailable: RAZORPAY is not configured');
-      return rp;
+      const provider = await this.razorpayProvider();
+      if (provider.isConfigured()) return { provider };
     }
-    const p = this.providers[gw.provider];
-    if (!p.isConfigured()) throw new ServiceUnavailableException(`Payments are unavailable: ${gw.provider} is not configured`);
-    return p;
+    const manual = await this.config.get('payments.manualUpi');
+    if (manual.enabled) {
+      const { upiId, payeeName, reviewHours } = manual;
+      return { manualUpi: { upiId, payeeName, reviewHours } };
+    }
+    if (gw.provider === 'MOCK' && process.env.NODE_ENV !== 'production') return { provider: this.mock };
+    throw new ServiceUnavailableException('Online top-ups are unavailable. Check back later or contact support.');
   }
 
   // ------------------------------------------------------------- Coupons
@@ -186,12 +210,19 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     let provider = 'NONE';
     let providerOrderId: string | null = null;
     let checkoutUrl: string | null = null;
+    let manualUpiSnapshot: Prisma.InputJsonValue | undefined;
     if (payable > 0) {
-      const p = await this.activeProvider();
-      provider = p.name;
-      const created = await p.createOrder({ receiptNo: rno, amountPaise: payable, description: input.descriptionEn, customer: { name: user.displayName, email: user.email } });
-      providerOrderId = created.providerOrderId;
-      checkoutUrl = created.checkoutUrl;
+      const method = await this.activeTopUpMethod();
+      if (method.manualUpi) {
+        if (input.kind !== 'COIN_TOPUP') throw new ServiceUnavailableException('Manual UPI is available for coin top-ups only');
+        provider = 'MANUAL_UPI';
+        manualUpiSnapshot = method.manualUpi;
+      } else {
+        provider = method.provider.name;
+        const created = await method.provider.createOrder({ receiptNo: rno, amountPaise: payable, description: input.descriptionEn, customer: { name: user.displayName, email: user.email } });
+        providerOrderId = created.providerOrderId;
+        checkoutUrl = created.checkoutUrl;
+      }
     }
     if (coupon) {
       const claimed = await tx.coupon.updateMany({
@@ -204,6 +235,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       data: {
         receiptNo: rno, userId: input.userId, kind: input.kind, refId: input.refId, descriptionEn: input.descriptionEn,
         purchaseSnapshot: input.purchaseSnapshot,
+        manualUpiSnapshot,
         amountPaise: payable, discountPaise, couponCode: coupon?.code ?? null, provider, providerOrderId, checkoutUrl, idempotencyKey: input.idempotencyKey,
         status: payable > 0 ? 'CREATED' : 'PAID', paidAt: payable > 0 ? null : new Date(),
         expiresAt: new Date(Date.now() + orderExpiryMinutes * 60_000),
@@ -319,7 +351,88 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
         }
       }
     }
-    return toOrderDto(o);
+    const dto = toOrderDto(o);
+    const snapshot = readUpiSnapshot(o.manualUpiSnapshot);
+    if (dto.manualUpi && snapshot && o.status === 'CREATED' && o.expiresAt > new Date()) {
+      const amount = (o.amountPaise / 100).toFixed(2);
+      const query = new URLSearchParams({ pa: snapshot.upiId, pn: snapshot.payeeName, am: amount, cu: 'INR', tr: o.receiptNo, tn: o.receiptNo });
+      const upiUrl = `upi://pay?${query.toString().replace(/\+/g, '%20')}`;
+      dto.manualUpi.instructions = {
+        upiId: snapshot.upiId,
+        payeeName: snapshot.payeeName,
+        upiUrl,
+        qrImage: await toDataURL(upiUrl, { width: 300, margin: 4, errorCorrectionLevel: 'M' }),
+      };
+    }
+    return dto;
+  }
+
+  async submitManualUtr(userId: string, orderId: string, utr: string) {
+    try {
+      const updated = await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+        const order = await tx.order.findUnique({ where: { id: orderId }, include: orderInclude });
+        if (!order || order.userId !== userId || order.provider !== 'MANUAL_UPI') {
+          throw new NotFoundException('UPI order not found');
+        }
+        if (order.manualUtr === utr) return order;
+        const expired = order.status === 'CANCELLED' && order.failureReason === 'Checkout expired';
+        if (order.manualUtr || (order.status !== 'CREATED' && !expired)) {
+          throw new ConflictException('This order already has a payment reference or is closed');
+        }
+        const updated = await tx.order.update({
+          where: { id: orderId },
+          data: { status: 'PENDING_REVIEW', manualUtr: utr, manualSubmittedAt: new Date(), failureReason: null },
+          include: orderInclude,
+        });
+        await this.audit.log({ type: 'USER', id: userId }, { action: 'payment.upi_reference_submitted', entityType: 'Order', entityId: orderId }, tx);
+        return updated;
+      });
+      return toOrderDto(updated);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('This UTR has already been submitted. Check your order history or contact support.');
+      }
+      throw error;
+    }
+  }
+
+  async reviewManualUpi(orderId: string, decision: { approved: true; amountPaise: number } | { approved: false; reason: string }, actor: AuditActor) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
+      const order = await tx.order.findUnique({ where: { id: orderId } });
+      if (!order || order.provider !== 'MANUAL_UPI' || order.kind !== 'COIN_TOPUP') throw new NotFoundException('UPI order not found');
+      if (order.status !== 'PENDING_REVIEW' || !order.manualUtr) throw new ConflictException('This order is no longer pending review');
+      if (decision.approved && decision.amountPaise !== order.amountPaise) {
+        throw new BadRequestException('The amount received must match the order total.');
+      }
+      const reviewTime = new Date();
+      const updated = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          manualReviewedBy: actor.type === 'SYSTEM' ? 'SYSTEM' : actor.id,
+          manualReviewedAt: reviewTime,
+          ...(decision.approved
+            ? { status: 'PAID', paidAt: reviewTime, providerPaymentId: order.manualUtr }
+            : { status: 'FAILED', failureReason: decision.reason }),
+        },
+        include: orderInclude,
+      });
+      if (decision.approved) {
+        await this.ledger.post([
+          { account: Account.MANUAL_UPI_BANK, debit: order.amountPaise },
+          { account: Account.COIN_LIABILITY_PURCHASED, credit: order.amountPaise },
+        ], { orderId, memo: `UPI transfer ${order.receiptNo}` }, tx);
+        await this.fulfill(orderId, tx);
+      }
+      await this.audit.log(actor, {
+        action: decision.approved ? 'payment.upi_approved' : 'payment.upi_rejected',
+        entityType: 'Order',
+        entityId: orderId,
+        meta: decision.approved ? { amountPaise: decision.amountPaise } : { reason: decision.reason },
+      }, tx);
+      return toOrderDto(updated);
+    });
   }
 
   // ------------------------------------------------------------- Webhooks
@@ -552,6 +665,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR UPDATE`;
       const order = await tx.order.findUnique({ where: { id: orderId }, include: { refunds: true } });
       if (!order) throw new NotFoundException('Order not found');
+      if (order.provider === 'MANUAL_UPI') throw new BadRequestException('Contact finance to reconcile a refund for this bank transfer.');
       if (!['PAID', 'REFUND_PENDING'].includes(order.status)) throw new ConflictException(`Order is ${order.status.toLowerCase()}`);
       const refunded = order.refunds.filter((r) => ['REQUESTED', 'APPROVED', 'PROCESSED'].includes(r.status)).reduce((s, r) => s + r.amountPaise, 0);
       const amount = amountPaise ?? order.amountPaise - refunded;
@@ -729,15 +843,18 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
 
   /** Gateway-captured totals vs ledger, for the reconciliation view. */
   async reconciliation() {
-    const [paid, refunds, events, balances] = await Promise.all([
+    const [paid, refunds, events, balances, manual] = await Promise.all([
       this.prisma.order.aggregate({ where: { provider: { not: 'COINS' }, status: { in: ['PAID', 'REFUND_PENDING', 'REFUNDED'] } }, _sum: { amountPaise: true }, _count: true }),
       this.prisma.refund.aggregate({ where: { status: 'PROCESSED', order: { provider: { not: 'COINS' } } }, _sum: { amountPaise: true }, _count: true }),
       this.prisma.paymentEvent.groupBy({ by: ['provider', 'type'], _count: true, where: { error: null } }),
       this.ledger.balances(),
+      this.prisma.order.aggregate({ where: { provider: 'MANUAL_UPI', status: 'PAID' }, _sum: { amountPaise: true } }),
     ]);
     const receivable = balances.find((b) => b.account === Account.GATEWAY_RECEIVABLE);
     const fees = balances.find((b) => b.account === Account.GATEWAY_FEES);
-    const expected = (paid._sum.amountPaise ?? 0) - (refunds._sum.amountPaise ?? 0) - ((fees?.debitPaise ?? 0) - (fees?.creditPaise ?? 0));
+    const manualCollected = manual._sum.amountPaise ?? 0;
+    const manualLedger = balances.find((b) => b.account === Account.MANUAL_UPI_BANK);
+    const expected = (paid._sum.amountPaise ?? 0) - manualCollected - (refunds._sum.amountPaise ?? 0) - ((fees?.debitPaise ?? 0) - (fees?.creditPaise ?? 0));
     const ledgerReceivable = (receivable?.debitPaise ?? 0) - (receivable?.creditPaise ?? 0);
     const failedEvents = await this.prisma.paymentEvent.count({ where: { error: { not: null } } });
     return {
@@ -747,6 +864,8 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       refundedPaise: refunds._sum.amountPaise ?? 0,
       expectedReceivablePaise: expected,
       ledgerReceivablePaise: ledgerReceivable,
+      manualCollectedPaise: manualCollected,
+      manualMatched: manualCollected === (manualLedger?.debitPaise ?? 0) - (manualLedger?.creditPaise ?? 0),
       matched: expected === ledgerReceivable,
       failedWebhookEvents: failedEvents,
       events,

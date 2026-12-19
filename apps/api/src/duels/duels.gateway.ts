@@ -152,6 +152,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   private sweeper?: NodeJS.Timeout;
   private unsubRoomCancelled?: () => void;
   private unsubRoomUpdated?: () => void;
+  private unsubRoomLobby?: () => void;
 
   constructor(
     private readonly duels: DuelsService,
@@ -226,6 +227,17 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         }
       });
     }
+    this.unsubRoomLobby?.();
+    if (typeof this.paid.onRoomLobby === 'function') {
+      this.unsubRoomLobby = this.paid.onRoomLobby((payload) => {
+        if (!this.server) return;
+        this.server.to(`paid_room:${payload.roomId}`).emit('paid:lobby_update', payload);
+        if (payload.categoryId) {
+          this.server.to(`paid_category:${payload.categoryId}`).emit('paid:lobby_update', payload);
+        }
+        this.server.to(`paid_category:offer:${payload.offerId}`).emit('paid:lobby_update', payload);
+      });
+    }
     if (process.env.NODE_ENV !== 'test') {
       // Keep stale crashed-instance sweep well above Neon's 5m autosuspend threshold when idle.
       this.sweeper = setInterval(() => void sweep(), 30 * 60_000);
@@ -246,6 +258,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   onModuleDestroy() {
     this.unsubRoomCancelled?.();
     this.unsubRoomUpdated?.();
+    this.unsubRoomLobby?.();
     this.matcher?.stop();
     if (this.sweeper) clearInterval(this.sweeper);
     for (const l of this.live.values()) l.timers.forEach(clearTimeout);
@@ -313,6 +326,40 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
 
   private emit(userId: string | null, event: string, data: unknown) {
     if (userId) this.server.to(`user:${userId}`).emit(event, data);
+  }
+
+  @SubscribeMessage('paid:subscribe_room')
+  async subscribePaidRoom(@ConnectedSocket() socket: Socket, @MessageBody() body: { roomId?: string }) {
+    if (body?.roomId && typeof body.roomId === 'string') {
+      await socket.join(`paid_room:${body.roomId}`);
+      return { ok: true };
+    }
+    return { ok: false };
+  }
+
+  @SubscribeMessage('paid:unsubscribe_room')
+  async unsubscribePaidRoom(@ConnectedSocket() socket: Socket, @MessageBody() body: { roomId?: string }) {
+    if (body?.roomId && typeof body.roomId === 'string') {
+      await socket.leave(`paid_room:${body.roomId}`);
+    }
+    return { ok: true };
+  }
+
+  @SubscribeMessage('paid:subscribe_category')
+  async subscribePaidCategory(@ConnectedSocket() socket: Socket, @MessageBody() body: { categoryId?: string }) {
+    if (body?.categoryId && typeof body.categoryId === 'string') {
+      await socket.join(`paid_category:${body.categoryId}`);
+      return { ok: true };
+    }
+    return { ok: false };
+  }
+
+  @SubscribeMessage('paid:unsubscribe_category')
+  async unsubscribePaidCategory(@ConnectedSocket() socket: Socket, @MessageBody() body: { categoryId?: string }) {
+    if (body?.categoryId && typeof body.categoryId === 'string') {
+      await socket.leave(`paid_category:${body.categoryId}`);
+    }
+    return { ok: true };
   }
 
   // ------------------------------------------------------------- Matchmaking

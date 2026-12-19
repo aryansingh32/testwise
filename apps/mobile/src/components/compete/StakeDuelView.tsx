@@ -1,946 +1,937 @@
 import { Ionicons } from '@expo/vector-icons';
-import {
-  DUEL_TEAM_SIZES,
-  TEAM_SIZE_PLAYERS,
-  type CompeteBootstrapDto,
-  type CompeteTaxonomyPreferenceDto,
-  type DuelTeamSize,
-  type PaidDuelJoinResultDto,
-  type PaidDuelOfferDto,
-  type PaidDuelRoomSummaryDto,
-} from '@testwise/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Alert } from '../../lib/alert';
-import { ApiError, api } from '../../lib/api';
-import { formatDateTime, useCountdown, useLocalized } from '../../lib/format';
-import { useSession } from '../../lib/session';
-import { trackTelemetryFunnel } from '../../lib/telemetry';
-import { PetAnchor } from '../../pet/anchors';
-import { emitPetIntent } from '../../pet/intent';
-import { palette, radius } from '../../theme/tokens';
-import { CoinIcon, fmtCoins, useWallet } from '../Wallet';
-import { AppText, Button, Chip, ErrorState, Loading, Pill, StateView, arena } from '../ui';
-import { StakeTeamNotice } from './StakeTeamNotice';
-import { StakeRoomModal } from './StakeRoomModal';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { CompeteBootstrapDto, CompeteTaxonomyPreferenceDto, DuelCategorySummaryDto } from '@testwise/shared';
+import { fetchMyStakeBookings, fetchStakeCategories } from '../../lib/stakeApi';
+import {
+  DEFAULT_STAKE_FILTERS,
+  getSavedStakeFilters,
+  runHeroViewTransition,
+  setSavedStakeFilters,
+  useServerNow,
+  type StakeDiscoveryFiltersState,
+} from '../../lib/stakeBookingStore';
+import { duelSocket } from '../../lib/duelSocket';
+import { arenaLight, obsidian, radius } from '../../theme/tokens';
+import { AppText, MIN_TOUCH_TARGET } from '../ui';
+import { CategoryCard } from './CategoryCard';
+import { MyBookingsSection } from './MyBookingsSection';
 
-type TeamSizeFilter = 'all' | DuelTeamSize;
-type StatusFilter = 'all' | 'upcoming' | 'opening_soon' | 'live' | 'completed';
+export const STAKE_FORMAT_CHIPS: Array<{ key: StakeDiscoveryFiltersState['format']; labelEn: string; labelHi: string }> = [
+  { key: 'all', labelEn: 'All', labelHi: 'सभी' },
+  { key: '1vs1', labelEn: '1v1', labelHi: '1v1' },
+  { key: '2vs2', labelEn: '2v2', labelHi: '2v2' },
+  { key: '3vs3', labelEn: '3v3', labelHi: '3v3' },
+  { key: '4vs4', labelEn: '4v4', labelHi: '4v4' },
+];
 
-interface StakeDuelViewProps {
-  bootstrap?: CompeteBootstrapDto;
-  prefs?: CompeteTaxonomyPreferenceDto;
-  onClearTaxonomy?: () => void;
+const SORT_OPTIONS: StakeDiscoveryFiltersState['sort'][] = ['soonest', 'newest', 'fee_asc', 'fee_desc'];
+const AVAILABILITY_OPTIONS: StakeDiscoveryFiltersState['availability'][] = ['all', 'open', 'upcoming', 'full', 'completed', 'mine'];
+const FEE_CAPS: Array<number | null> = [null, 25, 50, 100, 250];
+
+export function useStakeDiscoveryController(prefs?: CompeteTaxonomyPreferenceDto, onClearTaxonomy?: () => void) {
+  const qc = useQueryClient();
+  const [filters, setFilters] = useState<StakeDiscoveryFiltersState>(() => ({
+    ...getSavedStakeFilters(),
+    ...(prefs?.examId !== undefined ? { examId: prefs.examId ?? null } : {}),
+    ...(prefs?.subjectId !== undefined ? { subjectId: prefs.subjectId ?? null } : {}),
+  }));
+  const [searchInput, setSearchInput] = useState(filters.q);
+  const [filtersSheetOpen, setFiltersSheetOpen] = useState(false);
+  const [draftFilters, setDraftFilters] = useState<StakeDiscoveryFiltersState>(filters);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setFilters((prev) => {
+      const next: StakeDiscoveryFiltersState = {
+        ...prev,
+        examId: prefs?.examId ?? null,
+        subjectId: prefs?.subjectId ?? null,
+      };
+      setSavedStakeFilters(next);
+      return next;
+    });
+  }, [prefs?.examId, prefs?.subjectId]);
+
+  const updateFilters = useCallback((updater: (prev: StakeDiscoveryFiltersState) => StakeDiscoveryFiltersState) => {
+    setFilters((prev) => {
+      const next = updater(prev);
+      setSavedStakeFilters(next);
+      return next;
+    });
+  }, []);
+
+  const handleSearchChange = useCallback(
+    (text: string) => {
+      setSearchInput(text);
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        updateFilters((prev) => ({ ...prev, q: text }));
+      }, 220);
+    },
+    [updateFilters],
+  );
+
+  useEffect(() => () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+  }, []);
+
+  const categoriesQ = useQuery({
+    queryKey: ['stake', 'categories', filters],
+    queryFn: () => fetchStakeCategories(filters),
+    refetchInterval: 25_000,
+    staleTime: 10_000,
+  });
+
+  const bookingsQ = useQuery({
+    queryKey: ['stake', 'bookings'],
+    queryFn: fetchMyStakeBookings,
+    refetchInterval: 25_000,
+    staleTime: 10_000,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      void categoriesQ.refetch();
+      void bookingsQ.refetch();
+    }, []),
+  );
+
+  useEffect(() => {
+    let sock: ReturnType<typeof duelSocket> | null = null;
+    try {
+      sock = duelSocket();
+    } catch {
+      return;
+    }
+    if (!sock) return;
+    const refresh = () => {
+      void qc.invalidateQueries({ queryKey: ['stake', 'categories'] });
+      void qc.invalidateQueries({ queryKey: ['stake', 'bookings'] });
+    };
+    sock.on('paid:room_state', refresh);
+    sock.on('paid:matched', refresh);
+    sock.on('paid:cancelled', refresh);
+    sock.on('paid:lobby_update', refresh);
+    return () => {
+      sock?.off('paid:room_state', refresh);
+      sock?.off('paid:matched', refresh);
+      sock?.off('paid:cancelled', refresh);
+      sock?.off('paid:lobby_update', refresh);
+    };
+  }, [qc]);
+
+  const categories = categoriesQ.data?.categories ?? [];
+  const availableExams = useMemo(() => {
+    const seen = new Map<string, { id: string; en: string; hi: string }>();
+    for (const c of categories) {
+      if (c.examId && c.examName && !seen.has(c.examId)) {
+        seen.set(c.examId, { id: c.examId, en: c.examName.en, hi: c.examName.hi });
+      }
+    }
+    return Array.from(seen.values());
+  }, [categories]);
+
+  const activeAdvancedCount = useMemo(() => {
+    let n = 0;
+    if (filters.availability !== 'all') n++;
+    if (filters.status !== 'all') n++;
+    if (filters.examId) n++;
+    if (filters.subjectId) n++;
+    if (filters.maxEntry != null) n++;
+    if (filters.date !== 'all') n++;
+    if (filters.sort !== 'soonest') n++;
+    return n;
+  }, [filters]);
+
+  const hasAnyFilter = activeAdvancedCount > 0 || filters.format !== 'all' || filters.q.trim().length > 0;
+
+  const resetAllFilters = useCallback(() => {
+    setSearchInput('');
+    const next = { ...DEFAULT_STAKE_FILTERS };
+    setSavedStakeFilters(next);
+    setFilters(next);
+    onClearTaxonomy?.();
+  }, [onClearTaxonomy]);
+
+  return {
+    filters,
+    searchInput,
+    handleSearchChange,
+    updateFilters,
+    resetAllFilters,
+    filtersSheetOpen,
+    setFiltersSheetOpen,
+    draftFilters,
+    setDraftFilters,
+    activeAdvancedCount,
+    hasAnyFilter,
+    availableExams,
+    categoriesQ,
+    bookingsQ,
+    categories,
+  };
 }
 
-function formatClockMMSS(countdown: ReturnType<typeof useCountdown>) {
-  if (countdown.parts.d > 0 || countdown.parts.h > 0) return countdown.label;
-  return `${String(countdown.parts.m).padStart(2, '0')}:${String(countdown.parts.s).padStart(2, '0')}`;
-}
+export type StakeDiscoveryController = ReturnType<typeof useStakeDiscoveryController>;
 
-function roomDotColors(status: string) {
-  switch (status) {
-    case 'OPEN':
-      return { dot: palette.green, pillBg: 'rgba(16,185,129,0.16)', pillText: '#6EE7B7' };
-    case 'WAITING':
-      return { dot: palette.amber, pillBg: 'rgba(245,158,11,0.16)', pillText: '#FDE68A' };
-    case 'MATCHED':
-      return { dot: palette.blue, pillBg: 'rgba(59,130,246,0.18)', pillText: '#93C5FD' };
-    case 'ACTIVE':
-      return { dot: palette.red, pillBg: 'rgba(239,68,68,0.18)', pillText: '#FCA5A5' };
-    case 'CANCELLED':
-      return { dot: '#94A3B8', pillBg: 'rgba(148,163,184,0.16)', pillText: '#CBD5E1' };
-    default:
-      return { dot: '#94A3B8', pillBg: 'rgba(148,163,184,0.14)', pillText: '#CBD5E1' };
-  }
-}
-
-function MyScheduledBattleBanner({
-  offer,
-  onOpenLobby,
-  onLeaveRoom,
-  leaveBusy,
+/**
+ * Sticky-friendly toolbar rendered inside the Compete sticky alabaster dock
+ * so Search, Format Quick Chips, and Filters remain pinned while scrolling categories.
+ */
+export function StakeStickyToolbar({
+  controller,
+  isDesktop = false,
 }: {
-  offer: PaidDuelOfferDto;
-  onOpenLobby: (offer: PaidDuelOfferDto) => void;
-  onLeaveRoom: (roomId: string) => void;
-  leaveBusy: boolean;
+  controller: StakeDiscoveryController;
+  isDesktop?: boolean;
 }) {
-  const { t } = useTranslation();
-  const L = useLocalized();
-  const { language } = useSession();
-  const myRoom = offer.myRoom!;
-  const matchedSummary = offer.roomsList?.find((r) => r.id === myRoom.id);
-  const targetIso = myRoom.startsAt ?? myRoom.waitingUntil ?? null;
-  const hasValidTarget = Boolean(targetIso && !Number.isNaN(Date.parse(targetIso)));
-  const cd = useCountdown(hasValidTarget ? targetIso! : 0);
-
-  const playersPerSide = matchedSummary?.playersPerSide ?? offer.playersPerSide ?? 1;
-  const live = myRoom.status === 'ACTIVE';
-  const bothReady = Boolean(
-    myRoom.status === 'MATCHED' ||
-      myRoom.status === 'ACTIVE' ||
-      (matchedSummary &&
-        matchedSummary.sideACount >= playersPerSide &&
-        matchedSummary.sideBCount >= playersPerSide),
-  );
-
-  const cutoffMs =
-    myRoom.startsAt && !Number.isNaN(Date.parse(myRoom.startsAt))
-      ? Date.parse(myRoom.startsAt) - 30_000
-      : null;
-  const canLeave = Boolean(
-    (myRoom.status === 'WAITING' && (!myRoom.startsAt || cd.now < Date.parse(myRoom.startsAt))) ||
-      (myRoom.status === 'MATCHED' && cutoffMs !== null && cd.now < cutoffMs),
-  );
-
-  const statusText = live ? t('coinDuels.roomStatus.ACTIVE') : bothReady
-    ? myRoom.startsAt
-      ? t('coinDuels.bothReadyAt', { time: formatDateTime(myRoom.startsAt, language) })
-      : t('coinDuels.bothReadySoon')
-    : myRoom.startsAt
-      ? t('coinDuels.waitingForStart', { time: formatDateTime(myRoom.startsAt, language) })
-      : t('coinDuels.waitingContestants');
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('hi') ? 'hi' : 'en';
+  const {
+    filters,
+    searchInput,
+    handleSearchChange,
+    updateFilters,
+    resetAllFilters,
+    setDraftFilters,
+    setFiltersSheetOpen,
+    activeAdvancedCount,
+    hasAnyFilter,
+    categoriesQ,
+    categories,
+  } = controller;
 
   return (
-    <View style={styles.myBattleCard}>
-      <View style={styles.myBattleTop}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
-          <Pill label={t('coinDuels.roomTitle', { seq: myRoom.seq })} color={palette.amber} />
-          <Pill label={offer.teamSize} color="rgba(255,255,255,0.14)" textColor="#FFFFFF" />
-          {playersPerSide > 1 && <Pill
-            label={`${matchedSummary?.teams?.[myRoom.side].name ?? (myRoom.side === 'A' ? t('coinDuels.teamA') : t('coinDuels.teamB'))} #${myRoom.slotNumber}`}
-            color="rgba(16,185,129,0.22)"
-            textColor="#6EE7B7"
-          />}
-        </View>
-        {hasValidTarget && !cd.done && (
-          <View style={styles.heroClockBox}>
-            <Ionicons name="timer-outline" size={14} color={palette.ink} />
-            <AppText numeric weight="extrabold" size={14} color={palette.ink}>
-              {formatClockMMSS(cd)}
-            </AppText>
+    <View style={styles.toolbarWrap} testID="stake-sticky-toolbar">
+      <View style={[styles.toolbarTopRow, isDesktop && styles.toolbarDesktopRow]}>
+        <View style={[styles.searchRow, isDesktop && { flex: 1, minWidth: 260 }]}>
+          <View style={styles.searchBox} testID="stake-sticky-search">
+            <Ionicons name="search-outline" size={17} color={arenaLight.textFaint} />
+            <TextInput
+              value={searchInput}
+              onChangeText={handleSearchChange}
+              placeholder={t('stake.searchPlaceholder')}
+              placeholderTextColor={arenaLight.textFaint}
+              style={styles.searchInput}
+              returnKeyType="search"
+              accessibilityLabel={t('stake.searchPlaceholder')}
+            />
+            {searchInput.length > 0 && (
+              <Pressable
+                onPress={() => handleSearchChange('')}
+                style={styles.clearIconBtn}
+                accessibilityRole="button"
+                accessibilityLabel={t('stake.clearFilters')}
+              >
+                <Ionicons name="close-circle-outline" size={18} color={arenaLight.textFaint} />
+              </Pressable>
+            )}
           </View>
-        )}
+
+          <Pressable
+            onPress={() => {
+              setDraftFilters(filters);
+              setFiltersSheetOpen(true);
+            }}
+            style={[styles.filterTrigger, activeAdvancedCount > 0 && styles.filterTriggerActive]}
+            accessibilityRole="button"
+            accessibilityLabel={t('stake.filtersAndSort')}
+            testID="stake-filters-button"
+          >
+            <Ionicons
+              name="options-outline"
+              size={18}
+              color={activeAdvancedCount > 0 ? obsidian.text : arenaLight.text}
+            />
+            <AppText
+              weight="bold"
+              size={13}
+              color={activeAdvancedCount > 0 ? obsidian.text : arenaLight.text}
+            >
+              {t('stake.filtersAndSort')}
+            </AppText>
+            {activeAdvancedCount > 0 && (
+              <View style={styles.filterCountPill}>
+                <AppText numeric weight="extrabold" size={11} color={obsidian.bg}>
+                  {activeAdvancedCount}
+                </AppText>
+              </View>
+            )}
+          </Pressable>
+        </View>
+
+        <View style={[styles.formatBarRow, isDesktop && styles.formatBarDesktop]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.formatChips}
+          >
+            {STAKE_FORMAT_CHIPS.map((chip) => {
+              const selected = filters.format === chip.key;
+              return (
+                <Pressable
+                  key={chip.key}
+                  onPress={() => updateFilters((p) => ({ ...p, format: chip.key }))}
+                  {...(Platform.OS === 'web' ? ({ dataSet: { stakeTile: 'true' } } as object) : {})}
+                  style={[styles.formatChip, selected && styles.formatChipSelected]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  testID={`stake-format-filter-${chip.key}`}
+                >
+                  <AppText
+                    weight={selected ? 'bold' : 'semibold'}
+                    size={13}
+                    color={selected ? obsidian.text : arenaLight.textMuted}
+                  >
+                    {locale === 'hi' ? chip.labelHi : chip.labelEn}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          {!categoriesQ.isLoading && (
+            <View style={styles.countBadge}>
+              <AppText numeric weight="bold" size={12} color={arenaLight.textMuted}>
+                {categories.length}
+              </AppText>
+            </View>
+          )}
+        </View>
       </View>
 
-      <View style={{ gap: 2 }}>
-        <AppText weight="extrabold" size={15} color="#FFFFFF" numberOfLines={1}>
-          {L(offer.titleEn, offer.titleHi)}
-        </AppText>
-        <AppText size={12} weight="semibold" color={bothReady ? '#6EE7B7' : '#FDE68A'}>
-          {statusText}
-        </AppText>
-      </View>
-
-      <StakeTeamNotice room={matchedSummary} />
-      <View style={styles.myBattleActions}>
-        <Button
-          title={t('coinDuels.openLobby')}
-          icon="enter-outline"
-          size="md"
-          onPress={() => onOpenLobby(offer)}
-          style={{ flex: 1 }}
-        />
-        {canLeave && (
-          <Button
-            title={t('coinDuels.leaveAndRefund')}
-            size="md"
-            variant="secondary"
-            theme={arena}
-            loading={leaveBusy}
-            onPress={() => onLeaveRoom(myRoom.id)}
-            style={{ flex: 1 }}
-          />
-        )}
-      </View>
+      {hasAnyFilter && (
+        <View style={styles.activeChipsRow}>
+          {filters.availability !== 'all' && (
+            <Pressable
+              onPress={() => updateFilters((p) => ({ ...p, availability: 'all' }))}
+              style={styles.activePill}
+              accessibilityRole="button"
+            >
+              <AppText weight="semibold" size={12} color={arenaLight.text}>
+                {t(`stake.availabilityOptions.${filters.availability}`)} ×
+              </AppText>
+            </Pressable>
+          )}
+          {filters.maxEntry != null && (
+            <Pressable
+              onPress={() => updateFilters((p) => ({ ...p, maxEntry: null }))}
+              style={styles.activePill}
+              accessibilityRole="button"
+            >
+              <AppText numeric weight="semibold" size={12} color={arenaLight.text}>
+                ≤ {filters.maxEntry} {t('common.coins')} ×
+              </AppText>
+            </Pressable>
+          )}
+          {filters.date === 'today' && (
+            <Pressable
+              onPress={() => updateFilters((p) => ({ ...p, date: 'all' }))}
+              style={styles.activePill}
+              accessibilityRole="button"
+            >
+              <AppText weight="semibold" size={12} color={arenaLight.text}>
+                Today ×
+              </AppText>
+            </Pressable>
+          )}
+          {filters.sort !== 'soonest' && (
+            <Pressable
+              onPress={() => updateFilters((p) => ({ ...p, sort: 'soonest' }))}
+              style={styles.activePill}
+              accessibilityRole="button"
+            >
+              <AppText weight="semibold" size={12} color={arenaLight.text}>
+                {t(`stake.sortOptions.${filters.sort}`)} ×
+              </AppText>
+            </Pressable>
+          )}
+          <Pressable onPress={resetAllFilters} style={styles.clearLinkBtn} accessibilityRole="button">
+            <AppText weight="bold" size={12} color={arenaLight.textMuted}>
+              {t('stake.clearFilters')}
+            </AppText>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
-function RoomStripChip({
-  room,
-  isMine,
-  onPress,
+export function StakeDuelView({
+  bootstrap: _bootstrap,
+  prefs,
+  onClearTaxonomy,
+  controller: externalController,
+  renderToolbarInside = true,
 }: {
-  room: PaidDuelRoomSummaryDto;
-  isMine: boolean;
-  onPress: () => void;
+  bootstrap?: CompeteBootstrapDto | null;
+  prefs?: CompeteTaxonomyPreferenceDto;
+  onClearTaxonomy?: () => void;
+  controller?: StakeDiscoveryController;
+  renderToolbarInside?: boolean;
 }) {
-  const { t } = useTranslation();
-  const { language } = useSession();
-  const colors = roomDotColors(room.status);
-  const perSide = room.playersPerSide || TEAM_SIZE_PLAYERS[room.teamSize] || 1;
-  const sideADots = Math.min(4, Math.max(1, perSide));
+  const { t, i18n } = useTranslation();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 920;
+  const locale = i18n.language?.startsWith('hi') ? 'hi' : 'en';
+
+  const fallbackController = useStakeDiscoveryController(prefs, onClearTaxonomy);
+  const ctrl = externalController ?? fallbackController;
+
+  const {
+    filters,
+    updateFilters,
+    resetAllFilters,
+    filtersSheetOpen,
+    setFiltersSheetOpen,
+    draftFilters,
+    setDraftFilters,
+    hasAnyFilter,
+    availableExams,
+    categoriesQ,
+    bookingsQ,
+    categories,
+    handleSearchChange,
+  } = ctrl;
+
+  const activeBookings = bookingsQ.data?.active ?? [];
+  const wallet = categoriesQ.data?.wallet;
+  const hasTimed = useMemo(() => categories.some((c) => !!c.nextStartsAt), [categories]);
+  const nowMs = useServerNow(hasTimed, 1000);
+
+  const openCategory = (cat: DuelCategorySummaryDto) => {
+    setSavedStakeFilters(filters);
+    const fmtParam = filters.format !== 'all' ? `?format=${filters.format}` : '';
+    runHeroViewTransition(cat.id, () => {
+      router.push(`/duels/stake/${encodeURIComponent(cat.id)}${fmtParam}` as never);
+    });
+  };
+
+  const minOpenEntry = useMemo(() => {
+    const entries = categories.filter((c) => c.openRoomCount > 0).map((c) => c.entryCoinsMin);
+    return entries.length ? Math.min(...entries) : null;
+  }, [categories]);
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.roomChip,
-        isMine && styles.roomChipMine,
-        room.status === 'CANCELLED' && styles.roomChipMuted,
-        pressed && { opacity: 0.82 },
-      ]}
-    >
-      <View style={styles.roomChipTop}>
-        <View style={[styles.roomStatusDot, { backgroundColor: colors.dot }]} />
-        <AppText weight="extrabold" size={12} color="#FFFFFF">
-          {t('coinDuels.roomTitle', { seq: room.seq })}
-        </AppText>
-        <View style={[styles.roomStatusBadge, { backgroundColor: colors.pillBg }]}>
-          <AppText weight="bold" size={10} color={colors.pillText}>
-            {t(`coinDuels.roomStatus.${room.status}` as never, { defaultValue: room.status })}
-          </AppText>
-        </View>
-      </View>
+    <View style={styles.root}>
+      {renderToolbarInside && <StakeStickyToolbar controller={ctrl} isDesktop={isWide} />}
 
-      {room.startsAt && (
-        <AppText size={10} color="rgba(255,255,255,0.68)" numberOfLines={1}>
-          {formatDateTime(room.startsAt, language)}
-        </AppText>
+      {/* Contextual My Bookings */}
+      <MyBookingsSection
+        bookings={activeBookings}
+        variant="light"
+        onChanged={() => {
+          void categoriesQ.refetch();
+          void bookingsQ.refetch();
+        }}
+      />
+
+      {/* Quiet Insufficient Eligible Balance Hint */}
+      {wallet && minOpenEntry != null && wallet.eligibleCoins < minOpenEntry && (
+        <Pressable
+          onPress={() => router.push('/wallet' as never)}
+          style={styles.balanceNudge}
+          accessibilityRole="button"
+        >
+          <Ionicons name="wallet-outline" size={16} color="#B45309" />
+          <AppText weight="medium" size={13} color="#78350F" style={{ flex: 1 }}>
+            {t('stake.insufficientCoinsBody', { needed: minOpenEntry, available: wallet.eligibleCoins })}
+            {wallet.entrySource === 'EARNED_ONLY' ? ` ${t('stake.earnedOnlyPolicy')}` : ''}
+          </AppText>
+          <AppText weight="bold" size={13} color="#92400E">
+            {t('stake.earnCoinsCta')} →
+          </AppText>
+        </Pressable>
       )}
 
-      <View style={styles.seatDotsRow}>
-        <View style={styles.sideDots}>
-          {Array.from({ length: sideADots }, (_, idx) => {
-            const filled = idx < room.sideACount;
-            return (
-              <View
-                key={`A-${idx}`}
-                style={[
-                  styles.seatDot,
-                  filled ? { backgroundColor: palette.blue, borderColor: '#93C5FD' } : styles.seatDotEmpty,
-                ]}
-              />
-            );
-          })}
+      {/* Room Category Catalog */}
+      {categoriesQ.isLoading && !categories.length ? (
+        <View style={isWide ? styles.gridTwoCol : styles.gridOneCol}>
+          {[0, 1, 2].map((i) => (
+            <View key={i} style={[styles.skeletonCard, isWide && styles.gridItemHalf]} />
+          ))}
         </View>
-        <AppText size={9} weight="extrabold" color="rgba(255,255,255,0.45)">
-          {t('duels.vs')}
-        </AppText>
-        <View style={styles.sideDots}>
-          {Array.from({ length: sideADots }, (_, idx) => {
-            const filled = idx < room.sideBCount;
-            return (
-              <View
-                key={`B-${idx}`}
-                style={[
-                  styles.seatDot,
-                  filled ? { backgroundColor: palette.violet, borderColor: '#C4B5FD' } : styles.seatDotEmpty,
-                ]}
-              />
-            );
-          })}
+      ) : categoriesQ.error && !categories.length ? (
+        <View style={styles.emptyCard}>
+          <Ionicons name="cloud-offline-outline" size={28} color="#B91C1C" />
+          <AppText weight="bold" size={16} color={arenaLight.text}>
+            {(categoriesQ.error as Error).message || t('common.error')}
+          </AppText>
+          <Pressable
+            onPress={() => void categoriesQ.refetch()}
+            style={styles.emptyBtn}
+            accessibilityRole="button"
+          >
+            <AppText weight="bold" size={14} color={obsidian.text}>
+              {t('common.retry', { defaultValue: 'Retry' })}
+            </AppText>
+          </Pressable>
         </View>
-        <AppText numeric size={10} weight="bold" color="#CBD5E1" style={{ marginLeft: 'auto' }}>
-          {room.filledPlayers}/{room.maxPlayers}
-        </AppText>
-      </View>
-    </Pressable>
-  );
-}
-
-export function StakeDuelView({ bootstrap, prefs, onClearTaxonomy }: StakeDuelViewProps) {
-  const { t } = useTranslation();
-  const L = useLocalized();
-  const { config, language } = useSession();
-  const qc = useQueryClient();
-
-  const [teamSizeFilter, setTeamSizeFilter] = useState<TeamSizeFilter>('all');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const [modalState, setModalState] = useState<{ offerId: string; roomId?: string | null } | null>(
-    null,
-  );
-
-  const policy = config?.['duels.paid'];
-  const walletEnabled = config?.['wallet.settings']?.enabled !== false;
-  const stakeAllowedByPolicy = bootstrap?.eligibility?.stakeDuelAllowed ?? Boolean(policy?.enabled);
-  const earnedOnly = policy?.entrySource === 'EARNED_ONLY' || Boolean(bootstrap?.eligibility?.isMinor);
-
-  const filters = new URLSearchParams();
-  if (teamSizeFilter !== 'all') filters.set('teamSize', teamSizeFilter);
-  if (statusFilter !== 'all') filters.set('status', statusFilter);
-  if (prefs?.examId) filters.set('examId', prefs.examId);
-  if (prefs?.subjectId) filters.set('subjectId', prefs.subjectId);
-  if (prefs?.chapterId) filters.set('chapterId', prefs.chapterId);
-  if (prefs?.topicId) filters.set('topicId', prefs.topicId);
-  if (prefs?.difficulty) filters.set('difficulty', prefs.difficulty);
-  const queryString = filters.toString();
-
-  const walletQ = useWallet();
-  const canBrowse = Boolean(policy?.enabled && walletEnabled && stakeAllowedByPolicy);
-  const offersQ = useQuery({
-    queryKey: ['paid-duels', queryString],
-    queryFn: () => api<PaidDuelOfferDto[]>(`/v1/duels/paid${queryString ? `?${queryString}` : ''}`),
-    enabled: canBrowse,
-    refetchInterval: modalState ? 4_000 : 10_000,
-  });
-
-  const bookingsQ = useQuery({
-    queryKey: ['paid-duels', 'mine'],
-    queryFn: () => api<PaidDuelOfferDto[]>('/v1/duels/paid?mine=true'),
-    enabled: canBrowse,
-    refetchInterval: 15_000,
-  });
-
-  const available = walletQ.data
-    ? earnedOnly
-      ? walletQ.data.wallet.earned
-      : walletQ.data.wallet.available
-    : null;
-
-  const joinMut = useMutation({
-    mutationFn: ({ offer, roomId }: { offer: PaidDuelOfferDto; roomId?: string }) =>
-      api<PaidDuelJoinResultDto>(roomId
-        ? `/v1/duels/paid/rooms/${encodeURIComponent(roomId)}/join`
-        : `/v1/duels/paid/offers/${encodeURIComponent(offer.id)}/join`, { method: 'POST', body: { expectedEntryCoins: offer.entryCoins } }),
-    onSuccess: (res, { offer: o }) => {
-      void qc.invalidateQueries({ queryKey: ['wallet'] });
-      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
-      void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
-      router.push({
-        pathname: '/duels/play',
-        params: {
-          paid: '1',
-          room: res.roomId,
-          entry: String(o.entryCoins),
-          prize: String(o.prizeCoins),
-          teamSize: res.teamSize || o.teamSize,
-          seq: String(res.seq),
-          ...(res.startsAt ? { startsAt: res.startsAt } : {}),
-          ...(res.duelId ? { duelId: res.duelId } : {}),
-        },
-      });
-    },
-    onError: (e) => {
-      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
-      const msg = e instanceof ApiError ? e.message : t('errors.unknown');
-      Alert.alert(t('coinDuels.title'), msg);
-    },
-  });
-
-  const leaveMut = useMutation({
-    mutationFn: (roomId: string) =>
-      api(`/v1/duels/paid/rooms/${encodeURIComponent(roomId)}/leave`, { method: 'POST' }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['wallet'] });
-      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
-      void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
-    },
-    onError: (e) => {
-      const msg = e instanceof ApiError ? e.message : t('errors.unknown');
-      Alert.alert(t('coinDuels.title'), msg);
-    },
-  });
-
-  if (!policy?.enabled || !walletEnabled) {
-    return (
-      <View style={styles.pad}>
-        <StateView
-          theme={arena}
-          icon="lock-closed-outline"
-          title={t('compete.states.disabledTitle')}
-          body={t('coinDuels.off')}
-        />
-      </View>
-    );
-  }
-
-  if (!stakeAllowedByPolicy) {
-    return (
-      <View style={styles.pad}>
-        <StateView
-          theme={arena}
-          icon="shield-outline"
-          title={t('compete.states.restrictedTitle')}
-          body={
-            L(bootstrap?.eligibility?.stakeDuelReasonEn, bootstrap?.eligibility?.stakeDuelReasonHi) ||
-            t('compete.states.restrictedBody')
-          }
-        />
-      </View>
-    );
-  }
-
-  const offers = offersQ.data ?? [];
-  const myActiveOffers = bookingsQ.data
-    ? bookingsQ.data.flatMap((offer) =>
-        offer.roomsList.flatMap((room): PaidDuelOfferDto[] => {
-          if (!room.mySeat || (room.status !== 'WAITING' && room.status !== 'MATCHED' && room.status !== 'ACTIVE')) return [];
-          const { id, seq, status, startsAt, waitingUntil, duelId, mySeat } = room;
-          return [{ ...offer, myRoom: { id, seq, status, startsAt, waitingUntil, duelId, ...mySeat } }];
-        }),
-      )
-    : offers.filter((offer) => Boolean(offer.myRoom));
-  const recentRefundedRooms: Array<{ offer: PaidDuelOfferDto; room: PaidDuelRoomSummaryDto }> = [];
-  for (const o of offers) {
-    for (const r of o.roomsList ?? []) {
-      const isMine = Boolean(r.mySeat || r.seats?.some((s) => s.isMe));
-      if (isMine && (r.status === 'CANCELLED' || r.winnerSide === 'DRAW')) {
-        recentRefundedRooms.push({ offer: o, room: r });
-      }
-    }
-  }
-
-  const activeModalOffer = modalState
-    ? offers.find((o) => o.id === modalState.offerId) ?? null
-    : null;
-
-  const resumeRoom = (o: PaidDuelOfferDto) => {
-    if (!o.myRoom) return;
-    router.push({
-      pathname: '/duels/play',
-      params: {
-        paid: '1',
-        room: o.myRoom.id,
-        entry: String(o.entryCoins),
-        prize: String(o.prizeCoins),
-        teamSize: o.teamSize,
-        seq: String(o.myRoom.seq),
-        ...(o.myRoom.startsAt ? { startsAt: o.myRoom.startsAt } : {}),
-        ...(o.myRoom.duelId ? { duelId: o.myRoom.duelId } : {}),
-      },
-    });
-  };
-
-  const confirmSoloJoin = (offer: PaidDuelOfferDto, room?: PaidDuelRoomSummaryDto) => {
-    if (joinMut.isPending || !offer.eligible || available === null || available < offer.entryCoins) return;
-    Alert.alert(
-      t(room ? 'coinDuels.confirmSoloRoom' : 'coinDuels.confirmEntry', { seq: room?.seq }),
-      t('coinDuels.confirmEntryBody', { coins: fmtCoins(offer.entryCoins) }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('coinDuels.confirmJoin'), onPress: () => joinMut.mutate({ offer, roomId: room?.id }) },
-      ],
-    );
-  };
-
-  const triggerShortfall = (o: PaidDuelOfferDto) => {
-    trackTelemetryFunnel('coin_duel', 'shortfall_topup', '/arena', { offerId: o.id });
-    emitPetIntent({
-      type: 'coin_shortfall',
-      kind: 'duel',
-      slugOrId: o.id,
-      titleEn: o.titleEn,
-      titleHi: o.titleHi,
-      verifiedPriceCoins: o.entryCoins,
-      availableCoins: available ?? 0,
-      earnedOnly,
-      returnTo: '/arena?tab=stake_duel',
-      timestamp: Date.now(),
-    });
-  };
-
-  const teamFilterOptions: Array<{ key: TeamSizeFilter; label: string }> = [
-    { key: 'all', label: t('coinDuels.teamSizes.all') },
-    ...DUEL_TEAM_SIZES.map((sz) => ({ key: sz, label: t(`coinDuels.teamSizes.${sz}`) })),
-  ];
-
-  const statusFilterOptions: Array<{ key: StatusFilter; label: string }> = [
-    { key: 'all', label: t('coinDuels.statusFilters.all') },
-    { key: 'upcoming', label: t('coinDuels.statusFilters.upcoming') },
-    { key: 'opening_soon', label: t('coinDuels.statusFilters.openingSoon') },
-    { key: 'live', label: t('coinDuels.statusFilters.live') },
-    { key: 'completed', label: t('coinDuels.statusFilters.completed') },
-  ];
-
-  const hasAnyFilter = Boolean(
-    teamSizeFilter !== 'all' ||
-      statusFilter !== 'all' ||
-      prefs?.examId ||
-      prefs?.subjectId ||
-      prefs?.chapterId ||
-      prefs?.topicId ||
-      prefs?.difficulty,
-  );
-
-  return (
-    <View style={styles.wrap}>
-      <PetAnchor id="coin.balance" route="/arena" subTab="stake_duel">
-        <View style={styles.policyStrip}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <AppText size={12} weight="bold" color="#FFFFFF">
-              {available === null
-                ? t(walletQ.isLoading ? 'coinDuels.loadingBalance' : 'coinDuels.balanceUnavailable')
-                : t(earnedOnly ? 'coinDuels.earnedBalance' : 'coinDuels.balance', { coins: fmtCoins(available) })}
-            </AppText>
-            <AppText size={11} color="rgba(255,255,255,0.65)">
-              {t('coinDuels.rules')}
-            </AppText>
-          </View>
-          <PetAnchor id="coin.walletLink" route="/arena" subTab="stake_duel">
+      ) : categories.length === 0 ? (
+        <View style={styles.emptyCard} testID="stake-empty-state">
+          <Ionicons
+            name={hasAnyFilter ? 'search-outline' : 'trophy-outline'}
+            size={30}
+            color={arenaLight.textFaint}
+          />
+          <AppText weight="extrabold" size={17} color={arenaLight.text} style={{ textAlign: 'center' }}>
+            {hasAnyFilter ? t('stake.noMatchingRoomsTitle') : t('stake.emptyCategoriesTitle')}
+          </AppText>
+          <AppText weight="medium" size={14} color={arenaLight.textMuted} style={{ textAlign: 'center' }}>
+            {hasAnyFilter ? t('stake.noMatchingRoomsBody') : t('stake.emptyCategoriesBody')}
+          </AppText>
+          {hasAnyFilter && (
             <Pressable
-              onPress={() => router.push('/wallet')}
-              style={styles.walletBtn}
+              onPress={resetAllFilters}
+              style={styles.emptyBtn}
               accessibilityRole="button"
             >
-              <Ionicons name="wallet-outline" size={14} color={palette.amber} />
-              <AppText weight="bold" size={12} color={palette.amber}>
-                {t('wallet.title')}
+              <AppText weight="bold" size={14} color={obsidian.text}>
+                {t('stake.clearFilters')}
               </AppText>
             </Pressable>
-          </PetAnchor>
+          )}
         </View>
-      </PetAnchor>
-
-      {/* My Scheduled / Active Battle Hero Strip */}
-      {myActiveOffers.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <View style={styles.sectionMiniHead}>
-            <Ionicons name="flash" size={14} color={palette.amber} />
-            <AppText weight="extrabold" size={13} color="#FFFFFF">
-              {t('coinDuels.myBattleTitle')}
-            </AppText>
-          </View>
-          {myActiveOffers.map((o) => (
-            <MyScheduledBattleBanner
-              key={`my-${o.id}-${o.myRoom!.id}`}
-              offer={o}
-              onOpenLobby={resumeRoom}
-              onLeaveRoom={(roomId) => {
-                const room = o.roomsList.find((r) => r.id === roomId);
-                const side = room?.mySeat?.side;
-                if (side && room?.departureCancels?.[side]) {
-                  Alert.alert(t('coinDuels.leaveAndRefund'), t('coinDuels.leaveDisbands'), [
-                    { text: t('common.cancel'), style: 'cancel' },
-                    { text: t('coinDuels.leaveAndRefund'), style: 'destructive', onPress: () => leaveMut.mutate(roomId) },
-                  ]);
-                } else leaveMut.mutate(roomId);
-              }}
-              leaveBusy={leaveMut.isPending}
-            />
-          ))}
-        </View>
-      )}
-
-      {/* Recent Auto-Refund / Tie Refund Banner */}
-      {recentRefundedRooms.slice(0, 2).map(({ offer: o, room: r }) => (
-        <View key={`refund-${r.id}`} style={styles.refundStrip}>
-          <Ionicons
-            name={r.winnerSide === 'DRAW' ? 'git-compare-outline' : 'return-up-back-outline'}
-            size={18}
-            color={r.winnerSide === 'DRAW' ? '#6EE7B7' : '#FDE68A'}
-          />
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <Pill
-                label={t('coinDuels.roomTitle', { seq: r.seq })}
-                color="rgba(255,255,255,0.12)"
-                textColor="#FFFFFF"
-              />
-              <Pill
-                label={
-                  r.winnerSide === 'DRAW'
-                    ? t('coinDuels.tieRefundBanner')
-                    : t('coinDuels.roomCancelled')
-                }
-                color={r.winnerSide === 'DRAW' ? 'rgba(16,185,129,0.22)' : 'rgba(245,158,11,0.22)'}
-                textColor={r.winnerSide === 'DRAW' ? '#6EE7B7' : '#FDE68A'}
-              />
-            </View>
-            <AppText size={12} color="#E2E8F0">
-              {L(o.titleEn, o.titleHi)}
-            </AppText>
-          </View>
-        </View>
-      ))}
-
-      {/* Quick Filters: Team Size + Status */}
-      <View style={styles.filterGroup}>
-        <View style={styles.teamFilters}>
-          {teamFilterOptions.map((opt) => (
-            <Chip
-              key={opt.key}
-              theme={arena}
-              compact
-              label={opt.label}
-              active={teamSizeFilter === opt.key}
-              onPress={() => setTeamSizeFilter(opt.key)}
-            />
-          ))}
-        </View>
-
-        <View style={styles.teamFilters}>
-          {statusFilterOptions.map((opt) => (
-            <Chip
-              key={opt.key}
-              theme={arena}
-              compact
-              label={opt.label}
-              active={statusFilter === opt.key}
-              onPress={() => setStatusFilter(opt.key)}
-            />
-          ))}
-        </View>
-      </View>
-
-      {offersQ.isLoading ? (
-        <Loading theme={arena} />
-      ) : offersQ.error ? (
-        <ErrorState theme={arena} error={offersQ.error} onRetry={offersQ.refetch} />
-      ) : !offers.length ? (
-        <StateView
-          theme={arena}
-          icon="flash-off-outline"
-          title={t(hasAnyFilter ? 'coinDuels.noMatchingRooms' : 'coinDuels.none')}
-          action={hasAnyFilter ? t('compete.taxonomy.reset') : undefined}
-          onAction={
-            hasAnyFilter
-              ? () => {
-                  setTeamSizeFilter('all');
-                  setStatusFilter('all');
-                  onClearTaxonomy?.();
-                }
-              : undefined
-          }
-        />
       ) : (
-        <PetAnchor id="coin.offers" route="/arena" subTab="stake_duel">
-          <View style={{ gap: 12 }}>
-            {offers.map((o, idx) => {
-              const canAfford = available !== null && available >= o.entryCoins;
-              const full = o.openRooms + o.waitingRooms === 0;
-              const resume = Boolean(o.myRoom);
-              const nextStart = full ? null : o.nextStartsAt ?? o.startsAt;
-              const perSide = o.playersPerSide || TEAM_SIZE_PLAYERS[o.teamSize] || 1;
-              const roomsList = o.roomsList ?? [];
+        <View style={isWide ? styles.gridTwoCol : styles.gridOneCol}>
+          {categories.map((cat) => (
+            <View key={cat.id} style={isWide ? styles.gridItemHalf : undefined}>
+              <CategoryCard category={cat} nowMs={nowMs} onOpen={openCategory} />
+            </View>
+          ))}
+        </View>
+      )}
 
-              const card = (
-                <View key={o.id} style={styles.offerCard}>
-                  {/* Top Title & Badges */}
-                  <View style={styles.cardTop}>
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                        <Pill label={o.teamSize} color={palette.amber} />
-                        {o.difficulty && (
-                          <Pill
-                            label={o.difficulty}
-                            color={arena.surfaceAlt}
-                            textColor="#CBD5E1"
-                          />
-                        )}
-                      </View>
-                      <AppText weight="extrabold" size={16} color="#FFFFFF" numberOfLines={2}>
-                        {L(o.titleEn, o.titleHi)}
-                      </AppText>
-                      <AppText size={12} color="rgba(255,255,255,0.68)">
-                        {t('coinDuels.questions', { q: o.questionCount, s: o.secondsPerQuestion })}
-                        {o.examName ? ` · ${L(o.examName.en, o.examName.hi)}` : ''}
-                        {o.subjectName ? ` · ${L(o.subjectName.en, o.subjectName.hi)}` : ''}
-                        {o.topicName ? ` · ${L(o.topicName.en, o.topicName.hi)}` : ''}
-                      </AppText>
-                    </View>
-                  </View>
+      {/* Clean Alabaster Filter & Sort Bottom Sheet */}
+      <Modal
+        visible={filtersSheetOpen}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setFiltersSheetOpen(false)}
+      >
+        <View style={styles.sheetBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setFiltersSheetOpen(false)} />
+          <View style={styles.sheetPanel}>
+            <View style={styles.sheetHeader}>
+              <AppText weight="extrabold" size={18} color={arenaLight.text}>
+                {t('stake.filtersAndSort')}
+              </AppText>
+              <Pressable
+                onPress={() => setFiltersSheetOpen(false)}
+                style={styles.sheetClose}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close', { defaultValue: 'Close' })}
+              >
+                <Ionicons name="close" size={22} color={arenaLight.textMuted} />
+              </Pressable>
+            </View>
 
-                  {/* Economy & Start Time Row */}
-                  <View style={styles.stakesRow}>
-                    <View style={styles.stakeCol}>
-                      <AppText size={11} color="rgba(255,255,255,0.6)">
-                        {t('coinDuels.entry')}
-                      </AppText>
-                      <View style={styles.coinVal}>
-                        <CoinIcon size={15} />
-                        <AppText numeric weight="extrabold" size={18} color="#FFFFFF">
-                          {fmtCoins(o.entryCoins)}
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.sheetBody}
+              refreshControl={<RefreshControl refreshing={false} onRefresh={() => {}} />}
+            >
+              <View style={styles.sheetGroup}>
+                <AppText weight="bold" size={12} color={arenaLight.textFaint} style={styles.sheetGroupLabel}>
+                  {t('stake.sortLabel').toUpperCase()}
+                </AppText>
+                <View style={styles.sheetOptionsWrap}>
+                  {SORT_OPTIONS.map((opt) => {
+                    const selected = draftFilters.sort === opt;
+                    return (
+                      <Pressable
+                        key={opt}
+                        onPress={() => setDraftFilters((d) => ({ ...d, sort: opt }))}
+                        style={[styles.sheetPill, selected && styles.sheetPillActive]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                      >
+                        <AppText weight="semibold" size={13} color={selected ? obsidian.text : arenaLight.text}>
+                          {t(`stake.sortOptions.${opt}`)}
                         </AppText>
-                      </View>
-                    </View>
-
-                    <Ionicons name="arrow-forward" size={16} color="rgba(255,255,255,0.35)" />
-
-                    <View style={styles.stakeCol}>
-                      <AppText size={11} color="rgba(255,255,255,0.6)">
-                        {t('coinDuels.prize')}
-                      </AppText>
-                      <View style={styles.coinVal}>
-                        <CoinIcon size={15} />
-                        <AppText numeric weight="extrabold" size={18} color={palette.green}>
-                          {fmtCoins(o.prizeCoins)}
-                        </AppText>
-                      </View>
-                      {perSide > 1 && (
-                        <AppText numeric size={10} weight="bold" color="#A7F3D0">
-                          {t('coinDuels.winEach', { coins: fmtCoins(o.prizePerWinnerCoins) })}
-                        </AppText>
-                      )}
-                    </View>
-
-                    {nextStart && (
-                      <View style={[styles.stakeCol, { alignItems: 'flex-end' }]}>
-                        <AppText size={10} color="rgba(255,255,255,0.58)">
-                          {t('coinDuels.opensAt', {
-                            time: formatDateTime(nextStart, language),
-                          })}
-                        </AppText>
-                      </View>
-                    )}
-                  </View>
-
-                  {/* Multi-Room Strip */}
-                  {roomsList.length > 0 ? (
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.roomStrip}
-                    >
-                      {roomsList.map((r) => (
-                        <RoomStripChip
-                          key={r.id}
-                          room={r}
-                          isMine={Boolean(r.mySeat || o.myRoom?.id === r.id)}
-                          onPress={() => {
-                            if (perSide > 1) setModalState({ offerId: o.id, roomId: r.id });
-                            else if (o.myRoom?.id === r.id) resumeRoom(o);
-                            else if (!resume && ['OPEN', 'WAITING'].includes(r.status)) confirmSoloJoin(o, r);
-                          }}
-                        />
-                      ))}
-                    </ScrollView>
-                  ) : (
-                    <AppText size={11} color="rgba(255,255,255,0.6)">
-                      {t('coinDuels.openRooms', { n: o.openRooms })} ·{' '}
-                      {t('coinDuels.waitingRooms', { n: o.waitingRooms })}
-                    </AppText>
-                  )}
-
-                  {/* CTAs */}
-                  {!o.eligible ? (
-                    <AppText size={12} color="#FCA5A5">
-                      {L(o.ineligibleReasonEn, o.ineligibleReasonHi) || t('coinDuels.notEligible')}
-                    </AppText>
-                  ) : resume ? (
-                    <View style={styles.ctaRow}>
-                      {perSide > 1 && (
-                        <Button title={t('coinDuels.roomsAndSeats')} variant="secondary" theme={arena}
-                          icon="grid-outline" onPress={() => setModalState({ offerId: o.id, roomId: o.myRoom!.id })}
-                          style={{ flex: 1 }} />
-                      )}
-                      <PetAnchor id="coin.joinOffer" route="/arena" subTab="stake_duel">
-                        <Button
-                          title={t('coinDuels.openLobby')}
-                          variant="light"
-                          size="md"
-                          onPress={() => resumeRoom(o)}
-                          style={{ flex: 1 }}
-                        />
-                      </PetAnchor>
-                    </View>
-                  ) : (
-                    <>
-                      <PetAnchor id="coin.joinOffer" route="/arena" subTab="stake_duel">
-                        {perSide > 1 ? (
-                          <Button title={t('coinDuels.chooseTeamSeat')} icon="people-outline"
-                            onPress={() => setModalState({ offerId: o.id })} />
-                        ) : (
-                          <Button
-                            title={full ? t('coinDuels.full') : t('coinDuels.registerCoins', { coins: o.entryCoins })}
-                            disabled={full || !canAfford}
-                            loading={joinMut.isPending}
-                            onPress={() => confirmSoloJoin(o)}
-                          />
-                        )}
-                      </PetAnchor>
-                      {available !== null && !canAfford && (
-                        <PetAnchor id="coin.shortfallTopup" route="/arena" subTab="stake_duel">
-                          <Pressable
-                            accessibilityRole="button"
-                            style={{ minHeight: 44, justifyContent: 'center' }}
-                            onPress={() => triggerShortfall(o)}
-                          >
-                            <AppText size={12} color="#FCD34D" weight="semibold">
-                              {earnedOnly
-                                ? t('coinDuels.earnedOnly')
-                                : t('coinDuels.needCoins', { coins: o.entryCoins })}
-                            </AppText>
-                          </Pressable>
-                        </PetAnchor>
-                      )}
-                    </>
-                  )}
+                      </Pressable>
+                    );
+                  })}
                 </View>
-              );
+              </View>
 
-              return idx === 0 ? (
-                <PetAnchor key={o.id} id="coin.offerCard" route="/arena" subTab="stake_duel">
-                  {card}
-                </PetAnchor>
-              ) : (
-                card
-              );
-            })}
+              <View style={styles.sheetGroup}>
+                <AppText weight="bold" size={12} color={arenaLight.textFaint} style={styles.sheetGroupLabel}>
+                  {t('stake.availabilityLabel').toUpperCase()}
+                </AppText>
+                <View style={styles.sheetOptionsWrap}>
+                  {AVAILABILITY_OPTIONS.map((opt) => {
+                    const selected = draftFilters.availability === opt;
+                    return (
+                      <Pressable
+                        key={opt}
+                        onPress={() => setDraftFilters((d) => ({ ...d, availability: opt }))}
+                        style={[styles.sheetPill, selected && styles.sheetPillActive]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                      >
+                        <AppText weight="semibold" size={13} color={selected ? obsidian.text : arenaLight.text}>
+                          {t(`stake.availabilityOptions.${opt}`)}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View style={styles.sheetGroup}>
+                <AppText weight="bold" size={12} color={arenaLight.textFaint} style={styles.sheetGroupLabel}>
+                  {t('stake.feeCapLabel').toUpperCase()}
+                </AppText>
+                <View style={styles.sheetOptionsWrap}>
+                  {FEE_CAPS.map((cap) => {
+                    const selected = draftFilters.maxEntry === cap;
+                    return (
+                      <Pressable
+                        key={cap == null ? 'any' : String(cap)}
+                        onPress={() => setDraftFilters((d) => ({ ...d, maxEntry: cap }))}
+                        style={[styles.sheetPill, selected && styles.sheetPillActive]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                      >
+                        <AppText numeric weight="semibold" size={13} color={selected ? obsidian.text : arenaLight.text}>
+                          {cap == null ? 'Any fee' : `≤ ${cap} coins`}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <View style={styles.sheetGroup}>
+                <AppText weight="bold" size={12} color={arenaLight.textFaint} style={styles.sheetGroupLabel}>
+                  {t('stake.scheduleLabel').toUpperCase()}
+                </AppText>
+                <View style={styles.sheetOptionsWrap}>
+                  {(['all', 'today'] as const).map((dOpt) => {
+                    const selected = draftFilters.date === dOpt;
+                    return (
+                      <Pressable
+                        key={dOpt}
+                        onPress={() => setDraftFilters((d) => ({ ...d, date: dOpt }))}
+                        style={[styles.sheetPill, selected && styles.sheetPillActive]}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                      >
+                        <AppText weight="semibold" size={13} color={selected ? obsidian.text : arenaLight.text}>
+                          {dOpt === 'all' ? 'All upcoming dates' : 'Starting today'}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              {availableExams.length > 0 && (
+                <View style={styles.sheetGroup}>
+                  <AppText weight="bold" size={12} color={arenaLight.textFaint} style={styles.sheetGroupLabel}>
+                    {t('compete.taxonomy.exam').toUpperCase()}
+                  </AppText>
+                  <View style={styles.sheetOptionsWrap}>
+                    <Pressable
+                      onPress={() => setDraftFilters((d) => ({ ...d, examId: null }))}
+                      style={[styles.sheetPill, !draftFilters.examId && styles.sheetPillActive]}
+                      accessibilityRole="button"
+                    >
+                      <AppText weight="semibold" size={13} color={!draftFilters.examId ? obsidian.text : arenaLight.text}>
+                        {t('compete.taxonomy.allExams')}
+                      </AppText>
+                    </Pressable>
+                    {availableExams.map((ex) => {
+                      const selected = draftFilters.examId === ex.id;
+                      return (
+                        <Pressable
+                          key={ex.id}
+                          onPress={() => setDraftFilters((d) => ({ ...d, examId: ex.id }))}
+                          style={[styles.sheetPill, selected && styles.sheetPillActive]}
+                          accessibilityRole="button"
+                        >
+                          <AppText weight="semibold" size={13} color={selected ? obsidian.text : arenaLight.text}>
+                            {locale === 'hi' ? ex.hi : ex.en}
+                          </AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+            </ScrollView>
+
+            <View style={styles.sheetFooter}>
+              <Pressable
+                onPress={() => {
+                  setDraftFilters({ ...DEFAULT_STAKE_FILTERS });
+                  handleSearchChange('');
+                  updateFilters(() => ({ ...DEFAULT_STAKE_FILTERS }));
+                  setFiltersSheetOpen(false);
+                }}
+                style={styles.sheetResetBtn}
+                accessibilityRole="button"
+              >
+                <AppText weight="bold" size={14} color={arenaLight.text}>
+                  {t('stake.clearFilters')}
+                </AppText>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  updateFilters(() => draftFilters);
+                  setFiltersSheetOpen(false);
+                }}
+                style={styles.sheetApplyBtn}
+                accessibilityRole="button"
+              >
+                <AppText weight="bold" size={14} color={obsidian.text}>
+                  {t('stake.applyFilters')}
+                </AppText>
+              </Pressable>
+            </View>
           </View>
-        </PetAnchor>
-      )}
-
-      {modalState && activeModalOffer && (
-        <StakeRoomModal
-          key={`${modalState.offerId}:${modalState.roomId ?? ''}`}
-          visible
-          offer={activeModalOffer}
-          initialRoomId={modalState.roomId}
-          availableCoins={available}
-          earnedOnly={earnedOnly}
-          onClose={() => setModalState(null)}
-          onShortfall={triggerShortfall}
-        />
-      )}
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  pad: {},
-  wrap: { gap: 14 },
-  policyStrip: {
+  root: { gap: 14 },
+  toolbarWrap: { gap: 8 },
+  toolbarTopRow: { gap: 10 },
+  toolbarDesktopRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 12,
-    backgroundColor: arena.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: arena.border,
-    padding: 14,
   },
-  walletBtn: {
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  searchBox: {
+    flex: 1,
+    minHeight: 46,
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: arenaLight.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: arenaLight.border,
+    paddingHorizontal: 14,
+  },
+  searchInput: {
+    flex: 1,
+    color: arenaLight.text,
+    fontSize: 14,
+    paddingVertical: 9,
+  },
+  clearIconBtn: {
+    minWidth: 32,
+    minHeight: 32,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  filterTrigger: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
     paddingHorizontal: 14,
-    minHeight: 48,
     borderRadius: 12,
-    backgroundColor: 'rgba(245,158,11,0.14)',
+    backgroundColor: arenaLight.surface,
+    borderWidth: 1,
+    borderColor: arenaLight.border,
   },
-  sectionMiniHead: {
-    flexDirection: 'row',
+  filterTriggerActive: {
+    backgroundColor: obsidian.bg,
+    borderColor: obsidian.bg,
+  },
+  filterCountPill: {
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: obsidian.text,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
+    paddingHorizontal: 5,
   },
-  myBattleCard: {
-    backgroundColor: '#13224E',
-    borderRadius: radius.md,
-    borderWidth: 1.5,
-    borderColor: palette.amber,
-    padding: 14,
-    gap: 10,
-  },
-  myBattleTop: {
+  formatBarRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
+  },
+  formatBarDesktop: {
+    flexShrink: 0,
+  },
+  formatChips: { gap: 8, alignItems: 'center' },
+  formatChip: {
+    minHeight: 38,
+    paddingHorizontal: 15,
+    borderRadius: 11,
+    backgroundColor: arenaLight.surface,
+    borderWidth: 1,
+    borderColor: arenaLight.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  formatChipSelected: {
+    backgroundColor: obsidian.bg,
+    borderColor: obsidian.bg,
+  },
+  countBadge: {
+    minWidth: 28,
+    height: 26,
+    borderRadius: 8,
+    backgroundColor: arenaLight.surfaceAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 7,
+  },
+  activeChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 8,
   },
-  heroClockBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: palette.amber,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  activePill: {
+    minHeight: 32,
+    paddingHorizontal: 11,
     borderRadius: radius.pill,
+    backgroundColor: arenaLight.surfaceAlt,
+    justifyContent: 'center',
   },
-  myBattleActions: {
-    flexDirection: 'row',
-    gap: 8,
-    flexWrap: 'wrap',
+  clearLinkBtn: {
+    minHeight: 32,
+    paddingHorizontal: 8,
+    justifyContent: 'center',
   },
-  refundStrip: {
+  balanceNudge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: arena.surface,
-    borderRadius: radius.md,
+    backgroundColor: '#FFFBEB',
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.3)',
-    padding: 12,
+    borderColor: '#FDE68A',
+    padding: 14,
+    minHeight: MIN_TOUCH_TARGET,
   },
-  filterGroup: {
-    gap: 8,
+  gridOneCol: { gap: 12 },
+  gridTwoCol: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  gridItemHalf: { flexGrow: 1, flexBasis: '47%', minWidth: 290 },
+  skeletonCard: {
+    height: 220,
+    borderRadius: 18,
+    backgroundColor: arenaLight.surfaceAlt,
+    opacity: 0.7,
   },
-  teamFilters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  offerCard: {
-    backgroundColor: arena.surface,
-    borderRadius: radius.md,
+  emptyCard: {
+    backgroundColor: arenaLight.surface,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: arena.border,
-    padding: 16,
-    gap: 12,
+    borderColor: arenaLight.border,
+    padding: 32,
+    alignItems: 'center',
+    gap: 10,
   },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
-  stakesRow: {
+  emptyBtn: {
+    marginTop: 6,
+    backgroundColor: obsidian.bg,
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: 18,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(23, 26, 33, 0.58)',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  sheetPanel: {
+    width: '100%',
+    maxWidth: 620,
+    maxHeight: '84%',
+    backgroundColor: arenaLight.surface,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    overflow: 'hidden',
+  },
+  sheetHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: arenaLight.border,
+  },
+  sheetClose: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: arenaLight.surfaceAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sheetBody: { padding: 22, gap: 22 },
+  sheetGroup: { gap: 10 },
+  sheetGroupLabel: { letterSpacing: 0.7 },
+  sheetOptionsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sheetPill: {
+    minHeight: 42,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: radius.sm,
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  stakeCol: { gap: 2 },
-  coinVal: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  roomStrip: {
-    gap: 8,
-    paddingVertical: 2,
-  },
-  roomChip: {
-    minWidth: 150,
-    backgroundColor: arena.surfaceAlt,
-    borderRadius: radius.sm,
+    borderRadius: 12,
+    backgroundColor: arenaLight.bg,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
-    padding: 10,
-    gap: 6,
-  },
-  roomChipMine: {
-    borderColor: palette.green,
-    backgroundColor: 'rgba(16,185,129,0.12)',
-  },
-  roomChipMuted: {
-    opacity: 0.65,
-  },
-  roomChipTop: {
-    flexDirection: 'row',
+    borderColor: arenaLight.border,
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'center',
   },
-  roomStatusDot: { width: 7, height: 7, borderRadius: 4 },
-  roomStatusBadge: {
-    marginLeft: 'auto',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
+  sheetPillActive: {
+    backgroundColor: obsidian.bg,
+    borderColor: obsidian.bg,
   },
-  seatDotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
-  },
-  sideDots: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  seatDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    borderWidth: 1,
-  },
-  seatDotEmpty: {
-    backgroundColor: 'transparent',
-    borderColor: 'rgba(255,255,255,0.35)',
-  },
-  ctaRow: {
+  sheetFooter: {
     flexDirection: 'row',
     gap: 10,
-    flexWrap: 'wrap',
+    padding: 18,
+    borderTopWidth: 1,
+    borderTopColor: arenaLight.border,
+  },
+  sheetResetBtn: {
+    minHeight: MIN_TOUCH_TARGET,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: arenaLight.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sheetApplyBtn: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: 12,
+    backgroundColor: obsidian.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

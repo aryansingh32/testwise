@@ -97,7 +97,8 @@ wait "$shared_pid" || setup_failed=1
 if [[ ${TESTWISE_SKIP_WEB_EXPORT:-0} != 1 ]] || [[ ! -f apps/mobile/dist/index.html ]]; then
   echo "Exporting Student Web SPA for $API_URL..."
   if ! EXPO_PUBLIC_API_URL="$API_URL" EXPO_OFFLINE="${EXPO_OFFLINE:-1}" \
-    pnpm --filter @testwise/mobile exec npx expo export --platform web >"$LOG_DIR/mobile-export.log" 2>&1; then
+    pnpm --filter @testwise/mobile exec npx expo export --platform web >"$LOG_DIR/mobile-export.log" 2>&1 \
+    || ! node "$ROOT/apps/mobile/scripts/patch-web-html.mjs" >>"$LOG_DIR/mobile-export.log" 2>&1; then
     echo "Student Web export failed. Log: $LOG_DIR/mobile-export.log" >&2
     tail -n 30 "$LOG_DIR/mobile-export.log" >&2 || true
     exit 1

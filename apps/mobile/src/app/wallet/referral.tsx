@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 import { CoinIcon } from '../../components/CoinIcon';
 import { Header } from '../../components/Header';
 import { AppText, Button, Card, ErrorState, Loading, Screen, StateView, useFont } from '../../components/ui';
@@ -71,7 +71,7 @@ export default function ReferralHub() {
       if (code) setClaimInput(code);
     });
   }, []);
-  const [copied, setCopied] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<'codeCopied' | 'linkCopied' | 'copyManually' | null>(null);
 
   const { data, isLoading, error, refetch, isRefetching } = useQuery({
     queryKey: ['referral-stats'],
@@ -103,23 +103,25 @@ export default function ReferralHub() {
     },
   });
 
-  const copyCode = async (code: string) => {
-    await Clipboard.setStringAsync(code);
-    trackTelemetryFunnel('referral', 'copy', '/wallet/referral', { code });
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  async function copyInvite(value: string, kind: 'code' | 'link') {
+    const copied = await Clipboard.setStringAsync(value).catch(() => false);
+    setShareFeedback(copied ? (kind === 'code' ? 'codeCopied' : 'linkCopied') : 'copyManually');
+    if (copied) trackTelemetryFunnel('referral', 'copy', '/wallet/referral', { kind });
+  }
 
-  const shareCode = async (code: string, shareUrl: string) => {
-    trackTelemetryFunnel('referral', 'share', '/wallet/referral', { code });
-    try {
-      await Share.share({
-        message: t('referral.shareMessage', { code, url: shareUrl }),
-      });
-    } catch {
-      // User cancelled
+  async function shareInvite(code: string, url: string) {
+    setShareFeedback(null);
+    if (Platform.OS === 'web' && typeof navigator.share !== 'function') {
+      await copyInvite(url, 'link');
+      return;
     }
-  };
+    try {
+      const result = await Share.share({ message: t('referral.shareMessage', { code, url }) });
+      if (result?.action !== Share.dismissedAction) trackTelemetryFunnel('referral', 'share', '/wallet/referral');
+    } catch (error) {
+      if (!(error instanceof Error && error.name === 'AbortError')) await copyInvite(url, 'link');
+    }
+  }
 
   if (isLoading) return <Screen><Header title={t('referral.title')} fallback="/wallet" petAnchorId="referral.title" right={<PetHelpButton />} /><Loading /></Screen>;
   if (error || !data) return <Screen><Header title={t('referral.title')} fallback="/wallet" petAnchorId="referral.title" right={<PetHelpButton />} /><ErrorState error={error} onRetry={refetch} /></Screen>;
@@ -134,6 +136,10 @@ export default function ReferralHub() {
     );
   }
 
+  const inviteUrl = Platform.OS === 'web'
+    ? new URL(`/join?ref=${encodeURIComponent(data.referralCode)}`, window.location.origin).href
+    : data.shareUrl;
+  const browserCanShare = Platform.OS !== 'web' || typeof navigator.share === 'function';
   const crmReferral = config?.['crm.copy']?.referral;
   const heroTitle = crmReferral?.heroTitle ?? t('referral.heroTitle');
   const heroSubtitle = crmReferral?.heroSubtitle ?? t('referral.heroSubtitle');
@@ -191,12 +197,6 @@ export default function ReferralHub() {
         <PetAnchor id="referral.overview">
           <Card style={styles.heroCard}>
             <View style={styles.heroGlow} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={styles.heroBadge}>
-                <Ionicons name="sparkles" size={16} color="#FFFFFF" />
-                <AppText weight="extrabold" size={11} color="#FFFFFF">{t('referral.multiLevelBadge')}</AppText>
-              </View>
-            </View>
             <AppText weight="extrabold" size={22} color="#FFFFFF" style={{ marginTop: 10 }}>{heroTitle}</AppText>
             <AppText size={13} color="rgba(255,255,255,0.82)" style={{ marginTop: 4, lineHeight: 19 }}>{heroSubtitle}</AppText>
 
@@ -208,29 +208,57 @@ export default function ReferralHub() {
                   {data.referralCode}
                 </AppText>
               </View>
-              <View style={{ flexDirection: 'row', gap: 8, flexShrink: 0 }}>
-                <PetAnchor id="referral.copy">
-                  <Pressable
-                    onPress={() => void copyCode(data.referralCode)}
-                    style={[styles.codeBtn, copied && { backgroundColor: '#047857' }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('referral.copyCode')}
-                  >
-                    <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={18} color="#FFFFFF" />
-                  </Pressable>
-                </PetAnchor>
-                <PetAnchor id="referral.share">
-                  <Pressable
-                    onPress={() => void shareCode(data.referralCode, data.shareUrl)}
-                    style={[styles.codeBtn, { backgroundColor: palette.amber }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('referral.shareCode')}
-                  >
-                    <Ionicons name="share-social" size={18} color={palette.ink} />
-                  </Pressable>
-                </PetAnchor>
-              </View>
             </View>
+            <View style={styles.inviteActions}>
+              <PetAnchor id="referral.share">
+                <Button title={t(browserCanShare ? 'referral.shareInvite' : 'referral.copyInviteLink')} onPress={() => void shareInvite(data.referralCode, inviteUrl)} />
+              </PetAnchor>
+              <PetAnchor id="referral.copy">
+                <Pressable accessibilityRole="button" onPress={() => void copyInvite(data.referralCode, 'code')} style={styles.copyAction}>
+                  <AppText weight="bold" color="#FDE68A">{t('referral.copyCode')}</AppText>
+                </Pressable>
+              </PetAnchor>
+            </View>
+            {shareFeedback && <AppText accessibilityLiveRegion="polite" aria-live="polite" color="#FDE68A">{t(`referral.${shareFeedback}`)}</AppText>}
+            {shareFeedback === 'copyManually' && <AppText selectable color="#FFFFFF">{inviteUrl}</AppText>}
+          </Card>
+        </PetAnchor>
+
+        {/* Claim / Apply Friend's Code */}
+        <PetAnchor id="referral.claim">
+          <Card style={{ gap: 12 }}>
+            <AppText variant="section">{t('referral.referredQuestion')}</AppText>
+            {data.referredBy ? (
+              <View style={styles.referredBox}>
+                <Ionicons name="checkmark-circle" size={20} color="#047857" />
+                <AppText size={13} weight="bold" color="#166534">
+                  {t('referral.referredBy', { name: data.referredBy.name })}
+                </AppText>
+              </View>
+            ) : (
+              <PetAnchor id="referral.claimForm" style={{ gap: 12 }}>
+                <AppText size={13} muted>{t('referral.claimPrompt')}</AppText>
+                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                  <TextInput
+                    value={claimInput}
+                    onChangeText={setClaimInput}
+                    placeholder={t('referral.claimPlaceholder')}
+                    accessibilityLabel={t('referral.claimPrompt')}
+                    placeholderTextColor="#6B7280"
+                    autoCapitalize="characters"
+                    maxLength={20}
+                    style={[styles.claimInput, { fontFamily: font('bold') }]}
+                  />
+                  <Button
+                    title={t('referral.apply')}
+                    onPress={() => claim.mutate(claimInput)}
+                    disabled={claimInput.trim().length < 3 || claim.isPending}
+                    loading={claim.isPending}
+                    size="md"
+                  />
+                </View>
+              </PetAnchor>
+            )}
           </Card>
         </PetAnchor>
 
@@ -308,43 +336,6 @@ export default function ReferralHub() {
           </View>
         </PetAnchor>
 
-        {/* Claim / Apply Friend's Code */}
-        <PetAnchor id="referral.claim">
-          <Card style={{ gap: 12 }}>
-            <AppText variant="section">{t('referral.referredQuestion')}</AppText>
-            {data.referredBy ? (
-              <View style={styles.referredBox}>
-                <Ionicons name="checkmark-circle" size={20} color="#047857" />
-                <AppText size={13} weight="bold" color="#166534">
-                  {t('referral.referredBy', { name: data.referredBy.name })}
-                </AppText>
-              </View>
-            ) : (
-              <PetAnchor id="referral.claimForm" style={{ gap: 12 }}>
-                <AppText size={13} muted>{t('referral.claimPrompt')}</AppText>
-                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                  <TextInput
-                    value={claimInput}
-                    onChangeText={setClaimInput}
-                    placeholder={t('referral.claimPlaceholder')}
-                    accessibilityLabel={t('referral.claimPrompt')}
-                    placeholderTextColor="#6B7280"
-                    autoCapitalize="characters"
-                    style={[styles.claimInput, { fontFamily: font('bold') }]}
-                  />
-                  <Button
-                    title={t('referral.apply')}
-                    onPress={() => claim.mutate(claimInput)}
-                    disabled={!claimInput.trim() || claim.isPending}
-                    loading={claim.isPending}
-                    size="md"
-                  />
-                </View>
-              </PetAnchor>
-            )}
-          </Card>
-        </PetAnchor>
-
         {/* How it Works Explainer */}
         <PetAnchor id="referral.howItWorks">
           <Card style={{ gap: 12, backgroundColor: '#F8FAFC' }}>
@@ -400,9 +391,9 @@ export default function ReferralHub() {
 const styles = StyleSheet.create({
   heroCard: { backgroundColor: '#0B1530', padding: 20, overflow: 'hidden', borderRadius: radius.lg },
   heroGlow: { position: 'absolute', right: -40, top: -40, width: 200, height: 200, borderRadius: 100, backgroundColor: 'rgba(245,158,11,0.22)' },
-  heroBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(245,158,11,0.3)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   codeBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: radius.md, padding: 14, marginTop: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  codeBtn: { width: 44, height: 44, borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
+  inviteActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginVertical: 12 },
+  copyAction: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
   summaryBar: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, backgroundColor: '#F8FAFC', borderRadius: radius.md, padding: 12, marginTop: 6 },
   summaryItem: { flex: 1, minWidth: 120 },
   summaryItemDivided: { borderLeftWidth: 1, borderLeftColor: '#E2E8F0', paddingLeft: 12 },

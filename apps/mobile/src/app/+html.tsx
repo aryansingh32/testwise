@@ -14,7 +14,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         {/* viewport-fit=cover lets the app draw under notches; safe-area insets are applied by SafeAreaView. */}
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-        <meta name="theme-color" content="#0B1530" />
+        <meta name="theme-color" content="#171A21" />
         <meta name="color-scheme" content="light" />
         <meta name="description" content="Testwise: tests, duels and tournaments for school and competitive exam students." />
         <meta name="application-name" content="Testwise" />

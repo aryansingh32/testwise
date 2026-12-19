@@ -27,15 +27,15 @@ function ensureSpeederStyleInjected() {
 /** Scoped, GPU-composited adaptation of moody-ladybug-99 (zero layout-thrashing left% animations). */
 const SCOPED_SPEEDER_CSS = `
 [data-tw-speeder-theme="light"] {
-  --tw-speeder-hull: #0F1B3D;
+  --tw-speeder-hull: #1B1E27;
   --tw-speeder-jet: #D97706;
-  --tw-speeder-streak: rgba(15, 27, 61, 0.2);
+  --tw-speeder-streak: rgba(27, 30, 39, 0.22);
 }
 
 [data-tw-speeder-theme="arena"] {
-  --tw-speeder-hull: #F59E0B;
-  --tw-speeder-jet: #FDE68A;
-  --tw-speeder-streak: rgba(147, 197, 253, 0.42);
+  --tw-speeder-hull: #F5B841;
+  --tw-speeder-jet: #F7F5F0;
+  --tw-speeder-streak: rgba(197, 202, 213, 0.42);
 }
 
 [data-tw-speeder-stage="true"],

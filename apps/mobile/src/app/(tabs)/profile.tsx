@@ -13,7 +13,7 @@ import { Alert } from '../../lib/alert';
 import { api, ApiError } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
+import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
 
 function Row({ icon, label, right, onPress, danger, accessibilityLabel }: { icon: keyof typeof Ionicons.glyphMap; label: string; right?: React.ReactNode; onPress?: () => void; danger?: boolean; accessibilityLabel?: string }) {
   return (
@@ -71,12 +71,14 @@ export default function Profile() {
 
         <View style={styles.stats}>
           {[
-            { k: t('profile.streak'), v: String(user.streakDays), icon: 'flame' as const },
-            { k: 'XP', v: String(user.xp), icon: 'flash' as const },
-            { k: t('analysis.testsTaken'), v: String(analytics.data?.testsTaken ?? '—'), icon: 'document-text' as const },
+            { k: t('profile.streak'), v: String(user.streakDays), icon: 'flame-outline' as const, tone: '#D97706' },
+            { k: 'XP', v: String(user.xp), icon: 'flash-outline' as const, tone: '#2563EB' },
+            { k: t('analysis.testsTaken'), v: String(analytics.data?.testsTaken ?? '—'), icon: 'document-text-outline' as const, tone: '#047857' },
           ].map((s) => (
             <Card key={s.k} style={styles.stat}>
-              <Ionicons name={s.icon} size={18} color={palette.amber} />
+              <View style={[styles.statIconWell, { backgroundColor: s.tone + '14', borderColor: s.tone + '32' }]}>
+                <Ionicons name={s.icon} size={18} color={s.tone} />
+              </View>
               <AppText variant="metric">{s.v}</AppText>
               <AppText size={11} muted style={styles.statLabel}>{s.k}</AppText>
             </Card>
@@ -118,7 +120,7 @@ export default function Profile() {
         <Group title={t('profile.sectionSettings')}>
           <PetAnchor id="profile.language" route="/profile" label={t('profile.language')}>
             <Row
-              icon="language"
+              icon="language-outline"
               label={t('profile.language')}
               accessibilityLabel={`${t('profile.language')}: ${language === 'EN' ? 'English' : 'हिन्दी'}`}
               onPress={() => {
@@ -165,13 +167,14 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, backgroundColor: '#0B1530' },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 20, borderRadius: radius.lg, backgroundColor: obsidian.bg },
   stats: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  stat: { flex: 1, alignItems: 'center', gap: 2, minWidth: 0, paddingHorizontal: 8, paddingVertical: 14 },
+  stat: { flex: 1, alignItems: 'center', gap: 4, minWidth: 0, paddingHorizontal: 8, paddingVertical: 14 },
+  statIconWell: { width: 34, height: 34, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   statLabel: { textAlign: 'center' },
   examTag: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12, paddingHorizontal: 4, borderRadius: 10 },
-  rowIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#F6F7F9', alignItems: 'center', justifyContent: 'center' },
+  rowIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: arenaLight.surfaceAlt, borderWidth: 1, borderColor: arenaLight.border, alignItems: 'center', justifyContent: 'center' },
   langSwitch: { flexDirection: 'row', backgroundColor: '#F3F4F6', borderRadius: 10, padding: 3 },
   langOpt: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
   langOn: { backgroundColor: palette.amber },

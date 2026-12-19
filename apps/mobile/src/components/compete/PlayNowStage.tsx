@@ -5,8 +5,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
-import { AppText, Button, arena } from '../ui';
+import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { AppText, Button } from '../ui';
 
 interface PlayNowStageProps {
   bootstrap?: CompeteBootstrapDto;
@@ -65,7 +65,7 @@ export function PlayNowStage({
         <View style={styles.topRow}>
           <View style={styles.eyebrowRow}>
             <View style={styles.liveDot} />
-            <AppText weight="extrabold" size={11} color={palette.amber} style={{ letterSpacing: 1 }}>
+            <AppText weight="extrabold" size={11} color="#B45309" style={{ letterSpacing: 1 }}>
               {t('compete.playNow')}
             </AppText>
           </View>
@@ -75,23 +75,23 @@ export function PlayNowStage({
             onPress={onOpenTaxonomy}
             style={({ pressed }) => [styles.formatTag, pressed && { opacity: 0.8 }]}
           >
-            <AppText weight="bold" size={11} color="#E2E8F0">
+            <AppText weight="bold" size={11} color={arenaLight.text}>
               {L(activeFmt?.badgeEn, activeFmt?.badgeHi) || t('compete.modes.quiz_battle')}
             </AppText>
-            <Ionicons name="options-outline" size={13} color={palette.amber} />
+            <Ionicons name="options-outline" size={13} color={arenaLight.text} />
           </Pressable>
         </View>
 
         <View style={{ marginTop: 8, gap: 4 }}>
-          <AppText variant="section" size={20} color="#FFFFFF" numberOfLines={2}>
+          <AppText variant="section" size={20} color={arenaLight.text} numberOfLines={2}>
             {examLabel} · {subjectLabel}
           </AppText>
           {scopePath ? (
-            <AppText size={13} color="#CBD5E1" numberOfLines={1}>
+            <AppText size={13} color={arenaLight.textMuted} numberOfLines={1}>
               {scopePath}
             </AppText>
           ) : null}
-          <AppText size={13} color="rgba(255,255,255,0.7)">
+          <AppText size={13} color={arenaLight.textMuted}>
             {activeFmt?.ranked !== false
               ? t('compete.freeRankedSubtitle', { count: qCount, mins: estMins })
               : t('compete.freePracticeSubtitle', { count: qCount, mins: estMins })}
@@ -100,24 +100,24 @@ export function PlayNowStage({
 
         {activeDuel ? (
           <View style={styles.resumeBanner}>
-            <Ionicons name="radio-button-on" size={16} color={palette.green} />
-            <AppText weight="bold" size={13} color="#6EE7B7" style={{ flex: 1 }}>
+            <Ionicons name="radio-button-on" size={16} color={arenaLight.success} />
+            <AppText weight="bold" size={13} color="#065F46" style={{ flex: 1 }}>
               {activeDuel.opponentName} · {activeDuel.subjectNameEn || activeDuel.examNameEn || t('compete.modes.quiz_battle')}
             </AppText>
           </View>
         ) : avail ? (
           avail.ready ? (
             <View style={styles.poolOkRow}>
-              <Ionicons name="checkmark-circle" size={14} color={palette.green} />
-              <AppText size={12} color="#A7F3D0">
+              <Ionicons name="checkmark-circle" size={14} color={arenaLight.success} />
+              <AppText size={12} color="#047857" weight="semibold">
                 {t('compete.poolReady', { count: avail.eligibleCount })}
               </AppText>
             </View>
           ) : (
             <View style={styles.shortfallBox}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Ionicons name="alert-circle" size={15} color="#FCD34D" />
-                <AppText size={12} weight="bold" color="#FDE68A" style={{ flex: 1 }}>
+                <Ionicons name="alert-circle" size={15} color="#B45309" />
+                <AppText size={12} weight="bold" color="#92400E" style={{ flex: 1 }}>
                   {L(avail.shortfallReasonEn, avail.shortfallReasonHi) || t('compete.poolShortfall', { count: avail.eligibleCount })}
                 </AppText>
               </View>
@@ -127,7 +127,7 @@ export function PlayNowStage({
                   onPress={() => onApplyBroaderScope(avail.suggestedBroaderScope!.level, avail.suggestedBroaderScope!.id)}
                   style={styles.broadenChip}
                 >
-                  <AppText weight="bold" size={12} color={palette.ink}>
+                  <AppText weight="bold" size={12} color="#FFFFFF">
                     {t('compete.broadenTo', {
                       name: L(avail.suggestedBroaderScope.nameEn, avail.suggestedBroaderScope.nameHi),
                       count: avail.suggestedBroaderScope.availableCount,
@@ -141,8 +141,8 @@ export function PlayNowStage({
 
         {!quizAllowed && eligibility?.quizBattleReasonEn && !activeDuel && (
           <View style={styles.restrictedBanner}>
-            <Ionicons name="lock-closed" size={15} color="#FCA5A5" />
-            <AppText size={12} color="#FECACA" style={{ flex: 1 }}>
+            <Ionicons name="lock-closed" size={15} color="#B91C1C" />
+            <AppText size={12} color="#991B1B" style={{ flex: 1 }}>
               {L(eligibility.quizBattleReasonEn, eligibility.quizBattleReasonHi)}
             </AppText>
           </View>
@@ -153,6 +153,7 @@ export function PlayNowStage({
             <Button
               title={t('compete.resumeBattle')}
               icon="play"
+              variant="dark"
               size="lg"
               onPress={onResumeBattle}
               disabled={Boolean(offline)}
@@ -161,6 +162,7 @@ export function PlayNowStage({
             <Button
               title={t('compete.findBattle')}
               icon="flash"
+              variant="dark"
               size="lg"
               onPress={onStartBattle}
               disabled={ctaDisabled}
@@ -174,40 +176,40 @@ export function PlayNowStage({
 
 const styles = StyleSheet.create({
   stage: {
-    backgroundColor: arena.surface,
-    borderRadius: radius.lg,
+    backgroundColor: arenaLight.surface,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.28)',
+    borderColor: arenaLight.border,
     padding: 18,
   },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.amber },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.amberDark },
   formatTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 44,
+    minHeight: 40,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
     borderRadius: radius.pill,
-    backgroundColor: arena.surfaceAlt,
+    backgroundColor: arenaLight.surfaceAlt,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: arenaLight.border,
   },
   poolOkRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   shortfallBox: {
     marginTop: 10,
     padding: 10,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(245,158,11,0.12)',
+    backgroundColor: '#FFFBEB',
     borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.3)',
+    borderColor: '#FDE68A',
     gap: 8,
   },
   broadenChip: {
     alignSelf: 'flex-start',
-    backgroundColor: palette.amber,
+    backgroundColor: obsidian.bg,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
@@ -220,9 +222,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(16,185,129,0.14)',
+    backgroundColor: '#ECFDF5',
     borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.32)',
+    borderColor: '#A7F3D0',
   },
   restrictedBanner: {
     marginTop: 10,
@@ -231,8 +233,8 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(239,68,68,0.12)',
+    backgroundColor: '#FEF2F2',
     borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.3)',
+    borderColor: '#FECACA',
   },
 });

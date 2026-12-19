@@ -8,8 +8,8 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
-import { palette, radius } from '../../theme/tokens';
-import { AppText, Chip, Loading, arena } from '../ui';
+import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { AppText, Chip, Loading } from '../ui';
 
 interface MyActivityPanelProps {
   activity?: CompeteActivityDto;
@@ -45,7 +45,7 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
     <PetAnchor id="compete.my_activity" route="/arena" label={t('compete.activity.title')}>
       <View style={styles.card}>
         <View style={styles.header}>
-          <AppText variant="card" color="#FFFFFF">{t('compete.activity.title')}</AppText>
+          <AppText variant="card" color={arenaLight.text}>{t('compete.activity.title')}</AppText>
           {recent.length > 0 && (
             <Pressable
               onPress={() => setHistoryOpen(true)}
@@ -53,7 +53,7 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
               hitSlop={6}
               style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}
             >
-              <AppText size={12} weight="bold" color={palette.amber}>{t('compete.activity.viewAll')} ›</AppText>
+              <AppText size={12} weight="bold" color="#B45309">{t('compete.activity.viewAll')} ›</AppText>
             </Pressable>
           )}
         </View>
@@ -66,16 +66,16 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
                 style={styles.activeTile}
                 accessibilityRole="button"
               >
-                <Ionicons name="flash" size={16} color={palette.ink} />
+                <Ionicons name="flash" size={16} color="#FFFFFF" />
                 <View style={{ flex: 1 }}>
-                  <AppText weight="extrabold" size={13} color={palette.ink}>
+                  <AppText weight="extrabold" size={13} color="#FFFFFF">
                     {t('compete.resumeBattle')} · {activity.activeDuel.opponentName}
                   </AppText>
-                  <AppText size={11} color="#374151">
+                  <AppText size={11} color="#CBD5E1">
                     {activity.activeDuel.subjectNameEn || activity.activeDuel.examNameEn || t('compete.modes.quiz_battle')}
                   </AppText>
                 </View>
-                <Ionicons name="arrow-forward" size={16} color={palette.ink} />
+                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
               </Pressable>
             )}
 
@@ -90,11 +90,11 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
                 style={styles.activeTile}
                 accessibilityRole="button"
               >
-                <Ionicons name="shield-checkmark" size={16} color={palette.ink} />
-                <AppText weight="extrabold" size={13} color={palette.ink} style={{ flex: 1 }}>
+                <Ionicons name="shield-checkmark" size={16} color="#FFFFFF" />
+                <AppText weight="extrabold" size={13} color="#FFFFFF" style={{ flex: 1 }}>
                   {t('coinDuels.inRoom')}: {activity.activePaidRoom.titleEn}
                 </AppText>
-                <Ionicons name="arrow-forward" size={16} color={palette.ink} />
+                <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
               </Pressable>
             )}
 
@@ -105,18 +105,18 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
                 style={styles.regTile}
                 accessibilityRole="button"
               >
-                <Ionicons name="trophy" size={15} color={palette.amber} />
-                <AppText weight="bold" size={13} color="#FFFFFF" numberOfLines={1} style={{ flex: 1 }}>
+                <Ionicons name="trophy" size={15} color="#B45309" />
+                <AppText weight="bold" size={13} color={arenaLight.text} numberOfLines={1} style={{ flex: 1 }}>
                   {L(tr.titleEn, tr.titleHi)}
                 </AppText>
-                <AppText size={11} color="#6EE7B7">{tr.status === 'LIVE' ? t('compete.joinNow') : t('compete.registered')}</AppText>
+                <AppText size={11} weight="semibold" color="#047857">{tr.status === 'LIVE' ? t('compete.joinNow') : t('compete.registered')}</AppText>
               </Pressable>
             ))}
           </View>
         )}
 
         {!recent.length ? (
-          <AppText size={12} muted theme={arena}>{t('compete.activity.noActivity')}</AppText>
+          <AppText size={12} muted theme={arenaLight}>{t('compete.activity.noActivity')}</AppText>
         ) : (
           <View style={{ gap: 6 }}>
             {recent.map((r) => (
@@ -130,9 +130,9 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
         <View style={styles.backdrop}>
           <View style={styles.sheet}>
             <View style={styles.sheetHeader}>
-              <AppText variant="section" color="#FFFFFF">{t('compete.activity.recentResults')}</AppText>
+              <AppText variant="section" color={arenaLight.text}>{t('compete.activity.recentResults')}</AppText>
               <Pressable onPress={() => setHistoryOpen(false)} style={styles.closeBtn} accessibilityRole="button">
-                <Ionicons name="close" size={20} color="#FFFFFF" />
+                <Ionicons name="close" size={20} color={arenaLight.text} />
               </Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8, gap: 8 }}>
@@ -142,12 +142,12 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
                 { key: 'FRIEND', label: t('duels.challenge') },
                 { key: 'PAID', label: t('compete.modes.stake_duel') },
               ].map((m) => (
-                <Chip key={m.label} theme={arena} label={m.label} active={modeFilter === m.key} onPress={() => setModeFilter(m.key)} />
+                <Chip key={m.label} theme={arenaLight} label={m.label} active={modeFilter === m.key} onPress={() => setModeFilter(m.key)} />
               ))}
             </ScrollView>
             <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }}>
               {fullHistQ.isLoading ? (
-                <Loading theme={arena} />
+                <Loading theme={arenaLight} />
               ) : (
                 (fullHistQ.data ?? []).map((r) => <ResultRow key={r.id} r={r} onAfterNav={() => setHistoryModal(false)} />)
               )}
@@ -161,7 +161,7 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
 
 function ResultRow({ r, onAfterNav }: { r: DuelHistoryDto; onAfterNav?: () => void }) {
   const { t } = useTranslation();
-  const color = r.outcome === 'WIN' ? palette.green : r.outcome === 'LOSS' ? palette.red : '#94A3B8';
+  const color = r.outcome === 'WIN' ? '#047857' : r.outcome === 'LOSS' ? '#B91C1C' : '#64748B';
   const label = r.outcome === 'WIN' ? t('duels.win') : r.outcome === 'LOSS' ? t('duels.loss') : r.outcome === 'DRAW' ? t('duels.draw') : t('duels.abandoned');
 
   return (
@@ -175,10 +175,10 @@ function ResultRow({ r, onAfterNav }: { r: DuelHistoryDto; onAfterNav?: () => vo
     >
       <View style={[styles.dot, { backgroundColor: color }]} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <AppText weight="bold" size={13} color="#FFFFFF" numberOfLines={1}>
+        <AppText weight="bold" size={13} color={arenaLight.text} numberOfLines={1}>
           {r.opponentName} · {r.yourScore}-{r.opponentScore}
         </AppText>
-        <AppText size={11} color="rgba(255,255,255,0.6)" numberOfLines={1}>
+        <AppText size={11} color={arenaLight.textFaint} numberOfLines={1}>
           {[r.subjectNameEn || r.examNameEn, r.topicNameEn, r.isGhost ? 'Replay' : r.isPaid ? 'Stake Duel' : null]
             .filter(Boolean)
             .join(' · ') || label}
@@ -188,7 +188,7 @@ function ResultRow({ r, onAfterNav }: { r: DuelHistoryDto; onAfterNav?: () => vo
         <AppText numeric weight="bold" size={12} color={color}>
           {r.ratingChange !== 0 ? `${r.ratingChange > 0 ? '+' : ''}${r.ratingChange}` : label}
         </AppText>
-        <AppText size={11} color="rgba(255,255,255,0.72)">{t('compete.activity.reviewDetails')}</AppText>
+        <AppText size={11} color={arenaLight.textFaint}>{t('compete.activity.reviewDetails')}</AppText>
       </View>
     </Pressable>
   );
@@ -196,10 +196,10 @@ function ResultRow({ r, onAfterNav }: { r: DuelHistoryDto; onAfterNav?: () => vo
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: arena.surface,
+    backgroundColor: arenaLight.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: arena.border,
+    borderColor: arenaLight.border,
     padding: 15,
     gap: 12,
   },
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 12,
     borderRadius: radius.sm,
-    backgroundColor: palette.amber,
+    backgroundColor: obsidian.bg,
   },
   regTile: {
     flexDirection: 'row',
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: radius.sm,
-    backgroundColor: arena.surfaceAlt,
+    backgroundColor: arenaLight.surfaceAlt,
   },
   resRow: {
     flexDirection: 'row',
@@ -226,11 +226,11 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: arena.border,
+    borderBottomColor: arenaLight.border,
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(2,6,23,0.8)', justifyContent: 'center', alignItems: 'center', padding: 16 },
-  sheet: { width: '100%', maxWidth: 620, maxHeight: '85%', backgroundColor: '#0A132C', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: arena.border },
-  closeBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(17,19,23,0.6)', justifyContent: 'center', alignItems: 'center', padding: 16 },
+  sheet: { width: '100%', maxWidth: 620, maxHeight: '85%', backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: arenaLight.border, overflow: 'hidden' },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderBottomWidth: 1, borderBottomColor: arenaLight.border },
+  closeBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: arenaLight.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
 });

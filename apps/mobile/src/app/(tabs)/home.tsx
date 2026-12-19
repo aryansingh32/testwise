@@ -25,23 +25,22 @@ import { useReducedMotion } from '../../components/Motion';
 import { PushPrompt } from '../../components/PushPrompt';
 import { RewardsCard } from '../../components/RewardsCard';
 import { TournamentCard } from '../../components/TournamentCard';
+import { MyBookingsSection } from '../../components/compete/MyBookingsSection';
 import { CoinIcon, fmtCoins, useWallet } from '../../components/Wallet';
 import { WalletStrip } from '../../components/WalletStrip';
 import { useAppWidth, useWindowClass } from '../../components/WebShell';
 import { AppText, Avatar, Card, ErrorState, Loading, Screen, SectionHeader } from '../../components/ui';
 import { api, resolveMediaUrl } from '../../lib/api';
+import { duelSocket } from '../../lib/duelSocket';
 import { useLocalized } from '../../lib/format';
+import { resolveExamVisual } from '../../lib/icons';
 import { useSession } from '../../lib/session';
+import { syncServerClock } from '../../lib/stakeBookingStore';
 import { storage } from '../../lib/storage';
 import { PetHelpButton, usePetAvailable, usePetPage } from '../../pet/PetProvider';
 import { PetAnchor } from '../../pet/anchors';
 import { usePetScrollContainer } from '../../pet/scroll';
 import { palette, radius, semanticColor } from '../../theme/tokens';
-
-const EXAM_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
-  briefcase: 'briefcase', landmark: 'business', atom: 'planet', stethoscope: 'medkit', scale: 'library',
-  train: 'train', school: 'school', graduation: 'ribbon', trophy: 'trophy', book: 'book',
-};
 
 const BANNER_PLAYBACK_KEY = 'home_banner_playback';
 const BANNER_INTERVAL_MS = 6000;
@@ -275,7 +274,7 @@ function Banners({
               <View style={{ width: '82%' }}>
                 {b.tagEn && (
                   <View style={styles.bannerTag}>
-                    <AppText weight="bold" size={10} color="#FFFFFF" style={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>{L(b.tagEn, b.tagHi)}</AppText>
+                    <AppText weight="bold" size={11} color="#FFFFFF" style={{ textTransform: 'uppercase', letterSpacing: 0.4 }}>{L(b.tagEn, b.tagHi)}</AppText>
                   </View>
                 )}
                 <AppText weight="extrabold" size={20} color="#FFFFFF" style={{ marginTop: 8 }} numberOfLines={2}>{L(b.titleEn, b.titleHi)}</AppText>
@@ -379,22 +378,25 @@ function Exams({ items, containerWidth }: { items: ExamDto[]; containerWidth: nu
   const cols = containerWidth < 480 ? 3 : 4;
   return (
     <View style={styles.examGrid}>
-      {items.slice(0, 8).map((e) => (
-        <PetAnchor
-          key={e.id}
-          id={`home.exam_${e.slug}`}
-          route="/home"
-          label={L(e.nameEn, e.nameHi) ?? e.nameEn}
-          style={{ width: cols === 3 ? '33.333%' : '25%', alignItems: 'center', paddingHorizontal: 4 }}
-        >
-          <Pressable style={styles.examItem} onPress={() => router.push({ pathname: '/arena', params: { exam: e.id } })} accessibilityRole="button">
-            <View style={[styles.examIcon, { backgroundColor: e.color + '1A' }]}>
-              <Ionicons name={EXAM_ICONS[e.icon] ?? 'book'} size={22} color={e.color} />
-            </View>
-            <AppText weight="bold" size={11} muted numberOfLines={2} style={{ textAlign: 'center' }}>{L(e.nameEn, e.nameHi)}</AppText>
-          </Pressable>
-        </PetAnchor>
-      ))}
+      {items.slice(0, 8).map((e) => {
+        const visual = resolveExamVisual(e);
+        return (
+          <PetAnchor
+            key={e.id}
+            id={`home.exam_${e.slug}`}
+            route="/home"
+            label={L(e.nameEn, e.nameHi) ?? e.nameEn}
+            style={{ width: cols === 3 ? '33.333%' : '25%', alignItems: 'center', paddingHorizontal: 4 }}
+          >
+            <Pressable style={styles.examItem} onPress={() => router.push({ pathname: '/arena', params: { exam: e.id } })} accessibilityRole="button">
+              <View style={[styles.examIcon, { backgroundColor: visual.color + '16', borderColor: visual.color + '38', borderWidth: 1 }]}>
+                <Ionicons name={visual.icon} size={23} color={visual.color} />
+              </View>
+              <AppText weight="bold" size={11.5} muted numberOfLines={2} style={{ textAlign: 'center' }}>{L(e.nameEn, e.nameHi)}</AppText>
+            </Pressable>
+          </PetAnchor>
+        );
+      })}
     </View>
   );
 }
@@ -403,48 +405,62 @@ type IconName = keyof typeof Ionicons.glyphMap;
 interface Tile { key: string; icon: IconName; color: string; onPress: () => void }
 
 /** Compact shortcut tile; pairs stretch cleanly in 2x2 rows across English and Devanagari. */
-function QuickAction({ icon, color, title, body, onPress }: { icon: IconName; color: string; title: string; body: string; onPress: () => void }) {
+function QuickAction({ icon, color, title, body, compact, onPress }: { icon: IconName; color: string; title: string; body: string; compact?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.action, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={`${title}. ${body}`}>
-      <View style={[styles.actionIcon, { backgroundColor: color }]}><Ionicons name={icon} size={19} color="#FFFFFF" /></View>
-      <View style={styles.actionText}>
-        <AppText weight="bold" size={14} color={palette.ink} numberOfLines={2}>{title}</AppText>
-        <AppText size={12} muted numberOfLines={2}>{body}</AppText>
+    <Pressable
+      onPress={onPress}
+      {...(Platform.OS === 'web' ? ({ dataSet: { stakeTile: 'true' } } as object) : {})}
+      style={({ pressed }) => [styles.action, compact && styles.actionCompact, pressed && { opacity: 0.85 }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${body}`}
+    >
+      <View style={[styles.actionIcon, compact && styles.actionIconCompact, { backgroundColor: color + '14', borderColor: color + '2E', borderWidth: 1 }]}>
+        <Ionicons name={icon} size={compact ? 17 : 19} color={color} />
       </View>
+      <View style={styles.actionText}>
+        <AppText weight="bold" size={compact ? 13.5 : 14} color={palette.ink} numberOfLines={2}>{title}</AppText>
+        <AppText size={compact ? 11.5 : 12} muted numberOfLines={2}>{body}</AppText>
+      </View>
+      {!compact && <Ionicons name="chevron-forward" size={15} color="#94A3B8" />}
     </Pressable>
   );
 }
 
 function QuickActions() {
   const { t } = useTranslation();
-  const { config } = useSession();
+  const { config, user } = useSession();
+  const { width } = useWindowDimensions();
+  const isWideActions = width >= 620;
+  const compactPrimary = width < 480;
   const flags = config?.['features.flags'];
+  const wallet = config?.['wallet.settings'];
+  const showTopUp = wallet?.enabled && wallet.topUpEnabled && (!user?.isMinor || wallet.minorTopUpAllowed);
+  const showInvite = wallet?.enabled && wallet.automaticCoinGrantsEnabled && config?.['referral.settings']?.enabled;
   const showStakeDuels = flags?.duels !== false && config?.['duels.paid']?.enabled
     && config?.['wallet.settings']?.enabled !== false
     && config?.['compete.hub']?.modeVisibility.stake_duel !== false;
   const funnelForKey = (key: string): string | undefined =>
-    ({ contest: 'contest', battle: 'quiz_battle', stake: 'coin_duel', practice: 'series_purchase' } as Record<string, string>)[key];
-  // Most useful first; whatever the admin has switched off drops out, and all enabled tiles render cleanly in compact rows.
-  const tiles = ([
-    flags?.store !== false && { key: 'practice', icon: 'book' as const, color: palette.blue, onPress: () => router.push('/store') },
-    showStakeDuels && { key: 'stake', icon: 'flash-outline' as const, color: palette.amber, onPress: () => router.push({ pathname: '/arena', params: { tab: 'stake_duel' } }) },
-    flags?.tournaments !== false && { key: 'contest', icon: 'trophy' as const, color: palette.amber, onPress: () => router.push({ pathname: '/arena', params: { tab: 'test_wars' } }) },
-    flags?.duels !== false && { key: 'battle', icon: 'flash' as const, color: palette.violet, onPress: () => router.push({ pathname: '/arena', params: { tab: 'duels' } }) },
-    { key: 'mistakes', icon: 'refresh' as const, color: palette.green, onPress: () => router.push('/mistakes') },
-    { key: 'results', icon: 'document-text' as const, color: '#0EA5E9', onPress: () => router.push('/tests') },
-  ] as (Tile | false)[])
-    .filter((x): x is Tile => !!x);
+    ({ contest: 'contest', battle: 'quiz_battle', stake: 'coin_duel', practice: 'series_purchase', topup: 'topup', invite: 'referral' } as Record<string, string>)[key];
 
-  const rows: Tile[][] = [];
-  for (let i = 0; i < tiles.length; i += 2) {
-    rows.push(tiles.slice(i, i + 2));
-  }
+  const primaryTiles = ([
+    flags?.store !== false && { key: 'practice', icon: 'library-outline' as const, color: '#2563EB', onPress: () => router.push('/store') },
+    showStakeDuels && { key: 'stake', icon: 'flash-outline' as const, color: '#B45309', onPress: () => router.push({ pathname: '/arena', params: { tab: 'stake_duel' } }) },
+  ] as (Tile | false)[]).filter((x): x is Tile => !!x);
+
+  const secondaryTiles = ([
+    flags?.tournaments !== false && { key: 'contest', icon: 'trophy-outline' as const, color: '#B45309', onPress: () => router.push({ pathname: '/arena', params: { tab: 'test_wars' } }) },
+    flags?.duels !== false && { key: 'battle', icon: 'sparkles-outline' as const, color: '#7C3AED', onPress: () => router.push({ pathname: '/arena', params: { tab: 'duels' } }) },
+    { key: 'mistakes', icon: 'refresh-circle-outline' as const, color: '#047857', onPress: () => router.push('/mistakes') },
+    { key: 'results', icon: 'stats-chart-outline' as const, color: '#0369A1', onPress: () => router.push('/tests') },
+    showTopUp && { key: 'topup', icon: 'wallet-outline' as const, color: '#2563EB', onPress: () => router.push('/wallet/topup') },
+    showInvite && { key: 'invite', icon: 'people-outline' as const, color: '#7C3AED', onPress: () => router.push('/wallet/referral') },
+  ] as (Tile | false)[]).filter((x): x is Tile => !!x);
 
   return (
     <View style={styles.actionGrid}>
-      {rows.map((row, idx) => (
-        <View key={idx} style={styles.actionRow}>
-          {row.map((x) => (
+      {primaryTiles.length > 0 && (
+        <View style={styles.actionRow}>
+          {primaryTiles.map((x) => (
             <PetAnchor
               id={`home.${x.key}`}
               route="/home"
@@ -453,11 +469,49 @@ function QuickActions() {
               key={x.key}
               style={styles.actionAnchor}
             >
-              <QuickAction icon={x.icon} color={x.color} title={t(`home.actions.${x.key}`)} body={t(`home.actions.${x.key}Body`)} onPress={x.onPress} />
+              <QuickAction icon={x.icon} color={x.color} compact={compactPrimary} title={t(`home.actions.${x.key}`)} body={t(`home.actions.${x.key}Body`)} onPress={x.onPress} />
             </PetAnchor>
           ))}
         </View>
-      ))}
+      )}
+      {secondaryTiles.length > 0 && (
+        <View style={styles.secondaryTilesGrid}>
+          {secondaryTiles.map((x) => {
+            const title = t(`home.actions.${x.key}`);
+            const hint = t(`home.actions.${x.key}Hint`, { defaultValue: t(`home.actions.${x.key}Body`) });
+            return (
+              <PetAnchor
+                id={`home.${x.key}`}
+                route="/home"
+                label={title}
+                funnel={funnelForKey(x.key)}
+                key={x.key}
+                style={[styles.secondaryTileAnchor, isWideActions ? styles.secondaryTileThird : styles.secondaryTileHalf]}
+              >
+                <Pressable
+                  onPress={x.onPress}
+                  {...(Platform.OS === 'web' ? ({ dataSet: { stakeTile: 'true' } } as object) : {})}
+                  style={({ pressed }) => [styles.toolTile, pressed && { opacity: 0.84 }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${title}. ${t(`home.actions.${x.key}Body`)}`}
+                >
+                  <View style={[styles.toolIconWell, { backgroundColor: x.color + '14', borderColor: x.color + '2E' }]}>
+                    <Ionicons name={x.icon} size={17} color={x.color} />
+                  </View>
+                  <View style={styles.toolTextCol}>
+                    <AppText weight="bold" size={13.5} color="#1B1E27" numberOfLines={1}>
+                      {title}
+                    </AppText>
+                    <AppText weight="medium" size={11.5} color="#646B7A" numberOfLines={1}>
+                      {hint}
+                    </AppText>
+                  </View>
+                </Pressable>
+              </PetAnchor>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }
@@ -708,11 +762,41 @@ export default function Home() {
   const effectiveWidth = Math.max(280, appWidth - (hasRail ? 112 : 0));
   const leftColWidth = expanded ? Math.max(320, effectiveWidth - 40 - 24 - 360) : effectiveWidth;
 
+  const isFocused = useIsFocused();
   const { data, dataUpdatedAt, error, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['home'],
-    queryFn: () => api<HomeDto>('/v1/home'),
+    queryFn: async () => {
+      const res = await api<HomeDto>('/v1/home');
+      syncServerClock(res.serverNow);
+      return res;
+    },
     refetchInterval: 30_000,
   });
+
+  useEffect(() => {
+    if (isFocused) void refetch();
+  }, [isFocused, refetch]);
+
+  useEffect(() => {
+    let active = true;
+    let sock: ReturnType<typeof duelSocket> | null = null;
+    try {
+      sock = duelSocket();
+    } catch {
+      return;
+    }
+    if (!sock || !active) return;
+    const syncHome = () => void refetch();
+    sock.on('paid:room_state', syncHome);
+    sock.on('paid:matched', syncHome);
+    sock.on('paid:cancelled', syncHome);
+    return () => {
+      active = false;
+      sock?.off('paid:room_state', syncHome);
+      sock?.off('paid:matched', syncHome);
+      sock?.off('paid:cancelled', syncHome);
+    };
+  }, [refetch]);
   const firstName = user?.displayName.split(' ')[0] ?? '';
 
   const hasHeroCarousel = data?.heroCarousel?.some((b) => b.placement === 'HERO_CAROUSEL' && b.active) ?? false;
@@ -743,8 +827,8 @@ export default function Home() {
     <Screen>
       <View style={[styles.header, tight && styles.headerTight]}>
         <View style={styles.brand}>
-          <View style={[styles.logo, tight && styles.logoTight]}><Ionicons name="trophy" size={tight ? 18 : 20} color="#FFFFFF" /></View>
-          <AppText weight="extrabold" size={tight ? 18 : 20} numberOfLines={1}>Test<AppText weight="extrabold" size={tight ? 18 : 20} color={palette.amber}>wise</AppText></AppText>
+          <View style={[styles.logo, tight && styles.logoTight]}><Ionicons name="ribbon-outline" size={tight ? 18 : 20} color="#F7F5F0" /></View>
+          <AppText weight="extrabold" size={tight ? 18 : 20} numberOfLines={1}>Test<AppText weight="extrabold" size={tight ? 18 : 20} color="#B45309">wise</AppText></AppText>
         </View>
         <View style={styles.headerActions}>
           {petAvailable && (
@@ -758,7 +842,7 @@ export default function Home() {
               <Ionicons name="notifications-outline" size={20} color="#374151" />
               {!!data?.unreadNotifications && (
                 <View style={styles.badge}>
-                  <AppText numeric weight="extrabold" size={9} color="#FFFFFF">{data.unreadNotifications > 9 ? '9+' : data.unreadNotifications}</AppText>
+                  <AppText numeric weight="extrabold" size={11} color="#FFFFFF">{data.unreadNotifications > 9 ? '9+' : data.unreadNotifications}</AppText>
                 </View>
               )}
             </Pressable>
@@ -767,7 +851,9 @@ export default function Home() {
       </View>
 
       {isLoading ? (
-        <Loading />
+        <View style={{ flex: 1 }}>
+          <Loading />
+        </View>
       ) : error || !data ? (
         <PetAnchor id="home.retry" route="/home" label="Reload home">
           <ErrorState error={error} onRetry={refetch} />
@@ -778,7 +864,7 @@ export default function Home() {
           onScroll={onPetScroll}
           scrollEventThrottle={32}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={palette.amber} />}
-          contentContainerStyle={{ paddingBottom: expanded ? 112 : 124 }}
+          contentContainerStyle={{ paddingBottom: expanded ? 160 : 140 }}
         >
           {expanded ? (
             <View style={styles.workspace}>
@@ -788,6 +874,13 @@ export default function Home() {
                 <PetAnchor id="home.quick_actions" route="/home">
                   <QuickActions />
                 </PetAnchor>
+                {(data.myStakeBookings?.length ?? 0) > 0 && (
+                  <MyBookingsSection
+                    bookings={data.myStakeBookings!}
+                    variant="light"
+                    onChanged={() => void refetch()}
+                  />
+                )}
                 {hasHeroCarousel && <HeroCarousel items={data.heroCarousel!} width={leftColWidth} edgePadding={0} />}
                 {!!data.eventAds?.length && <EventAds items={data.eventAds} receivedAt={dataUpdatedAt} width={leftColWidth} edgePadding={0} />}
                 {data.banners.length > 0 && (
@@ -834,6 +927,16 @@ export default function Home() {
                   <QuickActions />
                 </PetAnchor>
               </View>
+
+              {(data.myStakeBookings?.length ?? 0) > 0 && (
+                <View style={[styles.pad, { marginTop: 14 }]}>
+                  <MyBookingsSection
+                    bookings={data.myStakeBookings!}
+                    variant="light"
+                    onChanged={() => void refetch()}
+                  />
+                </View>
+              )}
 
               <View style={[styles.pad, { marginTop: 12 }]}>
                 <PetAnchor id="home.daily_progress" route="/home">
@@ -887,7 +990,7 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'nowrap', gap: 6, flexShrink: 0 },
   tournamentsHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, gap: 8 },
   seeAllBtn: { minHeight: 48, justifyContent: 'center' },
-  logo: { width: 40, height: 40, borderRadius: 12, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#171A21', alignItems: 'center', justifyContent: 'center' },
   logoTight: { width: 34, height: 34, borderRadius: 10 },
   iconBtn: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#F3F4F6', borderWidth: 1, borderColor: '#E5E7EB', alignItems: 'center', justifyContent: 'center' },
   coinPill: { flexDirection: 'row', alignItems: 'center', height: 38, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A', borderRadius: 19 },
@@ -918,7 +1021,7 @@ const styles = StyleSheet.create({
   bannerDotFeedback: { backgroundColor: '#465268' },
   bannerDotActive: { width: 22, backgroundColor: semanticColor.focus },
   bannerCircle: { position: 'absolute', right: -30, top: -30, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255,255,255,0.14)' },
-  bannerTag: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  bannerTag: { alignSelf: 'flex-start', backgroundColor: 'rgba(15,23,42,0.72)', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
   bannerCta: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12 },
   actionGrid: { gap: 10 },
   actionRow: { flexDirection: 'row', alignItems: 'stretch', gap: 10 },
@@ -927,16 +1030,53 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    minHeight: 76,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    borderRadius: radius.md,
-    backgroundColor: '#F8FAFC',
+    gap: 11,
+    minHeight: 72,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 16,
+    backgroundColor: '#FAF9F5',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#DFDCD3',
   },
-  actionIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  actionCompact: {
+    gap: 9,
+    minHeight: 68,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+  },
+  actionIconCompact: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+  },
+  secondaryTilesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  secondaryTileAnchor: { minWidth: 0, flexGrow: 1 },
+  secondaryTileHalf: { flexBasis: '47%' },
+  secondaryTileThird: { flexBasis: '31%' },
+  toolTile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 58,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+    borderRadius: 14,
+    backgroundColor: '#FAF9F5',
+    borderWidth: 1,
+    borderColor: '#E5E2D9',
+  },
+  toolIconWell: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  toolTextCol: { flex: 1, minWidth: 0, gap: 1 },
+  actionIcon: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   actionText: { flex: 1, minWidth: 0, gap: 2 },
   continue: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.md, backgroundColor: '#0F1B3D' },
   play: { width: 46, height: 46, borderRadius: 23, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
@@ -950,7 +1090,7 @@ const styles = StyleSheet.create({
   rankCircle: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#334155', alignItems: 'center', justifyContent: 'center' },
   lbRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8, padding: 6, borderRadius: 12 },
   lbMe: { backgroundColor: 'rgba(245,158,11,0.15)' },
-  badge: { position: 'absolute', top: 2, right: 2, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: palette.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  badge: { position: 'absolute', top: 0, right: 0, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#B91C1C', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   missionBar: { height: 6, borderRadius: 3, backgroundColor: '#F1F5F9', overflow: 'hidden' },
   missionFill: { height: '100%', borderRadius: 3, backgroundColor: palette.amber },
 });

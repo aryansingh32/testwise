@@ -8,8 +8,8 @@ import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
-import { AppText, Avatar, Chip, ErrorState, Loading, StateView, arena } from '../ui';
+import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { AppText, Avatar, Chip, ErrorState, Loading, StateView } from '../ui';
 
 type Category = 'overall' | 'exam' | 'subject' | 'weekly' | 'seasonal' | 'friends' | 'institution';
 
@@ -63,7 +63,7 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
           {enabledCategories.map((c) => (
             <Chip
               key={c}
-              theme={arena}
+              theme={arenaLight}
               label={t(`compete.leaderboard.${c}`)}
               active={category === c}
               onPress={() => {
@@ -80,7 +80,7 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
           {availability.subjects.map((s) => (
             <Chip
               key={s.id}
-              theme={arena}
+              theme={arenaLight}
               label={L(s.nameEn, s.nameHi) ?? s.nameEn}
               active={effectiveSubjectId === s.id}
               onPress={() => {
@@ -94,64 +94,55 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
 
       {data?.resetAt && (
         <View style={styles.metaStrip}>
-          <Ionicons name="time-outline" size={13} color={palette.amber} />
-          <AppText size={11} color="#E2E8F0">
+          <Ionicons name="time-outline" size={13} color={arenaLight.textFaint} />
+          <AppText size={11} color={arenaLight.textMuted}>
             {t('compete.leaderboard.resetsIn', { date: new Date(data.resetAt).toLocaleDateString() })}
           </AppText>
         </View>
       )}
 
       {lbQ.isLoading ? (
-        <View style={styles.pad}><Loading theme={arena} /></View>
+        <View style={styles.pad}><Loading theme={arenaLight} /></View>
       ) : lbQ.error ? (
-        <View style={styles.pad}><ErrorState theme={arena} error={lbQ.error} onRetry={lbQ.refetch} /></View>
+        <View style={styles.pad}><ErrorState theme={arenaLight} error={lbQ.error} onRetry={lbQ.refetch} /></View>
       ) : !data?.items?.length ? (
         <View style={styles.pad}>
-          <StateView theme={arena} icon="podium-outline" title={t('arena.leaguesBody')} />
+          <StateView theme={arenaLight} icon="podium-outline" title={t('arena.leaguesBody')} />
         </View>
       ) : (
         <PetAnchor id="league.leaderboard" route="/arena" subTab="leaderboard">
           <View style={styles.listCard}>
             {data.items.map((row) => (
               <View key={row.userId} style={[styles.row, row.isMe && styles.rowMe]}>
-                <View style={[styles.rankPill, row.rank <= 3 && { backgroundColor: row.rank === 1 ? palette.amber : row.rank === 2 ? '#CBD5E1' : '#D97706' }]}>
-                  <AppText numeric weight="extrabold" size={12} color={row.rank <= 3 ? palette.ink : '#FFFFFF'}>
+                <View style={[styles.rankPill, row.rank <= 3 && { backgroundColor: row.rank === 1 ? obsidian.bg : row.rank === 2 ? '#E2E8F0' : '#FEF3C7' }]}>
+                  <AppText numeric weight="extrabold" size={12} color={row.rank === 1 ? '#FFFFFF' : arenaLight.text}>
                     #{row.rank}
                   </AppText>
                 </View>
                 <Avatar name={row.name} uri={row.avatarUrl} borderColor={row.frameColor} size={38} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <AppText weight="bold" size={14} color="#FFFFFF" numberOfLines={1}>{row.name}</AppText>
+                    <AppText weight="bold" size={14} color={arenaLight.text} numberOfLines={1}>{row.name}</AppText>
                     {row.titleEn && (
                       <View style={styles.titleBadge}>
-                        <AppText size={11} weight="bold" color={palette.amber}>{row.titleEn}</AppText>
+                        <AppText size={11} weight="bold" color="#92400E">{row.titleEn}</AppText>
                       </View>
                     )}
                   </View>
-                  <AppText
-                    size={11}
-                    color={
-                      row.tierColor
-                        ? row.tierColor.toLowerCase() === '#b45309'
-                          ? '#FDBA74'
-                          : row.tierColor
-                        : 'rgba(255,255,255,0.72)'
-                    }
-                  >
+                  <AppText size={11} color={arenaLight.textMuted}>
                     {row.tier} · {row.wins}W{row.isProvisional ? ` · ${t('compete.provisionalBadge')}` : ''}
                   </AppText>
                 </View>
-                <AppText numeric weight="extrabold" size={16} color={palette.amber}>{row.rating}</AppText>
+                <AppText numeric weight="extrabold" size={16} color={arenaLight.text}>{row.rating}</AppText>
               </View>
             ))}
 
             {data.totalQualified > data.pageSize && (
               <View style={styles.pagination}>
                 <Pressable disabled={page <= 1} onPress={() => setPage((p) => Math.max(1, p - 1))} style={[styles.pageBtn, page <= 1 && { opacity: 0.4 }]}>
-                  <AppText size={12} weight="bold" color="#FFFFFF">Prev</AppText>
+                  <AppText size={12} weight="bold" color={arenaLight.text}>Prev</AppText>
                 </Pressable>
-                <AppText numeric size={12} color="rgba(255,255,255,0.7)">
+                <AppText numeric size={12} color={arenaLight.textMuted}>
                   {page} / {Math.max(1, Math.ceil(data.totalQualified / data.pageSize))}
                 </AppText>
                 <Pressable
@@ -159,7 +150,7 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
                   onPress={() => setPage((p) => p + 1)}
                   style={[styles.pageBtn, page * data.pageSize >= data.totalQualified && { opacity: 0.4 }]}
                 >
-                  <AppText size={12} weight="bold" color="#FFFFFF">Next</AppText>
+                  <AppText size={12} weight="bold" color={arenaLight.text}>Next</AppText>
                 </Pressable>
               </View>
             )}
@@ -170,14 +161,14 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
       {me && (
         <View style={[styles.meBar, !me.qualified && styles.meBarUnqual]}>
           <View style={{ flex: 1 }}>
-            <AppText size={11} weight="bold" color={palette.amber}>{t('compete.leaderboard.yourRank')}</AppText>
-            <AppText size={13} weight="bold" color="#FFFFFF">
+            <AppText size={11} weight="bold" color="#B45309">{t('compete.leaderboard.yourRank')}</AppText>
+            <AppText size={13} weight="bold" color={arenaLight.text}>
               {me.qualified
                 ? `#${me.rank} · ${me.name} · ${me.tier}`
                 : t('compete.leaderboard.minMatchesHint', { n: me.matchesNeeded || data?.qualificationMinMatches || 1 })}
             </AppText>
           </View>
-          <AppText numeric weight="extrabold" size={18} color={palette.amber}>{me.rating}</AppText>
+          <AppText numeric weight="extrabold" size={18} color={arenaLight.text}>{me.rating}</AppText>
         </View>
       )}
     </View>
@@ -190,10 +181,10 @@ const styles = StyleSheet.create({
   catRow: { gap: 8 },
   metaStrip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   listCard: {
-    backgroundColor: arena.surface,
+    backgroundColor: arenaLight.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: arena.border,
+    borderColor: arenaLight.border,
     overflow: 'hidden',
   },
   row: {
@@ -203,20 +194,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: arena.border,
+    borderBottomColor: arenaLight.border,
   },
-  rowMe: { backgroundColor: 'rgba(245,158,11,0.12)' },
+  rowMe: { backgroundColor: '#FFFBEB' },
   rankPill: {
     width: 34,
     height: 28,
     borderRadius: 8,
-    backgroundColor: arena.surfaceAlt,
+    backgroundColor: arenaLight.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  titleBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, backgroundColor: 'rgba(245,158,11,0.14)' },
+  titleBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, backgroundColor: '#FEF3C7' },
   pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12 },
-  pageBtn: { minHeight: 42, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 8, backgroundColor: arena.surfaceAlt },
+  pageBtn: { minHeight: 42, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 8, backgroundColor: arenaLight.surfaceAlt },
   meBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -224,9 +215,9 @@ const styles = StyleSheet.create({
     gap: 10,
     padding: 14,
     borderRadius: radius.md,
-    backgroundColor: '#111F42',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.45)',
+    borderColor: '#FDE68A',
   },
-  meBarUnqual: { borderColor: arena.border },
+  meBarUnqual: { borderColor: arenaLight.border },
 });

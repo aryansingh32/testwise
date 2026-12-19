@@ -71,7 +71,8 @@ export class AuthService {
     let referredById: string | null = null;
     if (input.referralCode) {
       const referrer = await this.prisma.user.findUnique({ where: { referralCode: input.referralCode.trim().toUpperCase() } });
-      if (referrer) referredById = referrer.id;
+      if (!referrer) throw new BadRequestException('Check your invite code or remove it to continue.');
+      referredById = referrer.id;
     }
 
     const userCode = this.generateReferralCode();

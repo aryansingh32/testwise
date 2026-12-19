@@ -37,6 +37,7 @@ import { DuelsService } from './duels/duels.service';
 import { DuelsGateway } from './duels/duels.gateway';
 import { AdminDuelsController, AdminPaidDuelsController, DuelsController } from './duels/duels.controller';
 import { PaidDuelsService } from './duels/paid-duels.service';
+import { StakeDuelCategoriesService } from './duels/stake-duel-categories.service';
 import { QuestionSelectionService } from './duels/question-selection.service';
 import { LedgerService } from './payments/ledger.service';
 import { PaymentsService } from './payments/payments.service';
@@ -142,8 +143,8 @@ class NotificationsModule {}
 
 /** 1v1 duels & Compete hub: matchmaking, live engine (Socket.IO /duels), ratings, policies, seasons, and bots. */
 @Module({
-  providers: [DuelsService, DuelsGateway, PaidDuelsService, QuestionSelectionService, CompetePolicyService, CompeteService, CompeteAdminService],
-  exports: [PaidDuelsService, DuelsService],
+  providers: [DuelsService, DuelsGateway, PaidDuelsService, StakeDuelCategoriesService, QuestionSelectionService, CompetePolicyService, CompeteService, CompeteAdminService],
+  exports: [PaidDuelsService, StakeDuelCategoriesService, DuelsService],
   controllers: [DuelsController, AdminDuelsController, AdminPaidDuelsController, CompeteController, CompeteAdminController],
 })
 class DuelsModule {}

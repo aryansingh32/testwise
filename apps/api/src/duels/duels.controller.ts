@@ -1,14 +1,20 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, HttpCode, Optional, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { User } from '@prisma/client';
 import {
+  adminPaidDuelRoomUpdateSchema,
   botPersonaSchema,
+  duelCategoryCreateSchema,
+  duelCategoryUpdateSchema,
   friendChallengeCreateSchema,
   paidDuelBulkCreateSchema,
   paidDuelJoinSeatSchema,
   paidDuelOfferSchema,
   paidDuelOfferUpdateSchema,
   Permission,
+  type AdminPaidDuelRoomUpdateInput,
+  type DuelCategoryCreateInput,
+  type DuelCategoryUpdateInput,
   type FriendChallengeCreateInput,
   type PaidDuelJoinSeatInput,
 } from '@testwise/shared';
@@ -18,6 +24,7 @@ import type { AuditActor } from '../common/audit.service';
 import { ZodPipe } from '../common/zod.pipe';
 import { DuelsService } from './duels.service';
 import { PaidDuelsService } from './paid-duels.service';
+import { StakeDuelCategoriesService } from './stake-duel-categories.service';
 
 const challengeSchema = z.union([
   z.object({ examId: z.string().optional().nullable() }),
@@ -30,6 +37,7 @@ export class DuelsController {
   constructor(
     private readonly duels: DuelsService,
     private readonly paid: PaidDuelsService,
+    @Optional() private readonly stakeCategories?: StakeDuelCategoriesService,
   ) {}
 
   @Get('me')
@@ -84,6 +92,51 @@ export class DuelsController {
     });
   }
 
+  @Get('paid/categories')
+  paidCategories(
+    @CurrentUser() u: User,
+    @Query('q') q?: string,
+    @Query('format') format?: string,
+    @Query('availability') availability?: string,
+    @Query('status') status?: string,
+    @Query('examId') examId?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('minEntry') minEntry?: string,
+    @Query('maxEntry') maxEntry?: string,
+    @Query('date') date?: string,
+    @Query('minSeats') minSeats?: string,
+    @Query('sort') sort?: 'soonest' | 'newest' | 'fee_asc' | 'fee_desc',
+  ) {
+    return this.stakeCategories!.listCategories(u.id, {
+      q: q || undefined,
+      format: format || undefined,
+      availability: availability || undefined,
+      status: status || undefined,
+      examId: examId || undefined,
+      subjectId: subjectId || undefined,
+      minEntry: minEntry !== undefined && minEntry !== '' ? Number(minEntry) : undefined,
+      maxEntry: maxEntry !== undefined && maxEntry !== '' ? Number(maxEntry) : undefined,
+      date: date || undefined,
+      minSeats: minSeats !== undefined && minSeats !== '' ? Number(minSeats) : undefined,
+      sort: sort || undefined,
+    });
+  }
+
+  @Get('paid/categories/:id')
+  paidCategoryDetail(@CurrentUser() u: User, @Param('id') id: string) {
+    return this.stakeCategories!.getCategoryDetail(u.id, id);
+  }
+
+  @Get('paid/bookings')
+  myPaidBookings(@CurrentUser() u: User) {
+    return this.stakeCategories!.myBookings(u.id);
+  }
+
+  @Get('paid/bookings/reconcile/:key')
+  reconcilePaidBooking(@CurrentUser() u: User, @Param('key') key: string) {
+    return this.stakeCategories!.reconcileBooking(u.id, key);
+  }
+
   @Get('paid/rooms/:id')
   paidRoomDetail(@CurrentUser() u: User, @Param('id') id: string) {
     return this.paid.roomDetail(u.id, id);
@@ -113,8 +166,10 @@ export class DuelsController {
 
   @Post('paid/rooms/:id/leave')
   @HttpCode(200)
-  leavePaid(@CurrentUser() u: User, @Param('id') id: string) {
-    return this.paid.leave(u.id, id);
+  leavePaid() {
+    throw new ForbiddenException(
+      'Manual cancellation is not available once a room is booked. Confirmed seats refund 100% automatically only if cancelled by an admin or minimum room conditions are not met.',
+    );
   }
 
   @Post('challenge')
@@ -201,7 +256,51 @@ export class AdminDuelsController {
 @Controller('v1/admin/paid-duels')
 @UseGuards(AdminAuthGuard)
 export class AdminPaidDuelsController {
-  constructor(private readonly paid: PaidDuelsService) {}
+  constructor(
+    private readonly paid: PaidDuelsService,
+    @Optional() private readonly stakeCategories?: StakeDuelCategoriesService,
+  ) {}
+
+  @Get('categories')
+  @RequirePermission(Permission.TOURNAMENT_READ)
+  listCategories() {
+    return this.stakeCategories!.adminCategories();
+  }
+
+  @Post('categories')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  createCategory(
+    @Body(new ZodPipe(duelCategoryCreateSchema)) body: DuelCategoryCreateInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.stakeCategories!.createCategory(body, actor);
+  }
+
+  @Patch('categories/:id')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  updateCategory(
+    @Param('id') id: string,
+    @Body(new ZodPipe(duelCategoryUpdateSchema)) body: DuelCategoryUpdateInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.stakeCategories!.updateCategory(id, body, actor);
+  }
+
+  @Delete('categories/:id')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  deleteCategory(@Param('id') id: string, @AdminActor() actor: AuditActor) {
+    return this.stakeCategories!.deleteCategory(id, actor);
+  }
+
+  @Patch('rooms/:id')
+  @RequirePermission(Permission.TOURNAMENT_WRITE)
+  updateRoom(
+    @Param('id') id: string,
+    @Body(new ZodPipe(adminPaidDuelRoomUpdateSchema)) body: AdminPaidDuelRoomUpdateInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.stakeCategories!.updateAdminRoom(id, body, actor);
+  }
 
   @Get()
   @RequirePermission(Permission.TOURNAMENT_READ)

@@ -411,7 +411,7 @@ export class WalletService {
         userId,
         kind: 'COIN_TOPUP',
         createdAt: { gte: since },
-        OR: [{ status: 'PAID' }, { status: 'CREATED', expiresAt: { gt: now } }],
+        OR: [{ status: { in: ['PAID', 'PENDING_REVIEW'] } }, { status: 'CREATED', expiresAt: { gt: now } }],
       },
       _sum: { amountPaise: true },
     });

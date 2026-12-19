@@ -15,7 +15,7 @@ import { PetHelpButton, usePetPage } from '../../pet/PetProvider';
 import { usePetScrollContainer } from '../../pet/scroll';
 import { palette } from '../../theme/tokens';
 
-const orderColor = (s: string) => (s === 'PAID' ? palette.green : s === 'REFUNDED' || s === 'REFUND_PENDING' ? palette.blue : s === 'CREATED' ? palette.amber : palette.red);
+const orderColor = (s: string) => (s === 'PAID' ? palette.green : s === 'REFUNDED' || s === 'REFUND_PENDING' ? palette.blue : (s === 'CREATED' || s === 'PENDING_REVIEW') ? '#92400E' : palette.red);
 
 export default function Orders() {
   const { t } = useTranslation();

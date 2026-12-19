@@ -11,6 +11,7 @@ import { CheckoutSheet } from '../../components/Checkout';
 import { Header } from '../../components/Header';
 import { PetAnchor } from '../../pet/anchors';
 import { PetHelpButton, usePetAvailable, usePetPage } from '../../pet/PetProvider';
+import { isSafeTopUpReturnTo } from '../../lib/topup-return';
 import { usePetScrollContainer } from '../../pet/scroll';
 import { AppText, Button, ErrorState, Loading, Pill, Screen, StateView } from '../../components/ui';
 import { CoinIcon, fmtCoins, useCoinName, useWallet } from '../../components/Wallet';
@@ -21,19 +22,12 @@ import { trackTelemetryFunnel } from '../../lib/telemetry';
 import { emitPetIntent } from '../../pet/intent';
 import { palette, radius } from '../../theme/tokens';
 
-const isSafeReturnTo = (raw: unknown): raw is string =>
-  typeof raw === 'string' &&
-  !raw.includes('..') &&
-  /^\/(?:arena|store|wallet(?:\/rewards(?:\/[a-zA-Z0-9_%.-]+)?)?|(?:series|tournament)\/[a-zA-Z0-9_%.-]+)(?:\?[a-zA-Z0-9_=&.%-]*)?$/.test(
-    raw,
-  );
-
 export default function TopUp() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ returnTo?: string }>();
   // Only known internal purchase destinations are accepted; never redirect to an arbitrary URL.
-  const returnTo = isSafeReturnTo(params.returnTo) ? params.returnTo : null;
+  const returnTo = isSafeTopUpReturnTo(params.returnTo) ? params.returnTo : null;
   const L = useLocalized();
   const { user, config } = useSession();
   const petAvailable = usePetAvailable();
@@ -71,7 +65,10 @@ export default function TopUp() {
     try {
       const c = await api<CheckoutDto>('/v1/wallet/topup', { method: 'POST', body: { packId: pack.id, idempotencyKey: key } });
       if (c.completed && c.order.kind === 'COIN_TOPUP' && c.order.status === 'PAID') done(c.order);
-      else {
+      else if (c.provider === 'MANUAL_UPI') {
+        void qc.invalidateQueries({ queryKey: ['orders'] });
+        router.push({ pathname: '/orders/[id]', params: { id: c.order.id, ...(returnTo && { returnTo }) } });
+      } else {
         trackTelemetryFunnel('topup', 'checkout_open', '/wallet/topup', {
           packId: pack.id,
           orderId: c.order.id,
@@ -124,9 +121,12 @@ export default function TopUp() {
       ) : (
         <>
           <ScrollView ref={bindScrollRef} onScroll={onPetScroll} scrollEventThrottle={32} style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 4, gap: 12, maxWidth: 880, width: '100%', alignSelf: 'center' }}>
-            <PetAnchor id="wallet.topup.balance">
-              {w.data && <AppText size={13} muted>{t('wallet.currentBalance', { coins: fmtCoins(w.data.wallet.available), coin: coinName })}</AppText>}
-            </PetAnchor>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+              <PetAnchor id="wallet.topup.balance">
+                {w.data && <AppText size={13} muted>{t('wallet.currentBalance', { coins: fmtCoins(w.data.wallet.available), coin: coinName })}</AppText>}
+              </PetAnchor>
+              <Button title={t('orders.title')} variant="ghost" icon="receipt-outline" onPress={() => router.push('/orders')} />
+            </View>
             {topUpPaused ? (
               <View style={styles.notice} accessibilityLiveRegion="polite">
                 <View style={styles.noticeRow}>
@@ -181,7 +181,14 @@ export default function TopUp() {
                       }}
                       style={[styles.pack, on && styles.packOn, topUpPaused && { opacity: 0.55 }]}
                       accessibilityRole="radio"
-                      accessibilityState={{ selected: on, disabled: packDisabled }}
+                      accessibilityLabel={t('wallet.packOption', {
+                        title: L(p.titleEn, p.titleHi),
+                        coins: fmtCoins(p.coins + p.bonusCoins),
+                        coin: coinName,
+                        price: formatRupees(p.pricePaise),
+                      })}
+                      accessibilityState={{ checked: on, disabled: packDisabled }}
+                      aria-checked={on}
                     >
                       <CoinIcon size={40} />
                       <View style={{ flex: 1 }}>

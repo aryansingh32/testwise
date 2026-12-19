@@ -9,10 +9,10 @@ import { motion, useReducedMotion } from './Motion';
 import { AppText } from './ui';
 import { palette } from '../theme/tokens';
 
-/** Tabs whose page is the dark navy Arena look. The bar follows the page so the two never clash. */
+/** Keep the consistent Testwise light navigation bar color across all tabs including the redesigned Compete sheet. */
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-const DARK_ROUTES = new Set(['arena']);
+const DARK_ROUTES = new Set<string>();
 
 const LIGHT = { plate: '#FFFFFF', edge: '#F1F2F4', inactive: '#6B7280', active: '#92400E', pill: 'rgba(245,158,11,0.14)' };
 const DARK = { plate: '#0A1230', edge: 'rgba(255,255,255,0.10)', inactive: 'rgba(255,255,255,0.65)', active: palette.amber, pill: 'rgba(245,158,11,0.20)' };

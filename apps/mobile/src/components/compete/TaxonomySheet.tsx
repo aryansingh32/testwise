@@ -6,7 +6,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View, useWindowDim
 import { PetAnchor } from '../../pet/anchors';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
+import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
 import { AppText, Button, MIN_TOUCH_TARGET, arena } from '../ui';
 
 interface TaxonomySheetProps {
@@ -147,12 +147,12 @@ export function TaxonomySheet({
       ) : <View style={styles.filterSection}>
         <View style={styles.filterHeader}>
           <View style={styles.filterTitleGroup}>
-            <Ionicons name="options-outline" size={14} color={palette.amber} />
-            <AppText size={13} weight="bold" color="#E2E8F0">
+            <Ionicons name="options-outline" size={14} color={arenaLight.text} />
+            <AppText size={13} weight="bold" color={arenaLight.text}>
               {t('compete.taxonomy.barTitle')}
             </AppText>
             {typeof availability?.eligibleCount === 'number' && (
-              <AppText numeric size={12} weight="semibold" color={availability.ready ? '#6EE7B7' : '#FDE68A'}>
+              <AppText numeric size={12} weight="semibold" color={availability.ready ? '#047857' : '#B45309'}>
                 · {availability.eligibleCount} Qs
               </AppText>
             )}
@@ -164,8 +164,8 @@ export function TaxonomySheet({
               accessibilityRole="button"
               accessibilityLabel={t('compete.taxonomy.reset')}
             >
-              <Ionicons name="refresh" size={13} color={palette.amber} />
-              <AppText size={12} weight="bold" color={palette.amber}>
+              <Ionicons name="refresh" size={13} color={arenaLight.text} />
+              <AppText size={12} weight="bold" color={arenaLight.text}>
                 {t('compete.taxonomy.reset')}
               </AppText>
             </Pressable>
@@ -517,14 +517,14 @@ function FilterSlotButton({
       ]}
     >
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-        <AppText size={12} weight="semibold" color="rgba(255,255,255,0.68)" numberOfLines={1}>
+        <AppText size={12} weight="semibold" color={arenaLight.textFaint} numberOfLines={1}>
           {label}
         </AppText>
-        <AppText size={13} weight="extrabold" color="#FFFFFF" numberOfLines={1}>
+        <AppText size={13} weight="extrabold" color={arenaLight.text} numberOfLines={1}>
           {value}
         </AppText>
       </View>
-      <Ionicons name="chevron-down" size={14} color={customized ? palette.amber : 'rgba(255,255,255,0.55)'} />
+      <Ionicons name="chevron-down" size={14} color={customized ? obsidian.bg : arenaLight.textFaint} />
     </Pressable>
   );
 }
@@ -575,9 +575,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     paddingHorizontal: 10,
-    minHeight: 44,
+    minHeight: 40,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(245,158,11,0.1)',
+    backgroundColor: arenaLight.surfaceAlt,
   },
   filterGrid: {
     flexDirection: 'row',
@@ -594,12 +594,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: radius.sm,
-    backgroundColor: arena.surface,
+    backgroundColor: arenaLight.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: arenaLight.border,
   },
   filterCellSet: {
-    borderColor: 'rgba(245,158,11,0.55)',
+    borderColor: obsidian.bg,
   },
   backdrop: { flex: 1, backgroundColor: 'rgba(2,6,23,0.78)', justifyContent: 'flex-end' },
   backdropCenter: { justifyContent: 'center', alignItems: 'center', padding: 24 },

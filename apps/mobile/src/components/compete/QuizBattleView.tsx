@@ -10,8 +10,8 @@ import { api } from '../../lib/api';
 import { copyTextSafely } from '../../lib/clipboard';
 import { useLocalized } from '../../lib/format';
 import { useSession } from '../../lib/session';
-import { palette, radius } from '../../theme/tokens';
-import { AppText, Avatar, Button, MIN_TOUCH_TARGET, arena, useFont } from '../ui';
+import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { AppText, Avatar, Button, MIN_TOUCH_TARGET, useFont } from '../ui';
 
 interface QuizBattleViewProps {
   bootstrap?: CompeteBootstrapDto;
@@ -90,18 +90,18 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
         <PetAnchor id="compete.subject_rating" route="/arena" subTab="quiz_battle">
           <View style={styles.subjectRatingBar}>
             <View style={{ flex: 1 }}>
-              <AppText size={11} color="rgba(255,255,255,0.6)">
+              <AppText size={11} color={arenaLight.textFaint}>
                 {t('compete.stats.subjectRatings')}
               </AppText>
-              <AppText weight="bold" size={14} color="#FFFFFF">
+              <AppText weight="bold" size={14} color={arenaLight.text}>
                 {L(scopedSubjectRating.subjectNameEn, scopedSubjectRating.subjectNameHi)} · {scopedSubjectRating.tierName}
               </AppText>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <AppText numeric weight="extrabold" size={20} color={palette.amber}>
+              <AppText numeric weight="extrabold" size={20} color="#B45309">
                 {scopedSubjectRating.rating}
               </AppText>
-              <AppText size={11} color="rgba(255,255,255,0.6)">
+              <AppText size={11} color={arenaLight.textFaint}>
                 {scopedSubjectRating.wins}W · {scopedSubjectRating.losses}L
               </AppText>
             </View>
@@ -117,8 +117,8 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
               <View style={{ gap: 10 }}>
                 <View style={styles.rowHeader}>
                   <View style={{ flex: 1 }}>
-                    <AppText weight="bold" size={15} color="#FFFFFF">{t('duels.challenge')}</AppText>
-                    <AppText size={12} color="rgba(255,255,255,0.65)">
+                    <AppText weight="bold" size={15} color={arenaLight.text}>{t('duels.challenge')}</AppText>
+                    <AppText size={12} color={arenaLight.textMuted}>
                       {friendRanked
                         ? t('duels.friendQsRanked', { count: friendCount })
                         : t('duels.friendQsUnranked', { count: friendCount })}
@@ -132,12 +132,12 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                     accessibilityRole="button"
                     accessibilityLabel={t('compete.friendConfig.title')}
                   >
-                    <Ionicons name="options" size={18} color={palette.amber} />
+                    <Ionicons name="options" size={18} color={arenaLight.text} />
                   </Pressable>
                   <Button
                     title={t('compete.friendConfig.createBtn')}
                     size="md"
-                    variant="light"
+                    variant="dark"
                     loading={busy}
                     onPress={() => onStartFriendHost({ questionCount: friendCount, ranked: friendRanked })}
                     style={{ flex: 1 }}
@@ -150,7 +150,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
               <View style={styles.friendConfigDrawer}>
                 {fc?.allowCustomQuestionCount !== false && (
                   <View style={styles.configRow}>
-                    <AppText size={12} color="#CBD5E1">{t('compete.taxonomy.questions')}</AppText>
+                    <AppText size={12} color={arenaLight.textMuted}>{t('compete.taxonomy.questions')}</AppText>
                     <View style={{ flexDirection: 'row', gap: 6 }}>
                       {[fc?.minQuestions ?? 3, 5, 10, Math.min(fc?.maxQuestions ?? 15, 15)]
                         .filter((v, i, arr) => arr.indexOf(v) === i && v >= (fc?.minQuestions ?? 3) && v <= (fc?.maxQuestions ?? 15))
@@ -162,7 +162,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                             }}
                             style={[styles.miniPill, friendCount === cnt && styles.miniPillOn]}
                           >
-                            <AppText numeric size={12} weight="bold" color={friendCount === cnt ? palette.ink : '#FFFFFF'}>{cnt}</AppText>
+                            <AppText numeric size={12} weight="bold" color={friendCount === cnt ? '#FFFFFF' : arenaLight.text}>{cnt}</AppText>
                           </Pressable>
                         ))}
                     </View>
@@ -175,8 +175,8 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                     onPress={() => setFriendRanked((r) => !r)}
                     style={styles.configRow}
                   >
-                    <AppText size={12} color="#CBD5E1">{t('compete.friendConfig.rankedToggle')}</AppText>
-                    <Ionicons name={friendRanked ? 'checkbox' : 'square-outline'} size={20} color={palette.amber} />
+                    <AppText size={12} color={arenaLight.textMuted}>{t('compete.friendConfig.rankedToggle')}</AppText>
+                    <Ionicons name={friendRanked ? 'checkbox' : 'square-outline'} size={20} color={arenaLight.text} />
                   </Pressable>
                 )}
               </View>
@@ -189,7 +189,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
         {/* Join with Invite Code */}
         <PetAnchor id="duel.join" route="/arena" subTab="quiz_battle">
           <View style={{ gap: 10 }}>
-            <AppText weight="bold" size={14} color="#FFFFFF">{t('duels.joinCode')}</AppText>
+            <AppText weight="bold" size={14} color={arenaLight.text}>{t('duels.joinCode')}</AppText>
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
                 <TextInput
@@ -201,7 +201,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                   }}
                   accessibilityLabel={t('duels.joinCode')}
                   placeholder={t('duels.codePlaceholder')}
-                  placeholderTextColor="#CBD5E1"
+                  placeholderTextColor="#64748B"
                   autoCapitalize="characters"
                   maxLength={10}
                   style={[styles.codeInput, { fontFamily: font('bold') }]}
@@ -210,24 +210,24 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
               <Button
                 title={t('duels.join')}
                 size="md"
-                variant="light"
+                variant="secondary"
                 loading={lookupMut.isPending}
                 disabled={code.trim().length < 4}
                 onPress={() => lookupMut.mutate(code)}
               />
             </View>
-            {previewError && <AppText size={12} color="#FCA5A5">{previewError}</AppText>}
+            {previewError && <AppText size={12} color={arenaLight.danger}>{previewError}</AppText>}
             {preview && (
               <View style={styles.previewBox}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <Avatar name={preview.host.name} uri={preview.host.avatarUrl} size={38} />
                   <View style={{ flex: 1 }}>
-                    <AppText weight="bold" size={14} color="#FFFFFF">{preview.host.name} ({preview.host.rating})</AppText>
-                    <AppText size={12} color="rgba(255,255,255,0.68)">
+                    <AppText weight="bold" size={14} color={arenaLight.text}>{preview.host.name} ({preview.host.rating})</AppText>
+                    <AppText size={12} color={arenaLight.textMuted}>
                       {[preview.examNameEn, preview.subjectNameEn].filter(Boolean).join(' · ') || t('compete.mixedSubjects')} · {preview.questionCount} Qs
                     </AppText>
                     {preview.rivalry && (
-                      <AppText size={11} color={palette.amber}>
+                      <AppText size={11} color="#B45309" weight="bold">
                         {t('compete.friendConfig.h2hRecord', {
                           w: preview.rivalry.yourWins,
                           l: preview.rivalry.hostWins,
@@ -239,6 +239,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                 </View>
                 <Button
                   title={preview.expired ? t('tournament.cancelled') : t('compete.joinNow')}
+                  variant="dark"
                   disabled={preview.expired}
                   onPress={() => onJoinCode(preview.inviteCode, preview)}
                 />
@@ -251,12 +252,12 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
       {/* Pending Friend Invites */}
       {pendingInvites.length > 0 && (
         <View style={styles.actionCard}>
-          <AppText weight="bold" size={13} color={palette.amber}>Pending Invite</AppText>
+          <AppText weight="bold" size={13} color="#B45309">Pending Invite</AppText>
           {pendingInvites.map((inv) => (
             <View key={inv.id} style={styles.inviteRow}>
               <View style={{ flex: 1 }}>
-                <AppText weight="extrabold" size={16} color="#FFFFFF" style={{ letterSpacing: 2 }}>{inv.inviteCode}</AppText>
-                <AppText size={11} color="rgba(255,255,255,0.65)">
+                <AppText weight="extrabold" size={16} color={arenaLight.text} style={{ letterSpacing: 2 }}>{inv.inviteCode}</AppText>
+                <AppText size={11} color={arenaLight.textMuted}>
                   {[inv.examNameEn, inv.subjectNameEn, inv.topicNameEn].filter(Boolean).join(' · ') || t('compete.mixedSubjects')} · {inv.questionCount} Qs
                 </AppText>
               </View>
@@ -276,12 +277,13 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                 <Ionicons
                   name={copiedId === inv.id ? 'checkmark-circle' : 'copy-outline'}
                   size={17}
-                  color={copiedId === inv.id ? palette.green : palette.amber}
+                  color={copiedId === inv.id ? arenaLight.success : arenaLight.text}
                 />
               </Pressable>
               <Button
                 title="Open"
                 size="md"
+                variant="dark"
                 onPress={() =>
                   router.push({
                     pathname: '/duels/play',
@@ -299,7 +301,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                 }
               />
               <Pressable onPress={() => cancelMut.mutate(inv.id)} style={styles.cancelIcon} accessibilityRole="button" accessibilityLabel={t('compete.friendConfig.cancelInvite')}>
-                <Ionicons name="trash-outline" size={16} color="#FCA5A5" />
+                <Ionicons name="trash-outline" size={16} color={arenaLight.danger} />
               </Pressable>
             </View>
           ))}
@@ -309,20 +311,20 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
       {/* Friend Rivalries */}
       {hubCfg?.friendRivalriesEnabled !== false && rivalries.length > 0 && (
         <View style={styles.actionCard}>
-          <AppText weight="bold" size={14} color="#FFFFFF">{t('compete.activity.rivalries')}</AppText>
+          <AppText weight="bold" size={14} color={arenaLight.text}>{t('compete.activity.rivalries')}</AppText>
           {rivalries.slice(0, 4).map((r) => (
             <View key={r.opponentUserId} style={styles.rivalryRow}>
               <Avatar name={r.opponentName} uri={r.opponentAvatarUrl} size={36} />
               <View style={{ flex: 1 }}>
-                <AppText weight="bold" size={13} color="#FFFFFF">{r.opponentName}</AppText>
-                <AppText size={11} color="rgba(255,255,255,0.65)">
+                <AppText weight="bold" size={13} color={arenaLight.text}>{r.opponentName}</AppText>
+                <AppText size={11} color={arenaLight.textMuted}>
                   {r.wins}W - {r.losses}L - {r.draws}D · {r.opponentRating}
                 </AppText>
               </View>
               <Button
                 title={t('compete.friendConfig.createBtn')}
                 size="md"
-                variant="light"
+                variant="secondary"
                 onPress={() => onStartFriendHost({ questionCount: friendCount, ranked: friendRanked })}
               />
             </View>
@@ -339,27 +341,27 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET,
     paddingHorizontal: 14,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: arenaLight.surfaceAlt,
     borderWidth: 1,
-    borderColor: arena.border,
-    color: '#FFFFFF',
+    borderColor: arenaLight.border,
+    color: arenaLight.text,
     fontSize: 15,
     letterSpacing: 1.5,
   },
   subjectRatingBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: arena.surface,
+    backgroundColor: arenaLight.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: arena.border,
+    borderColor: arenaLight.border,
     padding: 14,
   },
   actionCard: {
-    backgroundColor: arena.surface,
+    backgroundColor: arenaLight.surface,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: arena.border,
+    borderColor: arenaLight.border,
     padding: 16,
     gap: 12,
   },
@@ -368,12 +370,14 @@ const styles = StyleSheet.create({
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
     borderRadius: 12,
-    backgroundColor: arena.surfaceAlt,
+    backgroundColor: arenaLight.surfaceAlt,
+    borderWidth: 1,
+    borderColor: arenaLight.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   friendConfigDrawer: {
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    backgroundColor: arenaLight.surfaceAlt,
     borderRadius: radius.sm,
     padding: 12,
     gap: 10,
@@ -386,14 +390,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: arena.surfaceAlt,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: arenaLight.border,
   },
-  miniPillOn: { backgroundColor: palette.amber },
-  divider: { height: 1, backgroundColor: arena.border },
+  miniPillOn: { backgroundColor: obsidian.bg, borderColor: obsidian.bg },
+  divider: { height: 1, backgroundColor: arenaLight.border },
   previewBox: {
     padding: 12,
     borderRadius: radius.sm,
-    backgroundColor: arena.surfaceAlt,
+    backgroundColor: arenaLight.surfaceAlt,
     gap: 10,
   },
   inviteRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 4 },

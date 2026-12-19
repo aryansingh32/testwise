@@ -64,7 +64,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "build:web": "pnpm --filter @testwise/shared build && expo export --platform web",
+    "build:web": "pnpm --filter @testwise/shared build && expo export --platform web && node scripts/patch-web-html.mjs",
     "typecheck": "tsc --noEmit",
     "test:api": "node --test scripts/test-api-client.mjs",
     "lint": "expo lint",

@@ -178,6 +178,8 @@ export interface HomeDto {
   eventAds?: EventAdDto[];
   sections: HomeSectionDto[];
   stakeDuels?: import('./paid-duels').PaidDuelOfferDto[];
+  myStakeBookings?: import('./paid-duels').MyStakeBookingDto[];
+  serverNow?: string;
   tournaments: TournamentCardDto[];
   exams: ExamDto[];
   leaderboard: LeaderboardEntryDto[];

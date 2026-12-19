@@ -5,6 +5,7 @@ import {
   paidDuelBulkCreateSchema,
   paidDuelOfferSchema,
   paidDuelOfferUpdateSchema,
+  type AdminDuelCategoryDto,
   type PaidDuelBulkCreateInput,
   type PaidDuelOfferInput,
   type AdminPaidDuelOfferDto,
@@ -27,6 +28,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { AudiencePicker, eligibilityFromApi, eligibilityToApi, type EligibilityForm } from '../components/AudiencePicker';
+import { StakeDuelCategoriesManager } from '../components/StakeDuelCategoriesManager';
 import {
   Badge,
   Button,
@@ -146,6 +148,7 @@ function TeamRuleFields({ rules, onChange, scheduled }: {
 }
 
 interface StakeDuelFormState {
+  categoryId: string;
   titleEn: string;
   titleHi: string;
   examId: string;
@@ -156,6 +159,7 @@ interface StakeDuelFormState {
   language: 'EN' | 'HI' | 'BILINGUAL';
   teamSize: DuelTeamSize;
   timingMode: 'SCHEDULED' | 'INSTANT';
+  regOpensAt: string;
   startsAt: string;
   roomIntervalMinutes: string;
   registrationCutoffMinutes: string;
@@ -174,7 +178,7 @@ interface StakeDuelPreset {
   id: string;
   name: string;
   savedAt: string;
-  data: Omit<StakeDuelFormState, 'titleEn' | 'titleHi' | 'startsAt'> & {
+  data: Omit<StakeDuelFormState, 'titleEn' | 'titleHi' | 'startsAt' | 'regOpensAt'> & {
     eligibility: EligibilityForm;
     autoSchedule?: AutomaticSchedule;
   };
@@ -221,6 +225,7 @@ function countRoomFilledSeats(r: AdminPaidDuelRoomDto): number {
 export function PaidDuelsPanel() {
   const qc = useQueryClient();
   const [creating, setCreating] = useState(false);
+  const [presetCategory, setPresetCategory] = useState<AdminDuelCategoryDto | null>(null);
   const [rescheduling, setRescheduling] = useState<AdminPaidDuelRoomDto | null>(null);
   const [editing, setEditing] = useState<AdminPaidDuelOfferDto | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -247,7 +252,17 @@ export function PaidDuelsPanel() {
     mutationFn: (roomId: string) => api(`/v1/admin/paid-duels/rooms/${roomId}/cancel`, { method: 'POST' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      void qc.invalidateQueries({ queryKey: ['paid-duel-categories'] });
       void qc.invalidateQueries({ queryKey: ['duel-stats'] });
+    },
+  });
+
+  const renameRoom = useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string | null }) =>
+      api(`/v1/admin/paid-duels/rooms/${id}`, { method: 'PATCH', json: { title } }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      void qc.invalidateQueries({ queryKey: ['paid-duel-categories'] });
     },
   });
 
@@ -293,6 +308,13 @@ export function PaidDuelsPanel() {
 
   return (
     <div className="mt-6 space-y-4">
+      <StakeDuelCategoriesManager
+        onCreateOfferForCategory={(cat) => {
+          setPresetCategory(cat);
+          setCreating(true);
+        }}
+      />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
           ['Coins in escrow', totals.escrow],
@@ -585,6 +607,7 @@ export function PaidDuelsPanel() {
                               cancelPending={cancel.isPending}
                               onCancel={() => cancel.mutate(r.id)}
                               onReschedule={() => setRescheduling(r)}
+                              onRename={(nextTitle) => renameRoom.mutate({ id: r.id, title: nextTitle })}
                             />
                           ))}
                         </div>
@@ -598,7 +621,15 @@ export function PaidDuelsPanel() {
         )}
       </Card>
 
-      {creating && <CreateModal onClose={() => setCreating(false)} />}
+      {creating && (
+        <CreateModal
+          initialCategory={presetCategory}
+          onClose={() => {
+            setCreating(false);
+            setPresetCategory(null);
+          }}
+        />
+      )}
       {rescheduling && <RescheduleRoomModal key={rescheduling.id} room={rescheduling} onClose={() => setRescheduling(null)} />}
       {editing && <EditModal offer={editing} onClose={() => setEditing(null)} />}
     </div>
@@ -613,6 +644,7 @@ function RoomCard({
   cancelPending,
   onCancel,
   onReschedule,
+  onRename,
 }: {
   room: AdminPaidDuelRoomDto;
   offerTeamSize: DuelTeamSize;
@@ -621,6 +653,7 @@ function RoomCard({
   cancelPending: boolean;
   onCancel: () => void;
   onReschedule: () => void;
+  onRename: (nextTitle: string | null) => void;
 }) {
   const roomTeamSize = room.teamSize ?? offerTeamSize;
   const perSide = room.playersPerSide || offerPlayersPerSide || TEAM_SIZE_PLAYERS[roomTeamSize] || 1;
@@ -670,10 +703,24 @@ function RoomCard({
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
-            <b className="text-sm tabular-nums">Room #{room.seq}</b>
+            <b className="text-sm tabular-nums">{room.title || `Room #${room.seq}`}</b>
             <Badge tone="blue">{roomTeamSize}</Badge>
           </div>
-          <Badge tone={ROOM_TONE[room.status] ?? 'gray'}>{room.status}</Badge>
+          <div className="flex items-center gap-1">
+            {canWrite && (
+              <button
+                type="button"
+                className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                onClick={() => {
+                  const next = window.prompt('Room title (leave blank for default)', room.title ?? `Room #${room.seq}`);
+                  if (next !== null) onRename(next.trim() || null);
+                }}
+              >
+                Rename
+              </button>
+            )}
+            <Badge tone={ROOM_TONE[room.status] ?? 'gray'}>{room.status}</Badge>
+          </div>
         </div>
 
         {(room.startsAt || room.waitingUntil) && (
@@ -821,10 +868,14 @@ function describe(o: AdminPaidDuelOfferDto) {
   return 'Everyone';
 }
 
-function CreateModal({ onClose }: { onClose: () => void }) {
+function CreateModal({ onClose, initialCategory }: { onClose: () => void; initialCategory?: AdminDuelCategoryDto | null }) {
   const qc = useQueryClient();
   const { data: tax } = useTaxonomy();
   const { data: tree } = useTaxonomyTree();
+  const { data: categories } = useQuery({
+    queryKey: ['paid-duel-categories'],
+    queryFn: () => api<AdminDuelCategoryDto[]>('/v1/admin/paid-duels/categories'),
+  });
 
   const [presets, setPresets] = useState<StakeDuelPreset[]>(() => readPresets());
   const [selectedPresetId, setSelectedPresetId] = useState('');
@@ -837,30 +888,41 @@ function CreateModal({ onClose }: { onClose: () => void }) {
   const [bulkSizes, setBulkSizes] = useState<DuelTeamSize[]>(['1vs1']);
   const [windowCount, setWindowCount] = useState('1');
   const [windowSpacing, setWindowSpacing] = useState('30');
-  const [bulkPrize, setBulkPrize] = useState('100');
+  const [commissionFeePct, setCommissionFeePct] = useState<string>(
+    String(initialCategory?.platformFeePercent ?? 10),
+  );
+  const [bulkPrize, setBulkPrize] = useState<string>(() => {
+    const pct = Math.max(0, Math.min(50, Number(initialCategory?.platformFeePercent ?? 10)));
+    return String(Math.max(0, Math.floor((100 * (100 - pct)) / 100)));
+  });
 
   const [f, setF] = useState<StakeDuelFormState>({
-    titleEn: '',
-    titleHi: '',
-    examId: '',
-    subjectId: '',
-    chapterId: '',
-    topicId: '',
+    categoryId: initialCategory?.id ?? '',
+    titleEn: initialCategory ? `${initialCategory.titleEn} Batch` : '',
+    titleHi: initialCategory?.titleHi ?? '',
+    examId: initialCategory?.examId ?? '',
+    subjectId: initialCategory?.subjectId ?? '',
+    chapterId: initialCategory?.chapterId ?? '',
+    topicId: initialCategory?.topicId ?? '',
     difficulty: '',
     language: 'EN',
     teamSize: '1vs1',
     timingMode: 'SCHEDULED',
+    regOpensAt: '',
     startsAt: defaultScheduledStart(),
     roomIntervalMinutes: '0',
     registrationCutoffMinutes: '0',
     entryCoins: '50',
-    prizeCoins: '100',
+    prizeCoins: (() => {
+      const pct = Math.max(0, Math.min(50, Number(initialCategory?.platformFeePercent ?? 10)));
+      return String(Math.max(0, Math.floor((100 * (100 - pct)) / 100)));
+    })(),
     rooms: '10',
-    questionCount: '5',
-    secondsPerQuestion: '20',
-    rulesEn: '',
-    rulesHi: '',
-    bannerColor: '#1E3A8A',
+    questionCount: String(initialCategory?.questionCount ?? 5),
+    secondsPerQuestion: String(initialCategory?.secondsPerQuestion ?? 20),
+    rulesEn: initialCategory?.rulesEn ?? '',
+    rulesHi: initialCategory?.rulesHi ?? '',
+    bannerColor: initialCategory?.accentColor ?? '#1E3A8A',
     status: 'LIVE',
   });
   const [el, setEl] = useState<EligibilityForm>({ audience: [], classLevels: [], examIds: [], minAge: '', maxAge: '' });
@@ -910,7 +972,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
   const handleSavePreset = () => {
     const trimmed = presetName.trim();
     if (!trimmed) return;
-    const { titleEn: _te, titleHi: _th, startsAt: _sa, ...rest } = f;
+    const { titleEn: _te, titleHi: _th, startsAt: _sa, regOpensAt: _ro, ...rest } = f;
     const next: StakeDuelPreset = {
       id: String(Date.now()),
       name: trimmed,
@@ -933,6 +995,8 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     const { eligibility, autoSchedule: presetSchedule, ...settings } = found.data;
     setF((prev) => ({
       ...settings,
+      categoryId: settings.categoryId ?? prev.categoryId,
+      regOpensAt: prev.regOpensAt,
       titleEn: prev.titleEn,
       titleHi: prev.titleHi,
       startsAt: prev.startsAt || defaultScheduledStart(),
@@ -951,8 +1015,10 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     if (found) setPresetNotice(`Deleted preset "${found.name}".`);
   };
 
+  const regOpensAtIso = scheduled && f.regOpensAt ? fromLocalInput(f.regOpensAt) : null;
   const buildPayload = () => {
     return {
+      categoryId: f.categoryId || null,
       titleEn: f.titleEn.trim(),
       titleHi: f.titleHi.trim() || null,
       examId: f.examId || null,
@@ -967,6 +1033,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
       rooms,
       questionCount: qCount,
       secondsPerQuestion: secs,
+      regOpensAt: regOpensAtIso,
       startsAt: scheduledStart || null,
       roomIntervalMinutes: f.timingMode === 'SCHEDULED' ? intervalMin : 0,
       registrationCutoffMinutes: f.timingMode === 'SCHEDULED' ? cutoffMin : 0,
@@ -985,6 +1052,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
       api(request.bulk ? '/v1/admin/paid-duels/bulk' : '/v1/admin/paid-duels', { method: 'POST', json: request.payload }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      void qc.invalidateQueries({ queryKey: ['paid-duel-categories'] });
       void qc.invalidateQueries({ queryKey: ['duel-stats'] });
       onClose();
     },
@@ -1152,6 +1220,20 @@ function CreateModal({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
+      {/* Category & Title & Basic Specs */}
+      <div className="mb-3">
+        <Field label="Room Category" hint="Students see formats grouped inside their Room Category">
+          <Select value={f.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
+            <option value="">Standalone (no category)</option>
+            {(categories ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.titleEn}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+
       {/* Title & Basic Specs */}
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Title (English)">
@@ -1284,15 +1366,41 @@ function CreateModal({ onClose }: { onClose: () => void }) {
 
       {/* Economy & Payout Calculator */}
       <div className="mt-4 rounded-xl border border-gray-200 p-3.5 space-y-3">
-        <p className="text-xs font-bold uppercase tracking-wide text-gray-600">Entry and prizes</p>
-        <div className="grid gap-3 md:grid-cols-2">
+        <p className="text-xs font-bold uppercase tracking-wide text-gray-600">Entry, commission & prizes</p>
+        <div className="grid gap-3 md:grid-cols-3">
           <Field label="Entry fee per player (coins)">
             <Input
               type="number"
               min={1}
               max={100000}
               value={f.entryCoins}
-              onChange={(e) => set('entryCoins', e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                const nextEntry = Math.round(Number(val) || 0);
+                const feePct = Math.min(50, Math.max(0, Number(commissionFeePct) || 0));
+                const nextPool = nextEntry * playersPerSide * 2;
+                const nextPrize = snapPrizeToPlayers(nextPool, (100 - feePct) / 100, playersPerSide);
+                setF((prev) => ({ ...prev, entryCoins: val, prizeCoins: String(nextPrize) }));
+                setBulkPrize(String(Math.max(0, Math.floor((nextEntry * 2 * (100 - feePct)) / 100))));
+              }}
+            />
+          </Field>
+          <Field label="Commission Fee (%)" hint="Sets pool split; configurable per batch">
+            <Input
+              type="number"
+              min={0}
+              max={50}
+              step="0.5"
+              value={commissionFeePct}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCommissionFeePct(val);
+                const feePct = Math.min(50, Math.max(0, Number(val) || 0));
+                const ratio = (100 - feePct) / 100;
+                const nextPrize = snapPrizeToPlayers(totalPool, ratio, playersPerSide);
+                setF((prev) => ({ ...prev, prizeCoins: String(nextPrize) }));
+                setBulkPrize(String(Math.max(0, Math.floor((entry * 2 * ratio)))));
+              }}
             />
           </Field>
           {isBulk ? (
@@ -1320,9 +1428,10 @@ function CreateModal({ onClose }: { onClose: () => void }) {
               <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                 {(
                   [
-                    [0.75, '75%'],
-                    [0.9, '90%'],
-                    [1, '100%'],
+                    [0.75, '25% fee'],
+                    [0.85, '15% fee'],
+                    [0.9, '10% fee'],
+                    [1, '0% fee'],
                   ] as const
                 ).map(([pct, label]) => (
                   <Button
@@ -1330,7 +1439,10 @@ function CreateModal({ onClose }: { onClose: () => void }) {
                     size="sm"
                     variant="secondary"
                     className="min-h-8 px-2.5 py-1 text-xs"
-                    onClick={() => set('prizeCoins', String(snapPrizeToPlayers(totalPool, pct, playersPerSide)))}
+                    onClick={() => {
+                      setCommissionFeePct(String(Math.round((1 - pct) * 100)));
+                      set('prizeCoins', String(snapPrizeToPlayers(totalPool, pct, playersPerSide)));
+                    }}
                   >
                     {label} ({snapPrizeToPlayers(totalPool, pct, playersPerSide)} 🪙)
                   </Button>
@@ -1551,7 +1663,12 @@ function CreateModal({ onClose }: { onClose: () => void }) {
 
 function EditModal({ offer, onClose }: { offer: AdminPaidDuelOfferDto; onClose: () => void }) {
   const qc = useQueryClient();
+  const editPlayersPerSide = offer.playersPerSide || TEAM_SIZE_PLAYERS[offer.teamSize ?? '1vs1'] || 1;
   const { data: tax } = useTaxonomy();
+  const { data: categories } = useQuery({
+    queryKey: ['paid-duel-categories'],
+    queryFn: () => api<AdminDuelCategoryDto[]>('/v1/admin/paid-duels/categories'),
+  });
   const [teamRules, setTeamRules] = useState<PaidDuelTeamRules>(offer.teamRules ?? { allowedVacancies: 1, fillWithBots: false });
   const [autoSchedule, setAutoSchedule] = useState<AutomaticSchedule>({
     autoReplenish: Boolean(offer.autoReplenish),
@@ -1560,6 +1677,7 @@ function EditModal({ offer, onClose }: { offer: AdminPaidDuelOfferDto; onClose: 
   });
 
   const [f, setF] = useState({
+    categoryId: offer.categoryId ?? '',
     titleEn: offer.titleEn,
     entryCoins: String(offer.entryCoins),
     prizeCoins: String(offer.prizeCoins),
@@ -1591,6 +1709,7 @@ function EditModal({ offer, onClose }: { offer: AdminPaidDuelOfferDto; onClose: 
       api(`/v1/admin/paid-duels/${offer.id}`, { method: 'PATCH', json: payload }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      void qc.invalidateQueries({ queryKey: ['paid-duel-categories'] });
       void qc.invalidateQueries({ queryKey: ['duel-stats'] });
       onClose();
     },
@@ -1622,6 +1741,7 @@ function EditModal({ offer, onClose }: { offer: AdminPaidDuelOfferDto; onClose: 
       return;
     }
     const payload = {
+      categoryId: f.categoryId || null,
       titleEn: f.titleEn.trim(),
       entryCoins: Number(f.entryCoins),
       prizeCoins: Number(f.prizeCoins),
@@ -1686,6 +1806,19 @@ function EditModal({ offer, onClose }: { offer: AdminPaidDuelOfferDto; onClose: 
           {roomNote}
         </p>
       )}
+
+      <div className="mb-3">
+        <Field label="Room Category">
+          <Select value={f.categoryId} onChange={(e) => setF({ ...f, categoryId: e.target.value })}>
+            <option value="">Standalone (no category)</option>
+            {(categories ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.titleEn}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="Title (English)">
@@ -1806,19 +1939,83 @@ function EditModal({ offer, onClose }: { offer: AdminPaidDuelOfferDto; onClose: 
         )}
 
         <fieldset className="rounded-xl border border-gray-200 p-4">
-          <legend className="px-1 text-sm font-semibold text-gray-900">Entry and play terms</legend>
+          <legend className="px-1 text-sm font-semibold text-gray-900">Entry, commission &amp; play terms</legend>
           <p className="mb-3 text-xs text-gray-600">These changes apply to unbooked and future rooms. Cancel and refund booked rooms before changing their entry or play terms.</p>
-          <div className="grid grid-cols-2 gap-3">
-            {([
-              ['entryCoins', 'Entry coins per player', 1, 100_000],
-              ['prizeCoins', 'Total winning pool', 0, 800_000],
-              ['questionCount', 'Questions', 3, 15],
-              ['secondsPerQuestion', 'Seconds per question', 5, 90],
-            ] as const).map(([key, label, min, max]) => (
-              <Field key={key} label={label}>
-                <Input type="number" min={min} max={max} value={f[key]} onChange={(event) => setF({ ...f, [key]: event.target.value })} />
-              </Field>
-            ))}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Field label="Entry coins per player">
+              <Input
+                type="number"
+                min={1}
+                max={100_000}
+                value={f.entryCoins}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  const nextEntry = Math.round(Number(val) || 0);
+                  const oldEntry = Math.round(Number(f.entryCoins) || 0);
+                  const oldPool = oldEntry * editPlayersPerSide * 2;
+                  const oldPrize = Math.round(Number(f.prizeCoins) || 0);
+                  const ratio = oldPool > 0 ? Math.min(1, Math.max(0, oldPrize / oldPool)) : 0.9;
+                  const nextPool = nextEntry * editPlayersPerSide * 2;
+                  const nextPrize = snapPrizeToPlayers(nextPool, ratio, editPlayersPerSide);
+                  setF({ ...f, entryCoins: val, prizeCoins: String(nextPrize) });
+                }}
+              />
+            </Field>
+            <Field label="Commission fee %">
+              <Input
+                type="number"
+                min={0}
+                max={50}
+                step="0.5"
+                value={(() => {
+                  const e = Math.round(Number(f.entryCoins) || 0);
+                  const p = Math.round(Number(f.prizeCoins) || 0);
+                  const pool = e * editPlayersPerSide * 2;
+                  return pool > 0 ? String(Math.max(0, Math.round(((pool - p) / pool) * 1000) / 10)) : '0';
+                })()}
+                onChange={(event) => {
+                  const feePct = Math.min(50, Math.max(0, Number(event.target.value) || 0));
+                  const e = Math.round(Number(f.entryCoins) || 0);
+                  const pool = e * editPlayersPerSide * 2;
+                  const nextPrize = snapPrizeToPlayers(pool, (100 - feePct) / 100, editPlayersPerSide);
+                  setF({ ...f, prizeCoins: String(nextPrize) });
+                }}
+              />
+            </Field>
+            <Field label="Total winning pool">
+              <Input type="number" min={0} max={800_000} value={f.prizeCoins} onChange={(event) => setF({ ...f, prizeCoins: event.target.value })} />
+            </Field>
+            <Field label="Questions">
+              <Input type="number" min={3} max={15} value={f.questionCount} onChange={(event) => setF({ ...f, questionCount: event.target.value })} />
+            </Field>
+            <Field label="Seconds per question">
+              <Input type="number" min={5} max={90} value={f.secondsPerQuestion} onChange={(event) => setF({ ...f, secondsPerQuestion: event.target.value })} />
+            </Field>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs">
+            {(
+              [
+                [0, '0% fee'],
+                [5, '5% fee'],
+                [10, '10% fee'],
+                [15, '15% fee'],
+              ] as const
+            ).map(([feePct, label]) => {
+              const e = Math.round(Number(f.entryCoins) || 0);
+              const pool = e * editPlayersPerSide * 2;
+              const nextPrize = snapPrizeToPlayers(pool, (100 - feePct) / 100, editPlayersPerSide);
+              return (
+                <Button
+                  key={label}
+                  size="sm"
+                  variant="secondary"
+                  className="min-h-8 px-2.5 py-1 text-xs"
+                  onClick={() => setF({ ...f, prizeCoins: String(nextPrize) })}
+                >
+                  {label} ({nextPrize} 🪙)
+                </Button>
+              );
+            })}
           </div>
         </fieldset>
         {offer.teamSize !== '1vs1' && <TeamRuleFields rules={teamRules} onChange={setTeamRules} scheduled={f.timingMode === 'SCHEDULED'} />}

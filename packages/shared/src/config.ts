@@ -37,6 +37,21 @@ export const CONFIG_REGISTRY = {
     }),
     default: { provider: 'MOCK', upiEnabled: true, cardsEnabled: true, netbankingEnabled: true, razorpayKeyId: '', razorpayKeySecret: '', razorpayWebhookSecret: '' },
   },
+  'payments.manualUpi': {
+    label: 'Manual UPI checkout',
+    description: 'Fallback for coin top-ups when Razorpay is inactive. Generate an order-specific QR from the receiving UPI ID. Finance reviews each reference before coins are credited.',
+    public: false,
+    schema: z.object({
+      enabled: z.boolean(),
+      upiId: z.string().trim().max(100),
+      payeeName: z.string().trim().max(80),
+      reviewHours: z.number().int().min(1).max(72),
+    }).refine((value) => !value.enabled || (/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$/.test(value.upiId) && value.payeeName.length >= 2), {
+      message: 'Enter a receiving UPI ID and payee name before enabling manual UPI.',
+      path: ['upiId'],
+    }),
+    default: { enabled: false, upiId: '', payeeName: '', reviewHours: 4 },
+  },
   'policy.money': {
     label: 'Money model',
     description: 'Global switches for paid entry and cash rewards. Tournament settings cannot exceed these.',

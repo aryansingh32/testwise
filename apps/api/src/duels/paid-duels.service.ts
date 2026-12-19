@@ -34,6 +34,7 @@ import { minimumTeamHumans, roomTeams, teamPrize, teamRules } from './paid-team-
 
 export const PAID_ROOM_CANCELLED_CHANNEL = 'paid:room_cancelled';
 export const PAID_ROOM_UPDATED_CHANNEL = 'paid:room_updated';
+export const PAID_ROOM_LOBBY_CHANNEL = 'paid:room_lobby';
 
 type Tx = Prisma.TransactionClient;
 
@@ -52,6 +53,12 @@ export type PaidRoomUpdatedListener = (
   userId: string,
   payload: PaidDuelRoomSummaryDto & { message?: string },
 ) => void;
+
+export type PaidRoomLobbyListener = (payload: {
+  roomId: string;
+  offerId: string;
+  categoryId: string | null;
+}) => void;
 
 export interface PaidOffersFilter {
   mine?: boolean;
@@ -111,6 +118,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger('PaidDuels');
   private readonly roomCancelledListeners: PaidRoomCancelledListener[] = [];
   private readonly roomUpdatedListeners: PaidRoomUpdatedListener[] = [];
+  private readonly roomLobbyListeners: PaidRoomLobbyListener[] = [];
   private scheduler?: AdaptiveScheduler;
 
   constructor(
@@ -169,6 +177,18 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           }
         }
       });
+      void this.redis.subscribe(PAID_ROOM_LOBBY_CHANNEL, (raw) => {
+        const evt = raw as { roomId?: string; offerId?: string; categoryId?: string | null } | null;
+        if (evt?.roomId && evt.offerId) {
+          for (const cb of [...this.roomLobbyListeners]) {
+            try {
+              cb({ roomId: evt.roomId, offerId: evt.offerId, categoryId: evt.categoryId ?? null });
+            } catch (e) {
+              this.logger.warn(`roomLobby redis listener failed: ${(e as Error).message}`);
+            }
+          }
+        }
+      });
     }
   }
 
@@ -190,6 +210,28 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       const idx = this.roomUpdatedListeners.indexOf(cb);
       if (idx >= 0) this.roomUpdatedListeners.splice(idx, 1);
     };
+  }
+
+  onRoomLobby(cb: PaidRoomLobbyListener): () => void {
+    this.roomLobbyListeners.push(cb);
+    return () => {
+      const idx = this.roomLobbyListeners.indexOf(cb);
+      if (idx >= 0) this.roomLobbyListeners.splice(idx, 1);
+    };
+  }
+
+  private notifyRoomLobby(payload: { roomId: string; offerId: string; categoryId: string | null }) {
+    if (typeof this.redis?.publish === 'function' && this.redis.enabled) {
+      void this.redis.publish(PAID_ROOM_LOBBY_CHANNEL, payload).catch(() => undefined);
+      return;
+    }
+    for (const cb of [...this.roomLobbyListeners]) {
+      try {
+        cb(payload);
+      } catch (e) {
+        this.logger.warn(`roomLobby listener failed: ${(e as Error).message}`);
+      }
+    }
   }
 
   private notifyRoomCancelled(userId: string, payload: { duelId: string | null; roomId: string; message: string; refunded?: boolean }) {
@@ -660,7 +702,53 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     if (offer.teamSize > 1 && (!seatInput?.roomId || !seatInput.side)) {
       throw new BadRequestException('Choose a team seat in a room before registering');
     }
-    if (offer.teamSize <= 1 && seatInput) seatInput = { roomId: seatInput.roomId, expectedEntryCoins: seatInput.expectedEntryCoins };
+    if (seatInput?.idempotencyKey && typeof this.prisma.duelBookingAttempt?.findUnique === 'function') {
+      const prevAttempt = await this.prisma.duelBookingAttempt.findUnique({
+        where: { userId_idempotencyKey: { userId, idempotencyKey: seatInput.idempotencyKey } },
+      });
+      if (prevAttempt?.status === 'CONFIRMED') {
+        const existingRoom = await this.prisma.duelRoom.findUnique({
+          where: { id: prevAttempt.roomId },
+          include: { seats: true },
+        });
+        if (existingRoom) {
+          const seats = existingRoom.seats.filter((s) => s.cycle === existingRoom.cycle);
+          const mySeat = seats.find((s) => s.userId === userId);
+          const walletState = await this.wallet.wallet(userId).catch(() => null);
+          return {
+            roomId: existingRoom.id,
+            seq: existingRoom.seq,
+            status: existingRoom.status === 'MATCHED' ? 'MATCHED' : 'WAITING',
+            teamSize: playersToTeamSize(existingRoom.teamSize),
+            side: (mySeat?.side === 'B' || prevAttempt.side === 'B') ? 'B' : 'A',
+            slotNumber: mySeat?.slotNumber ?? prevAttempt.slotNumber ?? 1,
+            seatsFilled: seats.length,
+            seatsTotal: existingRoom.teamSize * 2,
+            duelId: existingRoom.duelId ?? prevAttempt.duelId ?? null,
+            startsAt: existingRoom.startsAt?.toISOString() ?? null,
+            waitingUntil: existingRoom.waitingUntil?.toISOString() ?? null,
+            balanceAfter: walletState?.available ?? 0,
+          };
+        }
+      } else if (prevAttempt?.status === 'FAILED') {
+        throw new ConflictException({
+          code: prevAttempt.failureCode ?? 'BOOKING_FAILED',
+          message: prevAttempt.failureMessage ?? 'This booking attempt already failed. Please review availability and retry.',
+        });
+      }
+    }
+    if (offer.teamSize <= 1 && seatInput) {
+      seatInput = {
+        roomId: seatInput.roomId,
+        side: seatInput.side,
+        slotNumber: seatInput.slotNumber,
+        expectedEntryCoins: seatInput.expectedEntryCoins,
+        expectedPrizeCoins: seatInput.expectedPrizeCoins,
+        expectedStartsAt: seatInput.expectedStartsAt,
+        idempotencyKey: seatInput.idempotencyKey,
+        confirmTerms: seatInput.confirmTerms,
+      };
+    }
     if (user.status !== 'ACTIVE') throw new ForbiddenException('Your account cannot join duels');
     const minor = isMinor(user, age.adultAge);
     // Real-money coins can never fund a minor's entry, whatever the admin setting says.
@@ -675,6 +763,44 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           if (typeof tx.$executeRaw === 'function') {
             await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`stake-duel-join:${userId}`}, 0))`;
           }
+          // Re-check inside serialized user lock so concurrent identical double-submits replay cleanly.
+          const attemptRepo = (tx as unknown as { duelBookingAttempt?: typeof tx.duelBookingAttempt }).duelBookingAttempt ?? this.prisma.duelBookingAttempt;
+          if (seatInput?.idempotencyKey && typeof attemptRepo?.findUnique === 'function') {
+            const lockedAttempt = await attemptRepo.findUnique({
+              where: { userId_idempotencyKey: { userId, idempotencyKey: seatInput.idempotencyKey } },
+            });
+            if (lockedAttempt?.status === 'CONFIRMED') {
+              const roomRepo = (tx as unknown as { duelRoom?: typeof tx.duelRoom }).duelRoom ?? this.prisma.duelRoom;
+              const existingRoom = await roomRepo.findUnique({
+                where: { id: lockedAttempt.roomId },
+                include: { seats: true },
+              });
+              if (existingRoom) {
+                const seats = (existingRoom.seats ?? []).filter((s) => s.cycle === existingRoom.cycle);
+                const mySeat = seats.find((s) => s.userId === userId);
+                const walletState = await this.wallet.wallet(userId).catch(() => null);
+                return {
+                  roomId: existingRoom.id,
+                  seq: existingRoom.seq,
+                  status: (existingRoom.status === 'MATCHED' ? 'MATCHED' : 'WAITING') as 'MATCHED' | 'WAITING',
+                  teamSize: playersToTeamSize(existingRoom.teamSize),
+                  side: ((mySeat?.side === 'B' || lockedAttempt.side === 'B') ? 'B' : 'A') as 'A' | 'B',
+                  slotNumber: mySeat?.slotNumber ?? lockedAttempt.slotNumber ?? 1,
+                  seatsFilled: seats.length,
+                  seatsTotal: existingRoom.teamSize * 2,
+                  duelId: existingRoom.duelId ?? lockedAttempt.duelId ?? null,
+                  startsAt: existingRoom.startsAt?.toISOString() ?? null,
+                  waitingUntil: existingRoom.waitingUntil?.toISOString() ?? null,
+                  balanceAfter: walletState?.available ?? 0,
+                };
+              }
+            } else if (lockedAttempt?.status === 'FAILED') {
+              throw new ConflictException({
+                code: lockedAttempt.failureCode ?? 'BOOKING_FAILED',
+                message: lockedAttempt.failureMessage ?? 'This booking attempt already failed. Please review availability and retry.',
+              });
+            }
+          }
           const active = await this.countActiveRoomsForUser(userId, tx);
           if (active >= p.maxActiveRoomsPerUser) throw new ConflictException('Finish your current coin duel first');
           const today = await this.wallet.duelEntriesToday(userId, istDayStart(), tx);
@@ -683,12 +809,42 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           }
           return this.takeSeat(tx, offer, userId, source, p.waitMinutes, p.readySeconds, seatInput);
         });
+        this.notifyRoomLobby({ roomId: res.roomId, offerId: offer.id, categoryId: offer.categoryId ?? null });
         wakeBackgroundJob('paid-duels-sweep', this.redis);
         wakeBackgroundJob('duels-matchmake', this.redis);
         return res;
       } catch (e) {
         // Two students racing for the same seat: one loses the conditional update/lock and tries the next room/slot.
         if (e instanceof SeatTaken) continue;
+        if (seatInput?.idempotencyKey && seatInput?.roomId && typeof this.prisma.duelBookingAttempt?.findUnique === 'function') {
+          const msg = e instanceof Error ? e.message : 'Unable to complete booking';
+          const failCode = e instanceof ConflictException ? 'CONFLICT' : e instanceof ForbiddenException ? 'FORBIDDEN' : 'BAD_REQUEST';
+          const currentAttempt = await this.prisma.duelBookingAttempt.findUnique({
+            where: { userId_idempotencyKey: { userId, idempotencyKey: seatInput.idempotencyKey } },
+          }).catch(() => null);
+          if (!currentAttempt) {
+            await this.prisma.duelBookingAttempt.create({
+              data: {
+                userId,
+                roomId: seatInput.roomId,
+                idempotencyKey: seatInput.idempotencyKey,
+                expectedEntryCoins: seatInput.expectedEntryCoins ?? offer.entryCoins,
+                expectedPrizeCoins: seatInput.expectedPrizeCoins ?? null,
+                expectedStartsAt: seatInput.expectedStartsAt ? new Date(seatInput.expectedStartsAt) : null,
+                side: seatInput.side ?? null,
+                slotNumber: seatInput.slotNumber ?? null,
+                status: 'FAILED',
+                failureCode: failCode,
+                failureMessage: msg.slice(0, 240),
+              },
+            }).catch(() => undefined);
+          } else if (currentAttempt.status !== 'CONFIRMED') {
+            await this.prisma.duelBookingAttempt.updateMany({
+              where: { id: currentAttempt.id, status: { not: 'CONFIRMED' } },
+              data: { status: 'FAILED', failureCode: failCode, failureMessage: msg.slice(0, 240) },
+            }).catch(() => undefined);
+          }
+        }
         throw e;
       }
     }
@@ -856,8 +1012,22 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       ...(tx.duelRoomSeat ? { include: { seats: true } } : {}),
     }) as (RoomLike & { offerId: string }) | null;
     if (!room || room.offerId !== offer.id) throw new NotFoundException('Room not found for this duel');
+    const regOpensAt = (offer as DuelOffer & { regOpensAt?: Date | null }).regOpensAt;
+    if (regOpensAt && now.getTime() < regOpensAt.getTime()) {
+      throw new BadRequestException('Registration has not opened yet for this room.');
+    }
     if (seatInput?.expectedEntryCoins != null && room.entryCoins !== seatInput.expectedEntryCoins) {
       throw new ConflictException('The entry cost changed. Refresh the room and confirm the new cost.');
+    }
+    if (seatInput?.expectedPrizeCoins != null && room.prizeCoins !== seatInput.expectedPrizeCoins) {
+      throw new ConflictException('The reward pool changed while you were reviewing. Refresh the room and confirm the updated reward.');
+    }
+    if (seatInput?.expectedStartsAt !== undefined) {
+      const expectedMs = seatInput.expectedStartsAt ? new Date(seatInput.expectedStartsAt).getTime() : null;
+      const actualMs = room.startsAt ? room.startsAt.getTime() : null;
+      if ((expectedMs == null) !== (actualMs == null) || (expectedMs != null && actualMs != null && Math.abs(expectedMs - actualMs) > 1000)) {
+        throw new ConflictException('The scheduled start time changed while you were reviewing. Refresh and confirm the updated schedule.');
+      }
     }
 
 
@@ -936,6 +1106,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     }
 
     const hold = await this.wallet.holdDuelEntry(tx, userId, room.id, activeCycle, room.entryCoins, source);
+    let createdSeatId: string | null = null;
     if (tx.duelRoomSeat) {
       if (existingSeats.length && !(room.seats ?? []).some((s) => s.cycle === activeCycle)) {
         await tx.duelRoomSeat.createMany({
@@ -945,7 +1116,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           skipDuplicates: true,
         });
       }
-      await tx.duelRoomSeat.create({
+      const createdSeat = await tx.duelRoomSeat.create({
         data: {
           roomId: room.id,
           cycle: activeCycle,
@@ -954,6 +1125,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           userId,
         },
       });
+      createdSeatId = createdSeat?.id ?? null;
     }
 
     const allSeats: SeatRowLike[] = [
@@ -984,6 +1156,31 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           duelId: duel.id,
         },
       });
+      if (tx.duelBookingAttempt && seatInput?.idempotencyKey) {
+        await tx.duelBookingAttempt.upsert({
+          where: { userId_idempotencyKey: { userId, idempotencyKey: seatInput.idempotencyKey } },
+          create: {
+            userId,
+            roomId: room.id,
+            idempotencyKey: seatInput.idempotencyKey,
+            expectedEntryCoins: room.entryCoins,
+            expectedPrizeCoins: room.prizeCoins,
+            expectedStartsAt: room.startsAt ?? null,
+            side: chosenSide,
+            slotNumber: chosenSlot,
+            status: 'CONFIRMED',
+            seatId: createdSeatId,
+            duelId: duel.id,
+          },
+          update: {
+            status: 'CONFIRMED',
+            seatId: createdSeatId,
+            duelId: duel.id,
+            side: chosenSide,
+            slotNumber: chosenSlot,
+          },
+        });
+      }
       return {
         roomId: room.id,
         seq: room.seq ?? 1,
@@ -1012,6 +1209,31 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
         duelId: null,
       },
     });
+    if (tx.duelBookingAttempt && seatInput?.idempotencyKey) {
+      await tx.duelBookingAttempt.upsert({
+        where: { userId_idempotencyKey: { userId, idempotencyKey: seatInput.idempotencyKey } },
+        create: {
+          userId,
+          roomId: room.id,
+          idempotencyKey: seatInput.idempotencyKey,
+          expectedEntryCoins: room.entryCoins,
+          expectedPrizeCoins: room.prizeCoins,
+          expectedStartsAt: room.startsAt ?? null,
+          side: chosenSide,
+          slotNumber: chosenSlot,
+          status: 'CONFIRMED',
+          seatId: createdSeatId,
+          duelId: null,
+        },
+        update: {
+          status: 'CONFIRMED',
+          seatId: createdSeatId,
+          duelId: null,
+          side: chosenSide,
+          slotNumber: chosenSlot,
+        },
+      });
+    }
     return {
       roomId: room.id,
       seq: room.seq ?? 1,
@@ -1223,6 +1445,13 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
         const dto = this.buildRoomSummary(res.updatedRoom, usersMap, uid, res.updatedRoom.offer?.teamRules);
         this.notifyRoomUpdated(uid, { ...dto, message: 'A player left before start — waiting for replacement' });
       }
+    }
+    const leftRoomMeta = await this.prisma.duelRoom.findUnique({
+      where: { id: roomId },
+      select: { offerId: true, offer: { select: { categoryId: true } } },
+    }).catch(() => null);
+    if (leftRoomMeta) {
+      this.notifyRoomLobby({ roomId, offerId: leftRoomMeta.offerId, categoryId: leftRoomMeta.offer?.categoryId ?? null });
     }
     wakeBackgroundJob('paid-duels-sweep', this.redis);
     wakeBackgroundJob('duels-matchmake', this.redis);
@@ -1502,7 +1731,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       }
       const c = await tx.duelRoom.updateMany({
         where: { id: roomId, status: { in: ['OPEN', 'WAITING', 'MATCHED', 'ACTIVE'] } },
-        data: { status: 'CANCELLED', cancelReason: reason, settledAt: new Date(), waitingUntil: null, readyBy: null },
+        data: { status: 'CANCELLED', cancelReason: reason, cancelledAt: new Date(), settledAt: new Date(), waitingUntil: null, readyBy: null },
       });
       if (!c.count) return null;
       const humanIds = this.humanUserIdsForRoom(fresh);
@@ -1547,6 +1776,11 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           ?.catch(() => undefined);
         this.notifyRoomCancelled(uid, { duelId: res.fresh.duelId ?? null, roomId, message, refunded: true });
       }
+      this.notifyRoomLobby({
+        roomId,
+        offerId: (res.fresh as unknown as { offerId?: string }).offerId ?? '',
+        categoryId: (res.fresh as unknown as { offer?: { categoryId?: string | null } }).offer?.categoryId ?? null,
+      });
     }
     return { ok: !!res };
   }
@@ -1855,6 +2089,8 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       eligibility,
       format,
       teamSize,
+      categoryId,
+      regOpensAt,
       startsAt,
       roomIntervalMinutes,
       registrationCutoffMinutes,
@@ -1884,6 +2120,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       const o = await tx.duelOffer.create({
         data: {
           ...rest,
+          categoryId: categoryId || null,
           teamSize: playersPerSide,
           titleHi: rest.titleHi || null,
           examId: rest.examId || null,
@@ -1894,6 +2131,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           difficulty: rest.difficulty || null,
           language: language && language !== 'BILINGUAL' ? language : language === 'BILINGUAL' ? 'HI' : null,
           format: (format as Prisma.DuelOfferCreateInput['format']) || 'QUICK_BATTLE',
+          regOpensAt: regOpensAt ? new Date(regOpensAt) : null,
           startsAt: baseStartsAt,
           roomIntervalMinutes: intervalMinutes,
           registrationCutoffMinutes: registrationCutoffMinutes ?? 0,
@@ -1955,6 +2193,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
           }
           const o = await tx.duelOffer.create({
             data: {
+              categoryId: input.categoryId || null,
               titleEn: input.titleEn,
               titleHi: input.titleHi || null,
               examId: input.examId || null,
@@ -1970,6 +2209,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
               prizeCoins,
               questionCount: input.questionCount,
               secondsPerQuestion: input.secondsPerQuestion,
+              regOpensAt: input.regOpensAt ? new Date(input.regOpensAt) : null,
               startsAt: windowStart,
               roomIntervalMinutes: input.roomIntervalMinutes ?? 0,
               registrationCutoffMinutes: input.registrationCutoffMinutes ?? 0,
@@ -2017,6 +2257,8 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
       eligibility,
       format,
       language,
+      categoryId,
+      regOpensAt,
       startsAt,
       roomIntervalMinutes,
       registrationCutoffMinutes,
@@ -2060,6 +2302,8 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
         where: { id },
         data: {
           ...rest,
+          ...(categoryId !== undefined && { categoryId: categoryId || null }),
+          ...(regOpensAt !== undefined && { regOpensAt: regOpensAt ? new Date(regOpensAt) : null }),
           ...(startsAt !== undefined && { startsAt: nextStartsAt }),
           ...(roomIntervalMinutes !== undefined && { roomIntervalMinutes }),
           ...(registrationCutoffMinutes !== undefined && { registrationCutoffMinutes }),
@@ -2258,6 +2502,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
         return {
           id: r.id,
           seq: r.seq,
+          title: (r as unknown as { title?: string | null }).title ?? null,
           status: r.status,
           teamSize: playersToTeamSize(rPlayers),
           playersPerSide: rPlayers,
@@ -2280,6 +2525,7 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
 
       return {
         id: o.id,
+        categoryId: o.categoryId ?? null,
         titleEn: o.titleEn,
         titleHi: o.titleHi,
         teamSize: playersToTeamSize(playersPerSide),

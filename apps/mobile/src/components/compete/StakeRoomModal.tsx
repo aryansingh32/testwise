@@ -636,24 +636,6 @@ export function StakeRoomModal({
                     }
                     style={{ flex: 1 }}
                   />
-                  {canLeave && (
-                    <Button
-                      title={t('coinDuels.leaveAndRefund')}
-                      variant="secondary"
-                      theme={arena}
-                      loading={leaveMut.isPending}
-                      onPress={() => {
-                        const side = activeRoom.mySeat?.side;
-                        if (side && activeRoom.departureCancels?.[side]) {
-                          Alert.alert(t('coinDuels.leaveAndRefund'), t('coinDuels.leaveDisbands'), [
-                            { text: t('common.cancel'), style: 'cancel' },
-                            { text: t('coinDuels.leaveAndRefund'), style: 'destructive', onPress: () => leaveMut.mutate(activeRoom.id) },
-                          ]);
-                        } else leaveMut.mutate(activeRoom.id);
-                      }}
-                      style={{ flex: 1 }}
-                    />
-                  )}
                 </View>
               </View>
             ) : offer.myRoom ? (
