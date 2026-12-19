@@ -50,7 +50,7 @@ export default function PracticeSessionScreen() {
   const [hintText, setHintText] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
-  const qStartRef = useRef<number>(Date.now());
+  const qStartRef = useRef(0);
   const initOnceRef = useRef(false);
 
   const loadOrCreate = async () => {

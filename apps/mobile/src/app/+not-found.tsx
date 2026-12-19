@@ -8,5 +8,5 @@ export default function NotFound() {
   const { t } = useTranslation();
   const { user } = useSession();
   usePetPage({ route: '/+not-found', pageKey: 'not_found', mode: 'blocked' });
-  return <Screen><StateView icon="compass-outline" title={t('common.pageNotFound')} action={t('common.back')} onAction={() => router.replace(user?.onboarded ? '/home' : user ? '/onboarding' : '/intro')} /></Screen>;
+  return <Screen><StateView icon="compass-outline" title={t('common.pageNotFound')} action={t(user?.onboarded ? 'common.returnHome' : user ? 'common.returnToSetup' : 'common.returnToSignIn')} onAction={() => router.replace(user?.onboarded ? '/home' : user ? '/onboarding' : '/login')} /></Screen>;
 }

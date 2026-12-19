@@ -24,7 +24,6 @@ import {
   Menu,
   MessageSquare,
   Monitor,
-  MoreVertical,
   Network,
   PieChart,
   Search,
@@ -108,6 +107,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Gau
       { to: '/users', label: 'Students', icon: Users, perm: 'users.read', exact: true },
       { to: '/support', label: 'Support & FAQs', icon: LifeBuoy, perm: 'support.read' },
       { to: '/notifications', label: 'Notifications', icon: Megaphone, perm: 'support.read' },
+      { to: '/announcements', label: 'Announcements', icon: MessageSquare, perm: 'support.read' },
       { to: '/pet-studio', label: 'Pet Studio', icon: Zap, perm: 'config.read' },
       { to: '/settings', label: 'Settings', icon: Settings, perm: 'config.read' },
     ],
@@ -158,6 +158,7 @@ const PAGE_PERMISSIONS: [RegExp, string][] = [
   [/^\/compete(\/|$)/, 'analytics.read'],
   [/^\/proctoring(\/|$)/, 'proctor.view'],
   [/^\/(support|notifications|announcements)(\/|$)/, 'support.read'],
+  [/^\/users\/intelligence(\/|$)/, 'analytics.read'],
   [/^\/users(\/|$)/, 'users.read'],
   [/^\/pet-studio(\/|$)/, 'config.read'],
   [/^\/settings(\/|$)/, 'config.read'],
@@ -167,7 +168,6 @@ const PAGE_PERMISSIONS: [RegExp, string][] = [
   [/^\/audit(\/|$)/, 'audit.read'],
   // Enterprise pages
   [/^\/security(\/|$)/, 'security.read'],
-  [/^\/users\/intelligence(\/|$)/, 'analytics.read'],
   [/^\/monitoring(\/|$)/, 'monitoring.read'],
   [/^\/business(\/|$)/, 'analytics.read'],
   [/^\/incidents(\/|$)/, 'incidents.read'],
@@ -191,72 +191,109 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const admin = getSession()?.admin;
   const appearance = useAppearance();
   const { pathname } = useLocation();
+  const [search, setSearch] = useState('');
+  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visibleGroups = NAV.flatMap((group) => {
+    const items = group.items.filter((item) => can(item.perm) &&
+      terms.every((term) => `${item.label} ${group.group} ${item.to}`.toLowerCase().includes(term)));
+    return items.length ? [{ ...group, items }] : [];
+  });
+  const matchingPages = visibleGroups.reduce((total, group) => total + group.items.length, 0);
   return (
     <>
-        <div className="flex items-center gap-2 px-5 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 font-extrabold text-ink">T</div>
-          <div>
-            <p className="text-base font-extrabold leading-none text-white">Testwise</p>
-            <p className="text-[10px] font-semibold tracking-widest text-gray-400">CONTROL CENTER</p>
+      <div className="flex items-center gap-2 px-5 py-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 font-extrabold text-ink">T</div>
+        <div>
+          <p className="text-base font-extrabold leading-none text-white">Testwise</p>
+          <p className="text-[10px] font-semibold tracking-widest text-gray-400">CONTROL CENTER</p>
+        </div>
+      </div>
+      <div className="relative mx-3">
+        <Search aria-hidden="true" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" />
+        <input
+          type="search"
+          aria-label="Find a page"
+          placeholder="Find a page"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && search) {
+              event.preventDefault();
+              event.stopPropagation();
+              setSearch('');
+            }
+          }}
+          className="min-h-12 w-full rounded-lg border border-white/25 bg-white/5 py-2 pl-9 pr-3 text-base text-white placeholder:text-slate-300 focus-visible:outline-2 focus-visible:outline-amber-400"
+        />
+      </div>
+      <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+        {terms.length > 0 && (
+          <p role="status" className="px-3 pt-3 text-xs text-slate-300">
+            {matchingPages
+              ? `${matchingPages} matching ${matchingPages === 1 ? 'page' : 'pages'}`
+              : 'No pages match. Try a page name or section.'}
+          </p>
+        )}
+        {visibleGroups.map((g) => (
+          <div key={g.group} className="mt-4">
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">{g.group}</p>
+            {g.items.map((i) => {
+              const active = isNavItemActive(pathname, i.to, i.exact);
+              return (
+                <NavLink
+                  key={i.to}
+                  onClick={() => { setSearch(''); onNavigate?.(); }}
+                  to={i.to}
+                  end={i.exact}
+                  aria-current={active ? 'page' : undefined}
+                  className={cx(
+                    'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-amber-400',
+                    active
+                      ? 'bg-white/15 font-semibold text-white shadow-sm'
+                      : 'text-gray-300 hover:bg-white/5 hover:text-white',
+                  )}
+                >
+                  <i.icon size={16} className="shrink-0" />
+                  {i.label}
+                </NavLink>
+              );
+            })}
           </div>
-        </div>
-        <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 pb-4">
-          {NAV.map((g) => {
-            const items = g.items.filter((i) => can(i.perm));
-            if (!items.length) return null;
-            return (
-              <div key={g.group} className="mt-4">
-                <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-gray-400">{g.group}</p>
-                {items.map((i) => {
-                  const active = isNavItemActive(pathname, i.to, i.exact);
-                  return (
-                    <NavLink
-                      key={i.to}
-                      onClick={onNavigate}
-                      to={i.to}
-                      end={i.exact}
-                      aria-current={active ? 'page' : undefined}
-                      className={cx(
-                        'flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-amber-400',
-                        active
-                          ? 'bg-white/15 font-semibold text-white shadow-sm'
-                          : 'text-gray-300 hover:bg-white/5 hover:text-white',
-                      )}
-                    >
-                      <i.icon size={16} className="shrink-0" />
-                      {i.label}
-                    </NavLink>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </nav>
-        <div className="border-t border-white/10 p-4">
-          <label className="mb-3 flex items-center justify-between gap-2 text-xs text-gray-300">
-            Appearance
-            <select aria-label="Appearance" value={appearance} onChange={(event) => setAppearance(event.target.value as AppearanceMode)} className="min-h-12 rounded-lg border border-white/20 bg-ink px-2 text-xs text-white focus-visible:outline-amber-400">
-              <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
-            </select>
-          </label>
-          <p className="truncate text-sm font-semibold text-white">{admin?.name}</p>
-          <p className="truncate text-xs text-gray-400">{admin?.role.replace('_', ' ')}</p>
-          <button type="button" onClick={() => void logout()} className="mt-3 flex min-h-12 items-center gap-2 text-xs text-gray-300 hover:text-white focus-visible:outline-amber-400">
-            <LogOut size={14} /> Sign out
-          </button>
-        </div>
-          </>
+        ))}
+      </nav>
+      <div className="border-t border-white/10 p-4">
+        <label className="mb-3 flex items-center justify-between gap-2 text-xs text-gray-300">
+          Appearance
+          <select aria-label="Appearance" value={appearance} onChange={(event) => setAppearance(event.target.value as AppearanceMode)} className="min-h-12 rounded-lg border border-white/20 bg-ink px-2 text-xs text-white focus-visible:outline-amber-400">
+            <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <p className="truncate text-sm font-semibold text-white">{admin?.name}</p>
+        <p className="truncate text-xs text-gray-400">{admin?.role.replace('_', ' ')}</p>
+        <button type="button" onClick={() => void logout()} className="mt-3 flex min-h-12 items-center gap-2 text-xs text-gray-300 hover:text-white focus-visible:outline-amber-400">
+          <LogOut size={14} /> Sign out
+        </button>
+      </div>
+    </>
   );
 }
 
 export function Layout() {
-  const [open, setOpen] = useState(false);
+  const [drawerPath, setDrawerPath] = useState<string | null>(null);
   const { pathname } = useLocation();
+  const open = drawerPath === pathname;
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const drawerOpenRef = useRef(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const mainRef = useRef<HTMLElement>(null);
+  const previousPath = useRef(pathname);
+  const followedLink = useRef(false);
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    mainRef.current?.focus();
+  }, [pathname]);
   useEffect(() => {
     if (open) {
       drawerOpenRef.current = true;
@@ -269,7 +306,7 @@ export function Layout() {
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
           e.preventDefault();
-          setOpen(false);
+          setDrawerPath(null);
           return;
         }
         if (e.key === 'Tab') {
@@ -296,7 +333,12 @@ export function Layout() {
     }
     if (drawerOpenRef.current) {
       drawerOpenRef.current = false;
-      menuBtnRef.current?.focus();
+      if (followedLink.current) {
+        followedLink.current = false;
+        mainRef.current?.focus();
+      } else {
+        menuBtnRef.current?.focus();
+      }
     }
     return undefined;
   }, [open]);
@@ -314,7 +356,7 @@ export function Layout() {
           aria-label="Open menu"
           aria-expanded={open}
           aria-controls="mobile-nav-drawer"
-          onClick={() => setOpen(true)}
+          onClick={() => setDrawerPath(pathname)}
           className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-white/10 focus-visible:outline-amber-400"
         >
           <Menu size={20} />
@@ -323,7 +365,7 @@ export function Layout() {
       </header>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerPath(null)} />
           <aside
             ref={drawerRef}
             id="mobile-nav-drawer"
@@ -338,15 +380,15 @@ export function Layout() {
               type="button"
               aria-label="Close menu"
               className="absolute right-2 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-xl text-gray-300 hover:bg-white/10 focus-visible:outline-amber-400"
-              onClick={() => setOpen(false)}
+              onClick={() => setDrawerPath(null)}
             >
               <X size={18} />
             </button>
-            <SidebarContent onNavigate={() => setOpen(false)} />
+            <SidebarContent onNavigate={() => { followedLink.current = true; setDrawerPath(null); }} />
           </aside>
         </div>
       )}
-      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 pt-[72px] sm:p-6 sm:pt-[72px] lg:p-8">
+      <main ref={mainRef} id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 pt-[72px] sm:p-6 sm:pt-[72px] lg:p-8">
         <div className="mx-auto max-w-7xl">
           <PageAccess />
         </div>

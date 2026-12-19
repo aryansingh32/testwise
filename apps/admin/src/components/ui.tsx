@@ -93,7 +93,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
 }
 
 const inputCls =
-  'min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-[#142039] dark:text-slate-100 dark:focus:ring-amber-500/30 dark:disabled:bg-slate-800/60';
+  'min-h-12 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-600 outline-none focus:border-brand-500 focus:ring-2 focus:ring-amber-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60 dark:border-slate-600 dark:bg-[#142039] dark:text-slate-100 dark:placeholder:text-slate-300 dark:focus:ring-amber-500/30 dark:focus-visible:outline-amber-400 dark:disabled:bg-slate-800/60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} {...p} className={cx(inputCls, className)} />;
@@ -286,7 +286,7 @@ export function ErrorBox({ error }: { error: unknown }) {
     <div role="alert" className="tw-motion-feedback rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="min-w-0 flex-1 break-words font-semibold">{message}</p>
-        {requestId && <span className="shrink-0 font-mono text-[11px] opacity-80">ref {requestId}</span>}
+        {requestId && <span className="max-w-full break-all font-mono text-xs opacity-90">ref {requestId}</span>}
       </div>
       {details.length > 0 && (
         <ul className="mt-1 list-disc space-y-0.5 pl-5">
@@ -310,7 +310,7 @@ export function QueryNotice({ error, onRetry, loadingLabel }: { error: unknown; 
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-gray-200 p-10 text-center text-sm text-gray-600">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-gray-200 px-4 py-8 text-center sm:px-8 sm:py-10 text-sm text-gray-600">{children}</div>;
 }
 
 export function Table({ head, children, striped = true }: { head: ReactNode[]; children: ReactNode; striped?: boolean }) {

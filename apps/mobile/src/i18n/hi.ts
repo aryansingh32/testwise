@@ -2,6 +2,11 @@ import type { Translations } from './en';
 
 const hi: Translations = {
   common: {
+    offlineRecovery: 'वाई-फ़ाई या मोबाइल डेटा से जुड़कर फिर कोशिश करें।',
+    serviceRecovery: 'टेस्टवाइज़ यह पेज लोड नहीं कर पाया। थोड़ी देर में फिर कोशिश करें।',
+    returnHome: 'होम पर जाएँ',
+    returnToSetup: 'सेटअप जारी रखें',
+    returnToSignIn: 'साइन-इन पर जाएँ',
     done: 'हो गया',
     close: 'बंद करें',
     pageNotFound: 'यह पेज नहीं मिला',

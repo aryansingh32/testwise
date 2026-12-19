@@ -573,7 +573,7 @@ function Preview({
   return (
     <Card title="Calibrated Animation Preview (10 sequences / 74 frames)">
       <div className="flex flex-wrap items-center gap-6">
-        <div className="flex h-48 w-48 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50">
+        <div className="flex h-48 w-48 max-w-full shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50">
           <div
             className="relative flex items-center justify-center overflow-hidden rounded-lg border border-dashed border-slate-300/70 dark:border-slate-600/70"
             style={{ width: `${stagePx}px`, height: `${stagePx}px` }}
@@ -593,7 +593,7 @@ function Preview({
           </div>
         </div>
 
-        <div className="min-w-0 flex-1 space-y-3">
+        <div className="min-w-0 grow basis-64 space-y-3">
           <div className="flex flex-wrap items-end gap-3">
             <Field label="Animation sequence">
               <Select

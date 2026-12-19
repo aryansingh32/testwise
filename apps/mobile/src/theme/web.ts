@@ -7,7 +7,7 @@ body { height: 100%; height: 100dvh; margin: 0; background: #0B1530; overscroll-
 [role="button"], [role="radio"], [role="checkbox"], [role="tab"], button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 /* 16px inputs: iOS Safari zooms the page on focus for anything smaller. */
 input, textarea, select { font-size: 16px !important; caret-color: #92400E; box-sizing: border-box; min-width: 0; max-width: 100%; }
-input:focus, input:focus-visible, textarea:focus, textarea:focus-visible { outline: none !important; box-shadow: none; }
+input:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; }
 * { scrollbar-width: thin; scrollbar-color: #94A3B8 transparent; }
 a { text-underline-offset: 3px; }
 [data-typography="page"], [data-typography="section"], [role="heading"] { text-wrap: balance; }
@@ -25,8 +25,8 @@ a { text-underline-offset: 3px; }
 :is(button, [role="button"], [role="tab"], [role="radio"], [role="checkbox"]):not([aria-disabled="true"]):not(:disabled):active { filter: brightness(0.9); }
 [aria-disabled="true"] { cursor: default; }
 ::selection { background: #FDE68A; color: #1F2937; }
-input:focus-visible, textarea:focus-visible { outline: 2px solid #92400E; outline-offset: -2px; border-radius: 6px; }
 :focus-visible { outline: 2px solid #B45309 !important; outline-offset: -3px; }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight !important; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

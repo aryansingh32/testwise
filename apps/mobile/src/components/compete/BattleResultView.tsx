@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
-import { useLocalized } from '../../lib/format';
+import { useLocalized, useNow } from '../../lib/format';
 import { useSession } from '../../lib/session';
 import { palette, radius, type Theme } from '../../theme/tokens';
 import { CoinIcon } from '../CoinIcon';
@@ -125,22 +125,7 @@ export function BattleResultView({
     }
   }, [duelId, rec]);
 
-  // Auto-open up to 2 missed questions once loaded so review is actionable right away
-  useEffect(() => {
-    if (!detail?.questions?.length) return;
-    setExpandedMap((prev) => {
-      if (Object.keys(prev).length > 0) return prev;
-      const initial: Record<string, boolean> = {};
-      let opened = 0;
-      for (const q of detail.questions) {
-        if (!q.yourCorrect && opened < 2) {
-          initial[q.questionId] = true;
-          opened += 1;
-        }
-      }
-      return initial;
-    });
-  }, [detail?.questions]);
+  const autoExpanded = detail?.questions.filter((question) => !question.yourCorrect).slice(0, 2).map((question) => question.questionId);
 
   const cardBg = dark ? arenaTheme.surface : '#FFFFFF';
   const cardAltBg = dark ? arenaTheme.surfaceAlt : '#FFFDF7';
@@ -200,14 +185,15 @@ export function BattleResultView({
     router.push(practiceHref as never);
   };
 
+  const rematchDeadline = initialFinished?.rematchAvailableUntil;
+  const now = useNow(rematchDeadline && Boolean(onRequestRematch) ? 1_000 : false);
   const canRematch =
     Boolean(onRequestRematch) &&
     !isPaid &&
     !isGhost &&
     outcome !== 'ABANDONED' &&
     rematchState !== 'declined' &&
-    (!initialFinished?.rematchAvailableUntil ||
-      Date.now() < new Date(initialFinished.rematchAvailableUntil).getTime());
+    (!rematchDeadline || now < Date.parse(rematchDeadline));
 
   const subjectLabel = detail?.subject
     ? L(detail.subject.nameEn, detail.subject.nameHi)
@@ -713,9 +699,9 @@ export function BattleResultView({
               {t('compete.result.reviewMistakes')} ({detail.questions.length})
             </AppText>
             {detail.questions.map((q: DuelResultQuestionReviewDto) => {
-              const isOpen = Boolean(expandedMap[q.questionId]);
+              const isOpen = expandedMap[q.questionId] ?? Boolean(autoExpanded?.includes(q.questionId));
               const toggle = () =>
-                setExpandedMap((prev) => ({ ...prev, [q.questionId]: !prev[q.questionId] }));
+                setExpandedMap((prev) => ({ ...prev, [q.questionId]: !isOpen }));
 
               const yourAnsDisplay =
                 q.type === 'NUMERIC' && q.yourNumeric != null

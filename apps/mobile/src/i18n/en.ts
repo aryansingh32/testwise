@@ -1,5 +1,10 @@
 const en = {
   common: {
+    offlineRecovery: 'Reconnect to Wi-Fi or mobile data, then try again.',
+    serviceRecovery: 'Testwise couldn’t load this page. Try again in a moment.',
+    returnHome: 'Go to Home',
+    returnToSetup: 'Continue setup',
+    returnToSignIn: 'Go to sign-in',
     done: 'Done',
     close: 'Close',
     pageNotFound: 'This page could not be found',

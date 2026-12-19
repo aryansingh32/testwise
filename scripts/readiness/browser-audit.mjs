@@ -233,9 +233,18 @@ try {
     exceptions.length=0;
     await cdp.call('Emulation.setDeviceMetricsOverride', {width,height,deviceScaleFactor:1,mobile:false});
     const port=(app==='mobile'?mobileServer:adminServer).address().port;
+    const previousDocument = await cdp.evaluate('performance.timeOrigin');
     await cdp.call('Page.navigate', {url:`http://127.0.0.1:${port}${path}?audit=${mode}`});
     await pause(900);
-    for (let attempt = 0; attempt < 12 && !(await cdp.evaluate('document.body?.innerText.trim()')); attempt++) await pause(500);
+    const pageIsReady = `performance.timeOrigin !== ${previousDocument}
+      && !!document.body?.innerText.trim()
+      && document.body.innerText.trim() !== 'Loading page…'
+      && !document.querySelector('[data-testid="initial-boot-loader"]')`;
+    let ready = await cdp.evaluate(pageIsReady);
+    for (let attempt = 0; attempt < 40 && !ready; attempt++) {
+      await pause(250);
+      ready = await cdp.evaluate(pageIsReady);
+    }
     if (mode === 'hi') {
       for (let attempt = 0; attempt < 8 && !(await cdp.evaluate(`document.body.innerText.includes('आज की प्रगति')`)); attempt++) await pause(250);
     }
@@ -250,6 +259,7 @@ try {
     const data=await cdp.evaluate(`(() => { const nav=performance.getEntriesByType('navigation')[0], paint=performance.getEntriesByType('paint'); return {text:document.body.innerText,path:location.pathname,lang:document.documentElement.lang,overflow:document.documentElement.scrollWidth>innerWidth+1,calls:window.__auditCalls??[],perf:{fcp:paint.find(e=>e.name==='first-contentful-paint')?.startTime??null,lcp:window.__auditPerf?.lcp??null,cls:window.__auditPerf?.cls??null,inp:window.__auditPerf?.inp??null,load:nav?.loadEventEnd??null,domContentLoaded:nav?.domContentLoadedEventEnd??null,resources:performance.getEntriesByType('resource').length,heap:performance.memory?.usedJSHeapSize??null,nodes:document.querySelectorAll('*').length}} })()`);
     if (app === 'admin' && ['/security','/users/intelligence','/monitoring','/business','/incidents','/runbooks','/maintenance','/alerts','/exports','/gdpr','/payments'].includes(path)) {
       const labels = await cdp.evaluate(`[...document.querySelectorAll('main [role="tab"]')].map(tab=>tab.textContent)`);
+      const startingTab = await cdp.evaluate(`document.querySelector('main [role="tab"][aria-selected="true"]')?.textContent`);
       data.tabChecks = [];
       for (const label of labels) {
         await cdp.evaluate(`(() => { const tab = [...document.querySelectorAll('main [role="tab"]')].find(tab=>tab.textContent === ${JSON.stringify(label)}); tab?.click(); })()`);
@@ -257,10 +267,21 @@ try {
         const state = await cdp.evaluate(`({ text:document.querySelector('main')?.innerText ?? '', overflow:document.documentElement.scrollWidth>innerWidth+1 })`);
         data.tabChecks.push({label, crashed:/Something went wrong on this page|Something went wrong ·/.test(state.text), blank:!state.text.trim(), overflow:state.overflow});
       }
+      if (startingTab && labels.at(-1) !== startingTab) {
+        await cdp.evaluate(`[...document.querySelectorAll('main [role="tab"]')].find(tab=>tab.textContent === ${JSON.stringify(startingTab)})?.click()`);
+        await pause(100);
+      }
     }
     const blank=!data.text.trim();
     const crashed=/Something went wrong on this page|Something went wrong ·/.test(data.text);
     const assertions=[];
+    if (!ready) assertions.push('Page did not render past its initial loading screen');
+    if (data.overflow) {
+      const offenders = await cdp.evaluate(`[...document.querySelectorAll('*')]
+        .map(node => ({ right: node.getBoundingClientRect().right, tag: node.tagName, classes: node.getAttribute('class'), text: node.textContent?.trim().slice(0, 60) }))
+        .filter(node => node.right > innerWidth + 1).sort((a, b) => b.right - a.right).slice(0, 8)`);
+      console.log('Horizontal overflow', app, path, width, JSON.stringify(offenders));
+    }
     for (const tab of data.tabChecks ?? []) if (tab.crashed || tab.blank || tab.overflow) assertions.push(`Tab ${tab.label}: crash=${tab.crashed}, blank=${tab.blank}, overflow=${tab.overflow}`);
     if(app==='mobile' && mode==='guest' && ['/wallet','/settings','/exam/fixture'].includes(path) && data.path!=='/intro') assertions.push('Protected route did not redirect to sign-in');
     if(app==='mobile' && mode==='broken' && data.path!=='/intro') assertions.push('Corrupted session did not recover to sign-in');
@@ -288,7 +309,15 @@ try {
     console.log(`${crashed||blank||exceptions.length||data.overflow||assertions.length?'CHECK':'PASS'} ${app} ${path} ${mode} ${width}px`);
     return result;
   }
-  const mobileRoutes=['/home','/arena','/tests','/store','/profile','/analysis','/mistakes','/notification-settings','/notifications','/settings','/privacy','/duels','/duels/play','/duels/challenge/fixture','/exam/check','/exam/fixture','/orders','/orders/fixture','/result/fixture','/series/fixture','/support','/support/new','/support/fixture','/tournament/fixture','/tournament/fixture/results','/wallet','/wallet/guide','/wallet/redemptions','/wallet/referral','/wallet/reward/fixture','/wallet/rewards','/wallet/topup'];
+  const appRouteRoot = join(root, 'apps/mobile/src/app');
+  const guestRoutes = new Set(['/intro', '/login', '/register', '/phone', '/join']);
+  const mobileRoutes = readdirSync(appRouteRoot, { recursive: true })
+    .filter((file) => file.endsWith('.tsx') && !/(^|\/)(_layout|\+html)\.tsx$/.test(file))
+    .map((file) => '/' + file.replace(/(?:^|\/)\([^/]+\)/g, '').replace(/\.tsx$/, '')
+      .replace(/(^|\/)index$/, '').replace(/\[[^/]+\]/g, 'fixture').replace('\x2bnot-found', 'missing-page').replace(/^\//, ''))
+    .sort();
+  const adminRoutes = ['/', ...Array.from(readFileSync(join(root, 'apps/admin/src/main.tsx'), 'utf8')
+    .matchAll(/<Route path="([^"]+)"/g), ([, path]) => '/' + path.replace(/:[^/]+/g, 'fixture').replace('*', 'missing-page'))];
   const allViewports = [{ width: 320, height: 740 }, { width: 375, height: 812 }, { width: 768, height: 1024 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }, { width: 1680, height: 1050 }];
   const selectedWidths = process.env.AUDIT_WIDTHS?.split(',').map(Number);
   const viewports = selectedWidths?.length ? allViewports.filter((viewport) => selectedWidths.includes(viewport.width)) : allViewports;
@@ -297,7 +326,7 @@ try {
     if(!clicked) throw new Error('Cannot find button: '+text);
     await pause(150);
   }
-  for(const viewport of viewports) for(const route of mobileRoutes) await check('mobile',route,'student',viewport.width,route==='/home'?`home-${viewport.width}`:undefined,false,viewport.height);
+  for(const viewport of viewports) for(const route of mobileRoutes) await check('mobile',route,guestRoutes.has(route) ? 'guest' : route === '/onboarding' ? 'onboarding' : 'student',viewport.width,route==='/home'?`home-${viewport.width}`:undefined,false,viewport.height);
   if (!process.env.AUDIT_ROUTES) {
   await check('mobile','/privacy','student');
   await clickText('Request account deletion');
@@ -313,6 +342,20 @@ try {
   console.log(confirmation&&cancelled&&mutationHandled?'PASS web confirmation, cancellation and mutation error recovery':'CHECK web confirmation interaction');
   }
   for(const route of ['/intro','/login','/register','/phone','/join','/wallet','/settings','/exam/fixture','/missing-page']) await check('mobile',route,'guest');
+  if (process.env.AUDIT_AUTH_KEYBOARD === '1') {
+    const login = await check('mobile', '/login', 'guest', 320, undefined, true, 740);
+    if (login) {
+      const focused = await cdp.evaluate(`(() => {
+        const link = document.querySelector('a[href="/register"]');
+        link?.focus();
+        return document.activeElement === link;
+      })()`);
+      await cdp.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+      await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+      await pause(300);
+      if (!focused || !(await cdp.evaluate(`location.pathname === '/register'`))) login.assertions.push('Enter did not open registration from the account link');
+    }
+  }
   await check('mobile','/onboarding','onboarding',390,'onboarding-mobile');
   if (process.env.AUDIT_ONBOARDING_INTERACTIONS === '1') {
     const choseExam = await cdp.evaluate(`(() => { const option = [...document.querySelectorAll('[role="radio"]')].find(el => el.textContent.includes('I’m preparing for an exam')); if (!option) return false; option.click(); return true; })()`);
@@ -337,14 +380,14 @@ try {
   await check('mobile','/wallet','extreme',390);
   await check('mobile','/wallet','extreme',1440);
   if (!process.env.AUDIT_ROUTES) {
-    await check('mobile','/settings','language-failure');
+    await check('mobile','/settings','language-failure',390,undefined,true);
     const choseHindi = await cdp.evaluate("(() => { const row=[...document.querySelectorAll('[role=radio]')].find((item)=>item.innerText.includes('हिन्दी')); if(!row) return false; row.click(); return true; })()");
     await pause(300);
     const languageFailure = await cdp.evaluate("({lang:document.documentElement.lang,text:document.body.innerText})");
     const languageRecovered = choseHindi && languageFailure.lang === 'en' && languageFailure.text.includes('Fixture preference outage');
     results.push({app:'mobile',path:'/settings',mode:'language-update-failure',width:390,assertions:languageRecovered?[]:['Failed language preference did not roll back and report its error'],crashed:false,blank:false,exceptions:[...exceptions],overflow:false});
     console.log(languageRecovered?'PASS mobile language preference rollback':'CHECK mobile language preference rollback');
-    await check('mobile','/wallet/topup','payment-pending');
+    await check('mobile','/wallet/topup','payment-pending',390,undefined,true);
     const selectedPack = await cdp.evaluate("(() => { const pack=[...document.querySelectorAll('[role=radio]')].find((item)=>item.innerText.includes('Practice pack')); if(!pack) return false; pack.click(); return true; })()");
     const buyOpened = selectedPack && await cdp.evaluate("(() => { const button=[...document.querySelectorAll('[role=button],button')].find((item)=>item.innerText.trim().startsWith('Pay ')); if(!button) return false; button.click(); return true; })()");
     if (buyOpened) {
@@ -359,7 +402,7 @@ try {
   }
   if (!process.env.AUDIT_ROUTES || process.env.AUDIT_ROUTES.split(',').includes('mobile:/home')) {
     await check('mobile','/home','broken');
-    await check('mobile','/home','session-outage');
+    await check('mobile','/home','session-outage',390,undefined,true);
     const beforeSessionRetry = await cdp.evaluate("window.__auditCalls.filter((call)=>call.path==='/v1/me').length");
     await cdp.evaluate("window.__auditMode='session-recovered'");
     await clickText('Try again');
@@ -371,7 +414,7 @@ try {
   }
   await check('mobile','/support','outage');
   if (!process.env.AUDIT_ROUTES) {
-    await check('mobile','/register','register-pref-outage');
+    await check('mobile','/register','register-pref-outage',390,undefined,true);
     const formFilled = await cdp.evaluate(`(() => { const put=(label,value)=>{ const input=document.querySelector('input[aria-label="'+label+'"]'); if(!input) return false; const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; setter.call(input,value); input.dispatchEvent(new Event('input',{bubbles:true})); return true; }; return put('Full name','Study Student')&&put('Email','new-student@example.invalid')&&put('Password','valid-pass-123'); })()`);
     if(formFilled) await clickText('Create account');
     await pause(700);
@@ -383,8 +426,38 @@ try {
     results.push({app:'mobile',path:'/register',mode:'registration-preference-outage',width:390,assertions:formFilled&&accountCreated?[]:['Successful registration was reported as failed when its optional language update was offline'],crashed:false,blank:false,exceptions:[...exceptions],overflow:false});
     console.log(formFilled&&accountCreated?'PASS mobile registration with offline preference update':'CHECK mobile registration with offline preference update');
   }
-  const adminRoutes=['/','/questions','/questions/new','/questions/import','/questions/fixture','/taxonomy','/tournaments','/tournaments/new','/tournaments/fixture','/tournaments/fixture/results','/tests','/tests/new','/tests/fixture','/store','/store/series/new','/store/series/fixture','/finance','/finance/orders/fixture','/wallet','/proctoring','/support','/support/tickets/fixture','/notifications','/announcements','/duels','/cms','/users','/settings','/admins','/audit','/security','/users/intelligence','/monitoring','/business','/incidents','/runbooks','/maintenance','/alerts','/exports','/gdpr','/payments','/missing-page'];
-  for(const viewport of viewports) for(const route of adminRoutes) await check('admin',route,'admin',viewport.width,route==='/questions'?`admin-questions-${viewport.width}`:undefined,false,viewport.height);
+  for(const viewport of viewports) for(const route of adminRoutes) await check('admin',route,route === '/login' ? 'guest' : 'admin',viewport.width,route==='/questions'?`admin-questions-${viewport.width}`:undefined,false,viewport.height);
+  if (process.env.AUDIT_NAVIGATION === '1') {
+    const navigation = await check('admin', '/', 'admin', 320, undefined, true, 740);
+    if (navigation) {
+      await cdp.evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
+      const search = async (value) => {
+        await cdp.evaluate(`(() => {
+          const field = document.querySelector('[role="dialog"] input[type="search"]');
+          field.focus();
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, ${JSON.stringify(value)});
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+        await pause(100);
+      };
+      await search('no matching page');
+      const empty = await cdp.evaluate(`document.querySelector('[role="dialog"] nav [role="status"]')?.textContent.includes('No pages match')`);
+      await cdp.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      const cleared = await cdp.evaluate(`document.querySelector('[role="dialog"] input[type="search"]')?.value === ''`);
+      await search('announcements');
+      const matched = await cdp.evaluate(`(() => {
+        const links = document.querySelectorAll('[role="dialog"] nav a');
+        if (links.length !== 1 || links[0].getAttribute('href') !== '/announcements') return false;
+        links[0].click();
+        return true;
+      })()`);
+      await pause(300);
+      const moved = await cdp.evaluate(`location.pathname === '/announcements' && !document.querySelector('[role="dialog"]') && document.activeElement?.id === 'main-content'`);
+      if (!empty || !cleared || !matched || !moved) navigation.assertions.push(`Navigation search failed: empty=${empty}, cleared=${cleared}, matched=${matched}, moved=${moved}`);
+      navigation.exceptions = [...exceptions];
+    }
+  }
   if (process.env.AUDIT_ROUTES?.split(',').includes('admin:/proctoring')) {
     for (const width of [375, 1440]) {
       const live = await check('admin','/proctoring','admin-proctor-live',width);
@@ -809,6 +882,7 @@ try {
   complete = true;
   await browser.call('Browser.close'); browser.ws.close();
 } finally {
+  results.splice(0, results.length, ...new Map(results.map(result => [identity(result), result])).values());
   writeFileSync(join(output,'results.json'),JSON.stringify({generatedAt:new Date().toISOString(),fixtureOnly:true,scope:process.env.AUDIT_ROUTES ?? 'all',complete,results},null,2));
   cdp?.ws.close(); chrome?.kill(); mobileServer?.close();adminServer?.close();
 }

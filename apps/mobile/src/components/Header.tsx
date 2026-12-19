@@ -39,7 +39,7 @@ export function Header({
         <Ionicons name="chevron-back" size={22} color={dark ? '#FFFFFF' : palette.ink} />
       </Pressable>
       <PetAnchor id={resolvedAnchorId} route={pathname || fallback} label={title} style={styles.title}>
-        <AppText variant="section" theme={theme} accessibilityRole="header" numberOfLines={1} style={styles.titleText}>
+        <AppText variant="section" theme={theme} accessibilityRole="header" aria-level={1} numberOfLines={2} style={styles.titleText}>
           {title}
         </AppText>
       </PetAnchor>

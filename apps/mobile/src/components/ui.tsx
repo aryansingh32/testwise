@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { forwardRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { forwardRef, useId, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -19,7 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { resolveMediaUrl } from '../lib/api';
+import { ApiError, resolveMediaUrl } from '../lib/api';
 import { arena, fonts, light, palette, radius, ringColors, semanticColor, typography, type TextVariant, type Theme } from '../theme/tokens';
 
 export type Weight = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
@@ -56,6 +56,7 @@ export function AppText({
   return (
     <Text
       accessibilityRole={heading ? 'header' : undefined}
+      aria-level={Platform.OS === 'web' && heading ? (variant === 'page' ? 1 : 2) : undefined}
       {...webProps}
       {...props}
       style={[
@@ -166,9 +167,20 @@ export function Button({
   );
 }
 
-export const Input = forwardRef<TextInput, TextInputProps & { label: string; hint?: string; error?: string; icon?: ComponentProps<typeof Ionicons>['name'] }>(
-  function Input({ label, hint, error, icon, style, onFocus, onBlur, ...props }, ref) {
+type InputProps = TextInputProps & {
+  label: string;
+  hint?: string;
+  error?: string;
+  icon?: ComponentProps<typeof Ionicons>['name'];
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+};
+
+export const Input = forwardRef<TextInput, InputProps>(
+  function Input({ label, hint, error, icon, style, onFocus, onBlur, 'aria-describedby': describedBy, 'aria-invalid': invalid, ...props }, ref) {
     const font = useFont();
+    const messageId = useId();
+    const message = error || hint;
     const [focused, setFocused] = useState(false);
     return (
       <View style={{ gap: 6 }}>
@@ -181,16 +193,20 @@ export const Input = forwardRef<TextInput, TextInputProps & { label: string; hin
             ref={ref}
             placeholderTextColor={light.textMuted}
             accessibilityLabel={label}
-            accessibilityHint={error ?? hint}
+            accessibilityHint={message}
             {...props}
+            aria-invalid={Platform.OS === 'web' ? Boolean(error) || invalid : undefined}
+            aria-describedby={Platform.OS === 'web'
+              ? [describedBy, message ? messageId : null].filter(Boolean).join(' ') || undefined
+              : undefined}
             onFocus={(event) => { setFocused(true); onFocus?.(event); }}
             onBlur={(event) => { setFocused(false); onBlur?.(event); }}
             style={[{ flex: 1, minWidth: 0, fontFamily: font('medium'), fontSize: 16, color: palette.ink, paddingVertical: 14 }, style as StyleProp<TextStyle>]}
           />
         </View>
-        {(error || hint) && (
-          <AppText accessibilityLiveRegion="polite" size={12} color={error ? semanticColor.dangerText : light.textMuted}>
-            {error ?? hint}
+        {message && (
+          <AppText nativeID={messageId} accessibilityLiveRegion={error ? 'polite' : undefined} aria-live={error ? 'polite' : undefined} size={12} color={error ? semanticColor.dangerText : light.textMuted}>
+            {message}
           </AppText>
         )}
       </View>
@@ -341,15 +357,35 @@ export function StateView({
 
 export function ErrorState({ error, onRetry, theme }: { error: unknown; onRetry?: () => void; theme?: Theme }) {
   const { t } = useTranslation();
-  const offline = (error as { status?: number })?.status === 0;
+  const [retrying, setRetrying] = useState(false);
+  const status = error instanceof ApiError ? error.status : undefined;
+  const offline = status === 0;
+  const temporary = status === 429 || (status !== undefined && status >= 500);
+  const body = offline
+    ? t('common.offlineRecovery')
+    : temporary
+      ? t('common.serviceRecovery')
+      : (error as Error | undefined)?.message;
+  const retry = onRetry ? async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      await onRetry();
+    } catch {
+      // The owning request displays its latest error.
+    } finally {
+      setRetrying(false);
+    }
+  } : undefined;
   return (
     <StateView
       theme={theme}
       icon={offline ? 'cloud-offline-outline' : 'alert-circle-outline'}
       title={offline ? t('common.offline') : t('common.error')}
-      body={offline ? undefined : (error as Error)?.message}
+      body={body}
       action={onRetry ? t('common.retry') : undefined}
-      onAction={onRetry}
+      onAction={retry}
+      loading={retrying}
     />
   );
 }

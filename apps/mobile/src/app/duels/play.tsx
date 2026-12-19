@@ -12,7 +12,7 @@ import {
 } from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -63,39 +63,45 @@ type Phase =
   | 'finished'
   | 'error';
 
+type DuelRouteParams = {
+  examId?: string;
+  subjectId?: string;
+  chapterId?: string;
+  topicId?: string;
+  subtopicId?: string;
+  difficulty?: string;
+  language?: string;
+  format?: string;
+  questionCount?: string;
+  ranked?: string;
+  examLabel?: string;
+  subjectLabel?: string;
+  topicLabel?: string;
+  myRating?: string;
+  host?: string;
+  code?: string;
+  join?: string;
+  paid?: string;
+  room?: string;
+  entry?: string;
+  prize?: string;
+  duelId?: string;
+  teamSize?: string;
+  startsAt?: string;
+  seq?: string;
+};
+
 export default function DuelPlayScreen() {
+  const params = useLocalSearchParams<DuelRouteParams>();
+  const connectionKey = JSON.stringify([params.duelId, params.host, params.join, params.paid, params.room]);
+  return <DuelPlay key={connectionKey} params={params} />;
+}
+
+function DuelPlay({ params }: { params: DuelRouteParams }) {
   const { t } = useTranslation();
   const { user, language, config } = useSession();
   const font = useFont();
   const qc = useQueryClient();
-  const params = useLocalSearchParams<{
-    examId?: string;
-    subjectId?: string;
-    chapterId?: string;
-    topicId?: string;
-    subtopicId?: string;
-    difficulty?: string;
-    language?: string;
-    format?: string;
-    questionCount?: string;
-    ranked?: string;
-    examLabel?: string;
-    subjectLabel?: string;
-    topicLabel?: string;
-    myRating?: string;
-    host?: string;
-    code?: string;
-    join?: string;
-    paid?: string;
-    room?: string;
-    entry?: string;
-    prize?: string;
-    duelId?: string;
-    teamSize?: string;
-    startsAt?: string;
-    seq?: string;
-  }>();
-
   const [phase, setPhase] = useState<Phase>('connecting');
   const [connected, setConnected] = useState(() => duelSocket().connected);
   const [waited, setWaited] = useState(0);
@@ -175,16 +181,18 @@ export default function DuelPlayScreen() {
   }, [qc, syncedRoom, t]);
 
   const scrollRef = useRef<ScrollView>(null);
-  const clockOffsetRef = useRef(0);
+  const [clockOffset, setClockOffset] = useState(0);
   const now = useNow(phase === 'intro' || phase === 'question' ? 200 : 1_000);
   const timerBar = useAnimatedValue(1);
   const reducedMotion = useReducedMotion();
   const wide = useWindowClass() === 'expanded';
 
   const duelIdRef = useRef(duelId);
-  duelIdRef.current = duelId;
   const phaseRef = useRef(phase);
-  phaseRef.current = phase;
+  useLayoutEffect(() => {
+    duelIdRef.current = duelId;
+    phaseRef.current = phase;
+  }, [duelId, phase]);
   const matchedRef = useRef(false);
 
   const isActiveBattle = phase === 'intro' || phase === 'question';
@@ -211,7 +219,6 @@ export default function DuelPlayScreen() {
       return;
     }
     const offset = new Date(question.serverNow).getTime() - Date.now();
-    clockOffsetRef.current = offset;
     const remain = Math.max(0, new Date(question.endsAt).getTime() - (Date.now() + offset));
     timerBar.setValue(remain / ((matched?.secondsPerQuestion ?? 20) * 1000));
     Animated.timing(timerBar, {
@@ -255,13 +262,6 @@ export default function DuelPlayScreen() {
     const s = duelSocket();
     let unmounted = false;
     matchedRef.current = false;
-    setPhase('connecting');
-    setErrorMsg(null);
-    setErrorActionKind(null);
-    setWaited(0);
-    setAlternatives(null);
-    setPaidMatchedNotice(false);
-    setJoinedHostName(null);
 
     const connectGuard = setTimeout(() => {
       if (!unmounted && !s.connected && phaseRef.current === 'connecting') {
@@ -439,7 +439,7 @@ export default function DuelPlayScreen() {
       if (unmounted) return;
       matchedRef.current = true;
       if (p.serverNow) {
-        clockOffsetRef.current = new Date(p.serverNow).getTime() - Date.now();
+        setClockOffset(new Date(p.serverNow).getTime() - Date.now());
       }
       setDuelId(p.duelId);
       const normSize = p.teamSize ? normalizeDuelTeamSize(p.teamSize) : undefined;
@@ -475,7 +475,7 @@ export default function DuelPlayScreen() {
 
     const onQuestion = (q: DuelQuestionDto & { alreadyAnswered?: string | null }) => {
       if (unmounted) return;
-      clockOffsetRef.current = new Date(q.serverNow).getTime() - Date.now();
+      setClockOffset(new Date(q.serverNow).getTime() - Date.now());
       setQuestion(q);
       setPicked(q.alreadyAnswered ?? null);
       setNumericDraft('');
@@ -629,6 +629,13 @@ export default function DuelPlayScreen() {
   const retryConnection = useCallback(() => {
     const s = duelSocket();
     s.disconnect();
+    setPhase('connecting');
+    setErrorMsg(null);
+    setErrorActionKind(null);
+    setWaited(0);
+    setAlternatives(null);
+    setPaidMatchedNotice(false);
+    setJoinedHostName(null);
     setRetryNonce((n) => n + 1);
   }, []);
 
@@ -762,7 +769,7 @@ export default function DuelPlayScreen() {
     phase === 'intro'
   ) {
     const introLeft = matched
-      ? Math.max(1, Math.ceil((matched.startsAt - (now + clockOffsetRef.current)) / 1000))
+      ? Math.max(1, Math.ceil((matched.startsAt - (now + clockOffset)) / 1000))
       : 3;
 
     return (
@@ -825,7 +832,7 @@ export default function DuelPlayScreen() {
 
   // Active Question Stage
   if (phase === 'question' && matched && question) {
-    const remainingMs = Math.max(0, new Date(question.endsAt).getTime() - (now + clockOffsetRef.current));
+    const remainingMs = Math.max(0, new Date(question.endsAt).getTime() - (now + clockOffset));
     const remainingSec = Math.ceil(remainingMs / 1000);
     const barColor = remainingSec <= 5 ? palette.red : palette.amber;
     const isNumeric = question.type === 'NUMERIC' && (!question.options || question.options.length === 0);

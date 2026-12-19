@@ -42,13 +42,13 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
   return (
     <View style={styles.wrap}>
       <View style={styles.topRow}>
-        <PetAnchor id="arena.overview" route="/arena" label={t('compete.title')} style={{ flexShrink: 1 }}>
+        <PetAnchor id="arena.overview" route="/arena" label={t('compete.title')} style={styles.title}>
           <AppText
             variant="page"
             size={compactWidth ? 24 : 28}
             theme={arena}
             accessibilityRole="header"
-            numberOfLines={1}
+            numberOfLines={2}
             style={{ letterSpacing: 0.4 }}
           >
             {t('compete.title')}
@@ -140,7 +140,8 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
 
 const styles = StyleSheet.create({
   wrap: { paddingTop: 6, paddingBottom: 8, gap: 10 },
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  topRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  title: { flex: 1, flexBasis: 136, minWidth: 0 },
   actionsRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   walletGroup: {
     flexDirection: 'row',
@@ -161,7 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topUpBtn: {
-    width: 34,
+    width: MIN_TOUCH_TARGET,
     minHeight: MIN_TOUCH_TARGET - 4,
     backgroundColor: palette.amber,
     alignItems: 'center',

@@ -88,11 +88,9 @@ function Gate({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const [initialBootDone, setInitialBootDone] = useState(false);
 
+  if (ready && !initialBootDone) setInitialBootDone(true);
   useEffect(() => {
-    if (ready) {
-      setInitialBootDone(true);
-      void SplashScreen.hideAsync();
-    }
+    if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
   if (!ready && !initialBootDone) return <InitialBootScreen />;

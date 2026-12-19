@@ -10,9 +10,10 @@ export function useLocalized() {
 }
 
 /** Re-renders every second while mounted; used for countdowns. */
-export function useNow(intervalMs = 1000) {
+export function useNow(intervalMs: number | false = 1000) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
+    if (intervalMs === false) return;
     const id = setInterval(() => setNow(Date.now()), intervalMs);
     return () => clearInterval(id);
   }, [intervalMs]);

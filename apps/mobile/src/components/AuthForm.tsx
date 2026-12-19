@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { loginSchema, registerSchema } from '@testwise/shared';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -9,8 +9,8 @@ import { ApiError } from '../lib/api';
 import { FirebaseUnavailable, googleIdToken } from '../lib/firebaseAuth';
 import { useSession } from '../lib/session';
 import { storage } from '../lib/storage';
-import { palette } from '../theme/tokens';
-import { AppText, Button, Input, Screen } from './ui';
+import { palette, semanticColor } from '../theme/tokens';
+import { AppText, Button, Input, MIN_TOUCH_TARGET, Screen } from './ui';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation();
@@ -131,8 +131,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                 />
               )}
               {isLogin && (
-                <Pressable onPress={() => { const email = config?.['support.contact']?.email; if (email) void Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('Testwise sign-in help')}`).catch(() => setFormError(t('auth.contactHelp', { email }))); else setFormError(t('auth.methodUnavailable')); }} style={{ alignSelf: 'flex-end' }}>
-                  <AppText weight="bold" size={13} color={palette.amber}>{t('auth.forgot')}</AppText>
+                <Pressable accessibilityRole="button" onPress={() => { const email = config?.['support.contact']?.email; if (email) void Linking.openURL(`mailto:${email}?subject=${encodeURIComponent('Testwise sign-in help')}`).catch(() => setFormError(t('auth.contactHelp', { email }))); else setFormError(t('auth.methodUnavailable')); }} style={styles.helpLink}>
+                  <AppText weight="bold" size={13} color={semanticColor.actionText}>{t('auth.forgot')}</AppText>
                 </Pressable>
               )}
               <Button title={isLogin ? t('auth.signIn') : t('auth.signUp')} onPress={submit} loading={busy} style={{ marginTop: 4 }} />
@@ -155,15 +155,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
           <View style={styles.switch}>
             <AppText size={14} muted>{isLogin ? t('auth.noAccount') : t('auth.haveAccount')}</AppText>
-            <Pressable onPress={() => router.replace(isLogin ? '/register' : '/login')} hitSlop={8}>
-              <AppText weight="bold" size={14} color={palette.amber}>{isLogin ? t('auth.createOne') : t('auth.signInLink')}</AppText>
-            </Pressable>
+            <Link href={isLogin ? '/register' : '/login'} replace asChild>
+              <Pressable hitSlop={8}>
+                <AppText weight="bold" size={14} color={semanticColor.actionText}>{isLogin ? t('auth.createOne') : t('auth.signInLink')}</AppText>
+              </Pressable>
+            </Link>
           </View>
           {!!config?.['legal.links']?.termsUrl && !!config?.['legal.links']?.privacyUrl && <View style={{ marginTop: 16, gap: 8 }}>
             <AppText size={11} muted style={{ textAlign: 'center' }}>{t('auth.terms')}</AppText>
             <View style={{ flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 12 }}>
-              <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => void Linking.openURL(config['legal.links'].termsUrl).catch(() => setFormError(t('common.error')))}><AppText size={13} color={palette.amberDark}>{t('auth.termsLink')}</AppText></Pressable>
-              <Pressable accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => void Linking.openURL(config['legal.links'].privacyUrl).catch(() => setFormError(t('common.error')))}><AppText size={13} color={palette.amberDark}>{t('auth.privacyLink')}</AppText></Pressable>
+              <Pressable accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => void Linking.openURL(config['legal.links'].termsUrl).catch(() => setFormError(t('common.error')))}><AppText size={13} color={semanticColor.actionText}>{t('auth.termsLink')}</AppText></Pressable>
+              <Pressable accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }} onPress={() => void Linking.openURL(config['legal.links'].privacyUrl).catch(() => setFormError(t('common.error')))}><AppText size={13} color={semanticColor.actionText}>{t('auth.privacyLink')}</AppText></Pressable>
             </View>
           </View>}
         </ScrollView>
@@ -177,6 +179,7 @@ const styles = StyleSheet.create({
   back: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F6F7F9', alignItems: 'center', justifyContent: 'center' },
   logo: { width: 48, height: 48, borderRadius: 14, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
   formError: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: '#FEF2F2', padding: 12, borderRadius: 12 },
+  helpLink: { minHeight: MIN_TOUCH_TARGET, justifyContent: 'center', alignSelf: 'flex-end' },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 24 },
   line: { flex: 1, height: 1, backgroundColor: '#EEF0F3' },
   switch: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 'auto', paddingTop: 28 },

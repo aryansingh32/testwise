@@ -33,7 +33,9 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
   const hubCfg = config?.['compete.hub'];
   const fc = formatsCfg?.friendChallenge;
 
-  const [code, setCode] = useState(() => (initialJoinCode ?? '').toUpperCase());
+  const seedCode = (initialJoinCode ?? '').trim().toUpperCase();
+  const [editedCode, setEditedCode] = useState<{ seed: string; value: string }>();
+  const code = editedCode?.seed === seedCode ? editedCode.value : seedCode;
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [preview, setPreview] = useState<{
     inviteCode: string;
@@ -48,15 +50,9 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
   const [previewError, setPreviewError] = useState<string | null>(null);
 
   const [showFriendConfig, setShowFriendConfig] = useState(false);
-  const [friendCount, setFriendCount] = useState<number>(prefs.questionCount || fc?.minQuestions || 5);
-  const [friendCountCustom, setFriendCountCustom] = useState(false);
+  const [customFriendCount, setFriendCount] = useState<number>();
+  const friendCount = customFriendCount ?? (prefs.questionCount || fc?.minQuestions || 5);
   const [friendRanked, setFriendRanked] = useState<boolean>(fc?.rankedByDefault ?? true);
-
-  useEffect(() => {
-    if (!friendCountCustom && prefs.questionCount) {
-      setFriendCount(prefs.questionCount);
-    }
-  }, [friendCountCustom, prefs.questionCount]);
 
   const lookupMut = useMutation({
     mutationFn: (c: string) => api<NonNullable<typeof preview>>(`/v1/compete/challenges/${encodeURIComponent(c.trim().toUpperCase())}`),
@@ -71,13 +67,9 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
   });
 
   useEffect(() => {
-    const clean = (initialJoinCode ?? '').trim().toUpperCase();
-    if (clean.length >= 4) {
-      setCode(clean);
-      lookupMut.mutate(clean);
-    }
+    if (seedCode.length >= 4) lookupMut.mutate(seedCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialJoinCode]);
+  }, [seedCode]);
 
   const cancelMut = useMutation({
     mutationFn: (id: string) => api(`/v1/compete/challenges/${id}/cancel`, { method: 'POST' }),
@@ -166,7 +158,6 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                           <Pressable
                             key={cnt}
                             onPress={() => {
-                              setFriendCountCustom(true);
                               setFriendCount(cnt);
                             }}
                             style={[styles.miniPill, friendCount === cnt && styles.miniPillOn]}
@@ -204,10 +195,11 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
                 <TextInput
                   value={code}
                   onChangeText={(txt) => {
-                    setCode(txt.toUpperCase());
+                    setEditedCode({ seed: seedCode, value: txt.toUpperCase() });
                     if (preview) setPreview(null);
                     if (previewError) setPreviewError(null);
                   }}
+                  accessibilityLabel={t('duels.joinCode')}
                   placeholder={t('duels.codePlaceholder')}
                   placeholderTextColor="#CBD5E1"
                   autoCapitalize="characters"
