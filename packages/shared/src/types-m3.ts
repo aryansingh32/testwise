@@ -661,7 +661,21 @@ export interface DuelProfileDto {
   rating: number;
   highestRating?: number;
   isProvisional?: boolean;
-  tier: { name: string; nameHi: string; color: string; minRating?: number; nextName: string | null; nextNameHi?: string | null; nextAt: number | null };
+  tier: {
+    name: string;
+    nameHi: string;
+    color: string;
+    minRating?: number;
+    nextName: string | null;
+    nextNameHi?: string | null;
+    nextAt: number | null;
+    displayLabel?: string;
+    displayLabelHi?: string;
+    division?: string | null;
+    progressPct?: number;
+    divisionMinRating?: number;
+    isTopCrown?: boolean;
+  };
   wins: number;
   losses: number;
   draws: number;
@@ -705,7 +719,9 @@ export interface DuelLeaderRowDto {
   titleHi?: string | null;
   rating: number;
   tier: string;
+  displayTier?: string;
   tierColor: string;
+  level?: number;
   wins: number;
   losses?: number;
   matchesPlayed?: number;
@@ -840,6 +856,8 @@ export interface PracticeSessionDto {
   accuracy: number;
   startedAt: string;
   completedAt: string | null;
+  xpEarned?: number;
+  answeredToday?: number;
   questions?: PracticeSessionQuestionDto[];
   answers?: PracticeSessionAnswerDto[];
 }
@@ -1210,6 +1228,11 @@ export interface DuelResultDetailDto {
   scores: DuelScoreDto;
   ratingBefore: number;
   ratingAfter: number;
+  tierBefore?: string | null;
+  tierAfter?: string | null;
+  tierAfterColor?: string | null;
+  divisionProgressPct?: number | null;
+  demotionProtected?: boolean;
   subjectRatingBefore: number | null;
   subjectRatingAfter: number | null;
   xpEarned: number;

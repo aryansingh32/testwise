@@ -1,4 +1,5 @@
 import { answerSpecSchema, contentBlockSchema, solutionDetailsSchema, type AnswerSpec } from './content-blocks';
+import { examHubConfigSchema } from './ecosystem';
 import { proctorOptionsSchema } from './proctoring';
 import { z } from 'zod';
 
@@ -107,6 +108,14 @@ export const examSchema = z.object({
   category: z.enum(['SCHOOL', 'COMPETITIVE']),
   icon: z.string().trim().max(40).default('book'),
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#F59E0B'),
+  taglineEn: z.string().trim().max(160).optional().nullable(),
+  taglineHi: z.string().trim().max(160).optional().nullable(),
+  descriptionEn: z.string().trim().max(2500).optional().nullable(),
+  descriptionHi: z.string().trim().max(2500).optional().nullable(),
+  imageUrl: z.string().trim().max(500).optional().nullable(),
+  heroColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional().nullable(),
+  featured: z.boolean().default(false),
+  hubConfig: examHubConfigSchema.optional().nullable(),
   sortOrder: z.number().int().default(0),
   active: z.boolean().default(true),
 });
@@ -310,7 +319,12 @@ export const QUESTION_IMPORT_COLUMNS = [
   'exam',
   'class',
   'subject',
+  'chapter',
   'topic',
+  'subtopic',
+  'exam_year',
+  'paper_name',
+  'shift_label',
   'difficulty',
   'type',
   'question_en',
@@ -471,7 +485,7 @@ export const bannerSchema = z.object({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).default('#F59E0B'),
   imageUrl: z.string().max(500).optional().nullable(),
   videoUrl: z.string().max(500).optional().nullable(),
-  placement: z.enum(['HOME_CAROUSEL', 'EVENT_AD', 'HERO_CAROUSEL', 'STORE_CAROUSEL']).optional(),
+  placement: z.enum(['HOME_CAROUSEL', 'EVENT_AD', 'HERO_CAROUSEL', 'STORE_CAROUSEL', 'EXAM_HUB']).optional(),
   interactiveOverlay: z
     .object({
       type: z.enum(['COUNTDOWN', 'CTA', 'PROGRESS']),
@@ -481,6 +495,7 @@ export const bannerSchema = z.object({
     .nullable(),
   linkType: z.enum(['NONE', 'TOURNAMENT', 'EXAM', 'SERIES', 'URL']).default('NONE'),
   linkTarget: z.string().trim().max(500).optional().nullable(),
+  examId: z.string().optional().nullable(),
   sortOrder: z.number().int().default(0),
   active: z.boolean().optional(),
   startsAt: isoDate.optional().nullable(),
@@ -492,9 +507,28 @@ export const homeSectionUpdateSchema = z.object({
   sections: z
     .array(
       z.object({
-        key: z.enum(['LIVE_TOURNAMENTS', 'CONTINUE_LEARNING', 'DAILY_MISSIONS', 'POPULAR_EXAMS', 'LEADERBOARD']),
-        titleEn: z.string().trim().min(1).max(60),
-        titleHi: z.string().trim().max(60).optional().nullable(),
+        key: z.enum([
+          'QUICK_ACTIONS',
+          'CONTINUE_LEARNING',
+          'MY_BOOKINGS',
+          'WALLET_HIGHLIGHT',
+          'POPULAR_EXAMS',
+          'LIVE_TOURNAMENTS',
+          'STAKE_DUELS',
+          'TEST_SERIES_SPOTLIGHT',
+          'DAILY_MISSIONS',
+          'MISTAKES_REMINDER',
+          'LEADERBOARD',
+        ]),
+        titleEn: z.string().trim().min(1).max(80),
+        titleHi: z.string().trim().max(80).optional().nullable(),
+        subtitleEn: z.string().trim().max(180).optional().nullable(),
+        subtitleHi: z.string().trim().max(180).optional().nullable(),
+        ctaLabelEn: z.string().trim().max(40).optional().nullable(),
+        ctaLabelHi: z.string().trim().max(40).optional().nullable(),
+        layoutVariant: z.enum(['AUTO', 'GRID', 'LIST', 'COMPACT', 'CAROUSEL']).default('AUTO'),
+        maxItems: z.number().int().min(1).max(24).optional().nullable(),
+        config: z.record(z.string(), z.unknown()).optional().nullable(),
         enabled: z.boolean(),
         sortOrder: z.number().int(),
       }),

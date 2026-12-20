@@ -14,6 +14,7 @@ import { AppConfigService } from '../app-config/app-config.service';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 import { Account, LedgerService } from '../payments/ledger.service';
+import { WalletService } from '../wallet/wallet.service';
 import { CompetePolicyService } from './compete-policy.service';
 
 const COMPETE_CONFIG_KEYS: ConfigKey[] = [
@@ -46,6 +47,7 @@ export class CompeteAdminService {
     private readonly audit: AuditService,
     private readonly policy: CompetePolicyService,
     @Optional() private readonly ledger?: LedgerService,
+    @Optional() private readonly wallet?: WalletService,
   ) {}
 
   async getOverview(windowDays = 30) {
@@ -320,6 +322,147 @@ export class CompeteAdminService {
       : await this.prisma.competeSeason.create({ data });
     await this.audit.log(actor, { action: id ? 'compete.season_update' : 'compete.season_create', entityType: 'CompeteSeason', entityId: row.id, after: row });
     return row;
+  }
+
+  /**
+   * Finalizes a CompeteSeason atomically: computes dense ordered leaderboard ranks (`rating desc, wins desc`),
+   * populates `SeasonStanding.finalRank`, closes `active: false`, and grants optional season-end coin/cosmetic rewards.
+   */
+  async finalizeSeason(seasonId: string, actor: AuditActor) {
+    const existing = await this.prisma.competeSeason.findUnique({ where: { id: seasonId } });
+    if (!existing) throw new NotFoundException('Season not found');
+    if (!existing.active) throw new ConflictException('Season is already finalized');
+
+    const walletSettings = this.wallet ? await this.wallet.settings().catch(() => null) : null;
+    const autoCoinsAllowed = Boolean(walletSettings?.enabled && walletSettings?.automaticCoinGrantsEnabled);
+
+    return this.prisma.$transaction(async (tx) => {
+      if (typeof tx.$queryRaw === 'function') {
+        await tx.$queryRaw`SELECT id FROM "CompeteSeason" WHERE id = ${seasonId} FOR UPDATE`;
+      }
+      const current = await tx.competeSeason.findUniqueOrThrow({ where: { id: seasonId } });
+      if (!current.active) throw new ConflictException('Season is already finalized');
+
+      const standings = await tx.seasonStanding.findMany({
+        where: {
+          seasonId,
+          OR: [{ wins: { gt: 0 } }, { losses: { gt: 0 } }, { draws: { gt: 0 } }],
+          user: { deletedAt: null, status: 'ACTIVE' },
+        },
+        orderBy: [{ rating: 'desc' }, { wins: 'desc' }, { xpEarned: 'desc' }],
+      });
+
+      type RewardRule = {
+        fromRank?: number;
+        toRank?: number;
+        minRank?: number;
+        maxRank?: number;
+        coins?: number;
+        cosmeticId?: string | null;
+        cosmeticSlug?: string | null;
+      };
+      const cfg = (current.rewardsConfig ?? {}) as {
+        rankRewards?: RewardRule[];
+        tiers?: RewardRule[];
+        top1Coins?: number;
+        top3Coins?: number;
+        top10Coins?: number;
+      };
+      const rawRules: RewardRule[] = Array.isArray(cfg.rankRewards)
+        ? cfg.rankRewards
+        : Array.isArray(cfg.tiers)
+          ? cfg.tiers
+          : [
+              ...(cfg.top1Coins ? [{ fromRank: 1, toRank: 1, coins: Number(cfg.top1Coins) }] : []),
+              ...(cfg.top3Coins ? [{ fromRank: 2, toRank: 3, coins: Number(cfg.top3Coins) }] : []),
+              ...(cfg.top10Coins ? [{ fromRank: 4, toRank: 10, coins: Number(cfg.top10Coins) }] : []),
+            ];
+
+      const cosmeticSlugs = [...new Set(rawRules.map((r) => r.cosmeticSlug).filter((s): s is string => Boolean(s)))];
+      const cosmeticBySlug = new Map<string, string>();
+      if (cosmeticSlugs.length > 0 && typeof tx.cosmeticItem?.findMany === 'function') {
+        const items = await tx.cosmeticItem.findMany({
+          where: { slug: { in: cosmeticSlugs }, active: true },
+          select: { id: true, slug: true },
+        });
+        for (const item of items) cosmeticBySlug.set(item.slug, item.id);
+      }
+
+      let denseRank = 0;
+      let prevRating: number | null = null;
+      let prevWins: number | null = null;
+      let rewardedCount = 0;
+
+      for (const st of standings) {
+        if (prevRating !== st.rating || prevWins !== st.wins) {
+          denseRank += 1;
+          prevRating = st.rating;
+          prevWins = st.wins;
+        }
+
+        const matchedRule = rawRules.find((r) => {
+          const minR = r.fromRank ?? r.minRank ?? 1;
+          const maxR = r.toRank ?? r.maxRank ?? minR;
+          return denseRank >= minR && denseRank <= maxR;
+        });
+
+        let grantedReward = false;
+        if (matchedRule && !st.rewardsClaimed) {
+          const coins = Math.max(0, Math.floor(Number(matchedRule.coins ?? 0)));
+          if (coins > 0 && this.wallet && autoCoinsAllowed) {
+            await this.wallet.grantAutomatic(tx, st.userId, coins, 'GAME_REWARD', {
+              memo: `${current.nameEn} Rank #${denseRank} reward`,
+              refType: 'CompeteSeason',
+              refId: seasonId,
+              idempotencyKey: `season:${seasonId}:rank:${st.userId}`,
+            });
+            grantedReward = true;
+          }
+          const cosmeticId =
+            matchedRule.cosmeticId ?? (matchedRule.cosmeticSlug ? cosmeticBySlug.get(matchedRule.cosmeticSlug) ?? null : null);
+          if (cosmeticId && typeof tx.userCosmetic?.createMany === 'function') {
+            await tx.userCosmetic.createMany({
+              data: [{ userId: st.userId, cosmeticId, acquiredVia: 'ACHIEVEMENT', equipped: false }],
+              skipDuplicates: true,
+            });
+            grantedReward = true;
+          }
+          if (grantedReward) rewardedCount += 1;
+        }
+
+        await tx.seasonStanding.update({
+          where: { id: st.id },
+          data: {
+            finalRank: denseRank,
+            ...(grantedReward ? { rewardsClaimed: true } : {}),
+          },
+        });
+      }
+
+      const closed = await tx.competeSeason.update({
+        where: { id: seasonId },
+        data: { active: false },
+      });
+
+      await this.audit.log(
+        actor,
+        {
+          action: 'compete.season_finalize',
+          entityType: 'CompeteSeason',
+          entityId: seasonId,
+          before: { active: true },
+          after: { active: false, rankedCount: standings.length, rewardedCount },
+        },
+        tx,
+      );
+
+      return {
+        ok: true,
+        seasonId: closed.id,
+        rankedCount: standings.length,
+        rewardedCount,
+      };
+    });
   }
 
   async saveSponsor(input: SponsorInput, id: string | undefined, actor: AuditActor) {

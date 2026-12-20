@@ -116,14 +116,20 @@ async function main() {
   }
 
   const sections = [
-    ['LIVE_TOURNAMENTS', 'Test Wars', 'टेस्ट वॉर्स'],
-    ['CONTINUE_LEARNING', 'Continue Learning', 'पढ़ाई जारी रखें'],
-    ['DAILY_MISSIONS', 'Daily Missions', 'दैनिक मिशन'],
-    ['POPULAR_EXAMS', 'Popular Exams', 'लोकप्रिय परीक्षाएँ'],
-    ['LEADERBOARD', 'Arena Leaderboard', 'एरिना लीडरबोर्ड'],
+    ['QUICK_ACTIONS', 'Quick Actions', 'त्वरित कार्य', -2],
+    ['MY_BOOKINGS', 'My Scheduled Arenas', 'मेरे बुक किए गए मुकाबले', -1],
+    ['LIVE_TOURNAMENTS', 'Test Wars', 'टेस्ट वॉर्स', 0],
+    ['CONTINUE_LEARNING', 'Continue Learning', 'पढ़ाई जारी रखें', 1],
+    ['DAILY_MISSIONS', 'Daily Missions', 'दैनिक मिशन', 2],
+    ['POPULAR_EXAMS', 'Popular Exams', 'लोकप्रिय परीक्षाएँ', 3],
+    ['LEADERBOARD', 'Arena Leaderboard', 'एरिना लीडरबोर्ड', 4],
+    ['MISTAKES_REMINDER', 'Mistakes Notebook', 'त्रुटि नोटबुक', 5],
+    ['TEST_SERIES_SPOTLIGHT', 'Featured Test Series', 'प्रमुख टेस्ट सीरीज़', 6],
+    ['STAKE_DUELS', 'Stake Duels Arena', 'स्टेक ड्यूल एरीना', 7],
+    ['WALLET_HIGHLIGHT', 'Coins & Rewards', 'कॉइन और पुरस्कार', 8],
   ] as const;
-  for (const [i, [key, titleEn, titleHi]] of sections.entries()) {
-    await prisma.homeSection.upsert({ where: { key }, create: { key, titleEn, titleHi, sortOrder: i }, update: {} });
+  for (const [key, titleEn, titleHi, sortOrder] of sections) {
+    await prisma.homeSection.upsert({ where: { key }, create: { key, titleEn, titleHi, sortOrder }, update: {} });
   }
 
   if ((await prisma.banner.count()) === 0) {

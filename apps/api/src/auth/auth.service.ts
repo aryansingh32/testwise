@@ -18,7 +18,7 @@ import { RedisService } from '../common/redis.service';
 import { FirebaseVerifier } from './firebase-verifier';
 import { AppConfigService } from '../app-config/app-config.service';
 import { AuditService } from '../common/audit.service';
-import { istDateKey, XpService } from '../engagement/engagement.services';
+import { istDateKey, touchStudyStreak, XpService } from '../engagement/engagement.services';
 import { PrismaService } from '../common/prisma.service';
 import { TokensService } from '../common/tokens.service';
 import { WalletService } from '../wallet/wallet.service';
@@ -208,18 +208,9 @@ export class AuthService {
   private async applyStreak(userId: string) {
     const { perDailyLogin } = await this.config.get('gamification.xp');
     await this.xp.award(userId, perDailyLogin, 'login', istDateKey());
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: withExams });
-    // The streak day is the IST calendar day, matching daily-login XP and missions (a UTC day would split an evening-to-morning study session).
-    const today = new Date(`${istDateKey()}T00:00:00.000Z`);
-    const last = user.lastActiveOn;
-    if (last && last.getTime() === today.getTime()) return user;
-    const yesterday = new Date(today.getTime() - 86_400_000);
-    const streakDays = last && last.getTime() === yesterday.getTime() ? user.streakDays + 1 : 1;
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { lastActiveOn: today, streakDays },
-      include: withExams,
-    });
+    // The streak day is the IST calendar day, matching daily-login XP and missions.
+    await touchStudyStreak(this.prisma, userId);
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: withExams });
   }
 
   private parseDateOfBirth(raw: string | null | undefined): Date | null {

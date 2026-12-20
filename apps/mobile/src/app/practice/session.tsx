@@ -1,18 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import {
+  type ContentBlock,
   type PracticeAnswerResultDto,
   type PracticeSessionDto,
   type PracticeSessionQuestionDto,
 } from '@testwise/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Header } from '../../components/Header';
-import { QuestionContentRenderer } from '../../components/QuestionContentRenderer';
+import { ProgressBar } from '../../components/home/ProgressBar';
+import { OptionContentRenderer, QuestionContentRenderer, RichBlocksList } from '../../components/QuestionContentRenderer';
 import { AppText, Button, ErrorState, Loading, MIN_TOUCH_TARGET, Screen } from '../../components/ui';
 import { api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
+import { formatMath } from '../../lib/math';
+import { useSession } from '../../lib/session';
 import { PetAnchor } from '../../pet/anchors';
 import { PetHelpButton, usePetPage } from '../../pet/PetProvider';
 import { usePetScrollContainer } from '../../pet/scroll';
@@ -21,6 +26,8 @@ import { light, palette, radius } from '../../theme/tokens';
 export default function PracticeSessionScreen() {
   const { t } = useTranslation();
   const L = useLocalized();
+  const { user, refreshUser } = useSession();
+  const qc = useQueryClient();
   const params = useLocalSearchParams<{
     sessionId?: string;
     mode?: string;
@@ -48,8 +55,12 @@ export default function PracticeSessionScreen() {
   const [numericDraft, setNumericDraft] = useState('');
   const [answerResult, setAnswerResult] = useState<PracticeAnswerResultDto | null>(null);
   const [hintText, setHintText] = useState<string | null>(null);
+  const [hintBlocks, setHintBlocks] = useState<ContentBlock[] | null>(null);
+  const [hintLevel, setHintLevel] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [completionError, setCompletionError] = useState<unknown>(null);
+  const [xpEarned, setXpEarned] = useState(0);
   const qStartRef = useRef(0);
   const initOnceRef = useRef(false);
 
@@ -61,11 +72,11 @@ export default function PracticeSessionScreen() {
       if (params.sessionId) {
         s = await api<PracticeSessionDto>(`/v1/practice/sessions/${encodeURIComponent(params.sessionId)}`);
       } else {
-        const mode = (['PRACTICE', 'LEARN', 'MISTAKE', 'PYQ', 'REVISION', 'SPEED'].includes(
+        const mode = (['PRACTICE', 'LEARN', 'MISTAKE', 'PYQ', 'REVISION', 'SPEED', 'ADAPTIVE'].includes(
           String(params.mode ?? ''),
         )
           ? params.mode
-          : 'PRACTICE') as 'PRACTICE' | 'LEARN' | 'MISTAKE' | 'PYQ' | 'REVISION' | 'SPEED';
+          : 'PRACTICE') as 'PRACTICE' | 'LEARN' | 'MISTAKE' | 'PYQ' | 'REVISION' | 'SPEED' | 'ADAPTIVE';
 
         s = await api<PracticeSessionDto>('/v1/practice/sessions', {
           method: 'POST',
@@ -85,6 +96,9 @@ export default function PracticeSessionScreen() {
         });
       }
       setSession(s);
+      if (typeof s.xpEarned === 'number' && s.xpEarned > 0) {
+        setXpEarned(s.xpEarned);
+      }
       setCompleted(s.status === 'COMPLETED');
       qStartRef.current = Date.now();
     } catch (e) {
@@ -134,14 +148,32 @@ export default function PracticeSessionScreen() {
 
   const handleHint = async () => {
     if (!session || !currentQ) return;
+    const nextLevel = Math.min(3, Math.max(1, hintLevel + 1));
     try {
-      const res = await api<{ hint?: string; hintEn?: string; text?: string }>(
-        `/v1/practice/sessions/${session.id}/hint`,
-        { method: 'POST', body: { questionId: currentQ.id, level: 1 } },
+      const res = await api<{
+        hintText?: string;
+        blocks?: ContentBlock[] | null;
+        hint?: string;
+        hintEn?: string;
+        text?: string;
+        level?: number;
+      }>(`/v1/practice/sessions/${session.id}/hint`, {
+        method: 'POST',
+        body: { questionId: currentQ.id, level: nextLevel },
+      });
+      setHintLevel(res.level ?? nextLevel);
+      setHintText(
+        res.hintText ??
+          res.hint ??
+          res.hintEn ??
+          res.text ??
+          'Check the core formula or eliminate wrong choices first.',
       );
-      setHintText(res.hint ?? res.hintEn ?? res.text ?? 'Check the core formula or eliminate wrong choices first.');
+      setHintBlocks(res.blocks?.length ? res.blocks : null);
     } catch {
+      setHintLevel(nextLevel);
       setHintText('Identify the core concept tested in this stem before computing.');
+      setHintBlocks(null);
     }
   };
 
@@ -153,17 +185,35 @@ export default function PracticeSessionScreen() {
       setNumericDraft('');
       setAnswerResult(null);
       setHintText(null);
+      setHintBlocks(null);
+      setHintLevel(0);
       qStartRef.current = Date.now();
     } else {
+      setCompletionError(null);
       setSubmitting(true);
       try {
-        const done = await api<PracticeSessionDto>(`/v1/practice/sessions/${session.id}/complete`, {
+        const done = await api<{ session: PracticeSessionDto; xpEarned: number }>(`/v1/practice/sessions/${session.id}/complete`, {
           method: 'POST',
         });
-        setSession(done);
+        setSession(done.session);
+        setXpEarned(done.xpEarned);
         setCompleted(true);
-      } catch {
-        setCompleted(true);
+        void refreshUser();
+        void qc.invalidateQueries({
+          predicate: ({ queryKey }) =>
+            [
+              'home',
+              'practice-browse',
+              'analytics',
+              'coin-rewards',
+              'pet-context',
+              'exam-hub',
+              'exam-pyqs',
+              'notebook',
+            ].includes(String(queryKey[0])),
+        });
+      } catch (err) {
+        setCompletionError(err);
       } finally {
         setSubmitting(false);
       }
@@ -183,42 +233,85 @@ export default function PracticeSessionScreen() {
         <Loading />
       ) : error && !session ? (
         <ErrorState error={error} onRetry={loadOrCreate} />
+      ) : completionError ? (
+        <ErrorState error={completionError} onRetry={handleNext} />
       ) : !questions.length ? (
         <View style={styles.center}>
           <Ionicons name="book-outline" size={40} color="#9CA3AF" />
           <AppText weight="extrabold" size={17}>
-            No matching questions found
+            {t('practice.noQuestionsTitle')}
           </AppText>
           <AppText size={13} muted style={{ textAlign: 'center' }}>
-            Try practising the broader subject or returning to Compete.
+            {t('practice.noQuestionsBody')}
           </AppText>
           <Button title={t('duels.backToArena')} onPress={() => router.replace('/arena')} />
         </View>
       ) : completed ? (
-        <ScrollView contentContainerStyle={styles.body}>
-          <View style={styles.summaryCard}>
-            <Ionicons name="checkmark-circle" size={44} color={palette.green} />
-            <AppText weight="extrabold" size={22}>
-              Practice Complete
-            </AppText>
-            <AppText numeric weight="extrabold" size={28} color={palette.ink}>
-              {Math.round(session?.accuracy ?? 0)}% Accuracy
-            </AppText>
-            <AppText size={13} muted>
-              Correct: {session?.correctCount ?? 0} · Wrong: {session?.wrongCount ?? 0} · Skipped:{' '}
-              {session?.skippedCount ?? 0} · Score {Math.round((session?.score ?? 0) * 10) / 10}
-            </AppText>
-            <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 8 }}>
-              <Button title={t('duels.backToArena')} onPress={() => router.replace('/arena')} style={{ flex: 1 }} />
-              <Button
-                title="Practice Hub"
-                variant="secondary"
-                onPress={() => router.replace('/practice' as never)}
-                style={{ flex: 1 }}
-              />
-            </View>
-          </View>
-        </ScrollView>
+        (() => {
+          const effectiveXpEarned = xpEarned > 0 ? xpEarned : session?.xpEarned ?? 0;
+          const answeredToday = session?.answeredToday;
+          const dailyGoal = Math.max(1, user?.dailyGoalQuestions ?? 25);
+          const todayPct = answeredToday != null ? Math.min(100, Math.round((answeredToday / dailyGoal) * 100)) : 0;
+          const goalDone = answeredToday != null && answeredToday >= dailyGoal;
+          return (
+            <ScrollView contentContainerStyle={styles.body}>
+              <View style={styles.summaryCard}>
+                <Ionicons name="checkmark-circle" size={44} color={palette.green} />
+                <AppText weight="extrabold" size={22}>
+                  {t('practice.completeTitle')}
+                </AppText>
+                {effectiveXpEarned > 0 && (
+                  <View style={styles.xpBadge}>
+                    <Ionicons name="flash" size={14} color="#92400E" />
+                    <AppText weight="extrabold" size={13} color="#92400E">
+                      {t('result.xpEarned', { xp: effectiveXpEarned })}
+                    </AppText>
+                  </View>
+                )}
+                <AppText numeric weight="extrabold" size={28} color={palette.ink}>
+                  {t('practice.accuracyPct', { pct: Math.round(session?.accuracy ?? 0) })}
+                </AppText>
+                <AppText size={13} muted style={{ textAlign: 'center' }}>
+                  {t('practice.statsLine', {
+                    correct: session?.correctCount ?? 0,
+                    wrong: session?.wrongCount ?? 0,
+                    skipped: session?.skippedCount ?? 0,
+                    score: Math.round((session?.score ?? 0) * 10) / 10,
+                  })}
+                </AppText>
+                {answeredToday != null && (
+                  <View style={styles.todayGoalBox}>
+                    <View style={styles.todayGoalHead}>
+                      <AppText numeric weight="bold" size={13} color={palette.ink}>
+                        {t('practice.todayProgress', { done: answeredToday, goal: dailyGoal })}
+                      </AppText>
+                      {goalDone && (
+                        <AppText weight="bold" size={12} color="#047857">
+                          {t('practice.goalReached')}
+                        </AppText>
+                      )}
+                    </View>
+                    <ProgressBar
+                      progressPct={todayPct}
+                      fillColor={goalDone ? palette.green : palette.amber}
+                      trackColor="#E5E7EB"
+                      height={7}
+                    />
+                  </View>
+                )}
+                <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 8 }}>
+                  <Button title={t('duels.backToArena')} onPress={() => router.replace('/arena')} style={{ flex: 1 }} />
+                  <Button
+                    title={t('practice.practiceHub')}
+                    variant="secondary"
+                    onPress={() => router.replace('/practice' as never)}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </View>
+            </ScrollView>
+          );
+        })()
       ) : currentQ ? (
         <ScrollView
           ref={bindScrollRef}
@@ -247,17 +340,24 @@ export default function PracticeSessionScreen() {
                 passage={currentQ.passage}
                 solutionEn={answerResult?.solutionEn ?? currentQ.solutionEn}
                 solutionHi={answerResult?.solutionHi ?? currentQ.solutionHi}
+                solutionImageUrl={answerResult?.solutionImageUrl ?? currentQ.solutionImageUrl}
+                solutionBlocks={answerResult?.solutionBlocks ?? currentQ.solutionBlocks}
                 solutionDetails={answerResult?.solutionDetails ?? currentQ.solutionDetails}
                 showSolution={Boolean(answerResult)}
                 theme={light}
               />
 
-              {hintText && (
+              {(hintText || (hintBlocks && hintBlocks.length > 0)) && (
                 <View style={styles.hintBox}>
-                  <Ionicons name="bulb-outline" size={16} color={palette.amber} />
-                  <AppText size={13} style={{ flex: 1 }}>
-                    {hintText}
-                  </AppText>
+                  <Ionicons name="bulb-outline" size={16} color={palette.amberDark} style={{ marginTop: 2 }} />
+                  <View style={{ flex: 1, gap: 6 }}>
+                    {hintText ? (
+                      <AppText size={13} style={{ lineHeight: 20 }}>
+                        {formatMath(hintText)}
+                      </AppText>
+                    ) : null}
+                    <RichBlocksList blocks={hintBlocks} theme={light} compact />
+                  </View>
                 </View>
               )}
 
@@ -313,9 +413,7 @@ export default function PracticeSessionScreen() {
                             {opt.label}
                           </AppText>
                         </View>
-                        <AppText size={14} style={{ flex: 1 }}>
-                          {L(opt.textEn, opt.textHi)}
-                        </AppText>
+                        <OptionContentRenderer option={opt} theme={light} compact interactiveParent />
                       </Pressable>
                     );
                   })}
@@ -445,5 +543,31 @@ const styles = StyleSheet.create({
     padding: 24,
     alignItems: 'center',
     gap: 12,
+  },
+  xpBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  todayGoalBox: {
+    alignSelf: 'stretch',
+    padding: 12,
+    borderRadius: radius.md,
+    backgroundColor: '#F9FAFB',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    gap: 8,
+  },
+  todayGoalHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
 });

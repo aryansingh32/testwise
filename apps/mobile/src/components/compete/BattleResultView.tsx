@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import {
   pickLang,
   type CompeteRecommendationDto,
+  type ContentBlock,
   type DuelFinishedDto,
   type DuelPlayerDto,
   type DuelResultDetailDto,
@@ -11,18 +12,21 @@ import {
 } from '@testwise/shared';
 
 const fmtPts = (n: number) => String(Math.round(n * 100) / 100);
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
-import { api } from '../../lib/api';
+import { Alert } from '../../lib/alert';
+import { ApiError, api } from '../../lib/api';
 import { useLocalized, useNow } from '../../lib/format';
+import { resolveTierInk, resolveUserLevel, resolveUserTier } from '../../lib/progression';
 import { useSession } from '../../lib/session';
 import { palette, radius, type Theme } from '../../theme/tokens';
 import { CoinIcon } from '../CoinIcon';
-import { QuestionContentRenderer } from '../QuestionContentRenderer';
+import { ProgressBar } from '../home/ProgressBar';
+import { OptionContentRenderer, QuestionContentRenderer } from '../QuestionContentRenderer';
 import { AppText, Avatar, Button, Loading, MIN_TOUCH_TARGET, Pill, arena as arenaTheme } from '../ui';
 import { fmtCoins, useCoinName } from '../Wallet';
 
@@ -70,8 +74,13 @@ export function BattleResultView({
   const coinName = useCoinName();
 
   const [expandedMap, setExpandedMap] = useState<Record<string, boolean>>({});
+  const [savedMap, setSavedMap] = useState<Record<string, boolean>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
   const [dismissedRecKey, setDismissedRecKey] = useState<string | null>(null);
   const trackedRecImpression = useRef<string | null>(null);
+  const qc = useQueryClient();
+  const notebookCfg = config?.['notebook.config'];
+  const canSaveNotebook = notebookCfg?.enabled !== false && notebookCfg?.allowManualSave !== false;
 
   const detailQ = useQuery({
     queryKey: ['compete-duel-result', duelId],
@@ -84,9 +93,29 @@ export function BattleResultView({
   const outcome = detail?.outcome ?? initialFinished?.outcome ?? 'DRAW';
   const scores = detail?.scores ?? initialFinished?.scores ?? { you: 0, opponent: 0 };
   const opponent = detail?.opponent ?? initialFinished?.opponent;
-  const ratingBefore = detail?.ratingBefore ?? initialFinished?.ratingBefore ?? 1000;
-  const ratingAfter = detail?.ratingAfter ?? initialFinished?.ratingAfter ?? 1000;
+  const defaultRating = config?.['duels.settings']?.startingRating ?? 1200;
+  const ratingBefore = detail?.ratingBefore ?? initialFinished?.ratingBefore ?? defaultRating;
+  const ratingAfter = detail?.ratingAfter ?? initialFinished?.ratingAfter ?? defaultRating;
   const ratingDelta = ratingAfter - ratingBefore;
+  const tierBefore = resolveUserTier(ratingBefore, config);
+  const tierAfter = resolveUserTier(ratingAfter, config);
+  const beforeTierLabel =
+    detail?.tierBefore || (language === 'HI' ? tierBefore.displayLabelHi : tierBefore.displayLabel);
+  const afterTierLabel =
+    detail?.tierAfter || (language === 'HI' ? tierAfter.displayLabelHi : tierAfter.displayLabel);
+  const tierChanged = beforeTierLabel !== afterTierLabel;
+  const promoted =
+    ratingDelta > 0 &&
+    (tierAfter.tierIndex > tierBefore.tierIndex ||
+      (tierAfter.tierIndex === tierBefore.tierIndex &&
+        tierAfter.divisionIndex > tierBefore.divisionIndex) ||
+      tierChanged);
+  const divisionProgressPct = detail?.divisionProgressPct ?? tierAfter.progressPct;
+  const tierColorInk = resolveTierInk(detail?.tierAfterColor ?? tierAfter.color, dark);
+  const nextTierLabel = language === 'HI' ? tierAfter.nextLabelHi : tierAfter.nextLabel;
+  const demotionProtected = Boolean(detail?.demotionProtected);
+  const levelProgress = resolveUserLevel(user?.xp ?? 0, config);
+  const levelTitle = language === 'HI' ? levelProgress.titleHi : levelProgress.titleEn;
   const subjectRatingBefore = detail?.subjectRatingBefore ?? initialFinished?.subjectRatingBefore ?? null;
   const subjectRatingAfter = detail?.subjectRatingAfter ?? initialFinished?.subjectRatingAfter ?? null;
   const subjectDelta =
@@ -399,10 +428,42 @@ export function BattleResultView({
         </View>
       )}
 
-      {/* Rating / Subject Rating / Paid Settlement */}
+      {/* Rank & Level Progression / Paid Settlement */}
       {!isPaid ? (
         <PetAnchor id="duel.finished.rating" style={{ alignSelf: 'stretch' }}>
-          <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, gap: 10 }]}>
+          <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder, gap: 12 }]}>
+            <View style={styles.splitRow}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Ionicons name="shield-checkmark" size={16} color={tierColorInk} />
+                <AppText weight="extrabold" size={14} theme={theme}>
+                  {t('compete.result.rankProgressionTitle')}
+                </AppText>
+              </View>
+              <View style={[styles.tierSealPill, { backgroundColor: tierColorInk + '1E', borderColor: tierColorInk + '55' }]}>
+                <AppText weight="extrabold" size={12} color={tierColorInk}>
+                  {tierChanged ? `${beforeTierLabel} → ${afterTierLabel}` : afterTierLabel}
+                </AppText>
+              </View>
+            </View>
+
+            {promoted && (
+              <View style={[styles.promoNotice, { backgroundColor: dark ? 'rgba(16,185,129,0.16)' : '#ECFDF5', borderColor: dark ? 'rgba(52,211,153,0.4)' : '#A7F3D0' }]}>
+                <Ionicons name="trending-up" size={16} color={greenInk} />
+                <AppText weight="extrabold" size={13} color={greenInk}>
+                  {t('compete.result.promotedTo', { tier: afterTierLabel })}
+                </AppText>
+              </View>
+            )}
+
+            {demotionProtected && (
+              <View style={[styles.promoNotice, { backgroundColor: dark ? 'rgba(59,130,246,0.16)' : '#EFF6FF', borderColor: dark ? 'rgba(96,165,250,0.4)' : '#BFDBFE' }]}>
+                <Ionicons name="shield-half" size={16} color={dark ? '#93C5FD' : '#1D4ED8'} />
+                <AppText weight="bold" size={12.5} color={dark ? '#DBEAFE' : '#1E40AF'} style={{ flex: 1 }}>
+                  {t('compete.result.demotionShield')}
+                </AppText>
+              </View>
+            )}
+
             <View style={styles.splitRow}>
               <View style={{ gap: 2 }}>
                 <AppText size={12} color={mutedText}>{t('duels.newRating')}</AppText>
@@ -410,16 +471,30 @@ export function BattleResultView({
                   <AppText numeric weight="extrabold" size={28} theme={theme}>
                     {ratingAfter}
                   </AppText>
-                  {ratingDelta !== 0 && (
+                  <View
+                    style={[
+                      styles.rpDeltaBadge,
+                      {
+                        backgroundColor:
+                          ratingDelta > 0
+                            ? dark ? 'rgba(16,185,129,0.18)' : '#ECFDF5'
+                            : ratingDelta < 0
+                              ? dark ? 'rgba(239,68,68,0.18)' : '#FEF2F2'
+                              : subtleBg,
+                      },
+                    ]}
+                  >
                     <AppText
                       numeric
                       weight="extrabold"
-                      size={15}
-                      color={ratingDelta > 0 ? greenInk : redInk}
+                      size={13}
+                      color={ratingDelta > 0 ? greenInk : ratingDelta < 0 ? redInk : mutedText}
                     >
-                      {ratingDelta > 0 ? `+${ratingDelta}` : ratingDelta}
+                      {t('compete.result.rpChange', {
+                        delta: ratingDelta >= 0 ? `+${ratingDelta}` : String(ratingDelta),
+                      })}
                     </AppText>
-                  )}
+                  </View>
                 </View>
               </View>
 
@@ -447,14 +522,54 @@ export function BattleResultView({
               )}
             </View>
 
-            {xpEarned > 0 && (
-              <View style={[styles.xpBadge, { backgroundColor: dark ? 'rgba(245,158,11,0.14)' : '#FEF3C7', borderColor: 'rgba(245,158,11,0.36)' }]}>
-                <Ionicons name="flash" size={13} color={dark ? '#FDE68A' : '#B45309'} />
-                <AppText numeric weight="extrabold" size={12} color={dark ? '#FDE68A' : '#92400E'}>
-                  {t('result.xpEarned', { xp: xpEarned })}
+            <View style={{ gap: 5 }}>
+              <ProgressBar
+                progressPct={divisionProgressPct}
+                fillColor={tierColorInk}
+                trackColor={dark ? 'rgba(255,255,255,0.14)' : '#E5E7EB'}
+                height={7}
+                accessibilityLabel={afterTierLabel}
+              />
+              <View style={styles.splitRow}>
+                <AppText size={11.5} color={mutedText}>
+                  {afterTierLabel}
+                </AppText>
+                <AppText numeric size={11.5} color={mutedText}>
+                  {tierAfter.pointsToNext != null && nextTierLabel
+                    ? t('home.hero.rpToNext', { points: tierAfter.pointsToNext, next: nextTierLabel })
+                    : t('home.hero.topDivision')}
                 </AppText>
               </View>
-            )}
+            </View>
+
+            {/* Career XP & Level Progress */}
+            <View style={[styles.careerRow, { borderTopColor: cardBorder }]}>
+              <View style={styles.splitRow}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={[styles.levelDot, { backgroundColor: levelProgress.badgeColor }]} />
+                  <AppText weight="bold" size={12.5} theme={theme}>
+                    {t('home.hero.levelPrefix', { level: levelProgress.level })} · {levelTitle}
+                  </AppText>
+                </View>
+                {xpEarned > 0 && (
+                  <View style={[styles.xpBadge, { backgroundColor: dark ? 'rgba(245,158,11,0.14)' : '#FEF3C7', borderColor: 'rgba(245,158,11,0.36)' }]}>
+                    <Ionicons name="flash" size={12} color={dark ? '#FDE68A' : '#B45309'} />
+                    <AppText numeric weight="extrabold" size={11.5} color={dark ? '#FDE68A' : '#92400E'}>
+                      {t('result.xpEarned', { xp: xpEarned })}
+                    </AppText>
+                  </View>
+                )}
+              </View>
+              <ProgressBar
+                progressPct={levelProgress.progressPct}
+                fillColor={palette.amber}
+                trackColor={dark ? 'rgba(255,255,255,0.14)' : '#E5E7EB'}
+                height={5}
+              />
+              <AppText numeric size={11} color={mutedText}>
+                {t('home.hero.xpRemaining', { xp: levelProgress.xpRemaining, next: levelProgress.level + 1 })}
+              </AppText>
+            </View>
           </View>
         </PetAnchor>
       ) : (
@@ -506,6 +621,14 @@ export function BattleResultView({
                   Entry {paidSettlement.entryCoins} · Prize {paidSettlement.prizeCoins} · Fee {paidSettlement.feeCoins} · Net{' '}
                   {paidSettlement.netCoins >= 0 ? `+${paidSettlement.netCoins}` : paidSettlement.netCoins}
                 </AppText>
+              )}
+              {xpEarned > 0 && (
+                <View style={[styles.xpBadge, { backgroundColor: dark ? 'rgba(245,158,11,0.14)' : '#FEF3C7', borderColor: 'rgba(245,158,11,0.36)' }]}>
+                  <Ionicons name="flash" size={13} color={dark ? '#FDE68A' : '#B45309'} />
+                  <AppText numeric weight="extrabold" size={12} color={dark ? '#FDE68A' : '#92400E'}>
+                    {t('result.xpEarned', { xp: xpEarned })} · {t('home.hero.levelPrefix', { level: levelProgress.level })}
+                  </AppText>
+                </View>
               )}
               <AppText size={12} color={mutedText}>{t('coinDuels.rules')}</AppText>
             </View>
@@ -767,6 +890,8 @@ export function BattleResultView({
                         passage={q.passage}
                         solutionEn={q.solutionEn}
                         solutionHi={q.solutionHi}
+                        solutionImageUrl={(q as { solutionImageUrl?: string | null }).solutionImageUrl}
+                        solutionBlocks={(q as { solutionBlocks?: ContentBlock[] | null }).solutionBlocks}
                         solutionDetails={q.solutionDetails}
                         showSolution
                         theme={theme}
@@ -794,12 +919,67 @@ export function BattleResultView({
                                 <AppText weight="extrabold" size={12} color={isCorrect ? greenInk : theme.text}>
                                   {opt.label}.
                                 </AppText>
-                                <AppText size={13} theme={theme} style={{ flex: 1 }}>
-                                  {L(opt.textEn, opt.textHi)}
-                                </AppText>
+                                <OptionContentRenderer option={opt} theme={theme} compact />
                               </View>
                             );
                           })}
+                        </View>
+                      )}
+                      {canSaveNotebook && (
+                        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 4 }}>
+                          <Pressable
+                            onPress={async () => {
+                              if (savingId || savedMap[q.questionId]) return;
+                              setSavingId(q.questionId);
+                              try {
+                                await api('/v1/notebook/entries', {
+                                  method: 'POST',
+                                  body: {
+                                    questionId: q.questionId,
+                                    sourceMode: isPaid ? 'STAKE_DUEL' : 'QUIZ_BATTLE',
+                                    ...(detail?.exam?.id ? { examId: detail.exam.id } : {}),
+                                    bookmarked: true,
+                                  },
+                                });
+                                setSavedMap((prev) => ({ ...prev, [q.questionId]: true }));
+                                void qc.invalidateQueries({ queryKey: ['notebook'] });
+                                void qc.invalidateQueries({ queryKey: ['home'] });
+                              } catch (e) {
+                                Alert.alert(t('common.error'), e instanceof ApiError ? e.message : t('errors.unknown'));
+                              } finally {
+                                setSavingId(null);
+                              }
+                            }}
+                            disabled={savingId === q.questionId || Boolean(savedMap[q.questionId])}
+                            accessibilityRole="button"
+                            style={({ pressed }) => [
+                              styles.saveNotebookBtn,
+                              {
+                                backgroundColor: savedMap[q.questionId]
+                                  ? 'rgba(16,185,129,0.16)'
+                                  : subtleBg,
+                                borderColor: savedMap[q.questionId] ? greenInk : cardBorder,
+                              },
+                              pressed && { opacity: 0.8 },
+                            ]}
+                          >
+                            {savingId === q.questionId ? (
+                              <ActivityIndicator size="small" color={amberInk} />
+                            ) : (
+                              <Ionicons
+                                name={savedMap[q.questionId] ? 'bookmark' : 'bookmark-outline'}
+                                size={14}
+                                color={savedMap[q.questionId] ? greenInk : amberInk}
+                              />
+                            )}
+                            <AppText
+                              weight="bold"
+                              size={12}
+                              color={savedMap[q.questionId] ? greenInk : theme.text}
+                            >
+                              {savedMap[q.questionId] ? t('notebook.savedBadge') : t('notebook.saveAction')}
+                            </AppText>
+                          </Pressable>
                         </View>
                       )}
                     </View>
@@ -1005,5 +1185,44 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+  },
+  saveNotebookBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  tierSealPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  promoNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+  },
+  rpDeltaBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  careerRow: {
+    borderTopWidth: 1,
+    paddingTop: 10,
+    gap: 6,
+  },
+  levelDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
 });

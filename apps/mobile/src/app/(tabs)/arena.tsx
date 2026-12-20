@@ -35,12 +35,12 @@ import { StatsAndCosmeticsModal } from '../../components/compete/StatsAndCosmeti
 import { TaxonomySheet } from '../../components/compete/TaxonomySheet';
 import { TestWarsView } from '../../components/compete/TestWarsView';
 import { useReducedMotion } from '../../components/Motion';
-import { TournamentCard } from '../../components/TournamentCard';
 import { AppText, ErrorState, Loading, MIN_TOUCH_TARGET, Screen } from '../../components/ui';
 import { Alert } from '../../lib/alert';
 import { useAnimatedValue } from '../../lib/animated';
 import { ApiError, api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
+import { resolveUserLevel } from '../../lib/progression';
 import { useSession } from '../../lib/session';
 import { getSavedArenaScrollY, setSavedArenaScrollY } from '../../lib/stakeBookingStore';
 import { storage } from '../../lib/storage';
@@ -117,7 +117,7 @@ export default function CompeteHubScreen() {
   const { config, user, language } = useSession();
   const qc = useQueryClient();
   const { width } = useWindowDimensions();
-  const params = useLocalSearchParams<{ tab?: string; join?: string }>();
+  const params = useLocalSearchParams<{ tab?: string; join?: string; exam?: string }>();
 
   const hubCfg = config?.['compete.hub'];
   const flags = config?.['features.flags'];
@@ -167,11 +167,29 @@ export default function CompeteHubScreen() {
   function setMode(next: CompeteMode) {
     setSelectedMode({ routeKey, mode: next });
   }
-  const [localPrefs, setPrefs] = useState<CompeteTaxonomyPreferenceDto>({
+  const [localPrefs, setPrefs] = useState<CompeteTaxonomyPreferenceDto>(() => ({
     ...DEFAULT_PREFS,
+    ...(params.exam ? { examId: params.exam } : {}),
     language: language === 'HI' ? 'HI' : 'EN',
-  });
-  const [prefsDirty, setPrefsDirty] = useState(false);
+  }));
+  const [prefsDirty, setPrefsDirty] = useState(() => Boolean(params.exam));
+  const lastAppliedExamParamRef = useRef<string | undefined>(params.exam);
+  useEffect(() => {
+    if (params.exam && params.exam !== lastAppliedExamParamRef.current) {
+      lastAppliedExamParamRef.current = params.exam;
+      setPrefsDirty(true);
+      setPrefs((prev) => ({
+        ...prev,
+        examId: params.exam ?? null,
+        subjectId: null,
+        chapterId: null,
+        topicId: null,
+        subtopicId: null,
+      }));
+    } else if (!params.exam) {
+      lastAppliedExamParamRef.current = undefined;
+    }
+  }, [params.exam]);
   const [recentSelections, setRecentSelections] = useState<RecentSelection[]>([]);
   const [taxonomyOpen, setTaxonomyOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
@@ -378,10 +396,7 @@ export default function CompeteHubScreen() {
     scrollKey: `arena-${mode}`,
     dark: true,
     mode:
-      taxonomyOpen ||
-      statsOpen ||
-      historyModalOpen ||
-      (bootstrap && !bootstrap.eligibility.quizBattleAllowed && !bootstrap.eligibility.stakeDuelAllowed)
+      taxonomyOpen || statsOpen || historyModalOpen
         ? 'blocked'
         : 'contextual_full',
   });
@@ -505,11 +520,12 @@ export default function CompeteHubScreen() {
   const quizUnavailable = Boolean(bootstrap && !bootstrap.eligibility.quizBattleAllowed);
   const overallProfile = bootstrap?.profile;
   const currentStreak = overallProfile?.streak ?? 0;
-  const activeTier = overallProfile?.tier;
+  const levelProg = resolveUserLevel(user?.xp ?? 0, config);
+  const levelTitle = language === 'HI' ? levelProg.titleHi : levelProg.titleEn;
 
   const secondaryRail = (
     <View style={{ gap: 14 }}>
-      {/* Compact Season & Performance Strip (avoids duplicating overall Bronze/1200 shown in header) */}
+      {/* Compact Season & Career Performance Strip (complementary to CompeteHeader) */}
       {overallProfile && (
         <Pressable
           onPress={() => setStatsOpen(true)}
@@ -524,9 +540,10 @@ export default function CompeteHubScreen() {
               <AppText size={13} weight="extrabold" color={arenaLight.text} numberOfLines={1}>
                 {bootstrap?.activeSeason
                   ? L(bootstrap.activeSeason.titleEn, bootstrap.activeSeason.titleHi)
-                  : L(activeTier?.name ?? 'Bronze', activeTier?.nameHi ?? 'ब्रॉन्ज़')}
+                  : t('compete.seasonStandingTitle')}
               </AppText>
-              <AppText size={12} color={arenaLight.textMuted}>
+              <AppText size={12} color={arenaLight.textMuted} numberOfLines={2}>
+                {t('home.hero.levelPrefix', { level: levelProg.level })} · {levelTitle} ·{' '}
                 {t('duels.record', {
                   w: overallProfile.wins,
                   l: overallProfile.losses,

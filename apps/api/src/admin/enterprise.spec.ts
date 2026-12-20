@@ -132,9 +132,10 @@ describe('telemetry timing, element stats, opt-out, and device fingerprint filte
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'u1' },
-        data: expect.objectContaining({ totalActiveMs: { increment: BigInt(15_000) }, lastActiveOn: expect.any(Date) }),
+        data: { totalActiveMs: { increment: BigInt(15_000) } },
       }),
     );
+    expect(prisma.user.update.mock.calls[0][0].data.lastActiveOn).toBeUndefined();
     expect(prisma.userRouteStat.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId_route: { userId: 'u1', route: '/store' } },

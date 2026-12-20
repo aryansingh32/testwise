@@ -9,8 +9,9 @@ import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
 import { copyTextSafely } from '../../lib/clipboard';
 import { useLocalized } from '../../lib/format';
+import { resolveUserTier } from '../../lib/progression';
 import { useSession } from '../../lib/session';
-import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { arenaLight, obsidian, radius } from '../../theme/tokens';
 import { AppText, Avatar, Button, MIN_TOUCH_TARGET, useFont } from '../ui';
 
 interface QuizBattleViewProps {
@@ -26,7 +27,7 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
   const { t } = useTranslation();
   const L = useLocalized();
   const font = useFont();
-  const { config } = useSession();
+  const { config, language } = useSession();
   const qc = useQueryClient();
 
   const formatsCfg = config?.['compete.formats'];
@@ -78,34 +79,62 @@ export function QuizBattleView({ bootstrap, prefs, initialJoinCode, onStartFrien
 
   const subjectRatings = bootstrap?.profile?.subjectRatings ?? [];
   const scopedSubjectRating = prefs.subjectId
-    ? subjectRatings.find((s) => s.subjectId === prefs.subjectId)
-    : subjectRatings[0];
+    ? subjectRatings.find((s) => s.subjectId === prefs.subjectId) ?? null
+    : null;
+  const overallProfile = bootstrap?.profile;
+  const ratingCardData = (() => {
+    if (scopedSubjectRating) {
+      const resolved = resolveUserTier(scopedSubjectRating.rating, config);
+      return {
+        eyebrow: t('compete.stats.subjectRatings'),
+        title: `${L(scopedSubjectRating.subjectNameEn, scopedSubjectRating.subjectNameHi)} · ${language === 'HI' ? resolved.displayLabelHi : resolved.displayLabel}`,
+        rating: scopedSubjectRating.rating,
+        record: `${scopedSubjectRating.wins}W · ${scopedSubjectRating.losses}L`,
+      };
+    }
+    if (overallProfile) {
+      const resolved = resolveUserTier(overallProfile.rating, config, overallProfile.rank ?? null);
+      const label =
+        language === 'HI'
+          ? overallProfile.tier?.displayLabelHi || resolved.displayLabelHi
+          : overallProfile.tier?.displayLabel || resolved.displayLabel;
+      return {
+        eyebrow: t('compete.stats.overallRating'),
+        title: `${t('compete.mixedSubjects')} · ${label}`,
+        rating: overallProfile.rating,
+        record: `${overallProfile.wins}W · ${overallProfile.losses}L`,
+      };
+    }
+    return null;
+  })();
   const pendingInvites = bootstrap?.activity?.pendingChallenges ?? [];
   const rivalries = bootstrap?.rivalries ?? [];
 
   return (
     <View style={styles.wrap}>
-      {/* Scoped Subject Rating pill when available */}
-      {scopedSubjectRating && (
+      {/* Scoped Subject Rating or Overall Rating when Mixed Subjects selected */}
+      {ratingCardData && (
         <PetAnchor id="compete.subject_rating" route="/arena" subTab="quiz_battle">
-          <View style={styles.subjectRatingBar}>
-            <View style={{ flex: 1 }}>
-              <AppText size={11} color={arenaLight.textFaint}>
-                {t('compete.stats.subjectRatings')}
-              </AppText>
-              <AppText weight="bold" size={14} color={arenaLight.text}>
-                {L(scopedSubjectRating.subjectNameEn, scopedSubjectRating.subjectNameHi)} · {scopedSubjectRating.tierName}
-              </AppText>
+          <PetAnchor id="duel.rating" route="/arena" subTab="quiz_battle">
+            <View style={styles.subjectRatingBar}>
+              <View style={{ flex: 1 }}>
+                <AppText size={11} color={arenaLight.textFaint}>
+                  {ratingCardData.eyebrow}
+                </AppText>
+                <AppText weight="bold" size={14} color={arenaLight.text}>
+                  {ratingCardData.title}
+                </AppText>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <AppText numeric weight="extrabold" size={20} color="#B45309">
+                  {ratingCardData.rating}
+                </AppText>
+                <AppText size={11} color={arenaLight.textFaint}>
+                  {ratingCardData.record}
+                </AppText>
+              </View>
             </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <AppText numeric weight="extrabold" size={20} color="#B45309">
-                {scopedSubjectRating.rating}
-              </AppText>
-              <AppText size={11} color={arenaLight.textFaint}>
-                {scopedSubjectRating.wins}W · {scopedSubjectRating.losses}L
-              </AppText>
-            </View>
-          </View>
+          </PetAnchor>
         </PetAnchor>
       )}
 

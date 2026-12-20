@@ -2,7 +2,7 @@
 # Build context = repo root.  Targets:  api  (NestJS)   caddy  (reverse proxy + admin SPA)
 FROM node:20-bookworm-slim AS base
 RUN apt-get update \
- && apt-get install -y --no-install-recommends openssl ca-certificates python3 make g++ fonts-dejavu-core \
+ && apt-get install -y --no-install-recommends openssl ca-certificates python3 make g++ fonts-dejavu-core fonts-noto-core fonts-lohit-deva chromium \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g pnpm@12.6.0
 WORKDIR /repo
@@ -31,6 +31,8 @@ RUN VITE_API_URL="" pnpm --filter @testwise/admin build
 # ---- API runtime (full node_modules is kept: prisma CLI for migrations, ts-node for the seed)
 FROM build AS api
 ENV NODE_ENV=production
+ENV CHROMIUM_PATH=/usr/bin/chromium
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 WORKDIR /repo/apps/api
 # Source files may arrive owner-only (rsync preserves modes); the unprivileged runtime user must be able to read them.
 RUN chmod -R a+rX /repo \

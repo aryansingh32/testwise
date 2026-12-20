@@ -51,6 +51,13 @@ interface ParsedRow {
   newChapter?: { subjectId: string; slug: string; nameEn: string };
   newTopic?: { subjectId: string; slug: string; nameEn: string };
   newSubtopic?: { slug: string; nameEn: string };
+  pyqSource?: {
+    examSlug: string;
+    examYear: number | null;
+    paperName: string | null;
+    shiftLabel: string | null;
+    sourceQuestionId: string;
+  };
   stagedImages?: StagedImageMeta[];
 }
 
@@ -263,7 +270,9 @@ export class ImportService {
     const subject = subjects[0]?.slug ?? 'quantitative-aptitude';
     const topic = subjects[0]?.topics[0]?.slug ?? 'percentages';
     sheet.addRow({
-      ref_id: 'SAMPLE-001', exam, class: '', subject, topic, difficulty: 'MEDIUM', type: 'MCQ_SINGLE',
+      ref_id: 'SAMPLE-001', exam, class: '', subject, chapter: 'arithmetic', topic, subtopic: 'percentage-change',
+      exam_year: 2024, paper_name: 'Tier 1 Official Paper', shift_label: 'Shift 1',
+      difficulty: 'MEDIUM', type: 'MCQ_SINGLE',
       question_en: 'What is 20% of 150?', question_hi: '150 का 20% कितना है?',
       option_a_en: '20', option_a_hi: '20', option_b_en: '30', option_b_hi: '30',
       option_c_en: '35', option_c_hi: '35', option_d_en: '40', option_d_hi: '40',
@@ -271,7 +280,9 @@ export class ImportService {
       solution_en: '20/100 × 150 = 30', solution_hi: '20/100 × 150 = 30', tags: 'percentages,basics', source: 'In-house',
     });
     sheet.addRow({
-      ref_id: 'SAMPLE-002', exam, class: '', subject, topic, difficulty: 'HARD', type: 'NUMERIC',
+      ref_id: 'SAMPLE-002', exam, class: '', subject, chapter: '', topic, subtopic: '',
+      exam_year: '', paper_name: '', shift_label: '',
+      difficulty: 'HARD', type: 'NUMERIC',
       question_en: 'Solve for $x$: $2x + 6 = 20$', question_hi: '$x$ का मान ज्ञात करें: $2x + 6 = 20$',
       correct: '7', numeric_tolerance: '0', marks: 2, negative_marks: 0, source: 'In-house',
     });
@@ -318,7 +329,10 @@ export class ImportService {
       ['exam', 'Exam slug from the Lists sheet. Optional for school (class-wise) questions.'],
       ['class', 'Class 1–12 for school questions. Leave blank for competitive exams.'],
       ['subject', 'Required. Subject slug from the Lists sheet. Subjects must be created in the admin panel first.'],
-      ['topic', 'Optional topic slug or name. A topic that does not exist yet is created automatically under the subject.'],
+      ['chapter', 'Optional chapter slug or name under the subject. Created automatically if missing.'],
+      ['topic', 'Optional topic slug or name. A topic that does not exist yet is created automatically under the subject/chapter.'],
+      ['subtopic', 'Optional subtopic slug or name under the topic. Created automatically if missing.'],
+      ['exam_year / paper_name / shift_label', 'Optional PYQ metadata (e.g. 2024, Tier 1 Official Paper, Shift 1). Creates/updates a QuestionSource entry linked to the exam.'],
       ['difficulty', 'EASY, MEDIUM or HARD.'],
       ['type', 'MCQ_SINGLE (one correct option), MCQ_MULTI (one or more correct options) or NUMERIC (number answer, no options).'],
       ['question_en / _hi', 'Question text in English (required) and Hindi (optional). Use $...$ for maths, e.g. $x^2 + 1$.'],
@@ -544,7 +558,9 @@ export class ImportService {
       let topicId: string | null = null;
       let newTopic: ParsedRow['newTopic'];
       if (rec.topic && subject) {
-        const t = findBy(topics.filter((x) => x.subjectId === subject.id), rec.topic);
+        const subjectTopics = topics.filter((x) => x.subjectId === subject.id);
+        const chapterTopics = chapterId ? subjectTopics.filter((x) => x.chapterId === chapterId) : subjectTopics;
+        const t = findBy(chapterTopics, rec.topic) ?? findBy(subjectTopics, rec.topic);
         if (t) topicId = t.id;
         else newTopic = { subjectId: subject.id, slug: slugify(rec.topic), nameEn: rec.topic };
       }
@@ -591,6 +607,33 @@ export class ImportService {
         return n;
       };
       const classLevel = num(rec.class, 'class');
+      const rawExamYear = rec.exam_year?.trim();
+      let examYear: number | null = null;
+      if (rawExamYear) {
+        const parsedYear = Number(rawExamYear);
+        if (!Number.isInteger(parsedYear) || parsedYear < 1980 || parsedYear > 2035) {
+          msgs.push('exam_year must be an integer between 1980 and 2035');
+        } else {
+          examYear = parsedYear;
+        }
+      }
+      const paperName = rec.paper_name?.trim() ? rec.paper_name.trim().slice(0, 140) : null;
+      const shiftLabel = rec.shift_label?.trim() ? rec.shift_label.trim().slice(0, 80) : null;
+      let pyqSource: ParsedRow['pyqSource'];
+      if (examYear != null || paperName || shiftLabel) {
+        const examSlug = exam?.slug ?? (classLevel != null ? `class-${classLevel}` : 'general');
+        const sourceQuestionId = [
+          'import',
+          examSlug,
+          examYear ?? 'na',
+          paperName ? slugify(paperName) || 'paper' : 'paper',
+          shiftLabel ? slugify(shiftLabel) || 'shift' : 'shift',
+          refId ?? `row-${rowNo}`,
+        ]
+          .join(':')
+          .slice(0, 120);
+        pyqSource = { examSlug, examYear, paperName, shiftLabel, sourceQuestionId };
+      }
       const qImgUrl = stageImage(rec.question_image, msgs, rowStagedImages);
       const sImgUrl = stageImage(rec.solution_image, msgs, rowStagedImages);
       const rawContentBlocks = rec.content_blocks || rec.contentblocks;
@@ -677,6 +720,7 @@ export class ImportService {
           ...(newChapter ? { newChapter } : {}),
           ...(newTopic ? { newTopic } : {}),
           ...(newSubtopic ? { newSubtopic } : {}),
+          ...(pyqSource ? { pyqSource } : {}),
           ...(rowStagedImages.length ? { stagedImages: rowStagedImages } : {}),
         });
       }
@@ -830,6 +874,7 @@ export class ImportService {
             }
             input.subtopicId = subtopicIds.get(sKey)!;
           }
+          let targetQuestionId: string;
           if (r.updateId) {
             const before = await tx.question.findUnique({ where: { id: r.updateId }, include: questionInclude });
             if (!before) throw new ConflictException(`Question for row ${r.row} was deleted after validation; re-upload the file`);
@@ -847,6 +892,7 @@ export class ImportService {
                 options: { create: this.writeOptionRows(input) },
               },
             });
+            targetQuestionId = before.id;
             changes.push({ id: before.id, action: 'update', prevVersion: before.version });
             updated++;
           } else {
@@ -856,8 +902,34 @@ export class ImportService {
             const q = await tx.question.create({
               data: { ...this.writeQuestionData(input), createdById: actor.id, importBatchId: batch.id, options: { create: this.writeOptionRows(input) } },
             });
+            targetQuestionId = q.id;
             changes.push({ id: q.id, action: 'create' });
             created++;
+          }
+          if (r.pyqSource && typeof tx.questionSource?.upsert === 'function') {
+            await tx.questionSource.upsert({
+              where: {
+                questionId_sourceQuestionId: {
+                  questionId: targetQuestionId,
+                  sourceQuestionId: r.pyqSource.sourceQuestionId,
+                },
+              },
+              create: {
+                questionId: targetQuestionId,
+                examSlug: r.pyqSource.examSlug,
+                examYear: r.pyqSource.examYear,
+                paperName: r.pyqSource.paperName,
+                shiftLabel: r.pyqSource.shiftLabel,
+                sourceQuestionId: r.pyqSource.sourceQuestionId,
+                licenceName: input.licence ?? null,
+              },
+              update: {
+                examSlug: r.pyqSource.examSlug,
+                examYear: r.pyqSource.examYear,
+                paperName: r.pyqSource.paperName,
+                shiftLabel: r.pyqSource.shiftLabel,
+              },
+            });
           }
         }
         await tx.importBatch.update({

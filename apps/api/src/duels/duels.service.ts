@@ -1,7 +1,10 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma, type Duel } from '@prisma/client';
 import {
+  computeLevelProgress,
+  CONFIG_REGISTRY,
   playersToTeamSize,
+  resolveCompetitiveTier,
   type CompeteSubjectRatingDto,
   type ConfigValue,
   type ContentBlock,
@@ -19,11 +22,12 @@ import { isMinor } from '../auth/user-mapper';
 import { WalletService } from '../wallet/wallet.service';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
-import { publicName, XpService } from '../engagement/engagement.services';
+import { istDateKey, MissionsService, publicName, touchStudyStreak, XpService } from '../engagement/engagement.services';
+import { isMyDuelAnswer } from '../notebook/notebook-sync.helper';
 import { NotificationsService } from '../notifications/notifications.service';
 import { buildMasteryScopeKey } from '../practice/intelligence.service';
 import { CompetePolicyService } from './compete-policy.service';
-import { eloUpdate, inviteCode, tierFor } from './duel-logic';
+import { applyDemotionProtection, eloUpdate, inviteCode, tierFor } from './duel-logic';
 import { PaidDuelsService } from './paid-duels.service';
 import { QuestionSelectionService } from './question-selection.service';
 
@@ -66,12 +70,6 @@ export interface PickDuelQuestionsOptions {
   allowNumeric?: boolean;
 }
 
-function istDateKey(now = new Date()): string {
-  const ist = new Date(now.getTime() + 330 * 60_000);
-  return ist.toISOString().slice(0, 10);
-}
-
-/** Persistence, ratings, history, leaderboards, rivalries, and friend challenges for duels. */
 @Injectable()
 export class DuelsService {
   constructor(
@@ -84,6 +82,7 @@ export class DuelsService {
     private readonly paid: PaidDuelsService,
     @Optional() private readonly selection?: QuestionSelectionService,
     @Optional() private readonly competePolicy?: CompetePolicyService,
+    @Optional() private readonly missions?: MissionsService,
   ) {}
 
   settings() {
@@ -244,13 +243,12 @@ export class DuelsService {
     scoreB: number,
     participantStats?: Array<{ userId: string | null; side: 'A' | 'B'; slotNumber?: number; score: number; correctCount: number; totalTimeMs: number }>,
   ) {
-    const [s, formatsCfg, ghostCfg, rewardsCfg] = await Promise.all([
+    const [s, formatsCfg, rewardsCfg, progCfg] = await Promise.all([
       this.settings(),
       this.config.get('compete.formats').catch(() => null),
-      Promise.resolve(null),
       this.config.get('rewards.compete').catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
     ]);
-    void ghostCfg;
     const isTeam = ((duel as Duel & { teamSize?: number }).teamSize ?? 1) > 1;
     const winner = scoreA === scoreB ? 'DRAW' : scoreA > scoreB ? 'A' : 'B';
     const participantRows =
@@ -265,13 +263,72 @@ export class DuelsService {
     const ratedB = duel.ratingBBefore ?? B?.duelRating ?? duel.botRating ?? s.startingRating;
     const resA: 0 | 0.5 | 1 = winner === 'DRAW' ? 0.5 : winner === 'A' ? 1 : 0;
     const ghostMovesRating = Boolean(formatsCfg?.ghost?.affectsRating ?? false);
-    const ranked = !isTeam && duel.ranked && duel.mode !== 'PAID' && (!duel.isGhost || ghostMovesRating);
-    const afterA = ranked ? eloUpdate(ratedA, ratedB, resA, s.ratingK) : ratedA;
-    const afterB = ranked && B ? eloUpdate(ratedB, ratedA, (1 - resA) as 0 | 0.5 | 1, s.ratingK) : ratedB;
-    const isBot = !duel.playerBId && !duel.isGhost && !isTeam;
+    const stakeDuelRpEnabled = Boolean((progCfg as { stakeDuelRpEnabled?: boolean } | null)?.stakeDuelRpEnabled ?? false);
+    const ranked = !isTeam && duel.ranked && (duel.mode !== 'PAID' || stakeDuelRpEnabled) && (!duel.isGhost || ghostMovesRating);
+
+    const demotionProtectionMatches = Math.max(0, progCfg?.demotionProtectionMatches ?? 0);
+    let afterA = ranked ? eloUpdate(ratedA, ratedB, resA, s.ratingK) : ratedA;
+    let afterB = ranked && B ? eloUpdate(ratedB, ratedA, (1 - resA) as 0 | 0.5 | 1, s.ratingK) : ratedB;
+    let demotionProtectedA = false;
+    let demotionProtectedB = false;
+
+    if (ranked && demotionProtectionMatches > 0) {
+      if (resA === 0 && afterA < ratedA) {
+        const histA =
+          typeof this.prisma.ratingHistory?.findMany === 'function'
+            ? await this.prisma.ratingHistory
+                .findMany({
+                  where: { userId: A.id, scope: 'OVERALL' },
+                  orderBy: { createdAt: 'desc' },
+                  take: demotionProtectionMatches + 15,
+                  select: { ratingBefore: true, ratingAfter: true, delta: true, reason: true },
+                })
+                .catch(() => [])
+            : [];
+        const protA = applyDemotionProtection({
+          ratingBefore: ratedA,
+          rawRatingAfter: afterA,
+          tiers: s.tiers,
+          demotionProtectionMatches,
+          recentHistory: histA,
+        });
+        afterA = protA.ratingAfter;
+        demotionProtectedA = protA.demotionProtected;
+      }
+      if (B && resA === 1 && afterB < ratedB) {
+        const histB =
+          typeof this.prisma.ratingHistory?.findMany === 'function'
+            ? await this.prisma.ratingHistory
+                .findMany({
+                  where: { userId: B.id, scope: 'OVERALL' },
+                  orderBy: { createdAt: 'desc' },
+                  take: demotionProtectionMatches + 15,
+                  select: { ratingBefore: true, ratingAfter: true, delta: true, reason: true },
+                })
+                .catch(() => [])
+            : [];
+        const protB = applyDemotionProtection({
+          ratingBefore: ratedB,
+          rawRatingAfter: afterB,
+          tiers: s.tiers,
+          demotionProtectionMatches,
+          recentHistory: histB,
+        });
+        afterB = protB.ratingAfter;
+        demotionProtectedB = protB.demotionProtected;
+      }
+    }
+
+    const hasBotOrGhostOpponent = Boolean(
+      duel.isGhost ||
+        duel.botPersonaId ||
+        !duel.playerBId ||
+        participantRows.some((p) => p.botPersonaId != null || !p.userId),
+    );
+    const xpFromBotDuels = s.xpFromBotDuels !== false;
     const xpMult = duel.isGhost ? Math.max(0, formatsCfg?.ghost?.xpMultiplier ?? 1) : 1;
     const xpFor = (r: 0 | 0.5 | 1) =>
-      Math.round((isBot && !s.xpFromBotDuels ? 0 : r === 1 ? s.xpWin : r === 0.5 ? s.xpDraw : s.xpLoss) * xpMult);
+      Math.round((hasBotOrGhostOpponent && !xpFromBotDuels ? 0 : r === 1 ? s.xpWin : r === 0.5 ? s.xpDraw : s.xpLoss) * xpMult);
 
     const activeSeason = this.prisma.competeSeason
       ? await this.prisma.competeSeason.findFirst({ where: { active: true, endsAt: { gt: new Date() } }, orderBy: { startsAt: 'desc' } }).catch(() => null)
@@ -361,10 +418,14 @@ export class DuelsService {
 
     // Log overall rating history
     if (ranked && this.prisma.ratingHistory) {
+      const reasonA = demotionProtectedA
+        ? (duel.isGhost ? 'GHOST_DUEL_DEMOTION_SHIELD' : 'DUEL_DEMOTION_SHIELD')
+        : (duel.isGhost ? 'GHOST_DUEL' : 'DUEL');
+      const reasonB = demotionProtectedB ? 'DUEL_DEMOTION_SHIELD' : 'DUEL';
       await this.prisma.ratingHistory.createMany({
         data: [
-          { userId: A.id, duelId: duel.id, subjectId: duel.subjectId, seasonId: activeSeason?.id ?? duel.seasonId, scope: 'OVERALL', ratingBefore: ratedA, ratingAfter: afterA, delta: afterA - ratedA, reason: duel.isGhost ? 'GHOST_DUEL' : 'DUEL' },
-          ...(B ? [{ userId: B.id, duelId: duel.id, subjectId: duel.subjectId, seasonId: activeSeason?.id ?? duel.seasonId, scope: 'OVERALL', ratingBefore: ratedB, ratingAfter: afterB, delta: afterB - ratedB, reason: 'DUEL' }] : []),
+          { userId: A.id, duelId: duel.id, subjectId: duel.subjectId, seasonId: activeSeason?.id ?? duel.seasonId, scope: 'OVERALL', ratingBefore: ratedA, ratingAfter: afterA, delta: afterA - ratedA, reason: reasonA },
+          ...(B ? [{ userId: B.id, duelId: duel.id, subjectId: duel.subjectId, seasonId: activeSeason?.id ?? duel.seasonId, scope: 'OVERALL', ratingBefore: ratedB, ratingAfter: afterB, delta: afterB - ratedB, reason: reasonB }] : []),
         ],
       }).catch(() => undefined);
     }
@@ -435,24 +496,49 @@ export class DuelsService {
     const xpA = isTeam && participantRows.length > 0 ? (xpByUser.get(A.id) ?? 0) : await this.xp.award(A.id, xpFor(resA), 'duel', duel.id);
     const xpB = isTeam && participantRows.length > 0 ? (B ? (xpByUser.get(B.id) ?? 0) : 0) : (B ? await this.xp.award(B.id, xpFor((1 - resA) as 0 | 0.5 | 1), 'duel', duel.id) : 0);
 
-    // Seasonal progression standing (genuine competitive ranked matches)
+    // Seasonal progression standing (genuine competitive ranked matches, using opponent's SeasonStanding rating)
     if (activeSeason && ranked && this.prisma.seasonStanding) {
-      for (const [u, r, xpGot] of [[A, resA, xpA], ...(B ? [[B, (1 - resA) as 0 | 0.5 | 1, xpB]] : [])] as [{ id: string }, 0 | 0.5 | 1, number][]) {
-        const cur = await this.prisma.seasonStanding.upsert({
-          where: { seasonId_userId: { seasonId: activeSeason.id, userId: u.id } },
-          create: { seasonId: activeSeason.id, userId: u.id, rating: s.startingRating, peakRating: s.startingRating },
+      const [curA, curB] = await Promise.all([
+        this.prisma.seasonStanding.upsert({
+          where: { seasonId_userId: { seasonId: activeSeason.id, userId: A.id } },
+          create: { seasonId: activeSeason.id, userId: A.id, rating: s.startingRating, peakRating: s.startingRating },
           update: {},
-        });
-        const nextSeasonRating = eloUpdate(cur.rating, r === resA ? ratedB : ratedA, r, s.ratingK);
+        }),
+        B
+          ? this.prisma.seasonStanding.upsert({
+              where: { seasonId_userId: { seasonId: activeSeason.id, userId: B.id } },
+              create: { seasonId: activeSeason.id, userId: B.id, rating: s.startingRating, peakRating: s.startingRating },
+              update: {},
+            })
+          : Promise.resolve(null),
+      ]);
+      const seasonRatingA = curA.rating;
+      const seasonRatingB = curB?.rating ?? duel.botRating ?? s.startingRating;
+      const nextSeasonA = eloUpdate(seasonRatingA, seasonRatingB, resA, s.ratingK);
+      const nextSeasonB = curB ? eloUpdate(seasonRatingB, seasonRatingA, (1 - resA) as 0 | 0.5 | 1, s.ratingK) : null;
+
+      await this.prisma.seasonStanding.update({
+        where: { id: curA.id },
+        data: {
+          rating: nextSeasonA,
+          peakRating: Math.max(curA.peakRating, nextSeasonA),
+          wins: { increment: resA === 1 ? 1 : 0 },
+          losses: { increment: resA === 0 ? 1 : 0 },
+          draws: { increment: resA === 0.5 ? 1 : 0 },
+          xpEarned: { increment: xpA },
+        },
+      });
+      if (curB && nextSeasonB != null) {
+        const resB = (1 - resA) as 0 | 0.5 | 1;
         await this.prisma.seasonStanding.update({
-          where: { id: cur.id },
+          where: { id: curB.id },
           data: {
-            rating: nextSeasonRating,
-            peakRating: Math.max(cur.peakRating, nextSeasonRating),
-            wins: { increment: r === 1 ? 1 : 0 },
-            losses: { increment: r === 0 ? 1 : 0 },
-            draws: { increment: r === 0.5 ? 1 : 0 },
-            xpEarned: { increment: xpGot },
+            rating: nextSeasonB,
+            peakRating: Math.max(curB.peakRating, nextSeasonB),
+            wins: { increment: resB === 1 ? 1 : 0 },
+            losses: { increment: resB === 0 ? 1 : 0 },
+            draws: { increment: resB === 0.5 ? 1 : 0 },
+            xpEarned: { increment: xpB },
           },
         });
       }
@@ -492,11 +578,29 @@ export class DuelsService {
       });
     }
 
-    // Daily challenge progression + Referral completion bonus check
-    await this.evaluatePostBattleRetention(duel, A, B, resA, rewardsCfg?.referralEligibleAfterFirstBattle ? rewardsCfg.referralBonusCoins : 0).catch(() => undefined);
+    // Unified Study Streak for all human participants
+    for (const uid of allHumanIds) {
+      await touchStudyStreak(this.prisma, uid).catch(() => undefined);
+    }
+
+    // Daily challenge progression + Referral completion bonus check across ALL human participants
+    await this.evaluatePostBattleRetention(
+      duel,
+      winner,
+      A,
+      B,
+      participantRows,
+      participantStats,
+      rewardsCfg?.referralEligibleAfterFirstBattle ? rewardsCfg.referralBonusCoins : 0,
+    ).catch(() => undefined);
 
     // Sync duel topic mastery & answers idempotently with Practice Engine
     await this.syncDuelTopicMastery(duel.id).catch(() => undefined);
+
+    // Refresh daily missions immediately after duel completion
+    for (const uid of allHumanIds) {
+      await this.missions?.forUser(uid).catch(() => undefined);
+    }
 
     // Wallet coins for beating a real person. Never for bot duels or ghost replays.
     let paidSettlement: Awaited<ReturnType<PaidDuelsService['settle']>> = null;
@@ -539,6 +643,8 @@ export class DuelsService {
       ratedB,
       afterA,
       afterB,
+      demotionProtectedA,
+      demotionProtectedB,
       subjectRatingABefore,
       subjectRatingAAfter,
       subjectRatingBBefore,
@@ -552,9 +658,11 @@ export class DuelsService {
 
   private async evaluatePostBattleRetention(
     duel: Duel,
+    winner: 'A' | 'B' | 'DRAW',
     A: { id: string },
     B: { id: string } | null,
-    resA: 0 | 0.5 | 1,
+    participantRows: Array<{ userId: string | null; side: string; correctCount: number }>,
+    participantStats: Array<{ userId: string | null; side: 'A' | 'B'; correctCount: number }> | undefined,
     referralFirstBattleCoins: number,
   ) {
     if (this.prisma.dailyChallenge && this.prisma.dailyChallengeProgress) {
@@ -565,23 +673,82 @@ export class DuelsService {
           (!challenge.examId || challenge.examId === duel.examId) &&
           (!challenge.subjectId || challenge.subjectId === duel.subjectId) &&
           (!challenge.chapterId || challenge.chapterId === duel.chapterId) &&
-          (!challenge.topicId || challenge.topicId === duel.topicId);
+          (!challenge.topicId || challenge.topicId === duel.topicId) &&
+          (!challenge.difficulty || challenge.difficulty === duel.difficulty);
+
         if (matchesFilter) {
-          const players: Array<[{ id: string }, 0 | 0.5 | 1]> = [[A, resA], ...(B ? [[B, (1 - resA) as 0 | 0.5 | 1] as [{ id: string }, 0 | 0.5 | 1]] : [])];
-          for (const [user, r] of players) {
-            if (challenge.metric === 'WIN_BATTLES' && r !== 1) continue;
+          const totalQuestions = Math.max(1, duel.questionCount || 1);
+          const statByUser = new Map<string, number>();
+          for (const st of participantStats ?? []) {
+            if (st.userId) statByUser.set(st.userId, st.correctCount);
+          }
+
+          let humanEntries: Array<{ userId: string; side: 'A' | 'B'; correctCount: number }> = [];
+          if (participantRows.length > 0) {
+            for (const part of participantRows) {
+              if (!part.userId) continue;
+              humanEntries.push({
+                userId: part.userId,
+                side: part.side as 'A' | 'B',
+                correctCount: statByUser.get(part.userId) ?? part.correctCount ?? 0,
+              });
+            }
+          } else {
+            humanEntries = [
+              { userId: A.id, side: 'A', correctCount: statByUser.get(A.id) ?? 0 },
+              ...(B ? [{ userId: B.id, side: 'B' as const, correctCount: statByUser.get(B.id) ?? 0 }] : []),
+            ];
+            if ((challenge.metric === 'CORRECT_ANSWERS' || challenge.minAccuracy != null) && !participantStats?.length) {
+              const answers =
+                typeof this.prisma.duelAnswer?.findMany === 'function'
+                  ? await this.prisma.duelAnswer.findMany({ where: { duelId: duel.id } }).catch(() => [])
+                  : [];
+              for (const entry of humanEntries) {
+                entry.correctCount = answers.filter(
+                  (a) => a.isCorrect && isMyDuelAnswer({ ...a, duel }, entry.userId),
+                ).length;
+              }
+            }
+          }
+
+          for (const entry of humanEntries) {
+            const won = winner === entry.side;
+            if (challenge.metric === 'WIN_BATTLES' && !won) continue;
+
+            const accuracyPct = Math.round((entry.correctCount / totalQuestions) * 1000) / 10;
+            if (challenge.minAccuracy != null && accuracyPct < challenge.minAccuracy) continue;
+
+            const incrementBy = challenge.metric === 'CORRECT_ANSWERS' ? entry.correctCount : 1;
+            if (incrementBy <= 0) continue;
+
+            const existing =
+              typeof this.prisma.dailyChallengeProgress.findUnique === 'function'
+                ? await this.prisma.dailyChallengeProgress
+                    .findUnique({ where: { challengeId_userId: { challengeId: challenge.id, userId: entry.userId } } })
+                    .catch(() => null)
+                : null;
+            const wasCompleted = existing?.completed ?? false;
+
             const row = await this.prisma.dailyChallengeProgress.upsert({
-              where: { challengeId_userId: { challengeId: challenge.id, userId: user.id } },
-              create: { challengeId: challenge.id, userId: user.id, progress: 1, completed: challenge.targetCount <= 1, completedAt: challenge.targetCount <= 1 ? new Date() : null },
-              update: { progress: { increment: 1 } },
+              where: { challengeId_userId: { challengeId: challenge.id, userId: entry.userId } },
+              create: {
+                challengeId: challenge.id,
+                userId: entry.userId,
+                progress: incrementBy,
+                completed: false,
+                completedAt: null,
+              },
+              update: { progress: { increment: incrementBy } },
             });
-            if (!row.completed && row.progress >= challenge.targetCount) {
+            const nextProgress = row?.progress ?? (existing?.progress ?? 0) + incrementBy;
+
+            if (!wasCompleted && nextProgress >= challenge.targetCount) {
               const marked = await this.prisma.dailyChallengeProgress.updateMany({
                 where: { id: row.id, completed: false },
                 data: { completed: true, completedAt: new Date(), xpAwarded: challenge.xpReward },
               });
               if (marked.count > 0 && challenge.xpReward > 0) {
-                await this.xp.award(user.id, challenge.xpReward, 'daily_challenge', challenge.id);
+                await this.xp.award(entry.userId, challenge.xpReward, 'daily_challenge', challenge.id);
               }
             }
           }
@@ -714,9 +881,10 @@ export class DuelsService {
   // ------------------------------------------------------------- Read models
 
   async profile(userId: string): Promise<DuelProfileDto> {
-    const [s, formatsCfg, u] = await Promise.all([
+    const [s, formatsCfg, progCfg, u] = await Promise.all([
       this.settings(),
       this.config.get('compete.formats').catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
       this.prisma.user.findUniqueOrThrow({ where: { id: userId } }),
     ]);
     const played = u.duelWins + u.duelLosses + u.duelDraws;
@@ -725,12 +893,26 @@ export class DuelsService {
           where: {
             deletedAt: null,
             status: 'ACTIVE',
-            duelRating: { gt: u.duelRating },
-            OR: [{ duelWins: { gt: 0 } }, { duelLosses: { gt: 0 } }, { duelDraws: { gt: 0 } }],
+            AND: [
+              { OR: [{ duelWins: { gt: 0 } }, { duelLosses: { gt: 0 } }, { duelDraws: { gt: 0 } }] },
+              {
+                OR: [
+                  { duelRating: { gt: u.duelRating } },
+                  { duelRating: u.duelRating, duelWins: { gt: u.duelWins } },
+                ],
+              },
+            ],
           },
         })) + 1
       : null;
     const { tier, next } = tierFor(u.duelRating, s.tiers);
+    const resolved = resolveCompetitiveTier(u.duelRating, s.tiers, {
+      divisionsEnabled: progCfg?.divisionsEnabled ?? true,
+      divisionsPerTier: progCfg?.divisionsPerTier ?? 3,
+      rank,
+      grandmasterTopN: progCfg?.grandmasterTopN ?? 50,
+      heroicMinRating: progCfg?.heroicMinRating ?? 2050,
+    });
 
     let subjectRatings: CompeteSubjectRatingDto[] = [];
     if (this.prisma.subjectRating) {
@@ -774,11 +956,17 @@ export class DuelsService {
       tier: {
         name: tier.name,
         nameHi: tier.nameHi,
-        color: tier.color,
+        color: resolved.color,
         minRating: tier.minRating,
         nextName: next?.name ?? null,
         nextNameHi: next?.nameHi ?? null,
         nextAt: next?.minRating ?? null,
+        displayLabel: resolved.displayLabel,
+        displayLabelHi: resolved.displayLabelHi,
+        division: resolved.division,
+        progressPct: resolved.progressPct,
+        divisionMinRating: resolved.divisionMinRating,
+        isTopCrown: resolved.isTopCrown,
       },
       subjectRatings,
     };
@@ -871,28 +1059,41 @@ export class DuelsService {
   }
 
   async leaderboard(userId: string, limit = 100): Promise<DuelLeaderRowDto[]> {
-    const s = await this.settings();
-    const [rows, policy, age] = await Promise.all([
+    const [s, progCfg, coinsCfg, rows, policy, age] = await Promise.all([
+      this.settings(),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.coins')).catch(() => null),
       this.prisma.user.findMany({
         where: { deletedAt: null, status: 'ACTIVE', OR: [{ duelWins: { gt: 0 } }, { duelLosses: { gt: 0 } }, { duelDraws: { gt: 0 } }] },
         orderBy: [{ duelRating: 'desc' }, { duelWins: 'desc' }],
         take: limit,
-        select: { id: true, displayName: true, avatarUrl: true, duelRating: true, duelWins: true, duelLosses: true, duelDraws: true, dateOfBirth: true, audience: true },
+        select: { id: true, displayName: true, avatarUrl: true, xp: true, duelRating: true, duelWins: true, duelLosses: true, duelDraws: true, dateOfBirth: true, audience: true },
       }),
       this.config.get('results.policy'),
       this.config.get('policy.age'),
     ]);
+    const xpPerLevel = coinsCfg?.xpPerLevel ?? CONFIG_REGISTRY['gamification.coins'].default.xpPerLevel;
     return rows.map((u, i) => {
-      const { tier } = tierFor(u.duelRating, s.tiers);
+      const rank = i + 1;
+      const resolvedTier = resolveCompetitiveTier(u.duelRating, s.tiers, {
+        divisionsEnabled: progCfg?.divisionsEnabled ?? true,
+        divisionsPerTier: progCfg?.divisionsPerTier ?? 3,
+        rank,
+        grandmasterTopN: progCfg?.grandmasterTopN ?? 50,
+        heroicMinRating: progCfg?.heroicMinRating ?? 2050,
+      });
+      const lvl = computeLevelProgress(u.xp ?? 0, xpPerLevel, progCfg?.levelTitles);
       const played = u.duelWins + u.duelLosses + u.duelDraws;
       return {
-        rank: i + 1,
+        rank,
         userId: u.id,
         name: publicName(u.displayName, isMinor(u, age.adultAge), policy.hideMinorNames),
         avatarUrl: u.avatarUrl,
         rating: u.duelRating,
-        tier: tier.name,
-        tierColor: tier.color,
+        tier: resolvedTier.majorName,
+        displayTier: resolvedTier.displayLabel,
+        tierColor: resolvedTier.color,
+        level: lvl.level,
         wins: u.duelWins,
         losses: u.duelLosses,
         matchesPlayed: played,

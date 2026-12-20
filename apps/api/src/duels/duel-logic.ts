@@ -1,4 +1,5 @@
 import { randomInt } from 'crypto';
+import { sortCompetitiveTiers } from '@testwise/shared';
 /** Pure duel rules: scoring, Elo ratings, tiers and bot behaviour. */
 
 export interface DuelRules {
@@ -45,12 +46,60 @@ export interface Tier {
 }
 
 export function tierFor(rating: number, tiers: Tier[]) {
-  const sorted = [...tiers].sort((a, b) => a.minRating - b.minRating);
+  const sorted = sortCompetitiveTiers(tiers);
   let idx = 0;
   sorted.forEach((t, i) => {
     if (rating >= t.minRating) idx = i;
   });
   return { tier: sorted[idx], next: sorted[idx + 1] ?? null, index: idx };
+}
+
+export interface RatingHistorySample {
+  ratingBefore: number;
+  ratingAfter: number;
+  delta: number;
+  reason?: string | null;
+}
+
+/**
+ * Protects a player from dropping below their current major tier floor when their raw Elo
+ * falls beneath it, up to `demotionProtectionMatches` times per tier entry.
+ */
+export function applyDemotionProtection(input: {
+  ratingBefore: number;
+  rawRatingAfter: number;
+  tiers: Tier[];
+  demotionProtectionMatches: number;
+  recentHistory?: readonly RatingHistorySample[];
+}): { ratingAfter: number; demotionProtected: boolean } {
+  const protectionLimit = Math.max(0, Math.floor(input.demotionProtectionMatches));
+  if (protectionLimit <= 0 || input.rawRatingAfter >= input.ratingBefore) {
+    return { ratingAfter: input.rawRatingAfter, demotionProtected: false };
+  }
+  const beforeTier = tierFor(input.ratingBefore, input.tiers);
+  const rawAfterTier = tierFor(input.rawRatingAfter, input.tiers);
+  if (beforeTier.index <= 0 || rawAfterTier.index >= beforeTier.index) {
+    return { ratingAfter: input.rawRatingAfter, demotionProtected: false };
+  }
+
+  const floor = beforeTier.tier.minRating;
+  let floorLossesSinceEntry = 0;
+  for (const h of input.recentHistory ?? []) {
+    if (h.ratingBefore < floor && h.ratingAfter >= floor) break;
+    if (h.ratingAfter < floor) break;
+    const isShieldOrFloorLoss =
+      h.reason === 'DUEL_DEMOTION_SHIELD' ||
+      h.reason === 'GHOST_DUEL_DEMOTION_SHIELD' ||
+      (h.delta < 0 && h.ratingAfter <= floor);
+    if (isShieldOrFloorLoss) {
+      floorLossesSinceEntry += 1;
+      if (floorLossesSinceEntry >= protectionLimit) {
+        return { ratingAfter: input.rawRatingAfter, demotionProtected: false };
+      }
+    }
+  }
+
+  return { ratingAfter: floor, demotionProtected: true };
 }
 
 export interface BotSettings {

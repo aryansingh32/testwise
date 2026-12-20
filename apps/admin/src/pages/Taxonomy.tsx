@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { EXAM_HUB_MODULES, type ExamHubConfig } from '@testwise/shared';
 import {
   AlertCircle,
   BookOpen,
@@ -10,10 +11,13 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
+  Star,
   Trash2,
 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { ExamHubStudioDialog, type AdminExamHubNode } from '../components/ExamHubStudioDialog';
 import {
   Badge,
   Button,
@@ -29,7 +33,7 @@ import {
   Toggle,
   cx,
 } from '../components/ui';
-import { api, can } from '../lib/api';
+import { api, can, resolveMediaUrl } from '../lib/api';
 
 type TaxonomyTab = 'canonical' | 'syllabus';
 type SyllabusNodeType = 'SUBJECT' | 'CHAPTER' | 'TOPIC' | 'SUBTOPIC';
@@ -95,7 +99,7 @@ interface AdminExamSubjectRow {
   subject: { id: string; slug: string; nameEn: string; nameHi?: string | null };
 }
 
-interface AdminExamNode {
+interface AdminExamNode extends AdminExamHubNode {
   id: string;
   slug: string;
   nameEn: string;
@@ -103,6 +107,14 @@ interface AdminExamNode {
   category: 'SCHOOL' | 'COMPETITIVE';
   icon: string;
   color: string;
+  taglineEn?: string | null;
+  taglineHi?: string | null;
+  descriptionEn?: string | null;
+  descriptionHi?: string | null;
+  imageUrl?: string | null;
+  heroColor?: string | null;
+  featured?: boolean;
+  hubConfig?: ExamHubConfig | null;
   sortOrder: number;
   active: boolean;
   questionCount: number;
@@ -364,7 +376,10 @@ export function TaxonomyPage() {
   }, [subjects, selectedSubjectId]);
 
   useEffect(() => {
-    if (!exams.length) return;
+    if (!exams.length) {
+      if (selectedExamId) setSelectedExamId('');
+      return;
+    }
     if (!selectedExamId || !exams.some((e) => e.id === selectedExamId)) {
       setSelectedExamId(exams[0].id);
     }
@@ -1212,6 +1227,10 @@ export function TaxonomyPage() {
               <ul className="max-h-[70vh] divide-y divide-slate-100 overflow-y-auto dark:divide-slate-700/70">
                 {filteredExams.map((e) => {
                   const selected = e.id === selectedExamId;
+                  const thumbUrl = resolveMediaUrl(e.imageUrl);
+                  const enabledModules = e.hubConfig?.enabledModules?.length
+                    ? e.hubConfig.enabledModules
+                    : EXAM_HUB_MODULES;
                   return (
                     <li
                       key={e.id}
@@ -1229,22 +1248,39 @@ export function TaxonomyPage() {
                           aria-current={selected ? 'true' : undefined}
                           className="flex min-h-12 min-w-0 flex-1 items-start gap-2.5 text-left"
                         >
-                          <span
-                            className="mt-1 h-4 w-4 shrink-0 rounded"
-                            style={{ backgroundColor: e.color }}
-                            aria-hidden="true"
-                          />
+                          {thumbUrl ? (
+                            <img
+                              src={thumbUrl}
+                              alt=""
+                              className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-600"
+                            />
+                          ) : (
+                            <span
+                              className="mt-1 h-4 w-4 shrink-0 rounded"
+                              style={{ backgroundColor: e.heroColor || e.color }}
+                              aria-hidden="true"
+                            />
+                          )}
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="font-semibold text-slate-900 dark:text-slate-100">{e.nameEn}</span>
+                              {e.featured && (
+                                <Badge tone="amber">
+                                  <Star size={10} className="mr-0.5" aria-hidden="true" />
+                                  Featured
+                                </Badge>
+                              )}
                               {!e.active && <Badge tone="gray">Hidden</Badge>}
                               {!e.nameHi?.trim() && <Badge tone="amber">No HI</Badge>}
                             </div>
                             {e.nameHi?.trim() && (
                               <p className="hindi truncate text-xs text-slate-600 dark:text-slate-300">{e.nameHi}</p>
                             )}
+                            {e.taglineEn?.trim() && (
+                              <p className="truncate text-xs text-slate-500 dark:text-slate-400">{e.taglineEn}</p>
+                            )}
                             <p className="mt-0.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                              <span className="font-mono">{e.slug}</span> · {e.examSubjects.length} subj · {e.questionCount} q
+                              <span className="font-mono">{e.slug}</span> · {e.examSubjects.length} subj · {e.questionCount} q · {enabledModules.length}/{EXAM_HUB_MODULES.length} hubs
                             </p>
                           </div>
                         </button>
@@ -1278,13 +1314,21 @@ export function TaxonomyPage() {
                 {/* Exam Overview Bar */}
                 <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#142039]">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span
-                        className="mt-1 h-8 w-8 shrink-0 rounded-lg border border-slate-200 dark:border-slate-600"
-                        style={{ backgroundColor: selectedExam.color }}
-                        aria-hidden="true"
-                      />
-                      <div className="min-w-0">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      {resolveMediaUrl(selectedExam.imageUrl) ? (
+                        <img
+                          src={resolveMediaUrl(selectedExam.imageUrl)}
+                          alt={`${selectedExam.nameEn} cover`}
+                          className="h-14 w-20 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-600"
+                        />
+                      ) : (
+                        <span
+                          className="mt-1 h-10 w-10 shrink-0 rounded-xl border border-slate-200 dark:border-slate-600"
+                          style={{ backgroundColor: selectedExam.heroColor || selectedExam.color }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{selectedExam.nameEn}</h2>
                           <HindiStatusPill
@@ -1293,13 +1337,42 @@ export function TaxonomyPage() {
                             label={selectedExam.nameEn}
                             onQuickAdd={() => setExamDialog({ initial: selectedExam, focusHindi: true })}
                           />
+                          {selectedExam.featured && (
+                            <Badge tone="amber">
+                              <Star size={11} className="mr-1" aria-hidden="true" />
+                              Featured
+                            </Badge>
+                          )}
                           <Badge tone={selectedExam.category === 'SCHOOL' ? 'blue' : 'amber'}>{selectedExam.category}</Badge>
                           <Badge tone={selectedExam.active ? 'green' : 'gray'}>{selectedExam.active ? 'Active' : 'Hidden'}</Badge>
                         </div>
+                        {(selectedExam.taglineEn || selectedExam.taglineHi) && (
+                          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                            {selectedExam.taglineEn}
+                            {selectedExam.taglineEn && selectedExam.taglineHi ? ' · ' : ''}
+                            {selectedExam.taglineHi && <span className="hindi">{selectedExam.taglineHi}</span>}
+                          </p>
+                        )}
                         <p className="mt-1 text-xs text-slate-600 tabular-nums dark:text-slate-300">
                           Slug: <span className="font-mono">{selectedExam.slug}</span> · Order: {selectedExam.sortOrder} ·{' '}
                           <strong>{selectedExam.questionCount}</strong> questions ({selectedExam.publishEligibleCount} publish-eligible)
+                          {selectedExam.hubConfig?.totalQuestions != null && ` · Pattern: ${selectedExam.hubConfig.totalQuestions} Q`}
+                          {selectedExam.hubConfig?.durationMinutes != null && ` / ${selectedExam.hubConfig.durationMinutes} min`}
+                          {selectedExam.hubConfig?.totalMarks != null && ` / ${selectedExam.hubConfig.totalMarks} marks`}
                         </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                            Hub Modules:
+                          </span>
+                          {(selectedExam.hubConfig?.enabledModules?.length
+                            ? selectedExam.hubConfig.enabledModules
+                            : EXAM_HUB_MODULES
+                          ).map((mod) => (
+                            <Badge key={mod} tone="blue">
+                              {mod}
+                            </Badge>
+                          ))}
+                        </div>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1310,9 +1383,26 @@ export function TaxonomyPage() {
                         Exam Questions <ExternalLink size={13} aria-hidden="true" />
                       </Link>
                       {writable && (
-                        <Button size="sm" variant="secondary" onClick={() => setExamDialog({ initial: selectedExam })}>
-                          <Pencil size={14} aria-hidden="true" /> Edit Exam
-                        </Button>
+                        <>
+                          <Button size="sm" variant="secondary" onClick={() => setExamDialog({ initial: selectedExam })}>
+                            <Sparkles size={14} aria-hidden="true" /> Edit Exam & Hub
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-rose-700 dark:text-rose-300"
+                            aria-label={`Delete exam ${selectedExam.nameEn}`}
+                            onClick={() =>
+                              askDelete(
+                                `Delete exam “${selectedExam.nameEn}”?`,
+                                'Permanently deletes this exam if it is not referenced by active questions, tests, or tournaments.',
+                                `/v1/admin/taxonomy/exams/${selectedExam.id}`,
+                              )
+                            }
+                          >
+                            <Trash2 size={14} aria-hidden="true" /> Delete
+                          </Button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -1742,7 +1832,7 @@ export function TaxonomyPage() {
       )}
 
       {examDialog && (
-        <ExamDialog
+        <ExamHubStudioDialog
           initial={examDialog.initial}
           focusHindi={examDialog.focusHindi}
           onClose={() => setExamDialog(null)}
@@ -1750,6 +1840,13 @@ export function TaxonomyPage() {
             setActionError(null);
             await invalidateAllTaxonomy();
             if (savedId) setSelectedExamId(savedId);
+          }}
+          onRequestDelete={(exam) => {
+            askDelete(
+              `Delete exam “${exam.nameEn}”?`,
+              'Permanently deletes this exam if it is not referenced by active questions, tests, or tournaments.',
+              `/v1/admin/taxonomy/exams/${exam.id}`,
+            );
           }}
         />
       )}
@@ -2373,152 +2470,6 @@ function SubtopicDialog({
         <div className="flex justify-end gap-2">
           <Button variant="secondary" disabled={save.isPending} onClick={onClose}>Cancel</Button>
           <Button type="submit" disabled={!valid || save.isPending}>{save.isPending ? 'Saving…' : 'Save Subtopic'}</Button>
-        </div>
-      </form>
-    </NativeDialog>
-  );
-}
-
-function ExamDialog({
-  initial,
-  focusHindi,
-  onClose,
-  onSaved,
-}: {
-  initial: Partial<AdminExamNode>;
-  focusHindi?: boolean;
-  onClose: () => void;
-  onSaved: (id?: string) => Promise<void>;
-}) {
-  const [f, setF] = useState({
-    slug: initial.slug ?? '',
-    nameEn: initial.nameEn ?? '',
-    nameHi: initial.nameHi ?? '',
-    category: initial.category ?? ('COMPETITIVE' as 'COMPETITIVE' | 'SCHOOL'),
-    icon: initial.icon ?? 'book',
-    color: initial.color ?? '#F59E0B',
-    sortOrder: initial.sortOrder ?? 0,
-    active: initial.active ?? true,
-  });
-  const [slugEdited, setSlugEdited] = useState(Boolean(initial.id));
-  const valid = f.nameEn.trim().length >= 1 && /^[a-z0-9-]+$/.test(f.slug.trim()) && f.slug.trim().length <= 40;
-
-  const save = useMutation({
-    mutationFn: () =>
-      api<{ id: string }>(initial.id ? `/v1/admin/taxonomy/exams/${initial.id}` : '/v1/admin/taxonomy/exams', {
-        method: initial.id ? 'PUT' : 'POST',
-        json: {
-          slug: f.slug.trim().toLowerCase(),
-          nameEn: f.nameEn.trim(),
-          nameHi: f.nameHi.trim() || null,
-          category: f.category,
-          icon: f.icon.trim() || 'book',
-          color: f.color,
-          sortOrder: Math.trunc(Number(f.sortOrder) || 0),
-          active: f.active,
-        },
-      }),
-    onSuccess: async (res) => {
-      await onSaved(res.id);
-      onClose();
-    },
-  });
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    if (valid && !save.isPending) save.mutate();
-  };
-
-  return (
-    <NativeDialog open onClose={onClose} title={initial.id ? `Edit Exam: ${initial.nameEn}` : 'New Exam'}>
-      <form onSubmit={submit} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name (English)">
-            <Input
-              autoFocus={!focusHindi}
-              maxLength={80}
-              value={f.nameEn}
-              onChange={(e) =>
-                setF({
-                  ...f,
-                  nameEn: e.target.value,
-                  slug: !slugEdited ? slugify(e.target.value, 40) : f.slug,
-                })
-              }
-              required
-            />
-          </Field>
-          <Field label="नाम (Hindi)">
-            <Input
-              autoFocus={Boolean(focusHindi)}
-              maxLength={80}
-              className="hindi"
-              value={f.nameHi}
-              onChange={(e) => setF({ ...f, nameHi: e.target.value })}
-            />
-          </Field>
-          <Field label="Slug" hint="Lowercase a-z, 0-9, hyphens (max 40)">
-            <Input
-              maxLength={40}
-              pattern="[a-z0-9-]+"
-              value={f.slug}
-              onChange={(e) => {
-                setSlugEdited(true);
-                setF({ ...f, slug: e.target.value.toLowerCase() });
-              }}
-              required
-            />
-          </Field>
-          <Field label="Category">
-            <Select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value as 'COMPETITIVE' | 'SCHOOL' })}>
-              <option value="COMPETITIVE">Competitive exam</option>
-              <option value="SCHOOL">School / class</option>
-            </Select>
-          </Field>
-          <Field label="Colour">
-            <Input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} className="h-12 p-1" />
-          </Field>
-          <Field label="Sort order">
-            <DraftNumberInput integer value={f.sortOrder} onCommit={(sortOrder) => setF({ ...f, sortOrder })} />
-          </Field>
-          <Field label="Icon & Domain">
-            <div className="space-y-2">
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  ['atom', 'JEE / Science'],
-                  ['stethoscope', 'NEET / Medical'],
-                  ['flask', 'Research / IAT'],
-                  ['briefcase', 'SSC / Banking'],
-                  ['scale', 'UPSC / Law'],
-                  ['train', 'Railways'],
-                  ['shield-checkmark', 'Defence'],
-                  ['code-slash', 'GATE / CS'],
-                  ['hardware-chip', 'GATE / ECE'],
-                  ['analytics', 'Data / AI'],
-                  ['school', 'Boards / CUET'],
-                  ['book', 'General'],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setF({ ...f, icon: key })}
-                    className={`rounded-lg border px-2 py-1 text-xs font-medium ${f.icon === key ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-gray-200 bg-white text-gray-700'}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <Input maxLength={40} value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} placeholder="Custom icon key (e.g. briefcase, flask, atom)" />
-            </div>
-          </Field>
-          <div className="flex items-end pb-1">
-            <Toggle checked={f.active} onChange={(active) => setF({ ...f, active })} label="Active in app" />
-          </div>
-        </div>
-        <ErrorBox error={save.error} />
-        <div className="flex justify-end gap-2">
-          <Button variant="secondary" disabled={save.isPending} onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={!valid || save.isPending}>{save.isPending ? 'Saving…' : 'Save Exam'}</Button>
         </div>
       </form>
     </NativeDialog>

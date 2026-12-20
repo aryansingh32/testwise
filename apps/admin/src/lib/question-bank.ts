@@ -16,6 +16,7 @@ import type {
   QuestionPassageInput,
   QuestionRelationInput,
   QuestionRelationType,
+  QuestionSourceUpsertInput,
   QuestionStatus,
   QuestionType,
   SolutionDetails,
@@ -369,6 +370,14 @@ export interface AdminQuestionListItem {
   topic: TaxonomyRefDto | null;
   subtopic: TaxonomyRefDto | null;
   options: AdminQuestionOptionDto[];
+  sources?: Array<{
+    id: string;
+    examSlug: string;
+    paperName: string | null;
+    examYear: number | null;
+    shiftLabel?: string | null;
+    sourceQuestionId?: string;
+  }>;
   _count: {
     classifications: number;
     sources: number;
@@ -421,6 +430,8 @@ export interface QuestionListParams {
   subtopicId?: string;
   difficulty?: Difficulty | string;
   type?: QuestionType | string;
+  examYear?: number | string;
+  paperName?: string;
   licenceStatus?: LicenceStatus | string;
   contentVerified?: boolean | string;
   publishEligible?: boolean | string;
@@ -904,6 +915,23 @@ export const questionBankApi = {
     api<{ ok: boolean }>(`/v1/admin/questions/${encodeURIComponent(id)}/relations/${encodeURIComponent(relationId)}`, {
       method: 'DELETE',
     }),
+
+  // PYQ / Provenance Sources
+  addSource: (id: string, body: QuestionSourceUpsertInput) =>
+    api<QuestionSourceDto>(`/v1/admin/questions/${encodeURIComponent(id)}/sources`, {
+      method: 'POST',
+      json: body,
+    }),
+  updateSource: (id: string, sourceId: string, body: QuestionSourceUpsertInput) =>
+    api<QuestionSourceDto>(
+      `/v1/admin/questions/${encodeURIComponent(id)}/sources/${encodeURIComponent(sourceId)}`,
+      { method: 'PUT', json: body },
+    ),
+  removeSource: (id: string, sourceId: string) =>
+    api<{ ok: boolean }>(
+      `/v1/admin/questions/${encodeURIComponent(id)}/sources/${encodeURIComponent(sourceId)}`,
+      { method: 'DELETE' },
+    ),
 
   // Duplicates, Analytics, Passages, Error Reports
   duplicates: (params: { mode?: 'all' | 'hash' | 'multisource'; page?: number; pageSize?: number } = {}) =>

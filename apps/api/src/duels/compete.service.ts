@@ -16,7 +16,7 @@ import type {
   DuelResultDetailDto,
   DuelResultQuestionReviewDto,
 } from '@testwise/shared';
-import { paiseToCoins, playersToTeamSize } from '@testwise/shared';
+import { computeLevelProgress, CONFIG_REGISTRY, paiseToCoins, playersToTeamSize, resolveCompetitiveTier } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
 import { AuditService } from '../common/audit.service';
@@ -34,12 +34,19 @@ function istDateKey(now = new Date()): string {
   return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 }
 
-function nextWeeklyResetIso(now = new Date(), resetDayIst = 1): string {
+export function nextWeeklyResetIso(now = new Date(), resetDayIst = 1): string {
   const ist = new Date(now.getTime() + 330 * 60_000);
   const day = ist.getUTCDay();
   const delta = (resetDayIst - day + 7) % 7 || 7;
   const target = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + delta, 0, 0, 0) - 330 * 60_000);
   return target.toISOString();
+}
+
+export function lastWeeklyResetAt(now = new Date(), resetDayIst = 1): Date {
+  const ist = new Date(now.getTime() + 330 * 60_000);
+  const day = ist.getUTCDay();
+  const daysSinceReset = (day - resetDayIst + 7) % 7;
+  return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() - daysSinceReset, 0, 0, 0) - 330 * 60_000);
 }
 
 @Injectable()
@@ -345,9 +352,25 @@ export class CompeteService {
       const standing = await this.prisma.seasonStanding.findUnique({
         where: { seasonId_userId: { seasonId: activeSeasonRow.id, userId } },
       }).catch(() => null);
-      const seasonRank = standing
-        ? (await this.prisma.seasonStanding.count({ where: { seasonId: activeSeasonRow.id, rating: { gt: standing.rating } } })) + 1
-        : null;
+      const standingPlayed = standing ? standing.wins + standing.losses + standing.draws : 0;
+      const seasonRank =
+        standing && standingPlayed > 0
+          ? (await this.prisma.seasonStanding.count({
+              where: {
+                seasonId: activeSeasonRow.id,
+                user: { deletedAt: null, status: 'ACTIVE' },
+                AND: [
+                  { OR: [{ wins: { gt: 0 } }, { losses: { gt: 0 } }, { draws: { gt: 0 } }] },
+                  {
+                    OR: [
+                      { rating: { gt: standing.rating } },
+                      { rating: standing.rating, wins: { gt: standing.wins } },
+                    ],
+                  },
+                ],
+              },
+            })) + 1
+          : null;
       const rewardsCfg = (activeSeasonRow.rewardsConfig ?? {}) as { passPriceCoins?: number; certificateEnabled?: boolean };
       const passOwned = ownedCosmetics.some((uc) => {
         const item = cosmeticRows.find((ci) => ci.id === uc.cosmeticId);
@@ -604,9 +627,11 @@ export class CompeteService {
     const category = opts.category ?? 'overall';
     const page = Math.max(1, Number(opts.page) || 1);
     const pageSize = Math.min(50, Math.max(10, Number(opts.pageSize) || 20));
-    const [duelSettings, formatsCfg, resPolicy, ageCfg, me] = await Promise.all([
+    const [duelSettings, formatsCfg, progCfg, coinsCfg, resPolicy, ageCfg, me] = await Promise.all([
       this.duels.settings(),
       this.config.get('compete.formats').catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.coins')).catch(() => null),
       this.config.get('results.policy'),
       this.config.get('policy.age'),
       this.prisma.user.findUniqueOrThrow({
@@ -615,6 +640,7 @@ export class CompeteService {
           id: true,
           displayName: true,
           avatarUrl: true,
+          xp: true,
           duelRating: true,
           duelWins: true,
           duelLosses: true,
@@ -629,6 +655,7 @@ export class CompeteService {
       }),
     ]);
 
+    const xpPerLevel = coinsCfg?.xpPerLevel ?? CONFIG_REGISTRY['gamification.coins'].default.xpPerLevel;
     const minMatches = Math.max(1, formatsCfg?.leaderboardMinMatches ?? 1);
     const provisionalThresh = formatsCfg?.provisionalMatchThreshold ?? 5;
     const minorMask = (u: { displayName: string; dateOfBirth: Date | null; audience: 'SCHOOL' | 'EXAM' | null }) =>
@@ -654,13 +681,20 @@ export class CompeteService {
 
     const toRow = (
       rank: number,
-      u: { id: string; displayName: string; avatarUrl: string | null; dateOfBirth: Date | null; audience: 'SCHOOL' | 'EXAM' | null },
+      u: { id: string; displayName: string; avatarUrl: string | null; xp?: number | null; dateOfBirth: Date | null; audience: 'SCHOOL' | 'EXAM' | null },
       rating: number,
       wins: number,
       losses: number,
       played: number,
     ): DuelLeaderRowDto => {
-      const { tier } = tierFor(rating, duelSettings.tiers);
+      const resolvedTier = resolveCompetitiveTier(rating, duelSettings.tiers, {
+        divisionsEnabled: progCfg?.divisionsEnabled ?? true,
+        divisionsPerTier: progCfg?.divisionsPerTier ?? 3,
+        rank: rank > 0 ? rank : null,
+        grandmasterTopN: progCfg?.grandmasterTopN ?? 50,
+        heroicMinRating: progCfg?.heroicMinRating ?? 2050,
+      });
+      const levelInfo = computeLevelProgress(u.xp ?? 0, xpPerLevel, progCfg?.levelTitles);
       return {
         rank,
         userId: u.id,
@@ -669,8 +703,10 @@ export class CompeteService {
         frameColor: frameIds.get(u.id) ?? null,
         titleEn: titleEnIds.get(u.id) ?? null,
         rating,
-        tier: tier.name,
-        tierColor: tier.color,
+        tier: resolvedTier.majorName,
+        displayTier: resolvedTier.displayLabel,
+        tierColor: resolvedTier.color,
+        level: levelInfo.level,
         wins,
         losses,
         matchesPlayed: played,
@@ -692,14 +728,22 @@ export class CompeteService {
           orderBy: [{ rating: 'desc' }, { wins: 'desc' }],
           skip: (page - 1) * pageSize,
           take: pageSize,
-          include: { user: { select: { id: true, displayName: true, avatarUrl: true, dateOfBirth: true, audience: true } } },
+          include: { user: { select: { id: true, displayName: true, avatarUrl: true, xp: true, dateOfBirth: true, audience: true } } },
         }),
         this.prisma.subjectRating.findUnique({ where: { userId_subjectId: { userId, subjectId: opts.subjectId } } }),
       ]);
       await attachCosmetics([userId, ...rows.map((r) => r.userId)]);
       const myQualified = Boolean(mySubjectRow && mySubjectRow.matchesPlayed >= minMatches);
       const myRank = myQualified && mySubjectRow
-        ? (await this.prisma.subjectRating.count({ where: { ...subjectWhere, rating: { gt: mySubjectRow.rating } } })) + 1
+        ? (await this.prisma.subjectRating.count({
+            where: {
+              ...subjectWhere,
+              OR: [
+                { rating: { gt: mySubjectRow.rating } },
+                { rating: mySubjectRow.rating, wins: { gt: mySubjectRow.wins } },
+              ],
+            },
+          })) + 1
         : null;
       return {
         category,
@@ -730,7 +774,11 @@ export class CompeteService {
           resetAt: null, totalQualified: 0, page, pageSize, items: [], me: null,
         };
       }
-      const sWhere: Prisma.SeasonStandingWhereInput = { seasonId: season.id, wins: { gte: 0 }, user: { deletedAt: null, status: 'ACTIVE' } };
+      const sWhere: Prisma.SeasonStandingWhereInput = {
+        seasonId: season.id,
+        OR: [{ wins: { gt: 0 } }, { losses: { gt: 0 } }, { draws: { gt: 0 } }],
+        user: { deletedAt: null, status: 'ACTIVE' },
+      };
       const [totalQualified, rows, myRow] = await Promise.all([
         this.prisma.seasonStanding.count({ where: sWhere }),
         this.prisma.seasonStanding.findMany({
@@ -738,13 +786,29 @@ export class CompeteService {
           orderBy: [{ rating: 'desc' }, { wins: 'desc' }],
           skip: (page - 1) * pageSize,
           take: pageSize,
-          include: { user: { select: { id: true, displayName: true, avatarUrl: true, dateOfBirth: true, audience: true } } },
+          include: { user: { select: { id: true, displayName: true, avatarUrl: true, xp: true, dateOfBirth: true, audience: true } } },
         }),
         this.prisma.seasonStanding.findUnique({ where: { seasonId_userId: { seasonId: season.id, userId } } }),
       ]);
       await attachCosmetics([userId, ...rows.map((r) => r.userId)]);
       const myPlayed = (myRow?.wins ?? 0) + (myRow?.losses ?? 0) + (myRow?.draws ?? 0);
-      const myRank = myRow ? (await this.prisma.seasonStanding.count({ where: { ...sWhere, rating: { gt: myRow.rating } } })) + 1 : null;
+      const myQualified = myPlayed >= 1;
+      const myRank =
+        myQualified && myRow
+          ? (await this.prisma.seasonStanding.count({
+              where: {
+                ...sWhere,
+                AND: [
+                  {
+                    OR: [
+                      { rating: { gt: myRow.rating } },
+                      { rating: myRow.rating, wins: { gt: myRow.wins } },
+                    ],
+                  },
+                ],
+              },
+            })) + 1
+          : null;
       return {
         category,
         examId: null,
@@ -758,22 +822,19 @@ export class CompeteService {
         items: rows.map((r, idx) => toRow((page - 1) * pageSize + idx + 1, r.user, r.rating, r.wins, r.losses, r.wins + r.losses + r.draws)),
         me: {
           ...toRow(myRank ?? 0, me, myRow?.rating ?? duelSettings.startingRating, myRow?.wins ?? 0, myRow?.losses ?? 0, myPlayed),
-          qualified: myPlayed >= 1,
+          qualified: myQualified,
           matchesNeeded: Math.max(0, 1 - myPlayed),
         },
       };
     }
 
     if (category === 'weekly') {
-      const weekAgo = new Date(Date.now() - 7 * 86_400_000);
-      const weeklyDuels = await this.prisma.duel.findMany({
-        where: { status: 'FINISHED', finishedAt: { gte: weekAgo }, ranked: true },
-        select: { playerAId: true, playerBId: true, winner: true, ratingABefore: true, ratingAAfter: true, ratingBBefore: true, ratingBAfter: true },
-        take: 3000,
-      });
+      const now = new Date();
+      const weeklyResetDayIst = formatsCfg?.leaderboard?.weeklyResetDayIst ?? 1;
+      const weekStart = lastWeeklyResetAt(now, weeklyResetDayIst);
       const statsByUser = new Map<string, { rating: number; wins: number; losses: number; draws: number }>();
       const bump = (uid: string, won: boolean, lost: boolean, draw: boolean, after: number | null) => {
-        const cur = statsByUser.get(uid) ?? { rating: after ?? 1200, wins: 0, losses: 0, draws: 0 };
+        const cur = statsByUser.get(uid) ?? { rating: after ?? duelSettings.startingRating, wins: 0, losses: 0, draws: 0 };
         statsByUser.set(uid, {
           rating: after ?? cur.rating,
           wins: cur.wins + (won ? 1 : 0),
@@ -781,15 +842,40 @@ export class CompeteService {
           draws: cur.draws + (draw ? 1 : 0),
         });
       };
-      for (const d of weeklyDuels) {
-        bump(d.playerAId, d.winner === 'A', d.winner === 'B', d.winner === 'DRAW', d.ratingAAfter);
-        if (d.playerBId) bump(d.playerBId, d.winner === 'B', d.winner === 'A', d.winner === 'DRAW', d.ratingBAfter);
+
+      const batchSize = 2000;
+      let cursorId: string | undefined;
+      while (true) {
+        const batch = await this.prisma.duel.findMany({
+          where: { status: 'FINISHED', finishedAt: { gte: weekStart }, ranked: true },
+          orderBy: [{ finishedAt: 'asc' }, { id: 'asc' }],
+          take: batchSize,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+          select: {
+            id: true,
+            playerAId: true,
+            playerBId: true,
+            winner: true,
+            ratingABefore: true,
+            ratingAAfter: true,
+            ratingBBefore: true,
+            ratingBAfter: true,
+          },
+        });
+        for (const d of batch) {
+          bump(d.playerAId, d.winner === 'A', d.winner === 'B', d.winner === 'DRAW', d.ratingAAfter ?? d.ratingABefore);
+          if (d.playerBId) bump(d.playerBId, d.winner === 'B', d.winner === 'A', d.winner === 'DRAW', d.ratingBAfter ?? d.ratingBBefore);
+        }
+        if (batch.length < batchSize) break;
+        cursorId = batch[batch.length - 1]?.id;
+        if (!cursorId) break;
       }
+
       const qualifiedIds = [...statsByUser.keys()];
       const usersList = qualifiedIds.length
         ? await this.prisma.user.findMany({
             where: { id: { in: qualifiedIds }, deletedAt: null, status: 'ACTIVE' },
-            select: { id: true, displayName: true, avatarUrl: true, dateOfBirth: true, audience: true },
+            select: { id: true, displayName: true, avatarUrl: true, xp: true, dateOfBirth: true, audience: true },
           })
         : [];
       const sorted = usersList
@@ -808,7 +894,7 @@ export class CompeteService {
         subjectId: null,
         seasonId: null,
         qualificationMinMatches: 1,
-        resetAt: nextWeeklyResetIso(new Date(), formatsCfg?.leaderboard?.weeklyResetDayIst ?? 1),
+        resetAt: nextWeeklyResetIso(now, weeklyResetDayIst),
         totalQualified: sorted.length,
         page,
         pageSize,
@@ -864,7 +950,7 @@ export class CompeteService {
         orderBy: [{ duelRating: 'desc' }, { duelWins: 'desc' }],
         skip: (page - 1) * pageSize,
         take: pageSize,
-        select: { id: true, displayName: true, avatarUrl: true, duelRating: true, duelWins: true, duelLosses: true, duelDraws: true, dateOfBirth: true, audience: true },
+        select: { id: true, displayName: true, avatarUrl: true, xp: true, duelRating: true, duelWins: true, duelLosses: true, duelDraws: true, dateOfBirth: true, audience: true },
       }),
     ]);
     await attachCosmetics([userId, ...rows.map((r) => r.id)]);
@@ -873,10 +959,14 @@ export class CompeteService {
     const myRank = myQualified
       ? (await this.prisma.user.count({
           where: {
-            ...baseWhere,
-            OR: [
-              { duelRating: { gt: me.duelRating } },
-              { duelRating: me.duelRating, duelWins: { gt: me.duelWins } },
+            AND: [
+              baseWhere,
+              {
+                OR: [
+                  { duelRating: { gt: me.duelRating } },
+                  { duelRating: me.duelRating, duelWins: { gt: me.duelWins } },
+                ],
+              },
             ],
           },
         })) + 1
@@ -1157,8 +1247,20 @@ export class CompeteService {
       });
     }
 
-    const before = (mine === 'A' ? duel.ratingABefore : duel.ratingBBefore) ?? 1200;
+    const progCfg = await Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null);
+    const before = (mine === 'A' ? duel.ratingABefore : duel.ratingBBefore) ?? settings.startingRating;
     const after = (mine === 'A' ? duel.ratingAAfter : duel.ratingBAfter) ?? before;
+    const tierOpts = {
+      divisionsEnabled: progCfg?.divisionsEnabled ?? true,
+      divisionsPerTier: progCfg?.divisionsPerTier ?? 3,
+      grandmasterTopN: progCfg?.grandmasterTopN ?? 50,
+      heroicMinRating: progCfg?.heroicMinRating ?? 2050,
+    };
+    const tierBeforeResolved = resolveCompetitiveTier(before, settings.tiers, tierOpts);
+    const tierAfterResolved = resolveCompetitiveTier(after, settings.tiers, tierOpts);
+    const demotionProtected = ratingRows.some(
+      (r) => r.scope === 'OVERALL' && (r.reason === 'DUEL_DEMOTION_SHIELD' || r.reason === 'GHOST_DUEL_DEMOTION_SHIELD'),
+    );
     const myScore = mine === 'A' ? duel.scoreA : duel.scoreB;
     const oppScore = mine === 'A' ? duel.scoreB : duel.scoreA;
 
@@ -1231,6 +1333,11 @@ export class CompeteService {
       scores: { you: myScore, opponent: oppScore },
       ratingBefore: before,
       ratingAfter: after,
+      tierBefore: tierBeforeResolved.displayLabel,
+      tierAfter: tierAfterResolved.displayLabel,
+      tierAfterColor: tierAfterResolved.color,
+      divisionProgressPct: tierAfterResolved.progressPct,
+      demotionProtected,
       subjectRatingBefore: subjRatingRow?.ratingBefore ?? null,
       subjectRatingAfter: subjRatingRow?.ratingAfter ?? null,
       xpEarned: xpRow?.amount ?? 0,
@@ -1249,9 +1356,9 @@ export class CompeteService {
         id: oppUserId ?? 'opponent',
         userId: oppUserId ?? null,
         name: oppInfo.name,
-        rating: duel.ratingBBefore ?? oppInfo.rating,
+        rating: (mine === 'A' ? duel.ratingBBefore : duel.ratingABefore) ?? oppInfo.rating ?? settings.startingRating,
         color: duel.botPersona?.color ?? '#2563EB',
-        tier: tierFor(duel.ratingBBefore ?? oppInfo.rating, settings.tiers).tier.name,
+        tier: tierFor((mine === 'A' ? duel.ratingBBefore : duel.ratingABefore) ?? oppInfo.rating ?? settings.startingRating, settings.tiers).tier.name,
         avatarUrl: oppInfo.avatarUrl,
         frameColor: oppInfo.frameColor,
         titleEn: oppInfo.titleEn,

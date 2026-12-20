@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff, History } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { CrmCopyEditor } from '../components/CrmCopyEditor';
+import { NotebookConfigEditor } from '../components/NotebookConfigEditor';
+import { ProgressionConfigEditor } from '../components/ProgressionConfigEditor';
 import { Badge, Button, Card, CsvInput, DraftNumberInput, ErrorBox, Field, fmtDate, Input, Modal, PageHeader, Select, Toggle } from '../components/ui';
 import { FLAG_TYPES, PROCTOR_FLAG_TYPES } from '@testwise/shared';
 import { ApiError, api, can } from '../lib/api';
@@ -227,6 +230,46 @@ const FIELD_META: Record<string, { label?: string; options?: string[]; hint?: st
   'compete.twi.enabled': { label: 'Twi companion enabled on Compete' },
   'compete.eligibility.defaultCountry': { label: 'Default jurisdiction country code (e.g. IN)' },
   'rewards.compete.seasonPassCoinsCost': { label: 'Season Pass price (coins)' },
+  'gamification.progression.divisionsEnabled': {
+    label: 'Enable competitive divisions (III → II → I)',
+    hint: 'Splits each rank tier into descending Roman sub-divisions between rating boundaries.',
+  },
+  'gamification.progression.divisionsPerTier': {
+    label: 'Divisions per tier (1–4)',
+    hint: 'Number of sub-divisions per tier (e.g. 3 renders III → II → I).',
+  },
+  'gamification.progression.demotionProtectionMatches': {
+    label: 'Demotion protection matches (0–5)',
+    hint: 'Shield matches granted immediately after promoting into a new tier or division.',
+  },
+  'gamification.progression.heroicMinRating': {
+    label: 'Heroic minimum rating',
+    hint: 'Rating floor required to qualify for top-tier Heroic / Grandmaster contender status.',
+  },
+  'gamification.progression.grandmasterTopN': {
+    label: 'Grandmaster top-N cutoff',
+    hint: 'Top N ranked players above Heroic minimum rating receive the Grandmaster crown.',
+  },
+  'gamification.progression.tournamentRpEnabled': {
+    label: 'Enable tournament RP bridge',
+    hint: 'Grants competitive Rank Points from eligible Test Wars / tournament completions.',
+  },
+  'gamification.progression.tournamentRpParticipation': {
+    label: 'Tournament participation RP',
+    hint: 'Base Rank Points awarded when a student completes an eligible tournament.',
+  },
+  'gamification.progression.tournamentRpTop10Bonus': {
+    label: 'Tournament top-10 bonus RP',
+    hint: 'Extra Rank Points awarded for finishing inside the top 10 of a tournament.',
+  },
+  'gamification.progression.dailyGoalSources': {
+    label: 'Unified daily goal sources',
+    hint: 'Choose which activity types increment a student’s daily goal question counter.',
+  },
+  'gamification.progression.levelTitles': {
+    label: 'Career level titles & badge colors',
+    hint: 'Milestones applied by computeLevelProgress(xp) across mobile, compete & admin.',
+  },
 };
 
 const humanize = (k: string) => k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
@@ -367,12 +410,30 @@ export function SettingsPage() {
       )}
       {isLoading && <p role="status" className="text-sm text-gray-600">Loading settings…</p>}
       {error && <div className="mb-4 space-y-3"><ErrorBox error={error} /><Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>Retry loading settings</Button></div>}
+      {data && data.length > 0 && (
+        <nav aria-label="Jump to settings section" className="mb-5 flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-[#142039]">
+          {data.map((c) => (
+            <a
+              key={c.key}
+              href={`#${c.key}`}
+              className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-amber-400 hover:bg-amber-50/70 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+            >
+              {c.label}
+            </a>
+          ))}
+        </nav>
+      )}
       <div className="space-y-6">
         {data?.map((c, index) =>
           PET_MANAGED_KEYS.has(c.key) ? (
             <PetManagedCard key={c.key} entry={c} />
           ) : (
-            <ConfigCard key={c.key} entry={c} hash={hash} initiallyExpanded={index === 0} />
+            <ConfigCard
+              key={c.key}
+              entry={c}
+              hash={hash}
+              initiallyExpanded={index === 0 || c.key === 'notebook.config' || c.key === 'gamification.progression'}
+            />
           ),
         )}
       </div>
@@ -500,6 +561,29 @@ function ConfigCard({ entry, hash, initiallyExpanded }: { entry: ConfigEntry; ha
         <p className="-mt-2 mb-4 text-sm text-gray-500">{entry.description}</p>
         <div id={`${entry.key}-fields`}>
         {expanded && <div className="tw-motion-feedback">
+        {entry.key === 'notebook.config' ? (
+          <NotebookConfigEditor
+            value={value}
+            defaultValue={entry.default}
+            writable={writable}
+            onChange={(next) => setValue(next)}
+          />
+        ) : entry.key === 'crm.copy' ? (
+          <CrmCopyEditor
+            value={value}
+            defaultValue={entry.default}
+            writable={writable}
+            onChange={(next) => setValue(next)}
+          />
+        ) : entry.key === 'gamification.progression' ? (
+          <ProgressionConfigEditor
+            value={value}
+            defaultValue={entry.default}
+            fieldMeta={FIELD_META}
+            writable={writable}
+            onChange={(next) => setValue(next)}
+          />
+        ) : (
         <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
           {Object.entries(value).map(([field, v]) => {
             const meta = FIELD_META[`${entry.key}.${field}`] ?? {};
@@ -624,6 +708,7 @@ function ConfigCard({ entry, hash, initiallyExpanded }: { entry: ConfigEntry; ha
             );
           })}
         </div>
+        )}
         <div className="mt-4 space-y-2">
           <ErrorBox error={save.error} />
           <ErrorBox error={preview.error} />
@@ -704,7 +789,14 @@ function HistoryModal({ configKey, currentVersion, onClose }: { configKey: strin
   );
 }
 
-const MISSION_TYPES = ['COMPLETE_TESTS', 'CORRECT_ANSWERS', 'JOIN_TOURNAMENT', 'DAILY_LOGIN'];
+const MISSION_TYPES = [
+  'COMPLETE_TESTS',
+  'CORRECT_ANSWERS',
+  'JOIN_TOURNAMENT',
+  'DAILY_LOGIN',
+  'COMPLETE_PRACTICE',
+  'COMPLETE_DUELS',
+];
 const COLOR_FIELDS = new Set(['color']);
 
 /** Editable table for list settings (e.g. daily missions). Columns come from the default's first row. */

@@ -73,22 +73,6 @@ export function isFeatureEnabled(
 }
 
 export function pageLabel(path: string, hi: boolean): string {
-  if (path === '/home') return hi ? 'होम' : 'Home';
-  if (path.startsWith('/store') || path.startsWith('/series')) return hi ? 'अभ्यास और टेस्ट सीरीज़' : 'Practice & Test Series';
-  if (path.startsWith('/arena') || path.startsWith('/tournament') || path.startsWith('/duels')) {
-    return hi ? 'प्रतियोगिता अखाड़ा' : 'Compete & Contests';
-  }
-  if (path.startsWith('/tests') || path.startsWith('/result')) return hi ? 'मेरे टेस्ट और परिणाम' : 'My Tests & Results';
-  if (path.startsWith('/mistakes')) return hi ? 'गलतियों की समीक्षा' : 'Fix Mistakes';
-  if (path.startsWith('/analysis')) return hi ? 'प्रदर्शन विश्लेषण' : 'Performance Analysis';
-  if (path.startsWith('/wallet') || path.startsWith('/orders')) return hi ? 'वॉलेट और कॉइन' : 'Wallet & Coins';
-  if (path.startsWith('/notifications') || path.startsWith('/notification-settings')) {
-    return hi ? 'सूचनाएँ' : 'Notifications';
-  }
-  if (path.startsWith('/support')) return hi ? 'सहायता केंद्र' : 'Support';
-  if (path.startsWith('/profile') || path.startsWith('/settings') || path.startsWith('/privacy')) {
-    return hi ? 'प्रोफ़ाइल और सेटिंग्स' : 'Profile & Settings';
-  }
   const entry = resolvePetPageEntry(path);
   if (entry) return hi ? entry.titleHi : entry.titleEn;
   return hi ? 'यह पेज' : 'this page';
@@ -342,7 +326,7 @@ export function buildNextPracticeAdvice(
         : `Your accuracy in ${subj} is ${ctx.learning.weakSubject.accuracy}%, with ${ctx.learning.mistakesCount} missed question(s) ready to review. Fixing these gives you an edge in 1v1 Battles!`,
       actionLabel: hi ? 'गलतियाँ सुधारें' : 'Review mistakes',
       actionRoute: '/mistakes',
-      ...(ctx.duels.enabled ? { secondaryActionLabel: hi ? '1v1 मुकाबला' : '1v1 Battle', secondaryActionRoute: '/arena?tab=duels' } : {}),
+      ...(ctx.duels.enabled ? { secondaryActionLabel: hi ? '1v1 मुकाबला' : '1v1 Battle', secondaryActionRoute: '/arena?tab=quiz_battle' } : {}),
     };
   }
 
@@ -375,7 +359,7 @@ export function buildNextPracticeAdvice(
         ? `${exam ? `${exam} के लिए ` : ''}अभी तक कोई टेस्ट सबमिट नहीं हुआ है। अभ्यास में मुफ़्त झलक टेस्ट से शुरुआत कर अपनी सटीकता परखें।`
         : `No tests submitted yet${exam ? ` for ${exam}` : ''}. Start with a free preview mock in Practice tests to build accuracy before joining contests.`,
       ...(storeOn ? { actionLabel: hi ? 'अभ्यास शुरू करें' : 'Start practising', actionRoute: '/store' } : { actionLabel: hi ? 'मेरे टेस्ट देखें' : 'View My Tests', actionRoute: '/tests' }),
-      ...(ctx.duels.enabled ? { secondaryActionLabel: hi ? '1v1 आज़माएँ' : 'Try 1v1', secondaryActionRoute: '/arena?tab=duels' } : {}),
+      ...(ctx.duels.enabled ? { secondaryActionLabel: hi ? '1v1 आज़माएँ' : 'Try 1v1', secondaryActionRoute: '/arena?tab=quiz_battle' } : {}),
     };
   }
 
@@ -392,7 +376,9 @@ export function buildNextPracticeAdvice(
     return {
       text: hi
         ? `आज का लक्ष्य पूरा करने के लिए ${rem} प्रश्न और हल करें (वर्तमान औसत सटीकता ${ctx.learning.averageAccuracy}%)।${extraHi}`
-        : `Answer ${rem} more question(s) to finish today’s goal (current average accuracy: ${ctx.learning.averageAccuracy}%).${extraEn}`,
+        : ctx.learning.testsCompleted > 0 || ctx.user.answeredToday > 0
+          ? `Answer ${rem} more question(s) to finish today’s goal (current average accuracy: ${ctx.learning.averageAccuracy}%).${extraEn}`
+          : `Answer ${rem} quick question(s) to start today’s study goal.${extraEn}`,
       ...(match && storeOn
         ? { actionLabel: hi ? 'सीरीज़ देखें' : 'View series', actionRoute: `/series/${match.slug}`, secondaryActionLabel: hi ? 'अभ्यास खोलें' : 'All practice', secondaryActionRoute: '/store' }
         : storeOn
@@ -520,7 +506,7 @@ export function buildContestAdvice(ctx: PetContextDto | null, hi: boolean): PetA
       ...(ctx.duels.enabled
         ? {
             actionLabel: hi ? '1v1 खेलें' : 'Play 1v1 Battle',
-            actionRoute: '/arena?tab=duels',
+            actionRoute: '/arena?tab=quiz_battle',
             secondaryActionLabel: hi ? 'प्रतियोगिता देखें' : 'Browse Compete',
             secondaryActionRoute: '/arena',
           }
@@ -544,7 +530,7 @@ export function buildContestAdvice(ctx: PetContextDto | null, hi: boolean): PetA
     ...(ctx.duels.enabled
       ? {
           secondaryActionLabel: canPaidDuel ? (hi ? '1v1 व कॉइन मुकाबले' : '1v1 & Coin Battles') : hi ? '1v1 मुकाबला खेलें' : 'Play 1v1 Battle',
-          secondaryActionRoute: canPaidDuel ? '/arena?tab=coin' : '/arena?tab=duels',
+          secondaryActionRoute: canPaidDuel ? '/arena?tab=stake_duel' : '/arena?tab=quiz_battle',
         }
       : {}),
   };
@@ -1036,11 +1022,9 @@ export function deriveContextEvents(
     }
   }
 
-  // 4. Unfinished attempt reminder (avoid auto-popping a Practice tooltip over Compete cards).
+  // 4. Unfinished attempt reminder (only on Home where Continue Learning belongs — never ambush Exam Hub/Compete/Wallet/Mistakes).
   const suppressUnfinishedPopup =
-    currentRoute.startsWith('/arena') ||
-    currentRoute.startsWith('/duels') ||
-    currentRoute.startsWith('/practice');
+    currentRoute !== '/home' && currentRoute !== '/';
   if (!suppressUnfinishedPopup && settings.recommendations && ctx.learning.unfinishedAttempt) {
     const a = ctx.learning.unfinishedAttempt;
     const rule = ruleById(settings, 'unfinished_activity');
@@ -1252,7 +1236,7 @@ export function deriveContextEvents(
           ? {
               secondaryActionLabelEn: 'Play 1v1 Battle',
               secondaryActionLabelHi: '1v1 खेलें',
-              secondaryActionRoute: '/arena?tab=duels',
+              secondaryActionRoute: '/arena?tab=quiz_battle',
             }
           : {}),
         dismissCategory: 'duel_invite',
@@ -1274,7 +1258,7 @@ export function deriveContextEvents(
         messageHi,
         actionLabelEn: 'Start 1v1 Battle',
         actionLabelHi: '1v1 शुरू करें',
-        actionRoute: '/arena?tab=duels',
+        actionRoute: '/arena?tab=quiz_battle',
         dismissCategory: 'duel_invite',
         trackClickEvent: 'duel_clicked',
       });
@@ -1600,10 +1584,15 @@ export function deriveHomePageContextEvents(
       actionLabelHi = 'टेस्ट जारी रखें';
     } else if (!ctx.user.goalCompletedToday) {
       const rem = Math.max(1, ctx.user.dailyGoalQuestions - ctx.user.answeredToday);
-      fallbackEn = `Answer ${rem} more to finish today's goal (${ctx.learning.averageAccuracy}% accuracy).`;
-      fallbackHi = `आज ${rem} और प्रश्न हल करके लक्ष्य पूरा करें (${ctx.learning.averageAccuracy}% सटीकता)।`;
-      actionRoute = ctx.commerce?.recommendedSeries?.[0] ? `/series/${ctx.commerce.recommendedSeries[0].slug}` : '/store';
-      actionLabelEn = 'Practise Now';
+      const hasAcc = ctx.learning.testsCompleted > 0 || ctx.user.answeredToday > 0;
+      fallbackEn = hasAcc
+        ? `Answer ${rem} more to finish today's goal (${ctx.learning.averageAccuracy}% accuracy).`
+        : `Answer ${rem} quick question(s) to start your daily study goal.`;
+      fallbackHi = hasAcc
+        ? `आज ${rem} और प्रश्न हल करके लक्ष्य पूरा करें (${ctx.learning.averageAccuracy}% सटीकता)।`
+        : `अपना दैनिक लक्ष्य शुरू करने के लिए ${rem} आसान प्रश्न हल करें।`;
+      actionRoute = '/practice';
+      actionLabelEn = 'Practice Now';
       actionLabelHi = 'अभी अभ्यास करें';
     } else if (ctx.competitions.upcomingRegistered.length > 0) {
       const c = ctx.competitions.upcomingRegistered[0];
@@ -1621,7 +1610,7 @@ export function deriveHomePageContextEvents(
     } else if (ctx.duels.enabled) {
       fallbackEn = `Play a quick 1v1 Battle (${ctx.duels.rating} rating) and climb leagues!`;
       fallbackHi = `तेज़ 1v1 मुकाबला खेलें (${ctx.duels.rating} रेटिंग) और लीग चढ़ें!`;
-      actionRoute = '/arena?tab=duels';
+      actionRoute = '/arena?tab=quiz_battle';
       actionLabelEn = 'Play 1v1';
       actionLabelHi = '1v1 खेलें';
     } else if (ctx.learning.mistakesCount > 0) {
@@ -1770,7 +1759,7 @@ export function deriveHomePageContextEvents(
         ? {
             secondaryActionLabelEn: '1v1 Battle',
             secondaryActionLabelHi: '1v1 मुकाबला',
-            secondaryActionRoute: '/arena?tab=duels',
+            secondaryActionRoute: '/arena?tab=quiz_battle',
           }
         : {}),
       scrollAnchorId: 'home.tournaments',
@@ -2049,7 +2038,7 @@ export function deriveHomePageContextEvents(
       messageHi,
       actionLabelEn: 'Start Free Test',
       actionLabelHi: 'मुफ़्त टेस्ट शुरू करें',
-      actionRoute: '/store',
+      actionRoute: '/practice',
       scrollAnchorId: 'home.greeting',
       dismissCategory: 'smart_welcome',
       trackClickEvent: 'welcome_clicked',
@@ -2201,7 +2190,7 @@ export function buildQuickActionsAdvice(ctx: PetContextDto | null, hi: boolean, 
     actions.push({ label: hi ? 'नियम देखें' : 'View Rules', route: `/tournament/${eligibleContest.slug}` });
   } else if (ctx.duels.enabled) {
     suggestions.push(hi ? 'ईएलओ 1v1 मुकाबला खेलकर XP और रेटिंग बढ़ाएँ।' : 'Play an Elo-rated 1v1 Battle to build XP and rating.');
-    actions.push({ label: hi ? '1v1 खेलें' : 'Play 1v1', route: '/arena?tab=duels' });
+    actions.push({ label: hi ? '1v1 खेलें' : 'Play 1v1', route: '/arena?tab=quiz_battle' });
   } else if (ctx.learning.mistakesCount > 0) {
     suggestions.push(hi ? `${ctx.learning.mistakesCount} गलत प्रश्न समीक्षा के लिए तैयार हैं।` : `${ctx.learning.mistakesCount} missed questions ready for review.`);
     actions.push({ label: hi ? 'गलतियाँ देखें' : 'Fix Mistakes', route: '/mistakes' });
@@ -2266,7 +2255,7 @@ export function buildTournamentRailAdvice(ctx: PetContextDto | null, hi: boolean
       text: hi
         ? 'अभी कोई पात्र लाइव या आगामी प्रतियोगिता नहीं दिख रही। 1v1 ईएलओ मुकाबला आज़माएँ!'
         : 'No eligible live or upcoming contests right now — try a 1v1 Elo Battle!',
-      ...(ctx?.duels.enabled ? { actionLabel: hi ? '1v1 खेलें' : 'Play 1v1', actionRoute: '/arena?tab=duels' } : {}),
+      ...(ctx?.duels.enabled ? { actionLabel: hi ? '1v1 खेलें' : 'Play 1v1', actionRoute: '/arena?tab=quiz_battle' } : {}),
     };
   }
 
@@ -2286,7 +2275,7 @@ export function buildTournamentRailAdvice(ctx: PetContextDto | null, hi: boolean
     ...(ctx.duels.enabled
       ? {
           secondaryActionLabel: hi ? '1v1 मुकाबला' : '1v1 Battle',
-          secondaryActionRoute: '/arena?tab=duels',
+          secondaryActionRoute: '/arena?tab=quiz_battle',
         }
       : {}),
     scrollAnchorId: 'home.tournaments',
@@ -3217,7 +3206,7 @@ function mapRevenueTypeToFunnel(action: RevenueAction): PetFunnelGoal {
     case 'contest_entry':
       return 'contest';
     case 'duel':
-      return action.actionRoute.includes('tab=coin') ? 'coin_duel' : 'quiz_battle';
+      return action.actionRoute.includes('tab=coin') || action.actionRoute.includes('tab=stake_duel') ? 'coin_duel' : 'quiz_battle';
     case 'series_purchase':
       return 'series_purchase';
     case 'referral':
@@ -3244,7 +3233,7 @@ function buildQuickRepliesForFunnelContext(
   };
 
   if (ctx?.duels.enabled) {
-    if (subTab === 'coin' && canRecommendPaidDuel(ctx)) {
+    if ((subTab === 'coin' || subTab === 'stake_duel') && canRecommendPaidDuel(ctx)) {
       const offer = ctx.duels.cheapestPaidOffer;
       pushReply({
         id: 'qr.coin_duel',
@@ -3268,7 +3257,7 @@ function buildQuickRepliesForFunnelContext(
         route:
           offer && ctx.wallet.availableCoins < offer.entryCoins && ctx.wallet.topUpEnabled && canMinorTopUp(ctx) && promosAllowed
             ? '/wallet/topup'
-            : '/arena?tab=coin',
+            : '/arena?tab=stake_duel',
         scrollAnchorId: 'coin.offers',
       });
     } else {
@@ -3281,7 +3270,7 @@ function buildQuickRepliesForFunnelContext(
         funnel: 'quiz_battle',
         actionLabelEn: 'Find 1v1 Match',
         actionLabelHi: '1v1 मैच खेलें',
-        route: '/arena?tab=duels',
+        route: '/arena?tab=quiz_battle',
         subTab: 'duels',
         scrollAnchorId: 'duel.find',
       });
@@ -3418,29 +3407,32 @@ export function answerQuickSupportQuestion(
 
   // 3. Coin Duels / 1v1 Quiz Battles / Contests.
   if (/\b(coin duel|coin battle|duel|1v1|battle|match|elo|league|कॉइन बैटल|मुकाबला|1v1)\b/i.test(cleanQ)) {
-    if (/\b(coin|paid|offer|entry|कॉइन)\b/i.test(cleanQ) && canRecommendPaidDuel(ctx)) {
+    if (/\b(coin|paid|offer|entry|stake|कॉइन)\b/i.test(cleanQ) && canRecommendPaidDuel(ctx)) {
       const offer = ctx?.duels.cheapestPaidOffer;
       return {
         answered: true,
         text: offer
           ? hi
-            ? `कॉइन बैटल ${offer.entryCoins} कॉइन से शुरू होते हैं (${offer.prizeCoins} कॉइन इनाम पूल)। आपका उपलब्ध बैलेंस ${ctx?.wallet.availableCoins ?? 0} कॉइन है।`
-            : `Coin Battles start at ${offer.entryCoins} Coins (${offer.prizeCoins} Coins prize pool). You currently have ${ctx?.wallet.availableCoins ?? 0} Coins available.`
+            ? `स्टेक ड्यूल ${offer.entryCoins} कॉइन से शुरू होते हैं (${offer.prizeCoins} कॉइन इनाम पूल)। आपका उपलब्ध बैलेंस ${ctx?.wallet.availableCoins ?? 0} कॉइन है।`
+            : `Stake Duels start at ${offer.entryCoins} Coins (${offer.prizeCoins} Coins prize pool). You currently have ${ctx?.wallet.availableCoins ?? 0} Coins available.`
           : hi
-            ? `प्रतियोगिता के "कॉइन बैटल" टैब में उपलब्ध प्रवेश विकल्प चुनकर आप 1v1 खेल सकते हैं।`
-            : 'Open the Coin Battles tab in Compete to pick an entry tier and match 1v1.',
-        actionLabel: hi ? 'कॉइन बैटल खोलें' : 'Open Coin Battles',
-        actionRoute: '/arena?tab=coin',
+            ? 'प्रतियोगिता के स्टेक ड्यूल टैब में उपलब्ध प्रवेश विकल्प चुनकर आप खेल सकते हैं।'
+            : 'Open the Stake Duels tab in Compete to pick a room and format.',
+        actionLabel: hi ? 'स्टेक ड्यूल खोलें' : 'Open Stake Duels',
+        actionRoute: '/arena?tab=stake_duel',
         quickReplies,
       };
     }
+    const ratingText = typeof ctx?.duels.rating === 'number' ? String(ctx.duels.rating) : '—';
+    const tierTextEn = ctx?.duels.tierName ? ` (${ctx.duels.tierName})` : '';
+    const tierTextHi = ctx?.duels.tierNameHi || ctx?.duels.tierName ? ` (${ctx?.duels.tierNameHi || ctx?.duels.tierName})` : '';
     return {
       answered: true,
       text: hi
-        ? `ईएलओ 1v1 क्विज़ मुकाबलों में आपका स्तर ${ctx?.duels.rating ?? 1200} (${ctx?.duels.tierNameHi ?? 'Bronze'}) है। मुफ़्त 1v1 खेलकर आप लीग में आगे बढ़ सकते हैं।`
-        : `Your 1v1 Elo rating is ${ctx?.duels.rating ?? 1200} (${ctx?.duels.tierName ?? 'Bronze'}). Play free 1v1 Quiz Battles anytime to improve speed and climb Leagues.`,
+        ? `ईएलओ 1v1 क्विज़ मुकाबलों में आपका स्तर ${ratingText}${tierTextHi} है। मुफ़्त 1v1 खेलकर आप लीग में आगे बढ़ सकते हैं।`
+        : `Your 1v1 Elo rating is ${ratingText}${tierTextEn}. Play free 1v1 Quiz Battles anytime to improve speed and climb Leagues.`,
       actionLabel: hi ? '1v1 मुकाबले खोलें' : 'Play 1v1 Battle',
-      actionRoute: '/arena?tab=duels',
+      actionRoute: '/arena?tab=quiz_battle',
       quickReplies,
     };
   }
@@ -3457,7 +3449,7 @@ export function answerQuickSupportQuestion(
           ? 'प्रतियोगिता टैब में आप लाइव, आगामी और अपने पंजीकृत टेस्ट वॉर देख सकते हैं।'
           : 'Browse live and upcoming Test Wars, entry rules, and prize pools in the Compete tab.',
       actionLabel: fc ? (hi ? 'प्रतियोगिता देखें' : 'View Contest') : hi ? 'प्रतियोगिता खोलें' : 'Open Compete',
-      actionRoute: fc ? `/tournament/${fc.slug}` : '/arena?tab=tournaments',
+      actionRoute: fc ? `/tournament/${fc.slug}` : '/arena?tab=test_wars',
       quickReplies,
     };
   }
@@ -3592,7 +3584,7 @@ export function deriveArenaPageContextEvents(
         messageHi: `तेज़ 1v1 क्विज़ मुकाबले के लिए तैयार हैं? आपकी रेटिंग ${ctx.duels.rating} (${ctx.duels.tierNameHi}) है — परीक्षा चुनें और तुरंत खेलें।`,
         actionLabelEn: 'Find 1v1 Match',
         actionLabelHi: '1v1 मैच खेलें',
-        actionRoute: '/arena?tab=duels',
+        actionRoute: '/arena?tab=quiz_battle',
         scrollAnchorId: 'duel.find',
         dismissCategory: 'quiz_battle_promoted',
         trackClickEvent: 'duel_clicked',
@@ -3620,9 +3612,17 @@ export function buildContextualAssistantView(
   const subTab = options?.subTab ?? extractSubTabFromPath(path);
   const pageEntry = resolvePetPageEntry(normPath);
   const routeMode = petRouteMode(normPath);
+  const normSub = (raw?: string | null) => {
+    const v = (raw ?? '').toLowerCase();
+    if (v === 'coin' || v === 'stake_duel' || v === 'stake') return 'stake_duel';
+    if (v === 'duels' || v === 'quiz_battle') return 'quiz_battle';
+    if (v === 'tournaments' || v === 'test_wars') return 'test_wars';
+    if (v === 'leagues' || v === 'leaderboard') return 'leaderboard';
+    return v;
+  };
   const validAnchors = new Set(
     (pageEntry?.anchors ?? [])
-      .filter((a) => !a.subTab || !subTab || a.subTab === subTab)
+      .filter((a) => !a.subTab || !subTab || normSub(a.subTab) === normSub(subTab))
       .map((a) => a.id),
   );
 
@@ -3932,13 +3932,13 @@ export function buildContextualAssistantView(
       if (ctx?.duels.enabled) {
         addActionIfValid(
           actions,
-          { id: 'ranking.duel', labelEn: 'Play 1v1 Battle', labelHi: '1v1 मुकाबला', route: '/arena?tab=duels', funnel: 'quiz_battle', kind: 'compete' },
+          { id: 'ranking.duel', labelEn: 'Play 1v1 Battle', labelHi: '1v1 मुकाबला', route: '/arena?tab=quiz_battle', funnel: 'quiz_battle', kind: 'compete' },
           validAnchors,
         );
       }
-    } else if (subTab === 'coin') {
-      subTabLabelEn = 'Coin Battles';
-      subTabLabelHi = 'कॉइन बैटल';
+    } else if (subTab === 'coin' || subTab === 'stake_duel') {
+      subTabLabelEn = 'Stake Duels';
+      subTabLabelHi = 'स्टेक ड्यूल';
       const offer = ctx?.duels.cheapestPaidOffer;
       const balance = ctx?.wallet.availableCoins ?? 0;
       const eligibleCoin = canRecommendPaidDuel(ctx);
@@ -4009,7 +4009,7 @@ export function buildContextualAssistantView(
             titleHi: 'मुफ़्त 1v1 में अभ्यास करें',
             labelEn: '1v1 Quiz Battles',
             labelHi: '1v1 क्विज़ मुकाबले',
-            route: '/arena?tab=duels',
+            route: '/arena?tab=quiz_battle',
             subTab: 'duels',
             funnel: 'quiz_battle',
             kind: 'compete',
@@ -4017,15 +4017,15 @@ export function buildContextualAssistantView(
           validAnchors,
         );
       }
-    } else if (subTab === 'duels') {
+    } else if (subTab === 'duels' || subTab === 'quiz_battle') {
       subTabLabelEn = '1v1 Quiz Battles';
       subTabLabelHi = '1v1 क्विज़ मुकाबले';
-      const rating = ctx?.duels.rating ?? 1200;
-      const tierEn = ctx?.duels.tierName ?? 'Bronze';
-      const tierHi = ctx?.duels.tierNameHi ?? tierEn;
+      const rating = typeof ctx?.duels.rating === 'number' ? String(ctx.duels.rating) : '—';
+      const tierEn = ctx?.duels.tierName ? ` (${ctx.duels.tierName})` : '';
+      const tierHi = ctx?.duels.tierNameHi || ctx?.duels.tierName ? ` (${ctx?.duels.tierNameHi || ctx?.duels.tierName})` : '';
       const invites = ctx?.duels.pendingFriendInvites ?? 0;
-      summaryEn = `1v1 Quiz Battles · Elo ${rating} (${tierEn})${invites > 0 ? ` · ${invites} friend invite(s) waiting` : ''}. Match live or challenge a friend.`;
-      summaryHi = `1v1 क्विज़ मुकाबले · ईएलओ ${rating} (${tierHi})${invites > 0 ? ` · ${invites} मित्र चुनौती प्रतीक्षित` : ''}। लाइव खेलें या दोस्त को चुनौती दें।`;
+      summaryEn = `1v1 Quiz Battles · Elo ${rating}${tierEn}${invites > 0 ? ` · ${invites} friend invite(s) waiting` : ''}. Match live or challenge a friend.`;
+      summaryHi = `1v1 क्विज़ मुकाबले · ईएलओ ${rating}${tierHi}${invites > 0 ? ` · ${invites} मित्र चुनौती प्रतीक्षित` : ''}। लाइव खेलें या दोस्त को चुनौती दें।`;
 
       addActionIfValid(
         actions,
@@ -4056,7 +4056,7 @@ export function buildContextualAssistantView(
               : undefined,
             labelEn: 'Switch to Coin Battles',
             labelHi: 'कॉइन बैटल देखें',
-            route: '/arena?tab=coin',
+            route: '/arena?tab=stake_duel',
             subTab: 'coin',
             funnel: 'coin_duel',
             kind: 'compete',
@@ -4080,18 +4080,21 @@ export function buildContextualAssistantView(
           validAnchors,
         );
       }
-    } else if (subTab === 'leagues') {
-      subTabLabelEn = 'Leagues';
-      subTabLabelHi = 'लीग';
-      summaryEn = `Leagues · ${ctx?.duels.tierName ?? 'Bronze'} tier (${ctx?.duels.rating ?? 1200} Elo). Win 1v1 Quiz Battles to climb weekly rankings.`;
-      summaryHi = `लीग · ${ctx?.duels.tierNameHi ?? 'Bronze'} स्तर (${ctx?.duels.rating ?? 1200} ईएलओ)। साप्ताहिक रैंक बढ़ाने के लिए 1v1 मुकाबले जीतें।`;
+    } else if (subTab === 'leagues' || subTab === 'leaderboard') {
+      subTabLabelEn = 'Leaderboard';
+      subTabLabelHi = 'लीडरबोर्ड';
+      const leagueRating = typeof ctx?.duels.rating === 'number' ? String(ctx.duels.rating) : '—';
+      const leagueTierEn = ctx?.duels.tierName ? `${ctx.duels.tierName} tier · ` : '';
+      const leagueTierHi = ctx?.duels.tierNameHi || ctx?.duels.tierName ? `${ctx?.duels.tierNameHi || ctx?.duels.tierName} स्तर · ` : '';
+      summaryEn = `Leaderboard · ${leagueTierEn}${leagueRating} Elo. Win 1v1 Quiz Battles to climb weekly rankings.`;
+      summaryHi = `लीडरबोर्ड · ${leagueTierHi}${leagueRating} ईएलओ। साप्ताहिक रैंक बढ़ाने के लिए 1v1 मुकाबले जीतें।`;
       addActionIfValid(
         actions,
         {
           id: 'league.duel',
           labelEn: 'Play 1v1 Battle',
           labelHi: '1v1 मुकाबला खेलें',
-          route: '/arena?tab=duels',
+          route: '/arena?tab=quiz_battle',
           subTab: 'duels',
           funnel: 'quiz_battle',
           kind: 'compete',
@@ -4104,7 +4107,7 @@ export function buildContextualAssistantView(
           id: 'league.contests',
           labelEn: 'Browse Contests',
           labelHi: 'प्रतियोगिताएँ देखें',
-          route: '/arena?tab=tournaments',
+          route: '/arena?tab=test_wars',
           subTab: 'tournaments',
           funnel: 'contest',
           kind: 'compete',
@@ -4118,12 +4121,12 @@ export function buildContextualAssistantView(
         ? `Contests · Registered "${nextReg.titleEn}" starts in ${nextReg.minutesUntilStart}m.`
         : openEligible
           ? `Contests · "${openEligible.titleEn}" is open (${openEligible.entryMode === 'FREE' ? 'Free entry' : `${openEligible.entryCoins} Coins`}, ${openEligible.prizePoolCoins} Coins pool).`
-          : `Contests · ${ctx?.competitions.liveCount ?? 0} live and ${ctx?.competitions.upcomingCount ?? 0} upcoming. Try 1v1 Quiz Battles (${ctx?.duels.rating ?? 1200} Elo) anytime.`;
+          : `Test Wars · ${ctx?.competitions.liveCount ?? 0} live and ${ctx?.competitions.upcomingCount ?? 0} upcoming.${typeof ctx?.duels.rating === 'number' ? ` Try 1v1 Quiz Battles (${ctx.duels.rating} Elo) anytime.` : ''}`;
       summaryHi = nextReg
         ? `प्रतियोगिताएँ · पंजीकृत "${nextReg.titleHi || nextReg.titleEn}" ${nextReg.minutesUntilStart} मिनट में शुरू होगी।`
         : openEligible
           ? `प्रतियोगिताएँ · "${openEligible.titleHi || openEligible.titleEn}" खुली है (${openEligible.entryMode === 'FREE' ? 'मुफ़्त प्रवेश' : `${openEligible.entryCoins} कॉइन`}, ${openEligible.prizePoolCoins} कॉइन पूल)।`
-          : `प्रतियोगिताएँ · ${ctx?.competitions.liveCount ?? 0} लाइव और ${ctx?.competitions.upcomingCount ?? 0} आगामी। कभी भी 1v1 क्विज़ खेलें (${ctx?.duels.rating ?? 1200} ईएलओ)।`;
+          : `टेस्ट वॉर · ${ctx?.competitions.liveCount ?? 0} लाइव और ${ctx?.competitions.upcomingCount ?? 0} आगामी।${typeof ctx?.duels.rating === 'number' ? ` कभी भी 1v1 क्विज़ खेलें (${ctx.duels.rating} ईएलओ)।` : ''}`;
 
       if (nextReg || openEligible) {
         const slug = (nextReg ?? openEligible)!.slug;
@@ -4154,7 +4157,7 @@ export function buildContextualAssistantView(
             titleHi: '1v1 क्विज़ मुकाबला खेलें',
             labelEn: '1v1 Battles',
             labelHi: '1v1 मुकाबले',
-            route: '/arena?tab=duels',
+            route: '/arena?tab=quiz_battle',
             subTab: 'duels',
             funnel: 'quiz_battle',
             kind: 'compete',
@@ -4171,7 +4174,7 @@ export function buildContextualAssistantView(
             titleHi: 'कॉइन बैटल',
             labelEn: 'Coin Battles',
             labelHi: 'कॉइन बैटल',
-            route: '/arena?tab=coin',
+            route: '/arena?tab=stake_duel',
             subTab: 'coin',
             funnel: 'coin_duel',
             kind: 'compete',
@@ -4306,13 +4309,27 @@ export function buildContextualAssistantView(
           id: 'review.duel',
           labelEn: 'Test Speed in 1v1',
           labelHi: '1v1 में गति परखें',
-          route: '/arena?tab=duels',
+          route: '/arena?tab=quiz_battle',
           funnel: 'quiz_battle',
           kind: 'compete',
         },
         validAnchors,
       );
     }
+  } else if (pageKey === 'exam_hub') {
+    const hubKb = knowledgeForRoute(normPath, settings, undefined, ctx?.support.ticketsEnabled ?? true);
+    summaryEn = hubKb?.summaryEn || '';
+    summaryHi = hubKb?.summaryHi || '';
+    addActionIfValid(
+      actions,
+      { id: 'examHub.store', labelEn: 'Browse Store', labelHi: 'स्टोर देखें', route: '/store', funnel: 'series_purchase', kind: 'continue' },
+      validAnchors,
+    );
+    addActionIfValid(
+      actions,
+      { id: 'examHub.mistakes', labelEn: 'Mistakes Notebook', labelHi: 'गलतियों की नोटबुक', route: '/mistakes', funnel: 'practice', kind: 'review' },
+      validAnchors,
+    );
   } else {
     // Home & general screens: combine server intelligenceHints, revenueActions, unfinished work, mistakes, contests, duels & referrals.
     const unfinished = ctx?.learning.unfinishedAttempt;
@@ -4449,7 +4466,7 @@ export function buildContextualAssistantView(
           id: 'home.duel',
           labelEn: 'Play 1v1 Battle',
           labelHi: '1v1 मुकाबला',
-          route: '/arena?tab=duels',
+          route: '/arena?tab=quiz_battle',
           subTab: 'duels',
           scrollAnchorId: 'home.battle',
           funnel: 'quiz_battle',
@@ -4465,9 +4482,9 @@ export function buildContextualAssistantView(
     const decEv = options?.decision?.selected;
     if (decEv && decEv.actionRoute && (decEv.actionLabelEn || decEv.actionLabelHi)) {
       const decFunnel: PetFunnelGoal =
-        decEv.actionRoute.includes('tab=coin')
+        decEv.actionRoute.includes('tab=coin') || decEv.actionRoute.includes('tab=stake_duel')
           ? 'coin_duel'
-          : decEv.actionRoute.includes('tab=duels')
+          : decEv.actionRoute.includes('tab=duels') || decEv.actionRoute.includes('tab=quiz_battle')
             ? 'quiz_battle'
             : decEv.actionRoute.startsWith('/wallet/topup')
               ? 'topup'

@@ -44,6 +44,7 @@ import {
   AppState,
   Dimensions,
   Easing,
+  PanResponder,
   Platform,
   Pressable,
   Share,
@@ -59,6 +60,7 @@ import { ApiError, api } from '../lib/api';
 import { useSession } from '../lib/session';
 import { storage } from '../lib/storage';
 import { setTelemetryConsent, setTelemetryPageContext, trackTelemetryFunnel } from '../lib/telemetry';
+import { resolveUserLevel } from '../lib/progression';
 import { arena, light, palette, semanticColor } from '../theme/tokens';
 import { PetAnimation, warmPetSequences } from './PetAnimation';
 import {
@@ -66,6 +68,7 @@ import {
   type PetMessageCard,
   type PetQuickReply,
   type PetRecommendation,
+  type PetStarterQuestItem,
   type SupportTicketPayload,
 } from './PetBubble';
 import { AnchorContext, PetAnchorRegistry, type Rect } from './anchors';
@@ -83,6 +86,7 @@ import {
   deriveContextEvents,
   deriveHomePageContextEvents,
   deriveStorePageContextEvents,
+  knowledgeForRoute,
   pageLabel,
   renderPetTemplate,
   ruleById,
@@ -253,12 +257,21 @@ function isEdgeUiAnchor(anchorId: string): boolean {
   return anchorId.startsWith('nav.') || anchorId === 'home.coins' || anchorId === 'home.notifications' || anchorId === 'contest.action';
 }
 
+function normalizeArenaSubTab(raw?: string | null): string {
+  const v = (raw ?? '').toLowerCase();
+  if (v === 'coin' || v === 'stake_duel' || v === 'stake') return 'stake_duel';
+  if (v === 'duels' || v === 'quiz_battle') return 'quiz_battle';
+  if (v === 'tournaments' || v === 'test_wars') return 'test_wars';
+  if (v === 'leagues' || v === 'leaderboard') return 'leaderboard';
+  return v;
+}
+
 function eventForAnchorClick(anchorId: string): string | null {
   if (anchorId === 'home.referral' || anchorId === 'wallet.referral' || anchorId === 'referral.overview') return 'referral_clicked';
-  if (anchorId === 'home.coins' || anchorId === 'wallet.actions' || anchorId === 'store.wallet') return 'topup_clicked';
+  if (anchorId === 'home.coins' || anchorId === 'home.topup' || anchorId === 'wallet.actions' || anchorId === 'store.wallet') return 'topup_clicked';
   if (anchorId === 'home.event_ads' || anchorId === 'home.banners' || anchorId === 'store.carousel') return 'ad_clicked';
   if (anchorId === 'home.contest' || anchorId === 'arena.list' || anchorId === 'contest.action') return 'contest_clicked';
-  if (anchorId === 'home.battle' || anchorId === 'duel.find' || anchorId === 'duel.challenge' || anchorId === 'coin.offers') return 'duel_clicked';
+  if (anchorId === 'home.battle' || anchorId === 'home.stake' || anchorId === 'duel.find' || anchorId === 'duel.challenge' || anchorId === 'coin.offers') return 'duel_clicked';
   if (anchorId.startsWith('store.') || anchorId.startsWith('series.')) return 'premium_series_viewed';
   return 'element_clicked';
 }
@@ -479,9 +492,15 @@ function Companion({
 
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const width = Platform.OS === 'web' ? Math.min(window.width, 1180) : window.width;
-  const height = window.height;
-  const offset = (window.width - width) / 2;
+  const [measuredRoot, setMeasuredRoot] = useState<{ w: number; h: number } | null>(null);
+  const width =
+    measuredRoot && measuredRoot.w > 0
+      ? measuredRoot.w
+      : Platform.OS === 'web'
+        ? Math.min(window.width, 1180)
+        : window.width;
+  const height = measuredRoot && measuredRoot.h > 0 ? measuredRoot.h : window.height;
+  const offset = Platform.OS === 'web' ? Math.max(0, (window.width - width) / 2) : 0;
 
   const [engine] = useState(() => new PetBehaviorEngine());
   const [eventQueue] = useState(() => new PetEventQueue());
@@ -538,7 +557,7 @@ function Companion({
   const walkDestRef = useRef<{ x: number; y: number } | null>(null);
   const activeWalkStopRef = useRef<(() => void) | null>(null);
   const walkedTargetKeyRef = useRef('');
-  const pendingWalkActionRef = useRef<{ nextState: 'POINTING_LEFT' | 'POINTING_RIGHT' | 'THINKING' | 'HIDING' } | null>(null);
+  const pendingWalkActionRef = useRef<{ nextState: 'IDLE' | 'POINTING_LEFT' | 'POINTING_RIGHT' | 'THINKING' | 'HIDING' } | null>(null);
   const thinkingReqIdRef = useRef(0);
   const pendingMessageRef = useRef<PetMessageCard | null>(null);
   const thinkingActionRef = useRef<'message' | 'support'>('message');
@@ -754,6 +773,79 @@ function Companion({
   useEffect(() => {
     destinationRef.current = destination;
   }, [destination]);
+
+  // Persistent cross-page context memory so Twi always knows where it came from,
+  // what tips were dismissed/seen, and what revenue step to gently offer next.
+  interface PetNavMemory {
+    lastRoute: string | null;
+    lastSubTab: string | null;
+    visitedRoutes: string[];
+    dismissedTipIds: string[];
+    seenWelcomeGuide: boolean;
+    lastProactiveAt: number;
+    lastDraggedAwayAt: number;
+  }
+  const navMemoryRef = useRef<PetNavMemory>({
+    lastRoute: null,
+    lastSubTab: null,
+    visitedRoutes: [],
+    dismissedTipIds: [],
+    seenWelcomeGuide: false,
+    lastProactiveAt: 0,
+    lastDraggedAwayAt: 0,
+  });
+  const [navMemoryUi, setNavMemoryUi] = useState<PetNavMemory>(navMemoryRef.current);
+
+  const persistNavMemory = useCallback(
+    (patch: Partial<PetNavMemory>) => {
+      const next: PetNavMemory = {
+        ...navMemoryRef.current,
+        ...patch,
+      };
+      navMemoryRef.current = next;
+      setNavMemoryUi(next);
+      if (userId) void storage.set(`pet_nav_memory_${userId}`, JSON.stringify(next));
+    },
+    [userId],
+  );
+
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    void storage.get(`pet_nav_memory_${userId}`).then((raw) => {
+      if (!alive || !raw) return;
+      try {
+        const parsed = JSON.parse(raw) as Partial<PetNavMemory>;
+        const hydrated: PetNavMemory = {
+          lastRoute: typeof parsed.lastRoute === 'string' ? parsed.lastRoute : null,
+          lastSubTab: typeof parsed.lastSubTab === 'string' ? parsed.lastSubTab : null,
+          visitedRoutes: Array.isArray(parsed.visitedRoutes) ? parsed.visitedRoutes.slice(-12) : [],
+          dismissedTipIds: Array.isArray(parsed.dismissedTipIds) ? parsed.dismissedTipIds.slice(-40) : [],
+          seenWelcomeGuide: Boolean(parsed.seenWelcomeGuide),
+          lastProactiveAt: typeof parsed.lastProactiveAt === 'number' ? parsed.lastProactiveAt : 0,
+          lastDraggedAwayAt: typeof parsed.lastDraggedAwayAt === 'number' ? parsed.lastDraggedAwayAt : 0,
+        };
+        navMemoryRef.current = hydrated;
+        setNavMemoryUi(hydrated);
+      } catch {}
+    });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+
+  // Full-viewport draggable mascot with guaranteed run-back physics on release (Web pointer + Native PanResponder).
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const dragPosRef = useRef({ x: 0, y: 0 });
+  const movedRef = useRef(false);
+  const runBackFlipLeftRef = useRef(false);
+  const [runBackFlipLeft, setRunBackFlipLeft] = useState(false);
+  const dragSuppressClickUntilRef = useRef(0);
+  const dragRunBackAnimRef = useRef<Animated.CompositeAnimation | null>(null);
+  const sizeRef = useRef(size);
+  useEffect(() => {
+    sizeRef.current = size;
+  }, [size]);
 
   const moveRef = useRef<(to: { x: number; y: number }, duration?: number, linear?: boolean) => () => void>(() => () => {});
   const dockRef = useRef(dock);
@@ -1648,15 +1740,32 @@ function Companion({
         }
       : null;
 
+    // Smart proactive delivery: show meaningful moments immediately when pacing allows,
+    // never repeat dismissed tips, and never interrupt active focus/dragging.
+    const tipKey = ev.dedupeKey || ev.id;
+    const recentlyDragged = Date.now() - navMemoryRef.current.lastDraggedAwayAt < 30_000;
+    const alreadyDismissed = navMemoryRef.current.dismissedTipIds.includes(tipKey);
+    const allowProactiveShow =
+      !alreadyDismissed &&
+      !recentlyDragged &&
+      !isEditableFocused() &&
+      !overlayOpenRef.current;
+
     if (isNotification) {
-      if (card) showMessage(card);
+      if (card && allowProactiveShow) {
+        persistNavMemory({ lastProactiveAt: Date.now() });
+        showMessage(card);
+      }
       moveRef.current(dockRef.current, 240);
       engine.request('IDLE', ev.priority);
       return;
     }
 
     if (ev.animation === 'Celebration') {
-      if (card) showMessage(card);
+      if (card && allowProactiveShow) {
+        persistNavMemory({ lastProactiveAt: Date.now() });
+        showMessage(card);
+      }
       moveRef.current(dockRef.current, 200);
       engine.request('CELEBRATING', ev.priority);
       if (ev.ruleId === 'level_up') track('level_up', undefined, ev.dedupeKey, undefined, eventExtra);
@@ -1665,21 +1774,11 @@ function Companion({
       return;
     }
 
-    if (
-      ev.animation === 'Corner_Peeking' &&
-      settingsRef.current.peekingEnabled &&
-      !settingsRef.current.assetConfig?.disabledAnimations?.includes('Corner_Peeking')
-    ) {
-      if (card) setMessageCard(card);
-      triggerPeekZone(selectPeekZone(ev.peekZone), ev);
-      return;
+    if (card && allowProactiveShow) {
+      persistNavMemory({ lastProactiveAt: Date.now() });
+      showMessage(card);
     }
-
-    if (card) showMessage(card);
-    if (ev.animation !== 'Idle_and_Blinking') {
-      const requested = ev.animation === 'Pointing_Left' ? 'POINTING_LEFT' : ev.animation === 'Pointing_Right' ? 'POINTING_RIGHT' : ev.animation === 'Thinking' ? 'THINKING' : 'IDLE';
-      engine.request(requested, ev.priority);
-    }
+    engine.request('IDLE', ev.priority);
   }, [
     userId,
     ready,
@@ -1755,6 +1854,11 @@ function Companion({
         const r = dom.getBoundingClientRect();
         if (r.width > 0 || r.height > 0) {
           rootOrigin.current = { x: r.left, y: r.top };
+          setMeasuredRoot((prev) =>
+            prev && Math.abs(prev.w - r.width) < 1 && Math.abs(prev.h - r.height) < 1
+              ? prev
+              : { w: r.width, h: r.height },
+          );
           return;
         }
       }
@@ -2213,6 +2317,11 @@ function Companion({
         setPendingTourUi(null);
         setPendingTourVersion((v) => v + 1);
       }
+      if (status === 'dismissed' && activeEvent?.dedupeKey) {
+        persistNavMemory({
+          dismissedTipIds: Array.from(new Set([...navMemoryRef.current.dismissedTipIds, activeEvent.dedupeKey])).slice(-40),
+        });
+      }
       if (status === 'dismissed' && activeDeliveryRef.current) {
         sendDelivery('dismiss', activeDeliveryRef.current);
         activeDeliveryRef.current = null;
@@ -2332,31 +2441,43 @@ function Companion({
     }
 
     const pageEntry = resolvePetPageEntry(curPath);
+    const normSubTab = curPath === '/arena' ? normalizeArenaSubTab(curSubTab) : curSubTab;
     const mountedSpecs: NonNullable<typeof pageEntry>['anchors'][number][] = [];
     for (const spec of pageEntry?.anchors ?? []) {
       if (spec.id.endsWith('.greeting') || spec.id.endsWith('.overview')) continue;
-      if (spec.subTab && curSubTab && spec.subTab !== curSubTab) continue;
+      const specSub = spec.subTab && curPath === '/arena' ? normalizeArenaSubTab(spec.subTab) : spec.subTab;
+      if (specSub && normSubTab && specSub !== normSubTab) continue;
       if (await anchors.measure(spec.id)) {
         mountedSpecs.push(spec);
       }
     }
 
     if (mountedSpecs.length > 0) {
-      const steps: PetTutorial[] = mountedSpecs.slice(0, 5).map((spec, idx, arr) => ({
-        id: `guide:${curPath}:${idx}`,
-        route: curPath,
-        anchor: spec.id,
-        en: `Here is ${spec.labelEn}. Tap "Show me" if it sits lower on the page, or tap "Got it" to continue.`,
-        hi: `यहाँ "${spec.labelHi}" है। नीचे होने पर "वहाँ दिखाएँ" दबाएँ या आगे बढ़ने के लिए "समझ गया" चुनें।`,
-        animation: 'Pointing_Left',
-        trigger: 'manual',
-        completion: 'acknowledge',
-        next: idx + 1 < arr.length ? `guide:${curPath}:${idx + 1}` : '',
-        priority: 10,
-        minXp: 0,
-        audience: 'ALL',
-        enabled: true,
-      }));
+      const kb = knowledgeForRoute(
+        curPath,
+        settingsRef.current,
+        appConfigRef.current,
+        petContextRef.current?.support.ticketsEnabled ?? true,
+      );
+      const steps: PetTutorial[] = mountedSpecs.slice(0, 5).map((spec, idx, arr) => {
+        const kbEn = idx === 0 && kb?.summaryEn ? ` — ${kb.summaryEn}` : '';
+        const kbHi = idx === 0 && kb?.summaryHi ? ` — ${kb.summaryHi}` : '';
+        return {
+          id: `guide:${curPath}:${idx}`,
+          route: curPath,
+          anchor: spec.id,
+          en: `${spec.labelEn}${kbEn}`,
+          hi: `${spec.labelHi}${kbHi}`,
+          animation: 'Pointing_Left',
+          trigger: 'manual',
+          completion: 'acknowledge',
+          next: idx + 1 < arr.length ? `guide:${curPath}:${idx + 1}` : '',
+          priority: 10,
+          minXp: 0,
+          audience: 'ALL',
+          enabled: true,
+        };
+      });
       dynamicGuideMapRef.current.clear();
       for (const s of steps) dynamicGuideMapRef.current.set(s.id, s);
       setActiveGuideSteps(steps.map((s) => s.id));
@@ -2395,6 +2516,27 @@ function Companion({
     }
     return () => position.stopAnimation();
   }, [blocked, engine, position, user, settings.enabled, explicitBlockedRoute, duelQuestionActive, active, clearTransientOverlays, setHideReason]);
+
+  // Record real cross-page context memory on every route/subTab transition (ignoring transient auth/redirect shells).
+  const prevTrackedRouteRef = useRef<{ route: string; subTab: string | null } | null>(null);
+  useEffect(() => {
+    const ignoredPrev = new Set(['/', '/intro', '/login', '/register', '/phone', '/onboarding']);
+    const prev = prevTrackedRouteRef.current;
+    const normCurrent = normalizePetRoute(path);
+    const curSub = activeSubTab ?? null;
+    if (!prev || prev.route !== normCurrent || prev.subTab !== curSub) {
+      const visited = ignoredPrev.has(normCurrent)
+        ? navMemoryRef.current.visitedRoutes
+        : Array.from(new Set([...navMemoryRef.current.visitedRoutes, normCurrent])).slice(-12);
+      const validPrev = prev && prev.route !== normCurrent && !ignoredPrev.has(prev.route);
+      persistNavMemory({
+        lastRoute: validPrev ? prev.route : navMemoryRef.current.lastRoute,
+        lastSubTab: validPrev ? prev.subTab : navMemoryRef.current.lastSubTab,
+        visitedRoutes: visited,
+      });
+      prevTrackedRouteRef.current = { route: normCurrent, subTab: curSub };
+    }
+  }, [path, activeSubTab, persistNavMemory]);
 
   // Navigation effect: cancel outdated tutorials, sync config/context (15s throttled), and resume cross-route guide.
   useEffect(() => {
@@ -2489,7 +2631,13 @@ function Companion({
     }
 
     if (!petRouteMatches(pending.targetRoute, activeRoute)) return;
-    if (pending.targetSubTab && activeSubTab && pending.targetSubTab !== activeSubTab) return;
+    if (
+      pending.targetSubTab &&
+      activeSubTab &&
+      normalizeArenaSubTab(pending.targetSubTab) !== normalizeArenaSubTab(activeSubTab)
+    ) {
+      return;
+    }
 
     let cancelled = false;
     let pollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -2665,45 +2813,42 @@ function Companion({
 
           if (anchor) {
             const greetSize = responsiveSize(widthRef.current, settingsRef.current.assetConfig);
-            const xpAnchor = await anchors.measure('home.xp').catch(() => null);
-            const afterHelloX = anchor.x - rootOrigin.current.x + anchor.width + 6;
+            const [xpAnchor, coinsAnchor, heroAnchor] = await Promise.all([
+              anchors.measure('home.xp').catch(() => null),
+              anchors.measure('home.coins').catch(() => null),
+              anchors.measure('home.daily_progress').catch(() => null),
+            ]);
+            const topHeaderFloorY = Math.max(
+              insetsTopRef.current + 68,
+              coinsAnchor ? Math.round(coinsAnchor.y + coinsAnchor.height - rootOrigin.current.y + 10) : 0,
+            );
+            const afterHelloX = anchor.x - rootOrigin.current.x + anchor.width + 8;
             const xpSameRow = Boolean(xpAnchor && Math.abs(xpAnchor.y - anchor.y) < 64);
             const maxClearX =
               xpSameRow && xpAnchor
-                ? xpAnchor.x - rootOrigin.current.x - greetSize - 4
-                : widthRef.current - greetSize - 8;
-            const fitsAfterHello = afterHelloX <= maxClearX;
-            const start = fitsAfterHello
+                ? xpAnchor.x - rootOrigin.current.x - greetSize - 8
+                : widthRef.current - greetSize - 12;
+            const candidateY = Math.max(
+              topHeaderFloorY,
+              Math.round(anchor.y - rootOrigin.current.y + (anchor.height - greetSize) / 2),
+            );
+            const overlapsHeroCard = Boolean(
+              heroAnchor &&
+                afterHelloX < heroAnchor.x - rootOrigin.current.x + heroAnchor.width + 4 &&
+                afterHelloX + greetSize > heroAnchor.x - rootOrigin.current.x - 4 &&
+                candidateY < heroAnchor.y - rootOrigin.current.y + heroAnchor.height + 4 &&
+                candidateY + greetSize > heroAnchor.y - rootOrigin.current.y - 4,
+            );
+            const canStandBesideGreeting =
+              widthRef.current >= 768 && afterHelloX <= maxClearX && !overlapsHeroCard;
+            const start = canStandBesideGreeting
               ? {
                   x: Math.max(8, Math.min(widthRef.current - greetSize - 8, Math.round(afterHelloX))),
-                  y: Math.max(
-                    insetsTopRef.current + 52,
-                    Math.round(anchor.y - rootOrigin.current.y + (anchor.height - greetSize) / 2),
-                  ),
+                  y: candidateY,
                 }
               : {
-                  // Long name: align Pet cleanly right under the XP badge so neither heading nor XP overlaps.
-                  x: Math.max(
-                    8,
-                    Math.min(
-                      widthRef.current - greetSize - 8,
-                      Math.round(
-                        xpSameRow && xpAnchor
-                          ? xpAnchor.x + xpAnchor.width - rootOrigin.current.x - greetSize
-                          : widthRef.current - greetSize - 8,
-                      ),
-                    ),
-                  ),
-                  y: Math.max(
-                    insetsTopRef.current + 52,
-                    Math.round(
-                      (xpSameRow && xpAnchor
-                        ? xpAnchor.y + xpAnchor.height
-                        : anchor.y + anchor.height) -
-                        rootOrigin.current.y +
-                        6,
-                    ),
-                  ),
+                  // On mobile 390px or inside a full-width hero card, dock cleanly in lower-right safe padding above the tab bar.
+                  ...dockRef.current,
                 };
             jumpStart.current = start;
             position.setValue(start);
@@ -2759,16 +2904,22 @@ function Companion({
         (first!.id === 'home.welcome' || first!.id === 'results.1' || testsDone < 3);
 
       if (first && canAutoTour) {
-        tutorialTimer = setTimeout(() => {
-          if (cancelled || overlayOpenRef.current || prefsRef.current.paused || prefsRef.current.hidden || isEditableFocused() || engine.getSnapshot().state === 'CELEBRATING') return;
-          appearances.current++;
-          lastAppearance.current = Date.now();
-          unsolicitedShownRef.current++;
-          lastUnsolicitedAtRef.current = Date.now();
-          openRef.current(first);
-        }, 1200);
-        scheduleContextEval(2600);
-        return;
+        const cooldownOk =
+          !navMemoryRef.current.lastProactiveAt ||
+          Date.now() - navMemoryRef.current.lastProactiveAt > settingsRef.current.cooldownSeconds * 1000;
+        if (cooldownOk && !navMemoryRef.current.dismissedTipIds.includes(`tour:${first.id}`)) {
+          tutorialTimer = setTimeout(() => {
+            if (cancelled || overlayOpenRef.current || prefsRef.current.paused || prefsRef.current.hidden || isEditableFocused()) return;
+            appearances.current++;
+            lastAppearance.current = Date.now();
+            unsolicitedShownRef.current++;
+            lastUnsolicitedAtRef.current = Date.now();
+            persistNavMemory({ lastProactiveAt: Date.now() });
+            openRef.current(first);
+          }, 1200);
+          scheduleContextEval(2600);
+          return;
+        }
       }
 
       scheduleContextEval(1000);
@@ -2823,6 +2974,10 @@ function Companion({
         pendingWalkActionRef.current = null;
         if (action?.nextState === 'HIDING') {
           engine.request('HIDING', 100);
+        } else if (action?.nextState === 'IDLE') {
+          setRunBackFlipLeft(false);
+          engine.complete(state.token);
+          engine.request('IDLE', 100);
         } else {
           engine.request(action?.nextState ?? pointing.current, 10);
         }
@@ -2938,20 +3093,7 @@ function Companion({
         pendingHomeTutorialRef.current = false;
       }
       if (firstHome) {
-        homeTourTimer = setTimeout(() => {
-          pendingHomeTutorialRef.current = false;
-          if (engine.getSnapshot().token !== state.token || overlayOpenRef.current || prefsRef.current.paused || prefsRef.current.hidden || isEditableFocused()) {
-            return;
-          }
-          appearances.current++;
-          lastAppearance.current = Date.now();
-          unsolicitedShownRef.current++;
-          lastUnsolicitedAtRef.current = Date.now();
-          openRef.current(firstHome);
-        }, 650);
-        return () => {
-          if (homeTourTimer) clearTimeout(homeTourTimer);
-        };
+        pendingHomeTutorialRef.current = false;
       }
 
       // Check queued micro-events, scroll-below suggestions, or gentle autonomous corner peek.
@@ -3154,8 +3296,8 @@ function Companion({
     const dest = p ?? (() => {
       const aboveY = target.y - pointSize - 12;
       const belowY = target.y + target.height + 12;
-      const maxY = height - insets.bottom - (width < 768 ? 80 : 20) - pointSize;
-      const minSafeY = Math.max(insets.top + 8, path === '/home' ? 148 : 8);
+      const maxY = height - insets.bottom - (width < 768 ? 84 : 20) - pointSize;
+      const minSafeY = Math.max(insets.top + 8, path === '/home' ? insets.top + 72 : 8);
       return aboveY >= minSafeY
         ? { x: dockRef.current.x, y: aboveY, side: 'left' as const }
         : belowY <= maxY
@@ -3411,9 +3553,8 @@ function Companion({
     const prev = prevXp.current;
     prevXp.current = xp;
     if (prev !== null && xp > prev && !blocked && !quietOnly && !prefs.hidden && !prefs.paused && settings.celebrate) {
-      const levelCap = config?.['gamification.coins']?.xpPerLevel ?? 100;
-      const oldLevel = Math.floor(prev / Math.max(1, levelCap)) + 1;
-      const newLevel = Math.floor(xp / Math.max(1, levelCap)) + 1;
+      const oldLevel = resolveUserLevel(prev, config).level;
+      const newLevel = resolveUserLevel(xp, config).level;
       const isLevelUp = newLevel > oldLevel;
 
       if (isLevelUp) {
@@ -3656,39 +3797,10 @@ function Companion({
 
   const { contextSummary, subTabLabel, recommendations, menuQuickReplies } = useMemo(() => {
     if (quietOnly) {
-      const quietSummary = (() => {
-        if (activeRoute === '/onboarding') {
-          return hi
-            ? 'अपनी भाषा, कक्षा या परीक्षा और दैनिक अभ्यास लक्ष्य चुनें। आप इन्हें बाद में सेटिंग्स में कभी भी बदल सकते हैं।'
-            : 'Choose your language, class or exam, and daily practice target. You can update these anytime in Settings.';
-        }
-        if (activeRoute === '/join') {
-          return hi
-            ? 'आगे बढ़ने से पहले आमंत्रण कोड विवरण जाँचें और खाता सेटअप पूरा करें।'
-            : 'Review your invite code details here before continuing with setup.';
-        }
-        if (activeRoute.startsWith('/wallet/topup')) {
-          return hi
-            ? 'भुगतान से पहले कॉइन पैक व नियम जाँचें। खरीदे गए कॉइन पेड प्रतियोगिताओं व सीरीज़ में काम आते हैं।'
-            : 'Review coin packs and usage notes before paying. Purchased Coins unlock paid contests and test series.';
-        }
-        if (activeRoute.startsWith('/wallet/reward/')) {
-          return hi
-            ? 'रिडीम करने से पहले आवश्यक अर्जित कॉइन, स्टॉक और पात्रता शर्तें जाँचें।'
-            : 'Check required Earned Coins, stock, and eligibility rules before confirming this reward.';
-        }
-        if (activeRoute.startsWith('/orders/')) {
-          return hi
-            ? 'यहाँ आपके ऑर्डर का भुगतान विवरण, रसीद और सुरक्षित पुनः प्रयास विकल्प दिखते हैं।'
-            : 'Inspect your payment status, receipt details, and safe retry or support options here.';
-        }
-        if (activeRoute === '/duels/play') {
-          return hi
-            ? 'सटीक और तेज़ उत्तर दें; हर प्रश्न के बाद अंक और अंत में परिणाम अपडेट होते हैं।'
-            : 'Answer accurately and quickly; scores update after each question and results appear at the end.';
-        }
-        return t('pet.quietSummary');
-      })();
+      const kb = knowledgeForRoute(activeRoute, settings, config, petContext?.support.ticketsEnabled ?? true);
+      const quietSummary = kb
+        ? (hi ? kb.summaryHi || kb.summaryEn : kb.summaryEn) || t('pet.quietSummary')
+        : t('pet.quietSummary');
       return {
         contextSummary: quietSummary,
         subTabLabel: undefined as string | undefined,
@@ -3762,10 +3874,19 @@ function Companion({
       onPress: () => openQuickReplyRef.current(qr, replyList),
     }));
 
+    const prevRoute = navMemoryUi.lastRoute;
+    const prevLabel = prevRoute && prevRoute !== activeRoute ? pageLabel(prevRoute, hi) : null;
+    const baseSummary = hi ? view.summaryHi : view.summaryEn;
+    const memorySummary = prevLabel
+      ? hi
+        ? `पिछला पेज: ${prevLabel} · ${baseSummary}`
+        : `From ${prevLabel} · ${baseSummary}`
+      : baseSummary;
+
     return {
-      contextSummary: hi ? view.summaryHi : view.summaryEn,
+      contextSummary: memorySummary,
       subTabLabel: hi ? view.subTabLabelHi || view.subTabLabelEn : view.subTabLabelEn || view.subTabLabelHi,
-      recommendations: mappedRecs,
+      recommendations: mappedRecs.slice(0, 3),
       menuQuickReplies: mappedQuickReplies,
     };
   }, [
@@ -3780,6 +3901,7 @@ function Companion({
     settings,
     prefs,
     uiIntelligence,
+    navMemoryUi,
     clearTransientOverlays,
     anchors,
     updateBehaviorProfile,
@@ -3878,8 +4000,273 @@ function Companion({
       (a) =>
         !a.id.endsWith('.greeting') &&
         !a.id.endsWith('.overview') &&
-        (!a.subTab || !activeSubTab || a.subTab === activeSubTab),
+        (!a.subTab || !activeSubTab || normalizeArenaSubTab(a.subTab) === normalizeArenaSubTab(activeSubTab)),
     ) ?? false);
+
+  // Derive the opt-in Starter Guide Checklist dynamically from Admin-configured settings.tutorials
+  // (zero hardcoded labels, routes, or steps — strictly respects feature flags & Admin config).
+  const starterQuests = useMemo<PetStarterQuestItem[]>(() => {
+    const visited = new Set(navMemoryUi.visitedRoutes);
+    const flags = config?.['features.flags'];
+    const walletEnabled = Boolean(config?.['wallet.settings']?.enabled);
+    const refEnabled = Boolean(walletEnabled && config?.['referral.settings']?.enabled);
+    const duelsEnabled = flags?.duels !== false;
+    const storeEnabled = flags?.store !== false;
+    const seen = new Set<string>();
+    const items: PetStarterQuestItem[] = [];
+
+    for (const step of settings.tutorials) {
+      if (items.length >= 5) break;
+      if (!step.enabled) continue;
+      const targetRoute = normalizePetRoute(step.continueRoute || step.route);
+      if (!targetRoute || targetRoute === '/home' || seen.has(targetRoute)) continue;
+      if (targetRoute.startsWith('/wallet/referral') && !refEnabled) continue;
+      if (targetRoute.startsWith('/wallet') && !walletEnabled) continue;
+      if (targetRoute.startsWith('/arena') && !duelsEnabled && flags?.tournaments === false) continue;
+      if (targetRoute.startsWith('/store') && !storeEnabled) continue;
+      const reg = resolvePetPageEntry(targetRoute);
+      if (!reg) continue;
+      seen.add(targetRoute);
+      const label = hi ? reg.titleHi : reg.titleEn;
+      items.push({
+        id: `quest:${step.id}`,
+        label,
+        done: visited.has(targetRoute) || Boolean(history[step.id]),
+        onPress: () => {
+          clearTransientOverlays();
+          const dest =
+            step.continueRoute ||
+            (step.continueTab ? `${targetRoute}?tab=${encodeURIComponent(step.continueTab)}` : targetRoute);
+          router.push(dest as never);
+        },
+      });
+    }
+    return items;
+  }, [clearTransientOverlays, config, hi, history, navMemoryUi.visitedRoutes, settings.tutorials]);
+
+  const runBackToDock = useCallback(
+    (fromX: number, fromY: number) => {
+      const home = dockRef.current;
+      dragRunBackAnimRef.current?.stop();
+      activeWalkStopRef.current?.();
+      activeWalkStopRef.current = null;
+      const dist = Math.hypot(home.x - fromX, home.y - fromY);
+      const goLeft = home.x < fromX - 4;
+      runBackFlipLeftRef.current = goLeft;
+      setRunBackFlipLeft(goLeft);
+
+      if (motionReducedRef.current || dist < 6) {
+        position.setValue(home);
+        visualScale.setValue(1);
+        setDestination(home);
+        setRunBackFlipLeft(false);
+        walkDestRef.current = null;
+        pendingWalkActionRef.current = null;
+        engine.complete(engine.getSnapshot().token);
+        engine.request('IDLE', 100);
+        return;
+      }
+
+      const dur = Math.max(260, Math.min(500, Math.round(dist * 1.05)));
+      // Coordinate with the WALKING state effect so nothing overwrites our return trajectory!
+      walkDestRef.current = home;
+      walkDurationRef.current = dur;
+      pendingWalkActionRef.current = { nextState: 'IDLE' };
+      engine.request('WALKING', 25);
+
+      const anim = Animated.parallel([
+        Animated.timing(position, {
+          toValue: home,
+          duration: dur,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: Platform.OS !== 'web',
+          isInteraction: false,
+        }),
+        Animated.timing(visualScale, {
+          toValue: 1,
+          duration: 200,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: Platform.OS !== 'web',
+          isInteraction: false,
+        }),
+      ]);
+      activeWalkStopRef.current = () => anim.stop();
+      dragRunBackAnimRef.current = anim;
+      anim.start(({ finished }) => {
+        dragRunBackAnimRef.current = null;
+        activeWalkStopRef.current = null;
+        setRunBackFlipLeft(false);
+        if (finished) {
+          position.setValue(home);
+          setDestination(home);
+          walkDestRef.current = null;
+          pendingWalkActionRef.current = null;
+          engine.complete(engine.getSnapshot().token);
+          engine.request('IDLE', 100);
+        }
+      });
+    },
+    [engine, position, visualScale],
+  );
+
+  // Direct Web pointer dragging (uses globalThis.window so it is never shadowed by useWindowDimensions).
+  const handleWebPointerDown = useCallback(
+    (evt: { nativeEvent: { clientX?: number; clientY?: number; pointerId?: number } }) => {
+      const domWin = globalThis.window;
+      if (Platform.OS !== 'web' || !domWin) return;
+      const startClientX = evt.nativeEvent.clientX ?? 0;
+      const startClientY = evt.nativeEvent.clientY ?? 0;
+      dragRunBackAnimRef.current?.stop();
+      activeWalkStopRef.current?.();
+      activeWalkStopRef.current = null;
+
+      let startX = destinationRef.current.x;
+      let startY = destinationRef.current.y;
+      position.stopAnimation((val) => {
+        if (Number.isFinite(val.x) && Number.isFinite(val.y)) {
+          startX = val.x;
+          startY = val.y;
+        }
+      });
+      dragStartRef.current = { x: startX, y: startY };
+      dragPosRef.current = { x: startX, y: startY };
+      movedRef.current = false;
+
+      const onMove = (e: PointerEvent) => {
+        const dx = e.clientX - startClientX;
+        const dy = e.clientY - startClientY;
+        if (Math.hypot(dx, dy) >= 7 && !movedRef.current) {
+          movedRef.current = true;
+          clearTransientOverlays();
+          persistNavMemory({ lastDraggedAwayAt: Date.now() });
+          if (!motionReducedRef.current) {
+            Animated.timing(visualScale, {
+              toValue: 1.09,
+              duration: 110,
+              useNativeDriver: false,
+              isInteraction: false,
+            }).start();
+          }
+          engine.request('IDLE', 30);
+        }
+        if (!movedRef.current) return;
+        e.preventDefault();
+        const pSize = sizeRef.current;
+        const minX = 8;
+        const maxX = Math.max(minX, widthRef.current - pSize - 8);
+        const minY = Math.max(8, insetsTopRef.current + 8);
+        const maxY = Math.max(minY, heightRef.current - pSize - insetsBottomRef.current - 12);
+        const nextX = Math.max(minX, Math.min(maxX, startX + dx));
+        const nextY = Math.max(minY, Math.min(maxY, startY + dy));
+        dragPosRef.current = { x: nextX, y: nextY };
+        position.setValue({ x: nextX, y: nextY });
+      };
+
+      const finish = () => {
+        domWin.removeEventListener('pointermove', onMove);
+        domWin.removeEventListener('pointerup', finish);
+        domWin.removeEventListener('pointercancel', finish);
+        if (movedRef.current) {
+          movedRef.current = false;
+          dragSuppressClickUntilRef.current = Date.now() + 260;
+          runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
+        } else {
+          visualScale.setValue(1);
+        }
+      };
+
+      domWin.addEventListener('pointermove', onMove, { passive: false });
+      domWin.addEventListener('pointerup', finish);
+      domWin.addEventListener('pointercancel', finish);
+    },
+    [clearTransientOverlays, engine, persistNavMemory, position, runBackToDock, visualScale],
+  );
+
+  const petBoxRef = useRef<View>(null);
+
+  // Direct DOM pointerdown listener on Web guarantees real mouse/trackpad/touch dragging
+  // regardless of React Native Web Pressable responder interception.
+  useEffect(() => {
+    const domWin = globalThis.window;
+    if (Platform.OS !== 'web' || !domWin || blocked || !ready) return;
+    const node = petBoxRef.current as unknown as HTMLElement | null;
+    if (!node || typeof node.addEventListener !== 'function') return;
+
+    const onDown = (evt: PointerEvent) => {
+      if (evt.button !== 0 && evt.pointerType === 'mouse') return;
+      handleWebPointerDown({
+        nativeEvent: { clientX: evt.clientX, clientY: evt.clientY, pointerId: evt.pointerId },
+      });
+    };
+
+    node.addEventListener('pointerdown', onDown, true);
+    return () => {
+      node.removeEventListener('pointerdown', onDown, true);
+    };
+  }, [blocked, ready, handleWebPointerDown, state.state]);
+
+  const dragPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_evt, g) => Platform.OS !== 'web' && Math.hypot(g.dx, g.dy) >= 6,
+        onMoveShouldSetPanResponderCapture: (_evt, g) => Platform.OS !== 'web' && Math.hypot(g.dx, g.dy) >= 6,
+        onPanResponderGrant: () => {
+          dragRunBackAnimRef.current?.stop();
+          activeWalkStopRef.current?.();
+          activeWalkStopRef.current = null;
+          dragStartRef.current = { x: destinationRef.current.x, y: destinationRef.current.y };
+          dragPosRef.current = { x: destinationRef.current.x, y: destinationRef.current.y };
+          position.stopAnimation((val) => {
+            if (Number.isFinite(val.x) && Number.isFinite(val.y)) {
+              dragStartRef.current = { x: val.x, y: val.y };
+              dragPosRef.current = { x: val.x, y: val.y };
+            }
+          });
+          movedRef.current = false;
+          if (!motionReducedRef.current) {
+            Animated.timing(visualScale, {
+              toValue: 1.09,
+              duration: 110,
+              useNativeDriver: Platform.OS !== 'web',
+              isInteraction: false,
+            }).start();
+          }
+        },
+        onPanResponderMove: (_evt, g) => {
+          if (Math.hypot(g.dx, g.dy) >= 6 && !movedRef.current) {
+            movedRef.current = true;
+            clearTransientOverlays();
+            persistNavMemory({ lastDraggedAwayAt: Date.now() });
+            engine.request('IDLE', 30);
+          }
+          const pSize = sizeRef.current;
+          const minX = 8;
+          const maxX = Math.max(minX, widthRef.current - pSize - 8);
+          const minY = Math.max(8, insetsTopRef.current + 8);
+          const maxY = Math.max(minY, heightRef.current - pSize - insetsBottomRef.current - 12);
+          const nextX = Math.max(minX, Math.min(maxX, dragStartRef.current.x + g.dx));
+          const nextY = Math.max(minY, Math.min(maxY, dragStartRef.current.y + g.dy));
+          dragPosRef.current = { x: nextX, y: nextY };
+          position.setValue({ x: nextX, y: nextY });
+        },
+        onPanResponderRelease: () => {
+          if (!movedRef.current) {
+            visualScale.setValue(1);
+            openRef.current();
+            return;
+          }
+          movedRef.current = false;
+          dragSuppressClickUntilRef.current = Date.now() + 260;
+          runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
+        },
+        onPanResponderTerminate: () => {
+          movedRef.current = false;
+          runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
+        },
+      }),
+    [clearTransientOverlays, engine, persistNavMemory, position, runBackToDock, visualScale],
+  );
 
   if (blocked || !ready) return null;
 
@@ -3892,15 +4279,20 @@ function Companion({
     (isPeeking && Boolean(menu || messageCard || activeEvent || supportOpen));
   const rawAnimName = (animationForState[state.state] ?? 'Idle_and_Blinking') as AnimationName;
   const animName = safeAnimation(rawAnimName, settings.assetConfig);
-  const bubbleWidth = Math.min(324, Math.max(240, width - 24));
-  const bubbleMaxHeight = Math.min(height * 0.72, 500);
+  const bubbleWidth = Math.min(300, Math.max(220, width - 32));
+  const bubbleMaxHeight = Math.min(height * 0.44, 340);
   const recallTheme = dark ? arena : light;
   const railInset = hasNavRail ? 116 : 0;
+  const topHeaderReserve =
+    path === '/home' || path.startsWith('/arena') || path.startsWith('/exams') || path.startsWith('/store')
+      ? 72
+      : 12;
+  const bottomBarReserve = width < 768 ? 88 : 20;
   const bubbleViewport = {
     x: railInset,
-    y: insets.top,
+    y: insets.top + topHeaderReserve,
     width: width - railInset,
-    height: height - insets.top - insets.bottom - (width < 768 ? 76 : 16),
+    height: Math.max(180, height - insets.top - topHeaderReserve - insets.bottom - bottomBarReserve),
   };
 
   const hasBubbleContent = Boolean(menu || tutorial || messageCard || supportOpen);
@@ -3928,7 +4320,8 @@ function Companion({
     !['HIDING', 'WALKING', 'JUMPING', 'GREETING'].includes(state.state) &&
     !(isPeeking && !menu && !messageCard && !activeEvent && !supportOpen);
 
-  const showLightDismiss = showBubble && Boolean(menu || supportOpen || (messageCard && !tutorial));
+  // Only show full-screen light dismiss for explicit user-opened menus/support, never intercepting taps on proactive tips.
+  const showLightDismiss = showBubble && Boolean(menu || supportOpen);
 
   const guideIdx = tutorial ? activeGuideSteps.indexOf(tutorial.id) : -1;
   const tutorialStepIndex = guideIdx >= 0 ? guideIdx + 1 : undefined;
@@ -4000,6 +4393,7 @@ function Companion({
             onCloseMessage={() => dismissToIdle('dismissed')}
             menuOpen={menu}
             petName={settings.name}
+            starterQuests={starterQuests}
             recommendations={recommendations}
             quickReplies={menuQuickReplies}
             canGuideHere={canGuideHere}
@@ -4094,13 +4488,20 @@ function Companion({
         ) : null
       ) : (
         <Animated.View
+          ref={petBoxRef}
           testID={`pet-state-${state.state}`}
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            transform: [...position.getTranslateTransform(), { scale: visualScale }],
-          }}
+          {...(Platform.OS === 'web' ? {} : dragPanResponder.panHandlers)}
+          style={[
+            {
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              transform: [...position.getTranslateTransform(), { scale: visualScale }],
+            },
+            Platform.OS === 'web'
+              ? ({ touchAction: 'none', cursor: 'grab', userSelect: 'none' } as object)
+              : null,
+          ]}
         >
           <Pressable
             ref={petTriggerRef}
@@ -4108,7 +4509,10 @@ function Companion({
             accessibilityState={{ expanded: hasBubbleContent }}
             accessibilityLabel={t('pet.askCompanion')}
             accessibilityHint={t('pet.askCompanionHint')}
-            onPress={() => open()}
+            onPress={() => {
+              if (movedRef.current || Date.now() < dragSuppressClickUntilRef.current) return;
+              open();
+            }}
           >
             <PetAnimation
               name={animName}
@@ -4122,9 +4526,11 @@ function Companion({
               holdLastFrame={isLanding}
               holdAtEnd={holdAtEnd}
               flipX={
-                state.state === 'PEEKING'
-                  ? isLeftPeekZone(peekZone)
-                  : settings.dock === 'left' && state.state === 'HIDING'
+                state.state === 'WALKING' && runBackFlipLeft
+                  ? true
+                  : state.state === 'PEEKING'
+                    ? isLeftPeekZone(peekZone)
+                    : settings.dock === 'left' && state.state === 'HIDING'
               }
               thinking={state.state === 'THINKING' && thinkingPending}
               onComplete={() => {
@@ -4132,7 +4538,13 @@ function Companion({
                 if (state.state === 'WALKING') {
                   const action = pendingWalkActionRef.current;
                   pendingWalkActionRef.current = null;
-                  engine.request(action?.nextState ?? pointing.current, action?.nextState === 'HIDING' ? 100 : 10);
+                  if (action?.nextState === 'IDLE') {
+                    setRunBackFlipLeft(false);
+                    engine.complete(state.token);
+                    engine.request('IDLE', 100);
+                  } else {
+                    engine.request(action?.nextState ?? pointing.current, action?.nextState === 'HIDING' ? 100 : 10);
+                  }
                 } else if (state.state === 'THINKING') {
                   if (thinkingActionRef.current === 'support') {
                     setSupportOpen(true);

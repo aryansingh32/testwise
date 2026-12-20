@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  CONFIG_REGISTRY,
   formatRupees,
   type CompeteBiAnalyticsDto,
   type ConfigValue,
@@ -16,6 +17,7 @@ import {
   Gavel,
   History,
   Layers,
+  Pencil,
   Play,
   RotateCcw,
   Save,
@@ -26,7 +28,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { DuelSettingsCompeteCard } from '../components/DuelSettingsCompeteCard';
 import { MetricGrid, MetricWidget } from '../components/MetricWidget';
+import { useProgressionConfig } from '../components/ProgressionBadges';
 import {
   Badge,
   Button,
@@ -35,13 +39,16 @@ import {
   ErrorBox,
   Field,
   fmtDate,
+  fromLocalInput,
   Input,
+  Modal,
   PageHeader,
   Select,
   TabBar,
   Table,
   Textarea,
   Toggle,
+  toLocalInput,
 } from '../components/ui';
 import { api, can } from '../lib/api';
 import { useTaxonomyTree } from '../lib/hooks';
@@ -66,6 +73,7 @@ interface CompeteOverviewPayload {
     titleEn: string;
     titleHi: string | null;
     metric: string;
+    minAccuracy?: number | null;
     targetCount: number;
     xpReward: number;
     active: boolean;
@@ -79,7 +87,8 @@ interface CompeteOverviewPayload {
     startsAt: string;
     endsAt: string;
     active: boolean;
-    rewardsConfig: { passPriceCoins?: number; certificateEnabled?: boolean };
+    finalizedAt?: string | null;
+    rewardsConfig: Record<string, unknown>;
   }>;
   sponsors: SponsorDto[];
   cosmetics: Array<{
@@ -141,6 +150,31 @@ type FormatsCfg = ConfigValue<'compete.formats'>;
 type EligibilityCfg = ConfigValue<'compete.eligibility'>;
 type TwiCfg = ConfigValue<'compete.twi'>;
 type RewardsCfg = ConfigValue<'rewards.compete'>;
+type DuelSettingsCfg = ConfigValue<'duels.settings'>;
+type LeaderboardCategory = FormatsCfg['leaderboard']['categoriesEnabled'][number];
+
+const IST_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
+const LEADERBOARD_CATEGORIES: ReadonlyArray<{ id: LeaderboardCategory; label: string }> = [
+  { id: 'overall', label: 'Overall' },
+  { id: 'exam', label: 'Exam' },
+  { id: 'subject', label: 'Subject' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'seasonal', label: 'Seasonal' },
+  { id: 'friends', label: 'Friends' },
+  { id: 'institution', label: 'Institution' },
+];
+
+const DEFAULT_LEADERBOARD_CFG: FormatsCfg['leaderboard'] = CONFIG_REGISTRY['compete.formats'].default.leaderboard;
+const DEFAULT_SEASON_REWARDS_JSON = JSON.stringify({ passPriceCoins: 299, certificateEnabled: true }, null, 2);
 
 const MODE_LABELS: Record<'quiz_battle' | 'stake_duel' | 'test_wars' | 'leaderboard', string> = {
   quiz_battle: 'Quiz Battle (Free 1v1)',
@@ -188,22 +222,30 @@ export function CompeteAdminPage() {
   const { row: eligRow, val: eligVal } = findCfg<EligibilityCfg>('compete.eligibility');
   const { row: twiRow, val: twiVal } = findCfg<TwiCfg>('compete.twi');
   const { row: rewRow, val: rewVal } = findCfg<RewardsCfg>('rewards.compete');
+  const { row: duelRow, val: duelVal } = findCfg<DuelSettingsCfg>('duels.settings');
+  const { tierOpts } = useProgressionConfig();
 
   const [hubForm, setHubForm] = useState<HubCfg | null>(null);
   const [fmtForm, setFmtForm] = useState<FormatsCfg | null>(null);
   const [eligForm, setEligForm] = useState<EligibilityCfg | null>(null);
   const [twiForm, setTwiForm] = useState<TwiCfg | null>(null);
   const [rewForm, setRewForm] = useState<RewardsCfg | null>(null);
+  const [duelForm, setDuelForm] = useState<DuelSettingsCfg | null>(null);
   const [historyKey, setHistoryKey] = useState<string>('compete.hub');
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (hubVal && !hubForm) setHubForm(structuredClone(hubVal));
-    if (fmtVal && !fmtForm) setFmtForm(structuredClone(fmtVal));
+    if (fmtVal && !fmtForm) {
+      const cloned = structuredClone(fmtVal);
+      cloned.leaderboard = cloned.leaderboard ?? structuredClone(DEFAULT_LEADERBOARD_CFG);
+      setFmtForm(cloned);
+    }
     if (eligVal && !eligForm) setEligForm(structuredClone(eligVal));
     if (twiVal && !twiForm) setTwiForm(structuredClone(twiVal));
     if (rewVal && !rewForm) setRewForm(structuredClone(rewVal));
-  }, [hubVal, fmtVal, eligVal, twiVal, rewVal, hubForm, fmtForm, eligForm, twiForm, rewForm]);
+    if (duelVal && !duelForm) setDuelForm(structuredClone(duelVal));
+  }, [hubVal, fmtVal, eligVal, twiVal, rewVal, duelVal, hubForm, fmtForm, eligForm, twiForm, rewForm, duelForm]);
 
   const historyQ = useQuery({
     queryKey: ['compete-config-history', historyKey],
@@ -217,6 +259,7 @@ export function CompeteAdminPage() {
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['compete-admin-overview'] });
     void qc.invalidateQueries({ queryKey: ['compete-config-history'] });
+    void qc.invalidateQueries({ queryKey: ['config'] });
   };
 
   const draftMutation = useMutation({
@@ -238,6 +281,7 @@ export function CompeteAdminPage() {
       if (vars.targetKey === 'compete.eligibility') setEligForm(null);
       if (vars.targetKey === 'compete.twi') setTwiForm(null);
       if (vars.targetKey === 'rewards.compete') setRewForm(null);
+      if (vars.targetKey === 'duels.settings') setDuelForm(null);
       invalidate();
     },
   });
@@ -252,6 +296,7 @@ export function CompeteAdminPage() {
       setEligForm(null);
       setTwiForm(null);
       setRewForm(null);
+      setDuelForm(null);
       invalidate();
     },
   });
@@ -334,13 +379,24 @@ export function CompeteAdminPage() {
     examId: '',
     subjectId: '',
     targetCount: '1',
-    metric: 'COMPLETE_BATTLES' as 'COMPLETE_BATTLES' | 'WIN_BATTLES',
+    metric: 'COMPLETE_BATTLES' as 'COMPLETE_BATTLES' | 'WIN_BATTLES' | 'CORRECT_ANSWERS',
+    minAccuracy: '',
     xpReward: '30',
     badgeLabelEn: 'Daily Contender',
   });
+  const parsedDcMinAccuracy = (() => {
+    const raw = dcForm.minAccuracy.trim();
+    if (!raw) return { ok: true as const, value: null as number | null };
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0 || n > 100) {
+      return { ok: false as const, error: 'Minimum accuracy must be an integer between 0 and 100.' };
+    }
+    return { ok: true as const, value: Math.round(n) };
+  })();
   const saveDc = useMutation({
-    mutationFn: () =>
-      api('/v1/admin/compete/daily-challenges', {
+    mutationFn: () => {
+      if (!parsedDcMinAccuracy.ok) throw new Error(parsedDcMinAccuracy.error);
+      return api('/v1/admin/compete/daily-challenges', {
         method: 'POST',
         json: {
           dateKey: dcForm.dateKey,
@@ -351,39 +407,102 @@ export function CompeteAdminPage() {
           subjectId: dcForm.subjectId || null,
           targetCount: Number(dcForm.targetCount) || 1,
           metric: dcForm.metric,
+          minAccuracy: parsedDcMinAccuracy.value,
           xpReward: Number(dcForm.xpReward) || 30,
           badgeLabelEn: dcForm.badgeLabelEn.trim() || null,
           active: true,
         },
-      }),
+      });
+    },
     onSuccess: () => {
       setNotice('Daily challenge saved.');
       invalidate();
     },
   });
 
-  const [seasonForm, setSeasonForm] = useState({
+  const makeInitialSeasonForm = () => ({
     slug: `season-${new Date().toISOString().slice(0, 7)}`,
     nameEn: 'Winter Championship Season',
-    startsAt: new Date().toISOString().slice(0, 16),
-    endsAt: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 16),
-    passPriceCoins: '299',
+    nameHi: '',
+    startsAt: toLocalInput(new Date().toISOString()),
+    endsAt: toLocalInput(new Date(Date.now() + 30 * 86_400_000).toISOString()),
+    active: true,
+    rewardsConfigJson: DEFAULT_SEASON_REWARDS_JSON,
   });
+  const [editingSeasonId, setEditingSeasonId] = useState<string | null>(null);
+  const [seasonForm, setSeasonForm] = useState(makeInitialSeasonForm);
+  const [finalizeTarget, setFinalizeTarget] = useState<CompeteOverviewPayload['seasons'][number] | null>(null);
+
+  const parsedSeasonRewards = (() => {
+    try {
+      const parsed: unknown = JSON.parse(seasonForm.rewardsConfigJson.trim() || '{}');
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false as const, error: 'rewardsConfig must be a JSON object (e.g. {"passPriceCoins": 299}).' };
+      }
+      return { ok: true as const, value: parsed as Record<string, unknown> };
+    } catch {
+      return { ok: false as const, error: 'Invalid JSON syntax in rewardsConfig.' };
+    }
+  })();
+
+  const startEditSeason = (season: CompeteOverviewPayload['seasons'][number]) => {
+    setEditingSeasonId(season.id);
+    setSeasonForm({
+      slug: season.slug,
+      nameEn: season.nameEn,
+      nameHi: season.nameHi ?? '',
+      startsAt: toLocalInput(season.startsAt),
+      endsAt: toLocalInput(season.endsAt),
+      active: season.active,
+      rewardsConfigJson: JSON.stringify(season.rewardsConfig ?? {}, null, 2),
+    });
+  };
+
+  const resetSeasonForm = () => {
+    setEditingSeasonId(null);
+    setSeasonForm(makeInitialSeasonForm());
+  };
+
   const saveSeason = useMutation({
-    mutationFn: () =>
-      api('/v1/admin/compete/seasons', {
-        method: 'POST',
-        json: {
-          slug: seasonForm.slug.trim(),
-          nameEn: seasonForm.nameEn.trim(),
-          startsAt: new Date(seasonForm.startsAt).toISOString(),
-          endsAt: new Date(seasonForm.endsAt).toISOString(),
-          active: true,
-          rewardsConfig: { passPriceCoins: Number(seasonForm.passPriceCoins) || 0, certificateEnabled: true },
-        },
-      }),
+    mutationFn: () => {
+      if (!parsedSeasonRewards.ok) throw new Error(parsedSeasonRewards.error);
+      const startsIso = fromLocalInput(seasonForm.startsAt);
+      const endsIso = fromLocalInput(seasonForm.endsAt);
+      if (!startsIso || !endsIso) throw new Error('Start and end timestamps are required.');
+      const payload = {
+        slug: seasonForm.slug.trim(),
+        nameEn: seasonForm.nameEn.trim(),
+        nameHi: seasonForm.nameHi.trim() || null,
+        startsAt: startsIso,
+        endsAt: endsIso,
+        active: seasonForm.active,
+        rewardsConfig: parsedSeasonRewards.value,
+      };
+      return editingSeasonId
+        ? api(`/v1/admin/compete/seasons/${editingSeasonId}`, { method: 'PUT', json: payload })
+        : api('/v1/admin/compete/seasons', { method: 'POST', json: payload });
+    },
     onSuccess: () => {
-      setNotice('Competitive season saved.');
+      setNotice(editingSeasonId ? 'Competitive season updated.' : 'Competitive season created.');
+      resetSeasonForm();
+      invalidate();
+    },
+  });
+
+  const finalizeSeason = useMutation({
+    mutationFn: (seasonId: string) =>
+      api<{ rankedCount?: number; finalizedCount?: number; seasonId?: string }>(
+        `/v1/admin/compete/seasons/${seasonId}/finalize`,
+        { method: 'POST', json: {} },
+      ),
+    onSuccess: (res, seasonId) => {
+      const count = res?.rankedCount ?? res?.finalizedCount;
+      setNotice(
+        typeof count === 'number'
+          ? `Finalized season (${seasonId}) and ranked ${count} standings.`
+          : `Finalized & ranked season (${seasonId}).`,
+      );
+      setFinalizeTarget(null);
       invalidate();
     },
   });
@@ -468,6 +587,7 @@ export function CompeteAdminPage() {
     emergencyLegal.error ??
     saveDc.error ??
     saveSeason.error ??
+    finalizeSeason.error ??
     computeCrowns.error ??
     saveSponsor.error ??
     saveCosmetic.error;
@@ -833,7 +953,80 @@ export function CompeteAdminPage() {
                 </tr>
               ))}
             </Table>
+
+            {/* Leaderboard Reset Schedule & Categories */}
+            {(() => {
+              const lb = fmtForm.leaderboard ?? DEFAULT_LEADERBOARD_CFG;
+              const setLeaderboard = (patch: Partial<FormatsCfg['leaderboard']>) =>
+                setFmtForm({ ...fmtForm, leaderboard: { ...lb, ...patch } });
+              return (
+                <div className="mt-5 grid gap-4 rounded-xl border border-slate-200 p-4 md:grid-cols-2 dark:border-slate-700">
+                  <Field
+                    label="Weekly Leaderboard Reset Day (IST)"
+                    hint="Day of week in Indian Standard Time when weekly boards reset."
+                  >
+                    <Select
+                      value={String(lb.weeklyResetDayIst)}
+                      onChange={(e) => setLeaderboard({ weeklyResetDayIst: Number(e.target.value) })}
+                    >
+                      {IST_WEEKDAYS.map((dayName, dayIdx) => (
+                        <option key={dayName} value={dayIdx}>
+                          {dayName} (IST)
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field
+                    label="Enabled Leaderboard Categories"
+                    hint="At least 1 leaderboard category must stay enabled."
+                  >
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {LEADERBOARD_CATEGORIES.map((cat) => {
+                        const checked = lb.categoriesEnabled.includes(cat.id);
+                        const lockedLast = checked && lb.categoriesEnabled.length <= 1;
+                        return (
+                          <label
+                            key={cat.id}
+                            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={lockedLast}
+                              onChange={(e) => {
+                                const next = e.target.checked
+                                  ? [...new Set([...lb.categoriesEnabled, cat.id])]
+                                  : lb.categoriesEnabled.filter((x) => x !== cat.id);
+                                if (next.length >= 1) setLeaderboard({ categoriesEnabled: next });
+                              }}
+                            />
+                            <span>{cat.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </Field>
+                </div>
+              );
+            })()}
           </Card>
+
+          {duelForm && (
+            <DuelSettingsCompeteCard
+              form={duelForm}
+              version={duelRow?.version ?? 0}
+              tierOpts={tierOpts}
+              savingDraft={draftMutation.isPending}
+              publishing={publishMutation.isPending}
+              onChange={setDuelForm}
+              onSaveDraft={() =>
+                draftMutation.mutate({ targetKey: 'duels.settings', payload: duelForm, note: 'Duel settings & tiers draft' })
+              }
+              onPublish={() =>
+                publishMutation.mutate({ targetKey: 'duels.settings', payload: duelForm, expectedVersion: duelRow?.version })
+              }
+            />
+          )}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card
@@ -879,13 +1072,30 @@ export function CompeteAdminPage() {
                 <Field label="Weekly Crown Min Matches">
                   <Input type="number" min={1} max={100} value={rewForm.weeklyCrownMinMatches} onChange={(e) => setRewForm({ ...rewForm, weeklyCrownMinMatches: Number(e.target.value) || 5 })} />
                 </Field>
+                <Field label="Weekly Crown Title (EN)">
+                  <Input maxLength={60} value={rewForm.weeklyCrownTitleEn} onChange={(e) => setRewForm({ ...rewForm, weeklyCrownTitleEn: e.target.value })} />
+                </Field>
+                <Field label="Weekly Crown Title (HI)">
+                  <Input maxLength={60} className="hindi" value={rewForm.weeklyCrownTitleHi} onChange={(e) => setRewForm({ ...rewForm, weeklyCrownTitleHi: e.target.value })} />
+                </Field>
                 <Field label="Season Pass Cost (Coins)">
                   <Input type="number" min={0} max={100_000} value={rewForm.seasonPassCoinsCost} onChange={(e) => setRewForm({ ...rewForm, seasonPassCoinsCost: Number(e.target.value) || 0 })} />
                 </Field>
-                <Field label="History Key">
+                <Field label="Referral Bonus Coins (0–10,000)">
+                  <Input type="number" min={0} max={10000} value={rewForm.referralBonusCoins} onChange={(e) => setRewForm({ ...rewForm, referralBonusCoins: Math.min(10000, Math.max(0, Number(e.target.value) || 0)) })} />
+                </Field>
+                <div className="sm:col-span-2">
+                  <Toggle
+                    checked={rewForm.referralEligibleAfterFirstBattle}
+                    onChange={(v) => setRewForm({ ...rewForm, referralEligibleAfterFirstBattle: v })}
+                    label="Referral Bonus Eligible After First Battle"
+                  />
+                </div>
+                <Field label="History Key" className="sm:col-span-2">
                   <Select value={historyKey} onChange={(e) => setHistoryKey(e.target.value)}>
                     <option value="compete.hub">compete.hub</option>
                     <option value="compete.formats">compete.formats</option>
+                    <option value="duels.settings">duels.settings</option>
                     <option value="compete.eligibility">compete.eligibility</option>
                     <option value="compete.twi">compete.twi</option>
                     <option value="rewards.compete">rewards.compete</option>
@@ -1103,12 +1313,28 @@ export function CompeteAdminPage() {
                   </Select>
                 </Field>
                 <Field label="Metric">
-                  <Select value={dcForm.metric} onChange={(e) => setDcForm({ ...dcForm, metric: e.target.value as 'COMPLETE_BATTLES' | 'WIN_BATTLES' })}>
+                  <Select
+                    value={dcForm.metric}
+                    onChange={(e) =>
+                      setDcForm({ ...dcForm, metric: e.target.value as 'COMPLETE_BATTLES' | 'WIN_BATTLES' | 'CORRECT_ANSWERS' })
+                    }
+                  >
                     <option value="COMPLETE_BATTLES">Complete Battles</option>
                     <option value="WIN_BATTLES">Win Battles</option>
+                    <option value="CORRECT_ANSWERS">Correct Answers</option>
                   </Select>
                 </Field>
                 <Field label="Target Count"><Input type="number" min={1} value={dcForm.targetCount} onChange={(e) => setDcForm({ ...dcForm, targetCount: e.target.value })} /></Field>
+                <Field label="Min Accuracy % (optional, 0–100)" error={!parsedDcMinAccuracy.ok ? parsedDcMinAccuracy.error : undefined}>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    placeholder="Optional (e.g. 70)"
+                    value={dcForm.minAccuracy}
+                    onChange={(e) => setDcForm({ ...dcForm, minAccuracy: e.target.value })}
+                  />
+                </Field>
                 <Field label="XP Reward"><Input type="number" min={0} value={dcForm.xpReward} onChange={(e) => setDcForm({ ...dcForm, xpReward: e.target.value })} /></Field>
                 <Field label="Description" className="sm:col-span-2">
                   <Textarea rows={2} value={dcForm.descriptionEn} onChange={(e) => setDcForm({ ...dcForm, descriptionEn: e.target.value })} />
@@ -1116,15 +1342,19 @@ export function CompeteAdminPage() {
               </div>
               {can('compete.write') && (
                 <div className="mt-3 flex justify-end">
-                  <Button size="sm" onClick={() => saveDc.mutate()} disabled={saveDc.isPending}>
+                  <Button size="sm" onClick={() => saveDc.mutate()} disabled={saveDc.isPending || !parsedDcMinAccuracy.ok}>
                     <Flame size={14} /> Save Challenge
                   </Button>
                 </div>
               )}
               <div className="mt-4 space-y-2">
                 {(overview?.dailyChallenges ?? []).map((dc) => (
-                  <div key={dc.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs">
-                    <span><b>{dc.dateKey}</b> · {dc.titleEn} ({dc.subject?.nameEn ?? 'Mixed'})</span>
+                  <div key={dc.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs">
+                    <span>
+                      <b>{dc.dateKey}</b> · {dc.titleEn} ({dc.subject?.nameEn ?? 'Mixed'}) ·{' '}
+                      <span className="font-mono text-[11px]">{dc.metric}</span> × {dc.targetCount}
+                      {dc.minAccuracy != null ? ` · ≥${dc.minAccuracy}% acc` : ''}
+                    </span>
                     <Badge tone="green">+{dc.xpReward} XP</Badge>
                   </div>
                 ))}
@@ -1141,20 +1371,114 @@ export function CompeteAdminPage() {
                 )
               }
             >
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Season Slug"><Input value={seasonForm.slug} onChange={(e) => setSeasonForm({ ...seasonForm, slug: e.target.value })} /></Field>
-                <Field label="Season Name"><Input value={seasonForm.nameEn} onChange={(e) => setSeasonForm({ ...seasonForm, nameEn: e.target.value })} /></Field>
-                <Field label="Starts At"><Input type="datetime-local" value={seasonForm.startsAt} onChange={(e) => setSeasonForm({ ...seasonForm, startsAt: e.target.value })} /></Field>
-                <Field label="Ends At"><Input type="datetime-local" value={seasonForm.endsAt} onChange={(e) => setSeasonForm({ ...seasonForm, endsAt: e.target.value })} /></Field>
-              </div>
-              {can('compete.write') && (
-                <div className="mt-3 flex justify-end">
-                  <Button size="sm" onClick={() => saveSeason.mutate()} disabled={saveSeason.isPending}>
-                    <Trophy size={14} /> Save Season
+              {editingSeasonId && (
+                <div className="mb-3 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                  <span>
+                    Editing season <b className="font-mono">{seasonForm.slug}</b>
+                  </span>
+                  <Button size="sm" variant="ghost" onClick={resetSeasonForm}>
+                    New Season
                   </Button>
                 </div>
               )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Season Slug"><Input value={seasonForm.slug} onChange={(e) => setSeasonForm({ ...seasonForm, slug: e.target.value })} /></Field>
+                <Field label="Season Name (EN)"><Input value={seasonForm.nameEn} onChange={(e) => setSeasonForm({ ...seasonForm, nameEn: e.target.value })} /></Field>
+                <Field label="Season Name (HI)">
+                  <Input className="hindi" value={seasonForm.nameHi} onChange={(e) => setSeasonForm({ ...seasonForm, nameHi: e.target.value })} placeholder="Optional" />
+                </Field>
+                <div className="flex items-end">
+                  <Toggle checked={seasonForm.active} onChange={(v) => setSeasonForm({ ...seasonForm, active: v })} label="Season Active" />
+                </div>
+                <Field label="Starts At"><Input type="datetime-local" value={seasonForm.startsAt} onChange={(e) => setSeasonForm({ ...seasonForm, startsAt: e.target.value })} /></Field>
+                <Field label="Ends At"><Input type="datetime-local" value={seasonForm.endsAt} onChange={(e) => setSeasonForm({ ...seasonForm, endsAt: e.target.value })} /></Field>
+                <Field
+                  label="rewardsConfig (JSON)"
+                  className="sm:col-span-2"
+                  error={!parsedSeasonRewards.ok ? parsedSeasonRewards.error : undefined}
+                >
+                  <Textarea
+                    rows={3}
+                    className="font-mono text-xs"
+                    value={seasonForm.rewardsConfigJson}
+                    onChange={(e) => setSeasonForm({ ...seasonForm, rewardsConfigJson: e.target.value })}
+                  />
+                </Field>
+              </div>
+              {can('compete.write') && (
+                <div className="mt-3 flex flex-wrap justify-end gap-2">
+                  {editingSeasonId && (
+                    <Button size="sm" variant="ghost" onClick={resetSeasonForm}>
+                      Cancel Edit
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    onClick={() => saveSeason.mutate()}
+                    disabled={saveSeason.isPending || !parsedSeasonRewards.ok || !seasonForm.slug.trim() || !seasonForm.nameEn.trim()}
+                  >
+                    <Trophy size={14} /> {editingSeasonId ? 'Update Season' : 'Create Season'}
+                  </Button>
+                </div>
+              )}
+
+              <div className="mt-5 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  Existing Seasons ({overview?.seasons?.length ?? 0})
+                </p>
+                {!overview?.seasons?.length ? (
+                  <p className="text-xs text-slate-500">No seasons created yet.</p>
+                ) : (
+                  overview.seasons.map((s) => {
+                    const isFinalized = Boolean(
+                      s.finalizedAt || (s.rewardsConfig && typeof s.rewardsConfig === 'object' && 'finalizedAt' in s.rewardsConfig && s.rewardsConfig.finalizedAt),
+                    );
+                    return (
+                      <div key={s.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-700 dark:bg-slate-800/40">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-semibold text-slate-900 dark:text-slate-100">{s.nameEn}</span>
+                              <span className="font-mono text-[11px] text-slate-500">({s.slug})</span>
+                              <Badge tone={s.active ? 'green' : 'gray'}>{s.active ? 'Active' : 'Inactive'}</Badge>
+                              {isFinalized && <Badge tone="violet">Finalized</Badge>}
+                            </div>
+                            <p className="mt-0.5 text-slate-600 tabular-nums dark:text-slate-300">
+                              {fmtDate(s.startsAt)} – {fmtDate(s.endsAt)}
+                            </p>
+                            <p className="mt-1 truncate font-mono text-[11px] text-slate-500">
+                              {JSON.stringify(s.rewardsConfig ?? {})}
+                            </p>
+                          </div>
+                          {can('compete.write') && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Button size="sm" variant="secondary" onClick={() => startEditSeason(s)}>
+                                <Pencil size={12} /> Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant={isFinalized ? 'secondary' : 'primary'}
+                                disabled={finalizeSeason.isPending}
+                                onClick={() => {
+                                  finalizeSeason.reset();
+                                  setFinalizeTarget(s);
+                                }}
+                              >
+                                <Trophy size={12} /> Finalize &amp; Rank Season
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
               <div className="mt-4 space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                  Recent Weekly Topic Crowns
+                </p>
                 {(overview?.weeklyCrowns ?? []).slice(0, 8).map((c) => (
                   <div key={c.id} className="flex items-center justify-between rounded-lg border border-gray-100 px-3 py-1.5 text-xs">
                     <span><Crown size={12} className="mr-1 inline text-amber-500" /> <b>{c.subject.nameEn}</b> · {c.user.displayName}</span>
@@ -1166,6 +1490,51 @@ export function CompeteAdminPage() {
           </div>
         </div>
       )}
+
+      <Modal
+        open={Boolean(finalizeTarget)}
+        onClose={() => {
+          if (!finalizeSeason.isPending) {
+            finalizeSeason.reset();
+            setFinalizeTarget(null);
+          }
+        }}
+        title={finalizeTarget ? `Finalize & Rank Season · ${finalizeTarget.nameEn}` : 'Finalize Season'}
+      >
+        {finalizeTarget && (
+          <div className="space-y-4 text-sm">
+            <p className="text-slate-700 dark:text-slate-200">
+              This will compute and persist <span className="font-mono font-semibold">finalRank</span> across all{' '}
+              <span className="font-mono">{finalizeTarget.slug}</span> season standings ordered by rating and wins, and finalize leaderboard placements.
+            </p>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+              Season window: <b>{fmtDate(finalizeTarget.startsAt)}</b> to <b>{fmtDate(finalizeTarget.endsAt)}</b>
+            </div>
+            <ErrorBox error={finalizeSeason.error} />
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={finalizeSeason.isPending}
+                onClick={() => {
+                  finalizeSeason.reset();
+                  setFinalizeTarget(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                disabled={finalizeSeason.isPending}
+                onClick={() => finalizeSeason.mutate(finalizeTarget.id)}
+              >
+                <Trophy size={14} /> {finalizeSeason.isPending ? 'Finalizing…' : 'Confirm Finalize & Rank Season'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {/* TAB 5: SPONSORS & COSMETICS */}
       {tab === 'commercial' && (

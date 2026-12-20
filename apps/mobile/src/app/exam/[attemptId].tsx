@@ -11,10 +11,11 @@ import * as ScreenCapture from 'expo-screen-capture';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, AppState, Image, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { OptionContentRenderer, QuestionContentRenderer } from '../../components/QuestionContentRenderer';
 import { AppText, Button, Screen, useFont } from '../../components/ui';
-import { api, ApiError, resolveMediaUrl } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { formatMath } from '../../lib/math';
 import { useSession } from '../../lib/session';
 import { storage } from '../../lib/storage';
@@ -102,6 +103,13 @@ export default function ExamPlayer() {
       }
       setPaper(p);
     } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        const catalog = await api<Array<{ slug: string; hubConfig?: { published?: boolean } }>>('/v1/catalog/exams', { auth: false }).catch(() => []);
+        if (catalog.some((exam) => exam.slug === attemptId && exam.hubConfig?.published !== false)) {
+          router.replace({ pathname: '/exams/[slug]', params: { slug: attemptId } } as never);
+          return;
+        }
+      }
       setError(e);
     }
   }, [attemptId]);
@@ -656,8 +664,16 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
           <AppText weight="extrabold" size={11} color="#9CA3AF" style={{ letterSpacing: 1, textTransform: 'uppercase' }}>{t('exam.questionOf', { n: index + 1, total: questions.length })}</AppText>
           <AppText weight="bold" size={11} muted>{t('exam.marks', { plus: q.marks, minus: q.negativeMarks })}</AppText>
         </View>
-        <AppText weight="bold" size={16} style={{ lineHeight: 26, marginTop: 8 }}>{text(q.textEn, q.textHi)}</AppText>
-        {resolveMediaUrl(q.imageUrl) && <Image source={{ uri: resolveMediaUrl(q.imageUrl)! }} style={styles.qImage} resizeMode="contain" />}
+        <View style={{ marginTop: 8 }}>
+          <QuestionContentRenderer
+            textEn={q.textEn}
+            textHi={q.textHi}
+            imageUrl={q.imageUrl}
+            contentBlocks={q.contentBlocks}
+            passage={q.passage}
+            languageOverride={lang}
+          />
+        </View>
 
         </MotionCue>
 
@@ -694,7 +710,7 @@ function Player({ paper, micGranted, startLang }: { paper: AttemptPaperDto; micG
                   <View style={[styles.optionLetter, selected && { backgroundColor: palette.amber }]}>
                     <AppText weight="extrabold" size={12} color={selected ? palette.ink : '#6B7280'}>{LETTERS[i]}</AppText>
                   </View>
-                  <AppText variant="body" weight="medium" style={{ flex: 1 }}>{text(o.textEn, o.textHi)}</AppText>
+                  <OptionContentRenderer option={o} languageOverride={lang} interactiveParent />
                   {q.type === 'MCQ_MULTI' && <Ionicons name={selected ? 'checkbox' : 'square-outline'} size={20} color={selected ? palette.amber : '#D1D5DB'} />}
                 </Pressable>
               );

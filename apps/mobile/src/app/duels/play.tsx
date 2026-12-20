@@ -32,7 +32,7 @@ import {
 } from '../../components/compete/BattleLobbyStage';
 import { BattleResultView } from '../../components/compete/BattleResultView';
 import { MotionCue, useReducedMotion } from '../../components/Motion';
-import { QuestionContentRenderer } from '../../components/QuestionContentRenderer';
+import { QuestionContentRenderer, OptionContentRenderer } from '../../components/QuestionContentRenderer';
 import {
   AppText,
   Avatar,
@@ -48,6 +48,7 @@ import { useAnimatedValue } from '../../lib/animated';
 import { api } from '../../lib/api';
 import { duelSocket, emitAck } from '../../lib/duelSocket';
 import { useNow } from '../../lib/format';
+import { resolveUserTier } from '../../lib/progression';
 import { useSession } from '../../lib/session';
 import { PetAnchor } from '../../pet/anchors';
 import { usePetPage } from '../../pet/PetProvider';
@@ -99,7 +100,7 @@ export default function DuelPlayScreen() {
 
 function DuelPlay({ params }: { params: DuelRouteParams }) {
   const { t } = useTranslation();
-  const { user, language, config } = useSession();
+  const { user, language, config, refreshUser } = useSession();
   const font = useFont();
   const qc = useQueryClient();
   const [phase, setPhase] = useState<Phase>('connecting');
@@ -512,11 +513,19 @@ function DuelPlay({ params }: { params: DuelRouteParams }) {
       setFinished(f);
       setScores(f.scores);
       setPhase('finished');
-      if (params.paid) {
-        void qc.invalidateQueries({ queryKey: ['paid-duels'] });
-        void qc.invalidateQueries({ queryKey: ['wallet'] });
-        void qc.invalidateQueries({ queryKey: ['compete-bootstrap'] });
-      }
+      void refreshUser();
+      void qc.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          [
+            'home',
+            'coin-rewards',
+            'pet-context',
+            'compete-bootstrap',
+            'compete-leaderboard',
+            'analytics',
+            ...(params.paid ? ['paid-duels', 'wallet'] : []),
+          ].includes(String(queryKey[0])),
+      });
     };
 
     const onRematchOffer = (p: { from?: string; fromName?: string }) => {
@@ -678,14 +687,13 @@ function DuelPlay({ params }: { params: DuelRouteParams }) {
     params.ranked === '0' ? 'Practice' : params.paid ? t('compete.modes.stake_duel') : null,
   ].filter(Boolean) as string[];
 
-  const tiers = config?.['duels.settings']?.tiers ?? [];
   const parsedRating = params.myRating ? Number(params.myRating) : NaN;
-  const myRating = Number.isFinite(parsedRating) ? parsedRating : 1200;
-  const myTier =
-    [...tiers].reverse().find((tr) => myRating >= tr.minRating) ??
-    tiers[0] ?? { name: 'Bronze', color: palette.amber };
+  const myRating = Number.isFinite(parsedRating)
+    ? parsedRating
+    : config?.['duels.settings']?.startingRating ?? 1200;
+  const myTier = resolveUserTier(myRating, config);
   const tierColor =
-    myTier.color?.toLowerCase() === '#b45309' ? palette.amber : myTier.color || palette.amber;
+    myTier.color.toLowerCase() === '#b45309' ? palette.amber : myTier.color || palette.amber;
 
   const activeTeamSize = useMemo<DuelTeamSize | undefined>(
     () =>
@@ -768,7 +776,7 @@ function DuelPlay({ params }: { params: DuelRouteParams }) {
           you={{
             name: matched?.you.name ?? user?.displayName ?? 'You',
             rating: matched?.you.rating ?? myRating,
-            tierName: matched?.you.tier ?? myTier.name,
+            tierName: matched?.you.tier ?? (language === 'HI' ? myTier.displayLabelHi : myTier.displayLabel),
             tierColor,
             avatarUrl: matched?.you.avatarUrl ?? user?.avatarUrl ?? null,
           }}
@@ -1003,9 +1011,7 @@ function DuelPlay({ params }: { params: DuelRouteParams }) {
                               {o.label}
                             </AppText>
                           </View>
-                          <AppText size={15} style={{ flex: 1 }}>
-                            {pickLang(o.textEn, o.textHi, language)}
-                          </AppText>
+                          <OptionContentRenderer option={o} interactiveParent />
                           {isOpp && (
                             <Avatar name={matched.opponent.name} size={22} ring={1} />
                           )}

@@ -269,7 +269,7 @@ export function SeriesCard({
         onPress={openDetail}
         accessibilityRole="button"
         accessibilityLabel={[title, examName, t('store.tests', { count: s.testCount }), priceSummary].filter(Boolean).join(', ')}
-        style={styles.horizontalPress}
+        style={[styles.horizontalPress, !onToggleBookmark && { paddingRight: 14 }]}
       >
         <View style={[styles.thumbBox, { backgroundColor: coverUri ? '#F3F4F6' : tintBg }]}>
           {coverUri ? (
@@ -606,6 +606,7 @@ const styles = StyleSheet.create({
   horizontalCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    width: '100%',
   },
   verticalPress: {
     flex: 1,

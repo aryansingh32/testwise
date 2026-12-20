@@ -1,18 +1,27 @@
 import {
   BadRequestException,
   Body,
+  type CanActivate,
   ConflictException,
   Controller,
   Delete,
+  type ExecutionContext,
   Get,
+  Inject,
+  Injectable,
   NotFoundException,
+  Optional,
   Param,
   Post,
   Put,
   Query,
+  Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Prisma, type User } from '@prisma/client';
 import {
   chapterSchema,
   examSchema,
@@ -24,16 +33,62 @@ import {
   topicSchema,
   type SyllabusNodeDto,
 } from '@testwise/shared';
+import type { Request } from 'express';
 import { z } from 'zod';
-import { AdminActor, AdminAuthGuard, RequirePermission } from '../common/auth.guards';
+import { AppConfigService } from '../app-config/app-config.service';
+import { EXAM_PUBLIC_SELECT, invalidateHomeCache } from '../cms/cms.service';
+import { AdminActor, AdminAuthGuard, CurrentUser, RequirePermission, UserAuthGuard } from '../common/auth.guards';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
+import { RedisService } from '../common/redis.service';
+import { StorageService } from '../common/storage.service';
+import { TokensService } from '../common/tokens.service';
 import { TtlCache } from '../common/ttl-cache';
 import { ZodPipe } from '../common/zod.pipe';
+import { StakeDuelCategoriesService } from '../duels/stake-duel-categories.service';
+import { PracticeService } from '../practice/practice.service';
+import { StoreService } from '../store/store.service';
+import { TournamentsService } from '../tournaments/tournaments.service';
+import {
+  examFollowBodySchema,
+  examHubPyqsQuerySchema,
+  ExamHubService,
+  type ExamHubPyqsQueryInput,
+} from './exam-hub.service';
 
 const catalogCache = new TtlCache(60_000, 100);
 
-const examPublicSelect = { id: true, slug: true, nameEn: true, nameHi: true, category: true, icon: true, color: true } as const;
+type OptionalAuthRequest = Request & { user?: { id: string } };
+
+@Injectable()
+export class OptionalJwtAuthGuard implements CanActivate {
+  constructor(
+    @Optional() @Inject(TokensService) private readonly tokens?: TokensService,
+    @Optional() @Inject(PrismaService) private readonly prisma?: PrismaService,
+  ) {}
+
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    const req = ctx.switchToHttp().getRequest<OptionalAuthRequest>();
+    const auth = req.headers?.authorization;
+    if (auth?.startsWith('Bearer ') && this.tokens) {
+      try {
+        const payload = await this.tokens.verifyAccess('USER', auth.slice(7));
+        if (this.prisma?.user?.findUnique) {
+          const user = await this.prisma.user.findUnique({
+            where: { id: payload.sub },
+            select: { id: true, status: true, deletedAt: true },
+          });
+          req.user = user && user.status === 'ACTIVE' && !user.deletedAt ? { id: user.id } : undefined;
+        } else {
+          req.user = { id: payload.sub };
+        }
+      } catch {
+        req.user = undefined;
+      }
+    }
+    return true;
+  }
+}
 
 const chapterUpdateSchema = chapterSchema.partial();
 const topicUpdateSchema = topicSchema.partial();
@@ -60,22 +115,121 @@ type TaxonomyCountRow = {
   eligibleCount: number;
 };
 
-@Controller('v1/catalog')
+@Controller(['v1/catalog', 'v1'])
 export class CatalogController {
-  constructor(private readonly prisma: PrismaService) {}
+  private fallbackHub?: ExamHubService;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly examHub?: ExamHubService,
+    @Optional() private readonly config?: AppConfigService,
+    @Optional() private readonly store?: StoreService,
+    @Optional() private readonly tournaments?: TournamentsService,
+    @Optional() private readonly stakeCategories?: StakeDuelCategoriesService,
+    @Optional() private readonly tokens?: TokensService,
+    @Optional() private readonly practice?: PracticeService,
+  ) {}
+
+  private get hub(): ExamHubService {
+    if (this.examHub) return this.examHub;
+    return (this.fallbackHub ??= new ExamHubService(
+      this.prisma,
+      this.config,
+      this.store,
+      this.tournaments,
+      this.stakeCategories,
+    ));
+  }
+
+  private async resolveOptionalUserId(req: OptionalAuthRequest): Promise<string | undefined> {
+    if (req.user?.id) return req.user.id;
+    const auth = req.headers?.authorization;
+    if (auth?.startsWith('Bearer ') && this.tokens) {
+      try {
+        const payload = await this.tokens.verifyAccess('USER', auth.slice(7));
+        const user = await this.prisma.user?.findUnique?.({
+          where: { id: payload.sub },
+          select: { id: true, status: true, deletedAt: true },
+        });
+        if (!user || (user.status === 'ACTIVE' && !user.deletedAt)) {
+          return payload.sub;
+        }
+      } catch {
+        return undefined;
+      }
+    }
+    return undefined;
+  }
 
   @Get('exams')
   exams() {
-    return catalogCache.get('exams', () =>
-      this.prisma.exam.findMany({ where: { active: true }, orderBy: [{ sortOrder: 'asc' }, { nameEn: 'asc' }], select: examPublicSelect }),
-    );
+    return catalogCache.get('exams', () => this.hub.listPublicExams());
+  }
+
+  @Get('exams/:slug/hub')
+  @UseGuards(OptionalJwtAuthGuard)
+  async examHubDetail(@Param('slug') slug: string, @Req() req: OptionalAuthRequest) {
+    const userId = await this.resolveOptionalUserId(req);
+    return this.hub.getExamHub(slug, userId);
+  }
+
+  @Get('exams/:slug/pyqs')
+  @UseGuards(OptionalJwtAuthGuard)
+  async examPyqs(
+    @Param('slug') slug: string,
+    @Query(new ZodPipe(examHubPyqsQuerySchema)) query: ExamHubPyqsQueryInput,
+    @Req() req: OptionalAuthRequest,
+  ) {
+    const userId = await this.resolveOptionalUserId(req);
+    return this.hub.getExamPyqs(slug, query, userId);
+  }
+
+  @Post('exams/:slug/pyqs/practice')
+  @UseGuards(UserAuthGuard)
+  async startPyqPractice(
+    @Param('slug') slug: string,
+    @CurrentUser() user: User,
+    @Body(new ZodPipe(examHubPyqsQuerySchema)) filters: ExamHubPyqsQueryInput,
+  ) {
+    if (!this.practice) throw new NotFoundException('Practice is unavailable');
+    const [exam, selection] = await Promise.all([
+      this.prisma.exam.findUnique({ where: { slug }, select: { id: true, nameEn: true } }),
+      this.hub.getExamPyqs(slug, { ...filters, page: 1, pageSize: 15 }, user.id, true),
+    ]);
+    if (!exam || !selection.items.length) throw new NotFoundException('No questions match the selected filters');
+    return this.practice.createSession(user.id, {
+      mode: 'PYQ',
+      examId: exam.id,
+      examYear: filters.year,
+      subjectId: filters.subjectId,
+      chapterId: filters.chapterId,
+      topicId: filters.topicId,
+      questionIds: selection.items.map((question) => question.id),
+      count: selection.items.length,
+      titleEn: [exam.nameEn, 'Past questions', filters.year].filter(Boolean).join(' · ').slice(0, 160),
+      language: user.language,
+      includeSolved: true,
+      onlyBookmarked: false,
+      bilingualOnly: false,
+      hasShortcut: false,
+    });
+  }
+
+  @Post('exams/:slug/follow')
+  @UseGuards(UserAuthGuard)
+  followExam(
+    @Param('slug') slug: string,
+    @CurrentUser() user: User,
+    @Body(new ZodPipe(examFollowBodySchema)) body: { following?: boolean },
+  ) {
+    return this.hub.toggleFollowExam(slug, user.id, body?.following);
   }
 
   /** Public 5-level exam syllabus tree with live publishEligible & APPROVED question counts. */
   @Get('exams/:slug/syllabus')
   async examSyllabus(@Param('slug') slug: string) {
     return catalogCache.get(`syllabus:${slug}`, async () => {
-      const exam = await this.prisma.exam.findUnique({ where: { slug }, select: { ...examPublicSelect, active: true } });
+      const exam = await this.prisma.exam.findUnique({ where: { slug }, select: { ...EXAM_PUBLIC_SELECT, active: true } });
       if (!exam || !exam.active) throw new NotFoundException('Exam not found');
 
     const [examSubjects, rawNodes, countRows] = await Promise.all([
@@ -296,16 +450,36 @@ function uniqueGuard(e: unknown): never {
   throw e;
 }
 
+function examWriteData(body: z.infer<typeof examSchema>) {
+  const { hubConfig, ...rest } = body;
+  return {
+    ...rest,
+    nameHi: body.nameHi || null,
+    taglineEn: body.taglineEn || null,
+    taglineHi: body.taglineHi || null,
+    descriptionEn: body.descriptionEn || null,
+    descriptionHi: body.descriptionHi || null,
+    imageUrl: body.imageUrl || null,
+    heroColor: body.heroColor || null,
+    ...(hubConfig !== undefined && {
+      hubConfig: hubConfig === null ? Prisma.DbNull : (hubConfig as Prisma.InputJsonValue),
+    }),
+  };
+}
+
 @Controller('v1/admin/taxonomy')
 @UseGuards(AdminAuthGuard)
 export class AdminTaxonomyController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Optional() private readonly storage?: StorageService,
+    @Optional() private readonly redis?: RedisService,
   ) {}
 
   private invalidateCatalog() {
     catalogCache.clear();
+    invalidateHomeCache(this.redis);
   }
 
   @Get()
@@ -436,10 +610,19 @@ export class AdminTaxonomyController {
   }
 
   // Exams
+  @Post('exams/image')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
+  async uploadExamImage(@UploadedFile() file?: { originalname: string; buffer: Buffer }) {
+    if (!file) throw new BadRequestException('Attach an image as "file"');
+    if (!this.storage) throw new BadRequestException('Storage service unavailable');
+    return { url: await this.storage.saveImage(file.originalname, file.buffer, 'exams') };
+  }
+
   @Post('exams')
   @RequirePermission(Permission.CONTENT_WRITE)
   async createExam(@Body(new ZodPipe(examSchema)) body: z.infer<typeof examSchema>, @AdminActor() actor: AuditActor) {
-    const exam = await this.prisma.exam.create({ data: body }).catch(uniqueGuard);
+    const exam = await this.prisma.exam.create({ data: examWriteData(body) }).catch(uniqueGuard);
     this.invalidateCatalog();
     await this.audit.log(actor, { action: 'exam.create', entityType: 'Exam', entityId: exam.id, after: exam });
     return exam;
@@ -449,10 +632,46 @@ export class AdminTaxonomyController {
   @RequirePermission(Permission.CONTENT_WRITE)
   async updateExam(@Param('id') id: string, @Body(new ZodPipe(examSchema)) body: z.infer<typeof examSchema>, @AdminActor() actor: AuditActor) {
     const before = await this.prisma.exam.findUnique({ where: { id } });
-    const exam = await this.prisma.exam.update({ where: { id }, data: body }).catch(uniqueGuard);
+    if (!before) throw new NotFoundException('Exam not found');
+    const exam = await this.prisma.exam.update({ where: { id }, data: examWriteData(body) }).catch(uniqueGuard);
     this.invalidateCatalog();
     await this.audit.log(actor, { action: 'exam.update', entityType: 'Exam', entityId: id, before, after: exam });
     return exam;
+  }
+
+  @Delete('exams/:id')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  async deleteExam(@Param('id') id: string, @AdminActor() actor: AuditActor) {
+    const before = await this.prisma.exam.findUnique({ where: { id } });
+    if (!before) throw new NotFoundException('Exam not found');
+
+    const [questionsCount, testsCount, tournamentsCount, seriesCount, attemptsCount] = await Promise.all([
+      this.prisma.question.count({ where: { examId: id } }),
+      this.prisma.test.count({ where: { examId: id } }),
+      this.prisma.tournament.count({ where: { examId: id } }),
+      this.prisma.testSeries.count({ where: { examId: id } }),
+      this.prisma.attempt.count({
+        where: { OR: [{ test: { examId: id } }, { tournament: { examId: id } }] },
+      }),
+    ]);
+
+    const linked: string[] = [];
+    if (questionsCount > 0) linked.push(`${questionsCount} question${questionsCount === 1 ? '' : 's'}`);
+    if (testsCount > 0) linked.push(`${testsCount} test${testsCount === 1 ? '' : 's'}`);
+    if (tournamentsCount > 0) linked.push(`${tournamentsCount} tournament${tournamentsCount === 1 ? '' : 's'}`);
+    if (seriesCount > 0) linked.push(`${seriesCount} test series`);
+    if (attemptsCount > 0) linked.push(`${attemptsCount} attempt${attemptsCount === 1 ? '' : 's'}`);
+
+    if (linked.length > 0) {
+      throw new BadRequestException(
+        `Cannot delete exam "${before.nameEn}" because it has linked ${linked.join(', ')}. Deactivate it or unlink those records first.`,
+      );
+    }
+
+    await this.prisma.exam.delete({ where: { id } }).catch(uniqueGuard);
+    this.invalidateCatalog();
+    await this.audit.log(actor, { action: 'exam.delete', entityType: 'Exam', entityId: id, before });
+    return { ok: true };
   }
 
   // Subjects

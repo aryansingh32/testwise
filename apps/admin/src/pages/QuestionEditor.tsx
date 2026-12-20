@@ -56,6 +56,7 @@ import {
   QuestionFullPreview,
   type QuestionPreviewInput,
 } from '../components/QuestionContentRenderer';
+import { QuestionSourcesPanel, type QueuedQuestionSource } from '../components/QuestionSourcesPanel';
 import {
   Badge,
   Button,
@@ -322,12 +323,6 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function isSafeExternalUrl(url?: string | null): string | null {
-  if (!url) return null;
-  const trimmed = url.trim();
-  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
 }
 
 function extractStorageKey(url: string, fallbackName: string): string {
@@ -2634,6 +2629,8 @@ export function QuestionEditorPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [aiProposal, setAiProposal] = useState<AiEnhanceResponse | null>(null);
   const [inspectVersion, setInspectVersion] = useState<number | null>(null);
+  const [queuedSources, setQueuedSources] = useState<QueuedQuestionSource[]>([]);
+  const [sourceSyncWarning, setSourceSyncWarning] = useState<string | null>(null);
 
   const canWrite = can('content.write');
   const canReview = can('content.review');
@@ -2663,6 +2660,8 @@ export function QuestionEditorPage() {
       setErrors({});
       setFormIssues([]);
       setCreatedPassage(null);
+      setQueuedSources([]);
+      setSourceSyncWarning(null);
       return;
     }
     if (q) {
@@ -2695,13 +2694,32 @@ export function QuestionEditorPage() {
   };
 
   const saveMut = useMutation({
-    mutationFn: (payload: ReturnType<typeof toPayload>) =>
-      isNew
-        ? questionBankApi.create(payload as unknown as Parameters<typeof questionBankApi.create>[0])
-        : questionBankApi.update(id!, payload as unknown as Parameters<typeof questionBankApi.update>[1]),
-    onSuccess: (saved) => {
+    mutationFn: async (payload: ReturnType<typeof toPayload>) => {
+      const saved = isNew
+        ? await questionBankApi.create(payload as unknown as Parameters<typeof questionBankApi.create>[0])
+        : await questionBankApi.update(id!, payload as unknown as Parameters<typeof questionBankApi.update>[1]);
+
+      if (isNew && queuedSources.length > 0) {
+        const results = await Promise.allSettled(
+          queuedSources.map(({ localKey: _k, ...src }) => questionBankApi.addSource(saved.id, src)),
+        );
+        const failedSources = results.filter((r) => r.status === 'rejected').length;
+        const refreshed = await questionBankApi.getById(saved.id).catch(() => saved);
+        return { saved: refreshed, failedSources };
+      }
+      return { saved, failedSources: 0 };
+    },
+    onSuccess: ({ saved, failedSources }) => {
+      setQueuedSources([]);
       qc.setQueryData(['question', 'detail', saved.id], saved);
       invalidateQuestionQueries(saved.id);
+      if (failedSources > 0) {
+        setSourceSyncWarning(
+          `Question was created, but ${failedSources} queued PYQ source(s) could not be saved. Re-add them below.`,
+        );
+      } else {
+        setSourceSyncWarning(null);
+      }
       if (isNew) navigate(`/questions/${saved.id}`, { replace: true });
     },
   });
@@ -3112,6 +3130,18 @@ export function QuestionEditorPage() {
           <span>Taxonomy tree failed to load. Some hierarchy selectors may be incomplete.</span>
           <Button type="button" size="sm" variant="secondary" className="min-h-12" onClick={() => void refetchTree()}>
             Retry taxonomy
+          </Button>
+        </div>
+      )}
+
+      {sourceSyncWarning && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/30 dark:text-amber-100"
+        >
+          <span>{sourceSyncWarning}</span>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setSourceSyncWarning(null)}>
+            Dismiss
           </Button>
         </div>
       )}
@@ -4875,6 +4905,19 @@ export function QuestionEditorPage() {
                 </div>
               </div>
 
+              <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-700/80">
+                <QuestionSourcesPanel
+                  questionId={q?.id}
+                  sources={q?.sources ?? []}
+                  queuedSources={queuedSources}
+                  exams={taxTree?.exams ?? []}
+                  defaultExamSlug={taxTree?.exams.find((e) => e.id === f.examId)?.slug}
+                  readOnly={readOnly}
+                  onChangeQueued={setQueuedSources}
+                  onMutated={() => invalidateQuestionQueries(q?.id)}
+                />
+              </div>
+
               {q && (
                 <div className="mt-5 space-y-4 border-t border-slate-100 pt-4 dark:border-slate-700/80">
                   {/* Publication Gate & Empirical Telemetry */}
@@ -4914,49 +4957,8 @@ export function QuestionEditorPage() {
                     </div>
                   </div>
 
-                  {/* Read-only Provenance Sources, Assets & Translations */}
-                  <div className="grid gap-4 lg:grid-cols-3">
-                    <div className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700">
-                      <h3 className="mb-2 font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
-                        Provenance Sources ({q.sources.length})
-                      </h3>
-                      {q.sources.length === 0 ? (
-                        <p className="text-slate-500 dark:text-slate-400">No source provenance records.</p>
-                      ) : (
-                        <ul className="divide-y divide-slate-100 dark:divide-slate-700/70">
-                          {q.sources.map((src) => {
-                            const safeUrl = isSafeExternalUrl(src.sourceUrl);
-                            return (
-                              <li key={src.id} className="space-y-0.5 py-2 first:pt-0 last:pb-0">
-                                <p className="font-semibold text-slate-800 dark:text-slate-100">
-                                  {src.examSlug}
-                                  {src.examYear ? ` · ${src.examYear}` : ''}
-                                  {src.shiftLabel ? ` · ${src.shiftLabel}` : ''}
-                                </p>
-                                {src.paperName && <p className="text-slate-600 dark:text-slate-300">{src.paperName}</p>}
-                                <p className="font-mono text-xs text-slate-500">{src.sourceQuestionId}</p>
-                                <div className="flex flex-wrap gap-2 text-xs text-slate-500">
-                                  {src.datasetName && <span>Dataset: {src.datasetName}</span>}
-                                  {src.licenceName && <span>Licence: {src.licenceName}</span>}
-                                  {src.originalAnswerRaw && <span>Raw key: {src.originalAnswerRaw}</span>}
-                                  {safeUrl && (
-                                    <a
-                                      href={safeUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="font-semibold text-amber-700 hover:underline dark:text-amber-300"
-                                    >
-                                      Source URL
-                                    </a>
-                                  )}
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-
+                  {/* Read-only Verified Assets & Translations */}
+                  <div className="grid gap-4 lg:grid-cols-2">
                     <div className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700">
                       <h3 className="mb-2 font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">
                         Verified Assets ({q.assets.length})

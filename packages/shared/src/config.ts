@@ -1,3 +1,4 @@
+import { DEFAULT_LEVEL_TITLES } from './progression';
 import { petConfigSchema, PET_DEFAULT_CONFIG } from './pet';
 import { z } from 'zod';
 import { DEFAULT_ACCESSIBILITY_ALLOWLIST, DEFAULT_ANSWER_PATTERNS, DEFAULT_BLOCKED_APPS, FLAG_TYPES, PROCTOR_FLAG_TYPES } from './proctoring';
@@ -267,7 +268,14 @@ export const CONFIG_REGISTRY = {
         .array(
           z.object({
             id: z.string().min(1).max(40),
-            type: z.enum(['COMPLETE_TESTS', 'CORRECT_ANSWERS', 'JOIN_TOURNAMENT', 'DAILY_LOGIN']),
+            type: z.enum([
+              'COMPLETE_TESTS',
+              'CORRECT_ANSWERS',
+              'JOIN_TOURNAMENT',
+              'DAILY_LOGIN',
+              'COMPLETE_PRACTICE',
+              'COMPLETE_DUELS',
+            ]),
             target: z.number().int().min(1).max(500),
             xp: z.number().int().min(0).max(1000),
             titleEn: z.string().min(1).max(80),
@@ -325,7 +333,7 @@ export const CONFIG_REGISTRY = {
       xpLoss: z.number().int().min(0).max(500),
       xpFromBotDuels: z.boolean(),
       rematchWindowSeconds: z.number().int().min(10).max(300),
-      tiers: z.array(z.object({ name: z.string().min(1).max(30), nameHi: z.string().max(30), minRating: z.number().int().min(0), color: z.string().regex(/^#[0-9A-Fa-f]{6}$/) })).min(1).max(10),
+      tiers: z.array(z.object({ name: z.string().min(1).max(30), nameHi: z.string().max(30), minRating: z.number().int().min(0), color: z.string().regex(/^#[0-9A-Fa-f]{6}$/) })).min(1).max(12),
     }),
     default: {
       questionCount: 5,
@@ -458,6 +466,8 @@ export const CONFIG_REGISTRY = {
       home: {
         bannerTitle: 'Ace Your Competitive Exams',
         bannerSubtitle: 'Live mock tournaments, 1v1 duels, and exam-grade test series.',
+        greetingSubtitle: 'Pick up where you left off or test your speed today.',
+        examHubHint: 'Select an exam for syllabus, PYQs, mock series & duels.',
       },
       wallet: {
         redeemNotice: 'Your balance changes after a confirmed purchase, approved competition settlement, or authorized admin adjustment. Review transaction history before spending.',
@@ -469,6 +479,11 @@ export const CONFIG_REGISTRY = {
       store: {
         heroTitle: 'Exam Practice Series',
         heroSubtitle: 'Handcrafted test series designed by expert educators.',
+      },
+      notebook: {
+        title: 'Mistakes Notebook',
+        subtitle: 'Organized by exam, competition & topic for long-term revision.',
+        reattemptHint: 'Reattempt unresolved mistakes or export your branded PDF study book.',
       },
     },
   },
@@ -964,6 +979,67 @@ export const CONFIG_REGISTRY = {
       promoBudgetNote: 'Funded from promotional budget ledger.',
     },
   },
+  'notebook.config': {
+    label: 'Mistakes Notebook & Branded PDF Export',
+    description: 'Controls Mistakes Notebook capabilities, manual saving, custom chapters, and server-authoritative Testwise PDF branding, logos, watermarks, URLs, headers & footers.',
+    public: true,
+    schema: z.object({
+      enabled: z.boolean(),
+      pdfExportEnabled: z.boolean(),
+      maxExportQuestions: z.number().int().min(5).max(300),
+      allowCustomSections: z.boolean(),
+      allowPersonalNotes: z.boolean(),
+      allowManualSave: z.boolean(),
+      brandName: z.string().trim().min(1).max(60),
+      logoUrl: z.string().trim().max(500).optional().nullable(),
+      websiteUrl: z.string().trim().max(200),
+      primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+      accentColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+      headerTextEn: z.string().trim().max(120),
+      headerTextHi: z.string().trim().max(120),
+      footerText: z.string().trim().max(160),
+      coverSubtitleEn: z.string().trim().max(180),
+      coverSubtitleHi: z.string().trim().max(180),
+      watermarkText: z.string().trim().max(80),
+      watermarkOpacity: z.number().min(0).max(0.45),
+      watermarkSize: z.number().int().min(12).max(96),
+      watermarkAngle: z.number().int().min(-60).max(60),
+      watermarkPlacement: z.enum(['DIAGONAL_CENTER', 'TILED', 'FOOTER', 'NONE']),
+      defaultTemplate: z.enum(['ACADEMIC', 'MINIMAL', 'CLASSIC']),
+      showCoverPageByDefault: z.boolean(),
+      showTocByDefault: z.boolean(),
+      showNotesByDefault: z.boolean(),
+      showExplanationsByDefault: z.boolean(),
+    }),
+    default: {
+      enabled: true,
+      pdfExportEnabled: true,
+      maxExportQuestions: 120,
+      allowCustomSections: true,
+      allowPersonalNotes: true,
+      allowManualSave: true,
+      brandName: 'Testwise',
+      logoUrl: null,
+      websiteUrl: 'https://testwise.in',
+      primaryColor: '#171A21',
+      accentColor: '#D97706',
+      headerTextEn: 'Testwise Mistakes Revision Notebook',
+      headerTextHi: 'Testwise त्रुटि पुनरावृत्ति नोटबुक',
+      footerText: 'Prepared with Testwise · Practice · Compete · Master',
+      coverSubtitleEn: 'Personal chaptered revision guide curated from your attempts',
+      coverSubtitleHi: 'आपके अभ्यास और मुकाबलों से संकलित व्यक्तिगत पुनरावृत्ति पुस्तिका',
+      watermarkText: 'TESTWISE · testwise.in',
+      watermarkOpacity: 0.08,
+      watermarkSize: 38,
+      watermarkAngle: -28,
+      watermarkPlacement: 'DIAGONAL_CENTER' as 'DIAGONAL_CENTER' | 'TILED' | 'FOOTER' | 'NONE',
+      defaultTemplate: 'ACADEMIC' as 'ACADEMIC' | 'MINIMAL' | 'CLASSIC',
+      showCoverPageByDefault: true,
+      showTocByDefault: true,
+      showNotesByDefault: true,
+      showExplanationsByDefault: true,
+    },
+  },
   'compete.draft': {
     label: 'Compete Pending Admin Draft',
     description: 'Holds staged configuration draft changes before previewing and publishing to runtime.',
@@ -981,6 +1057,53 @@ export const CONFIG_REGISTRY = {
       note: null,
       updatedBy: null,
       updatedAt: null,
+    },
+  },
+  'gamification.progression': {
+    label: 'Unified Career Levels, Rank Divisions & Daily Goal Rules',
+    description: 'Controls Free-Fire/PUBG-style Career Level titles, Competitive tier divisions (III/II/I), demotion shields, Grandmaster cutoffs, Tournament RP, and unified daily goal sources.',
+    public: true,
+    schema: z.object({
+      divisionsEnabled: z.boolean(),
+      divisionsPerTier: z.number().int().min(1).max(4),
+      demotionProtectionMatches: z.number().int().min(0).max(5),
+      heroicMinRating: z.number().int().min(1500).max(4000),
+      grandmasterTopN: z.number().int().min(5).max(500),
+      tournamentRpEnabled: z.boolean(),
+      tournamentRpParticipation: z.number().int().min(0).max(100),
+      tournamentRpTop10Bonus: z.number().int().min(0).max(300),
+      dailyGoalSources: z.object({
+        tests: z.boolean(),
+        practice: z.boolean(),
+        duels: z.boolean(),
+      }),
+      levelTitles: z
+        .array(
+          z.object({
+            minLevel: z.number().int().min(1).max(500),
+            titleEn: z.string().trim().min(1).max(30),
+            titleHi: z.string().trim().max(30),
+            color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+          }),
+        )
+        .min(1)
+        .max(15),
+    }),
+    default: {
+      divisionsEnabled: true,
+      divisionsPerTier: 3,
+      demotionProtectionMatches: 1,
+      heroicMinRating: 2050,
+      grandmasterTopN: 50,
+      tournamentRpEnabled: true,
+      tournamentRpParticipation: 8,
+      tournamentRpTop10Bonus: 35,
+      dailyGoalSources: {
+        tests: true,
+        practice: true,
+        duels: true,
+      },
+      levelTitles: DEFAULT_LEVEL_TITLES,
     },
   },
 } as const;

@@ -12,6 +12,7 @@ import type {
   TournamentStatus,
 } from './enums';
 import type { PrizeTier, Eligibility } from './schemas';
+import type { LevelProgressDto } from './progression';
 
 /** API response shapes consumed by the mobile app. */
 
@@ -54,6 +55,13 @@ export interface ExamDto {
   category: ExamCategory;
   icon: string;
   color: string;
+  taglineEn?: string | null;
+  taglineHi?: string | null;
+  descriptionEn?: string | null;
+  descriptionHi?: string | null;
+  imageUrl?: string | null;
+  heroColor?: string | null;
+  featured?: boolean;
 }
 
 export interface BannerDto {
@@ -71,7 +79,8 @@ export interface BannerDto {
   videoUrl: string | null;
   linkType: BannerLinkType;
   linkTarget: string | null;
-  placement?: 'HOME_CAROUSEL' | 'EVENT_AD' | 'HERO_CAROUSEL' | 'STORE_CAROUSEL';
+  examId?: string | null;
+  placement?: 'HOME_CAROUSEL' | 'EVENT_AD' | 'HERO_CAROUSEL' | 'STORE_CAROUSEL' | 'EXAM_HUB';
   sortOrder: number;
   active: boolean;
   startsAt: string | null;
@@ -160,6 +169,13 @@ export interface HomeSectionDto {
   key: HomeSectionKey;
   titleEn: string;
   titleHi: string | null;
+  subtitleEn?: string | null;
+  subtitleHi?: string | null;
+  ctaLabelEn?: string | null;
+  ctaLabelHi?: string | null;
+  layoutVariant?: string;
+  maxItems?: number | null;
+  config?: Record<string, unknown> | null;
 }
 
 export interface LeaderboardEntryDto {
@@ -169,19 +185,51 @@ export interface LeaderboardEntryDto {
   avatarUrl: string | null;
   points: number;
   isMe: boolean;
+  level?: number;
+  levelTitleEn?: string | null;
+  tierName?: string | null;
+  tierColor?: string | null;
+}
+
+export interface HomeRankSummaryDto {
+  rating: number;
+  displayLabel: string;
+  displayLabelHi: string;
+  majorName: string;
+  division: string | null;
+  tierColor: string;
+  progressPct: number;
+  pointsToNext: number | null;
+  nextLabel: string | null;
+  overallRank: number | null;
+  isProvisional: boolean;
+  seasonTitleEn?: string | null;
+  matchesPlayed?: number;
 }
 
 export interface HomeDto {
   learning?: { answeredToday: number; dailyGoalQuestions: number; testsCompleted: number };
+  progression?: {
+    level: LevelProgressDto;
+    rankSummary?: HomeRankSummaryDto | null;
+  };
   banners: BannerDto[];
   heroCarousel?: BannerDto[];
   eventAds?: EventAdDto[];
   sections: HomeSectionDto[];
   stakeDuels?: import('./paid-duels').PaidDuelOfferDto[];
+  stakeCategories?: import('./paid-duels').DuelCategorySummaryDto[];
   myStakeBookings?: import('./paid-duels').MyStakeBookingDto[];
+  featuredSeries?: import('./types-m3').SeriesCardDto[];
+  mistakesSummary?: {
+    totalEntries: number;
+    unresolvedCount: number;
+    lastChapterKey: string | null;
+  };
   serverNow?: string;
   tournaments: TournamentCardDto[];
   exams: ExamDto[];
+  userExamIds?: string[];
   leaderboard: LeaderboardEntryDto[];
   continueLearning: import('./types-m3').ContinueItemDto[];
   missions: import('./types-m3').MissionDto[];

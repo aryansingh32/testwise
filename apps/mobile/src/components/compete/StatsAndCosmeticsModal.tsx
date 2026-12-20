@@ -79,7 +79,7 @@ export function StatsAndCosmeticsModal({ visible, onClose, cosmetics, crowns }: 
                         color={p.tier.color.toLowerCase() === '#b45309' ? '#FDBA74' : p.tier.color}
                         weight="bold"
                       >
-                        {L(p.tier.name, p.tier.nameHi)}
+                        {L(p.tier.displayLabel || p.tier.name, p.tier.displayLabelHi || p.tier.nameHi)}
                       </AppText>
                     </View>
                     <AppText size={12} color="rgba(255,255,255,0.6)" style={{ marginTop: 2 }}>

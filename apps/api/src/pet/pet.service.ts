@@ -1,7 +1,7 @@
 import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
-  levelForXp,
+  computeLevelProgress,
   paiseToCoins,
   petCohort,
   PET_DEFAULT_CONFIG,
@@ -28,7 +28,7 @@ import { audienceReason } from '../common/eligibility';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { TelemetryService } from '../telemetry/telemetry.service';
-import { istDateKey, istDayStart, MissionsService } from '../engagement/engagement.services';
+import { countAnsweredToday, istDateKey, istDayStart, MissionsService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
 import {
   CLICK_EVENTS,
@@ -927,6 +927,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       moneyCfg,
       proctorCfg,
       publishedPetCfg,
+      progCfg,
       petPrefRow,
       petStateRow,
     ] = await Promise.all([
@@ -974,6 +975,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       Promise.resolve(this.config.get?.('policy.money')).catch(() => null),
       Promise.resolve(this.config.get?.('proctoring.policy')).catch(() => null),
       this.config.get('pet.published'),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
       this.prisma.petPreference?.findUnique?.({
         where: { userId },
         select: {
@@ -1002,7 +1004,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
     const minorTopUpAllowed = Boolean(walletCfg?.minorTopUpAllowed) || (dobSet && !isMinor);
     const emailVerified = Boolean(user.email && (user.firebaseUid || user.authProvider !== 'PASSWORD'));
     const firstName = user.displayName.trim().split(/\s+/)[0] || user.displayName;
-    const levelInfo = levelForXp(user.xp, coinsCfg?.xpPerLevel ?? 100);
+    const levelInfo = computeLevelProgress(user.xp, coinsCfg?.xpPerLevel ?? 100, progCfg?.levelTitles);
     const goal = user.dailyGoalQuestions ?? 25;
     const coinValuePaise = Math.max(1, walletCfg?.coinValuePaise ?? 10);
     const createdAtDate = (user as { createdAt?: Date | string }).createdAt;
@@ -1247,19 +1249,13 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       activeRewards,
       userRouteStats,
       activeCollectiveRow,
-      practiceAnsweredToday,
       openPracticeSession,
       openPracticeSessionsCount,
       recentPracticeSessions,
       topicMasteryRows,
       practiceWrongAnswers,
     ] = await Promise.all([
-      this.prisma.attemptAnswer.count({
-        where: {
-          attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: dayStart } },
-          OR: [{ selectedLabels: { isEmpty: false } }, { numericValue: { not: null } }],
-        },
-      }),
+      countAnsweredToday(this.prisma, userId, progCfg?.dailyGoalSources, now),
       this.prisma.attempt.findFirst({
         where: { userId, status: 'IN_PROGRESS', deadlineAt: { gt: now } },
         orderBy: { startedAt: 'desc' },
@@ -1566,9 +1562,6 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         where: { status: 'active' },
         orderBy: { version: 'desc' },
       }) ?? Promise.resolve(null),
-      this.prisma.practiceAnswer?.count?.({
-        where: { userId, skipped: false, answeredAt: { gte: dayStart } },
-      }) ?? Promise.resolve(0),
       this.prisma.practiceSession?.findFirst?.({
         where: { userId, status: 'IN_PROGRESS' },
         orderBy: { startedAt: 'desc' },
@@ -1674,7 +1667,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       };
     }
 
-    const totalAnsweredToday = (answeredToday ?? 0) + (practiceAnsweredToday ?? 0);
+    const totalAnsweredToday = answeredToday ?? 0;
 
     // Weak topics from recent submitted answers + UserTopicMastery
     let weakTopics: NonNullable<PetContextDto['learning']['weakTopics']> = [];

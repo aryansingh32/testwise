@@ -8,12 +8,17 @@ import { MyBookingsSection } from '../../components/compete/MyBookingsSection';
 import { AppText, ErrorState, Loading, MIN_TOUCH_TARGET, Screen } from '../../components/ui';
 import { fetchMyStakeBookings } from '../../lib/stakeApi';
 import { formatScheduleStamp } from '../../lib/stakeBookingStore';
+import { PetAnchor } from '../../pet/anchors';
+import { PetHelpButton, usePetPage } from '../../pet/PetProvider';
+import { usePetScrollContainer } from '../../pet/scroll';
 import { arenaLight, obsidian, radius } from '../../theme/tokens';
 
 export default function StakeBookingsHistoryScreen() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('hi') ? 'hi' : 'en';
   const [tab, setTab] = useState<'active' | 'history'>('active');
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer('stake-bookings', 0);
+  usePetPage({ route: '/duels/bookings', pageKey: 'stake_bookings', scrollKey: 'stake-bookings' });
 
   const q = useQuery({
     queryKey: ['stake', 'bookings'],
@@ -36,11 +41,12 @@ export default function StakeBookingsHistoryScreen() {
           >
             <Ionicons name="arrow-back" size={20} color={obsidian.text} />
           </Pressable>
-          <View style={{ flex: 1, minWidth: 0 }}>
+          <PetAnchor id="bookings.overview" route="/duels/bookings" style={{ flex: 1, minWidth: 0 }}>
             <AppText weight="extrabold" size={20} color={obsidian.text} numberOfLines={1}>
               {t('stake.bookingHistoryTitle')}
             </AppText>
-          </View>
+          </PetAnchor>
+          <PetHelpButton dark />
         </View>
       </View>
 
@@ -75,9 +81,13 @@ export default function StakeBookingsHistoryScreen() {
             <ErrorState theme={arenaLight} error={q.error} onRetry={q.refetch} />
           ) : (
             <ScrollView
+              ref={bindScrollRef}
+              onScroll={onPetScroll}
+              scrollEventThrottle={16}
               refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={q.refetch} tintColor={obsidian.bg} />}
               contentContainerStyle={styles.scrollContent}
             >
+              <PetAnchor id="bookings.list" route="/duels/bookings" funnel="stake" style={{ gap: 12 }}>
               {tab === 'active' ? (
                 active.length > 0 ? (
                   <MyBookingsSection bookings={active} variant="light" maxItems={50} onChanged={() => void q.refetch()} />
@@ -166,6 +176,7 @@ export default function StakeBookingsHistoryScreen() {
                   })}
                 </View>
               )}
+              </PetAnchor>
             </ScrollView>
           )}
         </View>

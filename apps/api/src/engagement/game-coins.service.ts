@@ -1,6 +1,6 @@
 import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { levelForXp, type CoinRewardsDto } from '@testwise/shared';
+import { computeLevelProgress, type CoinRewardsDto } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { PrismaService } from '../common/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -58,19 +58,58 @@ export class GameCoinsService {
     return { c, on: c.enabled && ws.enabled && ws.automaticCoinGrantsEnabled };
   }
 
-  /** Level-ups and streak milestones the student has reached. Only recent levels are paid, so switching this on cannot flood an old account. */
+  /** Level-ups and streak milestones the student has reached, checking claimed keys once before granting unclaimed tiers. */
   async sync(userId: string) {
     const { c, on } = await this.enabled();
-    if (!on) return;
+    if (!on || c.dailyEarnCap <= 0) return;
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { xp: true, streakDays: true, lastActiveOn: true } });
-    const { level } = levelForXp(u.xp, c.xpPerLevel);
-    for (let lvl = Math.max(2, level - 1); lvl <= level; lvl++) {
-      await this.grant(userId, Math.min(c.levelUpCoinsBase * lvl, c.levelUpCoinsMax), `game:level:${userId}:${lvl}`, { en: `Level ${lvl} reached!`, hi: `लेवल ${lvl} पर पहुँचे!` }, c.dailyEarnCap);
+    const { level } = computeLevelProgress(u.xp, c.xpPerLevel);
+    let remainingCap = Math.max(0, c.dailyEarnCap - (await this.earnedToday(userId)));
+
+    if (level >= 2 && c.levelUpCoinsBase > 0 && c.levelUpCoinsMax > 0 && remainingCap > 0) {
+      const prefix = `game:level:${userId}:`;
+      const existing =
+        typeof this.prisma.walletTxn?.findMany === 'function'
+          ? await this.prisma.walletTxn.findMany({
+              where: { userId, idempotencyKey: { startsWith: prefix } },
+              select: { idempotencyKey: true },
+            })
+          : [];
+      const claimedKeys = new Set(existing.map((r) => r.idempotencyKey).filter((k): k is string => Boolean(k)));
+
+      for (let lvl = 2; lvl <= level && remainingCap > 0; lvl++) {
+        const key = `${prefix}${lvl}`;
+        if (claimedKeys.has(key)) continue;
+        const reward = Math.min(c.levelUpCoinsBase * lvl, c.levelUpCoinsMax);
+        if (reward <= 0) continue;
+        const granted = await this.grant(userId, reward, key, { en: `Level ${lvl} reached!`, hi: `लेवल ${lvl} पर पहुँचे!` }, c.dailyEarnCap);
+        if (granted > 0) {
+          remainingCap = Math.max(0, remainingCap - granted);
+        } else {
+          remainingCap = Math.max(0, c.dailyEarnCap - (await this.earnedToday(userId)));
+        }
+      }
     }
-    if (u.streakDays > 0 && u.lastActiveOn) {
-      const runStart = new Date(u.lastActiveOn.getTime() - (u.streakDays - 1) * 86_400_000).toISOString().slice(0, 10);
-      for (const m of c.streakMilestones.filter((x) => u.streakDays >= x.days)) {
-        await this.grant(userId, m.coins, `game:streak:${userId}:${runStart}:${m.days}`, { en: `${m.days}-day streak!`, hi: `${m.days} दिन की स्ट्रीक!` }, c.dailyEarnCap);
+
+    if (u.streakDays > 0 && u.lastActiveOn && remainingCap > 0) {
+      const lastMidnight = new Date(`${new Date(u.lastActiveOn).toISOString().slice(0, 10)}T00:00:00.000Z`);
+      const runStart = new Date(lastMidnight.getTime() - (u.streakDays - 1) * 86_400_000).toISOString().slice(0, 10);
+      const streakPrefix = `game:streak:${userId}:${runStart}:`;
+      const existingStreak =
+        typeof this.prisma.walletTxn?.findMany === 'function'
+          ? await this.prisma.walletTxn.findMany({
+              where: { userId, idempotencyKey: { startsWith: streakPrefix } },
+              select: { idempotencyKey: true },
+            })
+          : [];
+      const claimedStreakKeys = new Set(existingStreak.map((r) => r.idempotencyKey).filter((k): k is string => Boolean(k)));
+
+      for (const m of [...c.streakMilestones].filter((x) => u.streakDays >= x.days).sort((a, b) => a.days - b.days)) {
+        if (remainingCap <= 0) break;
+        const key = `${streakPrefix}${m.days}`;
+        if (claimedStreakKeys.has(key)) continue;
+        const granted = await this.grant(userId, m.coins, key, { en: `${m.days}-day streak!`, hi: `${m.days} दिन की स्ट्रीक!` }, c.dailyEarnCap);
+        remainingCap = Math.max(0, remainingCap - granted);
       }
     }
   }
@@ -89,7 +128,7 @@ export class GameCoinsService {
     const claimed = !!(await this.prisma.walletTxn.findUnique({ where: { idempotencyKey: `game:daily:${userId}:${day}` }, select: { id: true } }));
     const streak = Math.max(1, u.streakDays);
     const cycleDay = ((streak - 1) % 7) + 1;
-    const lv = levelForXp(u.xp, c.xpPerLevel);
+    const lv = computeLevelProgress(u.xp, c.xpPerLevel);
     return {
       enabled: on,
       daily: { cycleDay, rewards: c.dailyRewards, claimable: on && !claimed && c.dailyEarnCap > 0 && c.dailyRewards[cycleDay - 1] > 0, claimedToday: claimed, streak: u.streakDays, todayCoins: c.dailyRewards[cycleDay - 1] },

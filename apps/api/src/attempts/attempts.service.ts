@@ -6,6 +6,7 @@ import {
   NotFoundException,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { Prisma, type Attempt, type ProctorSession } from '@prisma/client';
 import {
@@ -31,9 +32,24 @@ import { PrismaService } from '../common/prisma.service';
 import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { TtlCache } from '../common/ttl-cache';
 import { TokensService } from '../common/tokens.service';
-import { XpService } from '../engagement/engagement.services';
+import { MissionsService, touchStudyStreak, XpService } from '../engagement/engagement.services';
 import { NotificationsService } from '../notifications/notifications.service';
-import { remapAnswerSpec, remapSolutionDetails, scorePaper, seededShuffle, type FrozenPaper, type PaperKeyQuestion } from './scoring';
+import {
+  isAttemptAnswerKeyReleased,
+  isMyDuelAnswer,
+  mapAttemptToNotebookSource,
+  NOTEBOOK_SOURCE_LABELS,
+  upsertNotebookMistakeBatch,
+  type DiscoveredNotebookOccurrence,
+  type QuestionTaxonomyMeta,
+} from '../notebook/notebook-sync.helper';
+import {
+  buildMasteryScopeKey,
+  classifyMistake,
+  computeMasteryUpdate,
+  parseAnswerSpec,
+} from '../practice/intelligence.service';
+import { remapAnswerSpec, remapSolutionDetails, scorePaper, seededShuffle, type FrozenPaper, type PaperKeyQuestion, type QuestionScore } from './scoring';
 
 const FINISHED = ['SUBMITTED', 'AUTO_SUBMITTED'] as const;
 
@@ -49,6 +65,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     private readonly notifications: NotificationsService,
     private readonly redis: RedisService,
     private readonly tokens: TokensService,
+    @Optional() private readonly missions?: MissionsService,
   ) {}
 
   onModuleInit() {
@@ -535,7 +552,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     if (a.status !== 'IN_PROGRESS') return a;
     const paper = await this.paperOf(attemptId);
     const multiSelectScoring = paper.scoringPolicy ?? (await this.config.get('results.policy')).multiSelectScoring;
-    const updated = await this.prisma.$transaction(async (tx) => {
+    const txOutcome = await this.prisma.$transaction(async (tx) => {
       // Same lock as autosave: grade the answers that actually committed before submission.
       await tx.$queryRaw`SELECT id FROM "Attempt" WHERE id = ${attemptId} FOR UPDATE`;
       const current = await tx.attempt.findUniqueOrThrow({ where: { id: attemptId }, include: { answers: true }, omit: { paper: true } });
@@ -573,17 +590,180 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       const xp = await this.config.get('gamification.xp');
       await this.xp.award(a.userId, xp.perTestCompleted, 'test', a.id, tx);
       await this.xp.award(a.userId, xp.perCorrectAnswer * result.correct, 'correct', a.id, tx);
-      return tx.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } });
+      await touchStudyStreak(tx, a.userId, now);
+      const attempt = await tx.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } });
+      return { attempt, answers: current.answers, perQuestion: result.perQuestion };
     });
-    if (updated) {
+    if (txOutcome) {
+      const updated = txOutcome.attempt;
       this.papers.delete(a.id);
       wakeBackgroundJob('answer-analysis', this.redis);
-      const test = await this.prisma.test.findUnique({ where: { id: a.testId }, select: { titleEn: true, titleHi: true } });
+      await this.missions?.forUser(a.userId).catch(() => undefined);
+      const test = await this.prisma.test.findUnique({
+        where: { id: a.testId },
+        select: {
+          id: true,
+          titleEn: true,
+          titleHi: true,
+          examId: true,
+          kind: true,
+          answerKeyPolicy: true,
+          series: { select: { seriesId: true }, take: 1 },
+        },
+      });
       const name = { en: test?.titleEn ?? 'your test', hi: test?.titleHi ?? test?.titleEn ?? 'आपका टेस्ट' };
       if (auto) await this.notifications.event('ATTEMPT_AUTO_SUBMITTED', a.userId, { test: name }, { link: `/result/${a.id}` });
       else if (!a.tournamentId) await this.notifications.event('TEST_RESULT_READY', a.userId, { test: name, score: `${updated.score}/${updated.maxScore}` }, { link: `/result/${a.id}` });
+      await this.syncPostSubmitInsights(updated, test, txOutcome.answers, txOutcome.perQuestion).catch(() => undefined);
+      return updated;
     }
-    return updated ?? (await this.prisma.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } }));
+    return this.prisma.attempt.findUniqueOrThrow({ where: { id: a.id }, omit: { paper: true } });
+  }
+
+  /** Updates UserTopicMastery and idempotently syncs released wrong AttemptAnswers into NotebookEntry. */
+  private async syncPostSubmitInsights(
+    attempt: Omit<Attempt, 'paper'>,
+    test: {
+      id?: string;
+      titleEn?: string;
+      titleHi?: string | null;
+      examId?: string | null;
+      kind?: string | null;
+      answerKeyPolicy?: string | null;
+      series?: Array<{ seriesId: string }>;
+    } | null,
+    answers: Array<{
+      id: string;
+      questionId: string;
+      selectedLabels: string[];
+      numericValue: number | null;
+      timeSpentSec: number;
+    }>,
+    perQuestion: QuestionScore[],
+  ): Promise<void> {
+    if (!answers.length || typeof this.prisma.question?.findMany !== 'function') return;
+    const byQ = new Map(perQuestion.map((p) => [p.questionId, p]));
+    const attemptedIds = answers.filter((ans) => byQ.get(ans.questionId)?.attempted).map((ans) => ans.questionId);
+    if (!attemptedIds.length) return;
+
+    const qRows = await this.prisma.question.findMany({
+      where: { id: { in: attemptedIds } },
+      select: {
+        id: true,
+        examId: true,
+        subjectId: true,
+        chapterId: true,
+        topicId: true,
+        subtopicId: true,
+        expectedTimeSec: true,
+        type: true,
+        correctNumeric: true,
+        answerSpec: true,
+      },
+    });
+    if (!qRows?.length) return;
+    const qMetaMap = new Map(qRows.map((q) => [q.id, q]));
+    const now = attempt.submittedAt ? new Date(attempt.submittedAt) : new Date();
+
+    if (
+      typeof this.prisma.userTopicMastery?.findUnique === 'function' &&
+      typeof this.prisma.userTopicMastery?.upsert === 'function'
+    ) {
+      for (const ans of answers) {
+        const s = byQ.get(ans.questionId);
+        if (!s?.attempted || s.isCorrect === null) continue;
+        const qMeta = qMetaMap.get(ans.questionId);
+        if (!qMeta?.subjectId) continue;
+        const effectiveExamId = test?.examId ?? qMeta.examId ?? null;
+        const scopeKey = buildMasteryScopeKey(
+          effectiveExamId,
+          qMeta.subjectId,
+          qMeta.chapterId,
+          qMeta.topicId,
+          qMeta.subtopicId,
+        );
+        const prev = await this.prisma.userTopicMastery.findUnique({
+          where: { userId_scopeKey: { userId: attempt.userId, scopeKey } },
+        });
+        const nextMastery = computeMasteryUpdate(prev, {
+          isCorrect: s.isCorrect,
+          hintsUsed: 0,
+          timeSpentSec: ans.timeSpentSec ?? 0,
+          expectedTimeSec: qMeta.expectedTimeSec,
+          now,
+        });
+        await this.prisma.userTopicMastery
+          .upsert({
+            where: { userId_scopeKey: { userId: attempt.userId, scopeKey } },
+            create: {
+              userId: attempt.userId,
+              scopeKey,
+              examId: effectiveExamId,
+              subjectId: qMeta.subjectId,
+              chapterId: qMeta.chapterId,
+              topicId: qMeta.topicId,
+              subtopicId: qMeta.subtopicId,
+              ...nextMastery,
+            },
+            update: nextMastery,
+          })
+          .catch(() => undefined);
+      }
+    }
+
+    if (!this.prisma.notebookEntry || !this.prisma.notebookOccurrence || !test) return;
+    const tournament = attempt.tournamentId
+      ? await (this.prisma.tournament?.findUnique?.({
+          where: { id: attempt.tournamentId },
+          select: { status: true, endsAt: true, titleEn: true, titleHi: true, examId: true },
+        }) ?? Promise.resolve(null))
+      : null;
+
+    if (!isAttemptAnswerKeyReleased({ tournamentId: attempt.tournamentId, tournament }, test.answerKeyPolicy)) {
+      return;
+    }
+
+    const sourceMode = mapAttemptToNotebookSource({
+      tournamentId: attempt.tournamentId,
+      testKind: test.kind,
+      hasSeries: (test.series?.length ?? 0) > 0,
+    });
+    const fallback = NOTEBOOK_SOURCE_LABELS[sourceMode];
+    const discovered: DiscoveredNotebookOccurrence[] = [];
+    const taxonomyMap = new Map<string, QuestionTaxonomyMeta>();
+
+    for (const ans of answers) {
+      const s = byQ.get(ans.questionId);
+      if (!s?.attempted || s.isCorrect !== false) continue;
+      const qMeta = qMetaMap.get(ans.questionId);
+      if (!qMeta?.subjectId) continue;
+      taxonomyMap.set(qMeta.id, qMeta);
+      discovered.push({
+        questionId: ans.questionId,
+        sourceType: 'ATTEMPT_ANSWER',
+        sourceRefId: ans.id,
+        sourceMode,
+        sourceLabelEn: tournament?.titleEn ?? test.titleEn ?? fallback.en,
+        sourceLabelHi: tournament?.titleHi ?? test.titleHi ?? fallback.hi,
+        examId: tournament?.examId ?? test.examId ?? qMeta.examId ?? null,
+        selectedLabels: ans.selectedLabels ?? [],
+        numericValue: ans.numericValue ?? null,
+        isCorrect: false,
+        mistakeCategory: classifyMistake({
+          questionType: qMeta.type,
+          expectedTimeSec: qMeta.expectedTimeSec,
+          correctNumeric: qMeta.correctNumeric,
+          answerSpec: parseAnswerSpec(qMeta.answerSpec),
+          givenNumeric: ans.numericValue,
+          timeSpentSec: ans.timeSpentSec ?? 0,
+        }),
+        occurredAt: now,
+      });
+    }
+
+    if (discovered.length) {
+      await upsertNotebookMistakeBatch(this.prisma, attempt.userId, discovered, taxonomyMap);
+    }
   }
 
   private async autoSubmitDueScheduled(): Promise<ScheduleHint> {
@@ -842,15 +1022,25 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
-    // Merge wrong answers recorded in completed Compete battles without breaking isolated Attempt mocks
+    // Merge wrong answers recorded in completed Compete battles (1v1 and 2v2/3v3/4v4 teammates)
     const duelAnswers = this.prisma.duelAnswer
       ? await this.prisma.duelAnswer.findMany({
           where: {
             isCorrect: false,
-            duel: {
-              status: 'FINISHED',
-              OR: [{ playerAId: userId }, { playerBId: userId }],
-            },
+            duel: { status: 'FINISHED' },
+            OR: [
+              { userId },
+              {
+                userId: null,
+                duel: {
+                  OR: [
+                    { playerAId: userId },
+                    { playerBId: userId },
+                    { participants: { some: { userId } } },
+                  ],
+                },
+              },
+            ],
           },
           orderBy: { createdAt: 'desc' },
           take: 50,
@@ -858,6 +1048,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
             duel: {
               select: {
                 id: true,
+                teamSize: true,
                 playerAId: true,
                 playerBId: true,
                 questionSnapshots: true,
@@ -869,8 +1060,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       : [];
 
     for (const da of duelAnswers) {
-      const mySide = da.duel.playerAId === userId ? 'A' : da.duel.playerBId === userId ? 'B' : null;
-      if (!mySide || da.side !== mySide) continue;
+      if (!da.duel || !isMyDuelAnswer(da, userId)) continue;
       const snaps = (Array.isArray(da.duel.questionSnapshots) && da.duel.questionSnapshots.length > 0
         ? da.duel.questionSnapshots
         : Array.isArray(da.duel.paper)

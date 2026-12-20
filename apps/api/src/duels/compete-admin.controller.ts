@@ -153,6 +153,12 @@ export class CompeteAdminController {
     return this.adminCompete.saveSeason(body, id, actor);
   }
 
+  @Post('seasons/:id/finalize')
+  @RequirePermission(Permission.COMPETE_WRITE)
+  finalizeSeason(@Param('id') id: string, @AdminActor() actor: AuditActor) {
+    return this.adminCompete.finalizeSeason(id, actor);
+  }
+
   @Post('sponsors')
   @RequirePermission(Permission.COMPETE_WRITE)
   createSponsor(@Body(new ZodPipe(sponsorSchema)) body: SponsorInput, @AdminActor() actor: AuditActor) {

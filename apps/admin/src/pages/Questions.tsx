@@ -673,6 +673,38 @@ export function QuestionsPage() {
   } | null>(null);
 
   const filters = useMemo(() => Object.fromEntries(params.entries()), [params]);
+  const [examYearDraft, setExamYearDraft] = useState(filters.examYear ?? '');
+  const [paperNameDraft, setPaperNameDraft] = useState(filters.paperName ?? '');
+  const pyqDebounceRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  useEffect(() => {
+    setExamYearDraft(filters.examYear ?? '');
+  }, [filters.examYear]);
+
+  useEffect(() => {
+    setPaperNameDraft(filters.paperName ?? '');
+  }, [filters.paperName]);
+
+  useEffect(
+    () => () => {
+      Object.values(pyqDebounceRef.current).forEach(clearTimeout);
+    },
+    [],
+  );
+
+  const schedulePyqFilter = (key: 'examYear' | 'paperName', rawVal: string, immediate = false) => {
+    if (pyqDebounceRef.current[key]) clearTimeout(pyqDebounceRef.current[key]);
+    const trimmed = rawVal.trim();
+    const apply = () => {
+      if (key === 'examYear' && trimmed && !/^\d{4}$/.test(trimmed)) return;
+      if ((filters[key] ?? '') !== trimmed) setFilter(key, trimmed);
+    };
+    if (immediate) {
+      apply();
+      return;
+    }
+    pyqDebounceRef.current[key] = setTimeout(apply, 320);
+  };
   const rawPage = Number(filters.page ?? 1);
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
   const rawPageSize = Number(filters.pageSize ?? 25);
@@ -714,6 +746,8 @@ export function QuestionsPage() {
         subtopicId: filters.subtopicId,
         difficulty: filters.difficulty,
         type: filters.type,
+        examYear: filters.examYear,
+        paperName: filters.paperName,
         licenceStatus: filters.licenceStatus,
         contentVerified: filters.contentVerified,
         publishEligible: filters.publishEligible,
@@ -1234,6 +1268,48 @@ export function QuestionsPage() {
             </Select>
           </Field>
 
+          <Field label="Exam Year (PYQ)" className="w-full sm:w-[140px]">
+            <Input
+              type="number"
+              min={1980}
+              max={2035}
+              className="tabular-nums"
+              value={examYearDraft}
+              placeholder="e.g. 2024"
+              onChange={(e) => {
+                const v = e.target.value;
+                setExamYearDraft(v);
+                schedulePyqFilter('examYear', v, v.trim() === '');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  schedulePyqFilter('examYear', examYearDraft, true);
+                }
+              }}
+              onBlur={() => schedulePyqFilter('examYear', examYearDraft, true)}
+            />
+          </Field>
+
+          <Field label="Paper Name (PYQ)" className="w-full sm:w-[190px]">
+            <Input
+              value={paperNameDraft}
+              placeholder="e.g. SSC CGL Tier-1"
+              onChange={(e) => {
+                const v = e.target.value;
+                setPaperNameDraft(v);
+                schedulePyqFilter('paperName', v, v.trim() === '');
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  schedulePyqFilter('paperName', paperNameDraft, true);
+                }
+              }}
+              onBlur={() => schedulePyqFilter('paperName', paperNameDraft, true)}
+            />
+          </Field>
+
           <div className="flex items-center gap-2">
             <Button
               variant="secondary"
@@ -1368,6 +1444,24 @@ export function QuestionsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs dark:border-slate-700/70">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-semibold text-slate-500">Active:</span>
+              {filters.examYear && (
+                <button
+                  type="button"
+                  onClick={() => setFilter('examYear', '')}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+                >
+                  PYQ Year: {filters.examYear} ×
+                </button>
+              )}
+              {filters.paperName && (
+                <button
+                  type="button"
+                  onClick={() => setFilter('paperName', '')}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+                >
+                  Paper: {filters.paperName} ×
+                </button>
+              )}
               {filters.importJobId && (
                 <button
                   type="button"
@@ -1642,6 +1736,37 @@ export function QuestionsPage() {
                       </button>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         {q.passageId && <Badge tone="indigo">Passage</Badge>}
+                        {(q.sources?.length ?? 0) > 0 && (
+                          <>
+                            {q.sources!.slice(0, 2).map((src) => {
+                              const label =
+                                [src.examYear, src.paperName].filter(Boolean).join(' · ') || src.examSlug;
+                              const fullTitle = [
+                                src.examSlug,
+                                src.examYear,
+                                src.paperName,
+                                src.shiftLabel,
+                                src.sourceQuestionId,
+                              ]
+                                .filter(Boolean)
+                                .join(' · ');
+                              return (
+                                <Badge
+                                  key={src.id}
+                                  tone="amber"
+                                  className="max-w-[210px] truncate normal-case"
+                                >
+                                  <span title={fullTitle} className="truncate">
+                                    {label}
+                                  </span>
+                                </Badge>
+                              );
+                            })}
+                            {q.sources!.length > 2 && (
+                              <Badge tone="gray">+{q.sources!.length - 2} PYQ</Badge>
+                            )}
+                          </>
+                        )}
                         {q.tags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}

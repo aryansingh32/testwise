@@ -131,25 +131,27 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
         <View style={styles.pad}><ErrorState theme={arenaLight} error={listQ.error} onRetry={listQ.refetch} /></View>
       ) : !items.length ? (
         <PetAnchor id="arena.list" route="/arena" subTab="test_wars" style={styles.pad}>
-          <View style={styles.emptyBox}>
-            <StateView
-              theme={arenaLight}
-              icon="trophy-outline"
-              title={t('arena.empty')}
-              action={
-                prefs.examId || prefs.subjectId || entryFilter || sponsoredOnly || teamSizeFilter !== 'all' || formatFilter !== 'all'
-                  ? t('compete.taxonomy.reset')
-                  : undefined
-              }
-              onAction={() => {
-                setTeamSizeFilter('all');
-                setFormatFilter('all');
-                setEntryFilter(undefined);
-                setSponsoredOnly(false);
-                onClearTaxonomy();
-              }}
-            />
-          </View>
+          <PetAnchor id="arena.clearFilters" route="/arena" subTab="test_wars">
+            <View style={styles.emptyBox}>
+              <StateView
+                theme={arenaLight}
+                icon="trophy-outline"
+                title={t('arena.empty')}
+                action={
+                  prefs.examId || prefs.subjectId || entryFilter || sponsoredOnly || teamSizeFilter !== 'all' || formatFilter !== 'all'
+                    ? t('compete.taxonomy.reset')
+                    : undefined
+                }
+                onAction={() => {
+                  setTeamSizeFilter('all');
+                  setFormatFilter('all');
+                  setEntryFilter(undefined);
+                  setSponsoredOnly(false);
+                  onClearTaxonomy();
+                }}
+              />
+            </View>
+          </PetAnchor>
         </PetAnchor>
       ) : (
         <View style={[styles.grid, columns > 1 && styles.grid2]}>
@@ -157,7 +159,9 @@ export function TestWarsView({ prefs, columns, onClearTaxonomy }: TestWarsViewPr
             <View key={item.id} style={columns > 1 ? styles.cell2 : styles.cell1}>
               {idx === 0 ? (
                 <PetAnchor id="arena.list" route="/arena" subTab="test_wars" funnel="contest">
-                  <TournamentCard t={item} />
+                  <PetAnchor id="compete.featured_war" route="/arena" subTab="test_wars" funnel="contest">
+                    <TournamentCard t={item} />
+                  </PetAnchor>
                 </PetAnchor>
               ) : (
                 <TournamentCard t={item} />

@@ -61,6 +61,7 @@ export function PlayNowStage({
 
   return (
     <PetAnchor id="compete.play_now" route="/arena" label={t('compete.playNow')}>
+      <PetAnchor id="duel.find" route="/arena" subTab="quiz_battle" label={t('compete.playNow')}>
       <View style={styles.stage}>
         <View style={styles.topRow}>
           <View style={styles.eyebrowRow}>
@@ -170,6 +171,7 @@ export function PlayNowStage({
           )}
         </View>
       </View>
+      </PetAnchor>
     </PetAnchor>
   );
 }

@@ -54,6 +54,13 @@ const SUPPORT_CATEGORIES: SupportTicketPayload['category'][] = [
   'ACCOUNT',
 ];
 
+export interface PetStarterQuestItem {
+  id: string;
+  label: string;
+  done: boolean;
+  onPress: () => void;
+}
+
 export function PetBubble({
   hi,
   dark,
@@ -83,6 +90,7 @@ export function PetBubble({
   onCloseMessage,
   menuOpen,
   petName,
+  starterQuests = [],
   recommendations = [],
   quickReplies = [],
   canGuideHere = false,
@@ -135,6 +143,7 @@ export function PetBubble({
   onCloseMessage: () => void;
   menuOpen: boolean;
   petName: string;
+  starterQuests?: PetStarterQuestItem[];
   recommendations?: PetRecommendation[];
   quickReplies?: PetQuickReply[];
   canGuideHere?: boolean;
@@ -727,6 +736,67 @@ export function PetBubble({
             <AppText numeric color={ink} size={13}>
               {contextSummary}
             </AppText>
+
+            {starterQuests.length > 0 && starterQuests.some((q) => !q.done) && (
+              <View style={[styles.recBox, { backgroundColor: chipBg, borderColor: border, gap: 6 }]}>
+                <View style={styles.recTop}>
+                  <AppText color={ink} size={12} weight="bold">
+                    {hi ? 'स्टार्टर गाइड' : 'Starter Guide'}
+                  </AppText>
+                  <AppText numeric color={accentText} size={11} weight="bold">
+                    {starterQuests.filter((q) => q.done).length}/{starterQuests.length}
+                  </AppText>
+                </View>
+                <View style={{ height: 4, borderRadius: 2, backgroundColor: border, overflow: 'hidden' }}>
+                  <View
+                    style={{
+                      height: '100%',
+                      borderRadius: 2,
+                      backgroundColor: palette.amber,
+                      width: `${Math.round((starterQuests.filter((q) => q.done).length / starterQuests.length) * 100)}%`,
+                    }}
+                  />
+                </View>
+                <View style={{ gap: 2 }}>
+                  {starterQuests.map((quest) => (
+                    <Pressable
+                      key={quest.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ checked: quest.done }}
+                      onPress={quest.onPress}
+                      style={({ pressed }) => [
+                        {
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 8,
+                          paddingVertical: 4,
+                        },
+                        pressed && { opacity: 0.72 },
+                      ]}
+                    >
+                      <Ionicons
+                        name={quest.done ? 'checkmark-circle' : 'ellipse-outline'}
+                        size={15}
+                        color={quest.done ? '#047857' : muted}
+                      />
+                      <AppText
+                        size={12}
+                        weight={quest.done ? 'medium' : 'semibold'}
+                        color={quest.done ? muted : ink}
+                        style={{
+                          flex: 1,
+                          textDecorationLine: quest.done ? 'line-through' : 'none',
+                        }}
+                        numberOfLines={1}
+                      >
+                        {quest.label}
+                      </AppText>
+                      {!quest.done && <Ionicons name="chevron-forward" size={13} color={muted} />}
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {recommendations.length > 0 && (
               <View style={{ gap: 8 }}>

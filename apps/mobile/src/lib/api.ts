@@ -1,5 +1,12 @@
-import type { AuthResponse } from '@testwise/shared';
+import type {
+  AuthResponse,
+  ExamHubDto,
+  ExamHubPyqsPageDto,
+  NotebookListResponseDto,
+  NotebookPdfExportInput,
+} from '@testwise/shared';
 import Constants from 'expo-constants';
+import { Platform, Share } from 'react-native';
 import { storage } from './storage';
 
 const TOKEN_KEY = 'tw_session';
@@ -348,4 +355,181 @@ export async function api<T>(
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+// ---------- Exam Hub & Mistakes Notebook Helpers ----------
+
+export function fetchExamHub(slug: string): Promise<ExamHubDto> {
+  return api<ExamHubDto>(`/v1/exams/${encodeURIComponent(slug)}/hub`);
+}
+
+export async function toggleExamFollow(slug: string, following?: boolean): Promise<{ userFollowing: boolean }> {
+  const res = await api<{ userFollowing?: boolean; followed?: boolean; following?: boolean }>(
+    `/v1/exams/${encodeURIComponent(slug)}/follow`,
+    {
+      method: 'POST',
+      body: following !== undefined ? { following } : {},
+    },
+  );
+  return { userFollowing: Boolean(res.userFollowing ?? res.followed ?? res.following ?? following ?? true) };
+}
+
+export function fetchExamPyqs(slug: string, queryString?: string): Promise<ExamHubPyqsPageDto> {
+  const qs = queryString ? `?${queryString}` : '';
+  return api<ExamHubPyqsPageDto>(`/v1/exams/${encodeURIComponent(slug)}/pyqs${qs}`);
+}
+
+export async function fetchNotebook(queryString?: string): Promise<NotebookListResponseDto> {
+  const qs = queryString ? `?${queryString}` : '';
+  try {
+    return await api<NotebookListResponseDto>(`/v1/notebook${qs}`);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return api<NotebookListResponseDto>(`/v1/notebook/entries${qs}`);
+    }
+    throw err;
+  }
+}
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i];
+    const b = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const c = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    const triple = (a << 16) | (b << 8) | c;
+    out += chars[(triple >> 18) & 63];
+    out += chars[(triple >> 12) & 63];
+    out += i + 1 < bytes.length ? chars[(triple >> 6) & 63] : '=';
+    out += i + 2 < bytes.length ? chars[triple & 63] : '=';
+  }
+  return out;
+}
+
+function parseFilenameFromDisposition(header: string | null, fallback = 'testwise-mistakes-notebook.pdf'): string {
+  if (!header) return fallback;
+  const utf8 = header.match(/filename\*=UTF-8''([^;\s]+)/i);
+  if (utf8?.[1]) {
+    try {
+      return decodeURIComponent(utf8[1]).replace(/["/\\]/g, '');
+    } catch {
+      /* ignore malformed */
+    }
+  }
+  const plain = header.match(/filename="?([^";\n]+)"?/i);
+  if (plain?.[1]) return plain[1].trim().replace(/[/\\]/g, '');
+  return fallback;
+}
+
+function loadOptionalNativeModule<T>(moduleName: string): T | null {
+  try {
+    const dynamicRequire = Function('m', 'return typeof require === "function" ? require(m) : null') as (
+      m: string,
+    ) => T | null;
+    return dynamicRequire(moduleName);
+  } catch {
+    return null;
+  }
+}
+
+/** Downloads a branded Mistakes Notebook PDF from the server (Web Blob download + Native share sheet). */
+export async function downloadNotebookPdf(
+  payload: NotebookPdfExportInput,
+): Promise<{ filename: string; method: 'web_blob' | 'native_share' }> {
+  let token = await freshAccessToken();
+  const buildHeaders = (bearer: string | null): Record<string, string> => ({
+    accept: 'application/pdf, application/json',
+    'content-type': 'application/json',
+    'x-visitor-id': getVisitorIdSync(),
+    ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+  });
+
+  const url = `${API_URL}/v1/notebook/export/pdf`;
+  const bodyStr = JSON.stringify(payload);
+
+  let res: Response | null = null;
+  try {
+    res = await fetchWithTimeout(url, { method: 'POST', headers: buildHeaders(token), body: bodyStr });
+  } catch {
+    throw new ApiError('offline', 0);
+  }
+
+  if (res.status === 401 && tokens) {
+    const outcome = await refresh();
+    if (outcome === 'ok') {
+      token = getAccessTokenSync();
+      res = await fetchWithTimeout(url, { method: 'POST', headers: buildHeaders(token), body: bodyStr });
+    } else if (outcome === 'rejected') {
+      await clearSession();
+      onSignedOut?.();
+    } else {
+      throw new ApiError('offline', 0);
+    }
+  }
+
+  if (!res.ok) {
+    let errBody: { message?: string | string[]; code?: string } = {};
+    try {
+      errBody = await res.json();
+    } catch {
+      /* ignore non-json error */
+    }
+    const msg = Array.isArray(errBody.message) ? errBody.message.join(', ') : errBody.message ?? res.statusText;
+    throw new ApiError(msg || 'Failed to generate PDF', res.status, [], errBody.code);
+  }
+
+  const filename = parseFilenameFromDisposition(res.headers?.get?.('content-disposition') ?? null);
+
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+    return { filename, method: 'web_blob' };
+  }
+
+  const buffer = await res.arrayBuffer();
+  const base64 = arrayBufferToBase64(buffer);
+
+  interface FsModule {
+    cacheDirectory?: string | null;
+    documentDirectory?: string | null;
+    EncodingType?: { Base64?: string };
+    writeAsStringAsync?: (uri: string, content: string, options?: { encoding?: string }) => Promise<void>;
+  }
+  interface SharingModule {
+    isAvailableAsync?: () => Promise<boolean>;
+    shareAsync?: (uri: string, options?: { mimeType?: string; dialogTitle?: string; UTI?: string }) => Promise<void>;
+  }
+
+  const fs = loadOptionalNativeModule<FsModule>('expo-file-system');
+  const sharing = loadOptionalNativeModule<SharingModule>('expo-sharing');
+  const dir = fs?.cacheDirectory ?? fs?.documentDirectory;
+  if (fs?.writeAsStringAsync && dir) {
+    const fileUri = `${dir}${filename}`;
+    await fs.writeAsStringAsync(fileUri, base64, {
+      encoding: fs.EncodingType?.Base64 ?? 'base64',
+    });
+    if (sharing?.shareAsync && (!sharing.isAvailableAsync || (await sharing.isAvailableAsync()))) {
+      await sharing.shareAsync(fileUri, {
+        mimeType: 'application/pdf',
+        dialogTitle: filename,
+        UTI: 'com.adobe.pdf',
+      });
+      return { filename, method: 'native_share' };
+    }
+    await Share.share({ title: filename, url: fileUri });
+    return { filename, method: 'native_share' };
+  }
+
+  const dataUri = `data:application/pdf;base64,${base64}`;
+  await Share.share({ title: filename, url: dataUri, message: filename });
+  return { filename, method: 'native_share' };
 }

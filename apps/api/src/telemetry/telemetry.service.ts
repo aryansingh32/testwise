@@ -6,7 +6,6 @@ import type { Request, Response } from 'express';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
 import { TtlCache } from '../common/ttl-cache';
-import { istDateKey } from '../engagement/engagement.services';
 
 export const VISITOR_COOKIE = 'tw_vid';
 const VISITOR_COOKIE_MAX_AGE_MS = 365 * 86_400_000;
@@ -311,14 +310,12 @@ export class TelemetryService {
     totalActiveMs: number,
     now: Date,
   ): Promise<void> {
-    if (this.prisma.user?.update) {
-      const istToday = new Date(`${istDateKey(now)}T00:00:00.000Z`);
+    if (totalActiveMs > 0 && this.prisma.user?.update) {
       await this.prisma.user
         .update({
           where: { id: userId },
           data: {
-            lastActiveOn: istToday,
-            ...(totalActiveMs > 0 ? { totalActiveMs: { increment: BigInt(totalActiveMs) } } : {}),
+            totalActiveMs: { increment: BigInt(totalActiveMs) },
           },
         })
         .catch((e) => this.logger.warn(`Failed updating user activity stats for ${userId}: ${String(e)}`));

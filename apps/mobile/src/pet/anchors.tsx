@@ -68,6 +68,9 @@ function inferAnchorOwnerRoutes(id: string): string[] | null {
   if (known && known.size > 0) return Array.from(known);
 
   if (id.startsWith('home.')) return ['/home'];
+  if (id.startsWith('examHub.')) return ['/exams/:slug'];
+  if (id.startsWith('stakeDetail.')) return ['/duels/stake/:id'];
+  if (id.startsWith('bookings.')) return ['/duels/bookings'];
   if (id.startsWith('store.')) return ['/store'];
   if (id.startsWith('series.')) return ['/series/:slug'];
   if (id.startsWith('arena.') || id.startsWith('league.') || id.startsWith('coin.') || id.startsWith('compete.')) return ['/arena'];

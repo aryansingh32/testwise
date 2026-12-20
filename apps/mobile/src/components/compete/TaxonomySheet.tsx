@@ -136,6 +136,7 @@ export function TaxonomySheet({
 
   return (
     <PetAnchor id="compete.taxonomy" route="/arena" label={t('compete.taxonomy.title')}>
+      <PetAnchor id="duel.exams" route="/arena" label={t('compete.taxonomy.title')}>
       {compact ? (
         <FilterSlotButton
           testID="compete-taxonomy-trigger"
@@ -487,6 +488,7 @@ export function TaxonomySheet({
         </View>
         )}
       </Modal>
+      </PetAnchor>
     </PetAnchor>
   );
 }

@@ -209,9 +209,9 @@ export class NotificationScheduler implements OnModuleInit, OnModuleDestroy {
     if (this.lastStreakDay === day) return;
     this.lastStreakDay = day;
     if (!(await this.once(`streak:${day}`))) return;
-    const todayUtc = new Date(new Date().toISOString().slice(0, 10));
+    const todayIst = new Date(`${day}T00:00:00.000Z`);
     const users = await this.prisma.user.findMany({
-      where: { deletedAt: null, status: 'ACTIVE', streakDays: { gte: 1 }, lastActiveOn: { lt: todayUtc } },
+      where: { deletedAt: null, status: 'ACTIVE', streakDays: { gte: 1 }, lastActiveOn: { lt: todayIst } },
       select: { id: true, streakDays: true },
     });
     const byDays = new Map<number, string[]>();

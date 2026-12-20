@@ -29,6 +29,7 @@ import { RedisService } from '../common/redis.service';
 import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { TokensService } from '../common/tokens.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { classifyDuelMistake } from '../notebook/notebook-sync.helper';
 import { Account, LedgerService } from '../payments/ledger.service';
 import { gradeQuestionAnswer } from '../practice/intelligence.service';
 import { CompetePolicyService } from './compete-policy.service';
@@ -1505,6 +1506,15 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         secondsPerQuestion: l.duel.secondsPerQuestion,
       });
       l.playerScores.set(playerKey, (l.playerScores.get(playerKey) ?? 0) + entry.points);
+      const mistakeCategory = !correct
+        ? classifyDuelMistake({
+            timeMs,
+            secondsPerQuestion: l.duel.secondsPerQuestion,
+            questionType: q.type ?? null,
+            correctNumeric: q.correctNumeric ?? null,
+            givenNumeric: validNumeric,
+          })
+        : null;
       await this.prisma.duelAnswer
         .create({
           data: {
@@ -1517,6 +1527,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
             selectedLabels: valid ? [valid] : [],
             numericValue: validNumeric,
             isCorrect: correct,
+            mistakeCategory,
             timeMs,
             points: entry.points,
           },

@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type {
@@ -32,7 +33,11 @@ import { AppConfigService } from '../app-config/app-config.service';
 import { AuditService } from '../common/audit.service';
 import { parsePaging } from '../common/pagination';
 import { PrismaService } from '../common/prisma.service';
-import { istDateKey, istDayStart, XpService } from '../engagement/engagement.services';
+import { countAnsweredToday, istDayStart, MissionsService, touchStudyStreak, XpService } from '../engagement/engagement.services';
+import {
+  isAttemptAnswerKeyReleased,
+  isMyDuelAnswer,
+} from '../notebook/notebook-sync.helper';
 import {
   buildMasteryScopeKey,
   classifyMistake,
@@ -113,6 +118,8 @@ function mapSessionRow(
   extras?: {
     questions?: PracticeSessionQuestionDto[];
     answers?: PracticeSessionAnswerDto[];
+    xpEarned?: number;
+    answeredToday?: number;
   },
 ): PracticeSessionDto {
   const accuracy = s.answeredCount > 0 ? round1((s.correctCount / s.answeredCount) * 100) : 0;
@@ -139,6 +146,8 @@ function mapSessionRow(
     accuracy,
     startedAt: new Date(s.startedAt).toISOString(),
     completedAt: s.completedAt ? new Date(s.completedAt).toISOString() : null,
+    ...(extras?.xpEarned !== undefined ? { xpEarned: extras.xpEarned } : {}),
+    ...(extras?.answeredToday !== undefined ? { answeredToday: extras.answeredToday } : {}),
     ...(extras?.questions ? { questions: extras.questions } : {}),
     ...(extras?.answers ? { answers: extras.answers } : {}),
   };
@@ -152,6 +161,7 @@ export class PracticeService {
     private readonly xp: XpService,
     private readonly audit: AuditService,
     private readonly intelligence: IntelligenceService,
+    @Optional() private readonly missions?: MissionsService,
   ) {}
 
   private async getMultiSelectPolicy(): Promise<MultiSelectPolicy> {
@@ -516,13 +526,12 @@ export class PracticeService {
    */
   async forYou(userId: string, examIdParam?: string) {
     const now = new Date();
-    const dayStart = istDayStart(now);
+    const progCfg = await Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null);
 
     const [
       user,
       userExams,
-      practiceAnsweredToday,
-      attemptAnsweredToday,
+      answeredToday,
       resumeRow,
       dueMasteries,
       weakMasteries,
@@ -536,15 +545,7 @@ export class PracticeService {
         where: { userId },
         select: { examId: true },
       }) ?? Promise.resolve([]),
-      this.prisma.practiceAnswer?.count?.({
-        where: { userId, skipped: false, answeredAt: { gte: dayStart } },
-      }) ?? Promise.resolve(0),
-      this.prisma.attemptAnswer?.count?.({
-        where: {
-          attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] }, submittedAt: { gte: dayStart } },
-          OR: [{ selectedLabels: { isEmpty: false } }, { numericValue: { not: null } }],
-        },
-      }) ?? Promise.resolve(0),
+      countAnsweredToday(this.prisma, userId, progCfg?.dailyGoalSources, now),
       this.prisma.practiceSession?.findFirst?.({
         where: { userId, status: 'IN_PROGRESS' },
         orderBy: { startedAt: 'desc' },
@@ -579,7 +580,6 @@ export class PracticeService {
     ]);
 
     const targetExamId = examIdParam || userExams[0]?.examId || null;
-    const answeredToday = practiceAnsweredToday + attemptAnsweredToday;
     const dailyGoalQuestions = user.dailyGoalQuestions ?? 25;
 
     const topWeak = weakMasteries[0] ?? null;
@@ -1100,7 +1100,10 @@ export class PracticeService {
   /**
    * Starts a Practice Session across all 9 modes (`LEARN..CUSTOM`) using bounded 80k-safe queries.
    */
-  async createSession(userId: string, input: PracticeSessionCreateInput): Promise<PracticeSessionDto> {
+  async createSession(
+    userId: string,
+    input: PracticeSessionCreateInput & { questionIds?: string[] },
+  ): Promise<PracticeSessionDto> {
     const count = Math.min(100, Math.max(1, input.count ?? 15));
     const selectedQuestions = await this.selectQuestionsForMode(userId, input, count);
     if (selectedQuestions.length === 0) {
@@ -1197,11 +1200,12 @@ export class PracticeService {
 
   private async selectQuestionsForMode(
     userId: string,
-    input: PracticeSessionCreateInput,
+    input: PracticeSessionCreateInput & { questionIds?: string[] },
     count: number,
   ): Promise<PracticeQuestionRecord[]> {
     const baseClauses: Prisma.QuestionWhereInput[] = [PUBLISHED_QUESTION_WHERE];
-    if (input.examId) baseClauses.push(examScopeWhere(input.examId));
+    // Exam Hub explicit PYQs are already scoped by their source record, including source-only questions.
+    if (input.examId && !(input.mode === 'PYQ' && input.questionIds?.length)) baseClauses.push(examScopeWhere(input.examId));
     if (input.subjectId) baseClauses.push({ subjectId: input.subjectId });
     if (input.chapterId) baseClauses.push({ chapterId: input.chapterId });
     if (input.topicId) baseClauses.push({ topicId: input.topicId });
@@ -1227,9 +1231,30 @@ export class PracticeService {
       });
     }
 
-    // MISTAKE mode: draw previously wrong questions from PracticeAnswer & AttemptAnswer
+    if (input.questionIds?.length) {
+      const explicitIds = [...new Set(input.questionIds.filter(Boolean))].slice(0, count);
+      if (explicitIds.length === 0) return [];
+      const rows = await this.prisma.question.findMany({
+        where: { AND: [...baseClauses, { id: { in: explicitIds } }] },
+        include: PRACTICE_QUESTION_INCLUDE,
+        take: count,
+      });
+      const orderMap = new Map(explicitIds.map((id, idx) => [id, idx]));
+      return [...rows]
+        .sort((a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999))
+        .slice(0, count);
+    }
+
+    // MISTAKE mode: draw previously wrong questions from NotebookEntry, PracticeAnswer,
+    // released AttemptAnswer (strictly gated by answerKeyPolicy), and teammate-aware DuelAnswer.
     if (input.mode === 'MISTAKE') {
-      const [wrongPractice, wrongAttempt] = await Promise.all([
+      const [notebookWrong, wrongPractice, wrongAttempt, wrongDuel] = await Promise.all([
+        this.prisma.notebookEntry?.findMany?.({
+          where: { userId, status: { in: ['UNRESOLVED', 'NEEDS_REVIEW'] } },
+          orderBy: { lastWrongAt: 'desc' },
+          take: count * 3,
+          select: { questionId: true },
+        }) ?? Promise.resolve([]),
         this.prisma.practiceAnswer?.findMany?.({
           where: { userId, isCorrect: false },
           orderBy: { answeredAt: 'desc' },
@@ -1243,10 +1268,80 @@ export class PracticeService {
           },
           orderBy: { updatedAt: 'desc' },
           take: count * 3,
-          select: { questionId: true },
+          select: {
+            questionId: true,
+            attempt: {
+              select: {
+                tournamentId: true,
+                test: { select: { answerKeyPolicy: true } },
+                tournament: { select: { status: true, endsAt: true } },
+              },
+            },
+          },
+        }) ?? Promise.resolve([]),
+        this.prisma.duelAnswer?.findMany?.({
+          where: {
+            isCorrect: false,
+            duel: { status: 'FINISHED' },
+            OR: [
+              { userId },
+              {
+                userId: null,
+                duel: {
+                  OR: [
+                    { playerAId: userId },
+                    { playerBId: userId },
+                    { participants: { some: { userId } } },
+                  ],
+                },
+              },
+            ],
+          },
+          orderBy: { createdAt: 'desc' },
+          take: count * 3,
+          select: {
+            side: true,
+            userId: true,
+            playerKey: true,
+            questionIndex: true,
+            questionId: true,
+            duel: {
+              select: {
+                teamSize: true,
+                playerAId: true,
+                playerBId: true,
+                questionSnapshots: true,
+                paper: true,
+              },
+            },
+          },
         }) ?? Promise.resolve([]),
       ]);
-      const wrongIds = [...new Set([...wrongPractice.map((r) => r.questionId), ...wrongAttempt.map((r) => r.questionId)])];
+
+      const wrongIdSet = new Set<string>();
+      for (const ne of notebookWrong) {
+        if (ne.questionId) wrongIdSet.add(ne.questionId);
+      }
+      for (const pa of wrongPractice) {
+        if (pa.questionId) wrongIdSet.add(pa.questionId);
+      }
+      for (const aa of wrongAttempt) {
+        if (!aa.questionId || !aa.attempt?.test) continue;
+        if (!isAttemptAnswerKeyReleased(aa.attempt, aa.attempt.test.answerKeyPolicy)) continue;
+        wrongIdSet.add(aa.questionId);
+      }
+      for (const da of wrongDuel) {
+        if (!da.duel || !isMyDuelAnswer(da, userId)) continue;
+        const snaps = (Array.isArray(da.duel.questionSnapshots) && da.duel.questionSnapshots.length > 0
+          ? da.duel.questionSnapshots
+          : Array.isArray(da.duel.paper)
+            ? da.duel.paper
+            : []) as Array<{ id?: string }>;
+        const qId = da.questionId ?? snaps[da.questionIndex]?.id ?? null;
+        if (qId) wrongIdSet.add(qId);
+      }
+
+      const wrongIds = [...wrongIdSet];
       if (wrongIds.length === 0) return [];
       const rows = await this.prisma.question.findMany({
         where: { AND: [...baseClauses, { id: { in: wrongIds } }] },
@@ -1511,7 +1606,22 @@ export class PracticeService {
         answeredAt: new Date(a.answeredAt).toISOString(),
       }));
 
-    return mapSessionRow(session, { questions, answers });
+    let xpEarned: number | undefined;
+    let answeredToday: number | undefined;
+    if (isCompleted) {
+      const progCfg = await Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null);
+      const [xpAgg, unifiedAnsweredToday] = await Promise.all([
+        this.prisma.xpEvent?.aggregate?.({
+          where: { userId, refId: session.id, reason: { in: ['practice_session', 'practice_correct'] } },
+          _sum: { amount: true },
+        }) ?? Promise.resolve({ _sum: { amount: 0 } }),
+        countAnsweredToday(this.prisma, userId, progCfg?.dailyGoalSources),
+      ]);
+      xpEarned = xpAgg._sum.amount ?? 0;
+      answeredToday = unifiedAnsweredToday;
+    }
+
+    return mapSessionRow(session, { questions, answers, xpEarned, answeredToday });
   }
 
   /**
@@ -1964,26 +2074,25 @@ export class PracticeService {
 
     const now = new Date();
     const dayStart = istDayStart(now);
-    const todayIst = new Date(`${istDateKey(now)}T00:00:00.000Z`);
+    const progCfg = await Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null);
 
     if (session.status === 'COMPLETED') {
-      const [xpAgg, user, fullSession] = await Promise.all([
-        this.prisma.xpEvent?.aggregate?.({
-          where: { userId, refId: session.id, reason: { in: ['practice_session', 'practice_correct'] } },
-          _sum: { amount: true },
-        }) ?? Promise.resolve({ _sum: { amount: 0 } }),
+      const [user, fullSession] = await Promise.all([
         this.prisma.user.findUniqueOrThrow({
           where: { id: userId },
           select: { dailyGoalQuestions: true, streakDays: true },
         }),
         this.getSession(sessionId, userId),
       ]);
+      const answeredToday =
+        fullSession.answeredToday ?? (await countAnsweredToday(this.prisma, userId, progCfg?.dailyGoalSources, now));
       return {
         session: fullSession,
-        xpEarned: xpAgg._sum.amount ?? 0,
+        xpEarned: fullSession.xpEarned ?? 0,
         mistakeBreakdown: this.computeMistakeBreakdown(session.answers),
         streakDays: user.streakDays,
         dailyGoalQuestions: user.dailyGoalQuestions ?? 25,
+        answeredToday,
       };
     }
 
@@ -2114,6 +2223,31 @@ export class PracticeService {
         },
       });
 
+      if (session.mode === 'MISTAKE') {
+        const correctAnswers = validAnswers.filter((answer) => !answer.skipped && answer.isCorrect === true);
+        const entries = await tx.notebookEntry.findMany({
+          where: { userId, dismissedAt: null, questionId: { in: correctAnswers.map((answer) => answer.questionId) } },
+          select: { id: true, questionId: true, sourceMode: true, examId: true },
+        });
+        const answerByQuestion = new Map(correctAnswers.map((answer) => [answer.questionId, answer]));
+        for (const entry of entries) {
+          const answer = answerByQuestion.get(entry.questionId)!;
+          const recorded = await tx.notebookOccurrence.createMany({
+            data: [{ entryId: entry.id, sourceType: 'PRACTICE_ANSWER', sourceRefId: answer.id,
+              sourceMode: entry.sourceMode, sourceLabelEn: 'Notebook revision', sourceLabelHi: 'नोटबुक पुनरावृत्ति',
+              examId: entry.examId, selectedLabels: answer.selectedLabels, numericValue: answer.numericValue,
+              isCorrect: true, occurredAt: answer.answeredAt }],
+            skipDuplicates: true,
+          });
+          if (!recorded.count) continue;
+          await tx.notebookEntry.updateMany({
+            where: { id: entry.id, dismissedAt: null, lastWrongAt: { lte: answer.answeredAt } },
+            data: { status: 'MASTERED', masteredAt: now, lastReviewedAt: now,
+              reattemptCount: { increment: 1 }, reattemptCorrectCount: { increment: 1 } },
+          });
+        }
+      }
+
       let awardedTotal = 0;
       const gradedCount = correctCount + wrongCount;
       if (gradedCount > 0) {
@@ -2143,35 +2277,23 @@ export class PracticeService {
         }
 
         // Update daily streak (IST day)
-        const userRow = await tx.user.findUniqueOrThrow({
-          where: { id: userId },
-          select: { lastActiveOn: true, streakDays: true },
-        });
-        const last = userRow.lastActiveOn;
-        if (!last || new Date(last).getTime() !== todayIst.getTime()) {
-          const yesterday = new Date(todayIst.getTime() - 86_400_000);
-          const streakDays =
-            last && new Date(last).getTime() === yesterday.getTime() ? userRow.streakDays + 1 : 1;
-          await tx.user.update({
-            where: { id: userId },
-            data: { lastActiveOn: todayIst, streakDays },
-          });
-        }
+        await touchStudyStreak(tx, userId, now);
       }
 
       return awardedTotal;
     });
 
-    const [fullSession, userAfter, practiceAnsweredToday] = await Promise.all([
+    await this.missions?.forUser(userId).catch(() => undefined);
+
+    const [fullSession, userAfter] = await Promise.all([
       this.getSession(sessionId, userId),
       this.prisma.user.findUniqueOrThrow({
         where: { id: userId },
         select: { dailyGoalQuestions: true, streakDays: true },
       }),
-      this.prisma.practiceAnswer?.count?.({
-        where: { userId, skipped: false, answeredAt: { gte: dayStart } },
-      }) ?? Promise.resolve(0),
     ]);
+    const answeredToday =
+      fullSession.answeredToday ?? (await countAnsweredToday(this.prisma, userId, progCfg?.dailyGoalSources, now));
 
     return {
       session: fullSession,
@@ -2179,7 +2301,7 @@ export class PracticeService {
       mistakeBreakdown: this.computeMistakeBreakdown(validAnswers),
       streakDays: userAfter.streakDays,
       dailyGoalQuestions: userAfter.dailyGoalQuestions ?? 25,
-      answeredToday: practiceAnsweredToday,
+      answeredToday,
     };
   }
 

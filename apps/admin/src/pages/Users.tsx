@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { formatRupees } from '@testwise/shared';
+import { computeLevelProgress, formatRupees, resolveCompetitiveTier } from '@testwise/shared';
+import { CareerLevelBadge, CompetitiveTierBadge, safeHexColor, useProgressionConfig } from '../components/ProgressionBadges';
 import { Badge, Button, Empty, ErrorBox, Field, fmtDate, Modal, PageHeader, Pager, QueryNotice, SearchBar, statusTone, Table, Textarea } from '../components/ui';
 import {
   api,
@@ -18,6 +19,8 @@ import {
 interface UserRow {
   id: string; email: string | null; displayName: string; audience: string | null; classLevel: number | null;
   language: string; status: string; authProvider: string; onboardedAt: string | null; createdAt: string; streakDays: number;
+  xp?: number | null; duelRating?: number | null; highestDuelRating?: number | null;
+  duelWins?: number | null; duelLosses?: number | null; duelDraws?: number | null; duelStreak?: number | null;
   deletedAt?: string | null;
 }
 
@@ -57,6 +60,7 @@ export function UsersPage() {
   const [q, setQ] = useState(params.get('q') ?? '');
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
+  const { progression, tiers, xpPerLevel, tierOpts } = useProgressionConfig();
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ['users', q, page],
     queryFn: () => api<{ items: UserRow[]; total: number; page: number; pageSize: number }>(`/v1/admin/users?${new URLSearchParams({ q, page: String(page) })}`),
@@ -80,22 +84,49 @@ export function UsersPage() {
         <Empty>No students found.</Empty>
       ) : (
         <>
-          <Table head={['Student', 'Profile', 'Language', 'Sign-in', 'Status', 'Joined']}>
-            {data.items.map((u) => (
-              <tr key={u.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3">
-                  <button type="button" onClick={() => setOpenId(u.id)} className="text-left hover:underline focus-visible:outline-brand-700">
-                    <p className="font-semibold">{u.displayName}</p>
-                    <p className="text-xs text-gray-500">{u.email ?? '—'}</p>
-                  </button>
-                </td>
-                <td className="px-4 py-3 text-xs">{u.audience === 'SCHOOL' ? `School · Class ${u.classLevel}` : u.audience === 'EXAM' ? 'Exam aspirant' : <span className="text-gray-500">Not onboarded</span>}</td>
-                <td className="px-4 py-3 text-xs">{u.language}</td>
-                <td className="px-4 py-3 text-xs">{u.authProvider}</td>
-                <td className="px-4 py-3"><Badge tone={statusTone(u.status)}>{u.status}</Badge></td>
-                <td className="px-4 py-3 text-xs text-gray-500">{fmtDate(u.createdAt)}</td>
-              </tr>
-            ))}
+          <Table head={['Student', 'Profile', 'Level & Competitive Rank', 'Language', 'Sign-in', 'Status', 'Joined']}>
+            {data.items.map((u) => {
+              const hasXp = typeof u.xp === 'number';
+              const hasRating = typeof u.duelRating === 'number';
+              const levelProg = hasXp ? computeLevelProgress(u.xp!, xpPerLevel, progression.levelTitles) : null;
+              const tierProg = hasRating ? resolveCompetitiveTier(u.duelRating!, tiers, tierOpts) : null;
+              return (
+                <tr key={u.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    <button type="button" onClick={() => setOpenId(u.id)} className="text-left hover:underline focus-visible:outline-brand-700">
+                      <p className="font-semibold">{u.displayName}</p>
+                      <p className="text-xs text-gray-500">{u.email ?? '—'}</p>
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 text-xs">{u.audience === 'SCHOOL' ? `School · Class ${u.classLevel}` : u.audience === 'EXAM' ? 'Exam aspirant' : <span className="text-gray-500">Not onboarded</span>}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
+                      {levelProg && <CareerLevelBadge progress={levelProg} />}
+                      {tierProg && <CompetitiveTierBadge tier={tierProg} />}
+                      {hasXp && (
+                        <span className="font-mono text-slate-600 dark:text-slate-300">
+                          {u.xp!.toLocaleString('en-IN')} XP
+                        </span>
+                      )}
+                      <Badge tone={u.streakDays > 0 ? 'amber' : 'gray'}>{u.streakDays}d streak</Badge>
+                      {!hasXp && !hasRating && (
+                        <button
+                          type="button"
+                          onClick={() => setOpenId(u.id)}
+                          className="text-[11px] font-semibold text-brand-700 hover:underline"
+                        >
+                          View XP &amp; rank
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-xs">{u.language}</td>
+                  <td className="px-4 py-3 text-xs">{u.authProvider}</td>
+                  <td className="px-4 py-3"><Badge tone={statusTone(u.status)}>{u.status}</Badge></td>
+                  <td className="px-4 py-3 text-xs text-gray-500">{fmtDate(u.createdAt)}</td>
+                </tr>
+              );
+            })}
           </Table>
           <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
         </>
@@ -109,6 +140,7 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [reason, setReason] = useState('');
   const canAnalytics = can('analytics.read');
+  const { progression, tiers, startingRating, xpPerLevel, tierOpts } = useProgressionConfig();
 
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ['user', id],
@@ -180,8 +212,64 @@ function UserDetail({ id, onClose }: { id: string; onClose: () => void }) {
             <Info k="Streak" v={`${data.streakDays} days`} />
           </div>
           <div><p className="mb-1 text-xs font-semibold text-gray-500">Target exams</p><p className="break-words">{data.exams.map((e) => e.exam.nameEn).join(', ') || '—'}</p></div>
+          {(() => {
+            const levelProgress = computeLevelProgress(data.xp ?? 0, xpPerLevel, progression.levelTitles);
+            const resolvedRating = data.duelRating ?? startingRating;
+            const tierProgress = resolveCompetitiveTier(resolvedRating, tiers, tierOpts);
+            return (
+              <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2 dark:border-slate-700 dark:bg-slate-800/40">
+                <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#142039]">
+                  <p className="mb-1.5 text-xs font-semibold text-gray-500">Career Level &amp; Title</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CareerLevelBadge progress={levelProgress} showHindi />
+                    <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums dark:text-slate-200">
+                      {levelProgress.xp.toLocaleString('en-IN')} XP
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(4, levelProgress.progressPct))}%`,
+                        backgroundColor: safeHexColor(levelProgress.badgeColor),
+                      }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                    {levelProgress.xpIntoLevel}/{levelProgress.xpForNext} XP ({levelProgress.progressPct}%)
+                    {levelProgress.nextTitleEn ? ` · Next: ${levelProgress.nextTitleEn}` : ' · Peak title'}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#142039]">
+                  <p className="mb-1.5 text-xs font-semibold text-gray-500">Competitive Tier &amp; Division</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <CompetitiveTierBadge tier={tierProgress} showRating showHindi />
+                    <span className="font-mono text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                      Peak {data.highestDuelRating ?? resolvedRating}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.min(100, Math.max(4, tierProgress.progressPct))}%`,
+                        backgroundColor: safeHexColor(tierProgress.color),
+                      }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-slate-600 tabular-nums dark:text-slate-300">
+                    W/L/D {data.duelWins ?? 0}/{data.duelLosses ?? 0}/{data.duelDraws ?? 0} · Duel streak {data.duelStreak ?? 0}
+                    {tierProgress.nextLabel && tierProgress.pointsToNext !== null
+                      ? ` · +${tierProgress.pointsToNext} to ${tierProgress.nextLabel}`
+                      : ' · Peak tier'}
+                  </p>
+                </div>
+              </div>
+            );
+          })()}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Info k="XP" v={String(data.xp)} />
+            <Info k="XP" v={data.xp.toLocaleString('en-IN')} />
             <Info k="Tests taken" v={String(data.attempts.filter((a) => a.status !== 'IN_PROGRESS').length)} />
             <Info k="Orders" v={String(data.orders.length)} />
             <Info k="Total Active Time on App" v={formatDurationHms(totalActiveMs)} />

@@ -449,14 +449,16 @@ export function BattleLobbyStage({
               </AppText>
             </View>
           )}
-          <AppText
-            weight="extrabold"
-            size={compact ? 22 : 26}
-            color="#FFFFFF"
-            style={{ textAlign: 'center', letterSpacing: -0.4 }}
-          >
-            {headline}
-          </AppText>
+          <PetAnchor id="duel.intro.title">
+            <AppText
+              weight="extrabold"
+              size={compact ? 22 : 26}
+              color="#FFFFFF"
+              style={{ textAlign: 'center', letterSpacing: -0.4 }}
+            >
+              {headline}
+            </AppText>
+          </PetAnchor>
           {phase !== 'intro' && (
             <AppText size={14} color="#CBD5E1" style={{ textAlign: 'center', maxWidth: 440 }}>
               {statusLine}
@@ -496,7 +498,7 @@ export function BattleLobbyStage({
 
         {/* Floodlit Duel Stage (1vs1 OR Multi-Player Team A vs Team B) */}
         <PetAnchor
-          id={phase === 'intro' ? 'duel.intro.players' : 'duel.waiting'}
+          id={phase === 'intro' ? 'duel.intro.vs' : 'duel.waiting'}
           style={{ alignSelf: 'stretch' }}
         >
           {isTeamMode ? (
@@ -741,7 +743,7 @@ export function BattleLobbyStage({
 
         {/* VS Countdown Beat OR Stepped Telemetry Rail */}
         {phase === 'intro' ? (
-          <PetAnchor id="duel.intro.countdown">
+          <PetAnchor id="duel.intro.timer">
             <View style={styles.countdownWrap}>
               <Animated.View style={{ transform: [{ scale: countdownScale }] }}>
                 <AppText numeric weight="extrabold" size={64} color={palette.amber}>

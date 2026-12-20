@@ -221,7 +221,7 @@ function SessionStack() {
       </Stack.Protected>
       <Stack.Protected guard={!!user?.onboarded}>
         <Stack.Screen name="(tabs)" options={{ animation: reduced ? 'none' : 'fade' }} />
-        {STUDENT_ROUTES.map((name) => <Stack.Screen key={name} name={name} options={name.startsWith('exam/') || name === 'duels/play' ? { gestureEnabled: false, animation: reduced ? 'none' : 'fade' } : undefined} />)}
+        {STUDENT_ROUTES.map((name) => <Stack.Screen key={name} name={name} options={name === 'exam/[attemptId]' || name === 'duels/play' ? { gestureEnabled: false, animation: reduced ? 'none' : 'fade' } : undefined} />)}
       </Stack.Protected>
     </Stack>
   );

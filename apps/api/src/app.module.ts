@@ -51,7 +51,8 @@ import { AdminConfigController, PublicConfigController } from './app-config/app-
 import { AppConfigService } from './app-config/app-config.service';
 import { AuthController, MeController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
-import { AdminTaxonomyController, CatalogController } from './catalog/catalog.controller';
+import { AdminTaxonomyController, CatalogController, OptionalJwtAuthGuard } from './catalog/catalog.controller';
+import { ExamHubService } from './catalog/exam-hub.service';
 import { AdminCmsController, HomeController } from './cms/cms.controller';
 import { AdminAuthGuard, UserAuthGuard } from './common/auth.guards';
 import { AuditService } from './common/audit.service';
@@ -68,6 +69,7 @@ import { ImportService } from './questions/import.service';
 import { AdminQuestionsController } from './questions/questions.controller';
 import { QuestionsService } from './questions/questions.service';
 import { PracticeModule } from './practice/practice.module';
+import { NotebookModule } from './notebook/notebook.module';
 import { AdminTournamentsController, TournamentsController } from './tournaments/tournaments.controller';
 import { TournamentsService } from './tournaments/tournaments.service';
 import { AdminWalletController, WalletController } from './wallet/wallet.controller';
@@ -195,15 +197,16 @@ class IdentityModule {}
 })
 class AdminModule {}
 
-@Module({
-  controllers: [CatalogController, AdminTaxonomyController, AdminQuestionsController, ImportJobsController],
-  providers: [QuestionsService, ImportService, ImportJobsService],
-  exports: [QuestionsService, ImportService, ImportJobsService],
-})
-class ContentModule {}
-
 @Module({ imports: [CompetitionModule], controllers: [TournamentsController, AdminTournamentsController], providers: [TournamentsService], exports: [TournamentsService] })
 class TournamentsModule {}
+
+@Module({
+  imports: [CompetitionModule, TournamentsModule, DuelsModule, PracticeModule],
+  controllers: [CatalogController, AdminTaxonomyController, AdminQuestionsController, ImportJobsController],
+  providers: [ExamHubService, OptionalJwtAuthGuard, QuestionsService, ImportService, ImportJobsService],
+  exports: [ExamHubService, QuestionsService, ImportService, ImportJobsService],
+})
+class ContentModule {}
 
 @Module({ imports: [TournamentsModule, CompetitionModule, DuelsModule], controllers: [HomeController, AdminCmsController] })
 class CmsModule {}
@@ -237,6 +240,7 @@ if (throttlerRedis) {
     AdminModule,
     ContentModule,
     PracticeModule,
+    NotebookModule,
     TournamentsModule,
     CmsModule,
     AiModule,

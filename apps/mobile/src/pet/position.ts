@@ -51,7 +51,7 @@ export function dockPosition(
   hasNavRail = false,
 ) {
   const leftMargin = hasNavRail && width >= 768 ? 120 : 8;
-  const bottomMargin = width < 768 ? 80 : 20;
+  const bottomMargin = width < 768 ? 84 : 20;
   return { x: left ? leftMargin : width - size - 8, y: Math.max(12, height - bottom - bottomMargin - size) };
 }
 
@@ -91,8 +91,8 @@ export function hidingStartX(width: number, size: number, leftEdge = false, left
 
 /** Safe vertical positions along left or right viewport edges across all 5 peek zones. */
 export function peekZoneY(zone: PetPeekZone, height: number, size: number, topInset = 0, bottomInset = 0) {
-  const minTop = Math.max(topInset + (height >= 640 ? 180 : 96), height >= 640 ? 180 : 96);
-  const lower = Math.max(minTop, height - bottomInset - 80 - size);
+  const minTop = Math.max(topInset + (height >= 640 ? 188 : 116), height >= 640 ? 188 : 116);
+  const lower = Math.max(minTop, height - bottomInset - (height >= 640 ? 84 : 76) - size);
   if (zone === 'upper-right' || zone === 'upper-left') return minTop;
   if (zone === 'middle-right' || zone === 'middle-left') {
     return Math.max(minTop, Math.min(lower - 12, Math.round((height - size) * 0.43)));
@@ -121,7 +121,7 @@ export function beside(
   const minVisible = mobile ? 48 : size;
   const minLeftEdge = mobile ? 8 - (size - 52) : isNavAnchor ? 0 : hasNavRail ? 120 : 8;
   const bottomLimit = height - bottomInset - (mobile ? 84 : 24) - size;
-  const minTop = Math.max(8, topInset + 4);
+  const minTop = Math.max(8, isNavAnchor || rect.y < topInset + 64 ? topInset + 4 : topInset + 68);
 
   const alignHandY = (side: 'left' | 'right') => {
     const seq = side === 'left' ? 'Pointing_Left' : 'Pointing_Right';

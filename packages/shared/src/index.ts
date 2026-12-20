@@ -14,3 +14,5 @@ export * from './paid-duels';
 
 export * from './pet';
 export * from './enterprise';
+export * from './ecosystem';
+export * from './progression';

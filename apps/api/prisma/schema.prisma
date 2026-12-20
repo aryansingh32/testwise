@@ -126,6 +126,8 @@ model User {
   duelBookingAttempts  DuelBookingAttempt[]
   duelParticipants     DuelParticipant[]
   tournamentSlots      TournamentSlot[]
+  notebookEntries      NotebookEntry[]
+  notebookState        NotebookUserState?
 
   @@index([createdAt])
   @@index([xp(sort: Desc), createdAt])
@@ -200,33 +202,44 @@ enum ExamCategory {
 }
 
 model Exam {
-  id        String       @id @default(cuid())
-  slug      String       @unique
-  nameEn    String
-  nameHi    String?
-  category  ExamCategory
-  icon      String       @default("book")
-  color     String       @default("#F59E0B")
-  sortOrder Int          @default(0)
-  active    Boolean      @default(true)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id            String       @id @default(cuid())
+  slug          String       @unique
+  nameEn        String
+  nameHi        String?
+  category      ExamCategory
+  icon          String       @default("book")
+  color         String       @default("#F59E0B")
+  taglineEn     String?
+  taglineHi     String?
+  descriptionEn String?
+  descriptionHi String?
+  imageUrl      String?
+  heroColor     String?
+  featured      Boolean      @default(false)
+  hubConfig     Json?
+  sortOrder     Int          @default(0)
+  active        Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
-  users            UserExam[]
-  questions        Question[]
-  tournaments      Tournament[]
-  tests            Test[]
-  series           TestSeries[]
-  discountEvents   StoreDiscountEvent[]
-  examSubjects     ExamSubject[]
-  syllabusNodes    ExamSyllabusNode[]
-  classifications  QuestionClassification[]
-  topicMasteries   UserTopicMastery[]
-  practiceSessions PracticeSession[]
-  duels            Duel[]
-  duelCategories   DuelCategory[]
-  duelOffers       DuelOffer[]
-  dailyChallenges  DailyChallenge[]
+  users               UserExam[]
+  questions           Question[]
+  tournaments         Tournament[]
+  tests               Test[]
+  series              TestSeries[]
+  discountEvents      StoreDiscountEvent[]
+  examSubjects        ExamSubject[]
+  syllabusNodes       ExamSyllabusNode[]
+  classifications     QuestionClassification[]
+  topicMasteries      UserTopicMastery[]
+  practiceSessions    PracticeSession[]
+  duels               Duel[]
+  duelCategories      DuelCategory[]
+  duelOffers          DuelOffer[]
+  dailyChallenges     DailyChallenge[]
+  banners             Banner[]
+  notebookEntries     NotebookEntry[]
+  notebookOccurrences NotebookOccurrence[]
 }
 
 model Subject {
@@ -613,6 +626,7 @@ model Question {
   practiceAnswers    PracticeAnswer[]
   bookmarks          UserQuestionBookmark[]
   exposures          QuestionExposure[]
+  notebookEntries    NotebookEntry[]
 
   @@index([status])
   @@index([examId, subjectId, difficulty])
@@ -1241,6 +1255,7 @@ enum BannerPlacement {
   EVENT_AD
   HERO_CAROUSEL
   STORE_CAROUSEL
+  EXAM_HUB
 }
 
 model Banner {
@@ -1259,21 +1274,33 @@ model Banner {
   placement          BannerPlacement @default(HOME_CAROUSEL)
   interactiveOverlay Json?
   linkType           BannerLinkType  @default(NONE)
-  linkTarget String?
-  sortOrder  Int            @default(0)
-  active     Boolean        @default(true)
-  startsAt   DateTime?
-  endsAt     DateTime?
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
+  linkTarget         String?
+  examId             String?
+  sortOrder          Int             @default(0)
+  active             Boolean         @default(true)
+  startsAt           DateTime?
+  endsAt             DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  exam Exam? @relation(fields: [examId], references: [id], onDelete: SetNull)
+
+  @@index([placement, active, examId])
 }
 
 model HomeSection {
-  key       String  @id
-  titleEn   String
-  titleHi   String?
-  enabled   Boolean @default(true)
-  sortOrder Int     @default(0)
+  key           String  @id
+  titleEn       String
+  titleHi       String?
+  subtitleEn    String?
+  subtitleHi    String?
+  ctaLabelEn    String?
+  ctaLabelHi    String?
+  layoutVariant String  @default("AUTO")
+  maxItems      Int?
+  config        Json?
+  enabled       Boolean @default(true)
+  sortOrder     Int     @default(0)
 }
 
 // ---------------------------------------------------------------- Config & audit
@@ -3874,4 +3901,95 @@ model MatchmakingQueueEntry {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([status, examId, subjectId, joinedAt])
+}
+
+// ---------------------------------------------------------------- Mistakes Notebook
+
+enum NotebookSourceMode {
+  PRACTICE
+  QUIZ_BATTLE
+  STAKE_DUEL
+  TEST_WAR
+  TEST_SERIES
+  MOCK
+  PYQ
+  MANUAL
+}
+
+enum NotebookEntryStatus {
+  UNRESOLVED
+  NEEDS_REVIEW
+  MASTERED
+}
+
+model NotebookEntry {
+  id                    String              @id @default(cuid())
+  userId                String
+  questionId            String
+  chapterKey            String
+  customSection         String?
+  sourceMode            NotebookSourceMode
+  examId                String?
+  subjectId             String?
+  chapterId             String?
+  topicId               String?
+  subtopicId            String?
+  mistakeCategory       MistakeCategory?
+  status                NotebookEntryStatus @default(UNRESOLVED)
+  bookmarked            Boolean             @default(false)
+  highlighted           Boolean             @default(false)
+  personalNote          String?
+  tags                  String[]            @default([])
+  wrongCount            Int                 @default(1)
+  reattemptCount        Int                 @default(0)
+  reattemptCorrectCount Int                 @default(0)
+  lastWrongAt           DateTime            @default(now())
+  lastReviewedAt        DateTime?
+  masteredAt            DateTime?
+  dismissedAt           DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question    Question             @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  exam        Exam?                @relation(fields: [examId], references: [id], onDelete: SetNull)
+  occurrences NotebookOccurrence[]
+
+  @@unique([userId, questionId])
+  @@index([userId, status, lastWrongAt])
+  @@index([userId, examId, status])
+  @@index([userId, subjectId, chapterId])
+  @@index([userId, sourceMode])
+}
+
+model NotebookOccurrence {
+  id              String             @id @default(cuid())
+  entryId         String
+  sourceType      String
+  sourceRefId     String
+  sourceMode      NotebookSourceMode
+  sourceLabelEn   String
+  sourceLabelHi   String?
+  examId          String?
+  selectedLabels  String[]           @default([])
+  numericValue    Float?
+  isCorrect       Boolean            @default(false)
+  mistakeCategory MistakeCategory?
+  occurredAt      DateTime           @default(now())
+
+  entry NotebookEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  exam  Exam?         @relation(fields: [examId], references: [id], onDelete: SetNull)
+
+  @@unique([entryId, sourceType, sourceRefId])
+  @@index([entryId, occurredAt])
+}
+
+model NotebookUserState {
+  userId         String   @id
+  lastChapterKey String?
+  lastEntryId    String?
+  lastFilters    Json?
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

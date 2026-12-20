@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { PetHelpButton } from '../../pet/PetProvider';
+import { useLocalized } from '../../lib/format';
+import { resolveTierInk, resolveUserLevel, resolveUserTier } from '../../lib/progression';
 import { useSession } from '../../lib/session';
 import { obsidian, palette, radius } from '../../theme/tokens';
 import { CoinIcon, fmtCoins } from '../Wallet';
@@ -18,7 +20,8 @@ interface CompeteHeaderProps {
 
 export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteHeaderProps) {
   const { t } = useTranslation();
-  const { config } = useSession();
+  const L = useLocalized();
+  const { config, user, language } = useSession();
 
   const walletCfg = config?.['wallet.settings'];
   const ageCfg = config?.['policy.age'];
@@ -33,10 +36,19 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
       (!elig?.isMinor || walletCfg?.minorTopUpAllowed || !ageCfg?.ageVerificationEnabled),
   );
 
-  const ratingVal = Number.isFinite(profile?.rating) ? profile!.rating : 1200;
-  const divisionName = profile?.tier?.name || 'Bronze';
-  const rawTierColor = profile?.tier?.color || palette.amber;
-  const divisionColor = rawTierColor.toLowerCase() === '#b45309' ? '#FDBA74' : rawTierColor;
+  const ratingVal = Number.isFinite(profile?.rating)
+    ? profile!.rating
+    : config?.['duels.settings']?.startingRating ?? 1200;
+  const resolvedTier = resolveUserTier(ratingVal, config, profile?.rank ?? null);
+  const divisionName =
+    language === 'HI'
+      ? profile?.tier?.displayLabelHi || resolvedTier.displayLabelHi
+      : profile?.tier?.displayLabel || resolvedTier.displayLabel;
+  const divisionColor = resolveTierInk(profile?.tier?.color || resolvedTier.color, true);
+  const nextLabel = language === 'HI' ? resolvedTier.nextLabelHi : resolvedTier.nextLabel;
+  const levelProg = resolveUserLevel(user?.xp ?? 0, config);
+  const levelTitle = language === 'HI' ? levelProg.titleHi : levelProg.titleEn;
+  const activeSeason = bootstrap?.activeSeason;
   const streakVal = Number.isFinite(profile?.streak) ? profile!.streak : 0;
 
   return (
@@ -61,31 +73,33 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
         <View style={styles.actionsRow}>
           {hubCfg?.cosmeticsEnabled !== false && walletCfg?.enabled !== false && (
             <PetAnchor id="compete.wallet" route="/arena" label={t('common.coins')}>
-              <View style={styles.walletGroup}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Open Wallet"
-                  onPress={() => router.push('/wallet')}
-                  style={({ pressed }) => [styles.coinBtn, pressed && { opacity: 0.78 }]}
-                >
-                  <CoinIcon size={16} />
-                  <AppText numeric weight="extrabold" size={13} color="#FFFFFF" numberOfLines={1}>
-                    {wallet?.available && typeof wallet.totalCoins === 'number'
-                      ? fmtCoins(wallet.totalCoins)
-                      : '—'}
-                  </AppText>
-                </Pressable>
-                {canTopUp && (
+              <PetAnchor id="coin.balance" route="/arena" label={t('common.coins')}>
+                <View style={styles.walletGroup}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={t('compete.topUp')}
-                    onPress={() => router.push('/wallet/topup?returnTo=/arena')}
-                    style={({ pressed }) => [styles.topUpBtn, pressed && { opacity: 0.78 }]}
+                    accessibilityLabel="Open Wallet"
+                    onPress={() => router.push('/wallet')}
+                    style={({ pressed }) => [styles.coinBtn, pressed && { opacity: 0.78 }]}
                   >
-                    <Ionicons name="add" size={16} color={palette.ink} />
+                    <CoinIcon size={16} />
+                    <AppText numeric weight="extrabold" size={13} color="#FFFFFF" numberOfLines={1}>
+                      {wallet?.available && typeof wallet.totalCoins === 'number'
+                        ? fmtCoins(wallet.totalCoins)
+                        : '—'}
+                    </AppText>
                   </Pressable>
-                )}
-              </View>
+                  {canTopUp && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('compete.topUp')}
+                      onPress={() => router.push('/wallet/topup?returnTo=/arena')}
+                      style={({ pressed }) => [styles.topUpBtn, pressed && { opacity: 0.78 }]}
+                    >
+                      <Ionicons name="add" size={16} color={palette.ink} />
+                    </Pressable>
+                  )}
+                </View>
+              </PetAnchor>
             </PetAnchor>
           )}
           <PetHelpButton dark label={!compactWidth} />
@@ -95,7 +109,7 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
       <View style={styles.metaRow}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${divisionName} ${ratingVal} rating details`}
+          accessibilityLabel={`${divisionName} ${ratingVal} RP rating details`}
           onPress={onOpenStats}
           style={({ pressed }) => [styles.ratingPill, pressed && { opacity: 0.8 }]}
         >
@@ -105,8 +119,19 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
           </AppText>
           <View style={styles.dotSep} />
           <AppText numeric weight="extrabold" size={13} color={palette.amber}>
-            {ratingVal}
+            {t('home.hero.rpUnit', { rating: ratingVal })}
           </AppText>
+          {profile?.rank != null ? (
+            <View style={styles.rankTag}>
+              <AppText numeric weight="extrabold" size={11} color={obsidian.bg}>
+                #{profile.rank}
+              </AppText>
+            </View>
+          ) : !compactWidth && resolvedTier.pointsToNext != null && nextLabel ? (
+            <AppText numeric size={11} color="rgba(255,255,255,0.72)">
+              · {t('home.hero.rpToNext', { points: resolvedTier.pointsToNext, next: nextLabel })}
+            </AppText>
+          ) : null}
           {profile?.isProvisional && (
             <View style={styles.provTag}>
               <AppText weight="bold" size={11} color="rgba(255,255,255,0.82)">
@@ -116,6 +141,22 @@ export function CompeteHeader({ bootstrap, onOpenStats, compactWidth }: CompeteH
           )}
           <Ionicons name="chevron-forward" size={14} color="rgba(255,255,255,0.55)" />
         </Pressable>
+
+        <View style={styles.levelPill}>
+          <View style={[styles.tierDot, { backgroundColor: levelProg.badgeColor }]} />
+          <AppText numeric weight="bold" size={12} color={obsidian.text}>
+            {t('home.hero.levelPrefix', { level: levelProg.level })} · {levelTitle}
+          </AppText>
+        </View>
+
+        {activeSeason && (
+          <View style={styles.seasonPill}>
+            <Ionicons name="trophy-outline" size={13} color={palette.amber} />
+            <AppText weight="bold" size={11.5} color={obsidian.text} numberOfLines={1}>
+              {L(activeSeason.titleEn, activeSeason.titleHi)}
+            </AppText>
+          </View>
+        )}
 
         {streakVal > 0 && (
           <PetAnchor id="compete.streak" route="/arena">
@@ -190,6 +231,34 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: 6,
     backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  rankTag: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 6,
+    backgroundColor: palette.amber,
+  },
+  levelPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 38,
+    paddingHorizontal: 11,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  seasonPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    minHeight: 38,
+    paddingHorizontal: 11,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(245,158,11,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(245,158,11,0.3)',
   },
   streakPill: {
     flexDirection: 'row',

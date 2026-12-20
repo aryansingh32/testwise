@@ -119,11 +119,26 @@ export const BannerLinkType = {
 } as const;
 export type BannerLinkType = (typeof BannerLinkType)[keyof typeof BannerLinkType];
 
+export const BannerPlacement = {
+  HOME_CAROUSEL: 'HOME_CAROUSEL',
+  EVENT_AD: 'EVENT_AD',
+  HERO_CAROUSEL: 'HERO_CAROUSEL',
+  STORE_CAROUSEL: 'STORE_CAROUSEL',
+  EXAM_HUB: 'EXAM_HUB',
+} as const;
+export type BannerPlacement = (typeof BannerPlacement)[keyof typeof BannerPlacement];
+
 export const HomeSectionKey = {
-  LIVE_TOURNAMENTS: 'LIVE_TOURNAMENTS',
+  QUICK_ACTIONS: 'QUICK_ACTIONS',
   CONTINUE_LEARNING: 'CONTINUE_LEARNING',
-  DAILY_MISSIONS: 'DAILY_MISSIONS',
+  MY_BOOKINGS: 'MY_BOOKINGS',
+  WALLET_HIGHLIGHT: 'WALLET_HIGHLIGHT',
   POPULAR_EXAMS: 'POPULAR_EXAMS',
+  LIVE_TOURNAMENTS: 'LIVE_TOURNAMENTS',
+  STAKE_DUELS: 'STAKE_DUELS',
+  TEST_SERIES_SPOTLIGHT: 'TEST_SERIES_SPOTLIGHT',
+  DAILY_MISSIONS: 'DAILY_MISSIONS',
+  MISTAKES_REMINDER: 'MISTAKES_REMINDER',
   LEADERBOARD: 'LEADERBOARD',
 } as const;
 export type HomeSectionKey = (typeof HomeSectionKey)[keyof typeof HomeSectionKey];

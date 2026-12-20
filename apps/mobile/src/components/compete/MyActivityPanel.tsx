@@ -43,6 +43,7 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
 
   return (
     <PetAnchor id="compete.my_activity" route="/arena" label={t('compete.activity.title')}>
+      <PetAnchor id="duel.recent" route="/arena" subTab="quiz_battle" label={t('compete.activity.title')}>
       <View style={styles.card}>
         <View style={styles.header}>
           <AppText variant="card" color={arenaLight.text}>{t('compete.activity.title')}</AppText>
@@ -155,6 +156,7 @@ export function MyActivityPanel({ activity, onHistoryModalChange }: MyActivityPa
           </View>
         </View>
       </Modal>
+      </PetAnchor>
     </PetAnchor>
   );
 }

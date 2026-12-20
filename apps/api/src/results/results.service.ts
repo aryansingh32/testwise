@@ -1,7 +1,15 @@
 import { WalletService } from '../wallet/wallet.service';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import type { Prisma, ResultEntry } from '@prisma/client';
-import { formatRupees, type LeaderboardRowDto, type PrizeTier, type TournamentResultDto } from '@testwise/shared';
+import {
+  computeLevelProgress,
+  CONFIG_REGISTRY,
+  formatRupees,
+  resolveCompetitiveTier,
+  type LeaderboardRowDto,
+  type PrizeTier,
+  type TournamentResultDto,
+} from '@testwise/shared';
 import { randomBytes } from 'crypto';
 import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
@@ -162,7 +170,17 @@ export class ResultsService {
     if (t.status !== 'IN_REVIEW') throw new ConflictException('Only tournaments in review can be finalised');
     const v = await this.currentVersion(tournamentId);
     if (!v || v.status !== 'PROVISIONAL') throw new ConflictException('Generate provisional results first');
-    const xpCfg = await this.config.get('gamification.xp');
+    const [xpCfg, rawProg, rawDuels] = await Promise.all([
+      this.config.get('gamification.xp'),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
+      Promise.resolve(this.config.get?.('duels.settings')).catch(() => null),
+    ]);
+    const progDefault = CONFIG_REGISTRY['gamification.progression'].default;
+    const tournamentRpEnabled = rawProg?.tournamentRpEnabled ?? progDefault.tournamentRpEnabled;
+    const participationRp = Math.max(0, rawProg?.tournamentRpParticipation ?? progDefault.tournamentRpParticipation);
+    const top10Rp = Math.max(0, rawProg?.tournamentRpTop10Bonus ?? progDefault.tournamentRpTop10Bonus);
+    const startingRating = rawDuels?.startingRating ?? CONFIG_REGISTRY['duels.settings'].default.startingRating;
+
     const ties = t.refundOnTie && t.entryMode === 'PAID' ? this.topTie(v.entries) : [];
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "ResultVersion" WHERE id = ${v.id} FOR UPDATE`;
@@ -180,6 +198,113 @@ export class ResultsService {
       for (const e of v.entries.filter((x) => x.rank != null && x.rank <= 10)) {
         await this.xp.award(e.userId, xpCfg.top10TournamentBonus, 'top10', tournamentId, tx);
       }
+
+      const rpEligible = v.entries.filter((x) => !x.disqualified);
+      if (tournamentRpEnabled && rpEligible.length > 0 && (participationRp > 0 || top10Rp > 0)) {
+        const alreadyAwarded =
+          typeof tx.auditEvent?.findFirst === 'function'
+            ? Boolean(
+                await tx.auditEvent.findFirst({
+                  where: { entityType: 'Tournament', entityId: tournamentId, action: 'results.tournament_rp' },
+                  select: { id: true },
+                }),
+              )
+            : false;
+
+        if (!alreadyAwarded) {
+          const activeSeasonId =
+            (t as { seasonId?: string | null }).seasonId ??
+            (typeof tx.competeSeason?.findFirst === 'function'
+              ? (await tx.competeSeason.findFirst({ where: { active: true, endsAt: { gt: new Date() } }, orderBy: { startsAt: 'desc' }, select: { id: true } }))?.id ?? null
+              : null);
+          const users =
+            typeof tx.user?.findMany === 'function'
+              ? await tx.user.findMany({
+                  where: { id: { in: rpEligible.map((e) => e.userId) } },
+                  select: { id: true, duelRating: true, highestDuelRating: true },
+                })
+              : [];
+          const userById = new Map(users.map((u) => [u.id, u]));
+          const historyRows: Array<{
+            userId: string;
+            duelId: null;
+            subjectId: string | null;
+            seasonId: string | null;
+            scope: string;
+            ratingBefore: number;
+            ratingAfter: number;
+            delta: number;
+            reason: string;
+          }> = [];
+
+          for (const e of rpEligible) {
+            const boost = participationRp + (e.rank != null && e.rank <= 10 ? top10Rp : 0);
+            if (boost <= 0) continue;
+            if (typeof tx.reminderLog?.createMany === 'function') {
+              const claimedRp = await tx.reminderLog.createMany({
+                data: [{ key: `tournament_rp:${tournamentId}:${e.userId}` }],
+                skipDuplicates: true,
+              });
+              if (!claimedRp.count) continue;
+            }
+            const u = userById.get(e.userId);
+            const before = u?.duelRating ?? startingRating;
+            const after = before + boost;
+            if (typeof tx.user?.update === 'function') {
+              await tx.user.update({
+                where: { id: e.userId },
+                data: {
+                  duelRating: after,
+                  highestDuelRating: Math.max(u?.highestDuelRating ?? startingRating, after),
+                },
+              });
+            }
+            if (activeSeasonId && typeof tx.seasonStanding?.upsert === 'function') {
+              const cur = await tx.seasonStanding.upsert({
+                where: { seasonId_userId: { seasonId: activeSeasonId, userId: e.userId } },
+                create: { seasonId: activeSeasonId, userId: e.userId, rating: startingRating, peakRating: startingRating },
+                update: {},
+              });
+              const nextSeasonRating = cur.rating + boost;
+              await tx.seasonStanding.update({
+                where: { id: cur.id },
+                data: {
+                  rating: nextSeasonRating,
+                  peakRating: Math.max(cur.peakRating, nextSeasonRating),
+                },
+              });
+            }
+            historyRows.push({
+              userId: e.userId,
+              duelId: null,
+              subjectId: (t as { subjectId?: string | null }).subjectId ?? null,
+              seasonId: activeSeasonId,
+              scope: 'OVERALL',
+              ratingBefore: before,
+              ratingAfter: after,
+              delta: boost,
+              reason: 'TOURNAMENT_FINAL',
+            });
+          }
+
+          if (historyRows.length > 0 && typeof tx.ratingHistory?.createMany === 'function') {
+            await tx.ratingHistory.createMany({ data: historyRows });
+          }
+          if (historyRows.length > 0) {
+            await this.audit.log(
+              actor,
+              {
+                action: 'results.tournament_rp',
+                entityType: 'Tournament',
+                entityId: tournamentId,
+                meta: { version: v.version, awardedCount: historyRows.length },
+              },
+              tx,
+            );
+          }
+        }
+      }
+
       await this.audit.log(actor, { action: 'results.finalize', entityType: 'Tournament', entityId: tournamentId, before: { status: 'IN_REVIEW' }, after: { status: 'FINAL', version: v.version } }, tx);
     });
     const tieRefund = ties.length ? await this.refundTiedEntries(tournamentId, actor) : null;
@@ -505,14 +630,56 @@ export class ResultsService {
     };
   }
 
-  /** Home leaderboard by XP. */
+  /** Home leaderboard by XP, enriched with Career Level and Competitive Tier badges. */
   async globalLeaderboard(userId: string, size: number) {
-    const top = await this.prisma.user.findMany({ where: { status: 'ACTIVE', deletedAt: null, xp: { gt: 0 } }, orderBy: [{ xp: 'desc' }, { createdAt: 'asc' }], take: size, select: { id: true, displayName: true, dateOfBirth: true, audience: true, avatarUrl: true, xp: true } });
-    const policy = await this.config.get('results.policy');
-    const age = await this.config.get('policy.age');
-    return top.map((u, i) => ({
-      rank: i + 1, userId: u.id, displayName: publicName(u.displayName, isMinor(u, age.adultAge), policy.hideMinorNames), avatarUrl: u.avatarUrl, points: u.xp, isMe: u.id === userId,
-    }));
+    const top = await this.prisma.user.findMany({
+      where: { status: 'ACTIVE', deletedAt: null, xp: { gt: 0 } },
+      orderBy: [{ xp: 'desc' }, { createdAt: 'asc' }],
+      take: size,
+      select: { id: true, displayName: true, dateOfBirth: true, audience: true, avatarUrl: true, xp: true, duelRating: true },
+    });
+    const [policy, age, rawProg, rawCoins, rawDuels] = await Promise.all([
+      this.config.get('results.policy'),
+      this.config.get('policy.age'),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.coins')).catch(() => null),
+      Promise.resolve(this.config.get?.('duels.settings')).catch(() => null),
+    ]);
+    const progDefault = CONFIG_REGISTRY['gamification.progression'].default;
+    const progCfg = {
+      ...progDefault,
+      ...(rawProg ?? {}),
+      levelTitles: rawProg?.levelTitles?.length ? rawProg.levelTitles : progDefault.levelTitles,
+    };
+    const coinsCfg = { ...CONFIG_REGISTRY['gamification.coins'].default, ...(rawCoins ?? {}) };
+    const duelsDefault = CONFIG_REGISTRY['duels.settings'].default;
+    const duelsCfg = {
+      ...duelsDefault,
+      ...(rawDuels ?? {}),
+      tiers: rawDuels?.tiers?.length ? rawDuels.tiers : duelsDefault.tiers,
+    };
+
+    return top.map((u, i) => {
+      const lvl = computeLevelProgress(u.xp, coinsCfg.xpPerLevel, progCfg.levelTitles);
+      const tier = resolveCompetitiveTier(u.duelRating ?? duelsCfg.startingRating, duelsCfg.tiers, {
+        divisionsEnabled: progCfg.divisionsEnabled,
+        divisionsPerTier: progCfg.divisionsPerTier,
+        grandmasterTopN: progCfg.grandmasterTopN,
+        heroicMinRating: progCfg.heroicMinRating,
+      });
+      return {
+        rank: i + 1,
+        userId: u.id,
+        displayName: publicName(u.displayName, isMinor(u, age.adultAge), policy.hideMinorNames),
+        avatarUrl: u.avatarUrl,
+        points: u.xp,
+        isMe: u.id === userId,
+        level: lvl.level,
+        levelTitleEn: lvl.titleEn,
+        tierName: tier.displayLabel,
+        tierColor: tier.color,
+      };
+    });
   }
 }
 

@@ -7,8 +7,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../../pet/anchors';
 import { api } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
+import { resolveTierInk, resolveUserTier } from '../../lib/progression';
 import { useSession } from '../../lib/session';
-import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { arenaLight, obsidian, radius } from '../../theme/tokens';
 import { AppText, Avatar, Chip, ErrorState, Loading, StateView } from '../ui';
 
 type Category = 'overall' | 'exam' | 'subject' | 'weekly' | 'seasonal' | 'friends' | 'institution';
@@ -21,7 +22,7 @@ interface LeaderboardViewProps {
 export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
   const { t } = useTranslation();
   const L = useLocalized();
-  const { config } = useSession();
+  const { config, language } = useSession();
 
   const enabledCategories = (config?.['compete.formats']?.leaderboard?.categoriesEnabled ?? [
     'overall',
@@ -112,30 +113,55 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
       ) : (
         <PetAnchor id="league.leaderboard" route="/arena" subTab="leaderboard">
           <View style={styles.listCard}>
-            {data.items.map((row) => (
-              <View key={row.userId} style={[styles.row, row.isMe && styles.rowMe]}>
-                <View style={[styles.rankPill, row.rank <= 3 && { backgroundColor: row.rank === 1 ? obsidian.bg : row.rank === 2 ? '#E2E8F0' : '#FEF3C7' }]}>
-                  <AppText numeric weight="extrabold" size={12} color={row.rank === 1 ? '#FFFFFF' : arenaLight.text}>
-                    #{row.rank}
-                  </AppText>
-                </View>
-                <Avatar name={row.name} uri={row.avatarUrl} borderColor={row.frameColor} size={38} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <AppText weight="bold" size={14} color={arenaLight.text} numberOfLines={1}>{row.name}</AppText>
-                    {row.titleEn && (
-                      <View style={styles.titleBadge}>
-                        <AppText size={11} weight="bold" color="#92400E">{row.titleEn}</AppText>
-                      </View>
-                    )}
+            {data.items.map((row) => {
+              const resolved = resolveUserTier(row.rating, config, row.rank);
+              const displayTier =
+                row.displayTier || (language === 'HI' ? resolved.displayLabelHi : resolved.displayLabel);
+              const tierInk = resolveTierInk(row.tierColor || resolved.color, false);
+              return (
+                <View key={row.userId} style={[styles.row, row.isMe && styles.rowMe]}>
+                  <View style={[styles.rankPill, row.rank <= 3 && { backgroundColor: row.rank === 1 ? obsidian.bg : row.rank === 2 ? '#E2E8F0' : '#FEF3C7' }]}>
+                    <AppText numeric weight="extrabold" size={12} color={row.rank === 1 ? '#FFFFFF' : arenaLight.text}>
+                      #{row.rank}
+                    </AppText>
                   </View>
-                  <AppText size={11} color={arenaLight.textMuted}>
-                    {row.tier} · {row.wins}W{row.isProvisional ? ` · ${t('compete.provisionalBadge')}` : ''}
+                  <Avatar name={row.name} uri={row.avatarUrl} borderColor={row.frameColor} size={38} />
+                  <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+                    <View style={styles.nameRow}>
+                      <AppText weight="bold" size={14} color={arenaLight.text} numberOfLines={1} style={{ flexShrink: 1 }}>
+                        {row.name}
+                      </AppText>
+                      {row.level != null && (
+                        <View style={styles.levelBadge}>
+                          <AppText numeric size={10.5} weight="extrabold" color={obsidian.bg}>
+                            {t('home.hero.levelPrefix', { level: row.level })}
+                          </AppText>
+                        </View>
+                      )}
+                      {row.titleEn && (
+                        <View style={styles.titleBadge}>
+                          <AppText size={10.5} weight="bold" color="#92400E">
+                            {L(row.titleEn, row.titleHi ?? null)}
+                          </AppText>
+                        </View>
+                      )}
+                    </View>
+                    <View style={styles.metaLine}>
+                      <View style={[styles.tierDot, { backgroundColor: tierInk }]} />
+                      <AppText size={11.5} weight="bold" color={tierInk}>
+                        {displayTier}
+                      </AppText>
+                      <AppText size={11.5} color={arenaLight.textMuted}>
+                        · {row.wins}W{row.isProvisional ? ` · ${t('compete.provisionalBadge')}` : ''}
+                      </AppText>
+                    </View>
+                  </View>
+                  <AppText numeric weight="extrabold" size={15} color={arenaLight.text}>
+                    {row.rating}
                   </AppText>
                 </View>
-                <AppText numeric weight="extrabold" size={16} color={arenaLight.text}>{row.rating}</AppText>
-              </View>
-            ))}
+              );
+            })}
 
             {data.totalQualified > data.pageSize && (
               <View style={styles.pagination}>
@@ -158,19 +184,24 @@ export function LeaderboardView({ prefs, availability }: LeaderboardViewProps) {
         </PetAnchor>
       )}
 
-      {me && (
-        <View style={[styles.meBar, !me.qualified && styles.meBarUnqual]}>
-          <View style={{ flex: 1 }}>
-            <AppText size={11} weight="bold" color="#B45309">{t('compete.leaderboard.yourRank')}</AppText>
-            <AppText size={13} weight="bold" color={arenaLight.text}>
-              {me.qualified
-                ? `#${me.rank} · ${me.name} · ${me.tier}`
-                : t('compete.leaderboard.minMatchesHint', { n: me.matchesNeeded || data?.qualificationMinMatches || 1 })}
-            </AppText>
+      {me && (() => {
+        const resolvedMe = resolveUserTier(me.rating, config, me.qualified ? me.rank : null);
+        const meDisplayTier =
+          me.displayTier || (language === 'HI' ? resolvedMe.displayLabelHi : resolvedMe.displayLabel);
+        return (
+          <View style={[styles.meBar, !me.qualified && styles.meBarUnqual]}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText size={11} weight="bold" color="#B45309">{t('compete.leaderboard.yourRank')}</AppText>
+              <AppText size={13} weight="bold" color={arenaLight.text}>
+                {me.qualified
+                  ? `#${me.rank} · ${me.name} · ${meDisplayTier}${me.level != null ? ` · ${t('home.hero.levelPrefix', { level: me.level })}` : ''}`
+                  : t('compete.leaderboard.minMatchesHint', { n: me.matchesNeeded || data?.qualificationMinMatches || 1 })}
+              </AppText>
+            </View>
+            <AppText numeric weight="extrabold" size={18} color={arenaLight.text}>{me.rating}</AppText>
           </View>
-          <AppText numeric weight="extrabold" size={18} color={arenaLight.text}>{me.rating}</AppText>
-        </View>
-      )}
+        );
+      })()}
     </View>
   );
 }
@@ -206,6 +237,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   titleBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, backgroundColor: '#FEF3C7' },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+  levelBadge: { paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 6, backgroundColor: '#E8E5DC' },
+  metaLine: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  tierDot: { width: 7, height: 7, borderRadius: 3.5 },
   pagination: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 12 },
   pageBtn: { minHeight: 42, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 8, backgroundColor: arenaLight.surfaceAlt },
   meBar: {

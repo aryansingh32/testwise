@@ -32,6 +32,9 @@ import {
   useServerNow,
 } from '../../../lib/stakeBookingStore';
 import { arenaLight, obsidian, radius } from '../../../theme/tokens';
+import { PetAnchor } from '../../../pet/anchors';
+import { PetHelpButton, usePetPage } from '../../../pet/PetProvider';
+import { usePetScrollContainer } from '../../../pet/scroll';
 
 const FORMAT_LABELS: Record<string, string> = {
   '1vs1': '1v1',
@@ -68,6 +71,13 @@ export default function StakeCategoryDetailScreen() {
   const { width } = useWindowDimensions();
   const isWide = width >= 960;
   const locale = i18n.language?.startsWith('hi') ? 'hi' : 'en';
+  const scrollKey = `stake-detail-${categoryId}`;
+  const { bindScrollRef, onPetScroll } = usePetScrollContainer(scrollKey, 0);
+  usePetPage({
+    route: categoryId ? `/duels/stake/${categoryId}` : '/duels/stake',
+    pageKey: 'stake_category',
+    scrollKey,
+  });
 
   const headingRef = useRef<View | null>(null);
   const scrollViewRef = useRef<ScrollView | null>(null);
@@ -342,16 +352,19 @@ export default function StakeCategoryDetailScreen() {
             )}
           </Animated.View>
 
-          <Pressable
-            onPress={() => router.push('/wallet' as never)}
-            style={({ pressed }) => [styles.walletPill, pressed && { opacity: 0.85 }]}
-            accessibilityRole="button"
-          >
-            <CoinIcon size={15} />
-            <AppText numeric weight="extrabold" size={13} color={obsidian.text}>
-              {detail.wallet.eligibleCoins} {t('common.coins')}
-            </AppText>
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <PetHelpButton dark />
+            <Pressable
+              onPress={() => router.push('/wallet' as never)}
+              style={({ pressed }) => [styles.walletPill, pressed && { opacity: 0.85 }]}
+              accessibilityRole="button"
+            >
+              <CoinIcon size={15} />
+              <AppText numeric weight="extrabold" size={13} color={obsidian.text}>
+                {detail.wallet.eligibleCoins} {t('common.coins')}
+              </AppText>
+            </Pressable>
+          </View>
         </View>
       </View>
 
@@ -359,6 +372,7 @@ export default function StakeCategoryDetailScreen() {
         ref={(el: unknown) => {
           const raw = ((el as { getNode?: () => ScrollView } | null)?.getNode?.() ?? el) as ScrollView | null;
           scrollViewRef.current = raw;
+          bindScrollRef(raw);
         }}
         stickyHeaderIndices={[1]}
         style={{ backgroundColor: arenaLight.surface }}
@@ -395,6 +409,7 @@ export default function StakeCategoryDetailScreen() {
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: detailScrollY } } }], {
           useNativeDriver: false,
           listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+            onPetScroll(e);
             const y = e.nativeEvent.contentOffset.y;
             currentScrollYRef.current = y;
             if (y < 0 && !reducedMotion) {
@@ -417,13 +432,14 @@ export default function StakeCategoryDetailScreen() {
         }
       >
         {/* 0: Magnetic Collapsible Obsidian Category Hero */}
-        <View
-          onLayout={(e) => {
-            const h = Math.round(e.nativeEvent.layout.height);
-            if (h > 40) setHeroSnapHeight(h);
-          }}
-          style={styles.obsidianHero}
-        >
+        <PetAnchor id="stakeDetail.header" route={categoryId ? `/duels/stake/${categoryId}` : '/duels/stake'}>
+          <View
+            onLayout={(e) => {
+              const h = Math.round(e.nativeEvent.layout.height);
+              if (h > 40) setHeroSnapHeight(h);
+            }}
+            style={styles.obsidianHero}
+          >
           <Animated.View
             style={[
               styles.heroContainer,
@@ -472,6 +488,7 @@ export default function StakeCategoryDetailScreen() {
           </Animated.View>
           <Animated.View style={{ height: detailPullY }} />
         </View>
+        </PetAnchor>
 
         {/* 1: Sticky Magnetic Seam Dock (Deep Obsidian Backing + Curved Alabaster Lip + Sub-Navigation) */}
         <View style={styles.stickyDockShell} testID="detail-sticky-dock">
@@ -533,7 +550,8 @@ export default function StakeCategoryDetailScreen() {
                   <>
                     {/* 1. Clean Format Square Tile Strip (7bee8abc date-picker aesthetic) */}
                     {formats.length > 0 && (
-                      <View style={styles.sectionBlock}>
+                      <PetAnchor id="stakeDetail.formats" funnel="stake">
+                        <View style={styles.sectionBlock}>
                         <AppText weight="bold" size={11} color={arenaLight.textFaint} style={styles.eyebrow}>
                           1 · SELECT FORMAT
                         </AppText>
@@ -587,11 +605,13 @@ export default function StakeCategoryDetailScreen() {
                           })}
                         </Animated.ScrollView>
                       </View>
+                      </PetAnchor>
                     )}
 
                     <View style={styles.divider} />
 
                     {/* 2. Clean Service-Row Style Room Selector (7bee8abc Haircut row aesthetic) */}
+                    <PetAnchor id="stakeDetail.rooms" funnel="stake">
                     <View style={styles.sectionBlock}>
                       <View style={styles.sectionHeaderRow}>
                         <AppText weight="bold" size={11} color={arenaLight.textFaint} style={styles.eyebrow}>
@@ -708,6 +728,7 @@ export default function StakeCategoryDetailScreen() {
                         </View>
                       )}
                     </View>
+                    </PetAnchor>
 
                     {/* 3. Team & Seat Picker */}
                     {seatStolenNotice && (
@@ -843,6 +864,7 @@ export default function StakeCategoryDetailScreen() {
                     )}
 
                     {/* Rules & Policies */}
+                    <PetAnchor id="stakeDetail.rules" funnel="stake">
                     <View style={styles.cleanCard}>
                       <AppText weight="bold" size={11} color={arenaLight.textFaint} style={styles.eyebrow}>
                         {t('stake.rulesSectionTitle').toUpperCase()}
@@ -892,6 +914,7 @@ export default function StakeCategoryDetailScreen() {
                         </>
                       )}
                     </View>
+                    </PetAnchor>
 
                     <Pressable
                       onPress={() => setActiveTab('rooms')}

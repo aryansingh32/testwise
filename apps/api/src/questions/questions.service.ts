@@ -21,8 +21,10 @@ import {
   type QuestionErrorReportResolveInput,
   type QuestionInput,
   type QuestionPassageInput,
+  type QuestionSourceUpsertInput,
   type SolutionDetails,
 } from '@testwise/shared';
+import { randomUUID } from 'crypto';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
 
@@ -122,6 +124,8 @@ export interface QuestionFilters {
   translationStatus?: TranslationStatus;
   classificationStatus?: ClassificationStatus;
   hasImages?: boolean;
+  examYear?: number;
+  paperName?: string;
   importBatchId?: string;
   importJobId?: string;
   cursor?: string;
@@ -416,6 +420,19 @@ export class QuestionsService {
       });
     }
 
+    if (f.examYear != null || f.paperName?.trim()) {
+      andClauses.push({
+        sources: {
+          some: {
+            ...(f.examYear != null && { examYear: f.examYear }),
+            ...(f.paperName?.trim() && {
+              paperName: { contains: f.paperName.trim(), mode: 'insensitive' },
+            }),
+          },
+        },
+      });
+    }
+
     const trimmedQ = f.q?.trim();
     if (trimmedQ) {
       if (/^[a-f0-9]{64}$/i.test(trimmedQ)) {
@@ -498,6 +515,18 @@ export class QuestionsService {
       options: {
         orderBy: { sortOrder: 'asc' as const },
         select: { id: true, label: true, textEn: true, textHi: true, imageUrl: true, sortOrder: true },
+      },
+      sources: {
+        orderBy: [{ examYear: 'desc' as const }, { createdAt: 'asc' as const }],
+        select: {
+          id: true,
+          examSlug: true,
+          examYear: true,
+          paperName: true,
+          shiftLabel: true,
+          sourceQuestionId: true,
+          createdAt: true,
+        },
       },
       _count: { select: { classifications: true, sources: true, assets: true, translations: true, errorReports: true } },
     } satisfies Prisma.QuestionSelect;
@@ -1728,5 +1757,91 @@ export class QuestionsService {
     const v = await this.prisma.questionVersion.findUnique({ where: { questionId_version: { questionId: id, version } } });
     if (!v) throw new NotFoundException('Version not found');
     return v;
+  }
+
+  // ---------------------------------------------------------------- PYQ Sources CRUD
+
+  async addSource(questionId: string, input: QuestionSourceUpsertInput, actor: AuditActor) {
+    const q = await this.prisma.question.findUnique({ where: { id: questionId }, select: { id: true } });
+    if (!q) throw new NotFoundException('Question not found');
+
+    const examSlug = input.examSlug.trim().toLowerCase();
+    const sourceQuestionId =
+      input.sourceQuestionId?.trim() ||
+      `manual:${examSlug}:${input.examYear ?? 'na'}:${randomUUID().slice(0, 8)}`;
+
+    try {
+      const created = await this.prisma.questionSource.create({
+        data: {
+          questionId,
+          examSlug,
+          examYear: input.examYear ?? null,
+          paperName: input.paperName?.trim() || null,
+          shiftLabel: input.shiftLabel?.trim() || null,
+          sourceQuestionId,
+        },
+      });
+      await this.audit.log(actor, {
+        action: 'question.source_add',
+        entityType: 'QuestionSource',
+        entityId: created.id,
+        after: created,
+      });
+      return created;
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException('This sourceQuestionId is already linked to the question');
+      }
+      throw e;
+    }
+  }
+
+  async updateSource(questionId: string, sourceId: string, input: QuestionSourceUpsertInput, actor: AuditActor) {
+    const before = await this.prisma.questionSource.findUnique({ where: { id: sourceId } });
+    if (!before || before.questionId !== questionId) {
+      throw new NotFoundException('Question source not found');
+    }
+
+    const examSlug = input.examSlug.trim().toLowerCase();
+    try {
+      const after = await this.prisma.questionSource.update({
+        where: { id: sourceId },
+        data: {
+          examSlug,
+          examYear: input.examYear ?? null,
+          paperName: input.paperName?.trim() || null,
+          shiftLabel: input.shiftLabel?.trim() || null,
+          ...(input.sourceQuestionId?.trim() ? { sourceQuestionId: input.sourceQuestionId.trim() } : {}),
+        },
+      });
+      await this.audit.log(actor, {
+        action: 'question.source_update',
+        entityType: 'QuestionSource',
+        entityId: sourceId,
+        before,
+        after,
+      });
+      return after;
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException('This sourceQuestionId is already linked to the question');
+      }
+      throw e;
+    }
+  }
+
+  async removeSource(questionId: string, sourceId: string, actor: AuditActor) {
+    const before = await this.prisma.questionSource.findUnique({ where: { id: sourceId } });
+    if (!before || before.questionId !== questionId) {
+      throw new NotFoundException('Question source not found');
+    }
+    await this.prisma.questionSource.delete({ where: { id: sourceId } });
+    await this.audit.log(actor, {
+      action: 'question.source_delete',
+      entityType: 'QuestionSource',
+      entityId: sourceId,
+      before,
+    });
+    return { ok: true };
   }
 }

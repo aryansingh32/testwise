@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { CoinIcon } from '../CoinIcon';
 import { AppText, MIN_TOUCH_TARGET } from '../ui';
 import { resolveCategoryIcon } from '../../lib/icons';
+import { PetAnchor } from '../../pet/anchors';
 import { arenaLight, obsidian } from '../../theme/tokens';
 import { formatScheduleStamp, formatServerCountdown, getActiveHeroTransitionCategoryId } from '../../lib/stakeBookingStore';
 
@@ -33,11 +34,13 @@ export function CategoryCard({
   nowMs,
   onOpen,
   style,
+  petFirst = false,
 }: {
   category: DuelCategorySummaryDto;
   nowMs: number;
   onOpen: (cat: DuelCategorySummaryDto) => void;
   style?: object;
+  petFirst?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('hi') ? 'hi' : 'en';
@@ -98,7 +101,24 @@ export function CategoryCard({
 
   const iconName = resolveCategoryIcon(category.icon, `${category.slug} ${title}`);
 
-  return (
+  const ctaContent = (
+    <View style={[styles.ctaRow, isCompletedOnly && styles.ctaRowMuted]}>
+      <AppText
+        weight="bold"
+        size={14}
+        color={isCompletedOnly ? arenaLight.text : obsidian.text}
+      >
+        {ctaLabel}
+      </AppText>
+      <Ionicons
+        name="arrow-forward"
+        size={16}
+        color={isCompletedOnly ? arenaLight.text : obsidian.text}
+      />
+    </View>
+  );
+
+  const cardNode = (
     <Pressable
       onPress={() => onOpen(category)}
       accessibilityRole="button"
@@ -221,21 +241,22 @@ export function CategoryCard({
       )}
 
       {/* Primary Action */}
-      <View style={[styles.ctaRow, isCompletedOnly && styles.ctaRowMuted]}>
-        <AppText
-          weight="bold"
-          size={14}
-          color={isCompletedOnly ? arenaLight.text : obsidian.text}
-        >
-          {ctaLabel}
-        </AppText>
-        <Ionicons
-          name="arrow-forward"
-          size={16}
-          color={isCompletedOnly ? arenaLight.text : obsidian.text}
-        />
-      </View>
+      {petFirst ? (
+        <PetAnchor id="coin.joinOffer" route="/arena" subTab="stake_duel" funnel="stake">
+          {ctaContent}
+        </PetAnchor>
+      ) : (
+        ctaContent
+      )}
     </Pressable>
+  );
+
+  return petFirst ? (
+    <PetAnchor id="coin.offerCard" route="/arena" subTab="stake_duel" funnel="stake">
+      {cardNode}
+    </PetAnchor>
+  ) : (
+    cardNode
   );
 }
 

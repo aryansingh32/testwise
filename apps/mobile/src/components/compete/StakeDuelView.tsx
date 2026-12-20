@@ -25,6 +25,7 @@ import {
   type StakeDiscoveryFiltersState,
 } from '../../lib/stakeBookingStore';
 import { duelSocket } from '../../lib/duelSocket';
+import { PetAnchor } from '../../pet/anchors';
 import { arenaLight, obsidian, radius } from '../../theme/tokens';
 import { AppText, MIN_TOUCH_TARGET } from '../ui';
 import { CategoryCard } from './CategoryCard';
@@ -442,20 +443,24 @@ export function StakeDuelView({
 
       {/* Quiet Insufficient Eligible Balance Hint */}
       {wallet && minOpenEntry != null && wallet.eligibleCoins < minOpenEntry && (
-        <Pressable
-          onPress={() => router.push('/wallet' as never)}
-          style={styles.balanceNudge}
-          accessibilityRole="button"
-        >
-          <Ionicons name="wallet-outline" size={16} color="#B45309" />
-          <AppText weight="medium" size={13} color="#78350F" style={{ flex: 1 }}>
-            {t('stake.insufficientCoinsBody', { needed: minOpenEntry, available: wallet.eligibleCoins })}
-            {wallet.entrySource === 'EARNED_ONLY' ? ` ${t('stake.earnedOnlyPolicy')}` : ''}
-          </AppText>
-          <AppText weight="bold" size={13} color="#92400E">
-            {t('stake.earnCoinsCta')} →
-          </AppText>
-        </Pressable>
+        <PetAnchor id="coin.shortfallTopup" route="/arena" subTab="stake_duel" funnel="wallet">
+          <PetAnchor id="coin.walletLink" route="/arena" subTab="stake_duel" funnel="wallet">
+            <Pressable
+              onPress={() => router.push('/wallet' as never)}
+              style={styles.balanceNudge}
+              accessibilityRole="button"
+            >
+              <Ionicons name="wallet-outline" size={16} color="#B45309" />
+              <AppText weight="medium" size={13} color="#78350F" style={{ flex: 1 }}>
+                {t('stake.insufficientCoinsBody', { needed: minOpenEntry, available: wallet.eligibleCoins })}
+                {wallet.entrySource === 'EARNED_ONLY' ? ` ${t('stake.earnedOnlyPolicy')}` : ''}
+              </AppText>
+              <AppText weight="bold" size={13} color="#92400E">
+                {t('stake.earnCoinsCta')} →
+              </AppText>
+            </Pressable>
+          </PetAnchor>
+        </PetAnchor>
       )}
 
       {/* Room Category Catalog */}
@@ -507,13 +512,15 @@ export function StakeDuelView({
           )}
         </View>
       ) : (
-        <View style={isWide ? styles.gridTwoCol : styles.gridOneCol}>
-          {categories.map((cat) => (
-            <View key={cat.id} style={isWide ? styles.gridItemHalf : undefined}>
-              <CategoryCard category={cat} nowMs={nowMs} onOpen={openCategory} />
-            </View>
-          ))}
-        </View>
+        <PetAnchor id="coin.offers" route="/arena" subTab="stake_duel" style={{ width: '100%' }}>
+          <View style={isWide ? styles.gridTwoCol : styles.gridOneCol}>
+            {categories.map((cat, idx) => (
+              <View key={cat.id} style={isWide ? styles.gridItemHalf : undefined}>
+                <CategoryCard category={cat} nowMs={nowMs} onOpen={openCategory} petFirst={idx === 0} />
+              </View>
+            ))}
+          </View>
+        </PetAnchor>
       )}
 
       {/* Clean Alabaster Filter & Sort Bottom Sheet */}

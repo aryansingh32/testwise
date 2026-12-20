@@ -32,9 +32,11 @@ import {
   questionRelationSchema,
   questionReviewSchema,
   questionSchema,
+  questionSourceUpsertSchema,
   solutionDetailsSchema,
   type QuestionErrorReportResolveInput,
   type QuestionPassageInput,
+  type QuestionSourceUpsertInput,
 } from '@testwise/shared';
 import type { Response } from 'express';
 import { parsePaging } from '../common/pagination';
@@ -422,6 +424,8 @@ export class AdminQuestionsController {
     @Query('translationStatus') translationStatus?: TranslationStatus,
     @Query('classificationStatus') classificationStatus?: ClassificationStatus,
     @Query('hasImages') hasImages?: string,
+    @Query('examYear') examYear?: string,
+    @Query('paperName') paperName?: string,
     @Query('importBatchId') importBatchId?: string,
     @Query('importJobId') importJobId?: string,
     @Query('cursor') cursor?: string,
@@ -429,6 +433,14 @@ export class AdminQuestionsController {
     @Query('pageSize') pageSize?: string,
   ) {
     const pg = parsePaging(page, pageSize);
+    let parsedExamYear: number | undefined;
+    if (examYear !== undefined && examYear !== '') {
+      const n = Number(examYear);
+      if (!Number.isInteger(n) || n < 1950 || n > 2035) {
+        throw new BadRequestException('examYear must be an integer between 1950 and 2035');
+      }
+      parsedExamYear = n;
+    }
     return this.questions.list({
       q,
       status,
@@ -447,6 +459,8 @@ export class AdminQuestionsController {
       translationStatus,
       classificationStatus,
       hasImages: parseOptionalBool(hasImages),
+      examYear: parsedExamYear,
+      paperName,
       importBatchId,
       importJobId,
       cursor,
@@ -518,6 +532,37 @@ export class AdminQuestionsController {
   @RequirePermission(Permission.CONTENT_WRITE)
   removeRelation(@Param('id') id: string, @Param('relationId') relationId: string, @AdminActor() actor: AuditActor) {
     return this.questions.removeRelation(id, relationId, actor);
+  }
+
+  @Post(':id/sources')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  addSource(
+    @Param('id') id: string,
+    @Body(new ZodPipe(questionSourceUpsertSchema)) body: QuestionSourceUpsertInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.questions.addSource(id, body, actor);
+  }
+
+  @Put(':id/sources/:sourceId')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  updateSource(
+    @Param('id') id: string,
+    @Param('sourceId') sourceId: string,
+    @Body(new ZodPipe(questionSourceUpsertSchema)) body: QuestionSourceUpsertInput,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.questions.updateSource(id, sourceId, body, actor);
+  }
+
+  @Delete(':id/sources/:sourceId')
+  @RequirePermission(Permission.CONTENT_WRITE)
+  removeSource(
+    @Param('id') id: string,
+    @Param('sourceId') sourceId: string,
+    @AdminActor() actor: AuditActor,
+  ) {
+    return this.questions.removeSource(id, sourceId, actor);
   }
 
   @Delete(':id')

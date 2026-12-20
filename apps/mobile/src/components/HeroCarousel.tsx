@@ -230,7 +230,11 @@ export function HeroCarousel({ items, width, edgePadding = 20, containerStyle }:
     } else if (b.linkType === 'URL' && b.linkTarget) {
       void Linking.openURL(b.linkTarget);
     } else if (b.linkType === 'EXAM') {
-      router.push(b.linkTarget ? { pathname: '/arena', params: { exam: b.linkTarget } } : '/arena');
+      router.push(
+        b.linkTarget
+          ? ({ pathname: '/exams/[slug]', params: { slug: b.linkTarget } } as never)
+          : '/arena',
+      );
     }
   };
 
