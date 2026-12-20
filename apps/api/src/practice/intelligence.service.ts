@@ -25,6 +25,124 @@ export const PUBLISHED_QUESTION_WHERE: Prisma.QuestionWhereInput = {
   publishEligible: true,
 };
 
+function isAttemptKeyReleasedLocal(
+  attempt: { tournament?: { status: string; endsAt: Date | string } | null },
+  policy: string | null | undefined,
+): boolean {
+  const effectivePolicy = policy ?? 'ON_SUBMIT';
+  if (effectivePolicy === 'NEVER') return false;
+  if (!attempt.tournament || effectivePolicy === 'ON_SUBMIT') return true;
+  if (effectivePolicy === 'AFTER_WINDOW') {
+    const endsAt =
+      attempt.tournament.endsAt instanceof Date
+        ? attempt.tournament.endsAt
+        : new Date(attempt.tournament.endsAt);
+    return Number.isFinite(endsAt.getTime()) && endsAt.getTime() <= Date.now();
+  }
+  return ['FINAL', 'REWARDS_APPROVED', 'CLOSED'].includes(attempt.tournament.status);
+}
+
+/**
+ * Collects question IDs currently inside `userId`'s `IN_PROGRESS` `EXAM`-mode practice sessions,
+ * `IN_PROGRESS` test/tournament attempts, or submitted attempts whose answer keys are not yet released.
+ */
+export async function getActiveExamAndAttemptQuestionIds(
+  prisma: PrismaService,
+  userId: string,
+): Promise<Set<string>> {
+  const locked = new Set<string>();
+  const canRaw = typeof prisma.$queryRaw === 'function';
+  const [attempts, rawPaperQIds, examSessions] = await Promise.all([
+    Promise.resolve(
+      prisma.attempt?.findMany?.({
+        where: {
+          userId,
+          OR: [
+            { status: 'IN_PROGRESS' },
+            { tournamentId: { not: null } },
+            { test: { answerKeyPolicy: 'NEVER' } },
+          ],
+        },
+        orderBy: { startedAt: 'desc' },
+        take: 50,
+        select: {
+          id: true,
+          status: true,
+          ...(canRaw ? {} : { paper: true }),
+          tournamentId: true,
+          test: {
+            select: {
+              answerKeyPolicy: true,
+              questions: { select: { questionId: true } },
+            },
+          },
+          tournament: { select: { status: true, endsAt: true } },
+        },
+      }),
+    ).catch(() => []),
+    canRaw
+      ? prisma
+          .$queryRaw<Array<{ attemptId: string; questionId: string | null }>>`
+            SELECT a.id AS "attemptId", elem->>'id' AS "questionId"
+            FROM (
+              SELECT at.id, at.paper
+              FROM "Attempt" at
+              JOIN "Test" t ON t.id = at."testId"
+              WHERE at."userId" = ${userId}
+                AND (at.status = 'IN_PROGRESS' OR at."tournamentId" IS NOT NULL OR t."answerKeyPolicy" = 'NEVER')
+              ORDER BY at."startedAt" DESC
+              LIMIT 50
+            ) a
+            CROSS JOIN LATERAL jsonb_array_elements(COALESCE(a.paper->'questions', '[]'::jsonb)) elem
+          `
+          .catch(() => [])
+      : Promise.resolve([]),
+    Promise.resolve(
+      prisma.practiceSession?.findMany?.({
+        where: { userId, mode: 'EXAM', status: 'IN_PROGRESS' },
+        select: { questionIds: true },
+        take: 25,
+      }),
+    ).catch(() => []),
+  ]);
+
+  const rawByAttempt = new Map<string, string[]>();
+  for (const row of rawPaperQIds) {
+    if (!row.questionId) continue;
+    const list = rawByAttempt.get(row.attemptId) ?? [];
+    list.push(row.questionId);
+    rawByAttempt.set(row.attemptId, list);
+  }
+
+  for (const a of attempts ?? []) {
+    const openOrLocked =
+      a.status === 'IN_PROGRESS' ||
+      !isAttemptKeyReleasedLocal(a, a.test?.answerKeyPolicy ?? 'ON_SUBMIT');
+    if (!openOrLocked) continue;
+    for (const tq of a.test?.questions ?? []) {
+      if (tq?.questionId) locked.add(tq.questionId);
+    }
+    if (canRaw && a.id) {
+      for (const qId of rawByAttempt.get(a.id) ?? []) locked.add(qId);
+    } else {
+      const paperQuestions = ((a as { paper?: unknown }).paper as { questions?: Array<{ id?: string }> } | null)?.questions;
+      if (Array.isArray(paperQuestions)) {
+        for (const pq of paperQuestions) {
+          if (pq?.id) locked.add(pq.id);
+        }
+      }
+    }
+  }
+
+  for (const s of examSessions ?? []) {
+    for (const qId of s?.questionIds ?? []) {
+      if (qId) locked.add(qId);
+    }
+  }
+
+  return locked;
+}
+
 export function examScopeWhere(examId?: string | null): Prisma.QuestionWhereInput {
   if (!examId) return {};
   return {
@@ -1082,7 +1200,7 @@ export class IntelligenceService {
     const candidates = [...byId.values()].sort((a, b) => b.score - a.score).slice(0, safeLimit);
     const candidateIds = candidates.map((c) => c.question.id);
 
-    const [bookmarks, userAnswers] = candidateIds.length
+    const [bookmarks, userAnswers, lockedQuestionIds] = candidateIds.length
       ? await Promise.all([
           this.prisma.userQuestionBookmark?.findMany?.({
             where: { userId, questionId: { in: candidateIds } },
@@ -1093,8 +1211,9 @@ export class IntelligenceService {
             select: { questionId: true, selectedLabels: true, numericValue: true, isCorrect: true, skipped: true, hintsUsed: true, mistakeCategory: true },
             orderBy: { answeredAt: 'desc' },
           }) ?? Promise.resolve([]),
+          getActiveExamAndAttemptQuestionIds(this.prisma, userId),
         ])
-      : [[], []];
+      : [[], [], new Set<string>()];
 
     const bookmarkSet = new Set(bookmarks.map((b) => b.questionId));
     const answerByQ = new Map<string, (typeof userAnswers)[number]>();
@@ -1104,12 +1223,13 @@ export class IntelligenceService {
 
     const items = candidates.map((c) => {
       const ans = answerByQ.get(c.question.id) ?? null;
+      const isLocked = lockedQuestionIds.has(c.question.id);
       return {
         relationType: c.relationType,
         score: round2(c.score),
         reason: c.reason,
         question: mapQuestionToPracticeDto(c.question, {
-          hideKeys: !ans,
+          hideKeys: !ans || isLocked,
           bookmarked: bookmarkSet.has(c.question.id),
           answer: ans,
         }),

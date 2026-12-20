@@ -11,6 +11,7 @@ import type {
 } from '@testwise/shared';
 import { AppConfigService } from '../app-config/app-config.service';
 import { PrismaService } from '../common/prisma.service';
+import { TtlCache } from '../common/ttl-cache';
 import { parseSolutionDetails } from '../practice/intelligence.service';
 
 export interface SelectBattleQuestionsInput {
@@ -63,10 +64,17 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as const;
  */
 @Injectable()
 export class QuestionSelectionService {
+  /** Public approved-question pool counts shared across all students (60s single-flight TTL; ~13 queries -> 0 warm). */
+  private readonly availabilityCache = new TtlCache(60_000, 256);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
   ) {}
+
+  invalidateAvailabilityCache() {
+    this.availabilityCache.clear();
+  }
 
   /** Mandatory eligibility clause shared by availability queries and battle selection. */
   baseEligibleWhere(types: QuestionType[] = ['MCQ_SINGLE', 'NUMERIC']): Prisma.QuestionWhereInput {
@@ -130,6 +138,29 @@ export class QuestionSelectionService {
 
   /** Analyze real-time eligible pool counts & hierarchy drill-down options without hardcoding. */
   async getAvailability(filters: {
+    examId?: string | null;
+    subjectId?: string | null;
+    chapterId?: string | null;
+    topicId?: string | null;
+    subtopicId?: string | null;
+    difficulty?: 'EASY' | 'MEDIUM' | 'HARD' | null;
+    language?: 'EN' | 'HI' | 'BILINGUAL' | null;
+    format?: string | null;
+  }): Promise<CompeteTaxonomyAvailabilityDto> {
+    const cacheKey = [
+      filters.examId ?? '',
+      filters.subjectId ?? '',
+      filters.chapterId ?? '',
+      filters.topicId ?? '',
+      filters.subtopicId ?? '',
+      filters.difficulty ?? '',
+      filters.language ?? '',
+      filters.format ?? '',
+    ].join('|');
+    return this.availabilityCache.get(cacheKey, () => this.computeAvailability(filters));
+  }
+
+  private async computeAvailability(filters: {
     examId?: string | null;
     subjectId?: string | null;
     chapterId?: string | null;

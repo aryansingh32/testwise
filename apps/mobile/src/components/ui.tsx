@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { forwardRef, useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -408,29 +408,106 @@ export function Loading({
   label?: string;
 }) {
   const { t } = useTranslation();
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (compact) return;
+    const timer = setTimeout(() => setSlow(true), 4_000);
+    return () => clearTimeout(timer);
+  }, [compact]);
+
+  if (compact) {
+    return (
+      <View
+        style={[styles.state, styles.stateCompact]}
+        accessibilityRole="progressbar"
+        accessibilityLabel={label || t('common.loading')}
+        accessibilityState={{ busy: true }}
+      >
+        <ActivityIndicator
+          size="small"
+          color={theme.name === 'arena' ? '#FFFFFF' : palette.amber}
+        />
+        {label ? (
+          <AppText size={13} weight="semibold" theme={theme} muted style={{ textAlign: 'center' }}>
+            {label}
+          </AppText>
+        ) : null}
+      </View>
+    );
+  }
+
+  const isDark = theme.name === 'arena';
+  const shimmerAttr = Platform.OS === 'web' ? ({ dataSet: { twShimmer: isDark ? 'dark' : 'light' } } as object) : {};
+  const barBg = isDark ? 'rgba(255,255,255,0.09)' : '#ECEEF2';
+  const cardBg = isDark ? 'rgba(255,255,255,0.04)' : theme.surface;
+  const cardBorder = isDark ? 'rgba(255,255,255,0.08)' : theme.border;
+
   return (
     <View
-      style={[
-        styles.state,
-        compact && styles.stateCompact,
-        !compact && {
-          flex: 1,
-          width: '100%',
-          backgroundColor: theme.bg,
-          ...(Platform.OS === 'web' ? ({ minHeight: '100%' } as object) : {}),
-        },
-      ]}
+      style={{
+        flex: 1,
+        width: '100%',
+        backgroundColor: theme.bg,
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        gap: 14,
+        ...(Platform.OS === 'web' ? ({ minHeight: 280 } as object) : {}),
+      }}
       accessibilityRole="progressbar"
       accessibilityLabel={label || t('common.loading')}
       accessibilityState={{ busy: true }}
     >
-      <ActivityIndicator
-        size={compact ? 'small' : 'large'}
-        color={theme.name === 'arena' ? '#FFFFFF' : palette.amber}
-      />
-      {label ? (
-        <AppText size={13} weight="semibold" theme={theme} muted style={{ textAlign: 'center' }}>
-          {label}
+      {/* Hero summary placeholder */}
+      <View
+        style={{
+          borderRadius: radius.lg,
+          borderWidth: 1,
+          borderColor: cardBorder,
+          backgroundColor: cardBg,
+          padding: 16,
+          gap: 10,
+        }}
+      >
+        <View style={{ width: '42%', height: 14, borderRadius: 7, backgroundColor: barBg }} {...shimmerAttr} />
+        <View style={{ width: '68%', height: 26, borderRadius: 8, backgroundColor: barBg }} {...shimmerAttr} />
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+          <View style={{ flex: 1, height: 38, borderRadius: 10, backgroundColor: barBg }} {...shimmerAttr} />
+          <View style={{ flex: 1, height: 38, borderRadius: 10, backgroundColor: barBg }} {...shimmerAttr} />
+        </View>
+      </View>
+
+      {/* Structured list placeholders matching card rhythm */}
+      {[0, 1, 2].map((i) => (
+        <View
+          key={i}
+          style={{
+            borderRadius: radius.md,
+            borderWidth: 1,
+            borderColor: cardBorder,
+            backgroundColor: cardBg,
+            padding: 14,
+            gap: 9,
+          }}
+        >
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ width: i === 1 ? '56%' : '66%', height: 15, borderRadius: 7, backgroundColor: barBg }} {...shimmerAttr} />
+            <View style={{ width: 52, height: 20, borderRadius: 10, backgroundColor: barBg }} {...shimmerAttr} />
+          </View>
+          <View style={{ width: i === 2 ? '72%' : '84%', height: 12, borderRadius: 6, backgroundColor: barBg }} {...shimmerAttr} />
+        </View>
+      ))}
+
+      {(label || slow) ? (
+        <AppText
+          size={12}
+          weight="medium"
+          theme={theme}
+          muted
+          accessibilityLiveRegion="polite"
+          style={{ textAlign: 'center', marginTop: 4 }}
+        >
+          {label || 'Still connecting — slow network, hang tight…'}
         </AppText>
       ) : null}
     </View>

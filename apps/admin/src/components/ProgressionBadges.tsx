@@ -45,9 +45,20 @@ export function useProgressionConfig() {
     staleTime: 60_000,
   });
 
-  const progDefault = CONFIG_REGISTRY['gamification.progression'].default;
-  const duelDefault = CONFIG_REGISTRY['duels.settings'].default;
-  const coinDefault = CONFIG_REGISTRY['gamification.coins'].default;
+  const progDefault: ProgressionCfg = CONFIG_REGISTRY['gamification.progression']?.default ?? {
+    divisionsEnabled: true,
+    divisionsPerTier: 3,
+    demotionProtectionMatches: 2,
+    heroicMinRating: 2200,
+    grandmasterTopN: 50,
+    tournamentRpEnabled: true,
+    tournamentRpParticipation: 15,
+    tournamentRpTop10Bonus: 40,
+    dailyGoalSources: { tests: true, practice: true, duels: true },
+    levelTitles: [{ minLevel: 1, titleEn: 'Aspirant', titleHi: 'अभ्यर्थी', color: '#64748B' }],
+  };
+  const duelDefault = CONFIG_REGISTRY['duels.settings']?.default;
+  const coinDefault = CONFIG_REGISTRY['gamification.coins']?.default;
 
   const progRaw = configQ.data?.find((r) => r.key === 'gamification.progression')?.value as Partial<ProgressionCfg> | undefined;
   const duelRaw = configQ.data?.find((r) => r.key === 'duels.settings')?.value as Partial<DuelSettingsCfg> | undefined;

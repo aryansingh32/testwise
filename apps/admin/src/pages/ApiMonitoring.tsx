@@ -359,7 +359,7 @@ export function ApiMonitoring() {
                       onChange={setAutoRefresh}
                       label="Auto-refresh"
                     />
-                    <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                    <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                       {timeWindowOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -472,7 +472,7 @@ export function ApiMonitoring() {
                 subtitle="API response time percentiles across all or filtered endpoints"
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
-                    <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                    <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                       {timeWindowOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -529,7 +529,7 @@ export function ApiMonitoring() {
                 subtitle="4xx/5xx error distribution by status code, endpoint, and message"
                 actions={
                   <div className="flex items-center gap-2">
-                    <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                    <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                       {timeWindowOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -648,7 +648,7 @@ export function ApiMonitoring() {
                 subtitle="Request volume and endpoint traffic share"
                 actions={
                   <div className="flex items-center gap-2">
-                    <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                    <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                       {timeWindowOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}

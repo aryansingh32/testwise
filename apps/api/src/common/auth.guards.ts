@@ -33,9 +33,12 @@ function bearer(req: Request): string {
 const USER_CACHE_TTL_MS = 15_000;
 const USER_CACHE_MAX = 3_000;
 
+const sharedUserCache = new Map<string, { user: User; exp: number }>();
+const subscribedRedisInstances = new WeakSet<object>();
+
 @Injectable()
 export class UserAuthGuard implements CanActivate, OnModuleInit {
-  private readonly userCache = new Map<string, { user: User; exp: number }>();
+  private readonly userCache = sharedUserCache;
 
   constructor(
     private readonly tokens: TokensService,
@@ -44,10 +47,11 @@ export class UserAuthGuard implements CanActivate, OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    if (typeof this.redis?.subscribe === 'function') {
+    if (this.redis && typeof this.redis.subscribe === 'function' && !subscribedRedisInstances.has(this.redis)) {
+      subscribedRedisInstances.add(this.redis);
       await this.redis.subscribe('user:invalidated', (payload) => {
         const userId = (payload as { userId?: string } | null)?.userId;
-        if (userId) this.userCache.delete(userId);
+        if (userId) sharedUserCache.delete(userId);
       });
     }
   }

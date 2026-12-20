@@ -34,7 +34,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: palette.amber,
-        tabBarInactiveTintColor: '#9CA3AF',
+        tabBarInactiveTintColor: '#6B7280',
         tabBarLabelStyle: { fontFamily: font('bold'), fontSize: 11 },
         tabBarPosition: expanded ? 'left' : 'bottom',
         tabBarHideOnKeyboard: true,

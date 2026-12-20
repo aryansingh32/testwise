@@ -17,7 +17,7 @@ import { useSession } from '../../lib/session';
 import { PetAnchor } from '../../pet/anchors';
 import { PetHelpButton, usePetAvailable, usePetPage } from '../../pet/PetProvider';
 import { usePetScrollContainer } from '../../pet/scroll';
-import { arenaLight, obsidian, palette, radius } from '../../theme/tokens';
+import { arenaLight, obsidian, palette, radius, semanticColor } from '../../theme/tokens';
 
 function Row({
   icon,
@@ -48,9 +48,9 @@ function Row({
       accessibilityLabel={accessibilityLabel ?? label}
     >
       <View style={[styles.rowIcon, danger && styles.rowIconDanger]}>
-        <Ionicons name={icon} size={18} color={danger ? palette.red : obsidian.bg} />
+        <Ionicons name={icon} size={18} color={danger ? semanticColor.dangerText : obsidian.bg} />
       </View>
-      <AppText weight="semibold" size={14.5} color={danger ? palette.red : arenaLight.text} style={{ flex: 1, minWidth: 0 }}>
+      <AppText weight="semibold" size={14.5} color={danger ? semanticColor.dangerText : arenaLight.text} style={{ flex: 1, minWidth: 0 }}>
         {label}
       </AppText>
       {right ?? <Ionicons name="chevron-forward" size={17} color="#94A3B8" />}
@@ -111,6 +111,7 @@ export default function Profile() {
   const showTopUp = Boolean(walletEnabled && walletCfg?.topUpEnabled && (!user.isMinor || walletCfg?.minorTopUpAllowed));
   const showRedeem = Boolean(walletEnabled && walletCfg?.redemptionsEnabled);
   const showRefer = Boolean(walletEnabled && refCfg?.enabled);
+  const walletLoaded = Boolean(walletQ.data?.wallet);
   const availableCoins = walletQ.data?.wallet.available ?? 0;
   const worthStr = formatRupees(coinsToPaise(availableCoins, walletCfg?.coinValuePaise ?? 10));
 
@@ -235,10 +236,10 @@ export default function Profile() {
                   </View>
                   <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                     <AppText weight="extrabold" size={16} color={obsidian.bg}>
-                      {fmtCoins(availableCoins)} {coinName}
+                      {walletLoaded ? `${fmtCoins(availableCoins)} ${coinName}` : walletQ.isError ? t('common.error') : '—'}
                     </AppText>
                     <AppText size={12} color={arenaLight.textMuted} numberOfLines={1}>
-                      {availableCoins > 0 ? `≈ ${worthStr} · ${t('profile.walletTitle')}` : t('profile.walletTitle')}
+                      {walletLoaded && availableCoins > 0 ? `≈ ${worthStr} · ${t('profile.walletTitle')}` : t('profile.walletTitle')}
                     </AppText>
                   </View>
                   <Ionicons name="chevron-forward" size={17} color="#94A3B8" />
@@ -276,8 +277,8 @@ export default function Profile() {
                         accessibilityRole="button"
                         style={({ pressed }) => [styles.wBtn, styles.wBtnViolet, pressed && { opacity: 0.88 }]}
                       >
-                        <Ionicons name="people-outline" size={14} color="#6D28D9" />
-                        <AppText weight="bold" size={12.5} color="#5B21B6">
+                        <Ionicons name="people-outline" size={14} color="#92400E" />
+                        <AppText weight="bold" size={12.5} color="#78350F">
                           {t('profile.referShort')}
                         </AppText>
                       </Pressable>
@@ -520,7 +521,7 @@ const styles = StyleSheet.create({
   },
   wBtnPrimary: { backgroundColor: palette.amber, borderColor: palette.amber },
   wBtnEmerald: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
-  wBtnViolet: { backgroundColor: '#F5F3FF', borderColor: '#DDD6FE' },
+  wBtnViolet: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' },
   groupWrap: { gap: 8 },
   groupTitle: { marginLeft: 4, letterSpacing: 0.7 },
   groupCard: {

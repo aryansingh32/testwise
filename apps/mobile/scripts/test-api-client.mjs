@@ -36,11 +36,14 @@ before(async () => {
       name: 'stubs',
       setup(b) {
         b.onResolve({ filter: /^expo-constants$/ }, () => ({ path: 'expo-constants', namespace: 'stub' }));
+        b.onResolve({ filter: /^react-native$/ }, () => ({ path: 'react-native', namespace: 'stub' }));
         b.onResolve({ filter: /\/storage$/ }, () => ({ path: 'storage', namespace: 'stub' }));
         b.onLoad({ filter: /.*/, namespace: 'stub' }, (a) => ({
           contents: a.path === 'storage'
             ? 'const m = globalThis.__mem ??= new Map(); export const storage = { get: async (k) => m.get(k) ?? null, set: async (k, v) => void m.set(k, v), remove: async (k) => void m.delete(k) };'
-            : 'export default { expoConfig: { extra: {} } };',
+            : a.path === 'react-native'
+              ? 'export const Platform = { OS: "web" }; export const Share = { share: async () => ({ action: "sharedAction" }) };'
+              : 'export default { expoConfig: { extra: {} } };',
           loader: 'js',
         }));
       },

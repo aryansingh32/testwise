@@ -17,6 +17,9 @@ interface Jee { src: string; idx: number; subject: string; type: 'MCQ_SINGLE' | 
 interface Med { subject: string; topic: string | null; question: string; options: string[]; correct: string; exp: string }
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== 'true') {
+    throw new Error('Refusing to run development seed-real in production (set ALLOW_PROD_SEED=true only if intentional).');
+  }
   // ------------------------------------------------------------ JEE Advanced
   const jeeAdv = await prisma.exam.upsert({
     where: { slug: 'jee-advanced' }, update: {},

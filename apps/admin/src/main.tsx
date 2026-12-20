@@ -1,8 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import './index.css';
 import { ApiError, getSession, onSessionChange } from './lib/api';
@@ -77,10 +76,25 @@ const queryClient = new QueryClient({
       // Retry only what can succeed on a retry (network, 429, 502-504). A 403/404/400 is the answer, not a glitch.
       retry: (failures, error) => failures < 2 && error instanceof ApiError && error.transient,
       refetchOnWindowFocus: false,
-      staleTime: 10_000,
+      staleTime: 30_000,
+      gcTime: 10 * 60_000,
     },
   },
 });
+
+function AdminPageSkeleton() {
+  return (
+    <div role="status" aria-label="Loading page" className="space-y-4 p-6">
+      <div className="tw-shimmer h-7 w-56 rounded-lg" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="tw-shimmer h-24 rounded-xl" />
+        <div className="tw-shimmer h-24 rounded-xl" />
+        <div className="tw-shimmer h-24 rounded-xl" />
+      </div>
+      <div className="tw-shimmer h-64 rounded-xl" />
+    </div>
+  );
+}
 
 function App() {
   const [session, setSession] = useState(getSession());
@@ -92,11 +106,9 @@ function App() {
       }),
     [],
   );
-  const location = useLocation();
-  if (!session) return <Suspense fallback={<div role="status" className="p-8">Loading sign-in…</div>}><LoginPage /></Suspense>;
+  if (!session) return <Suspense fallback={<div role="status" className="p-8"><div className="tw-shimmer mx-auto h-72 max-w-sm rounded-2xl" /></div>}><LoginPage /></Suspense>;
   return (
-    <ErrorBoundary resetKey={location.pathname}>
-    <Suspense fallback={<div role="status" className="p-8 text-gray-600">Loading page…</div>}>
+    <Suspense fallback={<AdminPageSkeleton />}>
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<DashboardPage />} />
@@ -151,7 +163,6 @@ function App() {
       </Route>
     </Routes>
     </Suspense>
-    </ErrorBoundary>
   );
 }
 

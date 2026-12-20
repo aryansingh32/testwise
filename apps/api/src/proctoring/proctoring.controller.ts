@@ -253,14 +253,14 @@ export class AdminProctorController {
 
   @Post('sessions/:id/live')
   @HttpCode(200)
-  @RequirePermission(Permission.PROCTOR_VIEW)
+  @RequirePermission(Permission.PROCTOR_ACT)
   live(@Param('id') id: string, @AdminActor() actor: AuditActor, @CurrentAdmin() admin: AdminUser) {
     return this.proctoring.startLive(id, { ...actor, name: admin.name });
   }
 
   @Post('sessions/:id/live/stop')
   @HttpCode(200)
-  @RequirePermission(Permission.PROCTOR_VIEW)
+  @RequirePermission(Permission.PROCTOR_ACT)
   stopLive(@Param('id') id: string, @AdminActor() actor: AuditActor) {
     return this.proctoring.stopLive(id, actor);
   }

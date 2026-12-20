@@ -6,20 +6,24 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
-import type {
-  ConfigValue,
-  ContentBlock,
-  NotebookEntryDto,
-  NotebookExportPreviewDto,
-  NotebookPdfExportInput,
-  NotebookPdfTemplate,
-  SolutionDetails,
+import {
+  sanitizeSafeHtml,
+  type ConfigValue,
+  type ContentBlock,
+  type NotebookEntryDto,
+  type NotebookExportPreviewDto,
+  type NotebookPdfExportInput,
+  type NotebookPdfTemplate,
+  type SolutionDetails,
 } from '@testwise/shared';
 import { spawn } from 'node:child_process';
+import { lookup as dnsLookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { accessSync, constants as fsConstants, readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { extname, join, dirname } from 'node:path';
+import { extname, join, dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import katex from 'katex';
 import type PDFDocumentType from 'pdfkit';
 import { AppConfigService } from '../app-config/app-config.service';
@@ -132,6 +136,14 @@ async function loadPdfDocumentCtor(): Promise<typeof PDFDocumentType> {
   }
 }
 
+function getKatexFontsDir(): string | null {
+  try {
+    return resolve(dirname(require.resolve('katex/dist/katex.min.css')), 'fonts');
+  } catch {
+    return null;
+  }
+}
+
 function getKatexCssWithFileFonts(): string {
   if (cachedKatexCss !== undefined) return cachedKatexCss ?? '';
   try {
@@ -144,6 +156,9 @@ function getKatexCssWithFileFonts(): string {
   }
   return cachedKatexCss ?? '';
 }
+
+const MAX_CONCURRENT_CHROMIUM_RENDERS = 2;
+let activeChromiumRenders = 0;
 
 function firstExecutable(paths: Array<string | undefined>): string | null {
   for (const p of paths) {
@@ -177,15 +192,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function sanitizeSafeHtml(raw: string): string {
-  return raw
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
-    .replace(/<(object|embed|link|meta|base)\b[^>]*>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '');
 }
 
 function sanitizeHexColor(value: string | null | undefined, fallback: string): string {
@@ -267,26 +273,65 @@ function formatMathTextForPdfKit(raw: string, unicodeFontAvailable: boolean): st
   return out.replace(/\s+\n/g, '\n').trim();
 }
 
-function isDisallowedHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  if (
-    host === 'localhost' ||
-    host === '::1' ||
-    host === '0.0.0.0' ||
-    host.endsWith('.local') ||
-    host.startsWith('127.') ||
-    host.startsWith('10.') ||
-    host.startsWith('192.168.') ||
-    host.startsWith('169.254.')
-  ) {
+function isDisallowedIp(addr: string): boolean {
+  const clean = addr.toLowerCase().replace(/^\[|\]$/g, '');
+  if (clean.startsWith('::ffff:')) {
+    const v4 = clean.slice('::ffff:'.length);
+    if (isIP(v4) === 4) return isDisallowedIp(v4);
+    const hexMatch = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v4);
+    if (hexMatch) {
+      const hi = parseInt(hexMatch[1], 16);
+      const lo = parseInt(hexMatch[2], 16);
+      return isDisallowedIp(`${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`);
+    }
     return true;
   }
-  const m172 = /^172\.(\d+)\./.exec(host);
-  if (m172) {
-    const oct = Number(m172[1]);
-    if (oct >= 16 && oct <= 31) return true;
+  const family = isIP(clean);
+  if (family === 4) {
+    const [a, b] = clean.split('.').map(Number);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+    if (a === 169 && b === 254) return true; // link-local / cloud metadata
+    if (a === 172 && b >= 16 && b <= 31) return true; // RFC1918
+    if (a === 192 && b === 168) return true; // RFC1918
+    if (a >= 224) return true; // multicast / reserved
+    return false;
   }
+  if (family === 6) {
+    if (clean === '::' || clean === '::1') return true;
+    if (/^(fc|fd|fe8|fe9|fea|feb|ff)/i.test(clean)) return true; // ULA / link-local / multicast
+    return false;
+  }
+  return true;
+}
+
+function isDisallowedHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return true;
+  if (isIP(host)) return isDisallowedIp(host);
+  if (/^\d+$/.test(host) || /^0x[0-9a-f]+$/i.test(host) || /^0\d+\./.test(host)) return true;
   return false;
+}
+
+async function isSafeExternalUrl(rawUrl: string): Promise<boolean> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  if (parsed.username || parsed.password) return false;
+  if (isDisallowedHost(parsed.hostname)) return false;
+  const host = parsed.hostname.replace(/^\[|\]$/g, '');
+  if (isIP(host)) return !isDisallowedIp(host);
+  try {
+    const addrs = await dnsLookup(host, { all: true });
+    if (!addrs.length) return false;
+    return addrs.every((a) => !isDisallowedIp(a.address));
+  } catch {
+    return false;
+  }
 }
 
 function extractRelativeUploadKey(url: string): string | null {
@@ -369,7 +414,8 @@ export class NotebookPdfService {
     const chromiumPath = firstExecutable(CHROMIUM_CANDIDATES);
     let buffer: Buffer | null = null;
 
-    if (chromiumPath) {
+    if (chromiumPath && activeChromiumRenders < MAX_CONCURRENT_CHROMIUM_RENDERS) {
+      activeChromiumRenders += 1;
       try {
         const html = this.buildHtmlDocument(ctx, imageMap);
         const { headerTemplate, footerTemplate } = this.buildRunningTemplates(ctx);
@@ -377,7 +423,11 @@ export class NotebookPdfService {
       } catch (err) {
         this.logger.warn(`Chromium PDF render failed (${(err as Error).message}); falling back to PDFKit`);
         buffer = null;
+      } finally {
+        activeChromiumRenders = Math.max(0, activeChromiumRenders - 1);
       }
+    } else if (chromiumPath) {
+      this.logger.warn(`Chromium render concurrency limit (${MAX_CONCURRENT_CHROMIUM_RENDERS}) reached; falling back to PDFKit`);
     }
 
     if (!buffer) {
@@ -596,12 +646,8 @@ export class NotebookPdfService {
     if (!url) return null;
 
     if (url.startsWith('data:image/')) {
-      const m = /^data:(image\/(?:png|jpeg|jpg|webp|gif|svg\+xml));base64,([A-Za-z0-9+/=]+)$/i.exec(url);
-      if (!m) return null;
-      if (m[1].toLowerCase() === 'image/svg+xml') {
-        const svgText = Buffer.from(m[2], 'base64').toString('utf8');
-        if (/<script|\bon\w+\s*=|javascript:/i.test(svgText)) return null;
-      }
+      const m = /^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(url);
+      if (!m || url.length > 3 * 1024 * 1024) return null;
       return url;
     }
 
@@ -622,21 +668,20 @@ export class NotebookPdfService {
 
     if (!/^https?:\/\//i.test(url)) return null;
     try {
-      const parsed = new URL(url);
-      if (isDisallowedHost(parsed.hostname)) return null;
+      if (!(await isSafeExternalUrl(url))) return null;
       if (process.env.NODE_ENV !== 'test' && typeof fetch === 'function') {
-        const res = await fetch(url, { signal: AbortSignal.timeout(2000) }).catch(() => null);
-        if (res?.ok) {
-          const ct = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
-          if (ct.startsWith('image/') && !ct.includes('svg')) {
-            const arr = await res.arrayBuffer();
-            if (arr.byteLength > 0 && arr.byteLength <= 2 * 1024 * 1024) {
-              return `data:${ct};base64,${Buffer.from(arr).toString('base64')}`;
-            }
-          }
+        const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(2000) }).catch(() => null);
+        if (!res || !res.ok) return null;
+        const ct = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+        const cl = Number(res.headers.get('content-length') ?? 0);
+        if (!ct.startsWith('image/') || ct.includes('svg') || (Number.isFinite(cl) && cl > 2 * 1024 * 1024)) return null;
+        const arr = await res.arrayBuffer();
+        if (arr.byteLength > 0 && arr.byteLength <= 2 * 1024 * 1024) {
+          return `data:${ct};base64,${Buffer.from(arr).toString('base64')}`;
         }
       }
-      return url;
+      // Never pass uninlined external URLs into Chromium (prevents SSRF / DNS rebinding).
+      return null;
     } catch {
       return null;
     }
@@ -661,7 +706,7 @@ export class NotebookPdfService {
           if (!src) return '';
           const alt = escapeHtml(block.alt ?? 'Question diagram');
           const cap = block.caption ? `<figcaption>${renderTextWithMath(block.caption)}</figcaption>` : '';
-          return `<figure class="diagram"><img src="${escapeHtml(src)}" alt="${alt}" onerror="this.style.display='none'"/>${cap}</figure>`;
+          return `<figure class="diagram"><img src="${escapeHtml(src)}" alt="${alt}"/>${cap}</figure>`;
         }
         if (block.type === 'table') {
           const head = block.headers?.length
@@ -1480,7 +1525,8 @@ ${this.buildWatermarkHtml(ctx.cfg, primary)}
           '--disable-dev-shm-usage',
           '--no-first-run',
           '--no-default-browser-check',
-          '--allow-file-access-from-files',
+          '--disable-extensions',
+          '--disable-background-networking',
           '--remote-debugging-pipe',
           `--user-data-dir=${tmpDir}`,
           'about:blank',
@@ -1500,6 +1546,10 @@ ${this.buildWatermarkHtml(ctx.cfg, primary)}
       let seq = 1;
       const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
       const eventListeners = new Map<string, Array<() => void>>();
+      const allowedHtmlFileUrl = pathToFileURL(resolve(htmlPath)).href;
+      const katexFontsDir = getKatexFontsDir();
+      const allowedKatexPrefix = katexFontsDir ? pathToFileURL(katexFontsDir + '/').href : null;
+      let activeSessionId: string | undefined;
 
       const failAll = (err: Error) => {
         for (const p of pending.values()) p.reject(err);
@@ -1525,6 +1575,25 @@ ${this.buildWatermarkHtml(ctx.cfg, primary)}
               pending.delete(msg.id);
               if (msg.error) p.reject(new Error(msg.error.message ?? 'CDP error'));
               else p.resolve(msg.result);
+            } else if (msg.method === 'Fetch.requestPaused' && activeSessionId) {
+              const params = (msg as unknown as { params?: { requestId?: string; request?: { url?: string } } }).params;
+              const requestId = params?.requestId;
+              const reqUrl = params?.request?.url ?? '';
+              const allowed =
+                reqUrl === allowedHtmlFileUrl ||
+                reqUrl.startsWith('data:') ||
+                reqUrl === 'about:blank' ||
+                (allowedKatexPrefix !== null && reqUrl.startsWith(allowedKatexPrefix));
+              if (requestId) {
+                const replyId = seq++;
+                const reply = JSON.stringify({
+                  id: replyId,
+                  method: allowed ? 'Fetch.continueRequest' : 'Fetch.failRequest',
+                  params: allowed ? { requestId } : { requestId, errorReason: 'BlockedByClient' },
+                  sessionId: activeSessionId,
+                });
+                pipeIn.write(`${reply}\0`);
+              }
             } else if (msg.method && eventListeners.has(msg.method)) {
               const list = eventListeners.get(msg.method)!;
               eventListeners.delete(msg.method);
@@ -1578,6 +1647,8 @@ ${this.buildWatermarkHtml(ctx.cfg, primary)}
         targetId,
         flatten: true,
       });
+      activeSessionId = sessionId;
+      await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
       await send('Page.enable', {}, sessionId);
       const loadDone = waitEvent('Page.loadEventFired', 10_000);
       await send('Page.navigate', { url: `file://${htmlPath}` }, sessionId);

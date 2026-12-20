@@ -80,16 +80,22 @@ function sanitizeSort(raw?: string): StoreSortKey {
 
 function StoreSkeleton() {
   return (
-    <View style={styles.skeletonWrap} testID="store-skeleton">
-      <View style={[styles.skelBox, { height: 76 }]} />
-      <View style={[styles.skelBox, { height: 112 }]} />
+    <View
+      style={styles.skeletonWrap}
+      testID="store-skeleton"
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading store"
+      accessibilityState={{ busy: true }}
+    >
+      <View testID="skel-hero" style={[styles.skelBox, { height: 76 }]} />
+      <View testID="skel-banner" style={[styles.skelBox, { height: 112 }]} />
       <View style={styles.skelRow}>
-        <View style={[styles.skelBox, { flex: 1, height: 64 }]} />
-        <View style={[styles.skelBox, { flex: 1, height: 64 }]} />
+        <View testID="skel-tile-1" style={[styles.skelBox, { flex: 1, height: 64 }]} />
+        <View testID="skel-tile-2" style={[styles.skelBox, { flex: 1, height: 64 }]} />
       </View>
       <View style={styles.skelRow}>
-        <View style={[styles.skelBox, { flex: 1, height: 220 }]} />
-        <View style={[styles.skelBox, { flex: 1, height: 220 }]} />
+        <View testID="skel-card-1" style={[styles.skelBox, { flex: 1, height: 220 }]} />
+        <View testID="skel-card-2" style={[styles.skelBox, { flex: 1, height: 220 }]} />
       </View>
     </View>
   );

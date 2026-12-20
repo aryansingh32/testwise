@@ -25,7 +25,7 @@ export default function Ticket() {
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
-  const { data: tk, error, isLoading, refetch } = useQuery({ queryKey: ['ticket', id], queryFn: () => api<TicketDto>(`/v1/me/tickets/${id}`), refetchInterval: 6_000 });
+  const { data: tk, error, isLoading, refetch } = useQuery({ queryKey: ['ticket', id], queryFn: () => api<TicketDto>(`/v1/me/tickets/${id}`), staleTime: 5_000, refetchInterval: 15_000 });
 
   async function send() {
     if (busy || !reply.trim()) return;

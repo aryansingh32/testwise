@@ -100,13 +100,15 @@ function Compose({ onSent }: { onSent: () => void }) {
             </Field>
           </div>
           {f.audience === 'USERS' && (
-            <Field label={`Students (${refs.length})`} hint="Emails or student IDs, one per line or comma separated. You can also upload a CSV.">
-              <Textarea rows={4} value={f.userRefs} onChange={(e) => setF({ ...f, userRefs: e.target.value })} placeholder={'riya@example.com\nkabir@example.com'} />
+            <div>
+              <Field label={`Students (${refs.length})`} hint="Emails or student IDs, one per line or comma separated. You can also upload a CSV.">
+                <Textarea rows={4} value={f.userRefs} onChange={(e) => setF({ ...f, userRefs: e.target.value })} placeholder={'riya@example.com\nkabir@example.com'} />
+              </Field>
               <label className="relative mt-2 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-brand-700 focus-within:outline focus-within:outline-2 focus-within:outline-amber-500">
                 Upload CSV
                 <input type="file" accept=".csv,.txt" className="sr-only" onChange={(e) => e.target.files?.[0] && void loadCsv(e.target.files[0])} />
               </label>
-            </Field>
+            </div>
           )}
           {f.audience === 'TOURNAMENT' && (
             <Field label="Tournament"><Select value={f.tournamentId} onChange={(e) => setF({ ...f, tournamentId: e.target.value })}><option value="">Select…</option>{tournaments.data?.map((t) => <option key={t.id} value={t.id}>{t.titleEn} ({t.status})</option>)}</Select></Field>

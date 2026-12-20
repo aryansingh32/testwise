@@ -1,4 +1,4 @@
-import { Body, Controller, Get, NotFoundException, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, ConflictException, Controller, Get, NotFoundException, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { chargebackActionSchema, pciCheckUpdateSchema, Permission, refundWorkflowActionSchema } from '@testwise/shared';
 import { z } from 'zod';
@@ -195,25 +195,31 @@ export class EnterprisePaymentsController {
   async processRefundWorkflow(@Param('id') id: string, @AdminActor() actor: AuditActor) {
     const wf = await this.prisma.refundWorkflow.findUnique({ where: { id } });
     if (!wf) throw new NotFoundException('Refund workflow not found');
-    const linkedOrder = await this.prisma.order.findUnique({ where: { id: wf.orderId }, include: { refunds: true } });
-    let providerRefundId = wf.providerRefundId ?? `wf_ref_${Date.now()}`;
-    if (linkedOrder && linkedOrder.status === 'PAID') {
-      const created = await this.payments.requestRefund(linkedOrder.id, Number(wf.amountPaise), wf.reason, actor, true);
-      providerRefundId = created.providerRefundId ?? providerRefundId;
+    if (wf.status === 'completed') return bigIntJson(wf);
+    if (wf.status !== 'approved') {
+      throw new ConflictException(`Refund workflow must be approved before processing (current: ${wf.status})`);
     }
+    const linkedOrder = await this.prisma.order.findUnique({ where: { id: wf.orderId }, include: { refunds: true } });
+    if (!linkedOrder) throw new NotFoundException('Linked order not found for refund workflow');
+    if (!['PAID', 'REFUND_PENDING'].includes(linkedOrder.status)) {
+      throw new ConflictException(`Linked order is ${linkedOrder.status.toLowerCase()} and cannot be refunded`);
+    }
+    // Always route through standard refund approval rules (dual approval + self-approval checks), never bypass or fabricate IDs.
+    const created = await this.payments.requestRefund(linkedOrder.id, Number(wf.amountPaise), wf.reason, actor, false);
     const chain = Array.isArray(wf.approvalChain) ? wf.approvalChain : [];
+    const isProcessed = created.status === 'PROCESSED';
     const updated = await this.prisma.refundWorkflow.update({
       where: { id },
       data: {
-        status: 'completed',
+        status: isProcessed ? 'completed' : 'awaiting_approval',
         reviewedBy: wf.reviewedBy ?? actor.id ?? 'admin',
         reviewedAt: wf.reviewedAt ?? new Date(),
-        processedAt: new Date(),
-        providerRefundId,
-        approvalChain: [...chain, { level: chain.length + 1, approver: actor.id ?? 'admin', approved: true, timestamp: new Date().toISOString() }] as Prisma.InputJsonValue,
+        ...(isProcessed ? { processedAt: new Date() } : {}),
+        ...(created.providerRefundId ? { providerRefundId: created.providerRefundId } : {}),
+        approvalChain: [...chain, { level: chain.length + 1, approver: actor.id ?? 'admin', approved: true, refundId: created.id, timestamp: new Date().toISOString() }] as Prisma.InputJsonValue,
       },
     });
-    await this.audit.log(actor, { action: 'payments.refund_workflow_process', entityType: 'RefundWorkflow', entityId: id, after: updated });
+    await this.audit.log(actor, { action: 'payments.refund_workflow_process', entityType: 'RefundWorkflow', entityId: id, meta: { refundId: created.id }, after: updated });
     return bigIntJson(updated);
   }
 
@@ -227,6 +233,12 @@ export class EnterprisePaymentsController {
     if (body.action === 'process') return this.processRefundWorkflow(id, actor);
     const wf = await this.prisma.refundWorkflow.findUnique({ where: { id } });
     if (!wf) throw new NotFoundException('Refund workflow not found');
+    if (wf.status === 'completed' || wf.status === 'rejected') {
+      throw new ConflictException(`Refund workflow is already ${wf.status}`);
+    }
+    if (body.action === 'approve' && !['requested', 'under_review'].includes(wf.status)) {
+      throw new ConflictException(`Cannot approve refund workflow from status ${wf.status}`);
+    }
     const statusMap = { review: 'under_review', approve: 'approved', reject: 'rejected' } as const;
     const chain = Array.isArray(wf.approvalChain) ? wf.approvalChain : [];
     const updated = await this.prisma.refundWorkflow.update({

@@ -31,7 +31,7 @@ import { MetricGrid, MetricWidget, type MetricStatus } from '../components/Metri
 
 interface ProviderHealth {
   name: string;
-  type: 'MOCK' | 'RAZORPAY' | 'PAYTM' | 'razorpay' | 'stripe' | 'paypal' | 'bank_transfer' | 'crypto';
+  type: 'MOCK' | 'RAZORPAY' | 'PAYTM' | 'MANUAL_UPI';
   status: 'healthy' | 'degraded' | 'down' | 'maintenance';
   latencyMs: number;
   successRate: number;
@@ -738,6 +738,8 @@ export function PaymentOperations() {
                 >
                   <option value="">All Providers</option>
                   <option value="RAZORPAY">RAZORPAY</option>
+                  <option value="PAYTM">PAYTM</option>
+                  <option value="MANUAL_UPI">MANUAL_UPI</option>
                   <option value="MOCK">MOCK</option>
                 </Select>
               </Field>
@@ -852,6 +854,8 @@ export function PaymentOperations() {
                 >
                   <option value="">All Providers</option>
                   <option value="RAZORPAY">RAZORPAY</option>
+                  <option value="PAYTM">PAYTM</option>
+                  <option value="MANUAL_UPI">MANUAL_UPI</option>
                   <option value="MOCK">MOCK</option>
                 </Select>
               </Field>

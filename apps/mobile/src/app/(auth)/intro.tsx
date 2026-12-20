@@ -93,7 +93,7 @@ export default function Intro() {
       <Sparkle left="22%" top="52%" size={5} />
 
       <View style={styles.top}>
-        <AppText weight="extrabold" size={22} color="#FFFFFF" accessibilityRole="header">
+        <AppText weight="extrabold" size={22} color="#FFFFFF">
           Test<AppText weight="extrabold" size={22} color={palette.amber}>wise</AppText>
         </AppText>
         <Pressable onPress={() => setLanguage(language === 'EN' ? 'HI' : 'EN')} style={styles.lang} accessibilityRole="button" hitSlop={6}>
@@ -127,7 +127,14 @@ export default function Intro() {
                 <Hero index={i} />
               </Animated.View>
               <Reveal trigger={index === i ? i : null} delay={120} from={16}>
-                <AppText weight="extrabold" size={30} color="#FFFFFF" style={styles.title} accessibilityRole="header">
+                <AppText
+                  weight="extrabold"
+                  size={30}
+                  color="#FFFFFF"
+                  style={styles.title}
+                  accessibilityRole={index === i ? 'header' : 'text'}
+                  aria-level={index === i ? 1 : undefined}
+                >
                   {t(item.title)}
                 </AppText>
               </Reveal>
@@ -149,7 +156,7 @@ export default function Intro() {
 
       <View style={styles.actions}>
         <Button title={index < SLIDES.length - 1 ? t('common.continue') : t('intro.getStarted')} onPress={goNext} />
-        <Button title={t('intro.haveAccount')} variant="ghost" onPress={() => router.push('/login')} />
+        <Button title={t('intro.haveAccount')} variant="ghost" theme={arena} onPress={() => router.push('/login')} />
       </View>
     </Screen>
   );

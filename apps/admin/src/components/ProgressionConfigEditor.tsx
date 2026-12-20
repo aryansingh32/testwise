@@ -31,7 +31,18 @@ const DIVISION_PRESETS: ReadonlyArray<{ value: number; label: string }> = [
 ];
 
 function normalizeProgression(raw: Record<string, unknown>, defaultRaw: Record<string, unknown>): ProgressionCfg {
-  const regDefault = CONFIG_REGISTRY['gamification.progression'].default;
+  const regDefault: ProgressionCfg = CONFIG_REGISTRY['gamification.progression']?.default ?? {
+    divisionsEnabled: true,
+    divisionsPerTier: 3,
+    demotionProtectionMatches: 2,
+    heroicMinRating: 2200,
+    grandmasterTopN: 50,
+    tournamentRpEnabled: true,
+    tournamentRpParticipation: 15,
+    tournamentRpTop10Bonus: 40,
+    dailyGoalSources: { tests: true, practice: true, duels: true },
+    levelTitles: [{ minLevel: 1, titleEn: 'Aspirant', titleHi: 'अभ्यर्थी', color: '#64748B' }],
+  };
   const base = { ...regDefault, ...defaultRaw, ...raw } as Partial<ProgressionCfg>;
   const rawSources = (typeof base.dailyGoalSources === 'object' && base.dailyGoalSources !== null ? base.dailyGoalSources : {}) as Partial<
     ProgressionCfg['dailyGoalSources']

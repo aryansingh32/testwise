@@ -311,13 +311,6 @@ export function StakeRoomModal({
                     </AppText>
                   </View>
                 )}
-                {seat.isBot && (
-                  <View style={styles.botTag}>
-                    <AppText weight="bold" size={10} color="#CBD5E1">
-                      {t('coinDuels.botTag')}
-                    </AppText>
-                  </View>
-                )}
               </View>
               {seat.rating != null && (
                 <AppText numeric size={11} color="rgba(255,255,255,0.62)">

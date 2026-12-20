@@ -195,12 +195,13 @@ export class ExamHubService {
     const attemptedByQ = new Map<string, UserAttemptSummary>();
     const unreleasedAttemptQIds = new Set<string>();
 
-    const [practiceRows, attemptRows, duelRows, inProgressAttempts] = await Promise.all([
+    const [practiceRows, attemptRows, duelRows, inProgressAttempts, inProgressExamSessions] = await Promise.all([
       this.prisma.practiceAnswer
         ?.findMany?.({
           where: {
             userId,
             skipped: false,
+            session: { OR: [{ mode: { not: 'EXAM' } }, { status: 'COMPLETED' }] },
             question: examScopeFilter
               ? { AND: [PUBLISHED_QUESTION_WHERE, examScopeFilter] }
               : PUBLISHED_QUESTION_WHERE,
@@ -252,21 +253,50 @@ export class ExamHubService {
           take: 3000,
         })
         .catch(() => []) ?? Promise.resolve([]),
-      this.prisma.attempt
+      typeof this.prisma.$queryRaw === 'function'
+        ? this.prisma
+            .$queryRaw<Array<{ questionId: string | null }>>`
+              SELECT DISTINCT elem->>'id' AS "questionId"
+              FROM (
+                SELECT paper
+                FROM "Attempt"
+                WHERE "userId" = ${userId} AND status = 'IN_PROGRESS'
+                ORDER BY "startedAt" DESC
+                LIMIT 10
+              ) a
+              CROSS JOIN LATERAL jsonb_array_elements(COALESCE(a.paper->'questions', '[]'::jsonb)) elem
+            `
+            .then((rows) => rows.map((r) => r.questionId).filter(Boolean) as string[])
+            .catch(() => [])
+        : this.prisma.attempt
+            ?.findMany?.({
+              where: { userId, status: 'IN_PROGRESS' },
+              select: { paper: true },
+              take: 10,
+            })
+            .then((atts) =>
+              atts.flatMap((att) =>
+                ((att.paper as { questions?: Array<{ id?: string }> } | null)?.questions ?? [])
+                  .map((q) => q?.id)
+                  .filter(Boolean) as string[],
+              ),
+            )
+            .catch(() => []) ?? Promise.resolve([]),
+      this.prisma.practiceSession
         ?.findMany?.({
-          where: { userId, status: 'IN_PROGRESS' },
-          select: { paper: true },
-          take: 10,
+          where: { userId, mode: 'EXAM', status: 'IN_PROGRESS' },
+          select: { questionIds: true },
+          take: 25,
         })
         .catch(() => []) ?? Promise.resolve([]),
     ]);
 
-    for (const att of inProgressAttempts) {
-      const qs = (att.paper as { questions?: Array<{ id?: string }> } | null)?.questions;
-      if (Array.isArray(qs)) {
-        for (const q of qs) {
-          if (q?.id) unreleasedAttemptQIds.add(q.id);
-        }
+    for (const qId of inProgressAttempts) {
+      if (qId) unreleasedAttemptQIds.add(qId);
+    }
+    for (const s of inProgressExamSessions) {
+      for (const qId of s?.questionIds ?? []) {
+        if (qId) unreleasedAttemptQIds.add(qId);
       }
     }
 

@@ -41,3 +41,4 @@ overrides:
   'tar': '^8.0.0'
   'fast-xml-parser': '^5.12.1'
   'glob': '^14.0.6'
+  'exceljs>unzipper': '0.12.5'

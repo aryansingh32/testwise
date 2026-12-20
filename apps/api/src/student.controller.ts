@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, NotFoundException, OnModuleInit, Optional, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { User } from '@prisma/client';
 import {
@@ -21,6 +21,8 @@ import { AttemptsService } from './attempts/attempts.service';
 import { CurrentUser, UserAuthGuard } from './common/auth.guards';
 import { AuditService } from './common/audit.service';
 import { PrismaService } from './common/prisma.service';
+import { RedisService } from './common/redis.service';
+import { TtlCache } from './common/ttl-cache';
 import { ZodPipe } from './common/zod.pipe';
 import { MissionsService } from './engagement/engagement.services';
 import { GameCoinsService } from './engagement/game-coins.service';
@@ -310,21 +312,32 @@ export class StudentController {
 }
 
 @Controller('v1')
-export class SupportController {
+export class SupportController implements OnModuleInit {
+  private readonly faqsCache = new TtlCache(60_000, 8);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    @Optional() private readonly redis?: RedisService,
   ) {}
+
+  async onModuleInit() {
+    if (typeof this.redis?.subscribe === 'function') {
+      await this.redis.subscribe('faqs:invalidated', () => this.faqsCache.clear());
+    }
+  }
 
   @Get('support/faqs')
   async faqs(): Promise<FaqDto[]> {
-    return this.prisma.faq.findMany({
-      where: { active: true },
-      orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }],
-      select: { id: true, category: true, questionEn: true, questionHi: true, answerEn: true, answerHi: true },
-    });
+    return this.faqsCache.get('public', () =>
+      this.prisma.faq.findMany({
+        where: { active: true },
+        orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }],
+        select: { id: true, category: true, questionEn: true, questionHi: true, answerEn: true, answerHi: true },
+      }),
+    );
   }
 
   private toTicket(t: { id: string; category: string; subject: string; status: TicketDto['status']; createdAt: Date; updatedAt: Date; messages: { id: string; fromAdmin: boolean; body: string; createdAt: Date }[] }): TicketDto {
@@ -391,17 +404,39 @@ export class SupportController {
   @UseGuards(UserAuthGuard)
   @Throttle({ default: { limit: 2, ttl: 60_000 } })
   async export(@CurrentUser() u: User) {
-    const [user, registrations, attempts, orders, tickets, xp] = await Promise.all([
-      this.prisma.user.findUniqueOrThrow({ where: { id: u.id }, include: { exams: { include: { exam: { select: { nameEn: true } } } } } }),
+    const [profile, registrations, attempts, orders, tickets, xp, wallet, redemptions, notebookEntries] = await Promise.all([
+      this.prisma.user.findUniqueOrThrow({
+        where: { id: u.id },
+        select: {
+          id: true,
+          email: true,
+          phone: true,
+          displayName: true,
+          avatarUrl: true,
+          dateOfBirth: true,
+          audience: true,
+          guardianConsent: true,
+          language: true,
+          countryCode: true,
+          stateCode: true,
+          status: true,
+          onboardedAt: true,
+          createdAt: true,
+          updatedAt: true,
+          exams: { select: { examId: true, exam: { select: { nameEn: true } } } },
+        },
+      }),
       this.prisma.registration.findMany({ where: { userId: u.id }, include: { tournament: { select: { titleEn: true } } } }),
       this.prisma.attempt.findMany({ where: { userId: u.id }, select: { id: true, testId: true, tournamentId: true, status: true, startedAt: true, submittedAt: true, score: true, maxScore: true, accuracy: true } }),
       this.prisma.order.findMany({ where: { userId: u.id }, include: { refunds: true } }),
       this.prisma.supportTicket.findMany({ where: { userId: u.id }, include: { messages: true } }),
       this.prisma.xpEvent.findMany({ where: { userId: u.id } }),
+      this.prisma.wallet?.findUnique ? this.prisma.wallet.findUnique({ where: { userId: u.id }, select: { purchased: true, earned: true, held: true, lifetimeEarned: true, frozen: true, updatedAt: true } }) : Promise.resolve(null),
+      this.prisma.redemption?.findMany ? this.prisma.redemption.findMany({ where: { userId: u.id }, select: { id: true, status: true, coins: true, variant: true, createdAt: true, shippingAddress: true, upiVpa: true } }) : Promise.resolve([]),
+      this.prisma.notebookEntry?.findMany ? this.prisma.notebookEntry.findMany({ where: { userId: u.id }, select: { id: true, questionId: true, chapterKey: true, sourceMode: true, status: true, personalNote: true, wrongCount: true, createdAt: true, updatedAt: true } }) : Promise.resolve([]),
     ]);
-    const { passwordHash: _p, ...profile } = user;
     await this.audit.log({ type: 'USER', id: u.id }, { action: 'user.data_export', entityType: 'User', entityId: u.id });
-    return { exportedAt: new Date().toISOString(), profile, registrations, attempts, orders, tickets, xp };
+    return { exportedAt: new Date().toISOString(), profile, wallet, redemptions, notebookEntries, registrations, attempts, orders, tickets, xp };
   }
 
   @Post('me/delete-request')

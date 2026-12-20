@@ -77,8 +77,8 @@ const VALID_HOME_SECTION_KEYS = new Set<string>(Object.values(HomeSectionKey));
 @Controller('v1/home')
 @UseGuards(UserAuthGuard)
 export class HomeController implements OnModuleInit {
-  /** Content every student sees the same way: a few seconds of staleness is fine and it removes ~10 queries from each Home load. */
-  private readonly shared = createHomeSharedCache(8_000, 200);
+  /** Content every student sees the same way (invalidated live via Redis pub/sub): removes ~10 queries from each Home load. */
+  private readonly shared = createHomeSharedCache(30_000, 200);
 
   constructor(
     private readonly prisma: PrismaService,
@@ -110,9 +110,11 @@ export class HomeController implements OnModuleInit {
   /** In-progress tests first, then enrolled series with completion progress. */
   private async continueLearning(userId: string): Promise<ContinueItemDto[]> {
     const now = new Date();
+    const canRaw = typeof this.prisma.$queryRaw === 'function';
     const [open, enrollments] = await Promise.all([
       this.prisma.attempt.findMany({
         where: { userId, status: 'IN_PROGRESS', deadlineAt: { gt: now } },
+        omit: canRaw ? { paper: true } : undefined,
         include: {
           test: { select: { titleEn: true, titleHi: true } },
           tournament: { select: { titleEn: true, titleHi: true, bannerColor: true } },
@@ -128,6 +130,23 @@ export class HomeController implements OnModuleInit {
         take: 5,
       }),
     ]);
+    // Read only question count via SQL jsonb_array_length instead of transferring full frozen papers.
+    const allTestIds = [...new Set(enrollments.flatMap((e) => e.series.tests.map((t) => t.testId)))];
+    const [paperLengths, doneIdsArr] = await Promise.all([
+      canRaw && open.length
+        ? this.prisma
+            .$queryRaw<Array<{ id: string; qCount: number }>>`
+              SELECT id, jsonb_array_length(COALESCE(paper->'questions', '[]'::jsonb))::int AS "qCount"
+              FROM "Attempt"
+              WHERE id = ANY(${open.map((a) => a.id)}::text[])
+            `
+            .catch(() => [])
+        : Promise.resolve([]),
+      allTestIds.length
+        ? this.prisma.attempt.groupBy({ by: ['testId'], where: { userId, testId: { in: allTestIds }, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } })
+        : Promise.resolve([]),
+    ]);
+    const lengthById = new Map(paperLengths.map((p) => [p.id, Number(p.qCount) || 0]));
     const items: ContinueItemDto[] = open.map((a) => ({
       kind: 'ATTEMPT',
       id: a.id,
@@ -135,17 +154,11 @@ export class HomeController implements OnModuleInit {
       titleHi: a.tournament?.titleHi ?? a.test.titleHi,
       color: a.tournament?.bannerColor ?? '#3B82F6',
       progress: a._count.answers,
-      total: (a.paper as { questions: unknown[] }).questions.length,
+      total: canRaw ? (lengthById.get(a.id) ?? 0) : ((a as { paper?: { questions?: unknown[] } }).paper?.questions?.length ?? 0),
       attemptId: a.id,
       seriesSlug: null,
     }));
-    // One query for every enrolled series instead of one per series.
-    const allTestIds = [...new Set(enrollments.flatMap((e) => e.series.tests.map((t) => t.testId)))];
-    const doneIds = new Set(
-      allTestIds.length
-        ? (await this.prisma.attempt.groupBy({ by: ['testId'], where: { userId, testId: { in: allTestIds }, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } })).map((d) => d.testId)
-        : [],
-    );
+    const doneIds = new Set(doneIdsArr.map((d) => d.testId));
     for (const e of enrollments) {
       const testIds = e.series.tests.map((t) => t.testId);
       items.push({
@@ -310,18 +323,31 @@ export class HomeController implements OnModuleInit {
     if (!notebookEnabled || !this.prisma.notebookEntry?.count) {
       return { totalEntries: 0, unresolvedCount: 0, lastChapterKey: null };
     }
-    const [totalEntries, unresolvedCount, state] = await Promise.all([
-      this.prisma.notebookEntry.count({ where: { userId, dismissedAt: null } }).catch(() => 0),
-      this.prisma.notebookEntry
-        .count({ where: { userId, dismissedAt: null, status: { in: ['UNRESOLVED', 'NEEDS_REVIEW'] } } })
-        .catch(() => 0),
+    const canRaw = typeof this.prisma.$queryRaw === 'function';
+    const [counts, state] = await Promise.all([
+      canRaw
+        ? this.prisma
+            .$queryRaw<Array<{ total: number; unresolved: number }>>`
+              SELECT COUNT(*)::int AS total,
+                     COUNT(*) FILTER (WHERE status IN ('UNRESOLVED', 'NEEDS_REVIEW'))::int AS unresolved
+              FROM "NotebookEntry"
+              WHERE "userId" = ${userId} AND "dismissedAt" IS NULL
+            `
+            .then((rows) => rows[0] ?? { total: 0, unresolved: 0 })
+            .catch(() => ({ total: 0, unresolved: 0 }))
+        : Promise.all([
+            this.prisma.notebookEntry.count({ where: { userId, dismissedAt: null } }).catch(() => 0),
+            this.prisma.notebookEntry
+              .count({ where: { userId, dismissedAt: null, status: { in: ['UNRESOLVED', 'NEEDS_REVIEW'] } } })
+              .catch(() => 0),
+          ]).then(([total, unresolved]) => ({ total, unresolved })),
       this.prisma.notebookUserState
         ?.findUnique?.({ where: { userId }, select: { lastChapterKey: true } })
         .catch(() => null) ?? Promise.resolve(null),
     ]);
     return {
-      totalEntries,
-      unresolvedCount,
+      totalEntries: Number(counts.total) || 0,
+      unresolvedCount: Number(counts.unresolved) || 0,
       lastChapterKey: state?.lastChapterKey ?? null,
     };
   }
@@ -330,7 +356,7 @@ export class HomeController implements OnModuleInit {
   @Get()
   async home(@CurrentUser() user: User): Promise<HomeDto> {
     const now = new Date();
-    const [banners, sections, exams, userExams, flags, notebookCfg] = await Promise.all([
+    const [banners, sections, exams, userExams, flags, notebookCfg, rawProg, rawCoins, rawDuels, rawFormats] = await Promise.all([
       this.shared.get('banners', () =>
         this.prisma.banner.findMany({
           where: {
@@ -354,9 +380,31 @@ export class HomeController implements OnModuleInit {
       this.prisma.userExam.findMany({ where: { userId: user.id }, select: { examId: true } }),
       this.config.get('features.flags'),
       this.config.get('notebook.config').catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
+      Promise.resolve(this.config.get?.('gamification.coins')).catch(() => null),
+      Promise.resolve(this.config.get?.('duels.settings')).catch(() => null),
+      Promise.resolve(this.config.get?.('compete.formats')).catch(() => null),
     ]);
 
     const notebookEnabled = notebookCfg?.enabled !== false;
+    const progDefault = CONFIG_REGISTRY['gamification.progression'].default;
+    const progCfg = {
+      ...progDefault,
+      ...(rawProg ?? {}),
+      dailyGoalSources: {
+        ...progDefault.dailyGoalSources,
+        ...(rawProg?.dailyGoalSources ?? {}),
+      },
+      levelTitles: rawProg?.levelTitles?.length ? rawProg.levelTitles : progDefault.levelTitles,
+    };
+    const coinsCfg = { ...CONFIG_REGISTRY['gamification.coins'].default, ...(rawCoins ?? {}) };
+    const duelsDefault = CONFIG_REGISTRY['duels.settings'].default;
+    const duelsCfg = {
+      ...duelsDefault,
+      ...(rawDuels ?? {}),
+      tiers: rawDuels?.tiers?.length ? rawDuels.tiers : duelsDefault.tiers,
+    };
+    const formatsCfg = { ...CONFIG_REGISTRY['compete.formats'].default, ...(rawFormats ?? {}) };
 
     const [
       live,
@@ -370,6 +418,10 @@ export class HomeController implements OnModuleInit {
       categoriesRes,
       publicFeaturedSeries,
       mistakesSummary,
+      answeredToday,
+      testsCompleted,
+      eventAds,
+      activeSeason,
     ] = await Promise.all([
       flags.tournaments ? this.shared.get('t:live', () => this.tournaments.listPublic({ group: 'live', take: 10 })) : [],
       flags.tournaments ? this.shared.get('t:upcoming', () => this.tournaments.listPublic({ group: 'upcoming', take: 20 })) : [],
@@ -382,12 +434,22 @@ export class HomeController implements OnModuleInit {
         : [],
       this.continueLearning(user.id),
       this.missions.forUser(user.id),
-      this.notifications.unreadCount(user.id),
+      this.notifications.unreadCount(user.id, user.createdAt),
       flags.duels && this.paidDuels ? this.paidDuels.offers(user.id).catch(() => []) : Promise.resolve([]),
       flags.duels && this.stakeCategories ? this.stakeCategories.myBookings(user.id).catch(() => null) : Promise.resolve(null),
       flags.duels && this.stakeCategories?.listCategories ? this.stakeCategories.listCategories(user.id).catch(() => null) : Promise.resolve(null),
       flags.store ? this.shared.get('featured-series:ALL', () => this.loadPublicFeaturedSeries()) : Promise.resolve([] as SeriesCardDto[]),
       this.loadMistakesSummary(user.id, notebookEnabled),
+      countAnsweredToday(this.prisma, user.id, progCfg.dailyGoalSources, now),
+      this.prisma.attempt.count({ where: { userId: user.id, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } }),
+      this.eventAds(banners, flags.tournaments),
+      typeof this.prisma.competeSeason?.findFirst === 'function'
+        ? this.shared.get('active-season', () =>
+            this.prisma.competeSeason
+              .findFirst({ where: { active: true, endsAt: { gt: now } }, orderBy: { startsAt: 'desc' }, select: { nameEn: true } })
+              .catch(() => null),
+          )
+        : Promise.resolve(null),
     ]);
 
     const stakeDuels = [...rawStakeDuels]
@@ -411,16 +473,6 @@ export class HomeController implements OnModuleInit {
         ].slice(0, 8)
       : rawCategories.slice(0, 8);
 
-    let tournaments = await this.overlayTournamentsForUser([...live, ...upcoming], user.id);
-    if (mine.size) {
-      tournaments = [
-        ...tournaments.filter((t) => !t.exam || mine.has(t.exam.id)),
-        ...tournaments.filter((t) => t.exam && !mine.has(t.exam.id)),
-      ];
-    }
-
-    const featuredSeries = await this.overlaySeriesForUser(publicFeaturedSeries, user.id, mine);
-
     const hidden = new Set<HomeSectionKey>([
       ...(!flags.tournaments ? (['LIVE_TOURNAMENTS'] as const) : []),
       ...(!flags.duels ? (['STAKE_DUELS'] as const) : []),
@@ -430,48 +482,22 @@ export class HomeController implements OnModuleInit {
       ...(!notebookEnabled ? (['MISTAKES_REMINDER'] as const) : []),
     ]);
 
-    const [rawProg, rawCoins, rawDuels, rawFormats] = await Promise.all([
-      Promise.resolve(this.config.get?.('gamification.progression')).catch(() => null),
-      Promise.resolve(this.config.get?.('gamification.coins')).catch(() => null),
-      Promise.resolve(this.config.get?.('duels.settings')).catch(() => null),
-      Promise.resolve(this.config.get?.('compete.formats')).catch(() => null),
-    ]);
-    const progDefault = CONFIG_REGISTRY['gamification.progression'].default;
-    const progCfg = {
-      ...progDefault,
-      ...(rawProg ?? {}),
-      dailyGoalSources: {
-        ...progDefault.dailyGoalSources,
-        ...(rawProg?.dailyGoalSources ?? {}),
-      },
-      levelTitles: rawProg?.levelTitles?.length ? rawProg.levelTitles : progDefault.levelTitles,
-    };
-    const coinsCfg = { ...CONFIG_REGISTRY['gamification.coins'].default, ...(rawCoins ?? {}) };
-    const duelsDefault = CONFIG_REGISTRY['duels.settings'].default;
-    const duelsCfg = {
-      ...duelsDefault,
-      ...(rawDuels ?? {}),
-      tiers: rawDuels?.tiers?.length ? rawDuels.tiers : duelsDefault.tiers,
-    };
-    const formatsCfg = { ...CONFIG_REGISTRY['compete.formats'].default, ...(rawFormats ?? {}) };
-
-    const [answeredToday, testsCompleted, eventAds, freshUser, activeSeason] = await Promise.all([
-      countAnsweredToday(this.prisma, user.id, progCfg.dailyGoalSources, now),
-      this.prisma.attempt.count({ where: { userId: user.id, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } }),
-      this.eventAds(banners, flags.tournaments),
-      // Read after missions: completing one awards XP during this request.
+    // Overlay user registration/enrollment state in parallel with reading fresh XP after missions complete.
+    const [overlaidTournaments, featuredSeries, freshUser] = await Promise.all([
+      this.overlayTournamentsForUser([...live, ...upcoming], user.id),
+      this.overlaySeriesForUser(publicFeaturedSeries, user.id, mine),
       this.prisma.user.findUniqueOrThrow({
         where: { id: user.id },
         select: { xp: true, duelRating: true, duelWins: true, duelLosses: true, duelDraws: true },
       }),
-      typeof this.prisma.competeSeason?.findFirst === 'function'
-        ? this.shared.get('active-season', () =>
-            this.prisma.competeSeason
-              .findFirst({ where: { active: true, endsAt: { gt: now } }, orderBy: { startsAt: 'desc' }, select: { nameEn: true } })
-              .catch(() => null),
-          )
-        : Promise.resolve(null),
     ]);
+
+    const tournaments = mine.size
+      ? [
+          ...overlaidTournaments.filter((t) => !t.exam || mine.has(t.exam.id)),
+          ...overlaidTournaments.filter((t) => t.exam && !mine.has(t.exam.id)),
+        ]
+      : overlaidTournaments;
 
     const finalXp = freshUser.xp ?? user.xp ?? 0;
     const duelRating = freshUser.duelRating ?? user.duelRating ?? duelsCfg.startingRating;

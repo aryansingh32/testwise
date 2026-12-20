@@ -158,20 +158,22 @@ function PyqPreviewCard({
 export function ExamPyqTab({ hub, initialYear }: { hub: ExamHubDto; initialYear?: number | null }) {
   const { t } = useTranslation();
   const L = useLocalized();
+  const [prevInitialYear, setPrevInitialYear] = useState(initialYear);
   const [year, setYear] = useState<number | null>(initialYear ?? null);
-
-  useEffect(() => {
-    if (initialYear !== undefined) {
-      setYear(initialYear);
-      setPage(1);
-    }
-  }, [initialYear]);
   const [subjectId, setSubjectId] = useState<string | null>(null);
   const [chapterId, setChapterId] = useState<string | null>(null);
   const [paperName, setPaperName] = useState<string | null>(null);
   const [shiftLabel, setShiftLabel] = useState<string | null>(null);
   const [attemptStatus, setAttemptStatus] = useState<AttemptFilter>('ALL');
   const [page, setPage] = useState(1);
+
+  if (initialYear !== prevInitialYear) {
+    setPrevInitialYear(initialYear);
+    if (initialYear !== undefined) {
+      setYear(initialYear);
+      setPage(1);
+    }
+  }
 
   const queryString = useMemo(() => {
     const p = new URLSearchParams();

@@ -171,11 +171,12 @@ export class AdminController {
       this.prisma.attempt.count({ where: { status: 'IN_PROGRESS' } }),
       this.prisma.order.count({ where: { status: 'PAID', paidAt: { gte: new Date(Date.now() - 86_400_000) } } }),
     ]);
-    const [openFlags, pendingRedemptions, publishedTests, publishedSeries, approvedByExam, exams] = await Promise.all([
+    const [openFlags, pendingRedemptions, publishedTests, publishedSeries, publishEligibleQuestions, approvedByExam, exams] = await Promise.all([
       this.prisma.proctorFlag.count({ where: { status: 'OPEN' } }),
       this.prisma.redemption.count({ where: { status: 'PENDING' } }),
       this.prisma.test.count({ where: { status: 'PUBLISHED' } }),
       this.prisma.testSeries.count({ where: { status: 'PUBLISHED' } }),
+      this.prisma.question.count({ where: { status: 'APPROVED', publishEligible: true } }),
       this.prisma.question.groupBy({ by: ['examId'], where: { status: 'APPROVED' }, _count: true }),
       this.prisma.exam.findMany({ select: { id: true, nameEn: true, category: true } }),
     ]);
@@ -185,6 +186,7 @@ export class AdminController {
       content: {
         publishedTests,
         publishedSeries,
+        publishEligibleQuestions,
         approvedByExam: approvedByExam
           .map((g) => ({ examId: g.examId, name: g.examId ? examName.get(g.examId)?.nameEn ?? 'Unknown' : 'No exam', category: g.examId ? examName.get(g.examId)?.category ?? null : null, count: g._count }))
           .sort((a, b) => b.count - a.count),
@@ -442,6 +444,7 @@ export class AdminController {
 
   @Post('client-telemetry')
   @HttpCode(202)
+  @RequirePermission(Permission.DASHBOARD_VIEW)
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   async recordClientTelemetry(
     @Body(new ZodPipe(clientTelemetrySchema)) body: z.infer<typeof clientTelemetrySchema>,

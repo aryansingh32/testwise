@@ -438,8 +438,11 @@ function evaluateBehaviorRules(
 
 @Injectable()
 export class PetService implements OnModuleInit, OnModuleDestroy {
+  private static readonly SHARED_CATALOG_TTL_MS = 30_000;
   private retrainTimer: ReturnType<typeof setInterval> | null = null;
   private retrainStartupTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly sharedCatalogCache = new Map<string, { value: unknown; exp: number }>();
+  private readonly sharedCatalogInflight = new Map<string, Promise<unknown>>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -473,6 +476,219 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       clearTimeout(this.retrainStartupTimer);
       this.retrainStartupTimer = null;
     }
+  }
+
+  invalidateSharedCatalogCache() {
+    this.sharedCatalogCache.clear();
+  }
+
+  private async loadSharedCatalogSlice(
+    tournamentsEnabled: boolean,
+    storeEnabled: boolean,
+    paidDuelsEnabled: boolean,
+    now: Date,
+  ) {
+    const key = `${tournamentsEnabled ? 1 : 0}:${storeEnabled ? 1 : 0}:${paidDuelsEnabled ? 1 : 0}`;
+    const hit = this.sharedCatalogCache.get(key);
+    if (hit && hit.exp > Date.now()) {
+      return hit.value as ReturnType<typeof fetchSlice> extends Promise<infer T> ? T : never;
+    }
+    const existing = this.sharedCatalogInflight.get(key);
+    if (existing) {
+      return existing as ReturnType<typeof fetchSlice>;
+    }
+    const fetchSlice = async () => {
+      const [
+        liveCount,
+        upcomingCount,
+        featuredTournaments,
+        publishedSeriesRows,
+        activeDiscountEventsRaw,
+        activeCouponsRaw,
+        activeBanners,
+        cheapestPack,
+        allPacksRows,
+        duelOffersRows,
+        faqs,
+        activeRewards,
+        activeCollectiveRow,
+      ] = await Promise.all([
+        tournamentsEnabled ? this.prisma.tournament.count({ where: { status: 'LIVE' } }) : Promise.resolve(0),
+        tournamentsEnabled ? this.prisma.tournament.count({ where: { status: { in: ['REG_OPEN', 'SCHEDULED'] } } }) : Promise.resolve(0),
+        tournamentsEnabled
+          ? (this.prisma.tournament.findMany?.({
+              where: { status: { in: ['LIVE', 'REG_OPEN', 'SCHEDULED'] }, endsAt: { gt: now } },
+              orderBy: [{ featured: 'desc' }, { startsAt: 'asc' }],
+              take: 6,
+              select: {
+                slug: true,
+                examId: true,
+                titleEn: true,
+                titleHi: true,
+                status: true,
+                format: true,
+                entryMode: true,
+                entryFeePaise: true,
+                prizePoolPaise: true,
+                prizeTiers: true,
+                maxParticipants: true,
+                registrationClosesAt: true,
+                startsAt: true,
+                endsAt: true,
+                questionCount: true,
+                durationMinutes: true,
+                proctorMode: true,
+                eligibility: true,
+                rulesEn: true,
+                rulesHi: true,
+                _count: {
+                  select: {
+                    registrations: {
+                      where: {
+                        OR: [
+                          { status: 'CONFIRMED' },
+                          { status: 'PENDING_PAYMENT', order: { status: 'CREATED', expiresAt: { gt: now } } },
+                        ],
+                      },
+                    },
+                  },
+                },
+              },
+            }) ?? Promise.resolve([]))
+          : Promise.resolve([]),
+        storeEnabled
+          ? (this.prisma.testSeries?.findMany?.({
+              where: { status: 'PUBLISHED' },
+              orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }],
+              take: 12,
+              select: {
+                id: true,
+                slug: true,
+                titleEn: true,
+                titleHi: true,
+                examId: true,
+                pricePaise: true,
+                mrpPaise: true,
+                exam: { select: { nameEn: true, nameHi: true } },
+                tests: { where: { test: { status: 'PUBLISHED' } }, select: { freePreview: true } },
+              },
+            }) ?? Promise.resolve([]))
+          : Promise.resolve([]),
+        storeEnabled
+          ? (this.prisma.storeDiscountEvent?.findMany?.({
+              where: { active: true, startsAt: { lte: now }, endsAt: { gt: now } },
+              include: { items: { select: { seriesId: true } } },
+              orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
+            }) ?? Promise.resolve([]))
+          : Promise.resolve([]),
+        storeEnabled
+          ? (this.prisma.coupon?.findMany?.({
+              where: {
+                active: true,
+                appliesTo: { in: ['ALL', 'SERIES'] },
+                AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
+              },
+              orderBy: { createdAt: 'desc' },
+              take: 10,
+            }) ?? Promise.resolve([]))
+          : Promise.resolve([]),
+        this.prisma.banner?.findMany?.({
+          where: {
+            active: true,
+            placement: { in: ['EVENT_AD', 'HERO_CAROUSEL', 'HOME_CAROUSEL', 'STORE_CAROUSEL'] },
+            AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
+          },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+          take: 15,
+          select: {
+            id: true,
+            placement: true,
+            tagEn: true,
+            tagHi: true,
+            titleEn: true,
+            titleHi: true,
+            subtitleEn: true,
+            subtitleHi: true,
+            ctaEn: true,
+            ctaHi: true,
+            linkType: true,
+            linkTarget: true,
+            active: true,
+            videoUrl: true,
+            interactiveOverlay: true,
+          },
+        }) ?? Promise.resolve([]),
+        this.prisma.coinPack?.findFirst?.({
+          where: { active: true },
+          orderBy: [{ pricePaise: 'asc' }, { sortOrder: 'asc' }],
+          select: { id: true, titleEn: true, titleHi: true, coins: true, bonusCoins: true, pricePaise: true },
+        }) ?? Promise.resolve(null),
+        this.prisma.coinPack?.findMany?.({
+          where: { active: true },
+          orderBy: [{ pricePaise: 'asc' }, { sortOrder: 'asc' }],
+          select: { id: true, titleEn: true, titleHi: true, coins: true, bonusCoins: true, pricePaise: true, badgeEn: true, badgeHi: true },
+        }) ?? Promise.resolve([]),
+        paidDuelsEnabled
+          ? (this.prisma.duelOffer?.findMany
+              ? this.prisma.duelOffer.findMany({
+                  where: { status: 'LIVE' },
+                  orderBy: { entryCoins: 'asc' },
+                  include: { rooms: { select: { id: true, status: true, playerAId: true, playerBId: true, duelId: true } } },
+                })
+              : this.prisma.duelOffer?.findFirst
+                ? this.prisma.duelOffer
+                    .findFirst({
+                      where: { status: 'LIVE' },
+                      orderBy: { entryCoins: 'asc' },
+                      select: { id: true, titleEn: true, titleHi: true, entryCoins: true, prizeCoins: true, questionCount: true },
+                    })
+                    .then((row) => (row ? [row] : []))
+                : Promise.resolve([]))
+          : Promise.resolve([]),
+        this.prisma.faq.findMany({
+          where: { active: true },
+          orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }],
+          select: { id: true, category: true, questionEn: true, questionHi: true, answerEn: true, answerHi: true },
+          take: 6,
+        }),
+        this.prisma.rewardItem?.findMany?.({
+          where: { active: true },
+          orderBy: [{ coinCost: 'asc' }, { sortOrder: 'asc' }],
+          select: { id: true, kind: true, titleEn: true, titleHi: true, coinCost: true, stock: true, allowPurchasedCoins: true },
+          take: 50,
+        }) ?? Promise.resolve([]),
+        this.prisma.collectiveLearningModel?.findFirst?.({
+          where: { status: 'active' },
+          orderBy: { version: 'desc' },
+        }) ?? Promise.resolve(null),
+      ]);
+      return {
+        liveCount,
+        upcomingCount,
+        featuredTournaments,
+        publishedSeriesRows,
+        activeDiscountEventsRaw,
+        activeCouponsRaw,
+        activeBanners,
+        cheapestPack,
+        allPacksRows,
+        duelOffersRows,
+        faqs,
+        activeRewards,
+        activeCollectiveRow,
+      };
+    };
+
+    const p = fetchSlice()
+      .then((val) => {
+        this.sharedCatalogCache.set(key, { value: val, exp: Date.now() + PetService.SHARED_CATALOG_TTL_MS });
+        return val;
+      })
+      .finally(() => {
+        this.sharedCatalogInflight.delete(key);
+      });
+    this.sharedCatalogInflight.set(key, p);
+    return p;
   }
 
   private async maybeRunScheduledRetrain() {
@@ -1204,61 +1420,52 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
     const storeEnabled = flagsCfg?.store !== false;
     const paidDuelsEnabled = Boolean(duelsEnabled && walletCfg?.enabled && paidDuelsCfg?.enabled);
 
+    const canRaw = typeof this.prisma.$queryRaw === 'function';
     const [
+      sharedCatalog,
       answeredToday,
       openAttempt,
       openAttemptsCount,
       recentAttemptsRows,
+      recentTopicAggRows,
       recentAttemptAnswers,
-      latestEnrollment,
       allEnrollments,
       analytics,
-      mistakes,
+      mistakesTotalCount,
       missionsList,
-      unreadCount,
-      inbox,
-      liveCount,
-      upcomingCount,
+      notifSummary,
       upcomingRegs,
-      featuredTournaments,
-      publishedSeriesRows,
-      activeDiscountEventsRaw,
-      activeCouponsRaw,
       bookmarkedRows,
       viewedRows,
-      activeBanners,
       walletRow,
-      cheapestPack,
-      allPacksRows,
       recentOrders,
       dailyClaimRow,
       earnedTodayAgg,
-      duelOffersRows,
       duelEntriesTodayRows,
       pendingFriendInvites,
+      referralCountsSql,
       tierARows,
       fallbackReferralCount,
       referralCommissionAgg,
       pendingRedemptionsCount,
       tickets,
-      faqs,
       petPromoEventsToday,
       deliveriesToday,
       existingAssignments,
       psychologyRow,
-      activeRewards,
       userRouteStats,
-      activeCollectiveRow,
       openPracticeSession,
       openPracticeSessionsCount,
       recentPracticeSessions,
       topicMasteryRows,
       practiceWrongAnswers,
     ] = await Promise.all([
+      this.loadSharedCatalogSlice(tournamentsEnabled, storeEnabled, paidDuelsEnabled, now),
       countAnsweredToday(this.prisma, userId, progCfg?.dailyGoalSources, now),
       this.prisma.attempt.findFirst({
         where: { userId, status: 'IN_PROGRESS', deadlineAt: { gt: now } },
         orderBy: { startedAt: 'desc' },
+        ...(canRaw ? { omit: { paper: true } } : {}),
         include: {
           test: { select: { titleEn: true, titleHi: true } },
           tournament: { select: { titleEn: true, titleHi: true } },
@@ -1284,36 +1491,79 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
           tournament: { select: { titleEn: true, titleHi: true } },
         },
       }) ?? Promise.resolve([]),
-      this.prisma.attemptAnswer?.findMany?.({
-        where: { attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } },
-        select: { questionId: true, isCorrect: true },
-        orderBy: { updatedAt: 'desc' },
-        take: 300,
-      }) ?? Promise.resolve([]),
-      this.prisma.enrollment.findFirst({
-        where: { userId, revokedAt: null, expiresAt: { gt: now }, series: { status: 'PUBLISHED' } },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          series: {
-            include: { tests: { where: { test: { status: 'PUBLISHED' } }, select: { testId: true } } },
-          },
-        },
-      }),
+      canRaw
+        ? this.prisma
+            .$queryRaw<Array<{ id: string; nameEn: string; nameHi: string | null; subjectNameEn: string | null; attempted: number; correct: number }>>`
+              WITH recent AS (
+                SELECT aa."questionId", aa."isCorrect"
+                FROM "AttemptAnswer" aa
+                JOIN "Attempt" a ON a.id = aa."attemptId"
+                WHERE a."userId" = ${userId}
+                  AND a.status IN ('SUBMITTED', 'AUTO_SUBMITTED')
+                ORDER BY aa."updatedAt" DESC
+                LIMIT 300
+              )
+              SELECT t.id,
+                     t."nameEn",
+                     t."nameHi",
+                     s."nameEn" AS "subjectNameEn",
+                     COUNT(*)::int AS attempted,
+                     COUNT(*) FILTER (WHERE r."isCorrect" = true)::int AS correct
+              FROM recent r
+              JOIN "Question" q ON q.id = r."questionId"
+              JOIN "Topic" t ON t.id = q."topicId"
+              LEFT JOIN "Subject" s ON s.id = q."subjectId"
+              WHERE r."isCorrect" IS NOT NULL
+              GROUP BY t.id, t."nameEn", t."nameHi", s."nameEn"
+            `
+            .catch(() => null)
+        : Promise.resolve(null),
+      canRaw
+        ? Promise.resolve([])
+        : (this.prisma.attemptAnswer?.findMany?.({
+            where: { attempt: { userId, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } } },
+            select: { questionId: true, isCorrect: true },
+            orderBy: { updatedAt: 'desc' },
+            take: 300,
+          }) ?? Promise.resolve([])),
       this.prisma.enrollment.findMany?.({
         where: { userId, revokedAt: null, expiresAt: { gt: now } },
+        orderBy: { createdAt: 'desc' },
         select: {
           seriesId: true,
           expiresAt: true,
-          series: { select: { slug: true, titleEn: true, status: true } },
+          series: {
+            select: {
+              slug: true,
+              titleEn: true,
+              titleHi: true,
+              status: true,
+              tests: { where: { test: { status: 'PUBLISHED' } }, select: { testId: true } },
+            },
+          },
         },
       }) ?? Promise.resolve([]),
       this.attempts.analytics(userId),
-      this.attempts.mistakes(userId),
+      typeof this.attempts.mistakesCount === 'function'
+        ? this.attempts.mistakesCount(userId)
+        : this.attempts.mistakes(userId).then((m) => m.length),
       this.missions?.readOnlyForUser ? this.missions.readOnlyForUser(user.id) : Promise.resolve([]),
-      this.notifications.unreadCount(userId),
-      this.notifications.inbox(userId),
-      tournamentsEnabled ? this.prisma.tournament.count({ where: { status: 'LIVE' } }) : Promise.resolve(0),
-      tournamentsEnabled ? this.prisma.tournament.count({ where: { status: { in: ['REG_OPEN', 'SCHEDULED'] } } }) : Promise.resolve(0),
+      typeof this.notifications.unreadSummary === 'function'
+        ? this.notifications.unreadSummary(userId, 3, user.createdAt)
+        : Promise.all([this.notifications.unreadCount(userId), this.notifications.inbox(userId)]).then(([uc, list]) => ({
+            unreadCount: uc,
+            recentUnread: list
+              .filter((n) => !n.read)
+              .slice(0, 3)
+              .map((n) => ({
+                id: n.id,
+                category: n.category ?? 'ACCOUNT',
+                titleEn: n.titleEn,
+                titleHi: n.titleHi,
+                link: n.link,
+                createdAt: n.createdAt,
+              })),
+          })),
       tournamentsEnabled
         ? this.prisma.registration.findMany({
             where: {
@@ -1325,83 +1575,6 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
             orderBy: { tournament: { startsAt: 'asc' } },
             take: 3,
           })
-        : Promise.resolve([]),
-      tournamentsEnabled
-        ? (this.prisma.tournament.findMany?.({
-            where: { status: { in: ['LIVE', 'REG_OPEN', 'SCHEDULED'] }, endsAt: { gt: now } },
-            orderBy: [{ featured: 'desc' }, { startsAt: 'asc' }],
-            take: 6,
-            select: {
-              slug: true,
-              examId: true,
-              titleEn: true,
-              titleHi: true,
-              status: true,
-              format: true,
-              entryMode: true,
-              entryFeePaise: true,
-              prizePoolPaise: true,
-              prizeTiers: true,
-              maxParticipants: true,
-              registrationClosesAt: true,
-              startsAt: true,
-              endsAt: true,
-              questionCount: true,
-              durationMinutes: true,
-              proctorMode: true,
-              eligibility: true,
-              rulesEn: true,
-              rulesHi: true,
-              _count: {
-                select: {
-                  registrations: {
-                    where: {
-                      OR: [
-                        { status: 'CONFIRMED' },
-                        { status: 'PENDING_PAYMENT', order: { status: 'CREATED', expiresAt: { gt: now } } },
-                      ],
-                    },
-                  },
-                },
-              },
-            },
-          }) ?? Promise.resolve([]))
-        : Promise.resolve([]),
-      storeEnabled
-        ? (this.prisma.testSeries?.findMany?.({
-            where: { status: 'PUBLISHED' },
-            orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }],
-            take: 12,
-            select: {
-              id: true,
-              slug: true,
-              titleEn: true,
-              titleHi: true,
-              examId: true,
-              pricePaise: true,
-              mrpPaise: true,
-              exam: { select: { nameEn: true, nameHi: true } },
-              tests: { where: { test: { status: 'PUBLISHED' } }, select: { freePreview: true } },
-            },
-          }) ?? Promise.resolve([]))
-        : Promise.resolve([]),
-      storeEnabled
-        ? (this.prisma.storeDiscountEvent?.findMany?.({
-            where: { active: true, startsAt: { lte: now }, endsAt: { gt: now } },
-            include: { items: { select: { seriesId: true } } },
-            orderBy: [{ priority: 'desc' }, { createdAt: 'desc' }],
-          }) ?? Promise.resolve([]))
-        : Promise.resolve([]),
-      storeEnabled
-        ? (this.prisma.coupon?.findMany?.({
-            where: {
-              active: true,
-              appliesTo: { in: ['ALL', 'SERIES'] },
-              AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
-            },
-            orderBy: { createdAt: 'desc' },
-            take: 10,
-          }) ?? Promise.resolve([]))
         : Promise.resolve([]),
       storeEnabled
         ? (this.prisma.seriesBookmark?.findMany?.({
@@ -1419,46 +1592,10 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
             include: { series: { select: { id: true, slug: true, titleEn: true, pricePaise: true, examId: true, status: true } } },
           }) ?? Promise.resolve([]))
         : Promise.resolve([]),
-      this.prisma.banner?.findMany?.({
-        where: {
-          active: true,
-          placement: { in: ['EVENT_AD', 'HERO_CAROUSEL', 'HOME_CAROUSEL', 'STORE_CAROUSEL'] },
-          AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
-        },
-        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-        take: 15,
-        select: {
-          id: true,
-          placement: true,
-          tagEn: true,
-          tagHi: true,
-          titleEn: true,
-          titleHi: true,
-          subtitleEn: true,
-          subtitleHi: true,
-          ctaEn: true,
-          ctaHi: true,
-          linkType: true,
-          linkTarget: true,
-          active: true,
-          videoUrl: true,
-          interactiveOverlay: true,
-        },
-      }) ?? Promise.resolve([]),
       this.prisma.wallet?.findUnique?.({
         where: { userId },
         select: { purchased: true, earned: true, held: true, frozen: true, frozenReason: true },
       }) ?? Promise.resolve(null),
-      this.prisma.coinPack?.findFirst?.({
-        where: { active: true },
-        orderBy: [{ pricePaise: 'asc' }, { sortOrder: 'asc' }],
-        select: { id: true, titleEn: true, titleHi: true, coins: true, bonusCoins: true, pricePaise: true },
-      }) ?? Promise.resolve(null),
-      this.prisma.coinPack?.findMany?.({
-        where: { active: true },
-        orderBy: [{ pricePaise: 'asc' }, { sortOrder: 'asc' }],
-        select: { id: true, titleEn: true, titleHi: true, coins: true, bonusCoins: true, pricePaise: true, badgeEn: true, badgeHi: true },
-      }) ?? Promise.resolve([]),
       this.prisma.order?.findMany?.({
         where: { userId },
         orderBy: { createdAt: 'desc' },
@@ -1474,23 +1611,6 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         _sum: { earnedDelta: true },
       }) ?? Promise.resolve({ _sum: { earnedDelta: 0 } }),
       paidDuelsEnabled
-        ? (this.prisma.duelOffer?.findMany
-            ? this.prisma.duelOffer.findMany({
-                where: { status: 'LIVE' },
-                orderBy: { entryCoins: 'asc' },
-                include: { rooms: { select: { id: true, status: true, playerAId: true, playerBId: true, duelId: true } } },
-              })
-            : this.prisma.duelOffer?.findFirst
-              ? this.prisma.duelOffer
-                  .findFirst({
-                    where: { status: 'LIVE' },
-                    orderBy: { entryCoins: 'asc' },
-                    select: { id: true, titleEn: true, titleHi: true, entryCoins: true, prizeCoins: true, questionCount: true },
-                  })
-                  .then((row) => (row ? [row] : []))
-              : Promise.resolve([]))
-        : Promise.resolve([]),
-      paidDuelsEnabled
         ? (this.prisma.walletTxn?.findMany?.({
             where: { userId, type: 'DUEL_ENTRY', createdAt: { gte: dayStart } },
             select: { purchasedDelta: true, earnedDelta: true },
@@ -1501,13 +1621,37 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
             where: { mode: 'FRIEND', status: 'WAITING', playerAId: userId },
           }) ?? Promise.resolve(0))
         : Promise.resolve(0),
-      this.prisma.user?.findMany
-        ? this.prisma.user.findMany({
-            where: { referredById: userId },
-            select: { id: true, onboardedAt: true },
-          })
+      canRaw
+        ? this.prisma
+            .$queryRaw<Array<{ total: number; pending: number }>>`
+              WITH RECURSIVE tree AS (
+                SELECT id, "onboardedAt", 1 AS depth
+                FROM "User"
+                WHERE "referredById" = ${userId}
+                UNION ALL
+                SELECT u.id, u."onboardedAt", t.depth + 1
+                FROM "User" u
+                JOIN tree t ON u."referredById" = t.id
+                WHERE t.depth < 3
+              )
+              SELECT COUNT(*)::int AS total,
+                     COUNT(*) FILTER (WHERE depth = 1 AND "onboardedAt" IS NULL)::int AS pending
+              FROM tree
+            `
+            .then((rows) => rows[0] ?? { total: 0, pending: 0 })
+            .catch(() => null)
         : Promise.resolve(null),
-      this.prisma.user?.count?.({ where: { referredById: userId } }) ?? Promise.resolve(0),
+      canRaw
+        ? Promise.resolve(null)
+        : this.prisma.user?.findMany
+          ? this.prisma.user.findMany({
+              where: { referredById: userId },
+              select: { id: true, onboardedAt: true },
+            })
+          : Promise.resolve(null),
+      canRaw || typeof this.prisma.user?.findMany === 'function'
+        ? Promise.resolve(0)
+        : (this.prisma.user?.count?.({ where: { referredById: userId } }) ?? Promise.resolve(0)),
       this.prisma.referralCommission?.aggregate?.({
         where: { userId },
         _sum: { coinsAwarded: true },
@@ -1520,12 +1664,6 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         orderBy: { updatedAt: 'desc' },
         select: { id: true, subject: true, category: true, status: true, updatedAt: true },
         take: 5,
-      }),
-      this.prisma.faq.findMany({
-        where: { active: true },
-        orderBy: [{ category: 'asc' }, { sortOrder: 'asc' }],
-        select: { id: true, category: true, questionEn: true, questionHi: true, answerEn: true, answerHi: true },
-        take: 6,
       }),
       this.prisma.petEvent?.findMany?.({
         where: {
@@ -1547,21 +1685,11 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
             where: { userId },
           }) ?? Promise.resolve(null))
         : Promise.resolve(null),
-      this.prisma.rewardItem?.findMany?.({
-        where: { active: true },
-        orderBy: [{ coinCost: 'asc' }, { sortOrder: 'asc' }],
-        select: { id: true, kind: true, titleEn: true, titleHi: true, coinCost: true, stock: true, allowPurchasedCoins: true },
-        take: 50,
-      }) ?? Promise.resolve([]),
       this.prisma.userRouteStat?.findMany?.({
         where: { userId },
         orderBy: { totalActiveMs: 'desc' },
         take: 50,
       }) ?? Promise.resolve([]),
-      this.prisma.collectiveLearningModel?.findFirst?.({
-        where: { status: 'active' },
-        orderBy: { version: 'desc' },
-      }) ?? Promise.resolve(null),
       this.prisma.practiceSession?.findFirst?.({
         where: { userId, status: 'IN_PROGRESS' },
         orderBy: { startedAt: 'desc' },
@@ -1604,7 +1732,23 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       }) ?? Promise.resolve([]),
     ]);
 
-    // Update PetState session memory when not readOnly
+    const {
+      liveCount,
+      upcomingCount,
+      featuredTournaments,
+      publishedSeriesRows,
+      activeDiscountEventsRaw,
+      activeCouponsRaw,
+      activeBanners,
+      cheapestPack,
+      allPacksRows,
+      duelOffersRows,
+      faqs,
+      activeRewards,
+      activeCollectiveRow,
+    } = sharedCatalog;
+
+    // Update PetState session memory only when the session or route actually changed (avoids write lock on every GET).
     let resolvedSessionsCount = petStateRow?.sessionsCount ?? 0;
     let resolvedLastRoute = petStateRow?.lastRoute ?? activeRoute ?? null;
     if (!options?.readOnly && this.prisma.petState?.upsert) {
@@ -1616,25 +1760,37 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
           : petStateRow.updatedAt && now.getTime() - new Date(petStateRow.updatedAt).getTime() > 30 * 60_000);
       resolvedSessionsCount = petStateRow ? petStateRow.sessionsCount + (isNewSession ? 1 : 0) : 1;
       resolvedLastRoute = activeRoute ?? petStateRow?.lastRoute ?? null;
-      await this.prisma.petState.upsert({
-        where: { userId },
-        create: {
-          userId,
-          sessionsCount: 1,
-          lastRoute: resolvedLastRoute,
-          dismissalCounts: persistentDismissals as Prisma.InputJsonValue,
-        },
-        update: {
-          ...(isNewSession ? { sessionsCount: { increment: 1 } } : {}),
-          ...(activeRoute ? { lastRoute: activeRoute } : {}),
-        },
-      });
+      const routeChanged = Boolean(activeRoute && activeRoute !== petStateRow?.lastRoute);
+      if (isNewSession || routeChanged) {
+        await this.prisma.petState.upsert({
+          where: { userId },
+          create: {
+            userId,
+            sessionsCount: 1,
+            lastRoute: resolvedLastRoute,
+            dismissalCounts: persistentDismissals as Prisma.InputJsonValue,
+          },
+          update: {
+            ...(isNewSession ? { sessionsCount: { increment: 1 } } : {}),
+            ...(routeChanged ? { lastRoute: activeRoute } : {}),
+          },
+        });
+      }
     }
 
-    // Referral Tier A/B/C counts
-    let totalFriends = fallbackReferralCount ?? 0;
-    let pendingFriends = 0;
-    if (Array.isArray(tierARows)) {
+    const unreadCount = notifSummary.unreadCount;
+    const recentUnreadNotifs = notifSummary.recentUnread;
+    const latestEnrollment =
+      (allEnrollments as Array<{
+        seriesId: string;
+        expiresAt?: Date | string;
+        series?: { slug: string; titleEn: string; titleHi?: string | null; status: string; tests?: Array<{ testId: string }> } | null;
+      }>).find((e) => e.series?.status === 'PUBLISHED') ?? null;
+
+    // Referral Tier A/B/C counts (1 SQL recursive CTE when available; legacy fallback for unit mocks)
+    let totalFriends = referralCountsSql ? Number(referralCountsSql.total) || 0 : (fallbackReferralCount ?? 0);
+    let pendingFriends = referralCountsSql ? Number(referralCountsSql.pending) || 0 : 0;
+    if (!referralCountsSql && Array.isArray(tierARows)) {
       const tierAIds = tierARows.map((r) => r.id);
       pendingFriends = tierARows.filter((r) => !r.onboardedAt).length;
       const tierBRows = tierAIds.length && this.prisma.user?.findMany
@@ -1648,73 +1804,108 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
     }
     const qualifiedFriends = Math.max(0, totalFriends - pendingFriends);
 
-    // Enrolled series progress
+    // Enrolled series progress + openAttempt question count (in parallel, zero full paper transfer)
     let enrolledSeries: PetContextDto['learning']['enrolledSeries'] = null;
-    if (latestEnrollment) {
-      const testIds = latestEnrollment.series.tests.map((t) => t.testId);
-      const done = testIds.length
-        ? await this.prisma.attempt.groupBy({
+    const openAttemptPaperLenPromise =
+      canRaw && openAttempt?.id
+        ? this.prisma
+            .$queryRaw<Array<{ qCount: number }>>`
+              SELECT jsonb_array_length(COALESCE(paper->'questions', '[]'::jsonb))::int AS "qCount"
+              FROM "Attempt" WHERE id = ${openAttempt.id}
+            `
+            .then((rows) => Number(rows[0]?.qCount) || 0)
+            .catch(() => 0)
+        : Promise.resolve(
+            Array.isArray(((openAttempt as unknown as { paper?: unknown } | null)?.paper as { questions?: unknown[] } | undefined)?.questions)
+              ? ((openAttempt as unknown as { paper: { questions: unknown[] } }).paper.questions.length)
+              : 0,
+          );
+    const enrolledTestIds = latestEnrollment?.series?.tests?.map((t) => t.testId) ?? [];
+    const [openAttemptTotalQuestions, enrolledDone] = await Promise.all([
+      openAttemptPaperLenPromise,
+      latestEnrollment && enrolledTestIds.length
+        ? this.prisma.attempt.groupBy({
             by: ['testId'],
-            where: { userId, testId: { in: testIds }, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } },
+            where: { userId, testId: { in: enrolledTestIds }, status: { in: ['SUBMITTED', 'AUTO_SUBMITTED'] } },
           })
-        : [];
+        : Promise.resolve([]),
+    ]);
+    if (latestEnrollment?.series) {
       enrolledSeries = {
         slug: latestEnrollment.series.slug,
         titleEn: latestEnrollment.series.titleEn,
-        titleHi: latestEnrollment.series.titleHi,
-        completedTests: done.length,
-        totalTests: testIds.length,
+        titleHi: latestEnrollment.series.titleHi ?? null,
+        completedTests: enrolledDone.length,
+        totalTests: enrolledTestIds.length,
       };
     }
 
     const totalAnsweredToday = answeredToday ?? 0;
 
-    // Weak topics from recent submitted answers + UserTopicMastery
+    // Weak topics from recent submitted answers (1 SQL aggregate when available) + UserTopicMastery
     let weakTopics: NonNullable<PetContextDto['learning']['weakTopics']> = [];
     const byWeakTopicId = new Map<
       string,
       { id: string; nameEn: string; nameHi: string | null; subjectNameEn: string; accuracy: number; attempted: number }
     >();
-    const typedAns = (recentAttemptAnswers ?? []) as { questionId: string; isCorrect: boolean | null }[];
-    const answerQIds = [...new Set(typedAns.map((a) => a.questionId))];
-    if (answerQIds.length > 0 && this.prisma.question?.findMany) {
-      const questionsMeta = await this.prisma.question.findMany({
-        where: { id: { in: answerQIds } },
-        select: {
-          id: true,
-          topic: { select: { id: true, nameEn: true, nameHi: true } },
-          subject: { select: { nameEn: true } },
-        },
-      });
-      const qTopicMap = new Map(questionsMeta.map((q) => [q.id, q]));
-      const byTopic = new Map<string, { id: string; nameEn: string; nameHi: string | null; subjectNameEn: string; correct: number; attempted: number }>();
-      for (const a of typedAns) {
-        if (a.isCorrect == null) continue;
-        const qm = qTopicMap.get(a.questionId);
-        if (!qm?.topic) continue;
-        const cur = byTopic.get(qm.topic.id) ?? {
-          id: qm.topic.id,
-          nameEn: qm.topic.nameEn,
-          nameHi: qm.topic.nameHi,
-          subjectNameEn: qm.subject?.nameEn ?? '',
-          correct: 0,
-          attempted: 0,
-        };
-        cur.attempted += 1;
-        if (a.isCorrect) cur.correct += 1;
-        byTopic.set(qm.topic.id, cur);
-      }
-      for (const t of byTopic.values()) {
-        const accuracy = t.attempted > 0 ? Math.round((t.correct / t.attempted) * 1000) / 10 : 0;
-        if (t.attempted >= 1 && accuracy < 80) {
+    if (Array.isArray(recentTopicAggRows)) {
+      for (const t of recentTopicAggRows) {
+        const attempted = Number(t.attempted) || 0;
+        const correct = Number(t.correct) || 0;
+        const accuracy = attempted > 0 ? Math.round((correct / attempted) * 1000) / 10 : 0;
+        if (attempted >= 1 && accuracy < 80) {
           byWeakTopicId.set(t.id, {
             id: t.id,
             nameEn: t.nameEn,
             nameHi: t.nameHi,
-            subjectNameEn: t.subjectNameEn,
+            subjectNameEn: t.subjectNameEn ?? '',
             accuracy,
-            attempted: t.attempted,
+            attempted,
           });
+        }
+      }
+    } else {
+      const typedAns = (recentAttemptAnswers ?? []) as { questionId: string; isCorrect: boolean | null }[];
+      const answerQIds = [...new Set(typedAns.map((a) => a.questionId))];
+      if (answerQIds.length > 0 && this.prisma.question?.findMany) {
+        const questionsMeta = await this.prisma.question.findMany({
+          where: { id: { in: answerQIds } },
+          select: {
+            id: true,
+            topic: { select: { id: true, nameEn: true, nameHi: true } },
+            subject: { select: { nameEn: true } },
+          },
+        });
+        const qTopicMap = new Map(questionsMeta.map((q) => [q.id, q]));
+        const byTopic = new Map<string, { id: string; nameEn: string; nameHi: string | null; subjectNameEn: string; correct: number; attempted: number }>();
+        for (const a of typedAns) {
+          if (a.isCorrect == null) continue;
+          const qm = qTopicMap.get(a.questionId);
+          if (!qm?.topic) continue;
+          const cur = byTopic.get(qm.topic.id) ?? {
+            id: qm.topic.id,
+            nameEn: qm.topic.nameEn,
+            nameHi: qm.topic.nameHi,
+            subjectNameEn: qm.subject?.nameEn ?? '',
+            correct: 0,
+            attempted: 0,
+          };
+          cur.attempted += 1;
+          if (a.isCorrect) cur.correct += 1;
+          byTopic.set(qm.topic.id, cur);
+        }
+        for (const t of byTopic.values()) {
+          const accuracy = t.attempted > 0 ? Math.round((t.correct / t.attempted) * 1000) / 10 : 0;
+          if (t.attempted >= 1 && accuracy < 80) {
+            byWeakTopicId.set(t.id, {
+              id: t.id,
+              nameEn: t.nameEn,
+              nameHi: t.nameHi,
+              subjectNameEn: t.subjectNameEn,
+              accuracy,
+              attempted: t.attempted,
+            });
+          }
         }
       }
     }
@@ -1890,9 +2081,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
           titleEn: openAttempt.tournament?.titleEn ?? openAttempt.test.titleEn,
           titleHi: openAttempt.tournament?.titleHi ?? openAttempt.test.titleHi,
           answered: openAttempt._count.answers,
-          total: Array.isArray((openAttempt.paper as { questions?: unknown[] })?.questions)
-            ? (openAttempt.paper as { questions: unknown[] }).questions.length
-            : 0,
+          total: openAttemptTotalQuestions,
           deadlineAt: openAttempt.deadlineAt ? new Date(openAttempt.deadlineAt).toISOString() : null,
         }
       : openPracticeSession
@@ -1907,7 +2096,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
         : null;
     const effectiveOpenAttemptsCount =
       (openAttemptsCount ?? (openAttempt ? 1 : 0)) + (openPracticeSessionsCount ?? (openPracticeSession ? 1 : 0));
-    const effectiveMistakesCount = mistakes.length + (practiceWrongAnswers?.length ?? 0);
+    const effectiveMistakesCount = mistakesTotalCount + (practiceWrongAnswers?.length ?? 0);
 
     const openTicketsCount = tickets.filter((t) => t.status !== 'CLOSED').length;
 
@@ -2964,17 +3153,7 @@ export class PetService implements OnModuleInit, OnModuleDestroy {
       },
       notifications: {
         unreadCount,
-        recentUnread: inbox
-          .filter((n) => !n.read)
-          .slice(0, 3)
-          .map((n) => ({
-            id: n.id,
-            category: n.category ?? 'ACCOUNT',
-            titleEn: n.titleEn,
-            titleHi: n.titleHi,
-            link: n.link,
-            createdAt: n.createdAt,
-          })),
+        recentUnread: recentUnreadNotifs,
       },
       support: {
         ticketsEnabled: supportCfg.ticketsEnabled,

@@ -113,8 +113,8 @@ it('does not issue withdrawal commissions for voucher fulfillment', async () => 
 it('WalletService.assertCanTopUp() excludes expired CREATED orders from the 24h cap', async () => {
   const aggregate = jest.fn(async (args: { where: Record<string, unknown> }) => {
     // Simulate DB behavior: expired CREATED orders are filtered out by OR: [{ status: 'PAID' }, { status: 'CREATED', expiresAt: { gt: now } }]
-    const orClauses = args.where.OR as Array<{ status: string; expiresAt?: { gt: Date } }>;
-    const hasPaid = orClauses?.some((c) => c.status === 'PAID');
+    const orClauses = args.where.OR as Array<{ status: string | { in: string[] }; expiresAt?: { gt: Date } }>;
+    const hasPaid = orClauses?.some((c) => c.status === 'PAID' || (typeof c.status === 'object' && Array.isArray(c.status.in) && c.status.in.includes('PAID')));
     const hasNonExpiredCreated = orClauses?.some((c) => c.status === 'CREATED' && c.expiresAt?.gt instanceof Date);
     if (!hasPaid || !hasNonExpiredCreated) {
       return { _sum: { amountPaise: 200_000 } };
@@ -143,7 +143,7 @@ it('WalletService.assertCanTopUp() excludes expired CREATED orders from the 24h 
   expect(aggregate).toHaveBeenCalledWith(
     expect.objectContaining({
       where: expect.objectContaining({
-        OR: [{ status: 'PAID' }, { status: 'CREATED', expiresAt: { gt: expect.any(Date) } }],
+        OR: [{ status: { in: ['PAID', 'PENDING_REVIEW'] } }, { status: 'CREATED', expiresAt: { gt: expect.any(Date) } }],
       }),
     }),
   );

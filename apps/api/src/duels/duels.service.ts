@@ -992,6 +992,7 @@ export class DuelsService {
       orderBy: { createdAt: 'desc' },
       take: opts?.take ?? 30,
       skip: opts?.skip ?? 0,
+      omit: { paper: true, questionSnapshots: true },
       include: {
         botPersona: { select: { name: true } },
         exam: { select: { id: true, nameEn: true } },
@@ -1252,11 +1253,16 @@ export class DuelsService {
   }
 
   async recent() {
-    const duels = await this.prisma.duel.findMany({ orderBy: { createdAt: 'desc' }, take: 100, include: { botPersona: { select: { name: true } } } });
+    const duels = await this.prisma.duel.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      omit: { paper: true, questionSnapshots: true, botSeed: true },
+      include: { botPersona: { select: { name: true } } },
+    });
     const ids = [...new Set(duels.flatMap((d) => [d.playerAId, d.playerBId]).filter(Boolean) as string[])];
     const users = await this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, displayName: true, email: true } });
     const byId = new Map(users.map((u) => [u.id, u]));
-    return duels.map(({ paper: _p, botSeed: _seed, ...d }) => ({ ...d, playerA: byId.get(d.playerAId) ?? null, playerB: d.playerBId ? byId.get(d.playerBId) ?? null : null, isBot: !!d.botPersonaId }));
+    return duels.map((d) => ({ ...d, playerA: byId.get(d.playerAId) ?? null, playerB: d.playerBId ? byId.get(d.playerBId) ?? null : null, isBot: !!d.botPersonaId }));
   }
 
   personas() {

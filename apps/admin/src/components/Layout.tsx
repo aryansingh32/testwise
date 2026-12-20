@@ -48,6 +48,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { can, getSession, logout } from '../lib/api';
+import { ErrorBoundary } from './ErrorBoundary';
 import { cx } from './ui';
 import { setAppearance, useAppearance, type AppearanceMode } from '../lib/appearance';
 
@@ -177,14 +178,17 @@ const PAGE_PERMISSIONS: [RegExp, string][] = [
   [/^\/exports(\/|$)/, 'exports.read'],
   [/^\/gdpr(\/|$)/, 'exports.read'],
   [/^\/payments(\/|$)/, 'payments.read'],
-  [/^\/payments\/.*/, 'payments.read'],
 ];
 
 function PageAccess() {
   const { pathname } = useLocation();
   const permission = PAGE_PERMISSIONS.find(([pattern]) => pattern.test(pathname))?.[1];
   if (permission && !can(permission)) return <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-6"><h1 className="text-xl font-bold">Access required</h1><p className="mt-2">Your role does not have permission to view this page. Choose an available page from the menu or ask your administrator.</p></div>;
-  return <Outlet />;
+  return (
+    <ErrorBoundary resetKey={pathname}>
+      <Outlet />
+    </ErrorBoundary>
+  );
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -346,7 +350,7 @@ export function Layout() {
   return (
     <div className="flex min-h-full">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3 focus:font-semibold focus:text-ink focus:shadow-lg">Skip to main content</a>
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink text-gray-300 lg:flex">
+      <aside style={{ colorScheme: 'dark' }} className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink text-gray-300 lg:flex">
         <SidebarContent />
       </aside>
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 bg-ink px-3 text-white lg:hidden">
@@ -373,6 +377,7 @@ export function Layout() {
             aria-modal="true"
             aria-label="Navigation menu"
             tabIndex={-1}
+            style={{ colorScheme: 'dark' }}
             className="tw-motion-drawer absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-ink pt-2 text-gray-300"
           >
             <button

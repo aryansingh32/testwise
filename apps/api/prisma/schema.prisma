@@ -997,6 +997,7 @@ model PracticeAnswer {
   @@unique([sessionId, questionId])
   @@index([userId, questionId])
   @@index([userId, isCorrect])
+  @@index([userId, isCorrect, answeredAt(sort: Desc)])
 }
 
 model UserQuestionBookmark {
@@ -1189,6 +1190,7 @@ model Registration {
   @@unique([tournamentId, userId])
   @@index([tournamentId, status])
   @@index([userId])
+  @@index([userId, status])
   @@index([roomId, status])
 }
 
@@ -1468,6 +1470,7 @@ model Attempt {
 
   @@unique([userId, tournamentId, attemptNo])
   @@index([userId, status])
+  @@index([userId, status, submittedAt(sort: Desc)])
   @@index([tournamentId, status])
   @@index([status, deadlineAt])
   @@index([userId, testId])
@@ -1490,6 +1493,7 @@ model AttemptAnswer {
   attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
 
   @@unique([attemptId, questionId])
+  @@index([attemptId, isCorrect])
 }
 
 /// Integrity log: app backgrounding, disconnects, language switches.
@@ -1733,6 +1737,7 @@ model Enrollment {
   order  Order?     @relation(fields: [orderId], references: [id])
 
   @@unique([userId, seriesId])
+  @@index([userId, revokedAt, expiresAt])
 }
 
 model Coupon {
@@ -1972,6 +1977,8 @@ model Notification {
   outbox   PushOutbox[]
 
   @@index([userId, createdAt])
+  @@index([inbox, userId, createdAt(sort: Desc)])
+  @@index([inbox, tournamentId, createdAt(sort: Desc)])
   @@index([campaignId])
   @@index([batchId])
 }
@@ -2300,6 +2307,7 @@ model Duel {
   @@index([playerAId, playerBId, status])
   @@index([status, inviteCode])
   @@index([mode, status, isGhost, createdAt])
+  @@index([status, finishedAt(sort: Desc)])
 }
 
 model DuelParticipant {
@@ -2343,6 +2351,7 @@ model DuelAnswer {
 
   @@unique([duelId, side, questionIndex, playerKey])
   @@index([questionId])
+  @@index([userId, isCorrect, createdAt(sort: Desc)])
 }
 
 // ---------------------------------------------------------------- Wallet & rewards
@@ -2403,6 +2412,7 @@ model WalletTxn {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, createdAt])
+  @@index([userId, type, createdAt(sort: Desc)])
   @@index([refType, refId])
 }
 

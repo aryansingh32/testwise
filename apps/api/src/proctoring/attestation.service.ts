@@ -57,9 +57,14 @@ export class AttestationService {
 
   private async consume(challengeId: string, userId: string) {
     const key = `attest:chal:${challengeId}`;
-    const c = await this.redis.getJson<{ userId: string; nonce: string }>(key);
-    // Delete first: a challenge works once, even if verification then fails.
-    await this.redis.del(key);
+    const c =
+      typeof this.redis.getDelJson === 'function'
+        ? await this.redis.getDelJson<{ userId: string; nonce: string }>(key)
+        : await (async () => {
+            const val = await this.redis.getJson<{ userId: string; nonce: string }>(key);
+            await this.redis.del(key);
+            return val;
+          })();
     if (!c || c.userId !== userId) throw new BadRequestException('Integrity challenge expired. Try again.');
     return c.nonce;
   }

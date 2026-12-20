@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const mobileRoot = resolve(__dirname, '..');
-const htmlPath = resolve(mobileRoot, 'dist/index.html');
+const targetArg = process.argv[2];
+const htmlPath = resolve(mobileRoot, targetArg || 'dist/index.html');
 const webThemePath = resolve(mobileRoot, 'src/theme/web.ts');
 
 const webTs = readFileSync(webThemePath, 'utf8');

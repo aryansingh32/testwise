@@ -756,7 +756,7 @@ const hi: Translations = {
   coinDuels: {
     teamSeatLabel: '{{team}}, सीट {{slot}}',
     seatSelected: 'चुनी गई',
-    optionalBotNotice: 'दोनों टीमों में न्यूनतम खिलाड़ी होने पर उपलब्ध बॉट खाली सीट भर सकता है।',
+    optionalBotNotice: 'दोनों टीमों में न्यूनतम खिलाड़ी होने पर खाली सीट अपने आप भरी जा सकती है।',
     registerCoins: 'रजिस्टर करें · {{coins}} कॉइन',
     chooseTeamSeat: 'टीम की सीट चुनें',
     confirmSoloRoom: 'रूम #{{seq}} में रजिस्टर करें?',
@@ -765,7 +765,7 @@ const hi: Translations = {
     minimumTeam_other: 'शुरू होने के समय हर टीम में कम से कम {{count}} खिलाड़ी चाहिए। खिलाड़ी कम होने पर सभी के कॉइन वापस मिलेंगे।',
     departureRule: '{{teams}} से कोई और खिलाड़ी गया तो रूम रद्द होगा और सभी के कॉइन वापस मिलेंगे।',
     shortTeamRisk: 'आपकी टीम में कम खिलाड़ी हैं, इसलिए जीतना मुश्किल हो सकता है।',
-    shortTeamBot: 'आपकी टीम में सीटें खाली हैं। शुरू होते समय उपलब्ध बॉट सीट भर सकता है।',
+    shortTeamBot: 'आपकी टीम में सीटें खाली हैं। शुरू होते समय खाली सीट अपने आप भरी जा सकती है।',
     projectedTeamPrize: 'इस टीम के जीतने पर हर मानव खिलाड़ी को {{coins}} कॉइन मिलेंगे।',
     leaveDisbands: 'अभी छोड़ने पर रूम रद्द होगा और सभी के प्रवेश कॉइन वापस मिलेंगे।',
     canWithdrawBeforeStart: 'छोड़ने का विकल्प खुला होने तक आप कॉइन वापस लेकर जा सकते हैं।',
@@ -842,7 +842,7 @@ const hi: Translations = {
     selectSeatPrompt: 'टीम A या टीम B में कोई खाली सीट चुनें',
     roomStatus: { OPEN: 'खुला', WAITING: 'प्रतीक्षा', MATCHED: 'तैयार', ACTIVE: 'लाइव', FINISHED: 'पूर्ण', CANCELLED: 'रिफंड' },
     teamSizeLabel: 'मोड',
-    botTag: 'बॉट',
+    botTag: 'खिलाड़ी',
   },
   rewards: {
     title: 'दैनिक इनाम',

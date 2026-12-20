@@ -29,7 +29,7 @@ export default function WalletHome() {
     initialPageParam: '',
     queryFn: ({ pageParam }) => api<WalletTxnDto[]>(`/v1/wallet/transactions${pageParam ? `?before=${encodeURIComponent(pageParam)}` : ''}`),
     getNextPageParam: (last) => (last.length === 50 ? last[last.length - 1].createdAt : undefined),
-    enabled: !!w.data,
+    // Start in parallel with /v1/wallet instead of creating a serial two-loader waterfall.
   });
   const refresh = () => {
     void w.refetch();
@@ -163,8 +163,8 @@ export default function WalletHome() {
 function Action({ icon, label, onPress, disabled }: { icon: ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; disabled?: boolean }) {
   return (
     <Pressable onPress={onPress} disabled={disabled} style={[styles.action, disabled && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel={label}>
-      <View style={styles.actionIcon}><Ionicons name={icon} size={22} color={palette.amberDark} /></View>
-      <AppText weight="bold" size={11} style={{ textAlign: 'center' }} numberOfLines={1}>{label}</AppText>
+      <View style={styles.actionIcon}><Ionicons name={icon} size={22} color="#92400E" /></View>
+      <AppText weight="bold" size={11.5} style={{ textAlign: 'center', lineHeight: 14 }} numberOfLines={2}>{label}</AppText>
     </Pressable>
   );
 }

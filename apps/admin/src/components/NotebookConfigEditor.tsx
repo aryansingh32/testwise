@@ -286,6 +286,7 @@ export function NotebookConfigEditor({
                   )}
                 </div>
                 <Input
+                  aria-label="PDF brand logo URL"
                   maxLength={500}
                   disabled={!writable}
                   className="min-w-[200px] flex-1"
@@ -315,6 +316,7 @@ export function NotebookConfigEditor({
                   className="h-12 w-14 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-600"
                 />
                 <Input
+                  aria-label="Primary PDF color hex"
                   maxLength={7}
                   disabled={!writable}
                   className="font-mono"
@@ -338,6 +340,7 @@ export function NotebookConfigEditor({
                   className="h-12 w-14 shrink-0 cursor-pointer rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-600"
                 />
                 <Input
+                  aria-label="Accent PDF color hex"
                   maxLength={7}
                   disabled={!writable}
                   className="font-mono"

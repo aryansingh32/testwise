@@ -121,6 +121,9 @@ describe('production resource optimizations', () => {
     svc.invalidateConsent('u1');
     await svc.recordHttpActivity({ userId: 'u1', visitorId: 'v_12345678', ip: '127.0.0.1', route: '/v1/store', method: 'GET', statusCode: 200, durationMs: 4, userAgent: null });
     expect(prisma.petPreference.findUnique).toHaveBeenCalledTimes(2);
+    // Deduplicated by sessionId across routes (PERF-001) so parallel requests do not contend on one VisitorSession row.
+    expect(prisma.visitorSession.upsert).toHaveBeenCalledTimes(1);
+    await svc.recordHttpActivity({ userId: 'u1', visitorId: 'v_99999999', ip: '127.0.0.1', route: '/v1/store', method: 'GET', statusCode: 200, durationMs: 4, userAgent: null });
     expect(prisma.visitorSession.upsert).toHaveBeenCalledTimes(2);
   });
 

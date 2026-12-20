@@ -15,6 +15,7 @@ export interface JobMetric {
 class RuntimeMetricsRegistry {
   readonly startedAt = Date.now();
   readonly wakeBus = new EventEmitter().setMaxListeners(50);
+  readonly userBus = new EventEmitter().setMaxListeners(50);
   private readonly jobs = new Map<string, JobMetric>();
   private httpTotal = 0;
   private http2xx = 0;
@@ -80,6 +81,17 @@ class RuntimeMetricsRegistry {
 
 export const runtimeMetrics = new RuntimeMetricsRegistry();
 
+export type UserCacheDomain =
+  | 'wallet'
+  | 'notifications'
+  | 'home'
+  | 'compete'
+  | 'paid-duels'
+  | 'store'
+  | 'progress'
+  | 'pet'
+  | 'tickets';
+
 /**
  * Wake an adaptive background job immediately when new work is created.
  * Emits locally with zero Redis overhead, and notifies peer replicas when Redis is active.
@@ -88,5 +100,24 @@ export function wakeBackgroundJob(job: string, redis?: Pick<RedisService, 'enabl
   runtimeMetrics.wakeBus.emit('wake', job);
   if (redis?.enabled && typeof redis.publish === 'function') {
     void redis.publish('jobs:wake', { job }).catch(() => undefined);
+  }
+}
+
+/**
+ * Publish a strictly user-scoped cache invalidation signal so connected sockets for that user
+ * incrementally refetch only the affected domain instead of polling full endpoints.
+ * Call ONLY post-commit (never inside an uncommitted DB transaction).
+ */
+export function publishUserInvalidate(
+  userId: string | null | undefined,
+  domains: UserCacheDomain[],
+  redis?: Pick<RedisService, 'enabled' | 'publish'> | null,
+) {
+  if (!userId || !domains.length) return;
+  const payload = { userId, domains, at: Date.now() };
+  if (redis?.enabled && typeof redis.publish === 'function') {
+    void redis.publish('user:invalidate', payload).catch(() => undefined);
+  } else {
+    runtimeMetrics.userBus.emit('invalidate', payload);
   }
 }

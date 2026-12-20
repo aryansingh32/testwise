@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { EXAM_HUB_MODULES, type ExamHubDto, type ExamHubModuleKey } from '@testwise/shared';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { resolveMediaUrl } from '../../lib/api';
 import { useLocalized } from '../../lib/format';
 import { resolveExamVisual } from '../../lib/icons';
@@ -236,6 +236,10 @@ const styles = StyleSheet.create({
     width: 240,
     height: 240,
     borderRadius: 120,
+    opacity: 0.45,
+    ...(Platform.OS === 'web'
+      ? { filter: 'blur(40px)' }
+      : null),
   },
   inner: {
     width: '100%',

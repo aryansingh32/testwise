@@ -116,7 +116,7 @@ export const HomeWalletCard = memo(function HomeWalletCard({
                   style={({ pressed }) => [styles.actionTile, styles.topUpTile, pressed && { opacity: 0.88 }]}
                 >
                   <Ionicons name="add-circle" size={16} color={obsidian.bg} />
-                  <AppText weight="extrabold" size={12.5} color={obsidian.bg} numberOfLines={1}>
+                  <AppText weight="extrabold" size={12.5} color={obsidian.bg}>
                     {t('wallet.topUp')}
                   </AppText>
                 </Pressable>
@@ -130,7 +130,7 @@ export const HomeWalletCard = memo(function HomeWalletCard({
                   style={({ pressed }) => [styles.actionTile, styles.redeemTile, pressed && { opacity: 0.88 }]}
                 >
                   <Ionicons name="gift-outline" size={15} color="#047857" />
-                  <AppText weight="bold" size={12.5} color="#065F46" numberOfLines={1}>
+                  <AppText weight="bold" size={12.5} color="#065F46">
                     {t('home.walletCompact.redeemShort')}
                   </AppText>
                 </Pressable>
@@ -143,13 +143,13 @@ export const HomeWalletCard = memo(function HomeWalletCard({
                   accessibilityRole="button"
                   style={({ pressed }) => [styles.actionTile, styles.referTile, pressed && { opacity: 0.88 }]}
                 >
-                  <Ionicons name="people-outline" size={15} color="#6D28D9" />
-                  <AppText weight="bold" size={12.5} color="#5B21B6" numberOfLines={1}>
+                  <Ionicons name="people-outline" size={15} color="#92400E" />
+                  <AppText weight="bold" size={12.5} color="#78350F">
                     {t('home.walletCompact.referShort')}
                   </AppText>
                   {referBonus > 0 && (
                     <View style={styles.bonusCorner}>
-                      <AppText numeric weight="extrabold" size={9} color="#FFFFFF">
+                      <AppText numeric weight="extrabold" size={11} color="#92400E">
                         {t('home.walletCompact.referBonus', { coins: referBonus })}
                       </AppText>
                     </View>
@@ -317,20 +317,16 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   referTile: {
-    backgroundColor: '#F5F3FF',
-    borderColor: '#DDD6FE',
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
     position: 'relative',
   },
   bonusCorner: {
-    position: 'absolute',
-    top: -7,
-    right: -4,
     paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 7,
-    backgroundColor: '#6D28D9',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    paddingVertical: 1,
+    borderRadius: 6,
+    backgroundColor: '#FEF3C7',
+    marginLeft: 2,
   },
   guideSection: {
     borderTopWidth: 1,

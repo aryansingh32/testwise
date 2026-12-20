@@ -104,11 +104,16 @@ export class SecurityEnforcerMiddleware implements NestMiddleware, OnModuleInit 
       }).catch(() => null),
     ]);
 
+    const isUnsafeRegex = (pattern: string) =>
+      pattern.length > 200 ||
+      /\([^()]*[+*][^()]*\)\s*(?:[+*]|\{\d+,\d*\})/.test(pattern) ||
+      /\\[1-9]/.test(pattern) ||
+      /(?:[+*]|\{\d+,\d*\})\s*(?:[+*]|\{\d+,\d*\})/.test(pattern);
     const compiledWaf = wafRules.map((r) => {
       let regex: RegExp | null = null;
       try {
-        // Bound expression length to avoid catastrophic regex patterns.
-        if (r.condition.length <= 240) regex = new RegExp(r.condition, 'i');
+        // Reject oversized or nested-quantifier patterns to prevent event-loop ReDoS.
+        if (!isUnsafeRegex(r.condition)) regex = new RegExp(r.condition, 'i');
       } catch {
         regex = null;
       }

@@ -45,7 +45,15 @@ export function WalletPage() {
         ))}
       </div>
       {o && o.ledgerLiabilityPaise !== o.outstandingValuePaise && (
-        <p className="mt-2 text-xs text-red-700">Ledger liability ({formatRupees(o.ledgerLiabilityPaise)}) differs from coins outstanding ({formatRupees(o.outstandingValuePaise)}) — usually because the coin value was changed after coins were issued.</p>
+        <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200">
+          <span>
+            Ledger liability ({formatRupees(o.ledgerLiabilityPaise)}) differs from coins outstanding ({formatRupees(o.outstandingValuePaise)}) by{' '}
+            <strong className="tabular-nums">{formatRupees(Math.abs(o.ledgerLiabilityPaise - o.outstandingValuePaise))}</strong> — usually because a coin grant skipped a balanced ledger entry or the coin value changed after issuance.
+          </span>
+          <Link to="/finance?tab=ledger" className="font-semibold underline underline-offset-2 hover:text-red-900 dark:hover:text-red-100">
+            Inspect ledger →
+          </Link>
+        </div>
       )}
       <div className="mt-6">
         <TabBar
@@ -101,8 +109,12 @@ function Redemptions() {
   return (
     <Card>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Select aria-label="Filter redemptions by status" className="w-40" value={status} onChange={(e) => setStatus(e.target.value)}>{['PENDING', 'APPROVED', 'FULFILLED', 'REJECTED', 'FAILED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</Select>
-        <Select aria-label="Filter redemptions by reward type" className="w-44" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All reward types</option>{(Object.keys(REWARD_KIND_INFO) as RewardKind[]).map((k) => <option key={k} value={k}>{REWARD_KIND_INFO[k].labelEn}</option>)}</Select>
+        <div className="w-40 shrink-0">
+          <Select aria-label="Filter redemptions by status" value={status} onChange={(e) => setStatus(e.target.value)}>{['PENDING', 'APPROVED', 'FULFILLED', 'REJECTED', 'FAILED', 'CANCELLED'].map((s) => <option key={s}>{s}</option>)}</Select>
+        </div>
+        <div className="w-44 shrink-0">
+          <Select aria-label="Filter redemptions by reward type" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">All reward types</option>{(Object.keys(REWARD_KIND_INFO) as RewardKind[]).map((k) => <option key={k} value={k}>{REWARD_KIND_INFO[k].labelEn}</option>)}</Select>
+        </div>
         {can('wallet.write') && <Button variant="secondary" className="ml-auto" disabled={csvBusy} onClick={() => void csv()}><Download size={14} /> {csvBusy ? 'Exporting…' : 'Approved merch → shipping CSV'}</Button>}
       </div>
       <ErrorBox error={q.error ?? csvError} />

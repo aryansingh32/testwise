@@ -56,22 +56,16 @@ export function BookingReviewPanel({
 
   const pulse = useAnimatedValue(0.6);
 
-  useEffect(() => {
+  const seatKey = `${room.id}:${selectedSeat?.side ?? ''}:${selectedSeat?.slotNumber ?? ''}`;
+  const [prevSeatKey, setPrevSeatKey] = useState(seatKey);
+  if (seatKey !== prevSeatKey) {
+    setPrevSeatKey(seatKey);
     setIdempotencyKey(createCheckoutIdempotencyKey(room.id));
     setUncertaintyKey(null);
     setFeedbackError(null);
     setConfirmedResult(null);
     setIsSubmittingImmediate(false);
-  }, [room.id]);
-
-  useEffect(() => {
-    if (!selectedSeat) return;
-    setIdempotencyKey(createCheckoutIdempotencyKey(room.id));
-    setUncertaintyKey(null);
-    setFeedbackError(null);
-    setConfirmedResult(null);
-    setIsSubmittingImmediate(false);
-  }, [room.id, selectedSeat?.side, selectedSeat?.slotNumber]);
+  }
 
   const invalidateAll = () => {
     void qc.invalidateQueries({ queryKey: ['home'] });

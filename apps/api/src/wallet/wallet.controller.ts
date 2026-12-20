@@ -136,6 +136,7 @@ export class AdminWalletController {
   @RequirePermission(Permission.WALLET_WRITE)
   async createPack(@Body(new ZodPipe(coinPackSchema)) body: CoinPackInput, @AdminActor() actor: AuditActor) {
     const p = await this.prisma.coinPack.create({ data: body });
+    this.wallet.invalidateCatalogCache();
     await this.audit.log(actor, { action: 'coinpack.create', entityType: 'CoinPack', entityId: p.id, after: body });
     return toCoinPackDto(p);
   }
@@ -146,6 +147,7 @@ export class AdminWalletController {
     const before = await this.prisma.coinPack.findUnique({ where: { id } });
     if (!before) throw new NotFoundException('Pack not found');
     const p = await this.prisma.coinPack.update({ where: { id }, data: body });
+    this.wallet.invalidateCatalogCache();
     await this.audit.log(actor, { action: 'coinpack.update', entityType: 'CoinPack', entityId: id, before, after: body });
     return toCoinPackDto(p);
   }
@@ -155,6 +157,7 @@ export class AdminWalletController {
   async deletePack(@Param('id') id: string, @AdminActor() actor: AuditActor) {
     // Orders reference packs by id, so packs are deactivated rather than deleted.
     await this.prisma.coinPack.update({ where: { id }, data: { active: false } });
+    this.wallet.invalidateCatalogCache();
     await this.audit.log(actor, { action: 'coinpack.deactivate', entityType: 'CoinPack', entityId: id });
     return { ok: true };
   }
@@ -181,6 +184,7 @@ export class AdminWalletController {
   @RequirePermission(Permission.WALLET_WRITE)
   async createReward(@Body(new ZodPipe(rewardSchema)) body: RewardInput, @AdminActor() actor: AuditActor) {
     const r = await this.prisma.rewardItem.create({ data: { ...body, requiresAddress: body.kind === 'MERCH' ? true : body.requiresAddress, costPaise: body.kind === 'UPI_CASH' ? body.valuePaise : body.costPaise } });
+    this.wallet.invalidateCatalogCache();
     await this.audit.log(actor, { action: 'reward.create', entityType: 'RewardItem', entityId: r.id, after: body });
     return this.wallet.rewardDto(r);
   }
@@ -192,6 +196,7 @@ export class AdminWalletController {
     if (!before) throw new NotFoundException('Reward not found');
     if (before.kind !== body.kind && (await this.prisma.redemption.count({ where: { rewardId: id } }))) throw new BadRequestException('Cannot change the type of a reward that has redemptions');
     const r = await this.prisma.rewardItem.update({ where: { id }, data: { ...body, requiresAddress: body.kind === 'MERCH' ? true : body.requiresAddress, costPaise: body.kind === 'UPI_CASH' ? body.valuePaise : body.costPaise } });
+    this.wallet.invalidateCatalogCache();
     await this.audit.log(actor, { action: 'reward.update', entityType: 'RewardItem', entityId: id, before, after: body });
     return this.wallet.rewardDto(r);
   }

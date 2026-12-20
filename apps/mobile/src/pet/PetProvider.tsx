@@ -563,6 +563,7 @@ function Companion({
   const thinkingActionRef = useRef<'message' | 'support'>('message');
   const peekReturnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastContextFetchRef = useRef(0);
+  const contextInflightRef = useRef<Promise<PetContextDto | null> | null>(null);
   const lastRuntimeSyncRef = useRef(0);
   const contextLoadedRef = useRef(false);
   const seenUnreadIdsRef = useRef<Set<string>>(new Set());
@@ -794,7 +795,15 @@ function Companion({
     lastProactiveAt: 0,
     lastDraggedAwayAt: 0,
   });
-  const [navMemoryUi, setNavMemoryUi] = useState<PetNavMemory>(navMemoryRef.current);
+  const [navMemoryUi, setNavMemoryUi] = useState<PetNavMemory>(() => ({
+    lastRoute: null,
+    lastSubTab: null,
+    visitedRoutes: [],
+    dismissedTipIds: [],
+    seenWelcomeGuide: false,
+    lastProactiveAt: 0,
+    lastDraggedAwayAt: 0,
+  }));
 
   const persistNavMemory = useCallback(
     (patch: Partial<PetNavMemory>) => {
@@ -1268,7 +1277,13 @@ function Companion({
         contextLoadedRef.current = true;
         return petContextRef.current;
       }
+      // Coalesce concurrent callers so boot/focus/action triggers share one /v1/pet/context request.
+      if (!force && contextInflightRef.current) {
+        return contextInflightRef.current;
+      }
       lastContextFetchRef.current = now;
+      let job!: Promise<PetContextDto | null>;
+      job = (async (): Promise<PetContextDto | null> => {
       try {
         const ctx = await api<PetContextDto>('/v1/pet/context');
         contextLoadedRef.current = true;
@@ -1376,7 +1391,12 @@ function Companion({
       } catch {
         contextLoadedRef.current = true;
         return petContextRef.current;
+      } finally {
+        if (contextInflightRef.current === job) contextInflightRef.current = null;
       }
+      })();
+      contextInflightRef.current = job;
+      return job;
     },
     [userId, eventQueue, initializeIntelligence, evaluateContextualIntelligence, updateBehaviorProfile],
   );
@@ -4205,68 +4225,85 @@ function Companion({
     };
   }, [blocked, ready, handleWebPointerDown, state.state]);
 
-  const dragPanResponder = useMemo(
-    () =>
+  const dragHandlersRef = useRef<{
+    grant: () => void;
+    move: (dx: number, dy: number) => void;
+    release: () => void;
+    terminate: () => void;
+  }>({ grant: () => undefined, move: () => undefined, release: () => undefined, terminate: () => undefined });
+
+  useEffect(() => {
+    dragHandlersRef.current = {
+      grant: () => {
+        dragRunBackAnimRef.current?.stop();
+        activeWalkStopRef.current?.();
+        activeWalkStopRef.current = null;
+        dragStartRef.current = { x: destinationRef.current.x, y: destinationRef.current.y };
+        dragPosRef.current = { x: destinationRef.current.x, y: destinationRef.current.y };
+        position.stopAnimation((val) => {
+          if (Number.isFinite(val.x) && Number.isFinite(val.y)) {
+            dragStartRef.current = { x: val.x, y: val.y };
+            dragPosRef.current = { x: val.x, y: val.y };
+          }
+        });
+        movedRef.current = false;
+        if (!motionReducedRef.current) {
+          Animated.timing(visualScale, {
+            toValue: 1.09,
+            duration: 110,
+            useNativeDriver: Platform.OS !== 'web',
+            isInteraction: false,
+          }).start();
+        }
+      },
+      move: (dx: number, dy: number) => {
+        if (Math.hypot(dx, dy) >= 6 && !movedRef.current) {
+          movedRef.current = true;
+          clearTransientOverlays();
+          persistNavMemory({ lastDraggedAwayAt: Date.now() });
+          engine.request('IDLE', 30);
+        }
+        const pSize = sizeRef.current;
+        const minX = 8;
+        const maxX = Math.max(minX, widthRef.current - pSize - 8);
+        const minY = Math.max(8, insetsTopRef.current + 8);
+        const maxY = Math.max(minY, heightRef.current - pSize - insetsBottomRef.current - 12);
+        const nextX = Math.max(minX, Math.min(maxX, dragStartRef.current.x + dx));
+        const nextY = Math.max(minY, Math.min(maxY, dragStartRef.current.y + dy));
+        dragPosRef.current = { x: nextX, y: nextY };
+        position.setValue({ x: nextX, y: nextY });
+      },
+      release: () => {
+        if (!movedRef.current) {
+          visualScale.setValue(1);
+          openRef.current();
+          return;
+        }
+        movedRef.current = false;
+        dragSuppressClickUntilRef.current = Date.now() + 260;
+        runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
+      },
+      terminate: () => {
+        movedRef.current = false;
+        runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
+      },
+    };
+  }, [clearTransientOverlays, engine, persistNavMemory, position, runBackToDock, visualScale]);
+
+  const [dragPanResponder, setDragPanResponder] = useState<ReturnType<typeof PanResponder.create> | null>(null);
+  useEffect(() => {
+    setDragPanResponder(
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponder: (_evt, g) => Platform.OS !== 'web' && Math.hypot(g.dx, g.dy) >= 6,
         onMoveShouldSetPanResponderCapture: (_evt, g) => Platform.OS !== 'web' && Math.hypot(g.dx, g.dy) >= 6,
-        onPanResponderGrant: () => {
-          dragRunBackAnimRef.current?.stop();
-          activeWalkStopRef.current?.();
-          activeWalkStopRef.current = null;
-          dragStartRef.current = { x: destinationRef.current.x, y: destinationRef.current.y };
-          dragPosRef.current = { x: destinationRef.current.x, y: destinationRef.current.y };
-          position.stopAnimation((val) => {
-            if (Number.isFinite(val.x) && Number.isFinite(val.y)) {
-              dragStartRef.current = { x: val.x, y: val.y };
-              dragPosRef.current = { x: val.x, y: val.y };
-            }
-          });
-          movedRef.current = false;
-          if (!motionReducedRef.current) {
-            Animated.timing(visualScale, {
-              toValue: 1.09,
-              duration: 110,
-              useNativeDriver: Platform.OS !== 'web',
-              isInteraction: false,
-            }).start();
-          }
-        },
-        onPanResponderMove: (_evt, g) => {
-          if (Math.hypot(g.dx, g.dy) >= 6 && !movedRef.current) {
-            movedRef.current = true;
-            clearTransientOverlays();
-            persistNavMemory({ lastDraggedAwayAt: Date.now() });
-            engine.request('IDLE', 30);
-          }
-          const pSize = sizeRef.current;
-          const minX = 8;
-          const maxX = Math.max(minX, widthRef.current - pSize - 8);
-          const minY = Math.max(8, insetsTopRef.current + 8);
-          const maxY = Math.max(minY, heightRef.current - pSize - insetsBottomRef.current - 12);
-          const nextX = Math.max(minX, Math.min(maxX, dragStartRef.current.x + g.dx));
-          const nextY = Math.max(minY, Math.min(maxY, dragStartRef.current.y + g.dy));
-          dragPosRef.current = { x: nextX, y: nextY };
-          position.setValue({ x: nextX, y: nextY });
-        },
-        onPanResponderRelease: () => {
-          if (!movedRef.current) {
-            visualScale.setValue(1);
-            openRef.current();
-            return;
-          }
-          movedRef.current = false;
-          dragSuppressClickUntilRef.current = Date.now() + 260;
-          runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
-        },
-        onPanResponderTerminate: () => {
-          movedRef.current = false;
-          runBackToDock(dragPosRef.current.x, dragPosRef.current.y);
-        },
+        onPanResponderGrant: () => dragHandlersRef.current.grant(),
+        onPanResponderMove: (_evt, g) => dragHandlersRef.current.move(g.dx, g.dy),
+        onPanResponderRelease: () => dragHandlersRef.current.release(),
+        onPanResponderTerminate: () => dragHandlersRef.current.terminate(),
       }),
-    [clearTransientOverlays, engine, persistNavMemory, position, runBackToDock, visualScale],
-  );
+    );
+  }, []);
 
   if (blocked || !ready) return null;
 
@@ -4490,7 +4527,7 @@ function Companion({
         <Animated.View
           ref={petBoxRef}
           testID={`pet-state-${state.state}`}
-          {...(Platform.OS === 'web' ? {} : dragPanResponder.panHandlers)}
+          {...(Platform.OS === 'web' || !dragPanResponder ? {} : dragPanResponder.panHandlers)}
           style={[
             {
               position: 'absolute',

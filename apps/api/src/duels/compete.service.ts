@@ -21,6 +21,7 @@ import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
 import { AuditService } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
+import { TtlCache } from '../common/ttl-cache';
 import { publicName } from '../engagement/engagement.services';
 import { Account, LedgerService } from '../payments/ledger.service';
 import { toCard } from '../tournaments/tournaments.service';
@@ -51,6 +52,9 @@ export function lastWeeklyResetAt(now = new Date(), resetDayIst = 1): Date {
 
 @Injectable()
 export class CompeteService {
+  /** Global public slices shared across all students (30s single-flight TTL; user progress overlaid separately). */
+  private readonly sharedCatalog = new TtlCache(30_000, 32);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
@@ -177,7 +181,7 @@ export class CompeteService {
 
     const [
       availability,
-      dailyChallengeRow,
+      dailyChallengeMeta,
       weeklyCrownRows,
       activeSeasonRow,
       activeDuelRow,
@@ -193,33 +197,43 @@ export class CompeteService {
     ] = await Promise.all([
       this.selection.getAvailability(preferences),
       this.prisma.dailyChallenge
-        ? this.prisma.dailyChallenge.findFirst({
-            where: { dateKey, active: true },
-            include: {
-              subject: { select: { nameEn: true, nameHi: true } },
-              progress: { where: { userId }, take: 1 },
-            },
-          }).catch(() => null)
+        ? this.sharedCatalog.get(`daily:${dateKey}`, () =>
+            this.prisma.dailyChallenge
+              .findFirst({
+                where: { dateKey, active: true },
+                include: { subject: { select: { nameEn: true, nameHi: true } } },
+              })
+              .catch(() => null),
+          )
         : Promise.resolve(null),
       this.prisma.weeklyTopicCrown
-        ? this.prisma.weeklyTopicCrown.findMany({
-            orderBy: [{ awardedAt: 'desc' }, { rating: 'desc' }],
-            take: 8,
-            include: {
-              subject: { select: { nameEn: true, nameHi: true } },
-              user: { select: { displayName: true, avatarUrl: true } },
-            },
-          }).catch(() => [])
+        ? this.sharedCatalog.get('crowns:8', () =>
+            this.prisma.weeklyTopicCrown
+              .findMany({
+                orderBy: [{ awardedAt: 'desc' }, { rating: 'desc' }],
+                take: 8,
+                include: {
+                  subject: { select: { nameEn: true, nameHi: true } },
+                  user: { select: { displayName: true, avatarUrl: true } },
+                },
+              })
+              .catch(() => []),
+          )
         : Promise.resolve([]),
       this.prisma.competeSeason
-        ? this.prisma.competeSeason.findFirst({
-            where: { active: true, endsAt: { gt: new Date() } },
-            orderBy: { startsAt: 'desc' },
-          }).catch(() => null)
+        ? this.sharedCatalog.get('season:active', () =>
+            this.prisma.competeSeason
+              .findFirst({
+                where: { active: true, endsAt: { gt: new Date() } },
+                orderBy: { startsAt: 'desc' },
+              })
+              .catch(() => null),
+          )
         : Promise.resolve(null),
       this.prisma.duel.findFirst({
         where: { OR: [{ playerAId: userId }, { playerBId: userId }], status: 'ACTIVE' },
         orderBy: { startedAt: 'desc' },
+        omit: { paper: true, questionSnapshots: true },
         include: {
           exam: { select: { nameEn: true } },
           subject: { select: { nameEn: true } },
@@ -230,6 +244,7 @@ export class CompeteService {
         where: { playerAId: userId, mode: 'FRIEND', status: 'WAITING', OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
         orderBy: { createdAt: 'desc' },
         take: 3,
+        omit: { paper: true, questionSnapshots: true },
         include: {
           exam: { select: { nameEn: true } },
           subject: { select: { nameEn: true } },
@@ -274,7 +289,9 @@ export class CompeteService {
           }).catch(() => [])
         : Promise.resolve([]),
       this.prisma.cosmeticItem
-        ? this.prisma.cosmeticItem.findMany({ where: { active: true }, orderBy: [{ sortOrder: 'asc' }, { coinPrice: 'asc' }] }).catch(() => [])
+        ? this.sharedCatalog.get('cosmetics:active', () =>
+            this.prisma.cosmeticItem.findMany({ where: { active: true }, orderBy: [{ sortOrder: 'asc' }, { coinPrice: 'asc' }] }).catch(() => []),
+          )
         : Promise.resolve([]),
       this.prisma.userCosmetic
         ? this.prisma.userCosmetic.findMany({ where: { userId } }).catch(() => [])
@@ -283,19 +300,31 @@ export class CompeteService {
         where: { id: userId },
         select: { equippedFrameId: true, equippedTitleId: true, equippedAvatarThemeId: true, equippedTwiCostumeId: true },
       }),
-      this.prisma.tournament.findFirst({
-        where: { status: { in: ['LIVE', 'REG_OPEN', 'SCHEDULED'] } },
-        orderBy: [{ featured: 'desc' }, { startsAt: 'asc' }],
-        include: {
-          exam: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
-          subject: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
-          chapter: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
-          topic: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
-          sponsor: { select: { id: true, slug: true, name: true, logoUrl: true } },
-          _count: { select: { registrations: { where: { status: 'CONFIRMED' } } } },
-        },
-      }),
+      this.sharedCatalog.get('tournament:featured', () =>
+        this.prisma.tournament.findFirst({
+          where: { status: { in: ['LIVE', 'REG_OPEN', 'SCHEDULED'] } },
+          orderBy: [{ featured: 'desc' }, { startsAt: 'asc' }],
+          include: {
+            exam: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+            subject: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+            chapter: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+            topic: { select: { id: true, slug: true, nameEn: true, nameHi: true } },
+            sponsor: { select: { id: true, slug: true, name: true, logoUrl: true } },
+            _count: { select: { registrations: { where: { status: 'CONFIRMED' } } } },
+          },
+        }),
+      ),
     ]);
+
+    const dailyProgressRow =
+      dailyChallengeMeta && this.prisma.dailyChallengeProgress
+        ? await this.prisma.dailyChallengeProgress
+            .findUnique({ where: { challengeId_userId: { challengeId: dailyChallengeMeta.id, userId } } })
+            .catch(() => null)
+        : null;
+    const dailyChallengeRow = dailyChallengeMeta
+      ? { ...dailyChallengeMeta, progress: dailyProgressRow ? [dailyProgressRow] : [] }
+      : null;
 
     let activeDuelOppName = 'Opponent';
     if (activeDuelRow) {

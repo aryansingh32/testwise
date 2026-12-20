@@ -103,16 +103,24 @@ export default function MistakesNotebookScreen() {
 
   const syncQ = useQuery({
     queryKey: ['notebook-sync'],
-    queryFn: () => api('/v1/notebook/sync', { method: 'POST' }),
+    queryFn: () => api<{ synced: boolean; entriesCreated: number; occurrencesAdded: number }>('/v1/notebook/sync', { method: 'POST' }),
     enabled,
     staleTime: 30_000,
     retry: false,
   });
+  // Fetch existing notebook immediately in parallel with background sync so cached/saved notes render without waiting.
   const notebookQ = useQuery({
     queryKey: ['notebook', queryString],
     queryFn: () => fetchNotebook(queryString),
-    enabled: enabled && (syncQ.isSuccess || syncQ.isError),
+    enabled,
   });
+
+  useEffect(() => {
+    const res = syncQ.data;
+    if (res && (res.entriesCreated > 0 || res.occurrencesAdded > 0)) {
+      void qc.invalidateQueries({ queryKey: ['notebook'] });
+    }
+  }, [syncQ.data, syncQ.dataUpdatedAt, qc]);
 
   const refresh = async () => {
     await syncQ.refetch();
@@ -267,9 +275,9 @@ export default function MistakesNotebookScreen() {
         }
       />
 
-      {(syncQ.isPending || notebookQ.isLoading) && !data ? (
+      {enabled && notebookQ.isLoading && !data ? (
         <Loading theme={arenaLight} />
-      ) : notebookQ.error && !data ? (
+      ) : enabled && notebookQ.error && !data ? (
         <ErrorState theme={arenaLight} error={notebookQ.error} onRetry={() => void notebookQ.refetch()} />
       ) : data ? (
         <ScrollView
@@ -350,6 +358,7 @@ export default function MistakesNotebookScreen() {
                       onChangeText={setSearchInput}
                       placeholder={t('notebook.searchPlaceholder')}
                       placeholderTextColor={arenaLight.textFaint}
+                      accessibilityLabel={t('notebook.searchPlaceholder')}
                       style={styles.searchInput}
                       returnKeyType="search"
                     />

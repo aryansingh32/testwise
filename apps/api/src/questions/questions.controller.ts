@@ -387,7 +387,7 @@ export class AdminQuestionsController {
   // ----- Bulk operations & List
 
   @Post('bulk-licence')
-  @RequirePermission(Permission.CONTENT_WRITE)
+  @RequirePermission(Permission.CONTENT_REVIEW)
   bulkLicence(@Body(new ZodPipe(bulkLicenceSchema)) body: z.infer<typeof bulkLicenceSchema>, @AdminActor() actor: AuditActor) {
     return this.questions.bulkLicence(body, actor);
   }
@@ -399,7 +399,7 @@ export class AdminQuestionsController {
   }
 
   @Post('review')
-  @RequirePermission(Permission.CONTENT_WRITE)
+  @RequirePermission(Permission.CONTENT_REVIEW)
   bulkReview(@Body(new ZodPipe(bulkReviewSchema)) body: z.infer<typeof bulkReviewSchema>, @CurrentAdmin() admin: AdminUser, @AdminActor() actor: AuditActor) {
     return this.questions.bulkReview(body.ids, body.action, body.note, admin, actor);
   }
@@ -496,7 +496,7 @@ export class AdminQuestionsController {
   }
 
   @Post(':id/review')
-  @RequirePermission(Permission.CONTENT_WRITE)
+  @RequirePermission(Permission.CONTENT_REVIEW)
   review(
     @Param('id') id: string,
     @Body(new ZodPipe(questionReviewSchema)) body: z.infer<typeof questionReviewSchema>,

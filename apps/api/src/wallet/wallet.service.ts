@@ -18,6 +18,7 @@ import { AppConfigService } from '../app-config/app-config.service';
 import { isMinor } from '../auth/user-mapper';
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
+import { TtlCache } from '../common/ttl-cache';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Account, LedgerService } from '../payments/ledger.service';
 
@@ -38,6 +39,9 @@ export function toCoinPackDto(p: { id: string; titleEn: string; titleHi: string 
  */
 @Injectable()
 export class WalletService {
+  /** Short single-flight caches for public CoinPack and RewardItem catalogs (never caches user balances). */
+  private readonly catalogCache = new TtlCache(30_000, 16);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
@@ -386,12 +390,25 @@ export class WalletService {
 
   // ------------------------------------------------------------- Top-ups
 
+  invalidateCatalogCache() {
+    this.catalogCache.clear();
+  }
+
   async packs(all = false) {
-    const rows = await this.prisma.coinPack.findMany({ where: all ? {} : { active: true }, orderBy: [{ sortOrder: 'asc' }, { pricePaise: 'asc' }] });
-    if (!all && !(await this.settings()).automaticCoinGrantsEnabled) {
-      return rows.map((pack) => toCoinPackDto(pack.bonusCoins > 0 ? { ...pack, bonusCoins: 0, badgeEn: null, badgeHi: null } : pack));
+    if (all) {
+      const rows = await this.prisma.coinPack.findMany({ orderBy: [{ sortOrder: 'asc' }, { pricePaise: 'asc' }] });
+      return rows.map(toCoinPackDto);
     }
-    return rows.map(toCoinPackDto);
+    return this.catalogCache.get('packs:public', async () => {
+      const [rows, settings] = await Promise.all([
+        this.prisma.coinPack.findMany({ where: { active: true }, orderBy: [{ sortOrder: 'asc' }, { pricePaise: 'asc' }] }),
+        this.settings(),
+      ]);
+      if (!settings.automaticCoinGrantsEnabled) {
+        return rows.map((pack) => toCoinPackDto(pack.bonusCoins > 0 ? { ...pack, bonusCoins: 0, badgeEn: null, badgeHi: null } : pack));
+      }
+      return rows.map(toCoinPackDto);
+    });
   }
 
   /** Checks before creating a top-up order. Returns the pack. */
@@ -439,52 +456,58 @@ export class WalletService {
     await this.notifications.event('COINS_TOPPED_UP', order.userId, { coins, amount: formatRupees(order.amountPaise) }, { link: '/wallet', tx });
   }
 
-  /** A top-up can be refunded only while its coins are unspent. */
-  async assertTopUpRefundable(order: { id: string; userId: string; refId: string }, db: Tx | PrismaService = this.prisma) {
+  /** A top-up can be refunded only while its coins are unspent (keyed per refund attempt when refundId is given). */
+  async assertTopUpRefundable(order: { id: string; userId: string; refId: string }, db: Tx | PrismaService = this.prisma, refundId?: string) {
     const txn = await db.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
     if (!txn) return;
-    const hold = await db.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${order.id}` } });
-    if (hold?.refType === 'TopupRefundHold') return;
+    const scope = refundId ?? order.id;
+    const hold = await db.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${scope}` } });
+    const release = await db.walletTxn.findUnique({ where: { idempotencyKey: `topup-release:${scope}` } });
+    if (hold?.refType === 'TopupRefundHold' && !release) return;
     const w = await this.ensure(order.userId, db);
     if (w.purchased < txn.purchasedDelta) throw new ConflictException('These coins have already been spent, so this top-up cannot be refunded');
   }
 
   /** Lock and move top-up coins into `held` when a refund is requested so they cannot be spent concurrently. */
-  async holdTopUpForRefund(tx: Tx, order: { id: string; userId: string; receiptNo: string }) {
+  async holdTopUpForRefund(tx: Tx, order: { id: string; userId: string; receiptNo: string }, refundId?: string) {
     const txn = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
     if (!txn || txn.purchasedDelta <= 0) return;
     const w = await this.ensure(order.userId, tx);
     if (w.purchased < txn.purchasedDelta) {
       throw new ConflictException('These coins have already been spent, so this top-up cannot be refunded');
     }
+    const scope = refundId ?? order.id;
     await this.move(
       tx,
       order.userId,
       'REDEEM_HOLD',
       { purchased: -txn.purchasedDelta, held: txn.purchasedDelta },
-      { memo: `Refund hold ${order.receiptNo}`, refType: 'TopupRefundHold', refId: order.id, idempotencyKey: `topup-hold:${order.id}` },
+      { memo: `Refund hold ${order.receiptNo}`, refType: 'TopupRefundHold', refId: scope, idempotencyKey: `topup-hold:${scope}` },
     );
   }
 
   /** Release top-up coins held for a refund back into `purchased` if the refund is rejected/failed. */
-  async releaseTopUpRefundHold(tx: Tx, order: { id: string; userId: string; receiptNo: string }) {
-    const hold = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${order.id}` } });
+  async releaseTopUpRefundHold(tx: Tx, order: { id: string; userId: string; receiptNo: string }, refundId?: string) {
+    const scope = refundId ?? order.id;
+    const hold = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${scope}` } });
     if (!hold || hold.refType !== 'TopupRefundHold' || hold.heldDelta <= 0) return;
     await this.move(
       tx,
       order.userId,
       'REDEEM_RELEASE',
       { purchased: hold.heldDelta, held: -hold.heldDelta },
-      { memo: `Refund hold released ${order.receiptNo}`, refType: 'TopupRefundRelease', refId: order.id, idempotencyKey: `topup-release:${order.id}` },
+      { memo: `Refund hold released ${order.receiptNo}`, refType: 'TopupRefundRelease', refId: scope, idempotencyKey: `topup-release:${scope}` },
     );
   }
 
-  async reverseTopUp(tx: Tx, order: { id: string; userId: string; amountPaise: number; receiptNo: string; purchaseSnapshot?: Prisma.JsonValue | null }) {
+  async reverseTopUp(tx: Tx, order: { id: string; userId: string; amountPaise: number; receiptNo: string; purchaseSnapshot?: Prisma.JsonValue | null }, refundId?: string) {
     const txn = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup:${order.id}` } });
     if (!txn) return;
-    const hold = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${order.id}` } });
+    const scope = refundId ?? order.id;
+    const hold = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-hold:${scope}` } });
+    const release = await tx.walletTxn.findUnique({ where: { idempotencyKey: `topup-release:${scope}` } });
     const coinValuePaise = readTopUpSnapshot(order.purchaseSnapshot)?.coinValuePaise ?? (await this.settings()).coinValuePaise;
-    const delta = hold?.refType === 'TopupRefundHold' && hold.heldDelta === txn.purchasedDelta
+    const delta = hold?.refType === 'TopupRefundHold' && !release && hold.heldDelta === txn.purchasedDelta
       ? { held: -txn.purchasedDelta }
       : { purchased: -txn.purchasedDelta };
     const reversal = await this.move(tx, order.userId, 'TOPUP_REFUND', delta, { memo: `Top-up refunded ${order.receiptNo}`, refType: 'Order', refId: order.id, idempotencyKey: `topup-refund:${order.id}` });
@@ -517,11 +540,19 @@ export class WalletService {
   }
 
   async rewards(all = false) {
-    const s = await this.settings();
-    const money = await this.config.get('policy.money');
-    const rows = await this.prisma.rewardItem.findMany({ where: all ? {} : { active: true }, orderBy: [{ sortOrder: 'asc' }, { coinCost: 'asc' }] });
-    const visible = all ? rows : rows.filter((r) => r.kind !== 'UPI_CASH' || (s.upiPayoutsEnabled && money.cashRewardsEnabled));
-    return Promise.all(visible.map((r) => this.rewardDto(r)));
+    if (all) {
+      const rows = await this.prisma.rewardItem.findMany({ orderBy: [{ sortOrder: 'asc' }, { coinCost: 'asc' }] });
+      return Promise.all(rows.map((r) => this.rewardDto(r)));
+    }
+    return this.catalogCache.get('rewards:public', async () => {
+      const [s, money, rows] = await Promise.all([
+        this.settings(),
+        this.config.get('policy.money'),
+        this.prisma.rewardItem.findMany({ where: { active: true }, orderBy: [{ sortOrder: 'asc' }, { coinCost: 'asc' }] }),
+      ]);
+      const visible = rows.filter((r) => r.kind !== 'UPI_CASH' || (s.upiPayoutsEnabled && money.cashRewardsEnabled));
+      return Promise.all(visible.map((r) => this.rewardDto(r)));
+    });
   }
 
   // ------------------------------------------------------------- Redemption

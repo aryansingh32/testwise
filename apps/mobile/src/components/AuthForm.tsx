@@ -156,7 +156,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <View style={styles.switch}>
             <AppText size={14} muted>{isLogin ? t('auth.noAccount') : t('auth.haveAccount')}</AppText>
             <Link href={isLogin ? '/register' : '/login'} replace asChild>
-              <Pressable hitSlop={8}>
+              <Pressable accessibilityRole="link" style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: 4 }}>
                 <AppText weight="bold" size={14} color={semanticColor.actionText}>{isLogin ? t('auth.createOne') : t('auth.signInLink')}</AppText>
               </Pressable>
             </Link>

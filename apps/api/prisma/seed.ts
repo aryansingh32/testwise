@@ -17,6 +17,9 @@ const at = (offsetDays: number, hour = 18) => {
 };
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== 'true') {
+    throw new Error('Refusing to run development seed in production (set ALLOW_PROD_SEED=true only if intentional).');
+  }
   const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@testwise.local';
   const password = process.env.SEED_ADMIN_PASSWORD ?? 'ChangeMe!2026';
   await prisma.adminUser.upsert({

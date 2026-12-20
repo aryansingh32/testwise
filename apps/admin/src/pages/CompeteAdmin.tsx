@@ -599,11 +599,13 @@ export function CompeteAdminPage() {
         subtitle="Configure modes, formats, matchmaking timers, jurisdiction legal policies, seasons, Twi nudges & authoritative ledger analytics without redeploys."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={days} onChange={(e) => setDays(e.target.value)} className="w-32">
-              <option value="7">Last 7d</option>
-              <option value="30">Last 30d</option>
-              <option value="90">Last 90d</option>
-            </Select>
+            <div className="w-32 shrink-0">
+              <Select aria-label="Analytics time range" value={days} onChange={(e) => setDays(e.target.value)}>
+                <option value="7">Last 7d</option>
+                <option value="30">Last 30d</option>
+                <option value="90">Last 90d</option>
+              </Select>
+            </div>
             <Link to="/duels" className="inline-flex min-h-11 items-center rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-ink hover:bg-gray-50">
               Manage Stake Duels
             </Link>

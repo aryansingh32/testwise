@@ -733,12 +733,10 @@ export default function Home() {
       syncServerClock(res.serverNow);
       return res;
     },
-    refetchInterval: 30_000,
+    staleTime: 25_000,
+    // Pause background polling when unfocused; rely on real-time socket invalidation when connected.
+    refetchInterval: isFocused ? () => (duelSocket().connected ? 60_000 : 30_000) : false,
   });
-
-  useEffect(() => {
-    if (isFocused) void refetch();
-  }, [isFocused, refetch]);
 
   useEffect(() => {
     let active = true;
@@ -749,12 +747,20 @@ export default function Home() {
       return;
     }
     if (!sock || !active) return;
-    const syncHome = () => void refetch();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const syncHome = () => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        void refetch();
+      }, 400);
+    };
     sock.on('paid:room_state', syncHome);
     sock.on('paid:matched', syncHome);
     sock.on('paid:cancelled', syncHome);
     return () => {
       active = false;
+      if (timer) clearTimeout(timer);
       sock?.off('paid:room_state', syncHome);
       sock?.off('paid:matched', syncHome);
       sock?.off('paid:cancelled', syncHome);

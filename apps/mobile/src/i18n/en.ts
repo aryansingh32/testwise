@@ -754,7 +754,7 @@ const en = {
   coinDuels: {
     teamSeatLabel: '{{team}}, seat {{slot}}',
     seatSelected: 'Selected',
-    optionalBotNotice: 'An available bot may fill an open seat after both teams meet the player minimum.',
+    optionalBotNotice: 'An open seat may be filled automatically once both teams meet the player minimum.',
     registerCoins: 'Register · {{coins}} coins',
     chooseTeamSeat: 'Choose a team seat',
     confirmSoloRoom: 'Register for Room #{{seq}}?',
@@ -763,7 +763,7 @@ const en = {
     minimumTeam_other: 'Each team needs at least {{count}} players at kickoff. If a team falls below its minimum, all entries are refunded.',
     departureRule: 'If another player leaves {{teams}}, the room is cancelled and all entries are refunded.',
     shortTeamRisk: 'Your team has fewer players and may be at a disadvantage.',
-    shortTeamBot: 'Your team has open seats. An available bot may fill a seat at kickoff.',
+    shortTeamBot: 'Your team has open seats. An open seat may be filled automatically at kickoff.',
     projectedTeamPrize: 'If your team wins with this roster, each human winner receives {{coins}} coins.',
     leaveDisbands: 'Leaving now cancels the room and returns everyone’s entry coins.',
     canWithdrawBeforeStart: 'You can withdraw for a refund while withdrawals are open.',
@@ -840,7 +840,7 @@ const en = {
     selectSeatPrompt: 'Select an open seat in Team A or Team B',
     roomStatus: { OPEN: 'Open', WAITING: 'Waiting', MATCHED: 'Ready', ACTIVE: 'Live', FINISHED: 'Completed', CANCELLED: 'Refunded' },
     teamSizeLabel: 'Mode',
-    botTag: 'Bot',
+    botTag: 'Player',
   },
   rewards: {
     title: 'Daily rewards',

@@ -160,7 +160,8 @@ function DuelPlay({ params }: { params: DuelRouteParams }) {
         params.room &&
         (phase === 'connecting' || phase === 'searching'),
     ),
-    refetchInterval: 5_000,
+    // Real-time paid:lobby_update/matched/cancelled events arrive over Socket.IO; poll only as offline fallback.
+    refetchInterval: connected ? false : 12_000,
   });
 
   const syncedRoom = paidRoomSyncQ.data;

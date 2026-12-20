@@ -532,7 +532,20 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
     if (event.type === 'APP_BACKGROUND') {
       const { autoSubmitAfterBackgroundCount } = await this.config.get('exam.integrity');
       if (autoSubmitAfterBackgroundCount > 0) {
-        const n = await this.prisma.attemptEvent.count({ where: { attemptId, type: 'APP_BACKGROUND' } });
+        const baseline = await this.prisma.proctorAction
+          ?.findFirst?.({
+            where: { session: { attemptId }, type: 'REINSTATE' },
+            orderBy: { createdAt: 'desc' },
+            select: { createdAt: true },
+          })
+          .catch(() => null);
+        const n = await this.prisma.attemptEvent.count({
+          where: {
+            attemptId,
+            type: 'APP_BACKGROUND',
+            ...(baseline?.createdAt ? { at: { gt: baseline.createdAt } } : {}),
+          },
+        });
         if (n >= autoSubmitAfterBackgroundCount) {
           await this.submit(a.id, userId, true);
           return { autoSubmitted: true, backgroundCount: n };
@@ -968,52 +981,265 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
 
   /** Aggregate performance for the Analysis view. */
   async analytics(userId: string) {
-    const attempts = await this.prisma.attempt.findMany({ where: { userId, status: { in: [...FINISHED] } }, select: { id: true, paper: true, accuracy: true, score: true, maxScore: true, submittedAt: true } });
-    const answers = await this.prisma.attemptAnswer.findMany({ where: { attempt: { userId, status: { in: [...FINISHED] } } }, select: { attemptId: true, questionId: true, isCorrect: true } });
-    const qIds = [...new Set(answers.map((a) => a.questionId))];
-    const qs = await this.prisma.question.findMany({ where: { id: { in: qIds } }, select: { id: true, subject: { select: { id: true, nameEn: true, nameHi: true } } } });
-    const subj = new Map(qs.map((q) => [q.id, q.subject]));
-    const bySubject = new Map<string, { nameEn: string; nameHi: string | null; correct: number; attempted: number }>();
-    for (const a of answers) {
-      if (a.isCorrect == null) continue;
-      const s = subj.get(a.questionId);
-      if (!s) continue;
-      const row = bySubject.get(s.id) ?? { nameEn: s.nameEn, nameHi: s.nameHi, correct: 0, attempted: 0 };
-      row.attempted++;
-      if (a.isCorrect) row.correct++;
-      bySubject.set(s.id, row);
+    const canRaw = typeof this.prisma.$queryRaw === 'function';
+    const [testsTaken, trendRows, subjectRows] = await Promise.all([
+      typeof this.prisma.attempt.count === 'function'
+        ? this.prisma.attempt.count({ where: { userId, status: { in: [...FINISHED] } } })
+        : this.prisma.attempt.findMany({ where: { userId, status: { in: [...FINISHED] } }, select: { id: true } }).then((r) => r.length),
+      this.prisma.attempt.findMany({
+        where: { userId, status: { in: [...FINISHED] }, submittedAt: { not: null } },
+        orderBy: { submittedAt: 'desc' },
+        take: 10,
+        select: { id: true, score: true, maxScore: true, submittedAt: true },
+      }),
+      canRaw
+        ? this.prisma.$queryRaw<Array<{ id: string; nameEn: string; nameHi: string | null; attempted: number; correct: number }>>`
+            SELECT s.id,
+                   s."nameEn",
+                   s."nameHi",
+                   COUNT(aa.id)::int AS attempted,
+                   COUNT(aa.id) FILTER (WHERE aa."isCorrect" = true)::int AS correct
+            FROM "AttemptAnswer" aa
+            JOIN "Attempt" a ON a.id = aa."attemptId"
+            JOIN "Question" q ON q.id = aa."questionId"
+            JOIN "Subject" s ON s.id = q."subjectId"
+            WHERE a."userId" = ${userId}
+              AND a.status IN ('SUBMITTED', 'AUTO_SUBMITTED')
+              AND aa."isCorrect" IS NOT NULL
+            GROUP BY s.id, s."nameEn", s."nameHi"
+          `
+        : Promise.resolve(null),
+    ]);
+
+    let subjects: Array<{ id: string; nameEn: string; nameHi: string | null; correct: number; attempted: number; accuracy: number }>;
+    if (subjectRows) {
+      subjects = subjectRows
+        .map((s) => ({
+          id: s.id,
+          nameEn: s.nameEn,
+          nameHi: s.nameHi,
+          correct: Number(s.correct) || 0,
+          attempted: Number(s.attempted) || 0,
+          accuracy: s.attempted ? Math.round((Number(s.correct) / Number(s.attempted)) * 1000) / 10 : 0,
+        }))
+        .sort((a, b) => a.accuracy - b.accuracy);
+    } else {
+      const answers = await this.prisma.attemptAnswer.findMany({ where: { attempt: { userId, status: { in: [...FINISHED] } } }, select: { attemptId: true, questionId: true, isCorrect: true } });
+      const qIds = [...new Set(answers.map((a) => a.questionId))];
+      const qs = qIds.length
+        ? await this.prisma.question.findMany({ where: { id: { in: qIds } }, select: { id: true, subject: { select: { id: true, nameEn: true, nameHi: true } } } })
+        : [];
+      const subj = new Map(qs.map((q) => [q.id, q.subject]));
+      const bySubject = new Map<string, { nameEn: string; nameHi: string | null; correct: number; attempted: number }>();
+      for (const a of answers) {
+        if (a.isCorrect == null) continue;
+        const s = subj.get(a.questionId);
+        if (!s) continue;
+        const row = bySubject.get(s.id) ?? { nameEn: s.nameEn, nameHi: s.nameHi, correct: 0, attempted: 0 };
+        row.attempted++;
+        if (a.isCorrect) row.correct++;
+        bySubject.set(s.id, row);
+      }
+      subjects = [...bySubject.entries()]
+        .map(([id, s]) => ({ id, ...s, accuracy: s.attempted ? Math.round((s.correct / s.attempted) * 1000) / 10 : 0 }))
+        .sort((a, b) => a.accuracy - b.accuracy);
     }
-    const totalAttempted = [...bySubject.values()].reduce((t, s) => t + s.attempted, 0);
-    const totalCorrect = [...bySubject.values()].reduce((t, s) => t + s.correct, 0);
+
+    const totalAttempted = subjects.reduce((t, s) => t + s.attempted, 0);
+    const totalCorrect = subjects.reduce((t, s) => t + s.correct, 0);
     return {
-      testsTaken: attempts.length,
+      testsTaken,
       averageAccuracy: totalAttempted ? Math.round((totalCorrect / totalAttempted) * 1000) / 10 : 0,
       questionsAnswered: totalAttempted,
-      subjects: [...bySubject.entries()].map(([id, s]) => ({ id, ...s, accuracy: s.attempted ? Math.round((s.correct / s.attempted) * 1000) / 10 : 0 })).sort((a, b) => a.accuracy - b.accuracy),
-      trend: attempts
+      subjects,
+      trend: trendRows
         .filter((a) => a.submittedAt)
         .sort((a, b) => a.submittedAt!.getTime() - b.submittedAt!.getTime())
-        .slice(-10)
         .map((a) => ({ attemptId: a.id, percent: a.maxScore ? Math.round(((a.score ?? 0) / a.maxScore) * 1000) / 10 : 0, submittedAt: a.submittedAt!.toISOString() })),
     };
   }
 
-  /** Wrong answers for the revision notebook (unified across finished Tests and Compete Battles). */
-  async mistakes(userId: string) {
-    const wrong = await this.prisma.attemptAnswer.findMany({
-      where: { isCorrect: false, attempt: { userId, status: { in: [...FINISHED] } } },
-      orderBy: { updatedAt: 'desc' },
-      take: 100,
-      include: { attempt: { select: { id: true, paper: true, test: { select: { answerKeyPolicy: true } }, tournament: { select: { status: true, endsAt: true } } } } },
-    });
-    const out: (QuestionReview & { attemptId: string })[] = [];
+  /** Lightweight released-mistake count without transferring frozen Attempt.paper or Duel.questionSnapshots blobs. */
+  async mistakesCount(userId: string): Promise<number> {
+    const [wrong, duelAnswers] = await Promise.all([
+      this.prisma.attemptAnswer.findMany({
+        where: { isCorrect: false, attempt: { userId, status: { in: [...FINISHED] } } },
+        orderBy: { updatedAt: 'desc' },
+        take: 100,
+        select: {
+          questionId: true,
+          attempt: { select: { id: true, test: { select: { answerKeyPolicy: true } }, tournament: { select: { status: true, endsAt: true } } } },
+        },
+      }),
+      this.prisma.duelAnswer
+        ? this.prisma.duelAnswer.findMany({
+            where: {
+              isCorrect: false,
+              duel: { status: 'FINISHED' },
+              OR: [
+                { userId },
+                {
+                  userId: null,
+                  duel: {
+                    OR: [
+                      { playerAId: userId },
+                      { playerBId: userId },
+                      { participants: { some: { userId } } },
+                    ],
+                  },
+                },
+              ],
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+            select: {
+              side: true,
+              userId: true,
+              playerKey: true,
+              questionIndex: true,
+              questionId: true,
+              duel: { select: { id: true, teamSize: true, playerAId: true, playerBId: true } },
+            },
+          }).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
     const seen = new Set<string>();
     for (const w of wrong) {
       if (seen.has(w.questionId)) continue;
-      const policy = w.attempt.test.answerKeyPolicy;
-      const release = this.keyRelease({ ...(w.attempt as unknown as Attempt), tournament: w.attempt.tournament }, policy);
+      const release = this.keyRelease({ ...(w.attempt as unknown as Attempt), tournament: w.attempt.tournament }, w.attempt.test.answerKeyPolicy);
       if (!release.released) continue;
-      const q = (w.attempt.paper as unknown as FrozenPaper).questions.find((x) => x.id === w.questionId);
+      seen.add(w.questionId);
+    }
+
+    const legacyDuelIds = new Set<string>();
+    const pendingLegacy: Array<{ duelId: string; questionIndex: number }> = [];
+    for (const da of duelAnswers) {
+      if (!da.duel || !isMyDuelAnswer(da, userId)) continue;
+      if (da.questionId) {
+        seen.add(da.questionId);
+      } else {
+        legacyDuelIds.add(da.duel.id);
+        pendingLegacy.push({ duelId: da.duel.id, questionIndex: da.questionIndex });
+      }
+    }
+    if (legacyDuelIds.size > 0 && typeof this.prisma.duel?.findMany === 'function') {
+      const legacyDuels = await this.prisma.duel.findMany({
+        where: { id: { in: [...legacyDuelIds] } },
+        select: { id: true, questionSnapshots: true, paper: true },
+      }).catch(() => []);
+      const snapMap = new Map(legacyDuels.map((d) => [d.id, d]));
+      for (const p of pendingLegacy) {
+        const d = snapMap.get(p.duelId);
+        const snaps = (Array.isArray(d?.questionSnapshots) && d.questionSnapshots.length > 0
+          ? d.questionSnapshots
+          : Array.isArray(d?.paper)
+            ? d.paper
+            : []) as Array<{ id?: string }>;
+        const qId = snaps[p.questionIndex]?.id;
+        if (qId) seen.add(qId);
+      }
+    }
+
+    return seen.size;
+  }
+
+  /** Wrong answers for the revision notebook (unified across finished Tests and Compete Battles).
+   *  Fetches each distinct Attempt.paper and Duel snapshot blob once instead of JOIN-duplicating per wrong row. */
+  async mistakes(userId: string) {
+    const [wrong, duelAnswers] = await Promise.all([
+      this.prisma.attemptAnswer.findMany({
+        where: { isCorrect: false, attempt: { userId, status: { in: [...FINISHED] } } },
+        orderBy: { updatedAt: 'desc' },
+        take: 100,
+        select: {
+          questionId: true,
+          selectedLabels: true,
+          numericValue: true,
+          marksAwarded: true,
+          attempt: { select: { id: true, test: { select: { answerKeyPolicy: true } }, tournament: { select: { status: true, endsAt: true } } } },
+        },
+      }),
+      this.prisma.duelAnswer
+        ? this.prisma.duelAnswer.findMany({
+            where: {
+              isCorrect: false,
+              duel: { status: 'FINISHED' },
+              OR: [
+                { userId },
+                {
+                  userId: null,
+                  duel: {
+                    OR: [
+                      { playerAId: userId },
+                      { playerBId: userId },
+                      { participants: { some: { userId } } },
+                    ],
+                  },
+                },
+              ],
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+            select: {
+              side: true,
+              userId: true,
+              playerKey: true,
+              questionIndex: true,
+              questionId: true,
+              selectedLabels: true,
+              numericValue: true,
+              duel: { select: { id: true, teamSize: true, playerAId: true, playerBId: true } },
+            },
+          }).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
+    type AttemptWithOptionalPaper = (typeof wrong)[number]['attempt'] & { paper?: unknown };
+    type DuelWithOptionalPaper = NonNullable<(typeof duelAnswers)[number]['duel']> & { questionSnapshots?: unknown; paper?: unknown };
+
+    // Identify unique released attempt IDs and eligible duel IDs needing frozen blobs.
+    const candidateWrong = wrong.filter((w) => {
+      const policy = w.attempt.test.answerKeyPolicy;
+      return this.keyRelease({ ...(w.attempt as unknown as Attempt), tournament: w.attempt.tournament }, policy).released;
+    });
+    const missingPaperAttemptIds = [
+      ...new Set(
+        candidateWrong
+          .filter((w) => (w.attempt as AttemptWithOptionalPaper).paper === undefined)
+          .map((w) => w.attempt.id),
+      ),
+    ];
+    const candidateDuels = duelAnswers.filter((da) => da.duel && isMyDuelAnswer(da, userId));
+    const missingSnapDuelIds = [
+      ...new Set(
+        candidateDuels
+          .filter((da) => {
+            const d = da.duel as DuelWithOptionalPaper;
+            return d.questionSnapshots === undefined && d.paper === undefined;
+          })
+          .map((da) => da.duel!.id),
+      ),
+    ];
+
+    const [attemptPapers, duelPapers] = await Promise.all([
+      missingPaperAttemptIds.length && typeof this.prisma.attempt.findMany === 'function'
+        ? this.prisma.attempt.findMany({ where: { id: { in: missingPaperAttemptIds } }, select: { id: true, paper: true } })
+        : Promise.resolve([]),
+      missingSnapDuelIds.length && typeof this.prisma.duel?.findMany === 'function'
+        ? this.prisma.duel.findMany({ where: { id: { in: missingSnapDuelIds } }, select: { id: true, questionSnapshots: true, paper: true } }).catch(() => [])
+        : Promise.resolve([]),
+    ]);
+
+    const paperByAttempt = new Map<string, FrozenPaper>();
+    for (const ap of attemptPapers) paperByAttempt.set(ap.id, ap.paper as unknown as FrozenPaper);
+
+    const out: (QuestionReview & { attemptId: string })[] = [];
+    const seen = new Set<string>();
+    for (const w of candidateWrong) {
+      if (seen.has(w.questionId)) continue;
+      const paper = ((w.attempt as AttemptWithOptionalPaper).paper as unknown as FrozenPaper | undefined) ?? paperByAttempt.get(w.attempt.id);
+      const q = paper?.questions?.find((x) => x.id === w.questionId);
       if (!q) continue;
       seen.add(w.questionId);
       out.push({
@@ -1022,49 +1248,16 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
       });
     }
 
-    // Merge wrong answers recorded in completed Compete battles (1v1 and 2v2/3v3/4v4 teammates)
-    const duelAnswers = this.prisma.duelAnswer
-      ? await this.prisma.duelAnswer.findMany({
-          where: {
-            isCorrect: false,
-            duel: { status: 'FINISHED' },
-            OR: [
-              { userId },
-              {
-                userId: null,
-                duel: {
-                  OR: [
-                    { playerAId: userId },
-                    { playerBId: userId },
-                    { participants: { some: { userId } } },
-                  ],
-                },
-              },
-            ],
-          },
-          orderBy: { createdAt: 'desc' },
-          take: 50,
-          include: {
-            duel: {
-              select: {
-                id: true,
-                teamSize: true,
-                playerAId: true,
-                playerBId: true,
-                questionSnapshots: true,
-                paper: true,
-              },
-            },
-          },
-        }).catch(() => [])
-      : [];
+    const snapByDuel = new Map<string, { questionSnapshots?: unknown; paper?: unknown }>();
+    for (const dp of duelPapers) snapByDuel.set(dp.id, dp);
 
-    for (const da of duelAnswers) {
-      if (!da.duel || !isMyDuelAnswer(da, userId)) continue;
-      const snaps = (Array.isArray(da.duel.questionSnapshots) && da.duel.questionSnapshots.length > 0
-        ? da.duel.questionSnapshots
-        : Array.isArray(da.duel.paper)
-          ? da.duel.paper
+    for (const da of candidateDuels) {
+      const duel = da.duel as DuelWithOptionalPaper;
+      const blob = snapByDuel.get(duel.id) ?? duel;
+      const snaps = (Array.isArray(blob.questionSnapshots) && blob.questionSnapshots.length > 0
+        ? blob.questionSnapshots
+        : Array.isArray(blob.paper)
+          ? blob.paper
           : []) as unknown as Array<{
         id: string;
         type?: PaperQuestion['type'];
@@ -1103,7 +1296,7 @@ export class AttemptsService implements OnModuleInit, OnModuleDestroy {
         solutionEn: q.solutionEn ?? null,
         solutionHi: q.solutionHi ?? null,
         solutionDetails: q.solutionDetails ?? null,
-        attemptId: `duel:${da.duel.id}`,
+        attemptId: `duel:${duel.id}`,
       });
     }
 

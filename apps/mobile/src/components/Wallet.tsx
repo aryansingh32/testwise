@@ -4,14 +4,14 @@ import { coinsToPaise, formatRupees, paiseToCoins, type RedemptionStatus, Reward
 import { useQuery } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Alert } from '../lib/alert';
 import { router } from 'expo-router';
 import { ApiError, api } from '../lib/api';
 import { formatDateTime } from '../lib/format';
 import { useSession } from '../lib/session';
 import { emitPetIntent, type PetCoinShortfallIntent } from '../pet/intent';
-import { palette, radius } from '../theme/tokens';
+import { palette, radius, semanticColor } from '../theme/tokens';
 import { AppText } from './ui';
 
 import { CoinIcon } from './CoinIcon';
@@ -149,7 +149,7 @@ export function TxnRow({ txn }: { txn: WalletTxnDto }) {
   // Coins leave the balance when put on hold; settling only confirms delivery, so it shows no second deduction.
   const settled = txn.type === 'REDEEM_SETTLE';
   const amount = txn.purchasedDelta + txn.earnedDelta;
-  const color = settled ? '#6B7280' : amount > 0 ? palette.green : amount < 0 ? palette.red : '#6B7280';
+  const color = settled ? '#6B7280' : amount > 0 ? semanticColor.successText : amount < 0 ? semanticColor.dangerText : '#6B7280';
   return (
     <View style={styles.txn}>
       <View style={[styles.txnIcon, { backgroundColor: color + '1A' }]}>
@@ -174,7 +174,17 @@ export function TxnRow({ txn }: { txn: WalletTxnDto }) {
 const styles = StyleSheet.create({
   coin: { backgroundColor: '#FCD34D', borderWidth: 2, borderColor: '#F59E0B', alignItems: 'center', justifyContent: 'center' },
   balance: { overflow: 'hidden', padding: 20, borderRadius: radius.lg, backgroundColor: '#0B1530' },
-  balanceGlow: { position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(245,158,11,0.18)' },
+  balanceGlow: {
+    position: 'absolute',
+    right: -48,
+    top: -48,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    ...(Platform.OS === 'web'
+      ? { backgroundImage: 'radial-gradient(circle, rgba(245,158,11,0.20) 0%, rgba(245,158,11,0) 70%)' }
+      : { backgroundColor: 'rgba(245,158,11,0.07)' }),
+  },
   split: { flexDirection: 'row', marginTop: 18, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.12)' },
   txn: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   txnIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },

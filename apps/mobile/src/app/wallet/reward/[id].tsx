@@ -53,6 +53,7 @@ export default function RewardDetail() {
   }, [r, w.data]);
 
   if (rewards.isLoading || w.isLoading) return <Screen><Header title="" fallback="/wallet/rewards" petAnchorId="reward.overview" right={<PetHelpButton />} /><Loading /></Screen>;
+  if (w.error && !w.data) return <Screen><Header title="" fallback="/wallet/rewards" petAnchorId="reward.overview" right={<PetHelpButton />} /><ErrorState error={w.error} onRetry={w.refetch} /></Screen>;
   if (!r) return <Screen><Header title="" fallback="/wallet/rewards" petAnchorId="reward.overview" right={<PetHelpButton />} /><ErrorState error={rewards.error ?? new Error(t('wallet.notFound'))} onRetry={rewards.refetch} /></Screen>;
 
   const setA = (k: keyof ShippingAddress, v: string) => setAddress((a) => ({ ...a, [k]: v }));

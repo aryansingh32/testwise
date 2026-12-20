@@ -138,6 +138,23 @@ html[data-theme='dark'] dialog:modal {
   scrollbar-color: var(--tw-border) transparent;
   scrollbar-width: thin;
 }
+
+@keyframes tw-shimmer-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.tw-shimmer {
+  background: linear-gradient(90deg, var(--tw-surface-alt) 25%, var(--tw-border) 50%, var(--tw-surface-alt) 75%);
+  background-size: 200% 100%;
+  animation: tw-shimmer-sweep 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tw-shimmer {
+    animation: none;
+  }
+}
 .tw-ledger-table {
   border-collapse: separate;
   border-spacing: 0;

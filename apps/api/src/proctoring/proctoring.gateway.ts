@@ -4,7 +4,9 @@ import { ConnectedSocket, MessageBody, OnGatewayDisconnect, OnGatewayInit, Subsc
 import { hasPermission, proctorHeartbeatSchema } from '@testwise/shared';
 import type { Server, Socket } from 'socket.io';
 import { PrismaService } from '../common/prisma.service';
+import { RedisService } from '../common/redis.service';
 import { TokensService } from '../common/tokens.service';
+import { wsCorsOrigin } from '../common/ws-cors';
 import { ProctorBus, ProctoringService } from './proctoring.service';
 
 interface SocketData {
@@ -22,7 +24,7 @@ interface SocketData {
  * Admins (proctor.view): connect with { token, admin: true }; `watch` a tournament (or "all" /
  * "practice"); receive `session:update`, `session:snapshot`, `flag:new`, `action:new`.
  */
-@WebSocketGateway({ namespace: '/proctor', cors: { origin: true } })
+@WebSocketGateway({ namespace: '/proctor', cors: { origin: wsCorsOrigin } })
 export class ProctoringGateway implements OnGatewayInit, OnGatewayDisconnect {
   private readonly logger = new Logger('ProctorGateway');
 
@@ -31,6 +33,7 @@ export class ProctoringGateway implements OnGatewayInit, OnGatewayDisconnect {
     private readonly prisma: PrismaService,
     private readonly proctoring: ProctoringService,
     private readonly bus: ProctorBus,
+    private readonly redis: RedisService,
   ) {}
 
   afterInit(server: Server) {
@@ -48,6 +51,11 @@ export class ProctoringGateway implements OnGatewayInit, OnGatewayDisconnect {
             data.adminId = admin.id;
           } else {
             const p = await this.tokens.verifyAccess('USER', String(auth.token ?? ''));
+            const [user, revoked] = await Promise.all([
+              this.prisma.user.findUnique({ where: { id: p.sub }, select: { id: true, status: true, deletedAt: true } }),
+              typeof this.redis?.getJson === 'function' ? this.redis.getJson(`revoked:user:${p.sub}`).catch(() => null) : Promise.resolve(null),
+            ]);
+            if (!user || user.status !== 'ACTIVE' || user.deletedAt || revoked) throw new Error('unauthorized');
             const session = await this.proctoring.sessionForSocket(p.sub, String(auth.attemptId ?? ''));
             if (!session) throw new Error('no active proctoring session');
             data.kind = 'student';

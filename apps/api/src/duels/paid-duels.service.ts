@@ -466,7 +466,10 @@ export class PaidDuelsService implements OnModuleInit, OnModuleDestroy {
     const topics = new Map(topicRows.map((t) => [t.id, { en: t.nameEn, hi: t.nameHi }]));
     const [user, userExams] = offers.length
       ? await Promise.all([
-          this.prisma.user.findUniqueOrThrow({ where: { id: userId } }),
+          this.prisma.user.findUniqueOrThrow({
+            where: { id: userId },
+            select: { id: true, audience: true, classLevel: true, dateOfBirth: true },
+          }),
           offers.some((o) => ((o.eligibility ?? {}) as Partial<Eligibility>).examIds?.length)
             ? this.prisma.userExam.findMany({ where: { userId }, select: { examId: true } })
             : Promise.resolve([]),

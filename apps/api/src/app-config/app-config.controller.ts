@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { Permission } from '@testwise/shared';
 import { AdminActor, AdminAuthGuard, RequirePermission } from '../common/auth.guards';
 import type { AuditActor } from '../common/audit.service';
@@ -10,6 +10,7 @@ export class PublicConfigController {
 
   /** Settings the student app needs before login (login methods, maintenance, flags). */
   @Get('config')
+  @Header('Cache-Control', 'public, max-age=15, stale-while-revalidate=60')
   getPublic() {
     return this.config.getPublic();
   }

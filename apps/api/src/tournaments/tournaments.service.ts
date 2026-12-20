@@ -29,6 +29,7 @@ import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-schedul
 import { AuditService, type AuditActor } from '../common/audit.service';
 import { RedisService } from '../common/redis.service';
 import { PrismaService } from '../common/prisma.service';
+import { TtlCache } from '../common/ttl-cache';
 import { wakeBackgroundJob } from '../common/runtime-metrics';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ResultsService } from '../results/results.service';
@@ -119,6 +120,8 @@ export function toCard(t: CardRow): TournamentCardDto {
 export class TournamentsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(TournamentsService.name);
   private scheduler?: AdaptiveScheduler;
+  /** Public base tournament rows shared across users (20s single-flight TTL; user registrations/attempts overlaid live). */
+  private readonly publicListCache = new TtlCache(20_000, 128);
 
   constructor(
     private readonly prisma: PrismaService,
@@ -132,6 +135,9 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
+    if (typeof this.redis?.subscribe === 'function') {
+      void this.redis.subscribe('home:invalidated', () => this.publicListCache.clear());
+    }
     if (process.env.NODE_ENV === 'test') return;
     this.scheduler = new AdaptiveScheduler({
       name: 'tournament-lifecycle',
@@ -271,6 +277,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
     const t = await this.prisma.tournament.findUniqueOrThrow({ where: { id } });
     const res = await this.prisma.tournament.updateMany({ where: { id, status: t.status }, data: { status: 'CANCELLED', cancelledReason: reason } });
     if (!res.count) return;
+    this.publicListCache.clear();
+    void this.redis?.publish?.('home:invalidated', { reason: 'tournament-cancel' }).catch(() => undefined);
     await this.audit.log(actor, { action: 'tournament.cancel', entityType: 'Tournament', entityId: id, before: { status: t.status }, after: { status: 'CANCELLED' }, meta: { reason } });
     await this.attempts.closeTournament(id);
     await this.notifications.eventToTournament('TOURNAMENT_CANCELLED', id, { tournament: { en: t.titleEn, hi: t.titleHi }, reason }, { link: `/tournament/${t.slug}` });
@@ -328,12 +336,30 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
         : {}),
     };
 
-    const rows = await this.prisma.tournament.findMany({
-      where,
-      include: cardInclude,
-      orderBy: params.group === 'past' ? { startsAt: 'desc' } : [{ featured: 'desc' }, { startsAt: 'asc' }],
-      take: Math.min(params.take ?? 50, 100),
+    const baseKey = JSON.stringify({
+      g: params.group ?? '',
+      e: params.examId ?? '',
+      s: params.subjectId ?? '',
+      c: params.chapterId ?? '',
+      t: params.topicId ?? '',
+      ec: params.eventCategory ?? '',
+      fs: params.fundingSource ?? '',
+      em: params.entryMode ?? '',
+      ts: params.teamSize ?? '',
+      f: params.format ?? '',
+      ft: Boolean(params.featured),
+      tk: Math.min(params.take ?? 50, 100),
     });
+    const loadRows = () =>
+      this.prisma.tournament.findMany({
+        where,
+        include: cardInclude,
+        orderBy: params.group === 'past' ? { startsAt: 'desc' } : [{ featured: 'desc' }, { startsAt: 'asc' }],
+        take: Math.min(params.take ?? 50, 100),
+      });
+    const rows = params.group === 'registered'
+      ? await loadRows()
+      : await this.publicListCache.get(baseKey, loadRows);
 
     if (!params.userId || !rows.length) return rows.map(toCard);
 
@@ -780,6 +806,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       }
       return after;
     });
+    this.publicListCache.clear();
+    void this.redis?.publish?.('home:invalidated', { reason: 'tournament-update' }).catch(() => undefined);
     wakeBackgroundJob('tournament-lifecycle', this.redis);
     wakeBackgroundJob('notification-scheduler', this.redis);
     return updated;
@@ -834,6 +862,8 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       return u;
     });
     if (to === 'SCHEDULED') await this.autoAdvance();
+    this.publicListCache.clear();
+    void this.redis?.publish?.('home:invalidated', { reason: 'tournament-transition' }).catch(() => undefined);
     wakeBackgroundJob('tournament-lifecycle', this.redis);
     wakeBackgroundJob('notification-scheduler', this.redis);
     return this.prisma.tournament.findUnique({ where: { id: updated.id } });
@@ -847,6 +877,7 @@ export class TournamentsService implements OnModuleInit, OnModuleDestroy {
       await tx.tournament.delete({ where: { id } });
       await this.audit.log(actor, { action: 'tournament.delete', entityType: 'Tournament', entityId: id, before: t }, tx);
     });
+    this.publicListCache.clear();
     return { ok: true };
   }
 }

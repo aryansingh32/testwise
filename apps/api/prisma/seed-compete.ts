@@ -24,6 +24,9 @@ function isoWeekKey(now = new Date()): string {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== 'true') {
+    throw new Error('Refusing to run development seed-compete in production (set ALLOW_PROD_SEED=true only if intentional).');
+  }
   const admin = await prisma.adminUser.findFirst({ orderBy: { createdAt: 'asc' } });
   const ssc = await prisma.exam.findFirst({ where: { slug: 'ssc-cgl' } });
   const quant = await prisma.subject.findFirst({

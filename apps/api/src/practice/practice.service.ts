@@ -43,6 +43,7 @@ import {
   classifyMistake,
   computeEmpiricalQuestionStats,
   computeMasteryUpdate,
+  getActiveExamAndAttemptQuestionIds,
   examScopeWhere,
   gradeQuestionAnswer,
   IntelligenceService,
@@ -820,19 +821,25 @@ export class PracticeService {
     ]);
 
     const ids = rows.map((r) => r.id);
-    const [bookmarks, answers] = ids.length
+    const [bookmarks, answers, lockedQuestionIds] = ids.length
       ? await Promise.all([
           this.prisma.userQuestionBookmark?.findMany?.({
             where: { userId, questionId: { in: ids } },
             select: { questionId: true },
           }) ?? Promise.resolve([]),
           this.prisma.practiceAnswer?.findMany?.({
-            where: { userId, questionId: { in: ids }, skipped: false },
+            where: {
+              userId,
+              questionId: { in: ids },
+              skipped: false,
+              session: { OR: [{ mode: { not: 'EXAM' } }, { status: 'COMPLETED' }] },
+            },
             select: { questionId: true, selectedLabels: true, numericValue: true, isCorrect: true, skipped: true, hintsUsed: true, mistakeCategory: true },
             orderBy: { answeredAt: 'desc' },
           }) ?? Promise.resolve([]),
+          getActiveExamAndAttemptQuestionIds(this.prisma, userId),
         ])
-      : [[], []];
+      : [[], [], new Set<string>()];
 
     const bookmarkSet = new Set(bookmarks.map((b) => b.questionId));
     const answerByQ = new Map<string, (typeof answers)[number]>();
@@ -842,9 +849,10 @@ export class PracticeService {
 
     const items = rows.map((q) => {
       const ans = answerByQ.get(q.id) ?? null;
+      const isLocked = lockedQuestionIds.has(q.id);
       const details = parseSolutionDetails(q.solutionDetails);
       const dto = mapQuestionToPracticeDto(q, {
-        hideKeys: !ans,
+        hideKeys: !ans || isLocked,
         bookmarked: bookmarkSet.has(q.id),
         answer: ans,
       });
@@ -969,6 +977,7 @@ export class PracticeService {
     const answerWhere: Prisma.PracticeAnswerWhereInput = {
       userId,
       question: questionFilter,
+      session: { OR: [{ mode: { not: 'EXAM' } }, { status: 'COMPLETED' }] },
       ...(tab === 'incorrect'
         ? { isCorrect: false }
         : tab === 'skipped'
@@ -982,7 +991,7 @@ export class PracticeService {
             }),
     };
 
-    const [answerRows, distinctIds] = await Promise.all([
+    const [answerRows, distinctIds, lockedQuestionIds] = await Promise.all([
       this.prisma.practiceAnswer.findMany({
         where: answerWhere,
         distinct: ['questionId'],
@@ -997,6 +1006,7 @@ export class PracticeService {
         select: { questionId: true },
         take: 5000,
       }),
+      getActiveExamAndAttemptQuestionIds(this.prisma, userId),
     ]);
 
     const qIds = answerRows.map((r) => r.questionId);
@@ -1010,7 +1020,7 @@ export class PracticeService {
 
     const items = answerRows.map((a) => ({
       ...mapQuestionToPracticeDto(a.question, {
-        hideKeys: false,
+        hideKeys: lockedQuestionIds.has(a.questionId),
         bookmarked: bmMap.has(a.questionId),
         answer: a,
       }),

@@ -323,28 +323,35 @@ export class NotebookService {
    */
   async getBlockedAttemptQuestionIds(userId: string): Promise<Set<string>> {
     const blocked = new Set<string>();
-    const attempts = await (this.prisma.attempt?.findMany?.({
-      where: {
-        userId,
-        OR: [
-          { status: 'IN_PROGRESS' },
-          { tournamentId: { not: null } },
-          { test: { answerKeyPolicy: 'NEVER' } },
-        ],
-      },
-      orderBy: { startedAt: 'desc' },
-      select: {
-        status: true,
-        tournamentId: true,
-        test: {
-          select: {
-            answerKeyPolicy: true,
-            questions: { select: { questionId: true } },
-          },
+    const [attempts, examSessions] = await Promise.all([
+      this.prisma.attempt?.findMany?.({
+        where: {
+          userId,
+          OR: [
+            { status: 'IN_PROGRESS' },
+            { tournamentId: { not: null } },
+            { test: { answerKeyPolicy: 'NEVER' } },
+          ],
         },
-        tournament: { select: { status: true, endsAt: true } },
-      },
-    }) ?? Promise.resolve([]));
+        orderBy: { startedAt: 'desc' },
+        select: {
+          status: true,
+          tournamentId: true,
+          test: {
+            select: {
+              answerKeyPolicy: true,
+              questions: { select: { questionId: true } },
+            },
+          },
+          tournament: { select: { status: true, endsAt: true } },
+        },
+      }) ?? Promise.resolve([]),
+      this.prisma.practiceSession?.findMany?.({
+        where: { userId, mode: 'EXAM', status: 'IN_PROGRESS' },
+        select: { questionIds: true },
+        take: 25,
+      }) ?? Promise.resolve([]),
+    ]);
 
     for (const a of attempts) {
       const openOrLocked =
@@ -353,6 +360,11 @@ export class NotebookService {
       if (!openOrLocked) continue;
       for (const tq of a.test?.questions ?? []) {
         blocked.add(tq.questionId);
+      }
+    }
+    for (const s of examSessions) {
+      for (const qId of s?.questionIds ?? []) {
+        if (qId) blocked.add(qId);
       }
     }
     return blocked;
@@ -375,7 +387,11 @@ export class NotebookService {
 
     const [practiceWrong, attemptWrong, duelWrong, bookmarks, blockedAttemptQIds] = await Promise.all([
       this.prisma.practiceAnswer?.findMany?.({
-        where: { userId, isCorrect: false },
+        where: {
+          userId,
+          isCorrect: false,
+          session: { OR: [{ mode: { not: 'EXAM' } }, { status: 'COMPLETED' }] },
+        },
         orderBy: { answeredAt: 'desc' },
         take: 400,
         select: {

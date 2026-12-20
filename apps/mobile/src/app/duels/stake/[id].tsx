@@ -103,8 +103,8 @@ export default function StakeCategoryDetailScreen() {
     queryKey: ['stake', 'category', categoryId],
     queryFn: () => fetchStakeCategoryDetail(categoryId),
     enabled: categoryId.length > 0,
-    refetchInterval: 20_000,
-    staleTime: 6_000,
+    refetchInterval: () => (duelSocket().connected ? 45_000 : 20_000),
+    staleTime: 10_000,
   });
 
   useEffect(() => {
@@ -186,14 +186,20 @@ export default function StakeCategoryDetailScreen() {
     };
   }, [detail?.category.id, activeRoom?.id, categoryId, qc]);
 
-  useEffect(() => {
-    if (!selectedSeat || !activeRoom || selectedSeat.roomId !== activeRoom.id) return;
-    const occupied = activeRoom.seats.find((s) => s.slotNumber === selectedSeat.slotNumber && !s.isMe);
-    if (occupied || (!activeRoom.canJoin && !activeRoom.mySeat)) {
+  const seatConflictKey =
+    selectedSeat && activeRoom && selectedSeat.roomId === activeRoom.id
+      ? `${activeRoom.id}:${selectedSeat.slotNumber}:${Boolean(
+          activeRoom.seats.find((s) => s.slotNumber === selectedSeat.slotNumber && !s.isMe),
+        )}:${Boolean(!activeRoom.canJoin && !activeRoom.mySeat)}`
+      : null;
+  const [prevSeatConflictKey, setPrevSeatConflictKey] = useState<string | null>(null);
+  if (seatConflictKey !== prevSeatConflictKey) {
+    setPrevSeatConflictKey(seatConflictKey);
+    if (seatConflictKey?.includes(':true')) {
       setSelectedSeat(null);
       setSeatStolenNotice(t('stake.seatConflictTitle'));
     }
-  }, [activeRoom, selectedSeat, t]);
+  }
 
   const navigateBack = useCallback(() => {
     runHeroViewTransition(categoryId, () => {
@@ -406,23 +412,21 @@ export default function StakeCategoryDetailScreen() {
         onMomentumScrollEnd={(e) => {
           snapMagneticHero(e.nativeEvent.contentOffset.y);
         }}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: detailScrollY } } }], {
-          useNativeDriver: false,
-          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
-            onPetScroll(e);
-            const y = e.nativeEvent.contentOffset.y;
-            currentScrollYRef.current = y;
-            if (y < 0 && !reducedMotion) {
-              detailPullY.setValue(Math.min(26, Math.abs(y) * 0.35));
+        onScroll={(e: { nativeEvent: { contentOffset: { y: number } } }) => {
+          onPetScroll(e);
+          const y = e.nativeEvent.contentOffset.y;
+          detailScrollY.setValue(y);
+          currentScrollYRef.current = y;
+          if (y < 0 && !reducedMotion) {
+            detailPullY.setValue(Math.min(26, Math.abs(y) * 0.35));
+          }
+          if (Platform.OS === 'web') {
+            if (wheelSnapTimerRef.current) clearTimeout(wheelSnapTimerRef.current);
+            if (y > 16 && y < snapRange - 10) {
+              wheelSnapTimerRef.current = setTimeout(() => snapMagneticHero(y), 140);
             }
-            if (Platform.OS === 'web') {
-              if (wheelSnapTimerRef.current) clearTimeout(wheelSnapTimerRef.current);
-              if (y > 16 && y < snapRange - 10) {
-                wheelSnapTimerRef.current = setTimeout(() => snapMagneticHero(y), 140);
-              }
-            }
-          },
-        })}
+          }
+        }}
         refreshControl={
           <RefreshControl
             refreshing={detailQ.isRefetching}

@@ -115,9 +115,13 @@ const DEFAULT_STORE_SECTIONS: StoreSectionUpdateInput['sections'] = [
 
 const NEW_WINDOW_MS = 21 * 86_400_000;
 const TRENDING_WINDOW_MS = 14 * 86_400_000;
+const PUBLISHED_SERIES_CACHE_TTL_MS = 30_000;
 
 @Injectable()
 export class StoreService {
+  private publishedSeriesCache: { rows: RichSeriesRow[]; exp: number } | null = null;
+  private publishedSeriesInflight: Promise<RichSeriesRow[]> | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly payments: PaymentsService,
@@ -126,6 +130,58 @@ export class StoreService {
     private readonly notifications: NotificationsService,
     private readonly wallet: WalletService,
   ) {}
+
+  invalidatePublishedSeriesCache() {
+    this.publishedSeriesCache = null;
+  }
+
+  /**
+   * Loads published test series with heavy question/subject metadata cached for 30s (coalesced across bursts),
+   * while attaching each student's active enrollments via a lightweight indexed lookup.
+   */
+  private async loadPublishedSeriesForUser(userId: string) {
+    if (typeof this.prisma.enrollment?.findMany !== 'function') {
+      return this.prisma.testSeries.findMany({
+        where: { status: 'PUBLISHED' },
+        include: { ...cardInclude, enrollments: this.activeEnrollment(userId) },
+        orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
+      });
+    }
+    const now = Date.now();
+    const loadBase = async () => {
+      if (this.publishedSeriesCache && this.publishedSeriesCache.exp > Date.now()) {
+        return this.publishedSeriesCache.rows;
+      }
+      if (!this.publishedSeriesInflight) {
+        this.publishedSeriesInflight = this.prisma.testSeries
+          .findMany({
+            where: { status: 'PUBLISHED' },
+            include: cardInclude,
+            orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
+          })
+          .then((rows) => {
+            this.publishedSeriesCache = { rows: rows as RichSeriesRow[], exp: Date.now() + PUBLISHED_SERIES_CACHE_TTL_MS };
+            return rows as RichSeriesRow[];
+          })
+          .finally(() => {
+            this.publishedSeriesInflight = null;
+          });
+      }
+      return this.publishedSeriesInflight;
+    };
+    const [baseRows, activeEnrollments] = await Promise.all([
+      loadBase(),
+      this.prisma.enrollment.findMany({
+        where: { userId, revokedAt: null, expiresAt: { gt: new Date(now) } },
+        select: { seriesId: true },
+      }),
+    ]);
+    const enrolledIds = new Set(activeEnrollments.map((e) => e.seriesId));
+    return baseRows.map((r) => ({
+      ...r,
+      enrollments: enrolledIds.has(r.id) ? ([{ seriesId: r.id }] as const) : [],
+    }));
+  }
 
   private activeEnrollment(userId: string) {
     return { where: { userId, revokedAt: null, expiresAt: { gt: new Date() } } } as const;
@@ -540,11 +596,7 @@ export class StoreService {
   ): Promise<StoreCatalogPageDto> {
     const [ctx, rows, exams, collectionRow] = await Promise.all([
       this.loadCatalogContext(userId),
-      this.prisma.testSeries.findMany({
-        where: { status: 'PUBLISHED' },
-        include: { ...cardInclude, enrollments: this.activeEnrollment(userId) },
-        orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
-      }),
+      this.loadPublishedSeriesForUser(userId),
       this.prisma.exam?.findMany?.({ where: { active: true }, orderBy: { sortOrder: 'asc' } }).catch(() => []) ?? [],
       opts.collectionSlug && this.prisma.storeCollection?.findUnique
         ? this.prisma.storeCollection.findUnique({
@@ -743,11 +795,7 @@ export class StoreService {
     const now = new Date();
     const [ctx, rows, exams, sectionsCfg, bannersRaw, collectionsRaw] = await Promise.all([
       this.loadCatalogContext(userId),
-      this.prisma.testSeries.findMany({
-        where: { status: 'PUBLISHED' },
-        include: { ...cardInclude, enrollments: this.activeEnrollment(userId) },
-        orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
-      }),
+      this.loadPublishedSeriesForUser(userId),
       this.prisma.exam?.findMany?.({ where: { active: true }, orderBy: { sortOrder: 'asc' } }).catch(() => []) ?? [],
       this.ensureDefaultSections(),
       this.prisma.banner?.findMany?.({
@@ -1481,23 +1529,27 @@ export class StoreService {
   }
 
   async create(input: SeriesInput, actor: AuditActor) {
-    return this.prisma.$transaction(async (tx) => {
+    const out = await this.prisma.$transaction(async (tx) => {
       const s = await tx.testSeries.create({ data: this.data(input) }).catch((e) => this.conflict(e));
       await this.writeTests(tx, s.id, input);
       await this.audit.log(actor, { action: 'series.create', entityType: 'TestSeries', entityId: s.id, after: input }, tx);
       return s;
     });
+    this.invalidatePublishedSeriesCache();
+    return out;
   }
 
   async update(id: string, input: SeriesInput, actor: AuditActor) {
     const before = await this.adminGet(id);
     if (before.status === 'PUBLISHED' && before.slug !== input.slug) throw new ConflictException('Slug cannot change after publishing');
-    return this.prisma.$transaction(async (tx) => {
+    const out = await this.prisma.$transaction(async (tx) => {
       const s = await tx.testSeries.update({ where: { id }, data: this.data(input) }).catch((e) => this.conflict(e));
       await this.writeTests(tx, id, input);
       await this.audit.log(actor, { action: 'series.update', entityType: 'TestSeries', entityId: id, before, after: input }, tx);
       return s;
     });
+    this.invalidatePublishedSeriesCache();
+    return out;
   }
 
   async setStatus(id: string, status: SeriesStatus, actor: AuditActor) {
@@ -1510,6 +1562,7 @@ export class StoreService {
         ...(status === 'PUBLISHED' && !s.publishedAt ? { publishedAt: new Date() } : {}),
       },
     });
+    this.invalidatePublishedSeriesCache();
     await this.audit.log(actor, { action: `series.${status.toLowerCase()}`, entityType: 'TestSeries', entityId: id, before: { status: s.status }, after: { status } });
     return updated;
   }

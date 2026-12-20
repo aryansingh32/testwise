@@ -32,6 +32,22 @@ a { text-underline-offset: 3px; }
 ::selection { background: #FDE68A; color: #1F2937; }
 :focus-visible { outline: 2px solid #B45309 !important; outline-offset: -3px; }
 @media (forced-colors: active) { :focus-visible { outline-color: Highlight !important; } }
+@keyframes tw-web-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+[data-testid="store-skeleton"] [data-testid^="skel-"], [data-tw-shimmer="light"] {
+  background: linear-gradient(90deg, #ECEEF2 25%, #F8F9FB 50%, #ECEEF2 75%) !important;
+  background-size: 200% 100% !important;
+  opacity: 1 !important;
+  animation: tw-web-shimmer 1.35s ease-in-out infinite;
+}
+[data-tw-shimmer="dark"] {
+  background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.13) 50%, rgba(255,255,255,0.06) 75%) !important;
+  background-size: 200% 100% !important;
+  opacity: 1 !important;
+  animation: tw-web-shimmer 1.35s ease-in-out infinite;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

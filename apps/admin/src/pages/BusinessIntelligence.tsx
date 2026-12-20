@@ -245,7 +245,7 @@ export function BusinessIntelligence() {
                 subtitle="Track revenue streams, daily cash inflow, and monetization mix"
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
-                    <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                    <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                       {timeWindowOptions.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
@@ -337,7 +337,7 @@ export function BusinessIntelligence() {
                 title="User Metrics"
                 subtitle="Acquisition, active user ratios, retention benchmarks, and cohort matrix"
                 actions={
-                  <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                  <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                     {timeWindowOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
@@ -448,7 +448,7 @@ export function BusinessIntelligence() {
                 title="Feature Adoption"
                 subtitle="Percentage of users engaging with each core learning and monetization feature"
                 actions={
-                  <Select value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
+                  <Select aria-label="Time window" value={timeWindow} onChange={(e) => setTimeWindow(e.target.value)} className="w-36">
                     {timeWindowOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}

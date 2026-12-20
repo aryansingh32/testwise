@@ -461,12 +461,30 @@ export class ImportService {
     const imageFiles = new Map<string, { originalName: string; data: Buffer }>();
     if (images) {
       if (extname(images.originalname).toLowerCase() !== '.zip') throw new BadRequestException('Images must be a .zip file');
+      const MAX_ZIP_ENTRIES = 500;
+      const MAX_ZIP_UNCOMPRESSED_BYTES = 100 * 1024 * 1024;
+      const MAX_SINGLE_ENTRY_BYTES = 5 * 1024 * 1024;
       const zip = new AdmZip(images.buffer);
-      for (const entry of zip.getEntries()) {
-        if (!entry.isDirectory) {
-          const entryBase = basename(entry.entryName);
-          imageFiles.set(entryBase.toLowerCase(), { originalName: entryBase, data: entry.getData() });
+      const entries = zip.getEntries().filter((e) => !e.isDirectory);
+      if (entries.length > MAX_ZIP_ENTRIES) {
+        throw new BadRequestException(`Image archive contains too many files (max ${MAX_ZIP_ENTRIES})`);
+      }
+      let totalUncompressed = 0;
+      for (const entry of entries) {
+        const declared = Number(entry.header?.size ?? 0);
+        if (declared > MAX_SINGLE_ENTRY_BYTES) {
+          throw new BadRequestException(`Image "${basename(entry.entryName)}" exceeds 5 MB limit`);
         }
+        totalUncompressed += Math.max(0, declared);
+        if (totalUncompressed > MAX_ZIP_UNCOMPRESSED_BYTES) {
+          throw new BadRequestException('Image archive exceeds maximum allowed uncompressed size');
+        }
+        const data = entry.getData();
+        if (data.length > MAX_SINGLE_ENTRY_BYTES) {
+          throw new BadRequestException(`Image "${basename(entry.entryName)}" exceeds 5 MB limit`);
+        }
+        const entryBase = basename(entry.entryName);
+        imageFiles.set(entryBase.toLowerCase(), { originalName: entryBase, data });
       }
     }
 

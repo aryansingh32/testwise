@@ -56,6 +56,12 @@ async function ensureQaStudent(email: string, displayName: string, targetEarnedC
           idempotencyKey: `qa-seed:${user.id}:${targetEarnedCoins}`,
         },
       });
+      await tx.ledgerEntry.createMany({
+        data: [
+          { txnId: `qa-seed:${user.id}`, account: 'PLATFORM_PROMO_EXPENSE', debitPaise: targetEarnedCoins * 10, creditPaise: 0, memo: 'QA earned coin stake seed' },
+          { txnId: `qa-seed:${user.id}`, account: 'COIN_LIABILITY_EARNED', debitPaise: 0, creditPaise: targetEarnedCoins * 10, memo: 'QA earned coin stake seed' },
+        ],
+      });
     });
   } else if (existingWallet.earned < targetEarnedCoins) {
     const delta = targetEarnedCoins - existingWallet.earned;
@@ -78,12 +84,22 @@ async function ensureQaStudent(email: string, displayName: string, targetEarnedC
           idempotencyKey: `qa-topup:${user.id}:${Date.now()}`,
         },
       });
+      const gid = `qa-topup:${user.id}:${Date.now()}`;
+      await tx.ledgerEntry.createMany({
+        data: [
+          { txnId: gid, account: 'PLATFORM_PROMO_EXPENSE', debitPaise: delta * 10, creditPaise: 0, memo: 'QA top-up earned coins for stake verification' },
+          { txnId: gid, account: 'COIN_LIABILITY_EARNED', debitPaise: 0, creditPaise: delta * 10, memo: 'QA top-up earned coins for stake verification' },
+        ],
+      });
     });
   }
   return user;
 }
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== 'true') {
+    throw new Error('Refusing to run QA seed-stake-categories in production.');
+  }
   const exams = await prisma.exam.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, take: 25 });
   const subjects = await prisma.subject.findMany({ take: 25 });
 

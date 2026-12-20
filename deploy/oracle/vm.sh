@@ -13,7 +13,7 @@ case "${1:-sh}" in
   psql) ssh -t "$H" "sudo docker exec -it testwise-postgres psql -U testwise testwise";;
   sync) rsync -a --relative --delete-excluded \
           --exclude node_modules --exclude dist --exclude '.env*' --exclude secrets --exclude uploads --exclude private-uploads \
-          package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json packages/shared apps/api apps/admin apps/mobile/package.json deploy/oracle \
+          package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json packages/shared apps/api apps/admin apps/mobile/package.json apps/mobile/assets/pet deploy/oracle \
           "$H:$D/src/";;
   deploy) "$0" sync; ssh "$H" "$C up -d --build && $C ps";;
   *) echo "unknown command"; exit 1;;

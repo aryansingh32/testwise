@@ -359,7 +359,11 @@ export class MissionsService {
 
 /** Public display name honouring the privacy policy for minors. */
 export function publicName(name: string, minor: boolean, hideMinorNames: boolean): string {
-  if (!minor || !hideMinorNames) return name;
-  const [first, ...rest] = name.trim().split(/\s+/);
-  return rest.length ? `${first} ${rest[rest.length - 1][0].toUpperCase()}.` : first;
+  const cleaned = (name ?? '').trim();
+  if (!cleaned) return 'Student';
+  if (!minor || !hideMinorNames) return cleaned;
+  const [first, ...rest] = cleaned.split(/\s+/);
+  const lastInitial = rest[rest.length - 1]?.[0]?.toUpperCase();
+  if (lastInitial) return `${first} ${lastInitial}.`;
+  return first.length > 2 ? `${first.slice(0, 2)}.` : `${first[0].toUpperCase()}.`;
 }

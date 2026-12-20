@@ -490,7 +490,7 @@ export default function SeriesDetail() {
                         value={effectiveCouponCode}
                         onChangeText={setCoupon}
                         placeholder={t('store.coupon')}
-                        placeholderTextColor="#9CA3AF"
+                        placeholderTextColor="#6B7280"
                         accessibilityLabel={t('store.coupon')}
                         autoCapitalize="characters"
                         style={[styles.couponInput, { fontFamily: font('semibold') }]}

@@ -1,0 +1,126 @@
+{
+  "checkedAt": "2026-12-20T12:53:54.540Z",
+  "results": [
+    {
+      "name": "Health & ping endpoints return 200",
+      "pass": true,
+      "detail": {
+        "healthMs": 5,
+        "pingMs": 3
+      }
+    },
+    {
+      "name": "PERF-001: 12 parallel /v1/me + /v1/home + /v1/wallet calls return 200 with zero 503 pool starvation",
+      "pass": true,
+      "detail": {
+        "maxMs": 403,
+        "statuses": [
+          200
+        ]
+      }
+    },
+    {
+      "name": "ADM-003: Dashboard exposes publishEligibleQuestions separately from approved",
+      "pass": true,
+      "detail": {
+        "publishEligible": 0,
+        "approved": 1706
+      }
+    },
+    {
+      "name": "ADM-002: Wallet overview liability reconciles exactly with outstanding coins",
+      "pass": true,
+      "detail": {
+        "ledgerLiabilityPaise": 12000,
+        "outstandingValuePaise": 12000
+      }
+    },
+    {
+      "name": "API-003: /v1/admin/enterprise/incidents/experiments returns 200",
+      "pass": true,
+      "detail": {
+        "ok": true,
+        "count": 51
+      }
+    },
+    {
+      "name": "SEC-004: ReDoS pattern rejected safely by waf-rules/test",
+      "pass": true,
+      "detail": {
+        "ms": 6,
+        "mode": "substring",
+        "regexError": "Pattern rejected: length or nested quantifier risk (ReDoS guard)"
+      }
+    },
+    {
+      "name": "SEC-008: Unauthorized/student token blocked from admin & RBAC routes",
+      "pass": true,
+      "detail": {
+        "studentAdmin": 401,
+        "unauthAdmin": 401,
+        "studentReview": 401
+      }
+    },
+    {
+      "name": "COMP-001: /v1/me/export strips passwordHash/firebaseUid and includes wallet/redemptions/notebookEntries",
+      "pass": true,
+      "detail": {
+        "keys": [
+          "exportedAt",
+          "profile",
+          "wallet",
+          "redemptions",
+          "notebookEntries",
+          "registrations",
+          "attempts",
+          "orders",
+          "tickets",
+          "xp"
+        ],
+        "walletAvailable": 600
+      }
+    },
+    {
+      "name": "FIN-007/DB-001: TournamentRuleChange blocks UPDATE and DELETE at DB trigger level",
+      "pass": true,
+      "detail": {
+        "delBlocked": true,
+        "updBlocked": true
+      }
+    },
+    {
+      "name": "SEC-001/002/NB-001: Notebook PDF preview & export guard invalid/private URLs cleanly",
+      "pass": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "FIN-001: Enterprise refund workflows cannot fabricate refund for nonexistent workflow",
+      "pass": true,
+      "detail": {
+        "listStatus": 200,
+        "nonexistentActionStatus": 404
+      }
+    },
+    {
+      "name": "FIN-002/idempotency: Parallel coin top-up creation with same idempotency key returns single order",
+      "pass": true,
+      "detail": {
+        "statuses": [
+          200,
+          200,
+          200
+        ],
+        "uniqueOrders": 1
+      }
+    },
+    {
+      "name": "BIZ-003: Proctoring preflight rejects unpublished/nonexistent test",
+      "pass": true,
+      "detail": {
+        "status": 400
+      }
+    }
+  ]
+}

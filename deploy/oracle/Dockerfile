@@ -22,6 +22,7 @@ COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
 COPY apps/admin apps/admin
+COPY apps/mobile/assets/pet apps/mobile/assets/pet
 RUN pnpm --filter @testwise/shared build \
  && pnpm --filter @testwise/api exec prisma generate \
  && pnpm --filter @testwise/api build

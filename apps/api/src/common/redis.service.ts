@@ -166,6 +166,25 @@ export class RedisService implements OnModuleDestroy {
     this.localCache.delete(key);
   }
 
+  /** Atomically read and delete a JSON cache entry (prevents replay/TOCTOU on one-time nonces). */
+  async getDelJson<T>(key: string): Promise<T | null> {
+    let raw: string | null = null;
+    if (this.client) {
+      raw = await this.safe(
+        async (c) => {
+          const v = await c.call('GETDEL', `cache:${key}`);
+          return typeof v === 'string' ? v : null;
+        },
+        () => null,
+      );
+    } else {
+      const hit = this.localCache.get(key);
+      this.localCache.delete(key);
+      raw = hit && hit.until > Date.now() ? hit.value : null;
+    }
+    return raw ? (JSON.parse(raw) as T) : null;
+  }
+
   private localIncr(key: string, windowSeconds: number) {
     const hit = this.localCache.get(`ctr:${key}`);
     const live = hit && hit.until > Date.now();

@@ -32,7 +32,7 @@ export default function Join() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 20 }}
       >
         {user ? <PetHelpButton /> : null}
-        <PetAnchor id="join.overview"><AppText size={28} weight="extrabold">{hi ? 'Testwise में आपका स्वागत है' : 'You’re invited to Testwise'}</AppText></PetAnchor>
+        <PetAnchor id="join.overview"><AppText variant="page" size={28} weight="extrabold">{hi ? 'Testwise में आपका स्वागत है' : 'You’re invited to Testwise'}</AppText></PetAnchor>
         <AppText size={16}>{hi ? 'अभ्यास करें, साथियों से मुकाबला करें और अपनी प्रगति देखें।' : 'Practise, compete with peers and see your progress.'}</AppText>
         {code && <AppText size={18} weight="bold">{hi ? 'निमंत्रण कोड' : 'Invite code'}: {code}</AppText>}
         <AppText size={14} muted>{hi ? 'कोड की पुष्टि अगले चरण में करें। पुरस्कार मौजूदा नियमों पर निर्भर हैं।' : 'Review the code in the next steps. Rewards depend on the current programme rules.'}</AppText>

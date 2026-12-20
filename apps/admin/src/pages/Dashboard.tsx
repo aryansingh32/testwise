@@ -7,7 +7,7 @@ import { api, can, getSession } from '../lib/api';
 
 interface Dashboard {
   needsAttention?: { openProctorFlags: number; pendingRedemptions: number };
-  content?: { publishedTests: number; publishedSeries: number; approvedByExam: { examId: string | null; name: string; category: string | null; count: number }[] };
+  content?: { publishedTests: number; publishedSeries: number; publishEligibleQuestions?: number; approvedByExam: { examId: string | null; name: string; category: string | null; count: number }[] };
   finance: { netRevenuePaise: number; pendingRefunds: number; ordersLast24h: number };
   support: { openTickets: number };
   liveAttempts: number;
@@ -121,10 +121,10 @@ export function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat loading={isLoading} icon={ScanEye} label="Writing a test now" value={data?.liveAttempts ?? '—'} sub="students in a test right now" />
         <Stat loading={isLoading} to={can('users.read') ? '/users' : undefined} icon={CheckCircle2} label="Students" value={data ? nf(data.users.total) : '—'} sub={`${nf(data?.users.newLast7Days ?? 0)} joined this week`} />
-        <Stat loading={isLoading} to={can('content.read') ? '/questions' : undefined} icon={ScrollText} label="Questions ready to use" value={data ? nf(q.APPROVED ?? 0) : '—'} sub={data ? `${nf(totalQ)} in total` : 'unavailable'} />
+        <Stat loading={isLoading} to={can('content.read') ? '/questions' : undefined} icon={ScrollText} label="Publish-eligible questions" value={data ? nf(data.content?.publishEligibleQuestions ?? 0) : '—'} sub={data ? `${nf(q.APPROVED ?? 0)} approved · ${nf(totalQ)} total` : 'unavailable'} />
         <Stat loading={isLoading} to={can('content.read') ? '/tests' : undefined} icon={ClipboardList} label="Tests & series live" value={data?.content ? `${nf(data.content.publishedTests)} · ${nf(data.content.publishedSeries)}` : '—'} sub="published tests · series" />
         <Stat loading={isLoading} to={can('tournament.read') ? '/tournaments' : undefined} icon={Trophy} label="Open tournaments" value={data ? (t.REG_OPEN ?? 0) + (t.SCHEDULED ?? 0) + (t.LIVE ?? 0) : '—'} sub={data ? `${nf(data.confirmedRegistrations ?? 0)} registrations · ${t.DRAFT ?? 0} drafts` : 'unavailable'} />
         <Stat loading={isLoading} to={can('finance.read') ? '/finance' : undefined} icon={Gift} label="Revenue" value={data ? formatRupees(data.finance.netRevenuePaise) : '—'} sub={`${data?.finance.ordersLast24h ?? 0} paid orders in 24 hours`} />

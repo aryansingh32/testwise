@@ -12,7 +12,7 @@ import {
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
-import { wakeBackgroundJob } from '../common/runtime-metrics';
+import { publishUserInvalidate, wakeBackgroundJob, type UserCacheDomain } from '../common/runtime-metrics';
 
 type Tx = Prisma.TransactionClient | PrismaService;
 
@@ -136,7 +136,34 @@ export class NotificationsService {
       });
       wakeBackgroundJob('push', this.redis);
     }
+    // Emit live cache invalidation only post-commit (when not inside a caller transaction) and strictly per user.
+    if (tx === this.prisma && userIds.length <= 200) {
+      const domains = this.domainsForEvent(meta.eventKey);
+      for (const uid of userIds) publishUserInvalidate(uid, domains, this.redis);
+    }
     return { batchId, count: rows.length };
+  }
+
+  private domainsForEvent(eventKey?: string | null): UserCacheDomain[] {
+    switch (eventKey) {
+      case 'COINS_CREDITED':
+      case 'PAYMENT_SUCCESS':
+      case 'PAYMENT_FAILED':
+        return ['notifications', 'wallet', 'home', 'pet'];
+      case 'DUEL_RESULT':
+      case 'DUEL_TIER_UP':
+        return ['notifications', 'compete', 'wallet', 'progress', 'home', 'pet'];
+      case 'TEST_RESULT_READY':
+      case 'ATTEMPT_AUTO_SUBMITTED':
+        return ['notifications', 'progress', 'home', 'pet'];
+      case 'TOURNAMENT_REGISTERED':
+      case 'SERIES_UNLOCKED':
+        return ['notifications', 'store', 'home', 'pet'];
+      case 'MISSION_COMPLETED':
+        return ['notifications', 'wallet', 'home', 'pet'];
+      default:
+        return ['notifications', 'home'];
+    }
   }
 
   /** Broadcast to every student (one shared inbox row). */
@@ -170,22 +197,26 @@ export class NotificationsService {
 
   // ------------------------------------------------------------- Inbox
 
-  private async visibleWhere(userId: string): Promise<Prisma.NotificationWhereInput> {
+  private async visibleWhere(userId: string, userCreatedAt?: Date): Promise<Prisma.NotificationWhereInput> {
     // Include cancelled registrations so students still see why a tournament they joined was cancelled or refunded.
-    const regs = await this.prisma.registration.findMany({ where: { userId }, select: { tournamentId: true } });
-    const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { createdAt: true } });
+    const [regs, createdAt] = await Promise.all([
+      this.prisma.registration.findMany({ where: { userId }, select: { tournamentId: true } }),
+      userCreatedAt
+        ? Promise.resolve(userCreatedAt)
+        : this.prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { createdAt: true } }).then((u) => u.createdAt),
+    ]);
     return {
       inbox: true,
       OR: [
         { userId },
-        { userId: null, tournamentId: null, createdAt: { gte: new Date(user.createdAt.getTime() - 7 * 86_400_000) } },
-        { userId: null, tournamentId: { in: regs.map((r) => r.tournamentId) } },
+        { userId: null, tournamentId: null, createdAt: { gte: new Date(createdAt.getTime() - 7 * 86_400_000) } },
+        ...(regs.length ? [{ userId: null, tournamentId: { in: regs.map((r) => r.tournamentId) } }] : []),
       ],
     };
   }
 
-  async inbox(userId: string, category?: string): Promise<NotificationDto[]> {
-    const where = await this.visibleWhere(userId);
+  async inbox(userId: string, category?: string, userCreatedAt?: Date): Promise<NotificationDto[]> {
+    const where = await this.visibleWhere(userId, userCreatedAt);
     const rows = await this.prisma.notification.findMany({
       where: category ? { AND: [where, { category }] } : where,
       orderBy: { createdAt: 'desc' },
@@ -198,14 +229,46 @@ export class NotificationsService {
     }));
   }
 
-  async unreadCount(userId: string) {
-    const where = await this.visibleWhere(userId);
+  async unreadCount(userId: string, userCreatedAt?: Date) {
+    const where = await this.visibleWhere(userId, userCreatedAt);
     return this.prisma.notification.count({ where: { AND: [where, { reads: { none: { userId } } }] } });
+  }
+
+  /** Single visibleWhere pass returning exact unread count + top N unread titles without notification bodies or reads join. */
+  async unreadSummary(userId: string, take = 3, userCreatedAt?: Date): Promise<{
+    unreadCount: number;
+    recentUnread: Array<{ id: string; category: string; titleEn: string; titleHi: string | null; link: string | null; createdAt: string }>;
+  }> {
+    const where = await this.visibleWhere(userId, userCreatedAt);
+    const unreadWhere: Prisma.NotificationWhereInput = { AND: [where, { reads: { none: { userId } } }] };
+    const [unreadCount, rows] = await Promise.all([
+      this.prisma.notification.count({ where: unreadWhere }),
+      this.prisma.notification.findMany({
+        where: unreadWhere,
+        orderBy: { createdAt: 'desc' },
+        take,
+        select: { id: true, category: true, titleEn: true, titleHi: true, link: true, createdAt: true },
+      }),
+    ]);
+    return {
+      unreadCount,
+      recentUnread: rows.map((n) => ({
+        id: n.id,
+        category: n.category ?? 'ACCOUNT',
+        titleEn: n.titleEn,
+        titleHi: n.titleHi,
+        link: n.link,
+        createdAt: n.createdAt.toISOString(),
+      })),
+    };
   }
 
   async markAllRead(userId: string) {
     const rows = await this.prisma.notification.findMany({ where: { AND: [await this.visibleWhere(userId), { reads: { none: { userId } } }] }, select: { id: true } });
-    if (rows.length) await this.prisma.notificationRead.createMany({ data: rows.map((r) => ({ notificationId: r.id, userId })), skipDuplicates: true });
+    if (rows.length) {
+      await this.prisma.notificationRead.createMany({ data: rows.map((r) => ({ notificationId: r.id, userId })), skipDuplicates: true });
+      publishUserInvalidate(userId, ['notifications', 'home', 'pet'], this.redis);
+    }
     return { marked: rows.length };
   }
 
@@ -219,6 +282,7 @@ export class NotificationsService {
         update: { openedAt: new Date() },
       });
     }
+    if (rows.length) publishUserInvalidate(userId, ['notifications', 'home', 'pet'], this.redis);
     return { opened: rows.length };
   }
 

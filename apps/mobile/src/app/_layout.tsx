@@ -22,7 +22,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Button, Screen, StateView, arena } from '../components/ui';
+import { AppText, Button, Screen, StateView, arena } from '../components/ui';
 import { SpeederLoader } from '../components/SpeederLoader';
 import { obsidian } from '../theme/tokens';
 import { WebShell } from '../components/WebShell';
@@ -31,6 +31,7 @@ import { AlertHost } from '../lib/alert';
 import { ApiError } from '../lib/api';
 import { SessionProvider, useSession } from '../lib/session';
 import { startPushListeners } from '../lib/push';
+import { duelSocket } from '../lib/duelSocket';
 import { startTelemetry, trackTelemetryRoute } from '../lib/telemetry';
 
 void SplashScreen.preventAutoHideAsync();
@@ -55,6 +56,59 @@ function PushBridge() {
   return null;
 }
 
+const DOMAIN_QUERY_KEYS: Record<string, string[][]> = {
+  wallet: [['wallet'], ['wallet-txns'], ['redemptions']],
+  notifications: [['notifications']],
+  home: [['home']],
+  compete: [['compete-bootstrap'], ['duel-history'], ['my-duel-history']],
+  'paid-duels': [['paid-duels'], ['stake', 'categories'], ['stake', 'bookings'], ['my-stake-bookings']],
+  store: [['store-browse'], ['store-marketplace'], ['enrollments'], ['my-series']],
+  progress: [['analytics'], ['mistakes'], ['notebook'], ['my-history'], ['my-tournaments']],
+  tickets: [['tickets'], ['ticket']],
+};
+
+/**
+ * Listens for strictly user-scoped `user:invalidate` socket events so wallet balances,
+ * notifications, test progress, and duel state update in real time without rapid polling.
+ */
+function RealtimeInvalidator({ queryClient }: { queryClient: QueryClient }) {
+  const { user } = useSession();
+  useEffect(() => {
+    if (!user?.onboarded) return;
+    let sock: ReturnType<typeof duelSocket> | null = null;
+    try {
+      sock = duelSocket();
+    } catch {
+      return;
+    }
+    if (!sock.connected) sock.connect();
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    const onInvalidate = (payload: { domains?: string[] } | null) => {
+      const domains = payload?.domains;
+      if (!Array.isArray(domains)) return;
+      for (const d of domains) {
+        if (d === 'pet' || timers.has(d)) continue;
+        timers.set(
+          d,
+          setTimeout(() => {
+            timers.delete(d);
+            const keys = DOMAIN_QUERY_KEYS[d];
+            if (!keys) return;
+            for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey });
+          }, 250),
+        );
+      }
+    };
+    sock.on('user:invalidate', onInvalidate);
+    return () => {
+      sock?.off('user:invalidate', onInvalidate);
+      for (const t of timers.values()) clearTimeout(t);
+      timers.clear();
+    };
+  }, [user?.id, user?.onboarded, queryClient]);
+  return null;
+}
+
 /** Captures route changes, clicks, scroll milestones, heartbeats, and API errors cleanly. */
 function TelemetryBridge() {
   const pathname = usePathname();
@@ -68,6 +122,13 @@ function TelemetryBridge() {
 /** Shown strictly during initial cold app boot before navigation chrome mounts. */
 function InitialBootScreen() {
   const { t } = useTranslation();
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 4_000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <Screen
       theme={arena}
@@ -86,6 +147,7 @@ function InitialBootScreen() {
           alignItems: 'center',
           justifyContent: 'center',
           paddingHorizontal: 24,
+          gap: 14,
         }}
         accessibilityRole="progressbar"
         accessibilityLabel={t('common.loading')}
@@ -93,6 +155,18 @@ function InitialBootScreen() {
         testID="initial-boot-loader"
       >
         <SpeederLoader theme={arena} />
+        {slow ? (
+          <AppText
+            size={13}
+            weight="medium"
+            theme={arena}
+            muted
+            accessibilityLiveRegion="polite"
+            style={{ textAlign: 'center', maxWidth: 280 }}
+          >
+            Connecting to Testwise… slow network detected, hang tight.
+          </AppText>
+        ) : null}
       </View>
     </Screen>
   );
@@ -233,7 +307,11 @@ export default function RootLayout() {
       new QueryClient({
         defaultOptions: {
           // Retry only failures a retry can fix (no connection, timeout, overload). A 403/404/400 is the answer, not a glitch.
-          queries: { retry: (failures, error) => failures < 2 && error instanceof ApiError && error.transient, staleTime: 30_000 },
+          queries: {
+            retry: (failures, error) => failures < 2 && error instanceof ApiError && error.transient,
+            staleTime: 45_000,
+            gcTime: 10 * 60_000,
+          },
         },
       }),
   );
@@ -251,6 +329,7 @@ export default function RootLayout() {
     if (fontsLoaded || fontError) void SplashScreen.hideAsync();
   }, [fontsLoaded, fontError]);
 
+  // Do NOT block API bootstrap (loadTokens, /v1/app/config, /v1/me) behind 7 font downloads.
   return (
     <SafeAreaProvider
       style={{
@@ -259,21 +338,18 @@ export default function RootLayout() {
         ...(Platform.OS === 'web' ? ({ minHeight: '100dvh' } as object) : {}),
       }}
     >
-      {!fontsLoaded && !fontError ? (
-        <InitialBootScreen />
-      ) : (
-        <QueryClientProvider client={queryClient}>
-          <SessionProvider>
-            <Gate>
-              <StatusBar style="auto" />
-              <TelemetryBridge />
-              <PushBridge />
-              <AlertHost />
-              <PetProvider><SessionStack /></PetProvider>
-            </Gate>
-          </SessionProvider>
-        </QueryClientProvider>
-      )}
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <Gate>
+            <StatusBar style="auto" />
+            <TelemetryBridge />
+            <PushBridge />
+            <RealtimeInvalidator queryClient={queryClient} />
+            <AlertHost />
+            <PetProvider><SessionStack /></PetProvider>
+          </Gate>
+        </SessionProvider>
+      </QueryClientProvider>
     </SafeAreaProvider>
   );
 }

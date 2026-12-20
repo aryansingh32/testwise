@@ -479,6 +479,15 @@ export class AdminSupportController {
       where: { id: userId },
       data: { email: null, passwordHash: null, phone: null, firebaseUid: null, displayName: 'Deleted user', avatarUrl: null, dateOfBirth: null, status: 'SUSPENDED', deletedAt: new Date() },
     });
+    if (this.prisma.pushDevice?.deleteMany) {
+      await this.prisma.pushDevice.deleteMany({ where: { userId } });
+    }
+    if (this.prisma.redemption?.updateMany) {
+      await this.prisma.redemption.updateMany({
+        where: { userId, status: { in: ['FULFILLED', 'REJECTED', 'CANCELLED'] } },
+        data: { shippingAddress: Prisma.DbNull, upiVpa: null },
+      });
+    }
     await this.tokens.revokeAll('USER', userId);
     await this.prisma.supportTicket.updateMany({ where: { userId, category: 'DATA_DELETION', status: { not: 'CLOSED' } }, data: { status: 'CLOSED' } });
     await this.prisma.$executeRaw`UPDATE "VisitorSession" SET "endedAt" = COALESCE("endedAt", now()) WHERE "userId" = ${userId}`;
@@ -500,6 +509,7 @@ export class AdminSupportController {
   @RequirePermission(Permission.SUPPORT_WRITE)
   async createFaq(@Body(new ZodPipe(faqSchema)) body: z.infer<typeof faqSchema>, @AdminActor() actor: AuditActor) {
     const f = await this.prisma.faq.create({ data: body });
+    void this.redis?.publish?.('faqs:invalidated', { id: f.id }).catch(() => undefined);
     await this.audit.log(actor, { action: 'faq.create', entityType: 'Faq', entityId: f.id, after: f });
     return f;
   }
@@ -508,6 +518,7 @@ export class AdminSupportController {
   @RequirePermission(Permission.SUPPORT_WRITE)
   async updateFaq(@Param('id') id: string, @Body(new ZodPipe(faqSchema)) body: z.infer<typeof faqSchema>, @AdminActor() actor: AuditActor) {
     const f = await this.prisma.faq.update({ where: { id }, data: body });
+    void this.redis?.publish?.('faqs:invalidated', { id }).catch(() => undefined);
     await this.audit.log(actor, { action: 'faq.update', entityType: 'Faq', entityId: id, after: f });
     return f;
   }
@@ -516,6 +527,7 @@ export class AdminSupportController {
   @RequirePermission(Permission.SUPPORT_WRITE)
   async deleteFaq(@Param('id') id: string, @AdminActor() actor: AuditActor) {
     await this.prisma.faq.delete({ where: { id } });
+    void this.redis?.publish?.('faqs:invalidated', { id }).catch(() => undefined);
     await this.audit.log(actor, { action: 'faq.delete', entityType: 'Faq', entityId: id });
     return { ok: true };
   }

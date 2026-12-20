@@ -57,7 +57,7 @@ export function SeatSelector({
       bg = '#ECFDF5';
     } else if (occupied) {
       statusLabel = occupied.displayName || t('stake.seatOccupied');
-      icon = occupied.isBot ? 'hardware-chip-outline' : 'person-outline';
+      icon = 'person-outline';
       iconColor = arenaLight.textFaint;
       borderColor = arenaLight.border;
       bg = arenaLight.surfaceAlt;

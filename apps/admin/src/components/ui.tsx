@@ -50,7 +50,7 @@ export function Field({ label, hint, error, children, className }: { label: stri
   const message = error || hint;
   const isSingleControl =
     isValidElement<{ id?: string; 'aria-describedby'?: string; 'aria-labelledby'?: string; 'aria-invalid'?: boolean }>(children) &&
-    (children.type === Input || children.type === Select || children.type === Textarea || SINGLE_FIELD_CONTROLS.has(children.type));
+    (children.type === Input || children.type === Select || children.type === Textarea || children.type === DraftNumberInput || SINGLE_FIELD_CONTROLS.has(children.type));
 
   const controlId = isSingleControl ? children.props.id ?? `${id}-control` : undefined;
   const control = isSingleControl
@@ -300,7 +300,21 @@ export function ErrorBox({ error }: { error: unknown }) {
 }
 
 export function QueryNotice({ error, onRetry, loadingLabel }: { error: unknown; onRetry: () => void; loadingLabel: string }) {
-  if (!error) return <p role="status" className="text-sm text-gray-600">{loadingLabel}</p>;
+  if (!error) {
+    return (
+      <div role="status" aria-busy="true" aria-label={loadingLabel} className="space-y-4 py-2">
+        <div className="tw-shimmer h-6 w-56 rounded-lg" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="tw-shimmer h-24 rounded-2xl" />
+          <div className="tw-shimmer h-24 rounded-2xl" />
+          <div className="tw-shimmer h-24 rounded-2xl" />
+          <div className="tw-shimmer h-24 rounded-2xl" />
+        </div>
+        <div className="tw-shimmer h-48 rounded-2xl" />
+        <span className="sr-only">{loadingLabel}</span>
+      </div>
+    );
+  }
   return (
     <div className="space-y-3">
       <ErrorBox error={error} />
@@ -445,6 +459,9 @@ export function DraftNumberInput({
   className,
   ariaLabel,
   placeholder,
+  id,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
 }: {
   value: number | null | undefined;
   onCommit: (next: number) => void;
@@ -458,6 +475,9 @@ export function DraftNumberInput({
   className?: string;
   ariaLabel?: string;
   placeholder?: string;
+  id?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
 }) {
   const formatted = value === null || value === undefined || !Number.isFinite(value) ? '' : String(value);
   const [text, setText] = useState(formatted);
@@ -480,12 +500,15 @@ export function DraftNumberInput({
 
   return (
     <Input
+      id={id}
       type="number"
       step={step ?? (integer ? 1 : 'any')}
       min={min}
       max={max}
       disabled={disabled}
       aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
       placeholder={placeholder}
       className={className}
       value={text}

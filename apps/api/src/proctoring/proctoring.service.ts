@@ -58,7 +58,7 @@ type Warning = PreflightResultDto['warnings'][number];
 
 const sessionInclude = {
   user: { select: { id: true, displayName: true, email: true, status: true } },
-  attempt: { select: { paper: true, deadlineAt: true, startedAt: true, status: true, tournament: { select: { id: true, titleEn: true, slug: true } } } },
+  attempt: { select: { deadlineAt: true, startedAt: true, status: true, tournament: { select: { id: true, titleEn: true, slug: true } } } },
   _count: { select: { flags: { where: { status: 'OPEN' as const } } } },
 } satisfies Prisma.ProctorSessionInclude;
 type SessionRow = Prisma.ProctorSessionGetPayload<{ include: typeof sessionInclude }>;
@@ -161,7 +161,7 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
       ref = t.slug;
     } else {
       const test = await this.prisma.test.findUnique({ where: { id: input.attemptRef.testId! } });
-      if (!test) throw new NotFoundException('Test not found');
+      if (!test || test.status !== 'PUBLISHED') throw new NotFoundException('Test not found');
       rawMode = test.proctorMode;
       options = (test.proctorOptions as ProctorOptions) ?? {};
       ref = test.id;
@@ -660,9 +660,32 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  private async sessionDto(s: SessionRow, leftApp: number): Promise<ProctorSessionDto> {
-    const { heartbeatSeconds, trustReviewBelow } = await this.policy();
-    const total = ((s.attempt.paper as { questions?: unknown[] })?.questions ?? []).length;
+  private async attemptQuestionCounts(attemptIds: string[]): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    if (!attemptIds.length) return out;
+    if (typeof this.prisma.$queryRaw === 'function') {
+      const rows = await this.prisma
+        .$queryRaw<Array<{ id: string; qCount: number }>>`
+          SELECT id, jsonb_array_length(COALESCE(paper->'questions', '[]'::jsonb))::int AS "qCount"
+          FROM "Attempt"
+          WHERE id = ANY(${attemptIds}::text[])
+        `
+        .catch(() => []);
+      for (const r of rows) out.set(r.id, Number(r.qCount) || 0);
+      return out;
+    }
+    const rows = await this.prisma.attempt.findMany({ where: { id: { in: attemptIds } }, select: { id: true, paper: true } });
+    for (const r of rows) out.set(r.id, ((r.paper as { questions?: unknown[] })?.questions ?? []).length);
+    return out;
+  }
+
+  private async sessionDto(
+    s: SessionRow,
+    leftApp: number,
+    preloaded?: { heartbeatSeconds: number; trustReviewBelow: number; totalQuestions: number },
+  ): Promise<ProctorSessionDto> {
+    const { heartbeatSeconds, trustReviewBelow } = preloaded ?? (await this.policy());
+    const total = preloaded ? preloaded.totalQuestions : ((await this.attemptQuestionCounts([s.attemptId])).get(s.attemptId) ?? 0);
     return {
       id: s.id, attemptId: s.attemptId, mode: s.mode, status: s.status, user: s.user, tournament: s.attempt.tournament,
       device: (s.device as DeviceInfo | null) ?? null, integrity: (s.integrity as Partial<IntegrityReport> | null) ?? null,
@@ -688,9 +711,21 @@ export class ProctoringService implements OnModuleInit, OnModuleDestroy {
       orderBy: [{ riskScore: 'desc' }, { createdAt: 'asc' }],
       take: 1000,
     });
-    const left = await this.prisma.proctorFlag.groupBy({ by: ['sessionId'], where: { sessionId: { in: rows.map((r) => r.id) }, type: 'APP_SWITCH', status: { not: 'DISMISSED' } }, _count: true });
+    const [left, policy, qCounts] = await Promise.all([
+      this.prisma.proctorFlag.groupBy({ by: ['sessionId'], where: { sessionId: { in: rows.map((r) => r.id) }, type: 'APP_SWITCH', status: { not: 'DISMISSED' } }, _count: true }),
+      this.policy(),
+      this.attemptQuestionCounts(rows.map((r) => r.attemptId)),
+    ]);
     const leftBy = new Map(left.map((l) => [l.sessionId, l._count]));
-    return Promise.all(rows.map((r) => this.sessionDto(r, leftBy.get(r.id) ?? 0)));
+    return Promise.all(
+      rows.map((r) =>
+        this.sessionDto(r, leftBy.get(r.id) ?? 0, {
+          heartbeatSeconds: policy.heartbeatSeconds,
+          trustReviewBelow: policy.trustReviewBelow,
+          totalQuestions: qCounts.get(r.attemptId) ?? 0,
+        }),
+      ),
+    );
   }
 
   async session(id: string): Promise<ProctorSessionDetailDto> {

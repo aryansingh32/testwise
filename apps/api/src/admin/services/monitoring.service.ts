@@ -167,6 +167,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     if (this.flushing || !this.logBuffer.length) return 0;
     this.flushing = true;
     const batch = this.logBuffer.splice(0, MonitoringService.LOG_BATCH_SIZE);
+    let failed = false;
     try {
       if (typeof this.prisma.requestLog?.createMany === 'function') {
         await this.prisma.requestLog.createMany({ data: batch, skipDuplicates: true });
@@ -175,11 +176,15 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       }
       return batch.length;
     } catch (e) {
-      this.logger.warn(`Failed flushing ${batch.length} request logs: ${(e as Error).message}`);
+      failed = true;
+      // Requeue newest entries up to LOG_BUFFER_MAX so transient DB blips do not silently drop logs.
+      const room = Math.max(0, MonitoringService.LOG_BUFFER_MAX - this.logBuffer.length);
+      if (room > 0) this.logBuffer.unshift(...batch.slice(-room));
+      this.logger.warn(`Failed flushing ${batch.length} request logs (${room} requeued): ${(e as Error).message}`);
       return 0;
     } finally {
       this.flushing = false;
-      if (this.logBuffer.length >= MonitoringService.LOG_BATCH_SIZE) {
+      if (!failed && this.logBuffer.length >= MonitoringService.LOG_BATCH_SIZE) {
         void this.flushRequestLogs();
       } else if (this.logBuffer.length > 0 && !this.flushTimer) {
         this.flushTimer = setTimeout(() => {

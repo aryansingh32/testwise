@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { PaidDuelOfferDto } from '@testwise/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { PetAnchor } from '../pet/anchors';
@@ -10,6 +10,7 @@ import { emitPetIntent } from '../pet/intent';
 import { usePetScrollContainer } from '../pet/scroll';
 import { Alert } from '../lib/alert';
 import { api, ApiError } from '../lib/api';
+import { duelSocket } from '../lib/duelSocket';
 import { useLocalized } from '../lib/format';
 import { useSession } from '../lib/session';
 import { trackTelemetryFunnel } from '../lib/telemetry';
@@ -114,7 +115,40 @@ export function CoinDuels({ header }: { header?: ReactNode } = {}) {
   const qc = useQueryClient();
   const wallet = useWallet();
   const [busyId, setBusyId] = useState<string | null>(null);
-  const offers = useQuery({ queryKey: ['paid-duels'], queryFn: () => api<PaidDuelOfferDto[]>('/v1/duels/paid'), refetchInterval: 8000 });
+  const offers = useQuery({
+    queryKey: ['paid-duels'],
+    queryFn: () => api<PaidDuelOfferDto[]>('/v1/duels/paid'),
+    staleTime: 10_000,
+    refetchInterval: () => (duelSocket().connected ? 45_000 : 20_000),
+  });
+
+  useEffect(() => {
+    let sock: ReturnType<typeof duelSocket> | null = null;
+    try {
+      sock = duelSocket();
+    } catch {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const syncOffers = () => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        void qc.invalidateQueries({ queryKey: ['paid-duels'] });
+      }, 350);
+    };
+    sock.on('paid:lobby_update', syncOffers);
+    sock.on('paid:room_state', syncOffers);
+    sock.on('paid:matched', syncOffers);
+    sock.on('paid:cancelled', syncOffers);
+    return () => {
+      if (timer) clearTimeout(timer);
+      sock?.off('paid:lobby_update', syncOffers);
+      sock?.off('paid:room_state', syncOffers);
+      sock?.off('paid:matched', syncOffers);
+      sock?.off('paid:cancelled', syncOffers);
+    };
+  }, [qc]);
   const { config, user } = useSession();
   const { bindScrollRef, onPetScroll } = usePetScrollContainer('arena-coin', 0);
   const earnedOnly = !user?.dateOfBirth || user.isMinor || (config?.['duels.paid']?.entrySource ?? 'EARNED_ONLY') === 'EARNED_ONLY';

@@ -560,7 +560,7 @@ export class EnterpriseOperationsController {
     const [pubCfg, draftCfg, settingsRow, eventRows] = await Promise.all([
       this.appConfig.get('pet.published').catch(() => null),
       this.appConfig.get('pet.draft').catch(() => null),
-      this.prisma.appConfig.findUnique({ where: { key: 'pet.settings' } }).catch(() => null),
+      this.prisma.appConfig.findUnique({ where: { key: 'pet.published' } }).catch(() => null),
       typeof this.prisma.$queryRaw === 'function'
         ? this.prisma.$queryRaw<RawExpRow[]>`
             SELECT

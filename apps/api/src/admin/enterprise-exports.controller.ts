@@ -50,9 +50,10 @@ function rowsToCsv(rows: Record<string, unknown>[]): string {
   const headers = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   const esc = (v: unknown) => {
     const raw = v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
-    return `"${raw.replace(/"/g, '""')}"`;
+    const safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(raw) ? `'${raw}` : raw;
+    return `"${safe.replace(/"/g, '""')}"`;
   };
-  return [headers.join(','), ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n');
+  return [headers.map(esc).join(','), ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n');
 }
 
 @Controller('v1/admin/enterprise/exports')

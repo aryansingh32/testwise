@@ -584,9 +584,32 @@ export default function CompeteHubScreen() {
   }, []);
 
   const stakeController = useStakeDiscoveryController(prefs, resetTaxonomy);
-  stakeControllerRef.current = stakeController;
+  useEffect(() => {
+    stakeControllerRef.current = stakeController;
+  });
 
   const snapRange = Math.max(48, headerSnapHeight);
+  const handleArenaScroll = useCallback(
+    (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+      onPetScroll(e as never);
+      const y = e.nativeEvent.contentOffset.y;
+      scrollY.setValue(y);
+      currentScrollYRef.current = y;
+      if (mode === 'stake_duel') {
+        setSavedArenaScrollY(y);
+      }
+      if (y < 0 && !reducedMotion) {
+        pullY.setValue(Math.min(26, Math.abs(y) * 0.35));
+      }
+      if (Platform.OS === 'web') {
+        if (wheelSnapTimerRef.current) clearTimeout(wheelSnapTimerRef.current);
+        if (y > 16 && y < snapRange - 10) {
+          wheelSnapTimerRef.current = setTimeout(() => snapMagneticHeader(y), 140);
+        }
+      }
+    },
+    [mode, onPetScroll, pullY, reducedMotion, scrollY, snapMagneticHeader, snapRange],
+  );
   const heroTranslateY = reducedMotion
     ? 0
     : scrollY.interpolate({
@@ -667,26 +690,7 @@ export default function CompeteHubScreen() {
         onMomentumScrollEnd={(e) => {
           snapMagneticHeader(e.nativeEvent.contentOffset.y);
         }}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: false,
-          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
-            onPetScroll(e as never);
-            const y = e.nativeEvent.contentOffset.y;
-            currentScrollYRef.current = y;
-            if (mode === 'stake_duel') {
-              setSavedArenaScrollY(y);
-            }
-            if (y < 0 && !reducedMotion) {
-              pullY.setValue(Math.min(26, Math.abs(y) * 0.35));
-            }
-            if (Platform.OS === 'web') {
-              if (wheelSnapTimerRef.current) clearTimeout(wheelSnapTimerRef.current);
-              if (y > 16 && y < snapRange - 10) {
-                wheelSnapTimerRef.current = setTimeout(() => snapMagneticHeader(y), 140);
-              }
-            }
-          },
-        })}
+        onScroll={handleArenaScroll}
         scrollEventThrottle={16}
         refreshControl={
           <RefreshControl

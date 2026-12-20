@@ -618,7 +618,6 @@ export function BattleLobbyStage({
                             >
                               {sp.name}
                               {sp.isMe ? ` (${t('coinDuels.youTag')})` : ''}
-                              {sp.isBot ? ` (${t('coinDuels.botTag')})` : ''}
                             </AppText>
                             {sp.occupied && sp.rating != null && (
                               <AppText numeric size={10} color="rgba(255,255,255,0.62)">

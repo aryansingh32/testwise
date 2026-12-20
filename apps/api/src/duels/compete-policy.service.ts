@@ -3,6 +3,7 @@ import type { User } from '@prisma/client';
 import { AppConfigService } from '../app-config/app-config.service';
 import { ageOn, isMinor } from '../auth/user-mapper';
 import { PrismaService } from '../common/prisma.service';
+import { TtlCache } from '../common/ttl-cache';
 
 export interface CompeteEligibilityEvaluation {
   quizBattleAllowed: boolean;
@@ -46,10 +47,17 @@ interface ParsedPolicyRules {
  */
 @Injectable()
 export class CompetePolicyService {
+  /** Global active legal policy rows shared across users (30s single-flight TTL). */
+  private readonly policyCache = new TtlCache(30_000, 64);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
   ) {}
+
+  invalidateCache() {
+    this.policyCache.clear();
+  }
 
   async evaluateUser(
     userOrId:
@@ -91,16 +99,18 @@ export class CompetePolicyService {
     const now = new Date();
 
     const legalRows = this.prisma.legalPolicyVersion
-      ? await this.prisma.legalPolicyVersion
-          .findMany({
-            where: {
-              jurisdiction: { in: [rawJurisdiction, countryCode, 'DEFAULT', 'GLOBAL'] },
-              status: { in: ['APPROVED', 'ACTIVE', 'EMERGENCY_DISABLED'] },
-              effectiveFrom: { lte: now },
-              OR: [{ effectiveTo: null }, { effectiveTo: { gte: now } }],
-            },
-            orderBy: [{ jurisdiction: 'desc' }, { version: 'desc' }],
-          })
+      ? await this.policyCache
+          .get(`${rawJurisdiction}:${countryCode}`, () =>
+            this.prisma.legalPolicyVersion.findMany({
+              where: {
+                jurisdiction: { in: [rawJurisdiction, countryCode, 'DEFAULT', 'GLOBAL'] },
+                status: { in: ['APPROVED', 'ACTIVE', 'EMERGENCY_DISABLED'] },
+                effectiveFrom: { lte: new Date() },
+                OR: [{ effectiveTo: null }, { effectiveTo: { gte: new Date() } }],
+              },
+              orderBy: [{ jurisdiction: 'desc' }, { version: 'desc' }],
+            }),
+          )
           .catch(() => [])
       : [];
 

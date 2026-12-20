@@ -1924,44 +1924,43 @@ export function SeriesEditorPage() {
               <Field label="Badge (English)"><Input value={f.badgeEn} onChange={(e) => setF({ ...f, badgeEn: e.target.value })} placeholder="Best seller" /></Field>
               <Field label="बैज (Hindi)"><Input className="hindi" value={f.badgeHi} onChange={(e) => setF({ ...f, badgeHi: e.target.value })} /></Field>
               <Field label="Card colour"><Input type="color" value={f.color} onChange={(e) => setF({ ...f, color: e.target.value })} className="h-12 p-1" /></Field>
-              <Field label="Card Image (optional cover image)">
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-end gap-2">
+                  <Field label="Card Image (optional cover image)" className="min-w-0 flex-1">
                     <Input
                       value={f.imageUrl}
                       onChange={(e) => setF({ ...f, imageUrl: e.target.value })}
                       placeholder="https://example.com/cover.jpg or /uploads/..."
-                      className="min-w-0 flex-1"
                     />
-                    <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        disabled={imgUploading}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) void uploadSeriesImage(file);
-                        }}
-                      />
-                      {imgUploading ? 'Uploading…' : 'Upload image'}
-                    </label>
-                    {f.imageUrl && (
-                      <Button type="button" size="sm" variant="ghost" onClick={() => setF({ ...f, imageUrl: '' })}>
-                        Remove
-                      </Button>
-                    )}
-                  </div>
-                  {!!imgUploadError && <ErrorBox error={imgUploadError} />}
+                  </Field>
+                  <label className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      disabled={imgUploading}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void uploadSeriesImage(file);
+                      }}
+                    />
+                    {imgUploading ? 'Uploading…' : 'Upload image'}
+                  </label>
                   {f.imageUrl && (
-                    <img
-                      src={resolveMediaUrl(f.imageUrl)}
-                      alt="Series card preview"
-                      className="h-24 w-40 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
-                    />
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setF({ ...f, imageUrl: '' })}>
+                      Remove
+                    </Button>
                   )}
                 </div>
-              </Field>
+                {!!imgUploadError && <ErrorBox error={imgUploadError} />}
+                {f.imageUrl && (
+                  <img
+                    src={resolveMediaUrl(f.imageUrl)}
+                    alt="Series card preview"
+                    className="h-24 w-40 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
+                  />
+                )}
+              </div>
               <div className="flex items-end gap-4 pb-2"><Toggle checked={f.featured} onChange={(v) => setF({ ...f, featured: v })} label="Featured" /><Field label="Sort"><Input type="number" className="w-20" value={f.sortOrder} onChange={(e) => setF({ ...f, sortOrder: e.target.value })} /></Field></div>
             </div>
           </Card>

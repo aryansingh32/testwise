@@ -6,6 +6,20 @@ import { Platform } from 'react-native';
 import { api, clearSession, loadTokens, saveSession, setSignedOutHandler } from './api';
 import { firebaseSignOut } from './firebaseAuth';
 import { registerForPush, unregisterPush } from './push';
+import { storage } from './storage';
+
+const PUBLIC_CONFIG_CACHE_KEY = 'tw_public_config_v1';
+
+async function readCachedPublicConfig(): Promise<PublicAppConfig | null> {
+  try {
+    const raw = await storage.get(PUBLIC_CONFIG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as PublicAppConfig) : null;
+  } catch {
+    return null;
+  }
+}
 
 interface SessionValue {
   ready: boolean;
@@ -58,8 +72,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const reloadConfig = useCallback(async () => {
     try {
-      setConfig(await api<PublicAppConfig>('/v1/app/config', { auth: false }));
+      const next = await api<PublicAppConfig>('/v1/app/config', { auth: false });
+      setConfig(next);
       setConfigError(false);
+      void storage.set(PUBLIC_CONFIG_CACHE_KEY, JSON.stringify(next));
     } catch {
       setConfigError(true);
     }
@@ -92,8 +108,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       qc.clear();
     });
     void (async () => {
-      await reloadConfig();
-      if (await loadTokens()) await restoreUser();
+      const [hasTokens, cachedCfg] = await Promise.all([
+        loadTokens().then(Boolean),
+        readCachedPublicConfig(),
+      ]);
+      if (cachedCfg) {
+        // Hydrate public non-secret config immediately so cold refresh doesn't block behind 76 KB config fetch.
+        setConfig(cachedCfg);
+        setConfigError(false);
+        void reloadConfig();
+        if (hasTokens) await restoreUser();
+      } else {
+        await Promise.all([
+          reloadConfig(),
+          hasTokens ? restoreUser() : Promise.resolve(),
+        ]);
+      }
       setReady(true);
     })();
   }, [qc, reloadConfig, restoreUser]);

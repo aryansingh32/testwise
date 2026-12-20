@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import { duelSocket } from '../../lib/duelSocket';
 import { MyBookingsSection } from '../../components/compete/MyBookingsSection';
 import { AppText, ErrorState, Loading, MIN_TOUCH_TARGET, Screen } from '../../components/ui';
 import { fetchMyStakeBookings } from '../../lib/stakeApi';
@@ -23,7 +24,8 @@ export default function StakeBookingsHistoryScreen() {
   const q = useQuery({
     queryKey: ['stake', 'bookings'],
     queryFn: fetchMyStakeBookings,
-    refetchInterval: 25_000,
+    staleTime: 15_000,
+    refetchInterval: () => (duelSocket().connected ? 60_000 : 25_000),
   });
 
   const active = q.data?.active ?? [];
@@ -42,7 +44,7 @@ export default function StakeBookingsHistoryScreen() {
             <Ionicons name="arrow-back" size={20} color={obsidian.text} />
           </Pressable>
           <PetAnchor id="bookings.overview" route="/duels/bookings" style={{ flex: 1, minWidth: 0 }}>
-            <AppText weight="extrabold" size={20} color={obsidian.text} numberOfLines={1}>
+            <AppText variant="page" weight="extrabold" size={20} color={obsidian.text} numberOfLines={1}>
               {t('stake.bookingHistoryTitle')}
             </AppText>
           </PetAnchor>

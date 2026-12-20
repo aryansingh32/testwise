@@ -512,6 +512,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     if (!Number.isSafeInteger(o.amountPaise) || o.amountPaise !== order.amountPaise) throw new Error(`Amount mismatch: got ${o.amountPaise}, expected ${order.amountPaise}`);
     if (order.status === 'PAID' || order.status === 'REFUNDED' || order.status === 'REFUND_PENDING') return order.id;
     const late = order.status === 'CANCELLED' || order.status === 'FAILED';
+    let lateRefundId: string | null = null;
     await this.prisma.$transaction(async (tx) => {
       const res = await tx.order.updateMany({
         where: { id: order.id, status: { in: ['CREATED', 'CANCELLED', 'FAILED'] } },
@@ -520,10 +521,22 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       if (!res.count) return;
       await this.postCapture(order, tx);
       await this.notifications.event('PAYMENT_SUCCESS', order.userId, { amount: formatRupees(order.amountPaise), item: order.descriptionEn, receipt: order.receiptNo }, { link: `/orders/${order.id}`, tx });
-      if (!late) await this.fulfill(order.id, tx);
+      if (late) {
+        const refund = await tx.refund.create({
+          data: { orderId: order.id, amountPaise: order.amountPaise, reason: 'Payment received after checkout expired', requestedBy: 'SYSTEM' },
+        });
+        await tx.order.update({ where: { id: order.id }, data: { status: 'REFUND_PENDING' } });
+        lateRefundId = refund.id;
+        return;
+      }
+      await this.fulfill(order.id, tx);
     });
-    // Money arrived after the order expired: the seat may be gone, so refund in full.
-    if (late) await this.requestRefund(order.id, order.amountPaise, 'Payment received after checkout expired', { type: 'SYSTEM' }, true);
+    // Money arrived after the order expired: durable Refund row is already persisted, now settle with the gateway.
+    if (lateRefundId) {
+      await this.processRefund(lateRefundId, { type: 'SYSTEM' }).catch((e) =>
+        this.logger.error(`Late payment refund ${lateRefundId} deferred for retry: ${(e as Error).message}`),
+      );
+    }
     return order.id;
   }
 
@@ -631,8 +644,13 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       const confirmed = await tx.registration.count({ where: { tournamentId: reg.tournamentId, status: 'CONFIRMED' } });
       if (confirmed >= reg.tournament.maxParticipants || !['REG_OPEN', 'REG_CLOSED', 'SCHEDULED'].includes(reg.tournament.status)) {
         await tx.registration.update({ where: { id: reg.id }, data: { status: 'CANCELLED', cancelReason: 'Seats filled before payment completed' } });
-        // Refund after the transaction commits.
-        setImmediate(() => void this.requestRefund(order.id, order.amountPaise, 'Tournament full or closed when payment completed', { type: 'SYSTEM' }, true).catch((e) => this.logger.error(e)));
+        // Persist the refund durably inside the transaction so a process crash cannot drop it.
+        const refund = await tx.refund.create({
+          data: { orderId: order.id, amountPaise: order.amountPaise, reason: 'Tournament full or closed when payment completed', requestedBy: 'SYSTEM' },
+        });
+        await tx.order.update({ where: { id: order.id }, data: { status: 'REFUND_PENDING' } });
+        await this.audit.log({ type: 'SYSTEM' }, { action: 'refund.request', entityType: 'Refund', entityId: refund.id, meta: { orderId: order.id, amount: order.amountPaise, reason: 'over_capacity' } }, tx);
+        setImmediate(() => void this.processRefund(refund.id, { type: 'SYSTEM' }).catch((e) => this.logger.error(`Auto-refund ${refund.id} deferred: ${(e as Error).message}`)));
         return;
       }
       await tx.registration.update({ where: { id: reg.id }, data: { status: 'CONFIRMED' } });
@@ -671,13 +689,15 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       const amount = amountPaise ?? order.amountPaise - refunded;
       if (!Number.isSafeInteger(amount) || amount <= 0 || amount + refunded > order.amountPaise) throw new BadRequestException('Refund exceeds the amount paid');
       if (order.provider === 'COINS' && (amount !== order.amountPaise || refunded > 0)) throw new BadRequestException('Orders paid with coins can only be refunded in full');
-      if (order.kind === 'COIN_TOPUP') {
-        if (amount !== order.amountPaise || refunded > 0) throw new BadRequestException('Coin top-ups can only be refunded in full');
-        await this.wallet.holdTopUpForRefund(tx, order);
+      if (order.kind === 'COIN_TOPUP' && (amount !== order.amountPaise || refunded > 0)) {
+        throw new BadRequestException('Coin top-ups can only be refunded in full');
       }
       const refund = await tx.refund.create({
         data: { orderId, amountPaise: amount, reason, requestedBy: actor.type === 'SYSTEM' ? 'SYSTEM' : actor.id ?? 'unknown' },
       });
+      if (order.kind === 'COIN_TOPUP') {
+        await this.wallet.holdTopUpForRefund(tx, order, refund.id);
+      }
       await tx.order.update({ where: { id: orderId }, data: { status: 'REFUND_PENDING' } });
       await this.audit.log(actor, { action: 'refund.request', entityType: 'Refund', entityId: refund.id, meta: { orderId, amount, reason } }, tx);
       return { order, refund, amount };
@@ -719,7 +739,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       if (!['REQUESTED', 'APPROVED'].includes(r.status)) throw new ConflictException(`Refund is ${r.status.toLowerCase()}`);
       await tx.refund.update({ where: { id: r.id }, data: { status: 'REJECTED' } });
       if (r.order.kind === 'COIN_TOPUP') {
-        await this.wallet.releaseTopUpRefundHold(tx, r.order);
+        await this.wallet.releaseTopUpRefundHold(tx, r.order, r.id);
       }
       const stillPending = r.order.refunds.some((x) => x.id !== r.id && ['REQUESTED', 'APPROVED'].includes(x.status));
       if (!stillPending && r.order.status === 'REFUND_PENDING') {
@@ -736,7 +756,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
     const order = r.order;
     if (r.status === 'PROCESSED') return r;
     if (order.kind === 'COIN_TOPUP') {
-      await this.wallet.assertTopUpRefundable(order);
+      await this.wallet.assertTopUpRefundable(order, this.prisma, r.id);
     }
     let providerRefundId: string;
     try {
@@ -752,7 +772,12 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       await this.prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM "Refund" WHERE id = ${r.id} FOR UPDATE`;
         await tx.refund.update({ where: { id: r.id }, data: { status: 'FAILED' } });
-        if (order.kind === 'COIN_TOPUP') await this.wallet.releaseTopUpRefundHold(tx, order);
+        if (order.kind === 'COIN_TOPUP') await this.wallet.releaseTopUpRefundHold(tx, order, r.id);
+        const stillPending = order.refunds.some((x) => x.id !== r.id && ['REQUESTED', 'APPROVED'].includes(x.status));
+        if (!stillPending && order.status === 'REFUND_PENDING') {
+          const processedSoFar = order.refunds.filter((x) => x.status === 'PROCESSED').reduce((s, x) => s + x.amountPaise, 0);
+          await tx.order.update({ where: { id: order.id }, data: { status: processedSoFar >= order.amountPaise ? 'REFUNDED' : 'PAID' } });
+        }
         await this.audit.log(actor, { action: 'refund.failed', entityType: 'Refund', entityId: r.id, meta: { error: (e as Error).message } }, tx);
       });
       throw new ServiceUnavailableException(`Refund failed: ${(e as Error).message}`);
@@ -771,7 +796,7 @@ export class PaymentsService implements OnModuleInit, OnModuleDestroy {
       const capture = await tx.ledgerEntry.findMany({ where: { orderId: order.id, memo: { startsWith: 'capture' } } });
       const prizeCredit = capture.filter((c) => c.account === Account.PRIZE_POOL_LIABILITY).reduce((s, c) => s + c.creditPaise, 0);
       const prizePart = order.amountPaise ? Math.round((r.amountPaise * prizeCredit) / order.amountPaise) : 0;
-      if (order.kind === 'COIN_TOPUP') await this.wallet.reverseTopUp(tx, order);
+      if (order.kind === 'COIN_TOPUP') await this.wallet.reverseTopUp(tx, order, r.id);
       // Coin orders go back to the wallet, not the gateway.
       let credits: { account: AccountName; credit: number }[] = [{ account: Account.GATEWAY_RECEIVABLE, credit: r.amountPaise }];
       if (order.provider === 'COINS') {

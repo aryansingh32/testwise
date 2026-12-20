@@ -178,14 +178,30 @@ export class PrivateStorageService {
   }
 
   async save(folder: string, mime: string, data: Buffer): Promise<{ key: string; mime: string }> {
-    const ext = PRIVATE_TYPES[mime.toLowerCase()];
+    const normalized = mime.toLowerCase();
+    const ext = PRIVATE_TYPES[normalized];
     if (!ext) throw new BadRequestException(`Unsupported evidence type: ${mime}`);
+    if (ext === '.png' || ext === '.jpg' || ext === '.webp') {
+      if (!hasValidImageMagic(ext, data)) throw new BadRequestException('Invalid image evidence contents');
+    } else if (normalized === 'audio/webm' && (data.length < 4 || data[0] !== 0x1a || data[1] !== 0x45 || data[2] !== 0xdf || data[3] !== 0xa3)) {
+      throw new BadRequestException('Invalid audio/webm evidence contents');
+    } else if ((normalized === 'audio/wav' || normalized === 'audio/x-wav') && (data.length < 12 || data.subarray(0, 4).toString('ascii') !== 'RIFF' || data.subarray(8, 12).toString('ascii') !== 'WAVE')) {
+      throw new BadRequestException('Invalid WAV evidence contents');
+    } else if ((normalized === 'audio/mp4' || normalized === 'audio/m4a' || normalized === 'audio/x-m4a' || normalized === 'audio/3gpp') && (data.length < 8 || data.subarray(4, 8).toString('ascii') !== 'ftyp')) {
+      throw new BadRequestException('Invalid audio container evidence contents');
+    } else if (normalized === 'audio/mpeg' && (data.length < 3 || !(data.subarray(0, 3).toString('ascii') === 'ID3' || (data[0] === 0xff && (data[1] & 0xe0) === 0xe0)))) {
+      throw new BadRequestException('Invalid MP3 evidence contents');
+    } else if (normalized === 'audio/aac' && (data.length < 2 || !(data[0] === 0xff && (data[1] & 0xf0) === 0xf0))) {
+      throw new BadRequestException('Invalid AAC evidence contents');
+    } else if (normalized === 'application/json') {
+      try { JSON.parse(data.toString('utf8')); } catch { throw new BadRequestException('Invalid JSON payload'); }
+    }
     const max = Number(process.env.EVIDENCE_MAX_MB ?? 8) * 1024 * 1024;
     if (data.length > max) throw new BadRequestException('Evidence file too large');
     if (!/^[a-z0-9/_-]+$/i.test(folder) || folder.includes('..')) throw new BadRequestException('Bad folder');
     const key = `${folder}/${randomUUID()}${ext}`;
-    await this.saveRaw(key, mime.toLowerCase(), data);
-    return { key, mime: mime.toLowerCase() };
+    await this.saveRaw(key, normalized, data);
+    return { key, mime: normalized };
   }
 
   async saveRaw(key: string, mime: string, data: Buffer): Promise<void> {

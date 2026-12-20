@@ -26,8 +26,9 @@ import { AppConfigService } from '../app-config/app-config.service';
 import { AdaptiveScheduler, type ScheduleHint } from '../common/adaptive-scheduler';
 import { PrismaService } from '../common/prisma.service';
 import { RedisService } from '../common/redis.service';
-import { wakeBackgroundJob } from '../common/runtime-metrics';
+import { runtimeMetrics, wakeBackgroundJob, type UserCacheDomain } from '../common/runtime-metrics';
 import { TokensService } from '../common/tokens.service';
+import { wsCorsOrigin } from '../common/ws-cors';
 import { NotificationsService } from '../notifications/notifications.service';
 import { classifyDuelMistake } from '../notebook/notebook-sync.helper';
 import { Account, LedgerService } from '../payments/ledger.service';
@@ -123,7 +124,7 @@ const COLORS = ['#F97316', '#EC4899', '#8B5CF6', '#FACC15', '#22D3EE', '#10B981'
 const other = (s: Side): Side => (s === 'A' ? 'B' : 'A');
 const playerKeyOf = (p: Player, side: Side): string => p.userId ?? (p.replacementBotId ? p.pid : side);
 
-@WebSocketGateway({ namespace: '/duels', cors: { origin: true } })
+@WebSocketGateway({ namespace: '/duels', cors: { origin: wsCorsOrigin } })
 export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, OnModuleInit, OnModuleDestroy {
   @WebSocketServer() server!: Server;
   private readonly logger = new Logger('Duels');
@@ -154,6 +155,8 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
   private unsubRoomCancelled?: () => void;
   private unsubRoomUpdated?: () => void;
   private unsubRoomLobby?: () => void;
+  private unsubUserBus?: () => void;
+  private userRedisSubscribed = false;
 
   constructor(
     private readonly duels: DuelsService,
@@ -239,6 +242,19 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         this.server.to(`paid_category:offer:${payload.offerId}`).emit('paid:lobby_update', payload);
       });
     }
+    const deliverUserInvalidate = (payload: unknown) => {
+      const p = payload as { userId?: string; domains?: UserCacheDomain[]; at?: number } | null;
+      if (!p?.userId || !Array.isArray(p.domains) || !p.domains.length || !this.server) return;
+      // Strictly room-scoped to the single target user — zero cross-user leakage.
+      this.emit(p.userId, 'user:invalidate', { domains: p.domains, at: p.at ?? Date.now() });
+    };
+    this.unsubUserBus?.();
+    runtimeMetrics.userBus.on('invalidate', deliverUserInvalidate);
+    this.unsubUserBus = () => runtimeMetrics.userBus.off('invalidate', deliverUserInvalidate);
+    if (!this.userRedisSubscribed && typeof this.redis?.subscribe === 'function') {
+      this.userRedisSubscribed = true;
+      await this.redis.subscribe('user:invalidate', deliverUserInvalidate);
+    }
     if (process.env.NODE_ENV !== 'test') {
       // Keep stale crashed-instance sweep well above Neon's 5m autosuspend threshold when idle.
       this.sweeper = setInterval(() => void sweep(), 30 * 60_000);
@@ -260,6 +276,7 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
     this.unsubRoomCancelled?.();
     this.unsubRoomUpdated?.();
     this.unsubRoomLobby?.();
+    this.unsubUserBus?.();
     this.matcher?.stop();
     if (this.sweeper) clearInterval(this.sweeper);
     for (const l of this.live.values()) l.timers.forEach(clearTimeout);
@@ -278,8 +295,11 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
         try {
           const token = (socket.handshake.auth?.token as string) ?? '';
           const payload = await this.tokens.verifyAccess('USER', token);
-          const user = await this.prisma.user.findUnique({ where: { id: payload.sub }, select: { id: true, status: true } });
-          if (!user || user.status !== 'ACTIVE') throw new Error('inactive');
+          const [user, revoked] = await Promise.all([
+            this.prisma.user.findUnique({ where: { id: payload.sub }, select: { id: true, status: true, deletedAt: true } }),
+            typeof this.redis?.getJson === 'function' ? this.redis.getJson(`revoked:user:${payload.sub}`).catch(() => null) : Promise.resolve(null),
+          ]);
+          if (!user || user.status !== 'ACTIVE' || user.deletedAt || revoked) throw new Error('inactive');
           socket.data.userId = user.id;
           next();
         } catch {
@@ -331,11 +351,30 @@ export class DuelsGateway implements OnGatewayInit, OnGatewayConnection, OnGatew
 
   @SubscribeMessage('paid:subscribe_room')
   async subscribePaidRoom(@ConnectedSocket() socket: Socket, @MessageBody() body: { roomId?: string }) {
-    if (body?.roomId && typeof body.roomId === 'string') {
-      await socket.join(`paid_room:${body.roomId}`);
-      return { ok: true };
+    const userId = socket.data.userId as string | undefined;
+    if (!userId || !body?.roomId || typeof body.roomId !== 'string' || body.roomId.length > 80) {
+      return { ok: false };
     }
-    return { ok: false };
+    const room = await this.prisma.duelRoom.findUnique({
+      where: { id: body.roomId },
+      select: {
+        id: true,
+        status: true,
+        playerAId: true,
+        playerBId: true,
+        seats: { select: { userId: true } },
+      },
+    }).catch(() => null);
+    if (!room) return { ok: false };
+    const isMember =
+      room.playerAId === userId ||
+      room.playerBId === userId ||
+      room.seats.some((p) => p.userId === userId);
+    if (!isMember && !['OPEN', 'WAITING'].includes(room.status)) {
+      return { ok: false, error: 'forbidden' };
+    }
+    await socket.join(`paid_room:${room.id}`);
+    return { ok: true };
   }
 
   @SubscribeMessage('paid:unsubscribe_room')

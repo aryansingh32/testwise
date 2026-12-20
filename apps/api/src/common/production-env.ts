@@ -5,6 +5,9 @@ export function validateProductionEnvironment(env: NodeJS.ProcessEnv) {
     if (!env[name] || env[name]!.length < 32) throw new Error(`${name} must contain at least 32 characters in production`);
   }
   if (env.JWT_USER_SECRET === env.JWT_ADMIN_SECRET) throw new Error('User and admin JWT secrets must be different');
+  if (!env.DEVICE_HASH_SALT || env.DEVICE_HASH_SALT.length < 16) {
+    throw new Error('DEVICE_HASH_SALT must contain at least 16 characters in production');
+  }
   const origins = (env.CORS_ORIGINS ?? '').split(',').map((value) => value.trim()).filter(Boolean);
   if (!origins.length) throw new Error('CORS_ORIGINS must explicitly list the production web and admin origins');
   for (const origin of origins) {

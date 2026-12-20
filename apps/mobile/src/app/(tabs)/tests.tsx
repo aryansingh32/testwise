@@ -154,12 +154,14 @@ export default function MyTests() {
   const L = useLocalized();
   const { language } = useSession();
   const params = useLocalSearchParams<{ tab?: string }>();
+  const [prevParamTab, setPrevParamTab] = useState(params.tab);
   const [tab, setTab] = useState<Tab>(() => resolveTestsTab(params.tab));
   const { bindScrollRef, onPetScroll } = usePetScrollContainer('tests', 0);
 
-  useEffect(() => {
+  if (params.tab !== prevParamTab) {
+    setPrevParamTab(params.tab);
     setTab(resolveTestsTab(params.tab));
-  }, [params.tab]);
+  }
 
   usePetPage({ route: '/tests', pageKey: 'tests', subTab: tab, scrollKey: 'tests' });
 

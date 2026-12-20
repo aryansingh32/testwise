@@ -55,17 +55,20 @@ export function useStakeDiscoveryController(prefs?: CompeteTaxonomyPreferenceDto
   const [draftFilters, setDraftFilters] = useState<StakeDiscoveryFiltersState>(filters);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const prefKey = `${prefs?.examId ?? ''}:${prefs?.subjectId ?? ''}`;
+  const [prevPrefKey, setPrevPrefKey] = useState(prefKey);
+  if (prefKey !== prevPrefKey) {
+    setPrevPrefKey(prefKey);
+    const next: StakeDiscoveryFiltersState = {
+      ...filters,
+      examId: prefs?.examId ?? null,
+      subjectId: prefs?.subjectId ?? null,
+    };
+    setFilters(next);
+  }
   useEffect(() => {
-    setFilters((prev) => {
-      const next: StakeDiscoveryFiltersState = {
-        ...prev,
-        examId: prefs?.examId ?? null,
-        subjectId: prefs?.subjectId ?? null,
-      };
-      setSavedStakeFilters(next);
-      return next;
-    });
-  }, [prefs?.examId, prefs?.subjectId]);
+    setSavedStakeFilters(filters);
+  }, [filters]);
 
   const updateFilters = useCallback((updater: (prev: StakeDiscoveryFiltersState) => StakeDiscoveryFiltersState) => {
     setFilters((prev) => {
@@ -93,22 +96,22 @@ export function useStakeDiscoveryController(prefs?: CompeteTaxonomyPreferenceDto
   const categoriesQ = useQuery({
     queryKey: ['stake', 'categories', filters],
     queryFn: () => fetchStakeCategories(filters),
-    refetchInterval: 25_000,
-    staleTime: 10_000,
+    refetchInterval: () => (duelSocket().connected ? 60_000 : 25_000),
+    staleTime: 15_000,
   });
 
   const bookingsQ = useQuery({
     queryKey: ['stake', 'bookings'],
     queryFn: fetchMyStakeBookings,
-    refetchInterval: 25_000,
-    staleTime: 10_000,
+    refetchInterval: () => (duelSocket().connected ? 60_000 : 25_000),
+    staleTime: 15_000,
   });
 
   useFocusEffect(
     useCallback(() => {
-      void categoriesQ.refetch();
-      void bookingsQ.refetch();
-    }, []),
+      if (categoriesQ.isStale) void categoriesQ.refetch();
+      if (bookingsQ.isStale) void bookingsQ.refetch();
+    }, [categoriesQ.isStale, bookingsQ.isStale, categoriesQ.refetch, bookingsQ.refetch]),
   );
 
   useEffect(() => {

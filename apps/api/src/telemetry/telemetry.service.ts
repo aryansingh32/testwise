@@ -141,6 +141,7 @@ export class TelemetryService {
   private readonly logger = new Logger(TelemetryService.name);
   private readonly consentCache = new TtlCache(300_000, 3_000);
   private readonly httpSessionCache = new TtlCache(30_000, 3_000);
+  private readonly inflightHttpSessions = new Map<string, Promise<unknown>>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -527,37 +528,40 @@ export class TelemetryService {
     const sessionId = `http_${vid}_${new Date().toISOString().slice(0, 10)}`;
 
     if (params.userId || params.visitorId) {
-      const dedupeKey = `${sessionId}:${params.route.slice(0, 120)}`;
-      const recentHit = params.statusCode < 400 && this.httpSessionCache.hasLive(dedupeKey);
-      if (!recentHit) {
-        const consent = await this.hasTelemetryConsent(params.userId);
-        if (consent) {
-          this.httpSessionCache.set(dedupeKey, true);
-          await this.prisma.visitorSession.upsert({
-            where: { sessionId },
-            create: {
-              visitorId: vid,
-              sessionId,
-              userId: params.userId,
-              ip: params.ip,
-              userAgent: params.userAgent?.slice(0, 240) ?? null,
-              deviceFingerprint: params.deviceFingerprint?.slice(0, 160) ?? null,
-              firstRoute: params.route.slice(0, 300),
-              lastRoute: params.route.slice(0, 300),
-              pageViews: 0,
-              clickCount: 0,
-              source: 'http',
-              meta: { ips: [params.ip] } as Prisma.InputJsonValue,
-            },
-            update: {
-              ...(params.userId ? { userId: params.userId } : {}),
-              ip: params.ip,
-              source: 'http',
-              lastRoute: params.route.slice(0, 300),
-              lastSeenAt: new Date(),
-            },
-          }).catch(() => undefined);
-        }
+      const consent = await this.hasTelemetryConsent(params.userId);
+      // Dedupe & coalesce by sessionId (not per-route) so parallel page requests never contend on one VisitorSession row lock.
+      const dedupeKey = sessionId;
+      const recentHit = params.statusCode < 400 && (this.httpSessionCache.hasLive(dedupeKey) || this.inflightHttpSessions.has(dedupeKey));
+      if (consent && !recentHit) {
+        this.httpSessionCache.set(dedupeKey, true);
+        const p = this.prisma.visitorSession.upsert({
+          where: { sessionId },
+          create: {
+            visitorId: vid,
+            sessionId,
+            userId: params.userId,
+            ip: params.ip,
+            userAgent: params.userAgent?.slice(0, 240) ?? null,
+            deviceFingerprint: params.deviceFingerprint?.slice(0, 160) ?? null,
+            firstRoute: params.route.slice(0, 300),
+            lastRoute: params.route.slice(0, 300),
+            pageViews: 0,
+            clickCount: 0,
+            source: 'http',
+            meta: { ips: [params.ip] } as Prisma.InputJsonValue,
+          },
+          update: {
+            ...(params.userId ? { userId: params.userId } : {}),
+            ip: params.ip,
+            source: 'http',
+            lastRoute: params.route.slice(0, 300),
+            lastSeenAt: new Date(),
+          },
+        }).catch(() => undefined).finally(() => {
+          this.inflightHttpSessions.delete(dedupeKey);
+        });
+        this.inflightHttpSessions.set(dedupeKey, p);
+        await p;
       }
     }
 

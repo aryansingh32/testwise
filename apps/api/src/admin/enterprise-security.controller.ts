@@ -250,13 +250,21 @@ export class EnterpriseSecurityController {
     let matched = false;
     let mode: 'regex' | 'substring' = 'substring';
     let regexError: string | null = null;
+    const isPotentiallyUnsafeRegex = (pattern: string) =>
+      pattern.length > 200 ||
+      /\([^()]*[+*][^()]*\)\s*(?:[+*]|\{\d+,\d*\})/.test(pattern) ||
+      /\\[1-9]/.test(pattern) ||
+      /(?:[+*]|\{\d+,\d*\})\s*(?:[+*]|\{\d+,\d*\})/.test(pattern);
     try {
+      if (isPotentiallyUnsafeRegex(body.pattern)) {
+        throw new Error('Pattern rejected: length or nested quantifier risk (ReDoS guard)');
+      }
       const re = new RegExp(body.pattern, 'i');
       mode = 'regex';
       matched = re.test(body.sample.slice(0, 2000));
     } catch (e) {
       regexError = (e as Error).message;
-      matched = body.sample.toLowerCase().includes(body.pattern.toLowerCase());
+      matched = body.sample.slice(0, 2000).toLowerCase().includes(body.pattern.toLowerCase());
     }
     return { matched, mode, regexError, target: body.target };
   }
